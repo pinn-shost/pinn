@@ -785,6 +785,7 @@ function kbLater() {
 function kbStore(r) {
   const keep = { ...r, items: r.items.map(x => { const c = { ...x }; delete c.score; delete c.pScore; delete c.ruled; return c; }), restOpen: false };
   shoppingReceipts = [...(shoppingReceipts || []).filter(x => x.id !== r.id), keep];
+  if (typeof rpLearnPrices === 'function') rpLearnPrices(r.items, r.store, r.date); // price per serving (js/rezeptplus.js)
 }
 function kbPrune() {
   const min = Date.now() - KB_HOURS * 3600000;

@@ -108,7 +108,7 @@ Tryk på et billede for at åbne det i fuld størrelse.
 
 - 📅 **Kalender** – fælles familiekalender, forbindelse til iCloud og Google, helligdage og skoleferier. Datoafstemninger: foreslå flere datoer, hver profil svarer Ja / Nej / Måske, og vinderdatoen bliver en kalenderaftale.
 - ✅ **Opgaver og husholdning** – opgaver, rotation, skrald, rengøring, »Hvem gør hvor meget?«. En udlånsliste noterer, hvem der har hvad af hvem (bofæller eller andre), med push-påmindelser, indtil det er tilbage.
-- 🍽️ **Måltider** – ugemenu, opskriftsimport, spisekammer med scanner, indkøbsliste
+- 🍽️ **Måltider** – ugemenu, opskriftsimport, spisekammer med scanner, indkøbsliste. E-boner (PDF) krydser listen af, fylder forrådet op og bogføres i økonomien. Madlavningstilstand med timere og stemme, bedømmelser, noter, allergihints, pris pr. portion, samlinger, udskrift.
 - 💶 **Økonomi** – udgifter, budget, kasser med udligning, kontrakter med opsigelsesfrister, lommepenge. Kontoudtog kan importeres som CSV: indtægter og udgifter genkendes og kategoriseres automatisk; lignende eksisterende posteringer (samme beløb inden for 7 dage) vises, så du kan importere eller ignorere dem, og du kan vælge en periode fra filen.
 - 👨‍👩‍👧 **Familie** – nødkort, position, SOS, »På vej hjem«, kæledyr, skole og dagpleje
 - 🏠 **Hjem og køretøjer** – måleraflæsninger, omkostninger, mangler, biler med brændstof og syn, smart home

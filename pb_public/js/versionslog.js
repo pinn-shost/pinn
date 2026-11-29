@@ -22,6 +22,17 @@
    ========================================================== */
 const PINN_CHANGELOG = [
   {
+    v: '1.170', datum: '27.11.2026', titel: 'Rezepte: Kochmodus, Bewertungen, Preis pro Portion und mehr',
+    punkte: [
+      ['neu', 'Kochmodus: ein Schritt pro Seite in großer Schrift, der Bildschirm bleibt an. Zutaten zum Abhaken (Portionen umstellbar), unter jedem Schritt die Zutaten, die er braucht, Zeiten im Text („20 Min.“) als Wecker – mehrere gleichzeitig, auch nach dem Schließen. Freihändig per Sprache („weiter“, „zurück“, „Wecker 10 Minuten“) und mit Vorlesen. Wischen oder Pfeiltasten blättern.'],
+      ['neu', 'Bewertung pro Person mit Sternen (auch für Kinder ohne Handy), „Kinder mögen’s“; beliebte Rezepte kommen bei „Woche aus dem Vorrat“ etwas früher. Eigene Notizen am Rezept, auch im Kochmodus sichtbar.'],
+      ['neu', 'Ernährung: vegetarisch, vegan, glutenfrei, laktosefrei, ohne Nüsse – geschätzt aus den Zutaten oder selbst festgelegt; Hinweis, wenn jemand laut Notfallpass etwas nicht verträgt. Filter „Für alle verträglich“.'],
+      ['neu', 'Preis pro Portion aus den Preisen deiner E-Bons (mit Aufschlüsselung je Zutat), Sammlungen wie „Weihnachten“, Kochverlauf („3× gekocht · zuletzt am …“), Reste einplanen ohne doppelten Einkauf. Neue Sortierungen: beste Bewertung, lange nicht gekocht, günstigste.'],
+      ['neu', 'Teilen & Drucken: ganze Seite oder Karteikarte (A6), als Text oder als Datei mit Bild, die ein anderer pinn.-Haushalt mit ⤓ übernimmt.'],
+      ['neu', 'Mengen in allen 20 Sprachen: Löffel, Tassen, Gläser, Prisen, Zehen, Bund, Dosen, Päckchen, Unzen, Pfund, dl und mehr – „2 cups“, „2 c. à s.“, „1 ч. л.“, „大さじ1“, „1큰술“, „鸡蛋 2个“. Beim Umrechnen bleibt die Einheit des Rezepts stehen („2 EL“ wird zu „3 EL“), auf der Einkaufsliste werden Löffel und Tassen in ml zusammengezählt. Auch „nach Geschmack“ und Zwischenüberschriften („For the sauce“, „【タレ】“) werden in allen Sprachen erkannt.'],
+    ],
+  },
+  {
     v: '1.169', datum: '26.11.2026', titel: 'E-Bon einlesen: Einkauf, Vorrat und Finanzen in einem Schritt',
     punkte: [
       ['neu', 'E-Bon einlesen: In Listen → Einkauf (und in jeder Einkaufsliste) liest 🧾 den PDF-Kassenbon von REWE, dm, Lidl, ALDI, EDEKA, Rossmann & Co. direkt auf dem Gerät. Pinn. hakt die passenden Einträge der Einkaufsliste ab, bucht die Mengen auf Wunsch in den Vorrat (bei jedem Bon wählbar, Kiloware in kg) und trägt den Einkauf mit allen Artikeln in Finanzen ein.'],

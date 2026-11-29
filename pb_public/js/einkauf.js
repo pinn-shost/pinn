@@ -134,8 +134,9 @@ function formatQuantityRange(min, max) {
 // without repeating the whole remaining text (incl. the food name). EL/TL no longer occur
 // here, because they are already converted to ml when parsed.
 function extractUnitFromRest(rest) {
-  const m = rest.match(/^(g|kg|ml|l|Stück|Stk|Prise|Pck|Dose|Bund|Zehe|Scheiben?|Stangen?)\b/i);
-  return m ? m[1] : '';
+  // units of all app languages (RECIPE_UNITS in js/rezeptmengen.js, since 1.170.0)
+  const u = typeof recipeUnitAt === 'function' ? recipeUnitAt(rest) : null;
+  return u ? u.text : '';
 }
 
 function showIngredientBreakdown(item, fromISO, toISO) {

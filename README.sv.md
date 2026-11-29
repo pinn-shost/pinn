@@ -107,7 +107,7 @@ Tryck på en bild för att öppna den i full storlek.
 
 - 📅 **Kalender** – gemensam familjekalender, koppling till iCloud och Google, helgdagar och skollov. Datumomröstningar: föreslå flera datum, varje profil svarar Ja / Nej / Kanske och det vinnande datumet blir en kalenderpost.
 - ✅ **Uppgifter och hushåll** – uppgifter, turordning, sopor, städning, ”Vem gör hur mycket?”. En utlåningslista noterar vem som har vad av vem (bofränder eller utomstående), med pushpåminnelser tills det är tillbaka.
-- 🍽️ **Måltider** – veckomeny, receptimport, skafferi med skanner, inköpslista
+- 🍽️ **Måltider** – veckomeny, receptimport, skafferi med skanner, inköpslista. E-kvitton (PDF) bockar av listan, fyller på förrådet och bokförs i ekonomin. Matlagningsläge med timer och röst, betyg, anteckningar, allergivarningar, pris per portion, samlingar, utskrift.
 - 💶 **Ekonomi** – utgifter, budget, kassor med utjämning, avtal med uppsägningstider, fickpengar. Kontoutdrag kan importeras som CSV: inkomster och utgifter känns igen och kategoriseras automatiskt; liknande befintliga poster (samma belopp inom 7 dagar) visas så att du kan importera eller ignorera dem, och du kan välja en period ur filen.
 - 👨‍👩‍👧 **Familj** – nödkort, position, SOS, ”På väg hem”, husdjur, skola och förskola
 - 🏠 **Hem och fordon** – mätaravläsningar, kostnader, brister, bilar med bränsle och besiktning, smarta hem

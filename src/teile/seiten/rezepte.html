@@ -10,6 +10,7 @@
             <button data-tk-attr="title:recipe.catsTools;aria-label:recipe.catsTools" id="openRecipeSettingsBtn" type="button" class="w-9 h-9 rounded-lg border border-ink/15 text-ink/60 hover:text-pine hover:border-pine transition grid place-items-center" aria-label="Categories &amp; kitchen appliances" title="Categories &amp; kitchen appliances">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7"></path><path d="M4 10V3"></path><path d="M12 21v-9"></path><path d="M12 8V3"></path><path d="M20 21v-5"></path><path d="M20 12V3"></path><path d="M1 14h6"></path><path d="M9 8h6"></path><path d="M17 16h6"></path></svg>
             </button>
+            <button data-tk-attr="title:rp.importFile;aria-label:rp.importFile" id="rpImportBtn" type="button" class="w-9 h-9 rounded-lg border border-ink/15 text-ink/60 hover:text-pine hover:border-pine transition grid place-items-center text-base" title="Import recipe file" aria-label="Import recipe file">⤓</button>
             <button data-tk="recipe.addBtn" data-tk-attr="title:recipe.add" id="openRecipeModalBtn" type="button" class="px-3 py-1.5 rounded-lg bg-pine text-white text-xs font-medium hover:bg-pine/90 transition whitespace-nowrap shrink-0" title="Add recipe">+ Recipe</button>
           </div>
         </div>
@@ -28,8 +29,13 @@
               <option data-tk="recipe.sort.title" value="titel">Title (A–Z)</option>
               <option data-tk="recipe.sort.fastest" value="schnellste">Fastest first</option>
               <option data-tk="recipe.sort.planned" value="geplant">Planned this week first</option>
+              <option data-tk="rp.sort.rated" value="beliebt">Best rated first</option>
+              <option data-tk="rp.sort.longAgo" value="lange">Not cooked for a long time</option>
+              <option data-tk="rp.sort.cheap" value="guenstig">Cheapest per serving</option>
             </select>
             <select data-tk-attr="aria-label:recipe.category" id="recipeCategoryFilter" class="min-w-0 flex-1 sm:flex-none rounded-lg border border-ink/15 px-2 py-1.5 text-xs bg-white" aria-label="Category"></select>
+            <select data-tk-attr="aria-label:rp.collection" id="rpCollectionFilter" class="hidden min-w-0 flex-1 sm:flex-none rounded-lg border border-ink/15 px-2 py-1.5 text-xs bg-white" aria-label="Collection"></select>
+            <select data-tk-attr="aria-label:rp.diet" id="rpDietFilter" class="min-w-0 flex-1 sm:flex-none rounded-lg border border-ink/15 px-2 py-1.5 text-xs bg-white" aria-label="Diet"></select>
             <select data-tk-attr="aria-label:recipe.tool" id="recipeToolFilter" class="min-w-0 flex-1 sm:flex-none rounded-lg border border-ink/15 px-2 py-1.5 text-xs bg-white" aria-label="Kitchen appliance"></select>
           </div>
         </div>
@@ -76,6 +82,9 @@
           <div id="recipeDetailMeta" class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink/50 mb-3"></div>
           <div id="recipeDetailCategories" class="flex flex-wrap gap-1.5 mb-4"></div>
           <p id="recipeDetailSource" class="hidden text-xs text-ink/50 -mt-2 mb-4"></p>
+          <!-- Ratings, price, cooking history, diet, collections (js/rezeptplus.js, since 1.170.0) -->
+          <div id="rpDetailInfo" class="mb-4"></div>
+          <button id="recipeDetailCookBtn" type="button" class="w-full mb-4 px-4 py-3 rounded-xl bg-pine text-white text-sm font-semibold hover:bg-pine/90 transition"><span aria-hidden="true">👩‍🍳</span> <span data-tk="cook.start">Start cooking mode</span></button>
 
           <div class="flex items-center justify-between gap-2 mb-4 rounded-xl border border-ink/10 bg-ink/[0.03] px-3 py-2.5">
             <span data-tk="recipe.servings" class="text-xs uppercase tracking-wide text-ink/40">Servings</span>
@@ -96,11 +105,13 @@
 
           <h3 data-tk="recipe.method" class="text-xs uppercase tracking-wide text-ink/40 mb-1.5">Method</h3>
           <div id="recipeDetailSteps" class="mb-5"></div>
+          <div id="rpDetailNotes" class="mb-5"></div>
 
-          <div class="flex gap-2 pt-2 border-t border-ink/10">
+          <div class="flex flex-wrap gap-2 pt-2 border-t border-ink/10">
             <button data-tk="recipe.planDay" id="recipeDetailPlanBtn" class="px-3 py-2 rounded-lg border border-ink/15 text-sm text-ink/60 hover:text-mustard hover:border-mustard transition">📅 Plan for one day</button>
             <button data-tk="common.edit" id="recipeDetailEditBtn" class="px-3 py-2 rounded-lg border border-ink/15 text-sm text-ink/60 hover:text-pine hover:border-pine transition">Edit</button>
             <button data-tk="common.delete" id="recipeDetailDeleteBtn" class="px-3 py-2 rounded-lg border border-ink/15 text-sm text-red-500 hover:border-red-500 transition">Delete</button>
+            <button data-tk="rp.share" id="recipeDetailShareBtn" type="button" class="px-3 py-2 rounded-lg border border-ink/15 text-sm text-ink/60 hover:text-pine hover:border-pine transition">Share / print</button>
             <button data-tk="recipe.addToMine" id="recipeDetailAdoptBtn" class="hidden px-3 py-2 rounded-lg bg-pine text-white text-sm font-medium hover:bg-pine/90 transition">＋ Add to my recipes</button>
           </div>
         </div>

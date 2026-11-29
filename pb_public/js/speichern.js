@@ -65,6 +65,11 @@ function applyFamilyData(data) {
   });
   recipeFavorites = Array.isArray(data.recipeFavorites) ? data.recipeFavorites.filter(x => x && typeof x.id === 'string' && x.id) : [];
   recipeTrash = Array.isArray(data.recipeTrash) ? data.recipeTrash.filter(x => x && x.id && x.recipe && typeof x.recipe === 'object') : [];
+  const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
+  recipeRatings = isObj(data.recipeRatings) ? data.recipeRatings : {};
+  recipeNotes = isObj(data.recipeNotes) ? data.recipeNotes : {};
+  recipeCollections = Array.isArray(data.recipeCollections) ? data.recipeCollections.filter(x => x && x.id && Array.isArray(x.ids)) : [];
+  recipeMeta = isObj(data.recipeMeta) ? data.recipeMeta : {};
   tasks = data.tasks || [];
   shoppingItems = Array.isArray(data.shoppingItems) ? data.shoppingItems : [];
   shoppingHistory = Array.isArray(data.shoppingHistory) ? data.shoppingHistory : [];
@@ -77,6 +82,7 @@ function applyFamilyData(data) {
   shoppingCategoryOrder = Array.isArray(data.shoppingCategoryOrder) ? data.shoppingCategoryOrder.filter(x => typeof x === 'string' && x) : [];
   shoppingReceiptRules = Array.isArray(data.shoppingReceiptRules) ? data.shoppingReceiptRules.filter(x => x && typeof x.k === 'string') : [];
   shoppingReceipts = Array.isArray(data.shoppingReceipts) ? data.shoppingReceipts.filter(x => x && x.id && Array.isArray(x.items)) : [];
+  shoppingPrices = Array.isArray(data.shoppingPrices) ? data.shoppingPrices.filter(x => x && x.k && Number(x.p) > 0) : [];
   pantryItems = Array.isArray(data.pantryItems) ? data.pantryItems.filter(x => x && x.id && x.name) : [];
   pantryCategories = (Array.isArray(data.pantryCategories) && data.pantryCategories.length) ? data.pantryCategories.filter(x => x && x.id) : PANTRY_DEFAULT_CATEGORIES.map(c => ({ ...c }));
   pantryLocations = (Array.isArray(data.pantryLocations) && data.pantryLocations.length) ? data.pantryLocations.filter(x => x && x.id) : PANTRY_DEFAULT_LOCATIONS.map(c => ({ ...c }));

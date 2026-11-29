@@ -1,0 +1,119 @@
+/* pinn. – Cooking mode and recipe extras (js/kochmodus.js, js/rezeptplus.js, since 1.170.0) */
+
+/* ---------- Cooking mode ---------- */
+.km-root { position: fixed; inset: 0; z-index: 450; display: flex; flex-direction: column; background: var(--c-paper); color: #1F2A26;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+.km-root.hidden { display: none; }
+html.km-open, html.km-open body { overflow: hidden; }
+.km-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px 6px; }
+.km-icon { width: 44px; height: 44px; border-radius: 999px; display: grid; place-items: center; font-size: 22px; line-height: 1; color: rgba(31,42,38,.6); flex-shrink: 0; }
+.km-icon:hover { background: rgba(0,0,0,.05); }
+.km-icon.is-on { background: var(--c-pine); color: #fff; }
+.km-title { font-weight: 700; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.km-sub { font-size: 12px; color: rgba(31,42,38,.5); }
+.km-progress { height: 4px; margin: 0 16px; border-radius: 999px; background: rgba(0,0,0,.07); overflow: hidden; }
+.km-progress span { display: block; height: 100%; background: var(--c-pine); transition: width .25s ease; }
+.km-voicehint { margin: 8px 16px 0; font-size: 12px; padding: 6px 10px; border-radius: 10px; background: color-mix(in srgb, var(--c-pine) 10%, transparent); color: var(--c-pine); }
+.km-body { flex: 1; min-height: 0; overflow-y: auto; padding: 18px 22px 12px; max-width: 760px; width: 100%; margin: 0 auto; }
+.km-kicker { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: rgba(31,42,38,.45); margin-bottom: 8px; }
+.km-step { font-size: clamp(22px, 4.2vw, 32px); line-height: 1.35; font-weight: 500; }
+.km-used { margin-top: 22px; padding: 12px 14px; border-radius: 14px; background: rgba(0,0,0,.035); }
+.km-used-row { font-size: 17px; padding: 2px 0; }
+.km-ing { display: flex; flex-direction: column; gap: 2px; }
+.km-ing-head { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: rgba(31,42,38,.5); margin-top: 10px; }
+.km-ing-row { display: flex; align-items: center; gap: 12px; font-size: 18px; padding: 8px 4px; border-bottom: 1px solid rgba(0,0,0,.05); cursor: pointer; }
+.km-ing-row input { width: 22px; height: 22px; accent-color: var(--c-pine); flex-shrink: 0; }
+.km-ing-row.is-done span { text-decoration: line-through; color: rgba(31,42,38,.4); }
+.km-notes { margin-top: 18px; padding: 12px 14px; border-radius: 14px; background: rgba(233,196,106,.16); }
+.km-round { width: 36px; height: 36px; border-radius: 999px; border: 1px solid rgba(0,0,0,.18); font-size: 18px; display: grid; place-items: center; }
+.km-timer-btn { padding: 10px 14px; border-radius: 12px; border: 1.5px solid var(--c-pine); color: var(--c-pine); font-weight: 600; font-size: 15px; }
+.km-timer-btn:hover { background: color-mix(in srgb, var(--c-pine) 8%, transparent); }
+.km-timers { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 16px; justify-content: center; }
+.km-trow { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 12px; border-radius: 999px; background: #1F2A26; color: #fff; font-size: 14px; }
+.km-trow.is-done { background: #C0392B; animation: km-blink 1s ease-in-out infinite; }
+.km-tlabel { max-width: 40vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: .8; }
+.km-tleft { font-variant-numeric: tabular-nums; font-weight: 700; }
+.km-tx { width: 28px; height: 28px; border-radius: 999px; background: rgba(255,255,255,.15); display: grid; place-items: center; }
+.km-tadd { padding: 6px 12px; border-radius: 999px; border: 1px dashed rgba(0,0,0,.25); font-size: 13px; color: rgba(31,42,38,.6); }
+.km-foot { display: flex; gap: 10px; padding: 10px 16px 14px; max-width: 760px; width: 100%; margin: 0 auto; }
+.km-nav { flex: 1; padding: 16px 12px; border-radius: 16px; border: 1px solid rgba(0,0,0,.15); font-size: 17px; font-weight: 600; color: rgba(31,42,38,.75); }
+.km-nav:disabled { opacity: .35; }
+.km-nav-main { flex: 2; background: var(--c-pine); border-color: var(--c-pine); color: #fff; }
+.km-pill { position: fixed; z-index: 440; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom)); padding: 10px 16px;
+  border-radius: 999px; background: #1F2A26; color: #fff; font-size: 14px; font-weight: 600; box-shadow: 0 6px 20px rgba(0,0,0,.25); max-width: 92vw;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.km-pill.is-done { background: #C0392B; animation: km-blink 1s ease-in-out infinite; }
+@keyframes km-blink { 50% { opacity: .72; } }
+@media (prefers-reduced-motion: reduce) { .km-trow.is-done, .km-pill.is-done { animation: none; } }
+html.dark .km-root { background: #141B19; color: #ECE7DC; }
+html.dark .km-icon { color: rgba(236,231,220,.7); }
+html.dark .km-icon.is-on, html.dark .km-nav-main, html.dark .km-progress span { background: #E9C46A; border-color: #E9C46A; color: #141B19; }
+html.dark .km-sub, html.dark .km-kicker, html.dark .km-ing-head { color: rgba(236,231,220,.5); }
+html.dark .km-progress, html.dark .km-used { background: rgba(255,255,255,.07); }
+html.dark .km-ing-row { border-color: rgba(255,255,255,.07); }
+html.dark .km-ing-row input { accent-color: #E9C46A; }
+html.dark .km-ing-row.is-done span { color: rgba(236,231,220,.4); }
+html.dark .km-round, html.dark .km-nav, html.dark .km-tadd { border-color: rgba(255,255,255,.2); color: rgba(236,231,220,.8); }
+html.dark .km-timer-btn { border-color: #E9C46A; color: #E9C46A; }
+html.dark .km-voicehint { background: rgba(233,196,106,.12); color: #E9C46A; }
+html.dark .km-trow { background: #2A3632; }
+
+/* ---------- Recipe extras on the detail page and in the list ---------- */
+.rp-box { border-radius: 12px; border: 1px solid rgba(0,0,0,.08); padding: 10px 12px; margin-bottom: 8px; }
+.rp-rows { padding: 4px 4px; }
+.rp-row { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; font-size: 13px; padding: 8px; border-radius: 8px; }
+.rp-row:hover { background: rgba(0,0,0,.03); }
+.rp-row-ico { width: 22px; text-align: center; flex-shrink: 0; opacity: .7; }
+.rp-av { display: inline-block; border-radius: 999px; overflow: hidden; flex-shrink: 0; }
+.rp-rate { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px 3px 3px; border-radius: 999px; border: 1px solid rgba(0,0,0,.1); font-size: 12px; }
+.rp-rate:hover { border-color: var(--c-pine); }
+.rp-star-on { color: #D9A21B; }
+.rp-star-off { color: rgba(0,0,0,.18); }
+.rp-star-btn { font-size: 36px; line-height: 1; padding: 2px 4px; }
+.rp-chip { display: inline-block; padding: 1px 8px; border-radius: 999px; background: color-mix(in srgb, var(--c-pine) 10%, transparent); color: var(--c-pine); font-size: 12px; margin: 1px 0; }
+.rp-warn { margin: 2px 8px 6px 40px; padding: 6px 10px; border-radius: 8px; background: rgba(192,57,43,.08); color: #A93226; font-size: 12px; }
+.rp-badge { display: inline-block; padding: 1px 6px; border-radius: 6px; background: rgba(0,0,0,.05); color: rgba(31,42,38,.65); font-size: 10.5px; font-weight: 500; }
+.rp-badge-star { color: #A9780D; background: rgba(217,162,27,.13); }
+.rp-badge-warn { color: #A93226; background: rgba(192,57,43,.1); }
+.rp-note { display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border-radius: 10px; background: rgba(233,196,106,.14); }
+.rp-x { width: 26px; height: 26px; border-radius: 999px; color: rgba(0,0,0,.4); display: grid; place-items: center; flex-shrink: 0; }
+.rp-x:hover { background: rgba(0,0,0,.06); color: rgba(0,0,0,.7); }
+.rp-check { display: flex; align-items: center; gap: 8px; font-size: 14px; padding: 4px 0; cursor: pointer; }
+.rp-check input { width: 18px; height: 18px; accent-color: var(--c-pine); }
+.rp-opt { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(0,0,0,.1); width: 100%; }
+.rp-opt:hover { border-color: var(--c-pine); background: color-mix(in srgb, var(--c-pine) 4%, transparent); }
+html.dark .rp-box, html.dark .rp-rate, html.dark .rp-opt { border-color: rgba(255,255,255,.12); }
+html.dark .rp-row:hover { background: rgba(255,255,255,.05); }
+html.dark .rp-chip { background: rgba(233,196,106,.14); color: #E9C46A; }
+html.dark .rp-star-off { color: rgba(255,255,255,.2); }
+html.dark .rp-badge { background: rgba(255,255,255,.08); color: rgba(236,231,220,.7); }
+html.dark .rp-badge-star { color: #E9C46A; background: rgba(233,196,106,.14); }
+html.dark .rp-badge-warn, html.dark .rp-warn { color: #F1948A; background: rgba(192,57,43,.18); }
+html.dark .rp-x { color: rgba(255,255,255,.45); }
+html.dark .rp-rate:hover, html.dark .rp-opt:hover { border-color: #E9C46A; }
+
+/* ---------- Print (full page or index card) ---------- */
+#rpPrintRoot { display: none; }
+@media print {
+  body.rp-printing > *:not(#rpPrintRoot) { display: none !important; }
+  body.rp-printing #rpPrintRoot { display: block !important; }
+  body.rp-printing { background: #fff !important; }
+}
+.rp-print { font-family: Georgia, 'Times New Roman', serif; color: #000; font-size: 11pt; line-height: 1.4; }
+.rp-print h1 { font-size: 20pt; margin: 0 0 2pt; }
+.rp-print h2 { font-size: 10pt; text-transform: uppercase; letter-spacing: .06em; margin: 10pt 0 4pt; font-family: Helvetica, Arial, sans-serif; color: #444; }
+.rp-p-meta { font-size: 9.5pt; color: #555; font-family: Helvetica, Arial, sans-serif; }
+.rp-p-img { width: 100%; max-height: 70mm; object-fit: cover; border-radius: 4mm; margin-bottom: 6mm; }
+.rp-p-cols { display: grid; grid-template-columns: 1fr 1.7fr; gap: 8mm; }
+.rp-p-line { margin: 1.5pt 0; break-inside: avoid; }
+.rp-p-group { font-weight: 700; margin-top: 6pt; }
+.rp-p-notes { margin-top: 8mm; font-size: 10pt; }
+.rp-p-foot { margin-top: 8mm; font-size: 8pt; color: #999; font-family: Helvetica, Arial, sans-serif; }
+.rp-print-card { font-size: 8.5pt; line-height: 1.3; }
+.rp-print-card h1 { font-size: 13pt; }
+.rp-print-card h2 { font-size: 7.5pt; margin: 4pt 0 2pt; }
+.rp-print-card .rp-p-cols { grid-template-columns: 1fr 1.8fr; gap: 4mm; }
+.rp-print-card .rp-p-foot { margin-top: 2mm; }
+
+/* Recipe filters: on narrow screens the dropdowns wrap into a second row instead of shrinking */
+#recipeFilterBar select { min-width: 7.5rem; }

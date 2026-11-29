@@ -84,7 +84,9 @@ function sortedRecipes(source = recipes) {
   if (recipeFilterTool) arr = arr.filter(r => (r.tools || []).includes(recipeFilterTool));
   const q = recipeSearch.trim().toLowerCase();
   if (q) arr = arr.filter(r => recipeSearchText(r).includes(q));
+  if (typeof rpFilterRecipes === 'function') arr = rpFilterRecipes(arr); // collection / diet (js/rezeptplus.js)
   switch (document.getElementById('recipeSort').value) {
+    case 'beliebt': case 'lange': case 'guenstig': return rpSortRecipes(arr, document.getElementById('recipeSort').value);
     case 'titel': arr.sort((a, b) => a.title.localeCompare(b.title, sysLocale())); break;
     case 'schnellste': arr.sort((a, b) => totalTime(a) - totalTime(b)); break;
     case 'geplant': arr.sort((a, b) => (isPlannedThisWeek(b.id) ? 1 : 0) - (isPlannedThisWeek(a.id) ? 1 : 0) || a.title.localeCompare(b.title, sysLocale())); break;
@@ -251,7 +253,7 @@ function recipeSearchText(r) {
   return [r.title || '', ...(r.categories || []), ...(r.ingredients || []).map(i => typeof i === 'string' ? i : '')].join(' ').toLowerCase();
 }
 function recipeIsFiltered() {
-  return !!(recipeFilterCategory || recipeFilterTool || recipeSearch.trim() || recipeFavoritesFilterActive);
+  return !!(recipeFilterCategory || recipeFilterTool || recipeSearch.trim() || recipeFavoritesFilterActive || (typeof rpFilterActive === 'function' && rpFilterActive()));
 }
 function recipeOnlyFavoritesFilter() {
   return recipeFavoritesFilterActive && !recipeFilterCategory && !recipeFilterTool && !recipeSearch.trim();
@@ -275,6 +277,7 @@ function renderRecipeFilters() {
   fav.textContent = (recipeFavoritesFilterActive ? '♥' : '♡') + ' ' + tk('recipe.favourites');
   const search = document.getElementById('recipeSearchInput');
   if (document.activeElement !== search && search.value !== recipeSearch) search.value = recipeSearch;
+  if (typeof rpRenderFilters === 'function') rpRenderFilters();
 }
 
 function renderRecipesForCurrentView() {
@@ -412,6 +415,7 @@ function renderFullRecipeList() {
       <div class="flex-1 min-w-0">
         <div class="font-serif text-base font-bold truncate">${escapeHtml(r.title)}</div>
         <div class="text-xs text-ink/40 mt-0.5">${escapeHtml(timeLabel || tk('recipe.ingredientsN', { n: r.ingredients.length }) + ' · ' + tk('recipe.stepsN', { n: r.steps.length }))}</div>
+        ${typeof rpCardBadgesHtml === 'function' ? rpCardBadgesHtml(r) : ''}
         ${plannedBadge}
         <div class="flex items-center gap-1.5 mt-2 flex-wrap">
           <button class="plan-recipe px-2.5 py-1 rounded-lg border border-ink/15 text-[11px] text-ink/60 hover:text-mustard hover:border-mustard transition" data-id="${r.id}" title="${escapeHtml(tk('recipe.planForDay'))}">${escapeHtml(tk('recipe.planShort'))}</button>
@@ -741,6 +745,7 @@ function openRecipeDetailPage(recipeId, publicEntry = null) {
       renderRecipesForCurrentView(); // Refresh the list in the background ("✓ Übernommen")
       openRecipeDetailPage(own.id);
     };
+    if (typeof rpDetailExtras === 'function') rpDetailExtras(r, publicEntry); // cooking mode, share/print (js/rezeptplus.js)
     scrollRecipeDetailToTop();
     return;
   }
@@ -759,6 +764,7 @@ function openRecipeDetailPage(recipeId, publicEntry = null) {
     renderRecipesForCurrentView();
   };
 
+  if (typeof rpDetailExtras === 'function') rpDetailExtras(r, null); // ratings, notes, price, diet … (js/rezeptplus.js)
   scrollRecipeDetailToTop();
 }
 

@@ -108,7 +108,7 @@ Napauta kuvaa avataksesi sen täysikokoisena.
 
 - 📅 **Kalenteri** – yhteinen perhekalenteri, iCloud- ja Google-yhteys, pyhäpäivät ja koululomat. Päivämääräkyselyt: ehdota useita päiviä, jokainen profiili vastaa Kyllä / Ei / Ehkä, ja voittanut päivä tulee kalenterimerkinnäksi.
 - ✅ **Tehtävät ja kotityöt** – tehtävät, vuorottelu, jäte, siivous, ”Kuka tekee paljonko?”. Lainalista kirjaa, kuka on lainannut mitä keneltä (kämppikset tai ulkopuoliset), ja muistuttaa push-ilmoituksin, kunnes tavara on palautettu.
-- 🍽️ **Ateriat** – viikon ruokalista, reseptien tuonti, ruokakomero skannerilla, ostoslista
+- 🍽️ **Ateriat** – viikon ruokalista, reseptien tuonti, ruokakomero skannerilla, ostoslista. Sähköiset kuitit (PDF) merkitsevät ostokset, täydentävät varaston ja kirjautuvat raha-asioihin. Kokkaustila ajastimilla ja puheella, arviot, muistiinpanot, allergiavaroitukset, annoshinta, kokoelmat, tulostus.
 - 💶 **Talous** – menot, budjetti, kassat tilityksineen, sopimukset irtisanomisaikoineen, viikkorahat. Tiliotteet voi tuoda CSV-tiedostona: tulot ja menot tunnistetaan ja luokitellaan automaattisesti; jo kirjatut samankaltaiset tapahtumat (sama summa 7 päivän sisällä) näytetään, jotta voit tuoda tai ohittaa ne, ja tiedostosta voi valita ajanjakson.
 - 👨‍👩‍👧 **Perhe** – hätäkortit, sijainti, SOS, ”Matkalla kotiin”, lemmikit, koulu ja päiväkoti
 - 🏠 **Koti ja ajoneuvot** – mittarilukemat, kustannukset, viat ja puutteet, autot polttoaineineen ja katsastuksineen, älykoti

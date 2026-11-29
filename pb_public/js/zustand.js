@@ -160,6 +160,10 @@ function defaultFamilyData() {
     recipes: [],
     recipeFavorites: [], // family favourites: { id: <recipe ID or 'pub:<ID>' for public recipes of others>, at }
     recipeTrash: [],     // deleted recipes, kept 7 days: { id: <recipe ID>, recipe, meals, favorite, deletedAt, by } (since 1.118.3)
+    recipeRatings: {},   // stars per person: { <recipe ID>: { <member ID>: 1..5 } } (js/rezeptplus.js, since 1.170.0)
+    recipeNotes: {},     // own notes: { <recipe ID>: [{ id, t, by, at }] }
+    recipeCollections: [], // collections: [{ id, name, ids: [<recipe ID>] }]
+    recipeMeta: {},      // per recipe: { <recipe ID>: { diet: [...], cooked: [ISO dates] } }
     shoppingItems: [],
     shoppingHistory: [],
     shoppingLists: [],       // own shopping lists per store (the list "Essensplanung" is built in)
@@ -171,6 +175,7 @@ function defaultFamilyData() {
     shoppingCategoryOrder: [],   // shopping lists: order of the categories (IDs, empty = default)
     shoppingReceiptRules: [],    // e-receipts: learned assignments { k, s, p, x, xp, t } (js/kassenbon.js, since 1.169.0)
     shoppingReceipts: [],        // e-receipts of the last 48 h (review / correct later, js/kassenbon.js)
+    shoppingPrices: [],          // prices from e-receipts { k, n, p, u, at, s } (price per portion, js/rezeptplus.js, since 1.170.0)
     pantryItems: [],         // pantry: { id, name, qty, unit, minQty, category, location, stores, note, updatedAt }
     pantryCategories: [],    // pantry: own categories (empty = default)
     pantryLocations: [],     // pantry: own storage locations (empty = default)
@@ -239,6 +244,11 @@ let mealPlan = [];
 let recipes = [];
 let recipeFavorites = []; // { id, at } - favourites apply per family (stored in the family data record)
 let recipeTrash = [];     // deleted recipes for 7 days (js/rezeptaktionen.js), area "rezepte"
+let recipeRatings = {};   // stars per person and recipe (js/rezeptplus.js, since 1.170.0)
+let recipeNotes = {};     // notes per recipe
+let recipeCollections = []; // recipe collections
+let recipeMeta = {};      // diet tags and cooking history per recipe
+let shoppingPrices = [];  // prices learned from e-receipts
 // Shopping: self-added entries (separate from the recipe ingredients) and the history of earlier
 // entries for the suggestions. Both live in the family data record and are therefore, like everything else,
 // cached offline and synced with the other devices.

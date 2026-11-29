@@ -606,7 +606,8 @@ document.getElementById('resetDataBtn').addEventListener('click', async () => {
   shoppingMealTarget = fresh.shoppingMealTarget;
   shoppingIngredientRules = [];
   shoppingCategoryOrder = [];
-  shoppingReceiptRules = []; shoppingReceipts = [];
+  shoppingReceiptRules = []; shoppingReceipts = []; shoppingPrices = [];
+  recipeRatings = {}; recipeNotes = {}; recipeCollections = []; recipeMeta = {};
   pantryItems = fresh.pantryItems; pantryCategories = []; pantryLocations = []; pantrySettings = normalizePantrySettings(null);
   familyLists = []; listTemplates = [];
   documentCategories = [];

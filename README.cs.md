@@ -109,7 +109,7 @@ Klepnutím na obrázek ho otevřeš v plné velikosti.
 
 - 📅 **Kalendář** – společný rodinný kalendář, propojení s iCloudem a Googlem, státní svátky a školní prázdniny. Hlasování o termínu: navrhněte několik termínů, každý profil odpoví Ano / Ne / Možná a vítězný termín se stane záznamem v kalendáři.
 - ✅ **Úkoly a domácnost** – úkoly, střídání, odpad, úklid, „Kdo kolik dělá?“. Seznam půjček eviduje, kdo má co od koho (spolubydlící nebo cizí lidé), a připomíná push zprávami, dokud se věc nevrátí.
-- 🍽️ **Jídla** – týdenní plán jídel, import receptů, spíž se skenerem, nákupní seznam
+- 🍽️ **Jídla** – týdenní plán jídel, import receptů, spíž se skenerem, nákupní seznam. E-účtenky (PDF) odškrtnou seznam, doplní spíž a zaúčtují nákup. Režim vaření s časovači a hlasem, hodnocení, poznámky, upozornění na alergie, cena za porci, sbírky, tisk.
 - 💶 **Finance** – výdaje, rozpočet, pokladny s vyrovnáním, smlouvy s výpovědními lhůtami, kapesné. Bankovní výpisy lze importovat jako CSV: příjmy a výdaje se rozpoznají a zařadí do kategorií samy; podobné už zapsané položky (stejná částka do 7 dnů) se zobrazí k importu nebo přeskočení a lze zvolit období ze souboru.
 - 👨‍👩‍👧 **Rodina** – nouzové karty, poloha, SOS, „Jdu domů“, mazlíčci, škola a školka
 - 🏠 **Domov a vozidla** – odečty měřičů, náklady, vady, auta s palivem a STK, chytrá domácnost

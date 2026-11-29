@@ -142,8 +142,8 @@ function mealIngredientName(line) {
   if (q && typeof q.rest === 'string') rest = q.rest;
   else rest = rest.replace(/^[\d.,/\s-]+/, '');
   const unit = typeof extractUnitFromRest === 'function' ? extractUnitFromRest(rest) : '';
-  if (unit) rest = rest.slice(unit.length);
-  return rest.replace(/\(.*?\)/g, '').split(',')[0].trim().toLowerCase();
+  if (unit) rest = rest.slice(unit.length).replace(/^[\s.]+/, '').replace(typeof RECIPE_UNIT_OF !== 'undefined' ? RECIPE_UNIT_OF : /^$/, '');
+  return rest.replace(/\(.*?\)/g, '').replace(/（.*?）/g, '').split(/[,，、]/)[0].trim().toLowerCase();
 }
 function mealPantryScore(r, today) {
   const lines = (r.ingredients || []).filter(l => l && !(typeof isLikelyGroupHeader === 'function' && isLikelyGroupHeader(l)));
@@ -163,7 +163,9 @@ function mealPantryScore(r, today) {
     }
   });
   if (!have) return null;
-  return { recipe: r, have, total: names.length, soon, score: have / names.length + Math.min(soon.length, 3) * 0.25 };
+  // Family favourites (stars, js/rezeptplus.js) come a little earlier (since 1.170.0)
+  const liked = typeof rpRatingBonus === 'function' ? rpRatingBonus(r.id) : 0;
+  return { recipe: r, have, total: names.length, soon, score: have / names.length + Math.min(soon.length, 3) * 0.25 + liked };
 }
 function openPantryWeekSuggest() {
   if (typeof fzOpenModal2 !== 'function') return;

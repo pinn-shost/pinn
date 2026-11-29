@@ -260,11 +260,13 @@ function openMealActions(mealId, cardEl) {
   const locked = childLockActive();
   const actions = [];
   if (recipe) actions.push({ icon: '👁️', label: tk('meal.act.view'), run: () => openRecipeDetailPage(recipe.id) });
+  if (recipe && typeof kmOpen === 'function') actions.push({ icon: '👩‍🍳', label: tk('cook.start'), run: () => kmOpen(recipe, { servings: p.servings || recipe.servings, mealId: p.id }) });
   if (!locked) {
     if (recipe) actions.push({ icon: '✏️', label: tk('meal.act.edit'), run: () => openRecipeModal(recipe.id) });
     actions.push({ icon: '📅', label: tk('meal.act.move'), run: () => openMealModal(p.date, p.mealType, p.recipeId || null, p.id) });
     if (recipe) actions.push({ icon: '➕', label: tk('meal.act.again'), run: () => openMealModal(isoDate(new Date()), p.mealType, recipe.id) });
     if (!p.cooked) actions.push({ icon: '✓', label: tk('meal.markCooked'), run: () => markMealCookedNow(p.id, cardEl) });
+    if (recipe && typeof rpPlanLeftovers === 'function') actions.push({ icon: '🍲', label: tk('rp.leftovers.plan'), run: () => rpPlanLeftovers(recipe.id, p.date, p.mealType) });
     actions.push({
       icon: '🗑️', label: tk('meal.remove'), danger: true,
       run: () => {

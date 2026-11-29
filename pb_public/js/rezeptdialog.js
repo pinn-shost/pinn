@@ -26,9 +26,20 @@ document.querySelectorAll('.recipe-input-mode-btn').forEach(btn => {
 // "Petersilie nach Belieben") are not a mistake in the recipe and therefore trigger no notice.
 const TO_TASTE_BASICS = /^(?:(?:etwas|wenig|ein wenig|reichlich|ggf\.?|evtl\.?)\s+)?(?:(?:schwarzer|weißer|weisser|bunter|frisch(?:er)? gemahlener|gemahlener|grobes|grober|feines|jod-?)\s+)*(?:Salz|Meersalz|Jodsalz|Steinsalz|Kräutersalz|Pfeffer|Muskat(?:nuss)?|Wasser|Eiswürfel)(?:\s*(?:,|und|&|\+|\/)\s*(?:(?:schwarzer|weißer|weisser|bunter|frisch(?:er)? gemahlener|gemahlener)\s+)*(?:Salz|Pfeffer|Muskat(?:nuss)?|Zucker))*(?:\s*[,(].*)?$/i;
 const TO_TASTE_PHRASES = /(?:^|[\s,(])(?:nach\s+(?:Geschmack|Belieben|Bedarf|Wahl)|n\.\s?B\.|n\.\s?G\.|zum\s+(?:Abschmecken|Würzen|Bestreuen|Bestäuben|Braten|Anbraten|Ausbacken|Frittieren|Einfetten|Fetten|Garnieren|Servieren|Dekorieren|Verzieren|Beträufeln|Bepinseln|Bestreichen|Kochen)|für\s+die\s+(?:Form|Arbeitsfläche|Pfanne)|optional|etwas)(?=$|[\s,.)])/i;
+// Since 1.170.0 also in all app languages: "to taste", "au goût", "q.b.", "по вкусу", "適量", "약간" …, and lines that only
+// name salt, pepper or water ("salt and pepper", "sel, poivre", "塩こしょう")
+const TO_TASTE_INTL = /(?:^|[\s,(（])(?:to taste|as needed|as required|for frying|for garnish|for serving|au goût|selon (?:le )?goût|à volonté|facultatif|pour la friture|al gusto|a gusto|c\/s|cantidad necesaria|para freír|q\.\s?b\.?|quanto basta|a gosto|naar smaak|naar wens|om te bakken|do smaku|według uznania|do smażenia|по вкусу|по желанию|для жарки|damak zevkine göre|isteğe göre|yeteri kadar|za smakiem|за смаком|за бажанням|для смаження|podle chuti|dle chuti|na smažení|efter smak|efter behov|till stekning|efter smag|til stegning|etter smak|etter behov|til steking|maun mukaan|tarpeen mukaan|paistamiseen|ízlés szerint|tetszés szerint|sütéshez)(?=$|[\s,.)）])|适量|適量|少许|少々|お好みで|약간|적당량|조금|기호에 따라/i;
+const TO_TASTE_WORDS = new Set(['salz', 'pfeffer', 'wasser', 'salt', 'pepper', 'water', 'sel', 'poivre', 'eau', 'sal', 'pimienta', 'agua', 'sale', 'pepe', 'acqua',
+  'pimenta', 'água', 'zout', 'peper', 'sól', 'pieprz', 'woda', 'соль', 'перец', 'вода', 'tuz', 'karabiber', 'su', 'сіль', 'перець', 'sůl', 'pepř', 'voda', 'peppar',
+  'vatten', 'peber', 'vand', 'vann', 'suola', 'pippuri', 'vesi', 'só', 'bors', 'víz', 'black', 'schwarzer', 'noir', 'negra', 'nero', 'preta', 'zwarte', 'czarny',
+  'чёрный', 'черный', 'чорний', 'černý', 'svartpeppar', 'sort', 'svart', 'musta', 'fekete', 'and', 'und', 'et', 'y', 'e', 'en', 'i', 'и', 'і', 've', 'a', 'och', 'og',
+  'ja', 'és', '&', '+', '/']);
 function isToTasteIngredient(line) {
   const t = line.trim();
-  return TO_TASTE_BASICS.test(t) || TO_TASTE_PHRASES.test(t);
+  if (TO_TASTE_BASICS.test(t) || TO_TASTE_PHRASES.test(t) || TO_TASTE_INTL.test(t)) return true;
+  const words = t.toLowerCase().replace(/[,;.()（）、]/g, ' ').split(/\s+/).filter(Boolean);
+  if (words.length && words.length <= 5 && words.every(w => TO_TASTE_WORDS.has(w))) return true;
+  return /^(?:[塩盐水胡椒こしょうコショウ和と・、]|소금|후추|물|및)+$/.test(t.replace(/\s+/g, ''));
 }
 
 function hasUnquantifiedIngredients(lines) {

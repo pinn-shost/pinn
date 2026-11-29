@@ -857,8 +857,11 @@ function pcookParseLine(line) {
   let s = raw, qty = null, unit = '';
   const q = parseLeadingQuantity(raw);
   if (q) { s = q.rest; qty = q.max; }
-  const um = s.match(/^([A-Za-zÄÖÜäöüß]+)\.?(?:\s+|$)/);
-  if (um && PCOOK_UNITS.has(um[1].toLowerCase())) { unit = um[1].toLowerCase(); s = s.slice(um[0].length); }
+  // units of all app languages (js/rezeptmengen.js, since 1.170.0); canonical id: g, kg, mg, ml, l, pc
+  const ru = typeof recipeUnitAt === 'function' ? recipeUnitAt(s) : null;
+  const um = ru ? null : s.match(/^([A-Za-zÄÖÜäöüß]+)\.?(?:\s+|$)/);
+  if (ru) { unit = ru.unit; s = s.slice(ru.len).replace(RECIPE_UNIT_OF, ''); }
+  else if (um && PCOOK_UNITS.has(um[1].toLowerCase())) { unit = um[1].toLowerCase(); s = s.slice(um[0].length); }
   s = s.split(/[,(;]| oder | or | – | - /)[0].trim();
   if (!s) return null;
   const words = pcookWords(s);
@@ -873,6 +876,8 @@ function pcookUnitDim(u) {
   if (x === 'ml') return ['ml', 1];
   if (x === 'l' || x === 'liter') return ['ml', 1000];
   if (x === 'cl') return ['ml', 10];
+  if (x === 'mg') return ['g', 0.001];
+  if (x === 'pc') return ['stk', 1];
   if (x === 'dl') return ['ml', 100];
   if (!x || x === 'stück' || x === 'stk' || x === 'st') return ['stk', 1];
   return null;

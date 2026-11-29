@@ -8,13 +8,14 @@
 //
 // Areas (AREAS below – later versions add more, the move itself needs no further changes):
 //   rezepte     recipes, recipeFavorites, recipeCategories        (since 1.104.0),
-//               recipeTrash (deleted recipes, kept 7 days)        (since 1.118.3)
+//               recipeTrash (deleted recipes, kept 7 days)        (since 1.118.3),
+//               recipeRatings, recipeNotes, recipeCollections, recipeMeta (since 1.170.0)
 //   essensplan  mealPlan                                           (since 1.104.0)
 //   einkauf     shoppingItems, shoppingHistory, shoppingLists, shoppingTransferred, shoppingPlans,
 //               shoppingListOrder, shoppingMealTarget, shoppingIngredientRules,
 //               shoppingCategoryOrder                              (since 1.105.0),
 //               shoppingReceiptRules, shoppingReceipts (e-receipts: learned assignments, receipts of the last 48 h;
-//               since 1.169.0)
+//               since 1.169.0), shoppingPrices (prices from e-receipts, since 1.170.0)
 //   vorrat      pantryItems, pantryCategories, pantryLocations, pantrySettings (since 1.105.0)
 //   pinnwand    pinboard                                           (since 1.106.0)
 //   listen      familyLists, listTemplates                         (since 1.106.0)
@@ -65,11 +66,11 @@
 
 const COL = "familien_bereiche";
 const AREAS = {
-    rezepte: ["recipes", "recipeFavorites", "recipeCategories", "recipeTrash"],
+    rezepte: ["recipes", "recipeFavorites", "recipeCategories", "recipeTrash", "recipeRatings", "recipeNotes", "recipeCollections", "recipeMeta"],
     essensplan: ["mealPlan"],
     einkauf: ["shoppingItems", "shoppingHistory", "shoppingLists", "shoppingTransferred", "shoppingPlans",
         "shoppingListOrder", "shoppingMealTarget", "shoppingIngredientRules", "shoppingCategoryOrder",
-        "shoppingReceiptRules", "shoppingReceipts"],
+        "shoppingReceiptRules", "shoppingReceipts", "shoppingPrices"],
     vorrat: ["pantryItems", "pantryCategories", "pantryLocations", "pantrySettings"],
     pinnwand: ["pinboard"],
     listen: ["familyLists", "listTemplates"],
