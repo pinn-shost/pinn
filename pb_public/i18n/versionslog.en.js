@@ -3,6 +3,11 @@
    language other than German. One entry per version of PINN_CHANGELOG: t = title, p = points in the same order
    (null = no translation, the German text is shown). Older versions are not translated. */
 window.PINN_CHANGELOG_EN = {
+  "1.174": {"t": "Vehicles becomes an add-on, the dashboard no longer keeps reloading", "p": [
+"Vehicles is an add-on now (stage 3 of the split, part 2). If you don\u2019t need vehicles, switch them off under \u201cSettings \u2192 Add-ons\u201d \u2013 the menu entry, the search and the vehicle choice in documents and contracts disappear.",
+"Nothing is lost for existing installations: the update sets the add-on up right away and keeps it switched on. Vehicles, log, bookings, documents and automatic tasks stay; while it is off, the data stays stored in Finance.",
+"Documents stay in the core of pinn.: contracts, home, vehicles and the chat keep their files there. For contributors: the shared popups and form building blocks now live in a file of their own, and a new guide in the folder \u201caddons\u201d on GitHub explains how to build your own add-ons.",
+"Since 1.172 the family dashboard on the PC reloaded the page again and again (the add-ons asked for data already on the profile selection). Fixed \u2013 in addition Health no longer asks the server again right away after an error."]},
   "1.173": {"t": "Own banners, school & daycare and pets become add-ons", "p": [
 "Own banners: the pages of vehicles, home, health, pets and the profile of every person now have a small picture button at the top. Per banner you choose \u201cStandard\u201d, an own photo (with an adjustable section) or \u2013 for health and pets \u2013 the animated banner of earlier versions (\u201cClassic\u201d). The choice applies to the whole family and can be set back to standard at any time.",
 "School & daycare and pets are add-ons now (stage 3 of the split, part 1). They can be switched off one by one under \u201cSettings \u2192 Add-ons\u201d \u2013 tabs, cards, shortcut and reminders disappear then.",

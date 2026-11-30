@@ -86,12 +86,16 @@ function localizeServerAnswer(data) {
 }
 async function apiFetch(url, opts = {}) {
   const headers = { ...(opts.headers || {}) };
-  if (pb.authStore.token) headers['Authorization'] = pb.authStore.token;
+  const signedIn = !!pb.authStore.token;
+  if (signedIn) headers['Authorization'] = pb.authStore.token;
   const res = await fetch(url, { ...opts, headers });
   try {
     const json = res.json.bind(res);
     res.json = async () => localizeServerAnswer(await json());
   } catch (e) { /* read-only Response: messages stay German */ }
+  // without a login there is no session that could have expired (sign-in screen, profile selection of the dashboard):
+  // a 401 then is just the answer – reloading here made the family dashboard reload again and again (1.174.0)
+  if (res.status === 401 && !signedIn) return res;
   if (res.status === 401 && res.headers.get('X-Pinn-Abgemeldet') === '1') { handleRemoteLogout(); return res; }
   if (res.status === 401 && !authExpiredHandled) {
     authExpiredHandled = true;

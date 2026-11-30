@@ -94,7 +94,6 @@ async function bootApp() {
   ntStart(); // Bell: open expenses of planned shopping trips, news; supply shop addresses later
   if (!guest) loadAusgaben(); // load Finances in the background (and submit anything booked offline)
   if (!guest) docStart(); // Documents: submit anything filed offline
-  if (!guest) fzStart(); // Vehicles: create a task for due inspection (HU), service, tyre change …
   setInterval(() => syncAppleCalendarFile(false), 60 * 1000); // check for changes every 60 s
   setInterval(() => { if (document.visibilityState === 'visible') loadAufgaben(); }, 60 * 1000); // tasks from other devices
   setInterval(pullRemoteChanges, 60 * 1000); // fetch changes from other devices

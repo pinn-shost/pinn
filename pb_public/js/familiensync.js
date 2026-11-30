@@ -55,7 +55,6 @@ function rerenderAfterRemoteChange() {
     if (currentView === 'haus') renderHouse();
     if (currentView === 'finanzen') renderFinance();
     if (currentView === 'dokumente') renderDocuments();
-    if (currentView === 'fahrzeuge') renderVehicles();
     if (currentView === 'familie') renderFamily();
     if (typeof paSync === 'function') paSync(); // add-ons (e.g. the board) redraw what they show (since 1.172.0)
     refreshOverviewTiles();

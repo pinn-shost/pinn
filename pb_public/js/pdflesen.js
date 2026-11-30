@@ -280,11 +280,11 @@ async function docAutofillFromPdf(file) {
   const set = (id, val) => { const el = document.getElementById(id); if (el && !el.value.trim() && val) { el.value = val; return true; } return false; };
   // Category only for new documents and only as long as none has been chosen manually
   // Recognise the vehicle by licence plate or VIN
-  const fzHit = (!isCurrentUserGuest() && finance) ? fzMatchVehicleInText(lines.map(l => l.text).join('\n')) : null;
+  const fzHit = (!isCurrentUserGuest() && finance) ? paCall('vehicles.matchInText', lines.map(l => l.text).join('\n')) : null; // add-on "fahrzeuge"
   if (fzHit && !docDraft.vehTouched && !docDraft.vehicles.includes(fzHit.id)) {
     docDraft.vehicles = [fzHit.id];
     if (docDraft.isNew && !docDraft.catTouched && !r.category) r.category = 'fahrzeuge';
-    filled.push(tk('pdf.field.vehicle', { name: fzName(fzHit) }));
+    filled.push(tk('pdf.field.vehicle', { name: docVehName(fzHit) }));
   }
   if (docDraft.isNew && !docDraft.catTouched && r.category && docCategories().some(c => c.id === r.category) && docDraft.catId !== r.category) {
     docDraft.catId = r.category;

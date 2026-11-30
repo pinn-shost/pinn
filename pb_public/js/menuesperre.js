@@ -29,7 +29,7 @@ var MLS_KEY = 'pinn.menuesperre';
 var MLS_VIEWS = [
   ['uebersicht', 'nav.overview'], ['termine', 'nav.calendar'],
   ['aufgaben', 'nav.tasks'], ['familie', 'nav.family'], ['rezepte', 'nav.recipes'], ['vorrat', 'nav.pantry'],
-  ['einkauf', 'nav.lists'], ['finanzen', 'nav.finance'], ['dokumente', 'nav.documents'], ['fahrzeuge', 'nav.vehicles'],
+  ['einkauf', 'nav.lists'], ['finanzen', 'nav.finance'], ['dokumente', 'nav.documents'],
   ['haus', 'nav.home'],
 ];
 var MLS_AWAY_KEY = 'pinn.menuesperre.weg';

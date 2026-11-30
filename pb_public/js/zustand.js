@@ -44,7 +44,6 @@ const ALL_MENU_TABS = [
   { id: 'familie', get icon() { return PINN_I18N.famIcon(); }, key: 'nav.family', get label() { return tk(this.key); } },
   { id: 'finanzen', icon: '💶', key: 'nav.finance', get label() { return tk(this.key); } },
   { id: 'dokumente', icon: '🗂️', key: 'nav.documents', get label() { return tk(this.key); } },
-  { id: 'fahrzeuge', icon: '🚗', key: 'nav.vehicles', get label() { return tk(this.key); } },
   { id: 'haus', icon: '🏡', key: 'nav.home', get label() { return tk(this.key); } },
 ];
 // Finances: predefined categories (can be changed/extended in the finance settings)

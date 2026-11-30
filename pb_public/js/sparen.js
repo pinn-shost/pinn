@@ -85,7 +85,7 @@ function finLinkLabel(link) {
     const d = finDepot(l.id);
     return d ? finDepotLabel(d) : '';
   }
-  if (l.type === 'fahrzeug') return fzLinkLabel(l.id);
+  if (l.type === 'fahrzeug') return paCall('vehicles.linkLabel', l.id) || ''; // add-on "fahrzeuge" (since 1.174.0)
   const m = memberById(l.id);
   return m ? memberSelfTk(m, 'depot.forName') : '';
 }

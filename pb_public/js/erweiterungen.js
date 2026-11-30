@@ -1,4 +1,4 @@
-/* pinn. – Add-ons: interface and loader (js/erweiterungen.js, since 1.171.0; interface version 2 since 1.172.0)
+/* pinn. – Add-ons: interface and loader (js/erweiterungen.js, since 1.171.0; interface version 2 since 1.172.0, 3 since 1.174.0)
    Classic script, no build step: shares the global scope with the other files in js/. Loaded right before js/ausblick.js.
 
    The server says which add-ons are switched on (GET /api/pinn/erweiterungen/laden, pb_hooks/pinn-erweiterungen.js). This file
@@ -33,6 +33,14 @@
                         bell (pb_hooks/pinn-hinweise.js) of types the add-on records itself; h = { nm, n, first, listNames, q, k }
        tiles[].legacyId / shortcuts[].legacyId   id the tile / shortcut had while the function was part of the core (keeps the
                         saved order and the hidden tiles of everybody); shortcuts[].sheet(body) = own quick window
+     since 1.174.0 (interface version 3):
+       manifest client.view.before   the menu entry goes right in front of that view of pinn. (e.g. "haus"), otherwise after "after"
+       provides "resume.<view>"      details of an own page for "continue where you left off" (js/fortsetzen.js); the add-on takes
+                        them back with resumeTake(<view>) when its page opens
+       providers the core asks:  "vehicles.*" (Vehicles add-on: list, get, name, open, forDoc, setDocVehicles … – used by Documents,
+                        Contracts, Finance, the bell and the PDF reader; see addons/fahrzeuge/COMPATIBILITY.md)
+       Nothing is drawn by an add-on before the app has started (sign-in screen, profile selection of the family dashboard):
+       its ready() and the redraw of the overview wait for paAppReady.
      Elements of the core that only make sense with an add-on carry data-addon-only="<id>" – they are hidden without it.
    Every call into an add-on is guarded: a faulty add-on can only make its own parts disappear, never break the app. */
 
@@ -117,11 +125,15 @@ function paMountPage(v, id) {
 }
 function paMountNav(v, id) {
   if (document.querySelector('.nav-item[data-view="' + v.id + '"]')) return;
-  // after: one view or a list ("pinnwand,uebersicht") - the first one that is in the menu
+  // before (since 1.174.0): the entry goes right in front of that view (e.g. "haus"); after: one view or a list
+  // ("pinnwand,uebersicht") - the first one that is in the menu
+  let before = null;
+  String(v.before || '').split(',').filter(Boolean).some(b => { before = document.querySelector('.nav-item[data-view="' + b + '"]:not([data-addon])'); return !!before; });
   const afterList = String(v.after || '').split(',').filter(Boolean);
   let ref = null;
   afterList.some(a => { ref = document.querySelector('.nav-item[data-view="' + a + '"]'); return !!ref; });
   ref = ref || document.querySelector('#sidebarScroll > .nav-item[data-view="haus"]') || document.querySelector('.nav-item[data-view]');
+  if (before) ref = before;
   if (!ref || !ref.parentNode) return;
   const btn = document.createElement('button');
   btn.type = 'button';
@@ -136,7 +148,7 @@ function paMountNav(v, id) {
   label.textContent = paName(id);
   btn.appendChild(label);
   btn.addEventListener('click', () => setView(v.id));
-  ref.parentNode.insertBefore(btn, ref.nextSibling);
+  ref.parentNode.insertBefore(btn, before ? ref : ref.nextSibling);
 }
 // Texts of the menu entries after a change of the language or after the add-on registered its own label
 function paRelabel() {
@@ -257,8 +269,18 @@ function paRegister(def) {
   paSafe(() => { if (Array.isArray(def.lockSubs) && def.view) { const v = paViewOf(def.id); if (v) MLS_SUBS[v.id] = def.lockSubs.filter(x => Array.isArray(x) && x[0]); } });
   paRelabel();
   paToggleOnly();
-  // the app has started already: ready() at once (otherwise paAppReady calls it)
-  if (paIsReady) paCallReady(def);
+  // the address of the page asks for this add-on (?<param>=…)
+  paStartLink(def);
+  // Before the app has started (sign-in screen, profile selection of the family dashboard) nothing is drawn:
+  // drawing the overview there asked the server for data without a login – the answer 401 made the
+  // dashboard reload again and again (fixed in 1.174.0). paAppReady catches up on it.
+  if (!paIsReady) return true;
+  paCallReady(def);
+  paAfterRegister(def);
+  return true;
+}
+// Draw what a newly registered add-on adds to pinn. (only once the app has started)
+function paAfterRegister(def) {
   paSafe(() => {
     if (!def.outlook || typeof abRenderBanner !== 'function') return;
     abRenderBanner();
@@ -269,11 +291,8 @@ function paRegister(def) {
   const v = paViewOf(def.id);
   if (v && paPendingResume === v.id) { paPendingResume = ''; setTimeout(() => paSafe(() => setView(v.id)), 0); }
   else if (v && currentView === v.id) setTimeout(() => paSafe(() => setView(v.id)), 0);
-  // the address of the page asks for this add-on (?<param>=…)
-  paStartLink(def);
   paSafe(() => { if (typeof refreshOverviewTiles === 'function') refreshOverviewTiles(); });
   paSafe(() => { if (currentView === 'einstellungen') paRenderSettingsCards(); });
-  return true;
 }
 function paViewOf(id) {
   const k = Object.keys(paViews).find(x => paViews[x].addon === id);
@@ -301,8 +320,10 @@ function paCallReady(def) {
 }
 // The app has started and the family data is there (js/appstart.js)
 function paAppReady() {
+  if (paIsReady) return;
   paIsReady = true;
   Object.keys(paDefs).forEach(id => paCallReady(paDefs[id]));
+  Object.keys(paDefs).forEach(id => paAfterRegister(paDefs[id]));
 }
 // The family data changed (js/familiensync.js): every switched-on add-on may redraw what it shows
 function paSync() {
@@ -379,7 +400,7 @@ function paBellLink(a, q) {
 }
 
 window.pinnAddon = {
-  version: 2,
+  version: 3,
   register: paRegister,
   isOn: (id) => !!paEntry(id),
   lang: paLang,

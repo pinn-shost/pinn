@@ -196,7 +196,7 @@ function docsChanged() {
     if (currentView === 'dokumente') renderDocuments();
     const dm = document.getElementById('docDetailModal');
     if (docDetailId && dm && !dm.classList.contains('hidden')) renderDocDetail();
-    if (currentView === 'fahrzeuge' && typeof fzTab !== 'undefined' && fzTab === 'liste' && fzDetailId) renderVehicles();
+    paCall('vehicles.docsChanged'); // add-on "fahrzeuge": the open vehicle shows its documents
     if (currentView === 'haus') renderHouse();
   } catch (e) { /* page not ready yet */ }
 }
@@ -548,7 +548,7 @@ function docFinRowsHtml(list) {
     const t = finDocType(fd.typ);
     let ref = '';
     if (/^vertrag:/.test(fd.bezug)) { const c = vtContract(fd.bezug.slice(8)); ref = c ? (tk('doc.contract') + ' ') + (c.name || '') : tk('contract.docType.doc'); }
-    else if (/^fahrzeug:/.test(fd.bezug)) { const fv = fzVehicle(fd.bezug.slice(9)); ref = fv ? (tk('vehicle.vehicle2') + ' ') + fzName(fv) : tk('search.type.vehicle'); }
+    else if (/^fahrzeug:/.test(fd.bezug)) { const fv = docVehGet(fd.bezug.slice(9)); ref = fv ? (tk('vehicle.vehicle2') + ' ') + docVehName(fv) : tk('search.type.vehicle'); }
     else if (/^ausgabe:/.test(fd.bezug)) { const e = ausgaben.find(x => x.id === fd.bezug.slice(8)); ref = e ? (tk('doc.expense') + ' ') + (e.title || fmtEur(e.amount)) : tk('doc.receiptExpense'); }
     const meta = [t.label, ref, vtFmt(fd.datum)].filter(Boolean).join(' · ');
     const icon = docIsImageName(fd.datei) ? '🖼️' : t.icon;
@@ -563,15 +563,24 @@ function docFinRowsHtml(list) {
       </a>`;
   }).join('');
 }
+// Vehicles are the add-on "fahrzeuge" since 1.174.0: these small helpers ask it through the add-on interface
+// (without the add-on: no vehicles, the vehicle parts of the documents stay hidden)
+function docVehList() { return paCall('vehicles.list') || []; }
+function docVehGet(id) { return id ? (paCall('vehicles.get', id) || null) : null; }
+function docVehForDoc(docId) { return paCall('vehicles.forDoc', docId) || []; }
+function docVehName(v) { return paCall('vehicles.name', v) || ''; }
+function docVehIcon(v) { return paCall('vehicles.icon', v) || '🚗'; }
+function docVehPlate(p) { return paCall('vehicles.plateText', p) || String(p || '').toUpperCase().trim(); }
+function docVehArchived(v) { return !!paCall('vehicles.isArchived', v); }
 // Linked vehicles of a document as a short text (e.g. "🚗 Golf")
 function docVehicleNames(docId) {
-  if (isCurrentUserGuest() || typeof fzVehiclesForDoc !== 'function') return '';
-  return fzVehiclesForDoc(docId).map(v => fzIcon(v) + ' ' + fzName(v)).join(', ');
+  if (isCurrentUserGuest()) return '';
+  return docVehForDoc(docId).map(v => docVehIcon(v) + ' ' + docVehName(v)).join(', ');
 }
 function docMatchesSearch(d, q) {
   if (!q) return true;
   const cat = docCategory(d.kategorie);
-  const veh = isCurrentUserGuest() ? [] : fzVehiclesForDoc(d.id).flatMap(v => [fzName(v), fzPlateText(v.plate), v.make, v.model]);
+  const veh = isCurrentUserGuest() ? [] : docVehForDoc(d.id).flatMap(v => [docVehName(v), docVehPlate(v.plate), v.make, v.model]);
   const hay = [d.titel, d.aussteller, d.notiz, i18nT(cat.label), docMemberName(d.mitglied), vtFmt(d.datum), ...veh, ...(d.dateien || []).map(docFileLabel)].join(' ').toLowerCase();
   return q.split(/\s+/).filter(Boolean).every(w => hay.includes(w));
 }
@@ -823,13 +832,13 @@ function renderDocDetail() {
   }
 
   // Linked vehicles (tapping opens the vehicle)
-  const vlinks = isCurrentUserGuest() ? [] : fzVehiclesForDoc(d.id);
+  const vlinks = isCurrentUserGuest() ? [] : docVehForDoc(d.id);
   const vehHtml = vlinks.length ? `
     <h4 class="vt-detail-h">${tk('contract.vehicle')}</h4>
     <div class="flex flex-col gap-1.5">${vlinks.map(v => `
       <button type="button" class="fin-doc-row flex items-center gap-2.5 rounded-xl border border-ink/10 px-2.5 py-2 text-left w-full" data-docveh="${escapeHtml(v.id)}">
-        <span class="text-xl leading-none shrink-0">${escapeHtml(fzIcon(v))}</span>
-        <span class="min-w-0 flex-1"><span class="block text-sm font-medium truncate">${escapeHtml(fzName(v))}</span><span class="block text-[11px] text-ink/45 truncate">${escapeHtml([v.plate ? fzPlateText(v.plate) : '', fzIsArchived(v) ? tk('doc.archived') : '', tk('doc.openVehicle')].filter(Boolean).join(' · '))}</span></span>
+        <span class="text-xl leading-none shrink-0">${escapeHtml(docVehIcon(v))}</span>
+        <span class="min-w-0 flex-1"><span class="block text-sm font-medium truncate">${escapeHtml(docVehName(v))}</span><span class="block text-[11px] text-ink/45 truncate">${escapeHtml([v.plate ? docVehPlate(v.plate) : '', docVehArchived(v) ? tk('doc.archived') : '', tk('doc.openVehicle')].filter(Boolean).join(' · '))}</span></span>
         <span class="shrink-0 text-ink/30 text-sm">›</span>
       </button>`).join('')}</div>` : '';
   const canShare = !!(navigator.share && d.dateien && d.dateien.length && !d.pending);
@@ -867,7 +876,7 @@ function renderDocDetail() {
   document.getElementById('docDetailEditBtn').addEventListener('click', () => { const id = d.id; closeDocDetail(); openDocEditModal(id); });
   const renew = document.getElementById('docRenewBtn');
   if (renew) renew.addEventListener('click', () => { const id = d.id; closeDocDetail(); docOpenRenew(id); });
-  body.querySelectorAll('[data-docveh]').forEach(b => b.addEventListener('click', () => { const vid = b.dataset.docveh; closeDocDetail(); fzOpenVehicle(vid); }));
+  body.querySelectorAll('[data-docveh]').forEach(b => b.addEventListener('click', () => { const vid = b.dataset.docveh; closeDocDetail(); paCall('vehicles.open', vid); }));
   const shareBtn = document.getElementById('docShareBtn');
   if (shareBtn) shareBtn.addEventListener('click', () => docShare(d, shareBtn));
   const docChatBtn = document.getElementById('docChatBtn');
@@ -1031,7 +1040,7 @@ function openDocEditModal(id = null, opts = {}) {
   const catId = d ? docCategory(d.kategorie).id
     : pre ? docCategory(pre.catId).id
     : ((docFilterCategory && docFilterCategory !== DOC_FIN_FILTER) ? docFilterCategory : (docCategories()[0] || { id: 'sonstiges' }).id);
-  const vehIds = d ? fzVehiclesForDoc(d.id).map(v => v.id) : (pre ? (pre.vehicles || []).filter(x => fzVehicle(x)) : []);
+  const vehIds = d ? docVehForDoc(d.id).map(v => v.id) : (pre ? (pre.vehicles || []).filter(x => docVehGet(x)) : []);
   docDraft = {
     isNew: !d,
     catId,
@@ -1057,9 +1066,9 @@ function openDocEditModal(id = null, opts = {}) {
     autoExpiry: pre ? (pre.gueltig_bis || '') : '',
     hsRef: pre && pre.hsRef ? String(pre.hsRef) : '', // House: link (home:/log:/defect:<ID>)
   };
-  const preVeh = pre && vehIds.length ? fzVehicle(vehIds[0]) : null;
+  const preVeh = pre && vehIds.length ? docVehGet(vehIds[0]) : null;
   document.getElementById('docPdfInfo').classList.add('hidden');
-  document.getElementById('docEditTitle').textContent = d ? tk('doc.editDocument') : (preVeh ? (tk('home.newDocument') + ' ') + fzName(preVeh) : tk('doc.newDocument'));
+  document.getElementById('docEditTitle').textContent = d ? tk('doc.editDocument') : (preVeh ? (tk('home.newDocument') + ' ') + docVehName(preVeh) : tk('doc.newDocument'));
   document.getElementById('docTitleInput').value = d ? d.titel : (pre ? pre.titel : '');
   const memSel = document.getElementById('docMemberSelect');
   memSel.innerHTML = ('<option value="">' + tk('doc.wholeFamily3') + '</option>') + members.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(memberLabel(m))}</option>`).join('');
@@ -1136,7 +1145,7 @@ function renderDocCategoryPicker() {
 // Category "Auto & Fahrzeuge" (cars & vehicles) and only one active vehicle: assign it right away
 function docSuggestVehicle() {
   if (!docDraft || docDraft.vehTouched || docDraft.vehicles.length || docDraft.catId !== 'fahrzeuge') return;
-  const act = fzActiveVehicles();
+  const act = docVehList().filter(v => !docVehArchived(v));
   if (act.length !== 1) return;
   docDraft.vehicles = [act[0].id];
   renderDocVehiclePicker();
@@ -1147,11 +1156,11 @@ function renderDocVehiclePicker() {
   const box = document.getElementById('docVehiclePicker');
   const info = document.getElementById('docVehicleInfo');
   if (!wrap || !docDraft) return;
-  const list = (finance && !isCurrentUserGuest()) ? fzVehicles().filter(v => !fzIsArchived(v) || docDraft.vehicles.includes(v.id)) : [];
+  const list = (finance && !isCurrentUserGuest()) ? docVehList().filter(v => !docVehArchived(v) || docDraft.vehicles.includes(v.id)) : [];
   wrap.classList.toggle('hidden', !list.length);
   if (!list.length) { box.innerHTML = ''; return; }
   box.innerHTML = list.map(v => `
-    <button type="button" class="pantry-chip px-2.5 py-1.5 rounded-lg border border-ink/15 text-xs text-ink/70 transition ${docDraft.vehicles.includes(v.id) ? 'active' : ''}" data-veh="${escapeHtml(v.id)}">${escapeHtml(fzIcon(v) + ' ' + fzName(v) + (v.plate ? ' · ' + fzPlateText(v.plate) : '') + (fzIsArchived(v) ? ' (' + tk('doc.archived') + ')' : ''))}</button>`).join('');
+    <button type="button" class="pantry-chip px-2.5 py-1.5 rounded-lg border border-ink/15 text-xs text-ink/70 transition ${docDraft.vehicles.includes(v.id) ? 'active' : ''}" data-veh="${escapeHtml(v.id)}">${escapeHtml(docVehIcon(v) + ' ' + docVehName(v) + (v.plate ? ' · ' + docVehPlate(v.plate) : '') + (docVehArchived(v) ? ' (' + tk('doc.archived') + ')' : ''))}</button>`).join('');
   box.querySelectorAll('[data-veh]').forEach(b => b.addEventListener('click', () => {
     const vid = b.dataset.veh;
     docDraft.vehTouched = true;
@@ -1330,15 +1339,15 @@ async function saveDocFromModal() {
     btn.disabled = false;
   }
   // Vehicles: maintain the assignment in both directions, hand the details back to the vehicle
-  const vehIds = docDraft.vehicles.filter(x => fzVehicle(x));
+  const vehIds = docDraft.vehicles.filter(x => docVehGet(x));
   const fzTyp = docDraft.fzTyp;
   const docHsRef = docDraft.hsRef;
   let fzNotes = [];
   let fzChanged = false;
   if (finance) {
-    fzChanged = fzSetDocVehicles(id, vehIds);
-    if (fzTyp && vehIds.length) fzNotes = fzApplyDocToVehicle(vehIds[0], fzTyp, fields);
-    if (fzChanged || fzNotes.length) fzAfterChange();
+    fzChanged = !!paCall('vehicles.setDocVehicles', id, vehIds);
+    if (fzTyp && vehIds.length) fzNotes = paCall('vehicles.applyDoc', vehIds[0], fzTyp, fields) || [];
+    if (fzChanged || fzNotes.length) paCall('vehicles.afterChange');
     // House: uploaded at the home, at an invoice or at a defect
     if (docDraft.hsRef && hsLinkDoc(docDraft.hsRef, id)) hsAfterChange();
   }
@@ -1356,7 +1365,7 @@ async function deleteDocFromModal() {
   const d = docById(docEditId);
   if (!d || !confirm(tk('doc.confirmDeleteDoc', { name: d.titel || tk('search.type.doc') }))) return;
   await docEnqueueDelete(d);
-  if (finance && fzSetDocVehicles(d.id, [])) fzAfterChange();
+  if (finance && paCall('vehicles.setDocVehicles', d.id, [])) paCall('vehicles.afterChange');
   if (finance && hsUnlinkDoc(d.id)) hsAfterChange();
   closeDocEditModal();
   renderDocuments();

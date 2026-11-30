@@ -106,7 +106,8 @@ function resumeSnapshot() {
     if (currentView === 'einkauf') s.lists = { tab: listsTab, detail: listsDetailId || '', shop: currentShoppingListId || '' };
   } catch (e) { /* lists not loaded */ }
   try { if (currentView === 'haus') s.houseTab = hsTab; } catch (e) { /* home not loaded */ }
-  try { if (currentView === 'fahrzeuge') s.vehicles = { tab: fzTab, detail: fzDetailId || '' }; } catch (e) { /* vehicles not loaded */ }
+  // page of an add-on: its own details (provider "resume.<view>", e.g. the add-on "fahrzeuge" since 1.174.0)
+  try { if (typeof paViewInfo === 'function' && paViewInfo(currentView)) { const x = paCall('resume.' + currentView); if (x && typeof x === 'object') s.addon = x; } } catch (e) { /* add-on not loaded */ }
   return s;
 }
 
@@ -187,12 +188,8 @@ function resumeRestore() {
     }
   } catch (e) { /* lists not ready */ }
   try { if (view === 'haus' && typeof s.houseTab === 'string') hsTab = s.houseTab; } catch (e) { /* ignore */ }
-  try {
-    if (view === 'fahrzeuge' && s.vehicles) {
-      if (['liste', 'bilanz', 'rechner'].includes(s.vehicles.tab)) fzTab = s.vehicles.tab;
-      fzDetailId = s.vehicles.detail || null;
-    }
-  } catch (e) { /* ignore */ }
+  // details of an add-on page: the add-on takes them when its page opens (resumeTake); until 1.173 Vehicles stored them as "vehicles"
+  resumeAddonState = { view, data: s.addon || (view === 'fahrzeuge' ? s.vehicles : null) || null };
   const changed = view !== 'uebersicht';
   if (changed) setView(view);
   else { try { applyMobileOverviewTab(); } catch (e) { /* ignore */ } }
@@ -201,6 +198,15 @@ function resumeRestore() {
     return true;
   }
   return changed;
+}
+
+// The noted details of an add-on page, once (the add-on calls this when its page opens; null = nothing noted)
+let resumeAddonState = null;
+function resumeTake(view) {
+  const st = resumeAddonState;
+  if (!st || st.view !== view) return null;
+  resumeAddonState = null;
+  return st.data && typeof st.data === 'object' ? st.data : null;
 }
 
 // Keep the note up to date: when the app goes to the background or the page is left

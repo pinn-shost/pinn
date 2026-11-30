@@ -1285,7 +1285,7 @@ function openExpenseModal({ expense = null, recurring = null, asRecurring = fals
   // Costs of a contract: changes go through the contract (Finance → Contracts)
   if (recurring && recurring.contract && vtContract(recurring.contract)) { openContractDetail(recurring.contract); return; }
   // Fuel, workshop & co. from „Fahrzeuge“: changes go through the vehicle entry
-  if (expense && fzLogById(expense.id)) { fzOpenLogModal({ logId: expense.id }); return; }
+  if (expense && paCall('vehicles.logById', expense.id)) { paCall('vehicles.openLog', { logId: expense.id }); return; }
   editingExpenseId = expense ? expense.id : null;
   editingRecurringId = recurring ? recurring.id : null;
   const isRec = !!recurring || asRecurring;

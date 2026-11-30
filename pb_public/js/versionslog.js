@@ -22,6 +22,15 @@
    ========================================================== */
 const PINN_CHANGELOG = [
   {
+    v: '1.174', datum: '30.11.2026', titel: 'Fahrzeuge werden ein Add-on, Dashboard lädt nicht mehr ständig neu',
+    punkte: [
+      ['neu', 'Fahrzeuge sind jetzt ein Add-on (Stufe 3 der Aufteilung, Teil 2). Wer keine Fahrzeuge braucht, schaltet sie unter „Einstellungen → Add-ons“ aus – dann verschwinden Menüpunkt, Suche und die Fahrzeug-Auswahl in Dokumenten und Verträgen.'],
+      ['info', 'Wer pinn. schon nutzt, verliert nichts: Beim Update wird das Add-on gleich mit eingerichtet und bleibt eingeschaltet. Fahrzeuge, Fahrtenbuch, Buchungen, Dokumente und automatische Aufgaben bleiben; ausgeschaltet bleiben die Daten in den Finanzen gespeichert.'],
+      ['info', 'Dokumente bleiben im Kern von pinn.: Verträge, Zuhause, Fahrzeuge und der Chat legen ihre Dateien dort ab. Für Mitwirkende: die gemeinsamen Fenster und Formular-Bausteine liegen jetzt in einer eigenen Datei, und eine neue Anleitung im Ordner „addons“ auf GitHub erklärt, wie man eigene Add-ons baut.'],
+      ['fix', 'Das Familien-Dashboard am PC lud die Seite seit 1.172 ununterbrochen neu (die Add-ons fragten schon in der Profilauswahl Daten ab). Behoben – zusätzlich fragt die Gesundheit nach einem Fehler nicht mehr sofort erneut beim Server nach.'],
+    ],
+  },
+  {
     v: '1.173', datum: '30.11.2026', titel: 'Eigene Banner, Schule & Kita und Haustiere werden Add-ons',
     punkte: [
       ['neu', 'Eigene Banner: Oben auf den Seiten von Fahrzeugen, Zuhause, Gesundheit, Haustieren und im Profil jeder Person sitzt jetzt ein kleiner Bild-Knopf. Damit wählt ihr pro Banner „Standard“, ein eigenes Foto (mit verschiebbarem Ausschnitt) oder – bei Gesundheit und Haustieren – den bewegten Banner früherer Versionen („Klassisch“). Die Wahl gilt für die ganze Familie und lässt sich jederzeit auf Standard zurückstellen.'],

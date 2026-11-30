@@ -205,5 +205,12 @@ function pnClassicPetHtml(species) {
   return pnClassicPetsHtml([{ species: species }, { species: species }]);
 }
 
+// Night for the scenes of the banners (vehicle, home …): the home's own rule if Home is there, otherwise fixed times
+function fzSceneIsNight() {
+  if (typeof hsIsNight === 'function') { try { return hsIsNight(); } catch (e) { /* fall back to fixed times */ } }
+  const h = new Date().getHours();
+  return h >= 20 || h < 6;
+}
+
 // Marks this file as loaded – the start check in index.html reports missing app files
 (window.PINN_PARTS = window.PINN_PARTS || []).push('banner');

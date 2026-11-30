@@ -322,7 +322,7 @@ function vtApplyCancelToRecurring(c) {
 function vtAfterChange() {
   Promise.resolve(persistState()).then(vtScheduleServerCheck).catch(() => { /* to be supplied later */ });
   if (currentView === 'finanzen') renderFinance();
-  if (currentView === 'fahrzeuge') renderVehicles();
+  paCall('vehicles.render'); // add-on "fahrzeuge" (since 1.174.0)
   if (currentView === 'haus') renderHouse();
   renderFinRecurringEditor();
   refreshOverviewTiles();
@@ -389,8 +389,7 @@ function finDocsChanged() {
     if (vtDetailId && dm && !dm.classList.contains('hidden')) renderContractDetail();
     const em = document.getElementById('expenseModal');
     if (em && !em.classList.contains('hidden')) renderExpenseDocs();
-    if (currentView === 'fahrzeuge' && fzTab === 'liste' && fzDetailId) renderVehicles();
-    if (fzModalState && fzModalState.mode === 'log') fzRenderLogDocs();
+    paCall('vehicles.docsChanged'); // add-on "fahrzeuge": vehicle page and receipts of an open entry
   } catch (e) { /* finance not ready yet */ }
 }
 function finDocBaseUrl(path) {
@@ -578,9 +577,8 @@ async function onFinDocFilesChosen(e) {
   finDocPick = null;
   if (!target || !files.length) return;
   if (target.mode === 'fzlog-new') {
-    // New vehicle entry: receipts are uploaded after saving
-    fzLogPending = fzLogPending.concat(files).slice(0, 10);
-    fzRenderLogDocs();
+    // New vehicle entry (add-on "fahrzeuge"): receipts are uploaded after saving
+    paCall('vehicles.pendingDocs', files);
     return;
   }
   if (target.mode === 'expense' && !(editingExpenseId && expenseModalMode.existing)) {
@@ -774,10 +772,10 @@ function vtAutoLink() {
     }
   });
   // Vehicles: vehicle tax
-  (typeof fzVehicles === 'function' ? fzVehicles() : []).forEach(v => {
+  (paCall('vehicles.list') || []).forEach(v => {
     const r = recById(v.taxRecId);
     if (!r) return;
-    attach('fz-steuer:' + v.id, [r], () => ({ name: tk('vehicle.vehicleTax') + ' · ' + fzName(v), provider: tk('vehicle.customsOffice'), category: 'abgaben', fixkosten: true, vehicle: v.id }));
+    attach('fz-steuer:' + v.id, [r], () => ({ name: tk('vehicle.vehicleTax') + ' · ' + paCall('vehicles.name', v), provider: tk('vehicle.customsOffice'), category: 'abgaben', fixkosten: true, vehicle: v.id }));
   });
   // Other recurring expenses that are clearly taxes or levies
   recurring.filter(r => free(r) && r.category !== FIN_SAVINGS_CATEGORY && finRecurringAmountFor(r, today) > 0 && VT_ABGABE_RE.test(String(r.title || '')))
@@ -1050,7 +1048,7 @@ function renderContractDetail() {
         <div class="text-xs text-ink/50 truncate">${escapeHtml([c.provider, i18nT(cat.label)].filter(Boolean).join(' · '))}</div>
       </div>
     </div>
-    ${c.vehicle && fzVehicle(c.vehicle) ? `<button type="button" data-act="fz-open" class="mb-3 inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-ink/15 text-xs text-ink/70 hover:text-pine hover:border-pine transition">${escapeHtml(fzKind(fzVehicle(c.vehicle).kind).icon)} ${escapeHtml(fzShortName(fzVehicle(c.vehicle)))} ›</button>` : ''}
+    ${c.vehicle && paCall('vehicles.get', c.vehicle) ? `<button type="button" data-act="fz-open" class="mb-3 inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-ink/15 text-xs text-ink/70 hover:text-pine hover:border-pine transition">${escapeHtml(paCall('vehicles.icon', paCall('vehicles.get', c.vehicle)) || '🚗')} ${escapeHtml(paCall('vehicles.shortName', paCall('vehicles.get', c.vehicle)) || '')} ›</button>` : ''}
     <div class="vt-status-box ${v.tone} mb-4">
       <div class="text-sm font-semibold">${escapeHtml(i18nT(v.label))}</div>
       ${v.sub ? `<div class="text-xs opacity-80">${escapeHtml(v.sub)}</div>` : ''}
@@ -1096,7 +1094,7 @@ function renderContractDetail() {
   if (chatBtn) chatBtn.addEventListener('click', () => paShare({ k: 'contract', id: c.id, ti: [c.name, i18nT(v.label)].filter(Boolean).join(' · ') }, closeContractDetail));
   body.querySelector('[data-act="close"]').addEventListener('click', closeContractDetail);
   const fzBtn = body.querySelector('[data-act="fz-open"]');
-  if (fzBtn) fzBtn.addEventListener('click', () => { const vid = c.vehicle; closeContractDetail(); fzOpenVehicle(vid); });
+  if (fzBtn) fzBtn.addEventListener('click', () => { const vid = c.vehicle; closeContractDetail(); paCall('vehicles.open', vid); });
   body.querySelector('[data-act="doc-add"]').addEventListener('click', () => {
     if (!navigator.onLine) { finShowToast(tk('contract.noConnectionDocumentsCan'), true); return; }
     finPickDocs({ mode: 'contract', bezug, typ: document.getElementById('vtDocTypeSelect').value || 'sonstiges' });
@@ -1167,9 +1165,9 @@ function onVtKasseChanged() {
   vtFillFinCatSelect(keepFinCat);
   vtFillLinkRecSelect(null);
   fillFinPaidBySelect('cfPaidBy', keepPaid);
-  const fzVehList = fzVehicles().filter(x => !fzIsArchived(x));
+  const fzVehList = (paCall('vehicles.list') || []).filter(x => !paCall('vehicles.isArchived', x));
   const fzSelEl = document.getElementById('cfVehicle');
-  fzSelEl.innerHTML = ('<option value="">' + escapeHtml(tk('contract.noVehicle')) + '</option>') + fzVehList.map(x => `<option value="${escapeHtml(x.id)}">${escapeHtml(fzKind(x.kind).icon + ' ' + fzName(x))}</option>`).join('');
+  fzSelEl.innerHTML = ('<option value="">' + escapeHtml(tk('contract.noVehicle')) + '</option>') + fzVehList.map(x => `<option value="${escapeHtml(x.id)}">${escapeHtml(paCall('vehicles.label', x))}</option>`).join('');
   fzSelEl.value = '';
   document.getElementById('cfVehicleWrap').classList.toggle('hidden', !fzVehList.length);
   vtKasseInfo(false);
@@ -1191,10 +1189,10 @@ function openContractModal({ contract = null, fromRecurring = null, preset = nul
   vtSet('cfProvider', c.provider || '');
   vtDraftCategory = vtCategory(c.category || (fromRecurring ? vtGuessCategory(fromRecurring) : ((preset && preset.category) || 'sonstiges'))).id;
   // Vehicle (menu „Fahrzeuge“)
-  const fzVehList = fzVehicles().filter(x => !fzIsArchived(x) || x.id === c.vehicle);
+  const fzVehList = (paCall('vehicles.list') || []).filter(x => !paCall('vehicles.isArchived', x) || x.id === c.vehicle);
   const fzSelEl = document.getElementById('cfVehicle');
-  fzSelEl.innerHTML = ('<option value="">' + escapeHtml(tk('contract.noVehicle')) + '</option>') + fzVehList.map(x => `<option value="${escapeHtml(x.id)}">${escapeHtml(fzKind(x.kind).icon + ' ' + fzName(x))}</option>`).join('');
-  fzSelEl.value = (c.vehicle && fzVehicle(c.vehicle)) ? c.vehicle : ((preset && preset.vehicle && fzVehicle(preset.vehicle)) ? preset.vehicle : '');
+  fzSelEl.innerHTML = ('<option value="">' + escapeHtml(tk('contract.noVehicle')) + '</option>') + fzVehList.map(x => `<option value="${escapeHtml(x.id)}">${escapeHtml(paCall('vehicles.label', x))}</option>`).join('');
+  fzSelEl.value = (c.vehicle && paCall('vehicles.get', c.vehicle)) ? c.vehicle : ((preset && preset.vehicle && paCall('vehicles.get', preset.vehicle)) ? preset.vehicle : '');
   document.getElementById('cfVehicleWrap').classList.toggle('hidden', !fzVehList.length);
   renderVtCategoryPicker();
 
@@ -1473,7 +1471,7 @@ async function saveContractFromModal() {
     extraReminder: { date: vtIsIso(extraDate) ? extraDate : '', text: vtVal('cfExtraText').trim().slice(0, 200) },
     contact: { phone: vtVal('cfPhone').trim().slice(0, 60), email: email.slice(0, 120), web: vtVal('cfWeb').trim().slice(0, 300), address: vtVal('cfAddress').trim().slice(0, 500) },
     note: vtVal('cfNote').trim().slice(0, 2000),
-    vehicle: fzVehicle(vtVal('cfVehicle')) ? vtVal('cfVehicle') : '',
+    vehicle: paCall('vehicles.get', vtVal('cfVehicle')) ? vtVal('cfVehicle') : '',
     created: (existing && existing.created) || today,
     updated: today,
   };

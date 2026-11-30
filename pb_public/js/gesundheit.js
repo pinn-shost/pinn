@@ -181,6 +181,7 @@ function ghMedSlots(d) {
 /* ---------- Server ---------- */
 async function ghLoad() {
   if (ghState.loading) return;
+  if (!pb.authStore.token || !currentUser()) return; // not signed in (yet): nothing to ask the server
   ghState.loading = true;
   try {
     const res = await apiFetch('/api/pinn/gesundheit', { cache: 'no-store' });
@@ -205,6 +206,8 @@ async function ghLoad() {
 }
 function ghEnsureLoaded() {
   if (ghState.loading) return;
+  // the last attempt failed a moment ago: wait a little (the redraw after a failed load used to ask again at once – endless loop)
+  if (!ghState.loaded && ghState.error && Date.now() - ghState.at < 30000) return;
   if (!ghState.loaded || Date.now() - ghState.at > GH_STALE_MS) ghLoad();
 }
 // Apply a change: locally at once, then to the server. On a conflict the change is applied again to the

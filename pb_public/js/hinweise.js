@@ -1584,11 +1584,11 @@ function ntActText(a) {
       return { ico: '💸', main: ntK('bell.act.settlement', { name: nm, amount: `<b>${escapeHtml(ntEuro(first.b))}</b>` }), sub: escapeHtml(ntKasseName(a)), extra: ntKasseBalanceHtml(a.ziel) };
     }
     case 'fahrzeug-log': {
-      const v = first.f && typeof fzVehicle === 'function' ? fzVehicle(first.f) : null;
+      const v = first.f ? paCall('vehicles.get', first.f) : null; // add-on "fahrzeuge" (since 1.174.0)
       return {
         ico: '⛽',
         main: n === 1 ? ntK('bell.act.vehicleLog', { name: nm, title: q(first.t), amount: `<b>${escapeHtml(ntEuro(first.b))}</b>` }) : ntK('bell.act.vehicleLogN', { name: nm, n }),
-        sub: [v ? escapeHtml(ntW(fzName(v))) : '', escapeHtml(ntKasseName(a))].filter(Boolean).join(' · '),
+        sub: [v ? escapeHtml(ntW(paCall('vehicles.name', v) || '')) : '', escapeHtml(ntKasseName(a))].filter(Boolean).join(' · '),
         extra: ntKasseBalanceHtml(a.ziel),
       };
     }
@@ -1729,8 +1729,8 @@ function ntOpenLink(url) {
       const open = () => {
         const x = finServerList.find(e => e.id === id) || ausgaben.find(e => e.id === id);
         ntSwitchKasse((x && x.kasse) || g('kasse'));
-        const log = fzLogById(id);
-        if (log && isViewAllowed('fahrzeuge')) { fzOpenVehicle(log.vehicle); return; }
+        const log = paCall('vehicles.logById', id);
+        if (log && isViewAllowed('fahrzeuge')) { paCall('vehicles.open', log.vehicle); return; }
         setView('finanzen');
         finSetTab('ausgaben');
         const y = ausgaben.find(e => e.id === id);
@@ -1742,9 +1742,9 @@ function ntOpenLink(url) {
     if (g('fahrzeug')) {
       if (isCurrentUserGuest()) return true;
       ntSwitchKasse(g('kasse'));
-      const id = g('fahrzeug');
-      if (real(id) && fzVehicle(id)) fzOpenVehicle(id);
-      else setView(isViewAllowed('fahrzeuge') ? 'fahrzeuge' : 'finanzen');
+      // the add-on "fahrzeuge" opens the vehicle itself (client.links, also right after the start); without it: the bookings
+      if (typeof paEntry === 'function' && paEntry('fahrzeuge')) return true;
+      if (isViewAllowed('finanzen')) setView('finanzen');
       return true;
     }
     if (g('konto')) { if (isViewAllowed('konto')) setView('konto'); return true; }

@@ -2010,16 +2010,7 @@ function gsCollect(q) {
     });
   });
 
-  // Vehicles
-  if (allowed('fahrzeuge') && !guest && finance) safe(() => {
-    fzVehicles().forEach(v => {
-      if (!v) return;
-      add('vehicle', {
-        icon: '🚗', typeLabel: tk('search.type.vehicle'), sub: [fzPlateText(v.plate), [v.make, v.model].filter(Boolean).join(' ')].filter(Boolean).join(' · ') || tk('search.openVehicle'),
-        run: () => { fzDetailId = v.id; setView('fahrzeuge'); },
-      }, fzName(v), [fzPlateText(v.plate), v.make, v.model, v.vin].join(' '));
-    });
-  });
+  // Vehicles: since 1.174.0 the add-on "fahrzeuge" (search of the add-on interface)
 
   // Household: rooms
   if (allowed('haushalt')) safe(() => {

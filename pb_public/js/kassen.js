@@ -233,7 +233,7 @@ function kassenRerender() {
   try {
     renderKassePills();
     if (currentView === 'finanzen') renderFinance();
-    if (currentView === 'fahrzeuge') renderVehicles();
+    if (typeof paCall === 'function') paCall('vehicles.render'); // add-on "fahrzeuge" (since 1.174.0)
     if (currentView === 'haus') renderHouse();
     if (kidPageMemberId) renderKidPage();
     refreshOverviewTiles();
