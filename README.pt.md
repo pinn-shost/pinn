@@ -137,7 +137,7 @@ Toque em qualquer imagem para abri-la em tamanho real.
 | 🎙️ **Controle por voz** | “Ei Siri, pinn”: adicione à lista de compras, ouça a lista, crie tarefas e saiba o que há hoje – também no Android. |
 | 💬 **Chat** | Chat da família e privado com criptografia de ponta a ponta, push, vistos de leitura e respostas. |
 | 🔔 **Notificações** | Mensagens push pessoais no iPhone, iPad e Android, além de um sino que reúne cada mudança na família. |
-| 🔌 **Complementos** | Funções extras que você ativa em Configurações → Complementos. Os administradores escolhem para toda a instalação; os complementos são baixados verificados do GitHub, podem se manter atualizados sozinhos e, ao desativar, o pinn. pergunta se os dados ficam ou saem (antes com backup). Mural, chat, retrospectiva do ano e controle por voz e widgets também são complementos – desative o que você não usa. |
+| 🔌 **Complementos** | Funções extras que você ativa em Configurações → Complementos. Os administradores escolhem para toda a instalação; os complementos são baixados verificados do GitHub, podem se manter atualizados sozinhos e, ao desativar, o pinn. pergunta se os dados ficam ou saem (antes com backup). Mural, chat, retrospectiva do ano, controle por voz e widgets, escola e creche e animais de estimação também são complementos – desative o que você não usa. |
 | 🧩 **E mais** | Mural da família com notas móveis, busca global, modo offline com sincronização automática, modo escuro, painel no iPad com PINs de perfil, conta de convidado, bloqueio infantil. Cada menu pode ser bloqueado com Face ID, impressão digital ou PIN. |
 
 O pinn. fala **🇬🇧 English, 🇩🇪 Deutsch, 🇪🇸 Español, 🇫🇷 Français, 🇮🇹 Italiano, 🇧🇷 Português, 🇨🇳 中文, 🇯🇵 日本語, 🇰🇷 한국어, 🇷🇺 Русский, 🇳🇱 Nederlands, 🇹🇷 Türkçe, 🇵🇱 Polski, 🇺🇦 Українська, 🇨🇿 Čeština, 🇸🇪 Svenska, 🇩🇰 Dansk, 🇳🇴 Norsk, 🇫🇮 Suomi e 🇭🇺 Magyar**, adapta moeda e números de emergência à sua região e alterna entre os termos **família** e **casa compartilhada**. Um servidor pode hospedar várias famílias, cada uma com seus próprios administradores.
@@ -299,7 +299,7 @@ pinn/
 │   ├── i18n/            texts by key (de, en, fr, es, it, pt, zh, ja, ko) – English is the reference
 │   └── vendor/          pinn.css, pocketbase/ (pdf.js and Tesseract are downloaded by the setup)
 ├── .github/             GitHub Actions (workflows/check.yml), checks (scripts/), CONTRIBUTING.md, SECURITY.md, images – not installed
-├── addons/            add-ons (addons/<id>/addon.json + files) and the list addons/katalog.json – installed from Settings → Add-ons; pinn-setup.sh only takes over the add-ons that left the core (board, chat, year in review, voice)
+├── addons/            add-ons (addons/<id>/addon.json + files) and the list addons/katalog.json – installed from Settings → Add-ons; pinn-setup.sh only takes over the add-ons that left the core (board, chat, year in review, voice, school & daycare, pets)
 ├── src/                 sources of index.html (build.js, rahmen.html, teile/) – not installed
 ├── caddy/Caddyfile      HTTPS reverse proxy
 ├── docker-compose.yaml  all containers
