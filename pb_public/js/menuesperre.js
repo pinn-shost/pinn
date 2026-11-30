@@ -44,6 +44,11 @@ var MLS_SUBS = {
   finanzen: [['ausgaben', 'fin.expenses'], ['sparen', 'fin.savings'], ['taschengeld', 'depot.pocketMoney'], ['vertraege', 'contract.contracts']],
   haus: [['maengel', ''], ['kosten', ''], ['zaehler', ''], ['wartung', ''], ['garten', '']],
 };
+// Text of a menu or area: a text key, or a function (menus and areas of add-ons, js/erweiterungen.js)
+function mlsLabel(x) {
+  if (typeof x === 'function') { try { return String(x()); } catch (e) { return ''; } }
+  return x ? tk(x) : '';
+}
 function mlsIsKey(k) {
   if (MLS_VIEWS.some(function (x) { return x[0] === k; })) return true;
   var i = String(k).indexOf(':');
@@ -54,7 +59,7 @@ function mlsIsKey(k) {
 function mlsSubName(view, sub) {
   var list = MLS_SUBS[view] || [];
   var hit = list.find(function (x) { return x[0] === sub; });
-  if (hit && hit[1]) return tk(hit[1]);
+  if (hit && hit[1]) return mlsLabel(hit[1]);
   if (view === 'haus' && typeof HS_MODULES !== 'undefined') {
     var m = HS_MODULES.find(function (x) { return x.id === sub; });
     if (m) return m.tabLabel || m.label;
@@ -100,7 +105,7 @@ function mlsActive() {
 }
 function mlsMenuName(view) {
   var m = MLS_VIEWS.find(function (x) { return x[0] === mlsNormView(view); });
-  return m ? tk(m[1]) : view;
+  return m ? mlsLabel(m[1]) : view;
 }
 
 /* ---------- Unlocking (methods from js/entsperren.js) ---------- */
@@ -316,7 +321,7 @@ function mlsRenderCard() {
   var c = mlsWorkingCfg();
   var items = MLS_VIEWS.map(function (m) {
     return '<label class="flex items-center gap-2 text-sm cursor-pointer py-1"><input type="checkbox" data-mls-view="' + m[0] + '"' + (c.views.indexOf(m[0]) >= 0 ? ' checked' : '') +
-      ' class="w-4 h-4 accent-[var(--c-pine)]"><span>' + escapeHtml(tk(m[1])) + '</span></label>';
+      ' class="w-4 h-4 accent-[var(--c-pine)]"><span>' + escapeHtml(mlsLabel(m[1])) + '</span></label>';
   }).join('');
   var btnCls = 'px-3 py-1.5 rounded-lg border border-ink/15 text-sm hover:border-pine transition';
   box.innerHTML =

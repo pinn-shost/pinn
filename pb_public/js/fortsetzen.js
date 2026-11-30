@@ -134,7 +134,8 @@ function resumeForget() {
 function resumeUrlHasTarget() {
   try {
     const q = new URLSearchParams(location.search);
-    return RESUME_URL_TARGETS.some(k => q.get(k));
+    const own = typeof paLinkParams === 'function' ? paLinkParams() : []; // links of add-ons (js/erweiterungen.js)
+    return RESUME_URL_TARGETS.concat(own).some(k => q.get(k));
   } catch (e) { return false; }
 }
 
@@ -173,6 +174,7 @@ function resumeRestore() {
   let view = s.view;
   try {
     if (!ALL_MENU_TABS.some(t => t.id === view) && !['konto', 'einstellungen', 'haushalt'].includes(view)) return false;
+    if (typeof paRememberResume === 'function') paRememberResume(view); // page of an add-on: opened again once it registered
     if (!isViewAllowed(view)) return false;
   } catch (e) { return false; }
   // details first: the page reads them while it is built (each page checks them itself)

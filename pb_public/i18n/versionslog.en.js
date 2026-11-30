@@ -3,6 +3,12 @@
    language other than German. One entry per version of PINN_CHANGELOG: t = title, p = points in the same order
    (null = no translation, the German text is shown). Older versions are not translated. */
 window.PINN_CHANGELOG_EN = {
+  "1.171": {"t": "Add-ons: switch on and off, keep up to date automatically", "p": [
+"New card \u201cSettings \u2192 Add-ons\u201d (admins only, applies to the whole installation): all available add-ons at a glance, switched-off ones greyed out. One switch per add-on, \u201cKeep up to date automatically\u201d and \u201cUpdate now\u201d. Add-ons come checked from GitHub (every file with a checksum); pinn. restarts once by itself afterwards.",
+"Switching off asks \u201cKeep or delete?\u201d (keep is preselected). Deleting the data asks a second time and makes a backup first, which can be restored on the card. Switched-off add-ons that still have data show a hint and \u201cDelete data\u201d.",
+"Add-ons fit in everywhere like built-in pages: menu, overview tiles, shortcuts, search, bell, settings, menu lock, ticking off with input, links from push messages, data export and help.",
+"Existing installations keep everything they have: add-ons already installed by hand are taken over switched on \u2013 nothing is lost. Finance, kitchen and e-receipts stay a fixed part of pinn.",
+"Small things: ingredients with the unit \u201cof\u201d are recognised more cleanly in the meal plan (fixes a note of GitHub's code scanning)."]},
   "1.170": {"t": "Recipes: cooking mode, ratings, price per serving and more", "p": [
 "Cooking mode: one step per page in large letters, the screen stays on. Ingredients to tick off (servings adjustable), under every step the ingredients it needs, times in the text (\u201c20 min\u201d) as timers \u2013 several at once, also after closing. Hands-free by voice (\u201cnext\u201d, \u201cback\u201d, \u201ctimer 10 minutes\u201d) with read-aloud. Swipe or arrow keys to turn pages.",
 "Star ratings per person (also for children without a phone), \u201ckids like it\u201d; family favourites come a little earlier in \u201cweek from the pantry\u201d. Own notes on a recipe, also shown in the cooking mode.",

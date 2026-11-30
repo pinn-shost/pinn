@@ -1,0 +1,495 @@
+/* pinn. – Add-ons: interface and loader (js/erweiterungen.js, since 1.171.0)
+   Classic script, no build step: shares the global scope with the other files in js/. Loaded right before js/ausblick.js.
+
+   The server says which add-ons are switched on (GET /api/pinn/erweiterungen/laden, pb_hooks/pinn-erweiterungen.js). This file
+   - declares them at once from the last known list (localStorage "pinn.erweiterungen"), before the app starts: menu entry, page
+     container, menu lists (guests, child lock, menu lock), so saved settings and "continue where you left off" know them,
+   - fetches the current list, loads the scripts and styles of the add-ons (not twice: an old add-on that still adds its own line to
+     index.html is left alone) and keeps them in the offline cache,
+   - offers the interface window.pinnAddon.register(def). The add-on describes there what it brings; the core asks it at the right
+     places (it never calls a function of an add-on by name):
+       view       { show(el), hide(el), label() }                 own page; el = the page container
+       tiles      [{ id, icon, label(), hint(), big, available(), render(body) }]     overview tiles
+       shortcuts  [{ id, label(), c: [colour, colour], g: '<svg paths>', view, available(), run() }]
+       search(words, q)  -> [{ icon, title, sub, hay, run }]      search hits
+       notices()  -> [{ key, icon, title, text, when, run }]      bell (removing one is remembered on the device)
+       settings   [{ id, icon, title(), subtitle(), admin, render(body) }]          own cards in the settings
+       lockSubs   [[area id, label()]]                            areas of its page that can be locked (menu lock)
+       taskAction(task) -> { run } | null                         "tick off with an input"
+       link(params)     -> true when handled                      deep links (?<param>= from pushes, the bell, widgets)
+       help       { icon, title(), quick(), detail() }            chapter of the help (quick: one step per line, detail: "Title::Text")
+       exportLabels { <collection>: () => label }                 names in the data export
+   Every call into an add-on is guarded: a faulty add-on can only make its own parts disappear, never break the app. */
+
+const PA_LS = 'pinn.erweiterungen';
+const PA_LS_DONE = 'pinn.erweiterungen.geloescht';
+const PA_LS_NOTICES = 'pinn.erweiterungen.hinweise';
+const PA_API = '/api/pinn/erweiterungen/laden';
+let paList = [];                 // switched-on add-ons (entries of the load list)
+const paDefs = {};               // registered add-ons (pinnAddon.register)
+const paViews = {};              // view id -> { addon, v }
+const paLoaded = {};             // add-on id -> version whose files were put into the page
+let paFetchedAt = 0;
+let paPendingResume = '';        // a remembered page of an add-on that was not there yet at the start
+const paUrlAtStart = (function () { try { return new URLSearchParams(location.search); } catch (e) { return new URLSearchParams(''); } })();
+
+/* ---------- small helpers ---------- */
+function paLang() { try { return PINN_I18N.language.code || 'en'; } catch (e) { return 'en'; } }
+function paPick(map) {
+  if (!map || typeof map !== 'object') return '';
+  return map[paLang()] || map.en || map.de || Object.keys(map).map(k => map[k]).find(Boolean) || '';
+}
+function paEntry(id) { return paList.find(x => x.id === id) || null; }
+function paName(id) {
+  const d = paDefs[id], e = paEntry(id);
+  try { if (d && d.view && typeof d.view.label === 'function') { const l = d.view.label(); if (l) return String(l); } } catch (e2) { /* manifest name below */ }
+  return paPick(e && e.name) || id;
+}
+function paSafe(fn, fallback) { try { return fn(); } catch (e) { return fallback; } }
+function paReadLs(key, def) { try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : def; } catch (e) { return def; } }
+function paWriteLs(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { /* storage full or blocked */ } }
+function paCleanList(list) {
+  return (Array.isArray(list) ? list : []).filter(x => x && /^[a-z][a-z0-9]{1,23}$/.test(String(x.id || '')) && x.client && typeof x.client === 'object');
+}
+function paViewOk(v) { return !!(v && /^[a-z][a-z0-9_]{1,30}$/.test(String(v.id || ''))); }
+function paSectionId(v) { return v.section && /^[A-Za-z][A-Za-z0-9_-]{1,40}$/.test(v.section) ? v.section : 'addonPage_' + v.id; }
+
+/* ---------- declaring (menu, page, lists) ---------- */
+function paDeclare(entry) {
+  const v = entry.client && entry.client.view;
+  if (!paViewOk(v)) return;
+  paViews[v.id] = { addon: entry.id, v: v };
+  const label = () => paName(entry.id);
+  paSafe(() => {
+    if (!ALL_MENU_TABS.some(t => t.id === v.id)) ALL_MENU_TABS.push({ id: v.id, icon: v.icon || entry.icon || '🧩', key: 'addon.' + entry.id, addon: entry.id, get label() { return label(); } });
+  });
+  paSafe(() => { if (!v.kids && !CHILD_BLOCKED_VIEWS.includes(v.id)) CHILD_BLOCKED_VIEWS.push(v.id); });
+  paSafe(() => {
+    if (!v.guests) { if (!GUEST_BLOCKED_VIEWS.includes(v.id)) GUEST_BLOCKED_VIEWS.push(v.id); }
+    else if (!GUEST_SELECTABLE_VIEWS.includes(v.id)) GUEST_SELECTABLE_VIEWS.push(v.id);
+  });
+  paSafe(() => { if (!MLS_VIEWS.some(x => x[0] === v.id)) MLS_VIEWS.push([v.id, label]); });
+  paMountPage(v, entry.id);
+  paMountNav(v, entry.id);
+}
+function paUndeclare(id) {
+  Object.keys(paViews).forEach(viewId => {
+    if (paViews[viewId].addon !== id) return;
+    const v = paViews[viewId].v;
+    delete paViews[viewId];
+    paSafe(() => { const i = ALL_MENU_TABS.findIndex(t => t.id === viewId); if (i >= 0) ALL_MENU_TABS.splice(i, 1); });
+    paSafe(() => { const i = MLS_VIEWS.findIndex(x => x[0] === viewId); if (i >= 0) MLS_VIEWS.splice(i, 1); });
+    paSafe(() => { const i = GUEST_SELECTABLE_VIEWS.indexOf(viewId); if (i >= 0) GUEST_SELECTABLE_VIEWS.splice(i, 1); });
+    document.querySelectorAll('.nav-item[data-view="' + viewId + '"]').forEach(b => b.remove());
+    const sec = document.getElementById(paSectionId(v));
+    if (sec) { sec.classList.add('hidden'); sec.classList.remove('flex', 'flex-col'); }
+    paSafe(() => { if (currentView === viewId) setView(firstAllowedView()); });
+  });
+}
+function paMountPage(v, id) {
+  const sid = paSectionId(v);
+  if (document.getElementById(sid)) return;
+  const anchor = document.getElementById('settingsView');
+  if (!anchor || !anchor.parentNode) return;
+  const sec = document.createElement('div');
+  sec.id = sid;
+  sec.className = 'hidden flex-1 min-h-0 bg-white/40 pinn-addon-page';
+  sec.dataset.addon = id;
+  anchor.parentNode.insertBefore(sec, anchor.nextSibling);
+}
+function paMountNav(v, id) {
+  if (document.querySelector('.nav-item[data-view="' + v.id + '"]')) return;
+  const ref = (v.after && document.querySelector('.nav-item[data-view="' + v.after + '"]')) || document.querySelector('#sidebarScroll > .nav-item[data-view="haus"]') || document.querySelector('.nav-item[data-view]');
+  if (!ref || !ref.parentNode) return;
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = ref.className.replace(/\bbg-white\/10\b|\bborder-mustard\b/g, '').trim() + ' border-transparent';
+  btn.dataset.view = v.id;
+  btn.dataset.addon = id;
+  btn.textContent = paName(id);
+  btn.addEventListener('click', () => setView(v.id));
+  ref.parentNode.insertBefore(btn, ref.nextSibling);
+}
+// Texts of the menu entries after a change of the language or after the add-on registered its own label
+function paRelabel() {
+  document.querySelectorAll('.nav-item[data-addon]').forEach(b => { b.textContent = paName(b.dataset.addon); });
+}
+
+/* ---------- loading the files ---------- */
+function paHasTag(sel, file) {
+  return Array.from(document.querySelectorAll(sel)).some(el => {
+    const u = el.getAttribute(sel.indexOf('script') === 0 ? 'src' : 'href') || '';
+    return u === file || u.indexOf(file + '?') === 0 || u.indexOf('/' + file) >= 0;
+  });
+}
+function paLoadFiles(entry) {
+  if (entry.alt || paLoaded[entry.id]) return;   // an old add-on loads itself through its line in index.html
+  paLoaded[entry.id] = entry.version || '1';
+  const q = '?v=' + encodeURIComponent(entry.version || '1');
+  const urls = [];
+  (entry.client.css || []).forEach(f => {
+    if (paHasTag('link[rel="stylesheet"]', f)) return;
+    const l = document.createElement('link');
+    l.rel = 'stylesheet';
+    l.href = f + q;
+    document.head.appendChild(l);
+    urls.push(f + q);
+  });
+  (entry.client.js || []).forEach(f => {
+    if (paHasTag('script[src]', f)) return;
+    const s = document.createElement('script');
+    s.src = f + q;
+    s.async = false;   // keep the order of the manifest
+    s.onerror = () => { console.warn('[Add-ons] ' + entry.id + ': ' + f + ' could not be loaded'); };
+    document.body.appendChild(s);
+    urls.push(f + q);
+  });
+  paWarmCache(urls);
+}
+// Keep the files in the offline cache of the app (the service worker answers from every cache whose name contains "pinn")
+function paWarmCache(urls) {
+  try {
+    if (!urls.length || !window.caches || !caches.keys) return;
+    caches.keys().then(names => names.filter(n => /pinn/i.test(n)).forEach(n => caches.open(n).then(c => c.addAll(urls)).catch(() => { /* ignore */ }))).catch(() => { /* ignore */ });
+  } catch (e) { /* ignore */ }
+}
+// Data of an add-on was deleted on the server: remove what it kept on this device (once)
+function paCleanDeleted(map) {
+  const done = paReadLs(PA_LS_DONE, {});
+  let changed = false;
+  Object.keys(map || {}).forEach(id => {
+    const d = map[id] || {};
+    const t = Number(d.t) || 0;
+    if (!t || Number(done[id]) >= t) return;
+    (Array.isArray(d.ls) ? d.ls : []).forEach(prefix => {
+      if (!/^pinn\.[a-z0-9.]+$/.test(prefix)) return;
+      try { Object.keys(localStorage).filter(k => k.indexOf(prefix) === 0).forEach(k => localStorage.removeItem(k)); } catch (e) { /* ignore */ }
+    });
+    done[id] = t;
+    changed = true;
+  });
+  if (changed) paWriteLs(PA_LS_DONE, done);
+}
+function paApplyList(list) {
+  const next = paCleanList(list);
+  const ids = next.map(x => x.id);
+  paList.filter(x => ids.indexOf(x.id) < 0).forEach(x => paUndeclare(x.id));
+  paList = next;
+  paList.forEach(paDeclare);
+  paSafe(() => { if (typeof applyRoleRestrictions === 'function') applyRoleRestrictions(); });
+  paRelabel();
+}
+async function paFetch() {
+  try {
+    const res = await fetch(PA_API, { cache: 'no-store', credentials: 'same-origin' });
+    if (!res.ok) throw new Error(String(res.status));
+    const d = await res.json();
+    paFetchedAt = Date.now();
+    paWriteLs(PA_LS, { at: paFetchedAt, core: d.core || '', liste: d.liste || [], geloescht: d.geloescht || {} });
+    paApplyList(d.liste);
+    paCleanDeleted(d.geloescht);
+  } catch (e) { /* offline or an older server: keep the last list */ }
+  paList.forEach(paLoadFiles);
+}
+
+/* ---------- the interface for the add-ons ---------- */
+function paRegister(def) {
+  if (!def || !/^[a-z][a-z0-9]{1,23}$/.test(String(def.id || ''))) return false;
+  paDefs[def.id] = def;
+  paSafe(() => paRegisterTiles(def));
+  paSafe(() => paRegisterShortcuts(def));
+  paSafe(() => paRegisterHelp(def));
+  paSafe(() => { if (Array.isArray(def.lockSubs) && def.view) { const v = paViewOf(def.id); if (v) MLS_SUBS[v.id] = def.lockSubs.filter(x => Array.isArray(x) && x[0]); } });
+  paRelabel();
+  // the page was open when the add-on was not there yet (reload, "continue where you left off")
+  const v = paViewOf(def.id);
+  if (v && paPendingResume === v.id) { paPendingResume = ''; setTimeout(() => paSafe(() => setView(v.id)), 0); }
+  else if (v && currentView === v.id) setTimeout(() => paSafe(() => setView(v.id)), 0);
+  // the address of the page asks for this add-on (?<param>=…)
+  paStartLink(def);
+  paSafe(() => { if (typeof refreshOverviewTiles === 'function') refreshOverviewTiles(); });
+  paSafe(() => { if (currentView === 'einstellungen') paRenderSettingsCards(); });
+  return true;
+}
+function paViewOf(id) {
+  const k = Object.keys(paViews).find(x => paViews[x].addon === id);
+  return k ? paViews[k].v : null;
+}
+function paStartLink(def) {
+  const e = paEntry(def.id);
+  const params = (e && e.client && e.client.links) || [];
+  if (!params.length || typeof def.link !== 'function' || !params.some(p => paUrlAtStart.get(p))) return;
+  setTimeout(() => {
+    if (!paSafe(() => def.link(paUrlAtStart), false)) return;
+    try {
+      const q = new URLSearchParams(location.search);
+      params.forEach(p => q.delete(p));
+      const rest = q.toString();
+      history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
+    } catch (err) { /* ignore */ }
+  }, 600);
+}
+window.pinnAddon = {
+  version: 1,
+  register: paRegister,
+  isOn: (id) => !!paEntry(id),
+  lang: paLang,
+  text: paPick,
+  name: paName,
+  section: (id) => { const v = paViewOf(id); return v ? document.getElementById(paSectionId(v)) : null; },
+};
+
+/* ---------- pages (called by setView in js/ansichten.js) ---------- */
+function paViewInfo(view) { return paViews[view] || null; }
+function paHidePages(except) {
+  Object.keys(paViews).forEach(viewId => {
+    if (viewId === except) return;
+    const info = paViews[viewId];
+    const sec = document.getElementById(paSectionId(info.v));
+    if (!sec || sec.classList.contains('hidden')) return;
+    sec.classList.add('hidden');
+    sec.classList.remove('flex', 'flex-col');
+    const d = paDefs[info.addon];
+    paSafe(() => { if (d && d.view && typeof d.view.hide === 'function') d.view.hide(sec); });
+  });
+}
+function paShowPage(view) {
+  const info = paViews[view];
+  if (!info) return false;
+  const sec = document.getElementById(paSectionId(info.v));
+  if (!sec) return false;
+  sec.classList.remove('hidden');
+  sec.classList.add('flex', 'flex-col');
+  const d = paDefs[info.addon];
+  if (d && d.view && typeof d.view.show === 'function') paSafe(() => d.view.show(sec));
+  else if (!sec.dataset.paWait) {
+    // the files of the add-on are still on their way (or could not be loaded)
+    sec.dataset.paWait = '1';
+    sec.innerHTML = '<div class="pa-wait"><span class="pa-wait-ico">' + escapeHtml(info.v.icon || '🧩') + '</span><span>' + escapeHtml(tk('addon.loading')) + '</span></div>';
+  }
+  return true;
+}
+// "Continue where you left off" (js/fortsetzen.js): a page of an add-on that is not registered yet is opened as soon as it is
+function paRememberResume(view) { if (paViews[view]) paPendingResume = view; }
+
+/* ---------- overview tiles ---------- */
+function paTileId(def, t) { return def.id + '.' + t.id; }
+function paRegisterTiles(def) {
+  (Array.isArray(def.tiles) ? def.tiles : []).forEach(t => {
+    if (!t || !/^[a-z][a-z0-9]{0,20}$/.test(String(t.id || ''))) return;
+    const id = paTileId(def, t);
+    const secId = 'paTile_' + def.id + '_' + t.id;
+    if (!OVERVIEW_TILES.some(x => x.id === id)) {
+      OVERVIEW_TILES.push({ id: id, addon: def.id, icon: t.icon || '🧩', big: !!t.big,
+        get label() { return paSafe(() => String(t.label()), def.id); }, get hint() { return paSafe(() => String(t.hint ? t.hint() : ''), ''); } });
+      OVERVIEW_DEFAULT_ORDER.push(id);
+      OVERVIEW_SECTION_IDS[id] = secId;
+      if (!overviewOrder.includes(id)) overviewOrder.push(id);
+    }
+    if (!document.getElementById(secId)) {
+      const grid = document.getElementById('mainGrid');
+      if (!grid) return;
+      const sec = document.createElement('section');
+      sec.id = secId;
+      sec.className = 'hidden min-h-0 flex flex-col bg-white/40 border-ink/10 pa-tile';
+      sec.innerHTML = '<div class="px-6 pt-4 pb-4 min-h-0 overflow-y-auto"><div class="flex items-center justify-between gap-3 mb-2"><h2 class="font-serif text-lg pa-tile-title"></h2>'
+        + '<button type="button" class="pa-tile-open text-xs text-ink/50 hover:text-pine transition whitespace-nowrap hidden"></button></div><div class="pa-tile-body"></div></div>';
+      grid.appendChild(sec);
+      const open = sec.querySelector('.pa-tile-open');
+      open.addEventListener('click', () => { const v = paViewOf(def.id); if (v) setView(v.id); });
+    }
+  });
+}
+function paTileDef(id) {
+  const i = String(id).indexOf('.');
+  if (i < 0) return null;
+  const def = paDefs[id.slice(0, i)];
+  if (!def || !paEntry(def.id)) return null;
+  return { def: def, t: (def.tiles || []).find(t => t && t.id === id.slice(i + 1)) || null };
+}
+// Can the tile of an add-on appear? (called by overviewTileAvailable in js/uebersicht.js)
+function paTileAvailable(id) {
+  const x = paTileDef(id);
+  if (!x || !x.t) return false;
+  const v = paViewOf(x.def.id);
+  if (v && (!isViewAllowed(v.id) || (typeof mlsHidden === 'function' && mlsHidden(v.id)))) return false;
+  return paSafe(() => typeof x.t.available !== 'function' || !!x.t.available(), false);
+}
+function paRenderTiles() {
+  Object.keys(paDefs).forEach(aid => {
+    const def = paDefs[aid];
+    (def.tiles || []).forEach(t => {
+      const sec = t && document.getElementById('paTile_' + aid + '_' + t.id);
+      if (!sec) return;
+      sec.querySelector('.pa-tile-title').textContent = paSafe(() => String(t.label()), aid);
+      const open = sec.querySelector('.pa-tile-open');
+      open.textContent = tk('overview.viewAll');
+      open.classList.toggle('hidden', !paViewOf(aid));
+      if (sec.classList.contains('hidden')) return;
+      paSafe(() => t.render(sec.querySelector('.pa-tile-body')));
+    });
+  });
+}
+
+/* ---------- shortcuts ---------- */
+function paRegisterShortcuts(def) {
+  const list = Array.isArray(def.shortcuts) ? def.shortcuts : [];
+  if (!list.length) return;
+  if (!KZ_GROUPS.includes('addons')) KZ_GROUPS.push('addons');
+  list.forEach(s => {
+    if (!s || !/^[a-z][a-z0-9]{0,20}$/.test(String(s.id || ''))) return;
+    const id = def.id + '.' + s.id;
+    if (KZ_APPS.some(a => a.id === id)) return;
+    const v = paViewOf(def.id);
+    KZ_APPS.push({ id: id, addon: def.id, group: 'addons', c: Array.isArray(s.c) && s.c.length === 2 ? s.c : ['#8A9BA8', '#4E5D6A'], g: String(s.g || '<circle cx="12" cy="12" r="7"/>'),
+      view: s.view || (v ? v.id : 'uebersicht'), label: s.label, run: s.run, available: s.available });
+  });
+}
+// Locked-for-guests rules and the label of shortcuts of add-ons (used by js/kurzbefehle.js)
+function paShortcutOk(a) {
+  if (!a.addon) return true;
+  if (!paEntry(a.addon)) return false;
+  return paSafe(() => typeof a.available !== 'function' || !!a.available(), false);
+}
+
+/* ---------- search, bell, tasks, links, export ---------- */
+function paSearch(words, q) {
+  const out = [];
+  Object.keys(paDefs).forEach(aid => {
+    const def = paDefs[aid];
+    if (typeof def.search !== 'function' || !paEntry(aid)) return;
+    const v = paViewOf(aid);
+    if (v && (!isViewAllowed(v.id) || (typeof mlsHidden === 'function' && mlsHidden(v.id)))) return;
+    paSafe(() => (def.search(words, q) || []).slice(0, 8).forEach(h => {
+      if (!h || !h.title || typeof h.run !== 'function') return;
+      out.push({ addon: aid, icon: h.icon || (v && v.icon) || '🧩', title: String(h.title), sub: String(h.sub || paName(aid)), hay: String(h.hay || ''), run: h.run });
+    }));
+  });
+  return out;
+}
+function paNotices() {
+  const hidden = paReadLs(PA_LS_NOTICES, {});
+  const out = [];
+  Object.keys(paDefs).forEach(aid => {
+    const def = paDefs[aid];
+    if (typeof def.notices !== 'function' || !paEntry(aid)) return;
+    const v = paViewOf(aid);
+    if (v && (!isViewAllowed(v.id) || (typeof mlsHidden === 'function' && mlsHidden(v.id)))) return;
+    paSafe(() => (def.notices() || []).slice(0, 10).forEach(n => {
+      if (!n || !n.key || !n.title) return;
+      const key = aid + ':' + String(n.key).slice(0, 80);
+      if (hidden[key]) return;
+      out.push({ key: key, addon: aid, icon: n.icon || (v && v.icon) || '🧩', title: String(n.title), text: String(n.text || ''), when: Number(n.when) || 0, run: n.run });
+    }));
+  });
+  return out.sort((a, b) => b.when - a.when);
+}
+function paNoticeDismiss(key) {
+  const hidden = paReadLs(PA_LS_NOTICES, {});
+  hidden[key] = Date.now();
+  const keys = Object.keys(hidden).sort((a, b) => hidden[b] - hidden[a]).slice(0, 200);
+  const keep = {};
+  keys.forEach(k => { keep[k] = hidden[k]; });
+  paWriteLs(PA_LS_NOTICES, keep);
+}
+function paNoticeOpen(key) {
+  const n = paNotices().find(x => x.key === key);
+  if (n && typeof n.run === 'function') paSafe(() => n.run());
+}
+function paTaskAction(task) {
+  for (const aid of Object.keys(paDefs)) {
+    const def = paDefs[aid];
+    if (typeof def.taskAction !== 'function' || !paEntry(aid)) continue;
+    const a = paSafe(() => def.taskAction(task), null);
+    if (a && typeof a.run === 'function') return a;
+  }
+  return null;
+}
+// A link of a push, the bell or a widget for an add-on (called by ntOpenLink in js/hinweise.js)
+function paOpenLink(params) {
+  for (const e of paList) {
+    const links = (e.client && e.client.links) || [];
+    if (!links.some(p => params.get(p))) continue;
+    const def = paDefs[e.id];
+    if (def && typeof def.link === 'function') return paSafe(() => !!def.link(params), false);
+    const v = e.client.view;
+    if (paViewOk(v)) { setView(v.id); return true; }
+  }
+  return false;
+}
+// Address parameters of the add-ons (js/fortsetzen.js: they open a place themselves)
+function paLinkParams() {
+  const out = [];
+  paList.forEach(e => ((e.client && e.client.links) || []).forEach(p => out.push(p)));
+  return out;
+}
+function paExportLabel(name) {
+  for (const aid of Object.keys(paDefs)) {
+    const map = paDefs[aid].exportLabels;
+    if (map && typeof map[name] === 'function') { const l = paSafe(() => String(map[name]()), ''); if (l) return l; }
+  }
+  return '';
+}
+
+/* ---------- help ---------- */
+function paRegisterHelp(def) {
+  const h = def.help;
+  if (!h || typeof h.title !== 'function') return;
+  const id = 'addon-' + def.id;
+  if (HLP_CHAPTERS.some(c => c.id === id)) return;
+  const v = paViewOf(def.id);
+  const at = HLP_CHAPTERS.findIndex(c => c.id === 'suche');
+  const chapter = { id: id, view: v ? v.id : null, icon: h.icon || (v && v.icon) || '🧩', addon: def.id, title: h.title, quick: h.quick, detail: h.detail };
+  HLP_CHAPTERS.splice(at >= 0 ? at : HLP_CHAPTERS.length, 0, chapter);
+}
+
+/* ---------- own cards of the add-ons in the settings ---------- */
+function paRenderSettingsCards() {
+  const help = document.getElementById('settingsHelpAccordion');
+  if (!help || !help.parentNode) return;
+  const admin = paSafe(() => isCurrentUserAdmin(), false);
+  const full = paSafe(() => settingsFullAccess(), true);
+  const want = {};
+  Object.keys(paDefs).forEach(aid => {
+    const def = paDefs[aid];
+    if (!paEntry(aid) || !Array.isArray(def.settings)) return;
+    const v = paViewOf(aid);
+    if (v && !isViewAllowed(v.id)) return;
+    def.settings.forEach(c => {
+      if (!c || !/^[a-z][a-z0-9]{0,20}$/.test(String(c.id || '')) || typeof c.render !== 'function') return;
+      if (!full || (c.admin && !admin)) return;
+      const id = 'paSet_' + aid + '_' + c.id;
+      want[id] = true;
+      let det = document.getElementById(id);
+      if (!det) {
+        det = document.createElement('details');
+        det.id = id;
+        det.className = 'settings-accordion set-card pa-set-card';
+        det.dataset.addon = aid;
+        det.innerHTML = '<summary class="set-sum"><span class="set-ico"></span><span class="set-head"><span class="sa-title"></span><small></small></span>'
+          + '<svg class="accordion-chevron w-3.5 h-3.5 text-ink/30 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"></polyline></svg></summary>'
+          + '<div class="set-body"></div>';
+        help.parentNode.insertBefore(det, help);
+        det.addEventListener('toggle', () => { if (det.open) paSafe(() => c.render(det.querySelector('.set-body'))); });
+      }
+      det.querySelector('.set-ico').textContent = c.icon || (v && v.icon) || '🧩';
+      det.querySelector('.sa-title').textContent = paSafe(() => String(c.title()), aid);
+      det.querySelector('.set-head small').textContent = paSafe(() => String(c.subtitle ? c.subtitle() : paName(aid)), '');
+      if (det.open) paSafe(() => c.render(det.querySelector('.set-body')));
+    });
+  });
+  document.querySelectorAll('details.pa-set-card').forEach(d => { if (!want[d.id]) d.remove(); });
+}
+
+/* ---------- start ---------- */
+(function paStart() {
+  const c = paReadLs(PA_LS, null);
+  if (c && Array.isArray(c.liste)) { paList = paCleanList(c.liste); paList.forEach(paDeclare); }
+  const go = () => { paFetch(); };
+  if (document.readyState === 'complete') setTimeout(go, 0); else window.addEventListener('load', () => setTimeout(go, 0));
+  // back online after a while: the list may have changed (an admin switched an add-on on or off)
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - paFetchedAt > 10 * 60000) paFetch(); });
+})();
+
+// Marks this file as loaded – the start check in index.html reports missing app files
+(window.PINN_PARTS = window.PINN_PARTS || []).push('erweiterungen');

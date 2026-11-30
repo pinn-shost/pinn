@@ -115,6 +115,7 @@ Tryk på et billede for at åbne det i fuld størrelse.
 - 🎙️ **Stemmestyring** – »Hey Siri, pinn«: sæt noget på indkøbslisten, læs den op, opret opgaver, hør dagens program (Siri svarer indtil videre på engelsk)
 - 💬 **Chat** – familie- og privatchat med end-to-end-kryptering, push-beskeder og læsekvitteringer
 - 🔔 **Beskeder** – personlige push-beskeder på iPhone, iPad og Android samt en klokke, der samler alle ændringer i familien
+- 🔌 **Tilføjelser** – ekstra funktioner, du slår til under Indstillinger → Tilføjelser. Administratorer vælger for hele installationen; tilføjelser hentes kontrolleret fra GitHub, kan holde sig selv opdateret, og når du slår en fra, spørger pinn., om dataene skal blive eller slettes (først med en sikkerhedskopi).
 - 🔒 Enkelte menuer kan låses med Face ID, fingeraftryk eller PIN.
 
 pinn. taler **🇬🇧 English, 🇩🇪 Deutsch, 🇪🇸 Español, 🇫🇷 Français, 🇮🇹 Italiano, 🇧🇷 Português, 🇨🇳 中文, 🇯🇵 日本語, 🇰🇷 한국어, 🇷🇺 Русский, 🇳🇱 Nederlands, 🇹🇷 Türkçe, 🇵🇱 Polski, 🇺🇦 Українська, 🇨🇿 Čeština, 🇸🇪 Svenska, 🇩🇰 Dansk, 🇳🇴 Norsk, 🇫🇮 Suomi og 🇭🇺 Magyar**, tilpasser valuta og nødnumre efter din region og skifter mellem ordene **familie** og **husstand**. En server kan rumme flere familier, hver med egne administratorer.
@@ -171,7 +172,7 @@ Hvad pinn. selv gør: Den stoler kun på den besøgendes adresse fra proxyen (`X
 
 ## Privatliv
 
-Alle data bliver på din NAS i én enkelt PocketBase-database. Der findes ingen pinn.-server og ingen telemetri. Al kode og alle biblioteker kommer fra din egen NAS. Push-beskeder bærer intet indhold: Apple, Google og Mozilla formidler kun et tomt signal, og selve beskeden henter enheden fra din NAS.
+Alle data bliver på din NAS i én enkelt PocketBase-database. Der findes ingen pinn.-server og ingen telemetri. Al kode og alle biblioteker kommer fra din egen NAS. Push-beskeder bærer intet indhold: Apple, Google og Mozilla formidler kun et tomt signal, og selve beskeden henter enheden fra din NAS. Tilføjelser hentes kun fra GitHub, når en administrator slår dem til eller opdaterer dem.
 
 ## Støt pinn.
 

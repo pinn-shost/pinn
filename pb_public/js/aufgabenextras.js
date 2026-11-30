@@ -73,6 +73,7 @@ function taskActionFor(task) {
     if (typeof fzTaskAction === 'function') { const a = fzTaskAction(task); if (a) return a; }
     if (typeof ghTaskAction === 'function') { const a = ghTaskAction(task); if (a) return a; }
     if (typeof skTaskAction === 'function') { const a = skTaskAction(task); if (a) return a; }
+    if (typeof paTaskAction === 'function') { const a = paTaskAction(task); if (a) return a; } // add-ons (since 1.171.0)
   } catch (e) { /* area not ready */ }
   return null;
 }

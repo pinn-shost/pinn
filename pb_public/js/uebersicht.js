@@ -81,13 +81,15 @@ function overviewSection(id) { return document.getElementById(OVERVIEW_SECTION_I
 
 function applyOverviewPrefs(w) {
   const known = OVERVIEW_DEFAULT_ORDER;
-  const order = Array.isArray(w.ovOrder) ? w.ovOrder.filter((id, i, a) => known.includes(id) && a.indexOf(id) === i) : [];
+  // tiles of add-ons ("<add-on>.<tile>") are kept even before the add-on registered them (js/erweiterungen.js)
+  const keep = id => known.includes(id) || /^[a-z][a-z0-9]{1,23}\.[a-z][a-z0-9]{0,20}$/.test(String(id));
+  const order = Array.isArray(w.ovOrder) ? w.ovOrder.filter((id, i, a) => keep(id) && a.indexOf(id) === i) : [];
   // Sort tiles added later into their default position
   known.forEach(id => {
     if (!order.includes(id)) order.splice(Math.min(known.indexOf(id), order.length), 0, id);
   });
   overviewOrder = order;
-  overviewHidden = Array.isArray(w.ovHidden) ? w.ovHidden.filter((id, i, a) => known.includes(id) && a.indexOf(id) === i) : [];
+  overviewHidden = Array.isArray(w.ovHidden) ? w.ovHidden.filter((id, i, a) => keep(id) && a.indexOf(id) === i) : [];
   if (overviewHidden.length >= known.length) overviewHidden = [];
   overviewBdayDays = OVERVIEW_BDAY_DAY_OPTIONS.includes(w.ovBdayDays) ? w.ovBdayDays : 14;
   overviewBdayOnlyUpcoming = typeof w.ovBdayOnlyUpcoming === 'boolean' ? w.ovBdayOnlyUpcoming : true;
@@ -104,6 +106,7 @@ const OVERVIEW_LOCK_KEYS = {
 };
 // Can the tile appear at all right now (regardless of the setting)?
 function overviewTileAvailable(id) {
+  if (String(id).indexOf('.') > 0) return typeof paTileAvailable === 'function' && paTileAvailable(id); // tile of an add-on
   if (typeof mlsHidden === 'function' && mlsHidden(OVERVIEW_LOCK_KEYS[id])) return false;
   if (id === 'kalender') return !isCalendarHiddenForGuest();
   if (id === 'geburtstage') {
@@ -245,6 +248,7 @@ function refreshOverviewTiles() {
     renderBoardTile();
     renderShortcutsTile();
     renderSecurityTile();
+    if (typeof paRenderTiles === 'function') paRenderTiles();
     if (currentView !== 'uebersicht' || !familyRecordId || recipeDetailOpenedFromUebersicht) return;
     if (visibleOverviewTiles().join(',') === lastOverviewTileKey) return;
     const prevMode = calendarMode;

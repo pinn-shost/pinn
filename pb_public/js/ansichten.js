@@ -133,6 +133,22 @@ function setView(view) {
     btn.classList.toggle('active', btn.dataset.view === navView);
   });
 
+  // Pages of add-ons (js/erweiterungen.js, since 1.171.0): the add-on draws its own page in its container
+  const addonView = typeof paViewInfo === 'function' ? paViewInfo(view) : null;
+  if (typeof paHidePages === 'function') paHidePages(addonView ? view : '');
+  if (addonView) {
+    mainGrid.classList.add('hidden');
+    mobileSectionTabs.classList.add('hidden');
+    settingsView.classList.add('hidden');
+    settingsView.classList.remove('flex', 'flex-col');
+    overviewUndock();
+    if (typeof chatLeave === 'function') chatLeave();
+    famStopPolling();
+    paShowPage(view);
+    setSidebar(false);
+    return;
+  }
+
   if (view === 'einstellungen') {
     mainGrid.classList.add('hidden');
     mobileSectionTabs.classList.add('hidden');

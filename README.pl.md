@@ -115,6 +115,7 @@ Dotknij obrazu, aby otworzyć go w pełnym rozmiarze.
 - 🎙️ **Sterowanie głosem** – „Hey Siri, pinn”: dodaj do listy zakupów, przeczytaj na głos, utwórz zadanie, posłuchaj dzisiejszego planu (gdy aplikacja jest po polsku, Siri na razie odpowiada po angielsku)
 - 💬 **Czat** – czat rodzinny i prywatny, szyfrowany end-to-end, z powiadomieniami push i potwierdzeniem odczytu
 - 🔔 **Powiadomienia** – osobiste powiadomienia push na iPhonie, iPadzie i Androidzie oraz dzwonek powiadomień ze wszystkimi zmianami w rodzinie
+- 🔌 **Dodatki** – dodatkowe funkcje, które włączasz w Ustawienia → Dodatki. Administratorzy wybierają dla całej instalacji; dodatki pobierają się sprawdzone z GitHuba, mogą same się aktualizować, a przy wyłączaniu pinn. pyta, czy dane zostają, czy mają zostać usunięte (wcześniej kopia zapasowa).
 - 🔒 Poszczególne menu można zablokować przez Face ID, odcisk palca lub PIN.
 
 pinn. mówi w językach: **🇬🇧 English, 🇩🇪 Deutsch, 🇪🇸 Español, 🇫🇷 Français, 🇮🇹 Italiano, 🇧🇷 Português, 🇨🇳 中文, 🇯🇵 日本語, 🇰🇷 한국어, 🇷🇺 Русский, 🇳🇱 Nederlands, 🇹🇷 Türkçe, 🇵🇱 Polski, 🇺🇦 Українська, 🇨🇿 Čeština, 🇸🇪 Svenska, 🇩🇰 Dansk, 🇳🇴 Norsk, 🇫🇮 Suomi i 🇭🇺 Magyar**; dostosowuje walutę i numery alarmowe do twojego regionu i przełącza się między określeniami **rodzina** i **wspólne mieszkanie**. Jeden serwer może obsługiwać wiele rodzin, każdą z własnymi administratorami.
@@ -171,7 +172,7 @@ Co pinn. robi sam: wierzy adresowi odwiedzającego przekazanemu przez proxy (`X-
 
 ## Prywatność
 
-Wszystkie dane zostają na twoim NAS-ie w jednej bazie PocketBase. Nie ma serwera pinn. ani telemetrii. Cały kod i wszystkie biblioteki pochodzą z twojego własnego NAS-a. Powiadomienia push nie niosą treści: Apple, Google i Mozilla przekazują tylko pusty sygnał, a samą wiadomość urządzenie pobiera z twojego NAS-a.
+Wszystkie dane zostają na twoim NAS-ie w jednej bazie PocketBase. Nie ma serwera pinn. ani telemetrii. Cały kod i wszystkie biblioteki pochodzą z twojego własnego NAS-a. Powiadomienia push nie niosą treści: Apple, Google i Mozilla przekazują tylko pusty sygnał, a samą wiadomość urządzenie pobiera z twojego NAS-a. Dodatki są pobierane z GitHuba tylko wtedy, gdy administrator je włącza lub aktualizuje.
 
 ## Wesprzyj pinn.
 

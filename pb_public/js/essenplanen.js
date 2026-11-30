@@ -142,7 +142,10 @@ function mealIngredientName(line) {
   if (q && typeof q.rest === 'string') rest = q.rest;
   else rest = rest.replace(/^[\d.,/\s-]+/, '');
   const unit = typeof extractUnitFromRest === 'function' ? extractUnitFromRest(rest) : '';
-  if (unit) rest = rest.slice(unit.length).replace(/^[\s.]+/, '').replace(typeof RECIPE_UNIT_OF !== 'undefined' ? RECIPE_UNIT_OF : /^$/, '');
+  if (unit) {
+    rest = rest.slice(unit.length).replace(/^[\s.]+/, '');
+    if (typeof RECIPE_UNIT_OF !== 'undefined') rest = rest.replace(RECIPE_UNIT_OF, '');
+  }
   return rest.replace(/\(.*?\)/g, '').replace(/（.*?）/g, '').split(/[,，、]/)[0].trim().toLowerCase();
 }
 function mealPantryScore(r, today) {

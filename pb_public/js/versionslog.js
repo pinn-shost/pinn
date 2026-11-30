@@ -22,6 +22,16 @@
    ========================================================== */
 const PINN_CHANGELOG = [
   {
+    v: '1.171', datum: '29.11.2026', titel: 'Add-ons: ein- und ausschalten, automatisch aktuell halten',
+    punkte: [
+      ['neu', 'Neue Karte „Einstellungen → Add-ons“ (nur Admins, gilt für die ganze Installation): alle verfügbaren Add-ons auf einen Blick, ausgeschaltete grau. Pro Add-on ein Schalter, „automatisch aktuell halten“ und „Jetzt aktualisieren“. Add-ons kommen geprüft von GitHub (jede Datei mit Prüfsumme), pinn. startet danach einmal von selbst neu.'],
+      ['neu', 'Ausschalten fragt „Behalten oder löschen?“ (Behalten ist vorgewählt). Daten löschen fragt ein zweites Mal und legt vorher eine Sicherung an, die sich auf der Karte wiederherstellen lässt. Ausgeschaltete Add-ons mit Daten zeigen einen Hinweis und „Daten löschen“.'],
+      ['info', 'Add-ons fügen sich überall ein wie eingebaute Seiten: Menü, Kacheln der Übersicht, Kurzbefehle, Suche, Glocke, Einstellungen, Menüsperre, Abhaken mit Eingabe, Links aus Push-Nachrichten, Datenexport und Hilfe.'],
+      ['info', 'Bestehende Installationen behalten alles, was sie haben: Add-ons, die schon von Hand installiert sind, übernimmt pinn. eingeschaltet – nichts geht verloren. Finanzen, Küche und E-Bons bleiben fester Teil von pinn.'],
+      ['fix', 'Kleinigkeiten: Zutaten mit Einheit „von“ werden beim Essensplan sauberer erkannt (Hinweis der Code-Prüfung von GitHub behoben).'],
+    ],
+  },
+  {
     v: '1.170', datum: '27.11.2026', titel: 'Rezepte: Kochmodus, Bewertungen, Preis pro Portion und mehr',
     punkte: [
       ['neu', 'Kochmodus: ein Schritt pro Seite in großer Schrift, der Bildschirm bleibt an. Zutaten zum Abhaken (Portionen umstellbar), unter jedem Schritt die Zutaten, die er braucht, Zeiten im Text („20 Min.“) als Wecker – mehrere gleichzeitig, auch nach dem Schließen. Freihändig per Sprache („weiter“, „zurück“, „Wecker 10 Minuten“) und mit Vorlesen. Wischen oder Pfeiltasten blättern.'],

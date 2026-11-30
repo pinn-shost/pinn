@@ -116,6 +116,7 @@ Klepnutím na obrázek ho otevřeš v plné velikosti.
 - 🎙️ **Hlasové ovládání** – „Hey Siri, pinn“: přidat na nákupní seznam, přečíst ho, vytvořit úkoly, vyslechnout si dnešek (zatím Siri odpovídá anglicky)
 - 💬 **Chat** – rodinný a soukromý chat s koncovým šifrováním, push oznámeními a potvrzením o přečtení
 - 🔔 **Oznámení** – osobní push zprávy na iPhonu, iPadu a Androidu a zvonek, který sbírá všechny změny v rodině
+- 🔌 **Doplňky** – další funkce, které zapneš v Nastavení → Doplňky. Správci je volí pro celou instalaci, stahují se ověřené z GitHubu, mohou se samy aktualizovat a při vypnutí se pinn. zeptá, zda data zůstanou, nebo se smažou (předtím se zálohují).
 - 🔒 Jednotlivá menu lze zamknout přes Face ID, otisk prstu nebo PIN.
 
 pinn. mluví jazyky: **🇬🇧 English, 🇩🇪 Deutsch, 🇪🇸 Español, 🇫🇷 Français, 🇮🇹 Italiano, 🇧🇷 Português, 🇨🇳 中文, 🇯🇵 日本語, 🇰🇷 한국어, 🇷🇺 Русский, 🇳🇱 Nederlands, 🇹🇷 Türkçe, 🇵🇱 Polski, 🇺🇦 Українська, 🇨🇿 Čeština, 🇸🇪 Svenska, 🇩🇰 Dansk, 🇳🇴 Norsk, 🇫🇮 Suomi a 🇭🇺 Magyar**; přizpůsobí měnu a tísňová čísla tvému regionu a přepíná mezi pojmy **rodina** a **společná domácnost**. Jeden server může hostit více rodin, každou s vlastními správci.
@@ -172,7 +173,7 @@ Co pinn. dělá samo: adrese návštěvníka od proxy (`X-Forwarded-For`) věř�
 
 ## Soukromí
 
-Všechna data zůstávají na tvém NAS v jedné databázi PocketBase. Neexistuje žádný server pinn. ani telemetrie. Veškerý kód a všechny knihovny pocházejí z tvého vlastního NAS. Push oznámení nenesou žádný obsah: Apple, Google a Mozilla předávají jen prázdný signál a samotnou zprávu si zařízení vyzvedne z tvého NAS.
+Všechna data zůstávají na tvém NAS v jedné databázi PocketBase. Neexistuje žádný server pinn. ani telemetrie. Veškerý kód a všechny knihovny pocházejí z tvého vlastního NAS. Push oznámení nenesou žádný obsah: Apple, Google a Mozilla předávají jen prázdný signál a samotnou zprávu si zařízení vyzvedne z tvého NAS. Doplňky se stahují z GitHubu, jen když je správce zapne nebo aktualizuje.
 
 ## Podpoř pinn.
 

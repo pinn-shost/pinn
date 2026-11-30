@@ -63,15 +63,21 @@ function hlpEl(tag, cls, text) {
 function hlpStoreGet(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
 function hlpStoreSet(key, value) { try { localStorage.setItem(key, value); } catch (e) { /* storage not available */ } }
 function hlpChapterIcon(c) { return c.icon === 'fam' ? PINN_I18N.famIcon() : c.icon; }
-function hlpChapterTitle(c) { return tk(c.title); }
+// Chapters of add-ons (js/erweiterungen.js) bring functions instead of text keys
+function hlpText(c, f) {
+  const v = c[f];
+  if (typeof v === 'function') { try { return String(v() || ''); } catch (e) { return ''; } }
+  return tk(v);
+}
+function hlpChapterTitle(c) { return hlpText(c, 'title'); }
 function hlpAllowed(view) { return !view || typeof isViewAllowed !== 'function' || isViewAllowed(view); }
 // Chapters the current profile may see (guests and the child lock hide some menus)
 function hlpChapters() { return HLP_CHAPTERS.filter(c => hlpAllowed(c.view)); }
 // quick text: one step per line
-function hlpQuickLines(c) { return tk(c.quick).split('\n').map(s => s.trim()).filter(Boolean); }
+function hlpQuickLines(c) { return hlpText(c, 'quick').split('\n').map(s => s.trim()).filter(Boolean); }
 // detailed text: one topic per line, "Title::Text"
 function hlpDetailItems(c) {
-  return tk(c.detail).split('\n').map(s => s.trim()).filter(Boolean).map(line => {
+  return hlpText(c, 'detail').split('\n').map(s => s.trim()).filter(Boolean).map(line => {
     const i = line.indexOf('::');
     return i < 0 ? { t: '', d: line } : { t: line.slice(0, i).trim(), d: line.slice(i + 2).trim() };
   });

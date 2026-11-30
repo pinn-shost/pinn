@@ -96,6 +96,7 @@ function renderSettings() {
   renderShoppingSettings();
   if (typeof secRenderSettingsAccess === 'function') secRenderSettingsAccess(); // Security: family admins only (js/sicherheit.js)
   if (typeof mlsRenderCardAccess === 'function') mlsRenderCardAccess(); // Lock menus: not for guests / dashboard (js/menuesperre.js)
+  if (typeof paRenderCard === 'function') paRenderCard(); // Add-ons: card for admins + own cards of the add-ons (js/erweiterungskarte.js)
 }
 
 // Opens a settings card – also one inside another card (e.g. Admin → System) – together with every card around it and

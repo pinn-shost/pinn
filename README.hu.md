@@ -116,6 +116,7 @@ Koppints a képre a teljes méretű megnyitáshoz.
 - 🎙️ **Hangvezérlés** – „Hey Siri, pinn”: tegyél valamit a bevásárlólistára, olvasd fel a listát, hozz létre feladatokat, hallgasd meg a napi programot (a Siri egyelőre angolul válaszol)
 - 💬 **Csevegés** – családi és privát csevegés végpontok közötti titkosítással, push-értesítésekkel és olvasási visszaigazolásokkal
 - 🔔 **Értesítések** – személyes push-értesítések iPhone-on, iPaden és Androidon, valamint egy csengő, amely összegyűjti a család összes változását
+- 🔌 **Bővítmények** – extra funkciók, amelyeket a Beállítások → Bővítmények alatt kapcsolsz be. Az adminok az egész telepítésre választanak; a bővítmények ellenőrzötten érkeznek a GitHubról, maguktól frissülhetnek, kikapcsoláskor pedig a pinn. megkérdezi, maradjanak-e az adatok vagy törlődjenek (előtte biztonsági mentéssel).
 - 🔒 Az egyes menük Face ID-vel, ujjlenyomattal vagy PIN-nel zárolhatók.
 
 A pinn. **🇬🇧 English, 🇩🇪 Deutsch, 🇪🇸 Español, 🇫🇷 Français, 🇮🇹 Italiano, 🇧🇷 Português, 🇨🇳 中文, 🇯🇵 日本語, 🇰🇷 한국어, 🇷🇺 Русский, 🇳🇱 Nederlands, 🇹🇷 Türkçe, 🇵🇱 Polski, 🇺🇦 Українська, 🇨🇿 Čeština, 🇸🇪 Svenska, 🇩🇰 Dansk, 🇳🇴 Norsk, 🇫🇮 Suomi és 🇭🇺 Magyar** nyelven beszél, a pénznemet és a segélyhívó számokat a te régiódhoz igazítja, és váltani tud a **család** és a **háztartás** fogalma között. Egy szerver több családot is kiszolgálhat, mindegyik saját adminisztrátorokkal.
@@ -172,7 +173,7 @@ Mit tesz maga a pinn.: a látogató címét a proxytól (`X-Forwarded-For`) csak
 
 ## Adatvédelem
 
-Minden adat a NAS-odon marad, egyetlen PocketBase-adatbázisban. Nincs pinn.-szerver, és nincs telemetria. Minden kód és könyvtár a saját NAS-odról érkezik. A push-értesítések nem tartalmaznak semmit: az Apple, a Google és a Mozilla csak egy üres jelzést továbbít, a tényleges üzenetet az eszköz a NAS-odtól kéri le.
+Minden adat a NAS-odon marad, egyetlen PocketBase-adatbázisban. Nincs pinn.-szerver, és nincs telemetria. Minden kód és könyvtár a saját NAS-odról érkezik. A push-értesítések nem tartalmaznak semmit: az Apple, a Google és a Mozilla csak egy üres jelzést továbbít, a tényleges üzenetet az eszköz a NAS-odtól kéri le. A bővítmények csak akkor töltődnek le a GitHubról, ha egy admin bekapcsolja vagy frissíti őket.
 
 ## A pinn. támogatása
 

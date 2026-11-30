@@ -115,6 +115,7 @@ Tam boyutta açmak için bir resme dokun.
 - 🎙️ **Sesli kontrol** – “Hey Siri, pinn”: alışveriş listesine ekle, sesli oku, görev oluştur, bugünün programını dinle (uygulama Türkçe olduğunda Siri şimdilik İngilizce yanıt verir)
 - 💬 **Sohbet** – aile ve özel sohbet, uçtan uca şifreli, anlık bildirim ve okundu işaretiyle
 - 🔔 **Bildirimler** – iPhone, iPad ve Android'de kişiye özel anlık bildirimler ve ailedeki tüm değişiklikleri gösteren bir bildirim zili
+- 🔌 **Eklentiler** – Ayarlar → Eklentiler altında açtığın ek işlevler. Yöneticiler tüm kurulum için seçer; eklentiler GitHub’dan doğrulanarak indirilir, kendiliğinden güncel kalabilir, kapatırken de pinn. verilerin kalıp kalmayacağını sorar (silmeden önce yedek alınır).
 - 🔒 Tek tek menüler Face ID, parmak izi veya PIN ile kilitlenebilir.
 
 pinn. şu dilleri konuşur: **🇬🇧 English, 🇩🇪 Deutsch, 🇪🇸 Español, 🇫🇷 Français, 🇮🇹 Italiano, 🇧🇷 Português, 🇨🇳 中文, 🇯🇵 日本語, 🇰🇷 한국어, 🇷🇺 Русский, 🇳🇱 Nederlands, 🇹🇷 Türkçe, 🇵🇱 Polski, 🇺🇦 Українська, 🇨🇿 Čeština, 🇸🇪 Svenska, 🇩🇰 Dansk, 🇳🇴 Norsk, 🇫🇮 Suomi ve 🇭🇺 Magyar**; para birimini ve acil durum numaralarını bölgene göre ayarlar ve **aile** ile **ortak ev** ifadeleri arasında geçiş yapar. Tek bir sunucu, her biri kendi yöneticilerine sahip birden fazla aileye hizmet verebilir.
@@ -171,7 +172,7 @@ pinn.’in kendiliğinden yaptığı: proxy’nin ilettiği ziyaretçi adresine 
 
 ## Gizlilik
 
-Tüm veriler NAS'ında tek bir PocketBase veritabanında kalır. pinn. sunucusu yok, telemetri yok. Tüm kod ve tüm kütüphaneler kendi NAS'ından gelir. Anlık bildirimler içerik taşımaz: Apple, Google ve Mozilla yalnızca boş bir işaret iletir, mesajın kendisini cihaz NAS'ından alır.
+Tüm veriler NAS'ında tek bir PocketBase veritabanında kalır. pinn. sunucusu yok, telemetri yok. Tüm kod ve tüm kütüphaneler kendi NAS'ından gelir. Anlık bildirimler içerik taşımaz: Apple, Google ve Mozilla yalnızca boş bir işaret iletir, mesajın kendisini cihaz NAS'ından alır. Eklentiler yalnızca bir yönetici onları açtığında veya güncellediğinde GitHub’dan indirilir.
 
 ## pinn.'i destekle
 

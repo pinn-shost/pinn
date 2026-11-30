@@ -2076,6 +2076,12 @@ function gsCollect(q) {
     };
     for (let i = out.length - 1; i >= 0; i--) if (lockOf[out[i].type] && mlsHidden(lockOf[out[i].type])) out.splice(i, 1);
   }
+  // Hits of add-ons (js/erweiterungen.js, since 1.171.0) - the add-on returns its entries, the core scores them
+  if (typeof paSearch === 'function') safe(() => {
+    paSearch(words, q).forEach(h => {
+      add('addon', { icon: h.icon, typeLabel: paName(h.addon), sub: h.sub, run: h.run }, h.title, h.hay);
+    });
+  });
   // Sort, limit per kind
   out.sort((a, b) => a.score - b.score || (GS_TYPE_BIAS[a.type] || 0) - (GS_TYPE_BIAS[b.type] || 0) || a.tie - b.tie || a.title.localeCompare(b.title, 'de'));
   const counts = {};

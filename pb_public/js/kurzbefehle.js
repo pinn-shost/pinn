@@ -70,7 +70,8 @@ var KZ_GROUPS = ['health', 'everyday', 'home', 'finance', 'safety'];
 
 function kzApp(id) { return KZ_APPS.find(a => a.id === id); }
 function kzApplyPrefs(list, chosen) {
-  const clean = Array.isArray(list) ? list.filter((id, i, a) => kzApp(id) && a.indexOf(id) === i) : [];
+  // apps of add-ons ("<add-on>.<app>") stay chosen even before the add-on registered them (js/erweiterungen.js)
+  const clean = Array.isArray(list) ? list.filter((id, i, a) => (kzApp(id) || /^[a-z][a-z0-9]{1,23}\.[a-z][a-z0-9]{0,20}$/.test(String(id))) && a.indexOf(id) === i) : [];
   // 1.150.0 saved an empty list with every design change - only a list with apps counts as chosen there
   kzChosen = !!chosen || clean.length > 0;
   kzEnabled = kzChosen ? clean : KZ_DEFAULT.slice();
@@ -91,6 +92,7 @@ var KZ_LOCK_SUBS = {
 };
 function kzAvailable(a) {
   try {
+    if (a.addon && !(typeof paShortcutOk === 'function' && paShortcutOk(a))) return false;
     if ((a.health || a.notGuest) && isCurrentUserGuest()) return false;
     if (a.id !== 'sos' && typeof mlsHidden === 'function' && mlsHidden([a.view].concat(KZ_LOCK_SUBS[a.id] || []))) return false;
     if (a.finance && !(typeof finance !== 'undefined' && finance)) return false;
@@ -102,7 +104,10 @@ function kzActiveApps() { return KZ_APPS.filter(a => kzEnabled.includes(a.id) &&
 function kzIconHtml(a, small) {
   return `<span class="kz-ico${small ? ' sm' : ''}" style="--kz-a:${a.c[0]};--kz-b:${a.c[1]}"><svg viewBox="0 0 24 24" aria-hidden="true">${a.g}</svg></span>`;
 }
-function kzLabel(a) { return tk('shortcut.app.' + a.id); }
+function kzLabel(a) {
+  if (a.addon && typeof a.label === 'function') { try { return String(a.label()); } catch (e) { return a.id; } }
+  return tk('shortcut.app.' + a.id);
+}
 
 /* ---------- Small numbers under the icons ---------- */
 function kzHealthData() {
@@ -215,6 +220,7 @@ var KZ_TAP_SHEET = ['trinken', 'medikamente', 'einkauf', 'kochen', 'putzplan', '
 function kzRun(id) {
   const a = kzApp(id);
   if (!a || !kzAvailable(a)) return;
+  if (a.addon) { try { if (typeof a.run === 'function') a.run(); else kzGo(a.view); } catch (e) { /* add-on not ready */ } return; }
   if (KZ_TAP_SHEET.includes(id)) { kzSheetOpen(id); return; }
   // The calls to the pop-ups stay inside this function (child lock: never hand them out directly)
   switch (id) {
@@ -231,6 +237,7 @@ function kzRun(id) {
 function kzOpenPage(id) {
   const a = kzApp(id);
   if (!a || !kzAvailable(a)) return;
+  if (a.addon) { kzGo(a.view); return; }
   switch (id) {
     case 'trinken': case 'medikamente': case 'haende': ghOpenFromLink('', ''); break;
     case 'einkauf': kzGo('einkauf'); break;

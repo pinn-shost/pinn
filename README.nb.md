@@ -115,6 +115,7 @@ Trykk på et bilde for å åpne det i full størrelse.
 - 🎙️ **Stemmestyring** – «Hei Siri, pinn»: sett noe på handlelisten, les den opp, opprett oppgaver, hør dagens program (Siri svarer foreløpig på engelsk)
 - 💬 **Chat** – familie- og privatchat med ende-til-ende-kryptering, push-varsler og lesebekreftelser
 - 🔔 **Varsler** – personlige push-varsler på iPhone, iPad og Android samt en klokke som samler alle endringer i familien
+- 🔌 **Tillegg** – ekstra funksjoner du slår på under Innstillinger → Tillegg. Administratorer velger for hele installasjonen; tillegg lastes ned kontrollert fra GitHub, kan holde seg oppdatert selv, og når du slår et av, spør pinn. om dataene skal bli eller slettes (først med sikkerhetskopi).
 - 🔒 Enkeltmenyer kan låses med Face ID, fingeravtrykk eller PIN.
 
 pinn. snakker **🇬🇧 English, 🇩🇪 Deutsch, 🇪🇸 Español, 🇫🇷 Français, 🇮🇹 Italiano, 🇧🇷 Português, 🇨🇳 中文, 🇯🇵 日本語, 🇰🇷 한국어, 🇷🇺 Русский, 🇳🇱 Nederlands, 🇹🇷 Türkçe, 🇵🇱 Polski, 🇺🇦 Українська, 🇨🇿 Čeština, 🇸🇪 Svenska, 🇩🇰 Dansk, 🇳🇴 Norsk, 🇫🇮 Suomi og 🇭🇺 Magyar**, tilpasser valuta og nødnumre til regionen din og bytter mellom begrepene **familie** og **husstand**. Én server kan rumme flere familier, hver med egne administratorer.
@@ -171,7 +172,7 @@ Hva pinn. selv gjør: Den stoler bare på den besøkendes adresse fra proxyen (`
 
 ## Personvern
 
-Alle data blir på NAS-en din i én enkelt PocketBase-database. Det finnes ingen pinn.-server og ingen telemetri. All kode og alle biblioteker kommer fra din egen NAS. Push-varsler bærer ikke noe innhold: Apple, Google og Mozilla formidler bare et tomt signal, og selve meldingen henter enheten fra NAS-en din.
+Alle data blir på NAS-en din i én enkelt PocketBase-database. Det finnes ingen pinn.-server og ingen telemetri. All kode og alle biblioteker kommer fra din egen NAS. Push-varsler bærer ikke noe innhold: Apple, Google og Mozilla formidler bare et tomt signal, og selve meldingen henter enheten fra NAS-en din. Tillegg lastes bare ned fra GitHub når en administrator slår dem på eller oppdaterer dem.
 
 ## Støtt pinn.
 

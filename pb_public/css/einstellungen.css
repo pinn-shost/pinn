@@ -189,3 +189,50 @@ html.dark .set-nest { background: rgba(255,255,255,0.03); border-color: rgba(255
 html.dark .net-check { color: rgba(237,234,226,.8); }
 html.dark .net-check.is-net { background: rgba(255,255,255,.04); }
 html.dark .net-check.is-home { background: rgba(233,196,106,.08); border-color: rgba(233,196,106,.4); }
+
+/* ---------- Add-ons (card "Settings → Add-ons", dialogs, waiting page; js/erweiterungskarte.js, js/erweiterungen.js, since 1.171.0) ---------- */
+.pa-list { display: flex; flex-direction: column; gap: 8px; }
+.pa-row { border: 1px solid rgba(37,35,31,0.10); border-radius: 14px; padding: 10px 12px; background: #fff; transition: opacity .2s; }
+.pa-row.is-off { background: rgba(37,35,31,0.03); }
+.pa-row.is-off .pa-row-top > .pa-ico, .pa-row.is-off .pa-txt { opacity: .5; filter: grayscale(1); }
+.pa-row-top { display: flex; align-items: flex-start; gap: 10px; }
+.pa-ico { font-size: 22px; line-height: 1.1; width: 28px; text-align: center; flex-shrink: 0; }
+.pa-txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.pa-name { font-size: 14px; font-weight: 600; }
+.pa-meta { font-size: 11px; color: rgba(37,35,31,0.5); }
+.pa-desc { font-size: 12px; color: rgba(37,35,31,0.65); line-height: 1.4; margin-top: 2px; }
+.pa-note { font-size: 12px; line-height: 1.4; color: rgba(37,35,31,0.6); margin-top: 8px; }
+.pa-warn { color: #8A5A0B; }
+.pa-check { display: flex; align-items: center; gap: 8px; font-size: 13px; margin-top: 8px; cursor: pointer; }
+.pa-check input { width: 16px; height: 16px; accent-color: var(--c-pine); }
+.pa-data { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 8px; font-size: 12px; color: rgba(37,35,31,0.65); }
+.pa-btn { padding: 6px 12px; border-radius: 10px; border: 1px solid rgba(37,35,31,0.15); font-size: 13px; color: rgba(37,35,31,0.75); background: transparent; margin-top: 8px; }
+.pa-data .pa-btn { margin-top: 0; }
+.pa-btn:hover { border-color: var(--c-pine); color: var(--c-pine); }
+.pa-btn.primary { background: var(--c-pine); border-color: var(--c-pine); color: #fff; }
+.pa-btn.danger { border-color: rgba(214,69,69,0.5); color: #B3302B; }
+.pa-btn.danger:hover { background: #B3302B; border-color: #B3302B; color: #fff; }
+.pa-btn:disabled { opacity: .45; pointer-events: none; }
+.pa-link { font-size: 12px; color: rgba(37,35,31,0.55); padding: 4px 0; text-align: left; display: block; }
+.pa-link:hover { color: var(--c-pine); }
+.pa-backups { margin-top: 6px; font-size: 12px; }
+.pa-backups summary { cursor: pointer; color: rgba(37,35,31,0.55); }
+.pa-modal { position: fixed; inset: 0; z-index: 460; background: rgba(37,35,31,0.35); backdrop-filter: blur(4px); display: grid; place-items: center; padding: 16px; }
+.pa-dialog { background: #fff; border-radius: 16px; box-shadow: 0 20px 50px rgba(0,0,0,0.25); width: 100%; max-width: 420px; padding: 20px; animation: fadeIn .2s ease; }
+.pa-dialog h3 { font-family: Fraunces, Georgia, serif; font-size: 1.1rem; margin-bottom: 8px; }
+.pa-dialog-text { font-size: 14px; line-height: 1.5; color: rgba(37,35,31,0.75); }
+.pa-dialog-btns { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.pa-dialog-btns .pa-btn { margin-top: 0; }
+.pa-wait { margin: auto; display: flex; flex-direction: column; align-items: center; gap: 8px; color: rgba(37,35,31,0.55); font-size: 14px; padding: 40px 16px; }
+.pa-wait-ico { font-size: 36px; }
+html.dark .pa-row { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.10); }
+html.dark .pa-row.is-off { background: rgba(255,255,255,0.02); }
+html.dark .pa-meta, html.dark .pa-desc, html.dark .pa-note, html.dark .pa-data, html.dark .pa-link, html.dark .pa-backups summary, html.dark .pa-wait { color: rgba(237,234,226,0.6); }
+html.dark .pa-warn { color: #F1C96B; }
+html.dark .pa-btn { border-color: rgba(255,255,255,0.18); color: rgba(237,234,226,0.8); }
+html.dark .pa-btn:hover, html.dark .pa-link:hover { border-color: var(--dk-gold); color: var(--dk-gold); }
+html.dark .pa-btn.primary { color: #fff; border-color: var(--c-pine); }
+html.dark .pa-btn.danger { color: #F08A85; border-color: rgba(214,69,69,0.5); }
+html.dark .pa-check input { accent-color: var(--dk-gold); }
+html.dark .pa-dialog { background: #25231F; color: rgba(237,234,226,0.92); }
+html.dark .pa-dialog-text { color: rgba(237,234,226,0.75); }

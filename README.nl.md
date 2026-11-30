@@ -115,6 +115,7 @@ Tik op een plaatje om het op volledige grootte te openen.
 - 🎙️ **Spraakbesturing** – “Hé Siri, pinn”: toevoegen aan de boodschappenlijst, voorlezen, taken maken, horen wat er vandaag op het programma staat (met de app in het Nederlands antwoordt Siri voorlopig nog in het Engels)
 - 💬 **Chat** – gezins- en privéchat, end-to-end versleuteld, met push en leesvinkjes
 - 🔔 **Meldingen** – persoonlijke pushberichten op iPhone, iPad en Android en een meldingenbel met alle wijzigingen in het gezin
+- 🔌 **Add-ons** – extra functies die je inschakelt via Instellingen → Add-ons. Beheerders kiezen voor de hele installatie; add-ons komen gecontroleerd van GitHub, kunnen zichzelf bijwerken, en bij uitschakelen vraagt pinn. of de gegevens blijven of weg mogen (eerst met een back-up).
 - 🔒 Afzonderlijke menu's kunnen worden vergrendeld met Face ID, vingerafdruk of pincode.
 
 pinn. spreekt **🇬🇧 English, 🇩🇪 Deutsch, 🇪🇸 Español, 🇫🇷 Français, 🇮🇹 Italiano, 🇧🇷 Português, 🇨🇳 中文, 🇯🇵 日本語, 🇰🇷 한국어, 🇷🇺 Русский, 🇳🇱 Nederlands, 🇹🇷 Türkçe, 🇵🇱 Polski, 🇺🇦 Українська, 🇨🇿 Čeština, 🇸🇪 Svenska, 🇩🇰 Dansk, 🇳🇴 Norsk, 🇫🇮 Suomi en 🇭🇺 Magyar**, past valuta en alarmnummers aan je regio aan en schakelt tussen de termen **gezin** en **woongroep**. Eén server kan meerdere gezinnen bedienen, elk met eigen beheerders.
@@ -171,7 +172,7 @@ Wat pinn. zelf doet: het gelooft het bezoekersadres dat de proxy doorgeeft (`X-F
 
 ## Privacy
 
-Alle gegevens blijven op je NAS in één PocketBase-database. Er is geen pinn.-server en geen telemetrie. Alle code en alle bibliotheken komen van je eigen NAS. Pushmeldingen bevatten geen inhoud: Apple, Google en Mozilla bezorgen alleen een leeg signaal, het bericht zelf haalt het apparaat bij je NAS op.
+Alle gegevens blijven op je NAS in één PocketBase-database. Er is geen pinn.-server en geen telemetrie. Alle code en alle bibliotheken komen van je eigen NAS. Pushmeldingen bevatten geen inhoud: Apple, Google en Mozilla bezorgen alleen een leeg signaal, het bericht zelf haalt het apparaat bij je NAS op. Add-ons worden alleen van GitHub gedownload als een beheerder ze inschakelt of bijwerkt.
 
 ## pinn. steunen
 

@@ -1696,6 +1696,7 @@ function ntOpenLink(url) {
   const g = k => p.get(k) || '';
   const real = v => v && v !== '1';
   try {
+    if (typeof paOpenLink === 'function' && paOpenLink(p)) return true; // links of add-ons (js/erweiterungen.js, since 1.171.0)
     if (g('ausblick')) { abOpen(['monat', 'jahr'].indexOf(g('ausblick')) >= 0 ? g('ausblick') : 'woche'); return true; }
     if (g('chat')) {
       if (!isCurrentUserGuest()) setTimeout(() => chatOpenRoom(g('chat')), 100);
@@ -1857,7 +1858,8 @@ function ntUpdateBadge() {
   const news = ntNews();
   const hwN = ntHeimwege().filter(h => h.aktiv).length;
   const actN = ntActUnseen().length;
-  const n = buys.length + news.length + hwN + actN;
+  const addN = typeof paNotices === 'function' ? paNotices().length : 0;
+  const n = buys.length + news.length + hwN + actN + addN;
   const badge = document.getElementById('ntBellBadge');
   badge.textContent = n > 9 ? '9+' : String(n);
   badge.classList.toggle('hidden', !n);
@@ -1958,6 +1960,20 @@ function ntBuyCardHtml(b) {
     </div>
   </div>`;
 }
+// Notice of an add-on: a tap runs what the add-on gave along, × / swiping hides it on this device
+function ntAddonCardHtml(n) {
+  return `<div class="nt-card addon" data-ntact="addon" data-ntkey="addon:${escapeHtml(n.key)}" data-addonkey="${escapeHtml(n.key)}" role="button" tabindex="0">
+    <button type="button" class="nt-del" data-ntact="del" aria-label="${escapeHtml(tk('bell.removeNotice'))}" title="${escapeHtml(tk('common.remove'))}">×</button>
+    <div class="flex items-start gap-2.5">
+      <span class="text-lg leading-none">${escapeHtml(n.icon)}</span>
+      <div class="min-w-0 flex-1">
+        <div class="text-sm font-medium leading-snug">${escapeHtml(n.title)}</div>
+        ${n.text ? `<div class="text-[11px] text-ink/55 leading-snug">${escapeHtml(n.text)}</div>` : ''}
+        <div class="text-[11px] text-ink/40 leading-snug">${escapeHtml(paName(n.addon))}${n.when ? ' · ' + escapeHtml(ntWhen(n.when)) : ''}</div>
+      </div>
+    </div>
+  </div>`;
+}
 function ntNewsHtml(e) {
   const sym = { neu: '+', info: '~', fix: '*' };
   // Version log in German or English (js/versionslog.js); the English texts are loaded once, then drawn again
@@ -2043,7 +2059,8 @@ function ntRenderPanel() {
   const news = ntNews();
   const hws = ntHwGroups();
   const acts = ntActivities();
-  const any = buys.length || news.length || hws.length || acts.length;
+  const adds = typeof paNotices === 'function' ? paNotices() : []; // notices of add-ons (js/erweiterungen.js)
+  const any = buys.length || news.length || hws.length || acts.length || adds.length;
   let html = `<div class="nt-head">
       <span class="font-serif text-lg">${escapeHtml(tk('app.notifications'))}</span>
       <span class="flex items-center gap-1">
@@ -2064,6 +2081,9 @@ function ntRenderPanel() {
   }
   if (family.length) {
     html += `<div class="nt-sec">${escapeHtml(tk('bell.sec.newFamily'))}</div>` + family.map(ntActCardHtml).join('');
+  }
+  if (adds.length) {
+    html += `<div class="nt-sec">${escapeHtml(tk('addon.bellSection'))}</div>` + adds.map(ntAddonCardHtml).join('');
   }
   if (news.length) {
     html += `<div class="nt-sec flex items-center justify-between"><span>${escapeHtml(tk('bell.sec.newPinn'))}</span><button type="button" class="nt-link" data-ntact="read">${escapeHtml(tk('bell.read'))}</button></div>` + news.map(ntNewsHtml).join('');
@@ -2090,6 +2110,7 @@ function ntPanelClick(e) {
     }
     case 'hw': ntClosePanel(); hwOpen(b.dataset.hwid || ''); break;
     case 'act': ntActOpen(b.dataset.actid || ''); break;
+    case 'addon': { const k = b.dataset.addonkey || ''; ntClosePanel(); if (typeof paNoticeOpen === 'function') paNoticeOpen(k); break; }
     case 'clear': e.stopPropagation(); ntClearAll(); break;
     case 'read': ntMarkNewsRead(); break;
     case 'log': ntClosePanel(); ntMarkNewsRead(); openChangelogTerminal(); break;
@@ -2133,6 +2154,8 @@ function ntDismissCommit(key, noRefresh) {
       st.hidden[id] = x ? x.zeit : Date.now();
       ntActSave();
     }
+  } else if (kind === 'addon') {
+    if (typeof paNoticeDismiss === 'function') paNoticeDismiss(id);
   } else if (kind === 'buy') {
     shoppingPlans = shoppingPlans.map(p => p.id === id ? { ...p, bookedAt: new Date().toISOString(), skipped: true } : p);
     if (!noRefresh) { persistState(); renderTasks(); }

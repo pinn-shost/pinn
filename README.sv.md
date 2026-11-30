@@ -114,6 +114,7 @@ Tryck på en bild för att öppna den i full storlek.
 - 🎙️ **Röststyrning** – ”Hey Siri, pinn”: lägga till på inköpslistan, läsa upp den, skapa uppgifter, höra dagens program (Siri svarar än så länge på engelska)
 - 💬 **Chatt** – familje- och privatchatt med end-to-end-kryptering, push-aviseringar och läskvitton
 - 🔔 **Aviseringar** – personliga push-meddelanden på iPhone, iPad och Android samt en klocka som samlar alla ändringar i familjen
+- 🔌 **Tillägg** – extra funktioner som du slår på under Inställningar → Tillägg. Administratörer väljer för hela installationen; tillägg hämtas kontrollerade från GitHub, kan hålla sig uppdaterade själva, och när du stänger av frågar pinn. om data ska vara kvar eller tas bort (först med säkerhetskopia).
 - 🔒 Enskilda menyer kan låsas med Face ID, fingeravtryck eller PIN.
 
 pinn. talar **🇬🇧 English, 🇩🇪 Deutsch, 🇪🇸 Español, 🇫🇷 Français, 🇮🇹 Italiano, 🇧🇷 Português, 🇨🇳 中文, 🇯🇵 日本語, 🇰🇷 한국어, 🇷🇺 Русский, 🇳🇱 Nederlands, 🇹🇷 Türkçe, 🇵🇱 Polski, 🇺🇦 Українська, 🇨🇿 Čeština, 🇸🇪 Svenska, 🇩🇰 Dansk, 🇳🇴 Norsk, 🇫🇮 Suomi och 🇭🇺 Magyar**, anpassar valuta och nödnummer efter din region och växlar mellan orden **familj** och **hushåll**. En server kan rymma flera familjer, var och en med egna administratörer.
@@ -170,7 +171,7 @@ Vad pinn. gör själv: besökarens adress från proxyn (`X-Forwarded-For`) litar
 
 ## Integritet
 
-All data stannar på din NAS i en enda PocketBase-databas. Det finns ingen pinn.-server och ingen telemetri. All kod och alla bibliotek kommer från din egen NAS. Push-aviseringar bär inget innehåll: Apple, Google och Mozilla förmedlar bara en tom signal, och själva meddelandet hämtar enheten från din NAS.
+All data stannar på din NAS i en enda PocketBase-databas. Det finns ingen pinn.-server och ingen telemetri. All kod och alla bibliotek kommer från din egen NAS. Push-aviseringar bär inget innehåll: Apple, Google och Mozilla förmedlar bara en tom signal, och själva meddelandet hämtar enheten från din NAS. Tillägg hämtas bara från GitHub när en administratör slår på eller uppdaterar dem.
 
 ## Stöd pinn.
 

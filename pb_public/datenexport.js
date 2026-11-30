@@ -1238,7 +1238,9 @@
   }
   function label(name) {
     var L = T[S.lang] || T.en;
-    var s = (L.S && L.S[name]) || (T.en.S[name]) || name;
+    var own = '';
+    try { if (typeof window.paExportLabel === 'function') own = window.paExportLabel(name); } catch (e) { own = ''; } // collections of add-ons
+    var s = (L.S && L.S[name]) || (T.en.S[name]) || own || name;
     return cap(terms(s));
   }
   function esc(s) {
