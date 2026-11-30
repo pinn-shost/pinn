@@ -21,6 +21,7 @@ const steps = [
   ['Setup clean-up list', ['.github/scripts/check-setup.js']],
   ['Text keys', ['.github/scripts/check-keys.js']],
   ['Comments in English', ['.github/scripts/check-comments.js']],
+  ['Add-ons', ['.github/scripts/check-addons.js']],
 ];
 if (process.argv[2]) steps.push(['PocketBase smoke test', ['.github/scripts/smoke-pocketbase.js', path.resolve(process.argv[2])]]);
 const failed = [];

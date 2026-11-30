@@ -68,6 +68,10 @@ jobs:
         if: success() || failure()
         run: node .github/scripts/check-comments.js
 
+      - name: Add-ons (addons/, checksums, catalogue)
+        if: success() || failure()
+        run: node .github/scripts/check-addons.js
+
   pocketbase:
     name: Routes on a real PocketBase
     runs-on: ubuntu-latest
