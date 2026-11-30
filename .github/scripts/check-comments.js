@@ -153,6 +153,7 @@ if (require.main !== module) {
   [].concat(
     filesIn('pb_public/js', isJs), filesIn('pb_public/i18n', isJs), filesIn('pb_public', isJs),
     filesIn('pb_hooks', isJs), filesIn('src', isJs), filesIn('.github/scripts', isJs)
+  ).concat(walk(path.join(ROOT, 'addons'), isJs)   // the add-ons of the repository (since 1.172.0)
   ).forEach(file => check(file, jsComments(read(file))));
 
   // 2) HTML sources (comments, inline scripts and styles)
@@ -169,6 +170,7 @@ if (require.main !== module) {
 
   // 3) CSS
   filesIn('pb_public/css', n => n.endsWith('.css')).concat(filesIn('pb_public/vendor', n => n.endsWith('.css')))
+    .concat(walk(path.join(ROOT, 'addons'), n => n.endsWith('.css')))
     .forEach(file => check(file, regexComments(read(file), /\/\*[\s\S]*?\*\//g)));
 
   // 4) Shell scripts, Compose, env, Caddyfile, .gitignore, YAML in .github

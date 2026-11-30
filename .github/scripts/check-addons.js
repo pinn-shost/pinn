@@ -10,7 +10,10 @@
    manifest and every file of the tag addon-<id>-<version>, and compares the SHA-256 checksums - so the lists here must match the files
    exactly. Checked: id = folder, version, minCore, names and texts in all 20 languages, allowed paths (the same rule as the server),
    every file listed with the right checksum and no file missing from the list, the files of the page (client.js/css) are part of the
-   add-on, the catalogue entry matches the manifest (version, tag, checksum of addon.json). Private add-ons are never in the catalogue. */
+   add-on, the catalogue entry matches the manifest (version, tag, checksum of addon.json). Private add-ons are never in the catalogue.
+   Since 1.172.0 (interface version 2) also: the text files of client.i18n exist for all 20 languages with exactly the keys of the English
+   file; every key the scripts of the add-on use (tk('…'), data-tk="…", data-tk-attr) is in the add-on's English file or in
+   pb_public/i18n/en.i18n.js of pinn.; server.module is a file of the add-on; client.view.after names views ("a" or "a,b"). */
 
 'use strict';
 const fs = require('fs');
@@ -24,7 +27,16 @@ const DIR = path.join(ROOT, 'addons');
 const CATALOG = path.join(DIR, 'katalog.json');
 const LANGS = ['de', 'en', 'fr', 'es', 'it', 'pt', 'zh', 'ja', 'ko', 'ru', 'nl', 'tr', 'pl', 'uk', 'cs', 'sv', 'da', 'nb', 'fi', 'hu'];
 const VERSION_RE = /^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$/;
+const vm = require('vm');
 const rep = reporter('Add-ons');
+// texts of a key file (pinn.: PINN_I18N.keys, add-on: PINN_I18N.addKeys)
+function loadKeys(file) {
+  let out = null;
+  try { vm.runInNewContext(fs.readFileSync(file, 'utf8'), { window: { PINN_I18N: { keys: (c, d) => { out = d; }, addKeys: (c, d) => { out = d; } } } }); } catch (e) { return null; }
+  return out;
+}
+const CORE_EN = loadKeys(path.join(ROOT, 'pb_public', 'i18n', 'en.i18n.js')) || {};
+const placeholders = v => JSON.stringify(v).match(/\{[a-zA-Z0-9_]+\}/g) || [];
 const r = { error: (msg) => rep.fail('add-ons', msg) };
 
 function sha(file) { return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex'); }
@@ -90,6 +102,45 @@ ids.forEach(id => {
   const c = man.client || {};
   (c.js || []).concat(c.css || []).forEach(f => { if (!list.some(x => x.path === 'pb_public/' + f)) r.error(where + ': client file ' + f + ' is not part of the add-on'); });
   if (c.view && !/^[a-z][a-z0-9_]{1,30}$/.test(String(c.view.id || ''))) r.error(where + ': client.view.id is not valid');
+  if (c.view && c.view.after && !/^[a-z][a-z0-9_]{1,30}(,[a-z][a-z0-9_]{1,30}){0,4}$/.test(String(c.view.after))) r.error(where + ': client.view.after is not like "view" or "view1,view2"');
+  // server module (pinn-erweiterungen.js#serverModule)
+  if (man.server && man.server.module) {
+    if (!/^pinn-[a-z0-9-]{1,40}\.js$/.test(String(man.server.module))) r.error(where + ': server.module "' + man.server.module + '" is not like pinn-<name>.js');
+    else if (!list.some(f => f.path === 'pb_hooks/' + man.server.module)) r.error(where + ': server.module ' + man.server.module + ' is not a file of the add-on');
+  }
+  // texts (client.i18n): every language, the keys of English, the same placeholders
+  const own = {};
+  (c.i18n || []).forEach(name => {
+    if (!/^[a-z][a-z0-9-]{1,30}$/.test(String(name))) { r.error(where + ': client.i18n "' + name + '" is not a valid name'); return; }
+    const enFile = path.join(base, 'pb_public', 'i18n', name + '.en.js');
+    const en = fs.existsSync(enFile) ? loadKeys(enFile) : null;
+    if (!en) { r.error(where + ': pb_public/i18n/' + name + '.en.js is missing or broken'); return; }
+    Object.assign(own, en);
+    LANGS.forEach(l => {
+      const f = path.join(base, 'pb_public', 'i18n', name + '.' + l + '.js');
+      const t = fs.existsSync(f) ? loadKeys(f) : null;
+      if (!t) { r.error(where + ': pb_public/i18n/' + name + '.' + l + '.js is missing or broken'); return; }
+      Object.keys(en).filter(k => !k.endsWith('#wg')).forEach(k => {
+        if (t[k] === undefined) { r.error(where + ': ' + name + '.' + l + '.js has no text for "' + k + '"'); return; }
+        const want = placeholders(en[k]).sort().join(), got = placeholders(t[k]).sort().join();
+        if (want !== got && typeof en[k] !== 'object') r.error(where + ': ' + name + '.' + l + '.js "' + k + '" has other placeholders than English');
+      });
+      Object.keys(t).filter(k => !k.endsWith('#wg')).forEach(k => { if (en[k] === undefined) r.error(where + ': ' + name + '.' + l + '.js has "' + k + '", English has not'); });
+    });
+  });
+  // every key the scripts use must exist (own texts or the texts of pinn.)
+  list.filter(f => /^pb_public\/js\/.*\.js$/.test(f.path)).forEach(f => {
+    const code = fs.readFileSync(path.join(base, f.path), 'utf8');
+    const used = new Set();
+    let m;
+    const reTk = /\btk\(\s*'([a-zA-Z0-9_.]+)'/g;
+    while ((m = reTk.exec(code))) used.add(m[1]);
+    const reData = /data-tk="([a-zA-Z0-9_.]+)"/g;
+    while ((m = reData.exec(code))) used.add(m[1]);
+    const reAttr = /data-tk-attr="([^"]+)"/g;
+    while ((m = reAttr.exec(code))) m[1].split(';').forEach(p => { const k = p.split(':')[1]; if (k) used.add(k.trim()); });
+    used.forEach(k => { if (own[k] === undefined && CORE_EN[k] === undefined) r.error(where + ': ' + f.path + ' uses the text key "' + k + '" - neither in the add-on nor in pinn.'); });
+  });
   // JavaScript must at least parse
   list.filter(f => f.path.endsWith('.js')).forEach(f => {
     const res = spawnSync(process.execPath, ['--check', path.join(base, f.path)], { encoding: 'utf8' });

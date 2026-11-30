@@ -14,7 +14,11 @@
    2. The shell block really works: it is run with "sh" in a temporary folder with made-up files – an obsolete
       file is moved to _alt/ (content kept), a missing file is no problem, a file that index.html still loads
       stays, a file that is not on the list stays, and without index.html nothing is touched. Skipped with a
-      note if there is no "sh" (e.g. Windows without Git Bash) – GitHub Actions always has it. */
+      note if there is no "sh" (e.g. Windows without Git Bash) – GitHub Actions always has it.
+   3. Since 1.172.0 the block "carved add-ons" (functions that left the core as add-ons): its list AUSGEGLIEDERT names exactly the
+      add-ons of CARVED in pb_hooks/pinn-erweiterungen.js, each one has addons/<id>/addon.json, every old file is one of the files
+      of its CARVED entry; and the block works: with the old file the add-on is installed (files, manifest, copy for the Docker
+      image), with its manifest already there or without the old file (or without the marker text) nothing happens. */
 
 'use strict';
 const fs = require('fs');
@@ -104,5 +108,63 @@ if (!hasSh) {
   });
   r.info(cases.length + ' tests of the shell block');
 }
+
+// ---------- 3: add-ons that left the core (since 1.172.0) ----------
+(function carvedBlock() {
+  const ca = script.indexOf('# >>> carved add-ons');
+  const cb = script.indexOf('# <<< carved add-ons');
+  if (ca < 0 || cb < ca) { r.fail('pinn-setup.sh', 'markers "# >>> carved add-ons" / "# <<< carved add-ons" not found'); return; }
+  const cblock = script.slice(ca, cb);
+  const m = /AUSGEGLIEDERT="([^"]*)"/.exec(cblock);
+  if (!m) { r.fail('pinn-setup.sh', 'AUSGEGLIEDERT not found in the block "carved add-ons"'); return; }
+  const list = m[1].split(/\s+/).filter(Boolean).map(e => { const id = e.split(':')[0]; const rest = e.slice(id.length + 1); return { id, file: rest.split('@')[0], marker: rest.split('@')[1] || '' }; });
+  let carved = [];
+  try { carved = require(path.join(ROOT, 'pb_hooks', 'pinn-erweiterungen.js')).CARVED || []; } catch (e) { r.fail('pb_hooks/pinn-erweiterungen.js', 'CARVED could not be read: ' + e.message); return; }
+  const ids = list.map(x => x.id).sort().join(','), want = carved.map(c => c.id).sort().join(',');
+  if (ids !== want) r.fail('pinn-setup.sh', 'AUSGEGLIEDERT (' + ids + ') does not match CARVED in pinn-erweiterungen.js (' + want + ')');
+  list.forEach(x => {
+    if (!exists(path.join(ROOT, 'addons', x.id, 'addon.json'))) r.fail('pinn-setup.sh', 'AUSGEGLIEDERT names "' + x.id + '", but addons/' + x.id + '/addon.json is missing');
+    const c = carved.find(y => y.id === x.id);
+    if (c && !x.marker && (c.files || []).indexOf(x.file) < 0) r.fail('pinn-setup.sh', 'old file ' + x.file + ' of "' + x.id + '" is not in the files of its CARVED entry');
+    if (!/^pb_(hooks|public)\/[a-z0-9/_.-]+$/.test(x.file)) r.fail('pinn-setup.sh', 'old file "' + x.file + '" is no plain path below pb_hooks/ or pb_public/');
+  });
+  r.info(list.length + ' add-on(s) that left the core');
+  if (!hasSh) return;
+  const first = list.find(x => !x.marker);
+  if (!first) return;
+  const stubs = 'ALT="_alt/test"; ok() { echo "OK $1"; }; m() { echo "$1"; };\n' +
+    'uebernehmen() { mkdir -p "$(dirname "$2")"; if [ -f "$2" ]; then mkdir -p "$ALT/$(dirname "$2")"; mv "$2" "$ALT/$2"; fi; mv "$1" "$2"; }\n';
+  const runC = (setup) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pinn-setup-carved-'));
+    setup(dir);
+    const res = spawnSync('sh', ['-c', stubs + cblock + '\naddons_uebernehmen ./rel'], { cwd: dir, encoding: 'utf8' });
+    return { dir, res };
+  };
+  const put = (dir, file, text) => { fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true }); fs.writeFileSync(path.join(dir, file), text); };
+  const has = (dir, file) => fs.existsSync(path.join(dir, file));
+  const rd = (dir, file) => fs.readFileSync(path.join(dir, file), 'utf8');
+  const relPkg = (dir) => { put(dir, 'rel/addons/' + first.id + '/addon.json', '{"id":"' + first.id + '"}'); put(dir, 'rel/addons/' + first.id + '/' + first.file, 'NEW'); put(dir, 'rel/addons/' + first.id + '/pb_hooks/extra-' + first.id + '.js', 'HOOK'); };
+  const cases = [
+    ['old file there: add-on installed (files, manifest, copy for the image), old file kept in _alt/', dir => { relPkg(dir); put(dir, first.file, 'OLD'); fs.mkdirSync(path.join(dir, 'pb_data')); },
+      (o) => rd(o.dir, first.file) === 'NEW' && rd(o.dir, '_alt/test/' + first.file) === 'OLD' && has(o.dir, 'pb_hooks/extra-' + first.id + '.js') &&
+        has(o.dir, 'pb_hooks/erweiterungen/' + first.id + '.json') && has(o.dir, 'pb_data/pinn_erweiterungen/dateien/' + first.id + '/' + first.file) &&
+        has(o.dir, 'pb_data/pinn_erweiterungen/dateien/' + first.id + '/pb_hooks/erweiterungen/' + first.id + '.json')],
+    ['manifest already there: nothing happens', dir => { relPkg(dir); put(dir, first.file, 'OLD'); put(dir, 'pb_hooks/erweiterungen/' + first.id + '.json', '{}'); },
+      (o) => rd(o.dir, first.file) === 'OLD' && !has(o.dir, '_alt')],
+    ['old file missing (new installation): nothing happens', dir => { relPkg(dir); },
+      (o) => !has(o.dir, first.file) && !has(o.dir, 'pb_hooks/erweiterungen/' + first.id + '.json')],
+  ];
+  const marked = list.find(x => x.marker);
+  if (marked) cases.push(['old file without the marker text: nothing happens', dir => {
+    put(dir, 'rel/addons/' + marked.id + '/addon.json', '{"id":"' + marked.id + '"}'); put(dir, 'rel/addons/' + marked.id + '/pb_public/js/x-' + marked.id + '.js', 'NEW'); put(dir, marked.file, 'no marker here');
+  }, (o) => !has(o.dir, 'pb_hooks/erweiterungen/' + marked.id + '.json') && !has(o.dir, 'pb_public/js/x-' + marked.id + '.js')]);
+  cases.forEach(([label, setup, okFn]) => {
+    let o, good = false;
+    try { o = runC(setup); good = o.res.status === 0 && okFn(o); } catch (e) { good = false; }
+    if (!good) r.fail('carved add-ons block', 'test "' + label + '" failed' + (o && o.res ? ' (' + String(o.res.stderr || o.res.stdout).trim().slice(0, 200) + ')' : ''));
+    if (o) fs.rmSync(o.dir, { recursive: true, force: true });
+  });
+  r.info(cases.length + ' tests of the block "carved add-ons"');
+})();
 
 r.done();
