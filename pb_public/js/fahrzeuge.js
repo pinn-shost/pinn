@@ -1067,7 +1067,7 @@ function renderVehicleDetail(pane, v) {
       <button type="button" class="fz-act-btn" data-fzact="edit" data-v="${escapeHtml(v.id)}"><span class="fz-ti">✎</span>${tk('common.edit')}</button>`;
   const hero = `
     <div class="fz-hero" style="--fz:${fzColor(v)}">
-      ${fzSceneHtml(v)}
+      ${bwBand(bwKey('fahrzeug', v.id), fzSceneHtml(v))}
       <div class="fz-hero-icon"><span>${escapeHtml(k.icon)}</span></div>
       <div class="fz-hero-body">
         <div class="flex items-start justify-between gap-3">

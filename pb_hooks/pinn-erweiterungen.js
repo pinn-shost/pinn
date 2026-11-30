@@ -51,6 +51,9 @@ const CARVED = [
     { id: "rueckblick", since: "1.172.0", files: [], collections: [] },
     { id: "sprache", since: "1.172.0", files: ["pb_public/js/sprachsteuerung.js", "pb_hooks/sprache.pb.js", "pb_hooks/pinn-sprache.js"],
         collections: ["sprache_zugaenge"] },
+    // since 1.173.0: School & daycare (was part of js/familie.js) and Pets (js/familie.js + two hooks)
+    { id: "schule", since: "1.173.0", files: [], collections: [] },
+    { id: "haustiere", since: "1.173.0", files: ["pb_hooks/haustiere.pb.js", "pb_hooks/pinn-haustiere.js"], collections: [] },
 ];
 function carvedEntry(id) { return CARVED.find(c => c.id === id) || null; }
 // Collections that left the core with an add-on (pinn-schema.js: not required by the check of schema step 1 any more)

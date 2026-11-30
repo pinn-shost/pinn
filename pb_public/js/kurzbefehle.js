@@ -47,8 +47,6 @@ var KZ_APPS = [
     g: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18.5 16.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>' },
   { id: 'pflanzen', group: 'home', c: ['#78C657', '#3A8F2A'], view: 'haus',
     g: '<path d="M12 20v-8"/><path d="M12 12c0-4 3-6.5 7-6.5 0 4-3 6.5-7 6.5zM12 15c0-3-2.2-5-5.5-5 0 3 2.2 5 5.5 5z"/>' },
-  { id: 'haustier', group: 'home', c: ['#C9935A', '#8F5E2B'], view: 'familie',
-    g: '<ellipse cx="12" cy="16" rx="4.2" ry="3.4"/><circle cx="6.5" cy="11" r="1.8"/><circle cx="10" cy="7" r="1.8"/><circle cx="14" cy="7" r="1.8"/><circle cx="17.5" cy="11" r="1.8"/>' },
   { id: 'vorrat', group: 'home', c: ['#A98BE0', '#6A47B5'], view: 'vorrat',
     g: '<path d="M4 8l8-4 8 4v9l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v9"/>' },
   { id: 'ausgabe', group: 'finance', c: ['#F0706B', '#C23631'], view: 'finanzen', finance: true,
@@ -213,7 +211,7 @@ async function kzCountHands() {
   renderShortcutsTile();
 }
 // Apps whose tap opens the quick window at the bottom instead of leaving the overview (since 1.150.2)
-var KZ_TAP_SHEET = ['trinken', 'medikamente', 'einkauf', 'kochen', 'putzplan', 'haustier', 'vorrat', 'sos', 'unterwegs'];
+var KZ_TAP_SHEET = ['trinken', 'medikamente', 'einkauf', 'kochen', 'putzplan', 'vorrat', 'sos', 'unterwegs']; // 'haustier' comes from the add-on "Pets" since 1.173.0
 function kzRun(id) {
   const a = kzApp(id);
   if (!a || !kzAvailable(a)) return;
@@ -242,7 +240,6 @@ function kzOpenPage(id) {
     case 'kochen': kzGo('rezepte'); break;
     case 'putzplan': kzGo('haushalt'); break;
     case 'pflanzen': hsOpen('garten'); break;
-    case 'haustier': kzGo('familie', () => famSetTab('tiere')); break;
     case 'vorrat': kzGo('vorrat'); break;
     case 'ausgabe': case 'einnahme': case 'finanzen': kzGo('finanzen'); break;
     case 'sos': case 'unterwegs': kzGo('familie', () => famSetTab('ortung')); break;

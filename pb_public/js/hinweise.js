@@ -1769,10 +1769,6 @@ function ntOpenLink(url) {
       if (isViewAllowed('familie')) famOpenPass(g('mitglied'));
       return true;
     }
-    if (g('haustier')) {
-      if (isViewAllowed('familie') && !isCurrentUserGuest()) ptOpen(real(g('haustier')) ? g('haustier') : '');
-      return true;
-    }
     if (g('urlaub')) { setTimeout(() => wxOpen(g('urlaub')), 120); return true; }
     // 1.62: trip in the calendar → create a packing list (push from pb_hooks/pinn-packliste.js)
     if (g('packliste')) {

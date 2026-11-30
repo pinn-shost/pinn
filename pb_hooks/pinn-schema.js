@@ -73,6 +73,7 @@ function checks() {
         ["zuhause", () => require(`${__hooks}/pinn-zuhause.js`).ensureSchema()],
         ["gesundheit", () => require(`${__hooks}/pinn-gesundheit.js`).ensureSchema()],
         ["sicherheit", () => require(`${__hooks}/pinn-sicherheit.js`).ensureSchema()],
+        ["banner", () => require(`${__hooks}/pinn-banner.js`).ensureSchema()],
     ];
 }
 

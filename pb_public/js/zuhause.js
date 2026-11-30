@@ -1496,7 +1496,7 @@ function hsOverviewHtml(h) {
   const heat = (HS_HEATING.find(t => t[0] === h.heating) || ['', ''])[1];
   const hero = `
     <div class="fz-hero" style="--fz:${hsColor(h)}">
-      ${hsSceneHtml(h)}
+      ${bwBand(bwKey('haus', h.id), hsSceneHtml(h))}
       <div class="fz-hero-icon"><span>${hsEsc(hsHeroIcon(h))}</span></div>
       <div class="fz-hero-body">
         <h3 class="font-serif text-xl leading-tight truncate">${hsEsc(hsName(h))}</h3>

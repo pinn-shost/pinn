@@ -150,5 +150,60 @@ function pnPetsBandHtml(list) {
     </div>`;
 }
 
+/* ---------- Classic banners (since 1.173.0, chosen per banner in js/bannerwahl.js) ----------
+   Re-drawn from the animated scenes of earlier versions: the health scene of 1.150.5 – 1.161.x (sun or stars, water
+   with waves and bubbles that stands higher the more was drunk, heartbeat line, beating heart, floating things) and
+   the meadow of the pets page of 1.138.0 – 1.161.x (sky, meadow with fence, the animals of the family walk past).
+   Everything that moves has the class hs-anim, so energy saving and "reduce motion" stop it. */
+function pnClassicSky(night) {
+  return night
+    ? [[8, 12], [22, 30], [35, 8], [48, 22], [62, 14], [74, 36], [86, 10], [93, 26]].map(([x, y], i) => `<span class="hs-star${i % 3 === 0 ? ' tw hs-anim' : ''}" style="left:${x}%;top:${y}px;animation-delay:-${i * 0.7}s"></span>`).join('') + '<span class="hs-moon"></span>'
+    : '<span class="hs-sun"></span><div class="hs-cloud hs-anim"><i></i></div><div class="hs-cloud c2 hs-anim"><i></i></div>';
+}
+function pnClassicHealthHtml(level, color) {
+  const night = pnNight();
+  const lv = Math.max(0, Math.min(1, Number(level) || 0));
+  const water = Math.round(16 + lv * 34); // px
+  const floats = [['💊', 18, 0], ['🍎', 38, 2.4], ['🧼', 58, 4.8], ['🍃', 76, 1.2]].map(([e, x, d]) => `<span class="bwc-float hs-anim" style="left:${x}%;animation-delay:-${d}s">${e}</span>`).join('');
+  const bubbles = [12, 27, 44, 63, 81].map((x, i) => `<i class="bwc-bubble hs-anim" style="left:${x}%;animation-delay:-${i * 0.9}s"></i>`).join('');
+  return `<div class="fam-band hs-scene bwc-health${night ? ' is-night' : ''}" style="--fz:${famAttr(color || 'var(--c-pine)')}" aria-hidden="true">
+      ${pnClassicSky(night)}
+      <svg class="bwc-ecg" viewBox="0 0 300 40" preserveAspectRatio="none"><path d="M0 22 H96 L104 22 L111 9 L119 33 L127 5 L135 26 L141 22 H300"/></svg>
+      <span class="bwc-heart hs-anim">❤️</span>
+      ${floats}
+      <div class="bwc-water" style="height:${water}px">
+        <svg class="bwc-wave back hs-anim" viewBox="0 0 200 40" preserveAspectRatio="none"><path d="${PN_WAVE}"/></svg>
+        <svg class="bwc-wave front hs-anim" viewBox="0 0 200 40" preserveAspectRatio="none"><path d="${PN_WAVE}"/></svg>
+        ${bubbles}
+      </div>
+    </div>`;
+}
+// Species of pinn. -> animal of the scene (js/szenen.js scPet)
+const PN_CLASSIC_PET = { hund: 'dog', katze: 'cat', kaninchen: 'rabbit', meerschweinchen: 'hamster', hamster: 'hamster', vogel: 'bird', fisch: 'butterfly', reptil: 'turtle', pferd: 'horse', sonstiges: 'dog' };
+function pnClassicPetsHtml(list) {
+  const night = pnNight();
+  const kinds = (list || []).map(p => PN_CLASSIC_PET[p && p.species] || 'dog');
+  if (!kinds.length) kinds.push('dog', 'cat');
+  const walkers = kinds.slice(0, 5).map((k, i) => {
+    const air = k === 'bird' || k === 'butterfly';
+    const dur = 14 + (i * 5) % 9;
+    return `<div class="hs-mover bwc-pet${air ? ' air' : ''}${i % 2 ? ' ltr' : ''} hs-anim" style="animation-duration:${dur}s;animation-delay:-${i * 4.3}s"><span>${typeof scPet === 'function' ? scPet(k, i) : ''}</span></div>`;
+  }).join('');
+  let fence = '';
+  for (let x = 6; x <= 394; x += 12) fence += `<path d="M${x} 80 V66 l2.5 -3 l2.5 3 V80"/>`;
+  return `<div class="fz-hero-band hs-scene bwc-meadow${night ? ' is-night' : ''}" aria-hidden="true">
+      ${pnClassicSky(night)}
+      <svg class="bwc-field" viewBox="0 0 400 92" preserveAspectRatio="none">
+        <path class="far" d="M0 70 Q70 54 150 64 T300 60 T400 62 V92 H0Z"/>
+        <g class="fence">${fence}<rect x="0" y="68" width="400" height="2.2"/><rect x="0" y="74" width="400" height="2.2"/></g>
+        <path class="near" d="M0 80 Q90 74 200 79 T400 78 V92 H0Z"/>
+      </svg>
+      ${walkers}
+    </div>`;
+}
+function pnClassicPetHtml(species) {
+  return pnClassicPetsHtml([{ species: species }, { species: species }]);
+}
+
 // Marks this file as loaded – the start check in index.html reports missing app files
 (window.PINN_PARTS = window.PINN_PARTS || []).push('banner');

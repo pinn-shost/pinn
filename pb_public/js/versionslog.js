@@ -22,6 +22,15 @@
    ========================================================== */
 const PINN_CHANGELOG = [
   {
+    v: '1.173', datum: '30.11.2026', titel: 'Eigene Banner, Schule & Kita und Haustiere werden Add-ons',
+    punkte: [
+      ['neu', 'Eigene Banner: Oben auf den Seiten von Fahrzeugen, Zuhause, Gesundheit, Haustieren und im Profil jeder Person sitzt jetzt ein kleiner Bild-Knopf. Damit wählt ihr pro Banner „Standard“, ein eigenes Foto (mit verschiebbarem Ausschnitt) oder – bei Gesundheit und Haustieren – den bewegten Banner früherer Versionen („Klassisch“). Die Wahl gilt für die ganze Familie und lässt sich jederzeit auf Standard zurückstellen.'],
+      ['neu', 'Schule & Kita und Haustiere sind jetzt Add-ons (Stufe 3 der Aufteilung, Teil 1). Sie lassen sich unter „Einstellungen → Add-ons“ einzeln ausschalten – dann verschwinden Reiter, Karten, Kurzbefehl und Erinnerungen.'],
+      ['info', 'Wer pinn. schon nutzt, verliert nichts: Beim Update werden beide Add-ons gleich mit eingerichtet und bleiben eingeschaltet. Stundenpläne, Hausaufgaben, Elternbriefe, Tiere, Tagebuch und Erinnerungen bleiben, ebenso der Kurzbefehl „Haustiere“ an seinem Platz.'],
+      ['fix', 'Menüpunkte von Add-ons leuchten beim Überfahren mit der Maus jetzt genauso auf wie die anderen Menüpunkte.'],
+    ],
+  },
+  {
     v: '1.172', datum: '30.11.2026', titel: 'Pinnwand, Chat, Jahresrückblick und Sprachsteuerung werden Add-ons',
     punkte: [
       ['neu', 'Vier Bereiche sind jetzt Add-ons, die sich unter „Einstellungen → Add-ons“ einzeln ein- und ausschalten lassen: Pinnwand, Chat, Jahresrückblick sowie Sprachsteuerung & Widgets (Siri, Android, Widgets, Apple Watch). Wer etwas davon nicht braucht, schaltet es aus – Menü, Kacheln, Kurzbefehle und Einstellungen dazu verschwinden.'],

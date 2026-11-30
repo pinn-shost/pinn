@@ -77,15 +77,17 @@ function ofsStars(m) {
     return { stand: kidStarBalance(m), heute, offen: kidStarPending(m).length };
   } catch (e) { return null; }
 }
-// School & daycare: open homework and parent letters with a deadline
+// School & daycare (add-on since 1.173.0): open homework and parent letters with a deadline
+function ofsIso(s) { return /^\d{4}-\d{2}-\d{2}$/.test(String(s || '')); }
 function ofsSchool(m) {
+  if (!paHas('school.homeworkOf')) return null;
   try {
     const today = isoDate(new Date());
     const soon = addDaysToDateStr(today, 2);
-    const hw = skHomeworkOf(m.id).filter(h => !h.done).sort((a, b) => String(a.due || '9999').localeCompare(String(b.due || '9999')));
-    const letters = skLettersOf(m.id).filter(l => !l.done).sort((a, b) => String(a.deadline || '9999').localeCompare(String(b.deadline || '9999')));
-    const urgentLetters = letters.filter(l => skIso(l.deadline) && l.deadline <= soon);
-    const lateHw = hw.filter(h => skIso(h.due) && h.due <= addDaysToDateStr(today, 1));
+    const hw = (paCall('school.homeworkOf', m.id) || []).filter(h => !h.done).sort((a, b) => String(a.due || '9999').localeCompare(String(b.due || '9999')));
+    const letters = (paCall('school.lettersOf', m.id) || []).filter(l => !l.done).sort((a, b) => String(a.deadline || '9999').localeCompare(String(b.deadline || '9999')));
+    const urgentLetters = letters.filter(l => ofsIso(l.deadline) && l.deadline <= soon);
+    const lateHw = hw.filter(h => ofsIso(h.due) && h.due <= addDaysToDateStr(today, 1));
     if (!hw.length && !letters.length) return null;
     return { hw, letters, urgentLetters, lateHw };
   } catch (e) { return null; }
@@ -148,8 +150,8 @@ function renderFamilyTile() {
       <span class="ov-fam-ava-wrap">${ring}<span class="ov-fam-ava" style="border-color:${memberBorderColor(m)}">${memberAvatarInnerHTML(m)}</span>${st.live ? ('<span class="ov-fam-live" title="' + escapeHtml(tk('family.liveLocation')) + '"></span>') : ''}${st.place && st.place.emoji ? `<span class="ov-fam-place">${escapeHtml(st.place.emoji)}</span>` : ''}${badge ? `<span class="ov-fam-badge${badgeCls}">${badge}</span>` : ''}${school}</span>
       <span class="ov-fam-name">${escapeHtml(memberLabel(m))}</span>${anySub ? `<span class="ov-fam-sub${sub && sub.cls ? ' ' + sub.cls : ''}">${sub ? escapeHtml(sub.t) : ''}</span>` : ''}
     </button>`;
-  }).join('')}${ptTileHtml(anySub)}</div>`;
-  ptTileWire(body);
+  }).join('')}${paCall('pets.tileHtml', anySub) || ''}</div>`;
+  paCall('pets.tileWire', body);
   body.querySelectorAll('.ov-fam-item:not(.is-pet)').forEach(b => {
     const id = b.dataset.mid;
     const startPress = () => {
@@ -330,12 +332,12 @@ function ofsSheetHtml(m) {
     const today = isoDate(new Date());
     const rows = [];
     st.school.letters.slice(0, 3).forEach(l => {
-      const late = skIso(l.deadline) && l.deadline <= addDaysToDateStr(today, 2);
-      rows.push(`<button type="button" class="ofs-row" data-ofs="letter" data-id="${famAttr(l.id)}"><span class="ofs-chk">✉️</span><span class="min-w-0 flex-1 truncate text-sm">${escapeHtml(l.title || tk('school.parentLetter'))}</span>${skIso(l.deadline) ? `<span class="ofs-due${late ? ' late' : ''}">${escapeHtml(ofsDueLabel(l.deadline))}</span>` : ''}</button>`);
+      const late = ofsIso(l.deadline) && l.deadline <= addDaysToDateStr(today, 2);
+      rows.push(`<button type="button" class="ofs-row" data-ofs="letter" data-id="${famAttr(l.id)}"><span class="ofs-chk">✉️</span><span class="min-w-0 flex-1 truncate text-sm">${escapeHtml(l.title || tk('school.parentLetter'))}</span>${ofsIso(l.deadline) ? `<span class="ofs-due${late ? ' late' : ''}">${escapeHtml(ofsDueLabel(l.deadline))}</span>` : ''}</button>`);
     });
     st.school.hw.slice(0, 4).forEach(h => {
-      const late = skIso(h.due) && h.due <= addDaysToDateStr(today, 1);
-      rows.push(`<div class="ofs-row">${skCanTick() ? `<button type="button" class="ofs-chk" data-ofs="hwtoggle" data-id="${famAttr(h.id)}" aria-label="${escapeHtml(tk('school.done2'))}"></button>` : '<span class="ofs-chk">📚</span>'}<button type="button" class="min-w-0 flex-1 truncate text-sm text-left" data-ofs="school">${escapeHtml([h.subject, h.text].filter(Boolean).join(': ') || tk('famTile.homework'))}</button>${skIso(h.due) ? `<span class="ofs-due${late ? ' late' : ''}">${escapeHtml(ofsDueLabel(h.due))}</span>` : ''}</div>`);
+      const late = ofsIso(h.due) && h.due <= addDaysToDateStr(today, 1);
+      rows.push(`<div class="ofs-row">${paCall('school.canTick') ? `<button type="button" class="ofs-chk" data-ofs="hwtoggle" data-id="${famAttr(h.id)}" aria-label="${escapeHtml(tk('school.done2'))}"></button>` : '<span class="ofs-chk">📚</span>'}<button type="button" class="min-w-0 flex-1 truncate text-sm text-left" data-ofs="school">${escapeHtml([h.subject, h.text].filter(Boolean).join(': ') || tk('famTile.homework'))}</button>${ofsIso(h.due) ? `<span class="ofs-due${late ? ' late' : ''}">${escapeHtml(ofsDueLabel(h.due))}</span>` : ''}</div>`);
     });
     const more = Math.max(0, st.school.letters.length - 3) + Math.max(0, st.school.hw.length - 4);
     out.push(`<div class="fam-card">
@@ -480,15 +482,9 @@ function ofsWire(body) {
     else if (k === 'replay') { ofsClose(); bdayShow(m, ofsBirthday(m)); }
     else if (k === 'wobistdu') { await wbAsk(id, b); }
     else if (k === 'wbview') { wbOpen(b.dataset.id); }
-    else if (k === 'school') { ofsClose(); skKid = id; famDetailId = null; if (currentView !== 'familie') setView('familie'); famSetTab('schule'); }
-    else if (k === 'letter') {
-      ofsClose();
-      skKid = id; famDetailId = null;
-      if (currentView !== 'familie') setView('familie');
-      famSetTab('schule');
-      if (skCanEdit()) skOpenLetter(b.dataset.id);
-    }
-    else if (k === 'hwtoggle') { skToggleHomework(b.dataset.id); setTimeout(() => { ofsRefreshSheet(); renderFamilyTile(); }, 60); }
+    else if (k === 'school') { ofsClose(); paCall('school.open', id); }
+    else if (k === 'letter') { ofsClose(); paCall('school.open', id, b.dataset.id); }
+    else if (k === 'hwtoggle') { paCall('school.toggleHomework', b.dataset.id); setTimeout(() => { ofsRefreshSheet(); renderFamilyTile(); }, 60); }
   });
 }
 

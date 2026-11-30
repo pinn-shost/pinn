@@ -266,7 +266,7 @@ function renderKidPage() {
       <div class="kid-sub">${tk('kid.nothingToDo')}${next && period !== 'abends' ? `<br>${tk('kid.continues', { next: escapeHtml(next) })}` : ''}</div>
       <div class="kid-empty-emoji">🎈</div>
       ${kidBankHtml(m)}
-      ${kidHomeworkHtml(m)}
+      ${paCall('school.kidHomework', m) || ''}
       ${kidAllowanceHtml(m)}
     </div>`;
     return;
@@ -288,7 +288,7 @@ function renderKidPage() {
           <span class="kid-card-title">${escapeHtml(i18nT(t.title))}</span>
         </button>`).join('')}
     </div>
-    ${kidHomeworkHtml(m)}
+    ${paCall('school.kidHomework', m) || ''}
     ${kidAllowanceHtml(m)}`;
 }
 function kidShowCelebration(m) {
@@ -423,8 +423,8 @@ document.getElementById('kidContent').addEventListener('click', (e) => {
   if (e.target.closest('#kidBankBtn')) { kidOpenShop(); return; }
   const hw = e.target.closest('[data-khw]');
   if (hw) {
-    const item = skHomeworkOf('').find(x => x.id === hw.dataset.khw);
-    skToggleHomework(hw.dataset.khw);
+    const item = (paCall('school.homeworkOf', '') || []).find(x => x.id === hw.dataset.khw);
+    paCall('school.toggleHomework', hw.dataset.khw);
     try { if (item && !item.done) kidPlaySound('done'); } catch (err) { /* ignore */ }
     renderKidPage();
     return;

@@ -3,6 +3,11 @@
    language other than German. One entry per version of PINN_CHANGELOG: t = title, p = points in the same order
    (null = no translation, the German text is shown). Older versions are not translated. */
 window.PINN_CHANGELOG_EN = {
+  "1.173": {"t": "Own banners, school & daycare and pets become add-ons", "p": [
+"Own banners: the pages of vehicles, home, health, pets and the profile of every person now have a small picture button at the top. Per banner you choose \u201cStandard\u201d, an own photo (with an adjustable section) or \u2013 for health and pets \u2013 the animated banner of earlier versions (\u201cClassic\u201d). The choice applies to the whole family and can be set back to standard at any time.",
+"School & daycare and pets are add-ons now (stage 3 of the split, part 1). They can be switched off one by one under \u201cSettings \u2192 Add-ons\u201d \u2013 tabs, cards, shortcut and reminders disappear then.",
+"Nothing is lost for existing installations: the update sets up both add-ons right away and keeps them switched on. Timetables, homework, parent letters, pets, diary and reminders stay, and so does the shortcut \u201cPets\u201d in its place.",
+"Menu entries of add-ons now light up on mouse-over like the other menu entries."]},
   "1.172": {"t": "Board, chat, year in review and voice control become add-ons", "p": [
 "Four parts are now add-ons that can be switched on and off one by one under \u201cSettings \u2192 Add-ons\u201d: board, chat, year in review and voice control & widgets (Siri, Android, widgets, Apple Watch). Whoever does not need one switches it off \u2013 its menu entry, tiles, shortcuts and settings disappear.",
 "Nothing is lost for existing installations: the update sets up the four add-ons right away and keeps them switched on; all notes, chats, photos and voice links stay. Menu order, tiles and shortcuts stay as they were. New installations choose the add-ons themselves.",

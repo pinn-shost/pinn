@@ -227,7 +227,7 @@ function pendingEventsFromPayload(payload, uid, href) {
 // Server state + own actions still pending = appointments shown
 function rebuildEvents() {
   let school = [];
-  try { school = schoolCalendarEvents(); } catch (e) { school = []; }
+  try { school = paCall('school.calendarEvents') || []; } catch (e) { school = []; } // add-on "School & daycare" (since 1.173.0)
   try { school = school.concat(tripCalendarEvents()); } catch (e) { /* lists not loaded yet */ }
   const extra = homeCalendarEvents().concat(muellCalendarEvents(), school); // Public & school holidays (Home), waste calendar, school & daycare
   const ops = outboxRead().filter(op => op.kind === 'event-create' || op.kind === 'event-update' || op.kind === 'event-delete');

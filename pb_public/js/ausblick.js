@@ -505,7 +505,7 @@ async function abRenderWeek(body, mondayIso) {
     hl.push(`<div class="ab-hl" style="--ab-tone:${d < 0 ? '#C0392B' : '#9A6A00'}"><span class="i">⏳</span><span>${abEsc(p.name)}<small>${abEsc(d < 0 ? abT('mhd_ab') : abT('mhd', { d: abShort(p.bestBefore) }))}</small></span><span class="when">${abEsc(abShort(p.bestBefore))}</span></div>`);
   });
   if (pantry.length > 6) hl.push(`<div class="ab-hl"><span class="i"></span><span class="ab-note" style="margin:0">${abEsc(abT('m_weitere', { n: pantry.length - 6 }))}</span></div>`);
-  if (!guest && isViewAllowed('familie')) abPetHighlights(mondayIso, endIso).forEach(x => hl.push(x));
+  if (!guest && isViewAllowed('familie')) (paCall('pets.outlookHighlights', mondayIso, endIso) || []).forEach(x => hl.push(x)); // add-on "Pets" (since 1.173.0)
   if (hl.length) html += `<div class="ab-card"><div class="ab-h2">📌 ${abEsc(abT('s_merken'))}</div>${hl.join('')}</div>`;
   if (overdue.length) {
     html += `<div class="ab-card"><div class="ab-h2">⏰ ${abEsc(abT('s_offen'))}<small>${overdue.length}</small></div>${overdue.slice(0, 6).map(a => {

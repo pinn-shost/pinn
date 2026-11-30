@@ -40,7 +40,8 @@ var mlsGate = null;                  // { view, el }
 var mlsBusy = false;
 // Lockable areas inside a menu (since 1.168.0): view -> [[area id, text key]]; Home takes its names from HS_MODULES
 var MLS_SUBS = {
-  familie: [['schule', 'school.title'], ['tiere', 'pet.pets4'], ['ortung', 'family.location3'], ['gesundheit', 'gh.title']],
+  // third entry: add-on the area belongs to (since 1.173.0) – only listed while it is switched on
+  familie: [['schule', 'school.title', 'schule'], ['tiere', 'pet.pets4', 'haustiere'], ['ortung', 'family.location3'], ['gesundheit', 'gh.title']],
   finanzen: [['ausgaben', 'fin.expenses'], ['sparen', 'fin.savings'], ['taschengeld', 'depot.pocketMoney'], ['vertraege', 'contract.contracts']],
   haus: [['maengel', ''], ['kosten', ''], ['zaehler', ''], ['wartung', ''], ['garten', '']],
 };
@@ -339,7 +340,7 @@ function mlsRenderCard() {
 // Single areas (since 1.168.0): one small group per menu
 function mlsSubsCardHtml(c) {
   var groups = Object.keys(MLS_SUBS).map(function (view) {
-    var subs = MLS_SUBS[view].filter(function (x) { return !(view === 'finanzen' && x[0] === 'taschengeld' && typeof wgShowAllowanceTab === 'function' && !wgShowAllowanceTab()); });
+    var subs = MLS_SUBS[view].filter(function (x) { return !(view === 'finanzen' && x[0] === 'taschengeld' && typeof wgShowAllowanceTab === 'function' && !wgShowAllowanceTab()) && !(x[2] && typeof paEntry === 'function' && !paEntry(x[2])); });
     return '<div class="mb-2"><div class="text-[11px] uppercase tracking-wide text-ink/40 mb-0.5">' + escapeHtml(mlsMenuName(view)) + '</div>' +
       '<div class="grid grid-cols-2 gap-x-4">' + subs.map(function (x) {
         var key = view + ':' + x[0];

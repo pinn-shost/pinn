@@ -234,20 +234,10 @@ function kzMealSheet() {
   return (rows || kzEmpty(kzT('noMeals'))) + kzBtn('planmeal', '＋ ' + escapeHtml(kzT('planMeal')), '', 'kz-btn primary wide');
 }
 
-/* ---------- Home, pets, pantry (since 1.172.0 the quick windows of the board and the chat come from their add-ons) ---------- */
+/* ---------- Home, pantry (the quick windows of the board and the chat come from their add-ons since 1.172.0, the one of the pets since 1.173.0) ---------- */
 function kzHomeSheet() {
   const tabs = [['uebersicht', 'homeOverview'], ['garten', 'homeGarden'], ['wartung', 'homeMaint'], ['zaehler', 'homeMeters'], ['maengel', 'homeDefects'], ['kosten', 'homeCosts']];
   return `<div class="kz-chips">${tabs.map(([id, k]) => kzBtn('hsopen', escapeHtml(kzT(k)), kzData({ tab: id }), 'kz-chip')).join('')}</div>`;
-}
-function kzPetSheet() {
-  const pets = ptActive();
-  if (!pets.length) return kzEmpty(kzT('petsNone'));
-  return pets.map(p => {
-    const times = ptFeedTimes(p);
-    const fed = times.filter(t => ptFedSlot(p, t)).length;
-    const slots = times.length ? `<div class="kz-chips">${times.map(t => kzBtn('pettoggle', (ptFedSlot(p, t) ? '✓ ' : '') + escapeHtml(t), kzData({ pet: p.id, slot: t }), 'kz-chip' + (ptFedSlot(p, t) ? ' on' : ''))).join('')}</div>` : `<p class="kz-hint">${escapeHtml(kzT('petNoTimes'))}</p>`;
-    return `<div class="kz-pet"><div class="kz-pet-h"><b>${escapeHtml(p.name)}</b>${times.length ? `<small>${fed} / ${times.length} ${escapeHtml(kzT('petFed'))}</small>` : ''}</div>${slots}${times.length && fed < times.length ? kzBtn('petnext', '🍽 ' + escapeHtml(kzT('petFeed')), kzData({ pet: p.id }), 'kz-btn primary wide') : ''}</div>`;
-  }).join('');
 }
 function kzPantrySheet() {
   const low = pantryItems.filter(p => pantryIsLow(p));
@@ -295,7 +285,7 @@ function kzWaySheet() {
 var KZ_SHEETS = {
   trinken: kzDrinkSheet, haende: kzHandsSheet, medikamente: kzMedsSheet,
   einkauf: kzShopSheet, aufgabe: () => kzTaskSheet(false), putzplan: () => kzTaskSheet(true), termin: kzEventSheet, kochen: kzMealSheet,
-  pflanzen: kzHomeSheet, haustier: kzPetSheet, vorrat: kzPantrySheet,
+  pflanzen: kzHomeSheet, vorrat: kzPantrySheet,
   ausgabe: () => kzExpenseSheet(false), einnahme: () => kzExpenseSheet(true), finanzen: kzFinanceSheet,
   sos: kzSosSheet, unterwegs: kzWaySheet,
 };
@@ -391,8 +381,6 @@ function kzSheetAct(act, el) {
     case 'recipe': kzSheetClose(); openRecipeDetailPage(el.dataset.id); return;
     case 'cooked': kzMealCooked(el.dataset.id); break;
     case 'hsopen': kzSheetClose(); hsOpen(el.dataset.tab); return;
-    case 'petnext': ptFeedNext(el.dataset.pet); break;
-    case 'pettoggle': kzPetToggle(el.dataset.pet, el.dataset.slot); break;
     case 'expcat': kzSheetState.cat = kzSheetState.cat === el.dataset.id ? '' : el.dataset.id; kzSheetKeepInputs(); return;
     case 'expsave': kzExpenseSave(kzSheetApp === 'einnahme' || el.dataset.income === '1'); return;
     case 'newexp': kzSheetClose(); openExpenseModal(); return;
@@ -410,12 +398,6 @@ function kzMealCooked(planId) {
   if (!p) return;
   const recipe = p.recipeId ? recipes.find(r => r.id === p.recipeId) : null;
   finShowToast(kzT('mealCooked', { name: recipe ? recipe.title : (p.title || tk('common.untitled')) }));
-}
-function kzPetToggle(petId, slot) {
-  const p = ptById(petId);
-  const was = p ? !!ptFedSlot(p, slot) : true;
-  ptToggleFeed(petId, slot);
-  if (p && !was && ptFedSlot(p, slot)) finShowToast(tk('pet.fed2', { name: p.name, slot }));
 }
 // Re-draw but keep what was typed into the fields
 function kzSheetKeepInputs() {

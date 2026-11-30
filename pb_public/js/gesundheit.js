@@ -298,7 +298,7 @@ function ghListHeroHtml(people) {
   if (drinkers.length) chips.push(`<span class="vt-chip${reached >= drinkers.length ? '' : ' muted'}">💧 ${reached}/${drinkers.length}</span>`);
   if (medsAll) chips.push(`<span class="vt-chip${medsDone >= medsAll ? '' : ' muted'}">💊 ${medsDone}/${medsAll}</span>`);
   return `<div class="fz-hero gh-listhero" style="--fz:var(--c-pine)">
-    ${ghSceneHtml(avg)}
+    ${bwBand('gesundheit', ghSceneHtml(avg), { classic: () => pnClassicHealthHtml(avg) })}
     <div class="pt-listhero-body"><h3 class="font-serif text-xl leading-tight">${tk('gh.title')}</h3>${chips.length ? `<div class="flex items-center gap-1.5 flex-wrap">${chips.join('')}</div>` : ''}</div>
   </div>`;
 }
@@ -343,7 +343,7 @@ function ghPaneHtml() {
     </div>
     ${rows ? `<div class="fam-card"><div class="fz-h">${tk('gh.title')}</div><div class="flex flex-col">${rows}</div></div>` : ''}
     ${ghState.error && ghState.loaded ? `<p class="text-xs text-red-600 text-center">${escapeHtml(ghState.error)}</p>` : ''}
-    ${ptNotfallHtml()}
+    ${paCall('pets.emergencyHtml') || ''}
     <p class="text-[11px] text-ink/40 text-center">${tk('gh.privacyNote')}</p>`;
 }
 
@@ -371,7 +371,7 @@ function ghPersonHtml(m) {
   return `
     <button type="button" class="self-start text-sm text-ink/55 hover:text-pine -mb-1" data-ghact="back">‹ ${tk('gh.title')}</button>
     <div class="fz-hero" style="--fz:${famAttr(famColor(m))}">
-      ${ghSceneHtml(ghDrinkLevel(m.id), famColor(m))}
+      ${bwBand(bwKey('gesundheit', m.id), ghSceneHtml(ghDrinkLevel(m.id), famColor(m)), { classic: () => pnClassicHealthHtml(ghDrinkLevel(m.id), famColor(m)) })}
       <div class="fam-hero-ava"><span class="fam-ava big" style="--fam:${famAttr(famColor(m))}">${famAvatarInner(m)}</span></div>
       <div class="fam-hero-body">
         <div class="font-serif text-xl">${escapeHtml(memberLabel(m))}</div>

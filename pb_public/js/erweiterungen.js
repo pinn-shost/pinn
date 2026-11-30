@@ -125,7 +125,9 @@ function paMountNav(v, id) {
   if (!ref || !ref.parentNode) return;
   const btn = document.createElement('button');
   btn.type = 'button';
-  btn.className = ref.className.replace(/\bbg-white\/10\b|\bborder-mustard\b/g, '').trim() + ' border-transparent';
+  // copy the classes of the neighbour without its "active" state - whole class names only, so "hover:bg-white/10" stays
+  btn.className = ref.className.split(/\s+/).filter(c => c && c !== 'bg-white/10' && c !== 'border-mustard' && c !== 'border-transparent').concat('border-transparent').join(' ');
+  if (!/\bhover:bg-white\/10\b/.test(btn.className)) btn.className += ' hover:bg-white/10 transition';
   btn.dataset.view = v.id;
   btn.dataset.addon = id;
   // the name sits in a span of its own, so an add-on can put a badge next to it

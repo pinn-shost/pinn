@@ -1841,12 +1841,7 @@ function gsCollect(q) {
         run: () => { if (allowed('familie')) famOpenMember(m.id); else openMemberModal(m.id); },
       }, label, [m.name, m.role].join(' '));
     });
-    if (allowed('familie')) (Array.isArray(pets) ? pets : []).filter(p => p && p.name).forEach(p => {
-      add('member', {
-        icon: p.emoji || '🐾', typeLabel: tk('search.type.pet'), sub: [p.breed || ptSpecies(p.species).label, p.chip ? tk('search.chip', { chip: p.chip }) : ''].filter(Boolean).join(' · '),
-        run: () => ptOpen(p.id),
-      }, p.name, [p.name, p.breed, ptSpecies(p.species).label, 'haustier tier', p.chip].join(' '));
-    });
+    // pets: add-on "Pets" since 1.173.0 (its search)
   });
 
   // Events: only one hit per event (series) - the next upcoming one, otherwise the last one
