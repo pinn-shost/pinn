@@ -51,6 +51,11 @@ Every text of the app comes from a **text key** (since 1.111.0; complete since 1
 - **Version log:** German and English only. A new entry in `js/versionslog.js` also needs its English text in `pb_public/i18n/versionslog.en.js` (loaded only when the log or the news in the bell are shown); every other language shows English.
 - **A new language:** add a line to `PINN_LANGUAGES` in `pb_public/js/sprachen.js` (with `hidden: true` until it is complete), a plural rule to `RULES`/`FORMS` in both text core files and a file `pb_public/i18n/<code>.i18n.js`. A hidden language can be tried out on one device with `localStorage.setItem('pinn.sprachen.alle', '1')` in the browser console – keys it does not have yet show the English text. A new language is translated step by step: `node .github/scripts/i18n-keys.js todo <lang> todo.json [prefix …]` writes the keys still missing (with the English text) into a file, `lang <lang> <map.json>` writes the translated texts of that one language (plural forms and placeholders are checked, `#wg` is added). The text check shows the progress of a hidden language as a warning. Also add the language to the own text tables of `einrichtung.js`, `datenexport.js`, `js/einrichten.js` and `js/exportieren.js` (and to `META.sprache` in `pb_hooks/pinn-einrichtung.js`) and – for the flat share variants – to `TERMS` in `i18n-keys.js`.
 
+### Add-ons
+
+Want to build an add-on (own page, tiles, texts, server part) instead of changing the core? Everything you need – folder, manifest,
+registration, texts, server, checks and publishing – is in the **[add-on guide](../addons/README.md)**.
+
 ### Database changes
 
 The database schema lives in one place, `pb_hooks/pinn-schema.js` (since 1.110.0):
@@ -143,6 +148,11 @@ Jeder Text der App kommt über einen **Text-Schlüssel** (seit 1.111.0; vollstä
 - **Standardnamen und Server-Meldungen** (seit 1.119.1): Vorgegebene Namen werden deutsch gespeichert (Kategorien, Lagerorte, Küchengeräte, Einheiten, Kassen, Titel automatischer Haushalts-Aufgaben). Angezeigt werden sie mit `i18nT(name)`, Packungseinheiten mit `unitForCount` – `js/standardnamen.js` ordnet die bekannten deutschen Namen den Schlüsseln `std.*` zu; umbenannte oder eigene Namen bleiben unverändert. Den gespeicherten Wert selbst nie übersetzen. Deutsche Meldungen der Server-Routen (`error`, `hinweis`, `message`) übersetzt `apiFetch` über `SERVER_MESSAGE_KEYS` in `js/serverzugriff.js` (Schlüssel `srv.*`).
 - **Versions-Log:** nur Deutsch und Englisch. Ein neuer Eintrag in `js/versionslog.js` braucht auch seinen englischen Text in `pb_public/i18n/versionslog.en.js` (lädt erst, wenn das Log oder die Neuigkeiten in der Glocke gezeigt werden); alle anderen Sprachen zeigen Englisch.
 - **Neue Sprache:** eine Zeile in `PINN_LANGUAGES` in `pb_public/js/sprachen.js` (mit `hidden: true`, bis sie vollständig ist), eine Mehrzahlregel in `RULES`/`FORMS` beider Textkern-Dateien und eine Datei `pb_public/i18n/<code>.i18n.js`. Eine versteckte Sprache lässt sich auf einem Gerät mit `localStorage.setItem('pinn.sprachen.alle', '1')` in der Browser-Konsole ausprobieren – Schlüssel, die ihr noch fehlen, zeigen den englischen Text. Eine neue Sprache wird schrittweise übersetzt: `node .github/scripts/i18n-keys.js todo <lang> todo.json [präfix …]` schreibt die noch fehlenden Schlüssel (mit englischem Text) in eine Datei, `lang <lang> <map.json>` schreibt die übersetzten Texte nur dieser Sprache (Mehrzahlformen und Platzhalter werden geprüft, `#wg` wird ergänzt). Die Textprüfung zeigt den Fortschritt einer versteckten Sprache als Warnung. Außerdem die Sprache in die eigenen Texttabellen von `einrichtung.js`, `datenexport.js`, `js/einrichten.js` und `js/exportieren.js` (und in `META.sprache` in `pb_hooks/pinn-einrichtung.js`) eintragen und – für die WG-Varianten – in `TERMS` in `i18n-keys.js`.
+
+### Add-ons
+
+Du möchtest lieber ein Add-on bauen (eigene Seite, Kacheln, Texte, Server-Teil), statt den Kern zu ändern? Alles Nötige – Ordner, Manifest,
+Anmeldung, Texte, Server, Prüfungen und Veröffentlichen – steht in der **[Add-on-Anleitung](../addons/README.md#deutsch)**.
 
 ### Änderungen an der Datenbank
 
