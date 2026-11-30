@@ -54,6 +54,8 @@ const CARVED = [
     // since 1.173.0: School & daycare (was part of js/familie.js) and Pets (js/familie.js + two hooks)
     { id: "schule", since: "1.173.0", files: [], collections: [] },
     { id: "haustiere", since: "1.173.0", files: ["pb_hooks/haustiere.pb.js", "pb_hooks/pinn-haustiere.js"], collections: [] },
+    // since 1.174.0: Vehicles (js/fahrzeuge.js and js/kennzeichen.js; the data stays in the finance data of pinn.)
+    { id: "fahrzeuge", since: "1.174.0", files: ["pb_public/js/fahrzeuge.js", "pb_public/js/kennzeichen.js"], collections: [] },
 ];
 function carvedEntry(id) { return CARVED.find(c => c.id === id) || null; }
 // Collections that left the core with an add-on (pinn-schema.js: not required by the check of schema step 1 any more)
@@ -236,6 +238,8 @@ function cleanManifest(m, id) {
                 id: String(v.id), section: /^[A-Za-z][A-Za-z0-9_-]{1,40}$/.test(String(v.section || "")) ? String(v.section) : "",
                 icon: String(v.icon || m.icon || "🧩").slice(0, 8),
                 after: /^[a-z][a-z0-9_]{1,30}(,[a-z][a-z0-9_]{1,30}){0,4}$/.test(String(v.after || "")) ? String(v.after) : "",
+                // since 1.174.0: the menu entry goes right in front of this view of pinn. (older apps ignore it and use "after")
+                before: /^[a-z][a-z0-9_]{1,30}(,[a-z][a-z0-9_]{1,30}){0,4}$/.test(String(v.before || "")) ? String(v.before) : "",
                 guests: !!v.guests, kids: !!v.kids,
             } : null,
         },

@@ -1,0 +1,257 @@
+# 🧩 Building add-ons for pinn.
+
+**English** · [Deutsch](#deutsch)
+
+pinn. is a core app plus add-ons. An add-on brings its own page, tiles, shortcuts, texts and – if it needs one – its own server part.
+Admins switch add-ons on and off in **Settings → Add-ons**; pinn. downloads them from this repository, checks every file against a
+SHA-256 checksum and can keep them up to date on its own. This page tells you everything you need to build one.
+
+The add-ons in this folder are real, working examples – read them side by side with this guide:
+
+| Add-on | Good example for |
+|---|---|
+| [`pinnwand`](pinnwand/) | own page, overview tile, server hooks with an own collection, bell entries, data area |
+| [`chat`](chat/) | own page, menu badge, services for the core (`share.open`), server module the core asks |
+| [`rueckblick`](rueckblick/) | no page of its own – an extra page of the outlook (`outlook`) |
+| [`sprache`](sprache/) | a card in the settings, server routes |
+| [`schule`](schule/), [`haustiere`](haustiere/) | a tab inside a page of the core (`family.pane.<tab>`), shortcut with a quick window, crons |
+| [`fahrzeuge`](fahrzeuge/) | own page with a menu position (`before`), "continue where you left off", services the core asks (`vehicles.*`) |
+
+## 1. Folder
+
+```
+addons/<id>/
+├── addon.json          manifest (see 2.)
+├── VERSION             the version, e.g. 1.0.0 (same as in addon.json)
+├── README.md           what it does – English first, then German
+├── COMPATIBILITY.md    which names of pinn. it uses (see 7.)
+├── pb_hooks/           server part (optional): <name>.pb.js (routes, crons, hooks) + pinn-<name>.js (module)
+└── pb_public/
+    ├── js/             scripts of the app
+    ├── css/            styles
+    ├── i18n/           texts: <name>.<language>.js for all 20 languages
+    └── img/            pictures (svg)
+```
+
+- `<id>`: lower case letters and digits, 2–24 characters, e.g. `garten`.
+- The files keep their paths on the server: `addons/garten/pb_public/js/garten.js` becomes `pb_public/js/garten.js`. Allowed are only
+  `pb_hooks/<name>.js` and `pb_public/(js|css|i18n|img)/<name>.(js|css|json|svg)`. A file of pinn. or of another add-on is never overwritten –
+  choose names nobody else uses.
+- File names in German or English, lower case, **no hyphen in app files** and never words that ad blockers block (`ad`, `ads`, `push`,
+  `track`, `analytics` …). Hook files take a dot: `garten.pb.js`, never `garten_pb.js`.
+
+## 2. Manifest `addon.json`
+
+```json
+{
+  "id": "garten",
+  "version": "1.0.0",
+  "minCore": "1.174.0",
+  "icon": "🌱",
+  "name": { "de": "Garten", "en": "Garden", "…": "all 20 languages" },
+  "text": { "de": "Beete, Gießplan und Ernte.", "en": "Beds, watering plan and harvest.", "…": "all 20 languages" },
+  "client": {
+    "css": ["css/garten.css"],
+    "js": ["js/garten.js"],
+    "i18n": ["garten"],
+    "view": { "id": "garten", "section": "gartenSection", "icon": "🌱", "after": "haus", "guests": false, "kids": true },
+    "links": ["garten"]
+  },
+  "server": { "module": "pinn-garten.js" },
+  "data": { "collections": ["garten_fotos"], "areas": [], "localStorage": ["pinn.garten."] },
+  "files": []
+}
+```
+
+- `minCore`: the oldest pinn. version it runs on. The 20 languages are `de en fr es it pt zh ja ko ru nl tr pl uk cs sv da nb fi hu`.
+- `client.js` / `client.css`: loaded in this order after the app has started; `client.i18n`: text files loaded **before** the scripts.
+- `client.view` (only if it has a page): `section` = id of the page container pinn. creates for you; `after` / `before` = position in the menu
+  (an id of a page of pinn., e.g. `uebersicht`, `termine`, `rezepte`, `einkauf`, `aufgaben`, `finanzen`, `dokumente`, `haus`, `familie`);
+  `guests` / `kids` = may guest accounts / child profiles open it.
+- `client.links`: address parameters the add-on handles (`/?garten=…` from a push message or the bell).
+- `data`: what belongs to the add-on – PocketBase collections, data areas of the family data, prefixes in the browser storage. "Delete data"
+  in the settings uses this list (always with a backup first).
+- `files` is written for you (see 6.).
+
+## 3. Registering in the app
+
+At the end of your script you tell pinn. what the add-on brings. pinn. never calls your functions by name – it asks the add-on at the
+right places, and every call is guarded: a mistake in an add-on only makes its own parts disappear.
+
+```js
+(function gartenRegister() {
+  if (!window.pinnAddon || typeof window.pinnAddon.register !== 'function') return;
+  window.pinnAddon.register({
+    id: 'garten',
+    view: {
+      label: () => tk('garten.title'),
+      show: (sec) => { if (!sec.querySelector('.garten-root')) sec.innerHTML = '<div class="garten-root"></div>'; gartenRender(); },
+      hide: () => { /* stop timers */ },
+    },
+    ready: () => { /* once, as soon as the family data is there */ },
+    sync: () => { if (currentView === 'garten') gartenRender(); },   // the family data changed
+    search: (words, q) => [{ icon: '🌱', title: 'Tomaten', sub: tk('garten.title'), hay: 'tomaten beet', run: () => setView('garten') }],
+    link: (params) => { if (!params.get('garten')) return false; setView('garten'); return true; },
+    help: { icon: '🌱', title: () => tk('garten.title'), quick: () => tk('garten.help.quick'), detail: () => tk('garten.help.detail') },
+  });
+})();
+```
+
+Everything you can register:
+
+| Field | What for |
+|---|---|
+| `view` `{ show(el), hide(el), label() }` | own page; `el` is the container from `client.view.section` |
+| `tiles` `[{ id, icon, label(), hint(), big, available(), render(body) }]` | tiles of the overview |
+| `shortcuts` `[{ id, label(), c: [colour, colour], g: '<svg paths>', view, group, available(), run(), sheet(), sheetWire(root, close) }]` | shortcuts (with an optional quick window) |
+| `search(words, q)` → `[{ icon, title, sub, hay, run }]` | hits of the search |
+| `notices()` → `[{ key, icon, title, text, when, run }]` | entries of the bell |
+| `settings` `[{ id, icon, title(), subtitle(), admin, after, render(body) }]` | own cards in the settings |
+| `lockSubs` `[[area id, label()]]` | parts of the page that can be locked (menu lock) |
+| `taskAction(task)` → `{ run }` \| `null` | "tick off with an input" for tasks the add-on created |
+| `link(params)` → `true` when handled | deep links (`client.links`) |
+| `help` `{ icon, title(), quick(), detail() }` | chapter of the help (`quick`: one step per line, `detail`: `Title::Text` blocks) |
+| `exportLabels` `{ <collection>: () => label }` | names in the data export |
+| `ready()` / `sync()` | start once the app is ready / redraw after new family data |
+| `provides` `{ name: fn }` | services for pinn. and other add-ons (`pinnAddon.has(name)`, `pinnAddon.call(name, …args)`) |
+| `outlook` `{ art, icon, color, due(date), defaultKey(), banner(key), render(body, key) }` | an extra page of the outlook |
+| `bell` `{ <type>: { view, allowed(a), text(a, h), link(a, q) } }` | bell entries the server records for the add-on |
+
+Helpful parts of pinn. you can use (they are global – the app uses classic scripts with one shared scope):
+`tk(key, vars)` (texts), `escapeHtml`, `setView(view)`, `currentView`, `currentUser()`, `members`, `memberById`, `memberLabel`, `persistState()`,
+`apiFetch(url, opts)` (signed-in requests), `isCurrentUserGuest()`, `childLockActive()`, `finShowToast(text)`, the popups and form helpers of
+`js/formfenster.js` (`fzOpenModal2(html, onReady)`, `fzCloseModal2()`, `fzIn`, `fzSel`, `fzVal`, `fzShowErr`, `fzCard` …) and the banners
+`bwBand(key, html)` (`js/bannerwahl.js`). Elements of pinn. with `data-addon-only="<id>"` are only shown while your add-on is on.
+
+## 4. Texts in 20 languages
+
+`pb_public/i18n/<name>.<language>.js`, one file per language with exactly the keys of the English file:
+
+```js
+window.PINN_I18N && window.PINN_I18N.addKeys('de', {
+  "garten.title": "Garten",
+  "garten.beds": { "one": "{n} Beet", "other": "{n} Beete" }
+});
+```
+
+- In the code: `tk('garten.title')`, in HTML: `data-tk="garten.title"` (English text inside the element) and `PINN_I18N.apply(el)`.
+- English is the reference and the fallback. Keys of pinn. always win – start your keys with your id.
+- Plural forms per language: `ru`/`pl`/`uk` `one`/`few`/`many`, `cs` `one`/`few`/`other`, `zh`/`ja`/`ko` only `other`.
+- Dates and numbers with `PINN_I18N.language.locale` (or `sysLocale()`), never a fixed `'de-DE'`; times in the time zone of the device.
+
+## 5. Server part (optional)
+
+- `pb_hooks/garten.pb.js` holds routes, crons and hooks; **no declarations at the top level** – shared code goes into the module
+  `pb_hooks/pinn-garten.js`, which the handlers load with `require(`${__hooks}/pinn-garten.js`)`.
+- Own collections are created in your own `onBootstrap` – also while the add-on is switched off, so the data stays reachable:
+
+```js
+onBootstrap((e) => {
+    e.next();
+    try { require(`${__hooks}/pinn-schema.js`).ensureCurrent(); } catch (err) { console.log("[Garten] App schema check failed: " + err.message); }
+    try { require(`${__hooks}/pinn-garten.js`).ensureSchema(); } catch (err) { console.log("[Garten] Set-up failed: " + err.message); }
+});
+
+cronAdd("pinnGarten", "*/10 * * * *", () => {
+    try {
+        if (!require(`${__hooks}/pinn-erweiterungen.js`).isOn("garten")) return;   // quiet while switched off
+        require(`${__hooks}/pinn-garten.js`).runCron();
+    } catch (err) { console.log("[Garten] Schedule error: " + err.message); }
+});
+```
+
+- Routes start with `/api/pinn/<id>/…`, check the login (`e.auth`) and the family, and answer `{ error: "…" }` with a fitting status.
+  Public routes answer "switched off" while the add-on is off.
+- `server.module` in the manifest: pinn. may call these exported functions of your module – `afterAreaSave(area, familyId, saved, userId)`
+  (a data area of yours was saved) and `bellAfterSave(oldData, newData, ctx)` (entries for the bell). Times of reminders always in the time
+  zone of the user: `require(`${__hooks}/pinn-zeit.js`).clockOfUser(profileId, familyId).wall()`.
+- After new or changed hooks pinn. restarts PocketBase by itself when the add-on is installed or updated.
+
+## 6. Rules and checks
+
+- An add-on **never changes a file of pinn.** and never wraps a function of pinn. If you need something new from the core, open an issue
+  or a pull request for the interface first.
+- Comments in English. Every input field must stay visible when the on-screen keyboard opens – `js/tastatur.js` of pinn. does that for every
+  ordinary field inside a scrolling container; check it on a phone if you build your own layouts.
+- Data that pinn. itself loads and saves stays declared in pinn. – switching an add-on off only hides it.
+- After **every** change of a file of the add-on:
+
+```sh
+node .github/scripts/check-addons.js --write   # file list with SHA-256 checksums in addon.json + addons/katalog.json
+node .github/scripts/check-all.js              # all checks (the same as GitHub Actions "Checks")
+```
+
+`check-addons.js` checks the manifest, the 20 languages of name and text, the allowed paths, the checksums, `node --check` of every script,
+that every text key you use exists, and the catalogue.
+
+## 7. Compatibility ledger
+
+`COMPATIBILITY.md` lists every name of pinn. your add-on uses (functions, variables, element ids, providers, routes). When pinn. changes one of
+them, the add-on is adapted in the same step. The tool behind the list: compare the globals of `pb_public/js/*.js` with the names in your
+script – see [`fahrzeuge/COMPATIBILITY.md`](fahrzeuge/COMPATIBILITY.md) for a complete example.
+
+## 8. Trying it out
+
+- Copy the files of your add-on (same paths) into a test installation of pinn., put `addon.json` there as
+  `pb_hooks/erweiterungen/<id>.json` with `"privat": true` and restart PocketBase. The card "Add-ons" then shows it as "private" and you can
+  switch it on and off. Private add-ons are never in the catalogue and are not updated from GitHub.
+- Test with the add-on on and off, as admin, guest and child profile, on the phone and the PC, and in at least one other language.
+
+## 9. Publishing
+
+1. Fork the repository, add `addons/<id>/`, run the checks (6.), open a pull request (template: `.github/pull_request_template.md`,
+   see also [CONTRIBUTING.md](../.github/CONTRIBUTING.md)).
+2. After merging, the maintainer creates the release with the tag `addon-<id>-<version>` (target: `main`). From then on every pinn. ≥ `minCore`
+   offers the add-on under Settings → Add-ons.
+3. New version: change the files, raise `version` in `addon.json` and `VERSION`, run `check-addons.js --write`, write release notes
+   (English first, then German), new release `addon-<id>-<new version>`. Installations with "keep up to date" switched on update at night.
+
+---
+
+## Deutsch
+
+pinn. besteht aus dem Kern und aus Add-ons. Ein Add-on bringt eine eigene Seite, Kacheln, Kurzbefehle, Texte und – wenn nötig – einen eigenen
+Server-Teil mit. Admins schalten Add-ons unter **Einstellungen → Add-ons** ein und aus; pinn. lädt sie aus diesem Repository, prüft jede Datei
+mit einer SHA-256-Prüfsumme und kann sie selbst aktuell halten. Hier steht alles, was du zum Bauen brauchst.
+
+Die Add-ons in diesem Ordner sind echte, laufende Beispiele – am besten neben dieser Anleitung lesen (Tabelle oben: wofür welches ein gutes
+Beispiel ist).
+
+**1. Ordner** – `addons/<id>/` mit `addon.json`, `VERSION`, `README.md` (erst Englisch, dann Deutsch), `COMPATIBILITY.md`, optional `pb_hooks/` und
+`pb_public/(js|css|i18n|img)/`. Die Dateien behalten ihre Pfade auf dem Server; erlaubt sind nur `pb_hooks/<name>.js` und
+`pb_public/(js|css|i18n|img)/<name>.(js|css|json|svg)`. Dateien von pinn. oder anderen Add-ons werden nie überschrieben – eindeutige Namen wählen.
+Dateinamen klein, App-Dateien ohne Bindestrich, nie Wörter, die Werbeblocker sperren (`ad`, `push`, `track`, `analytics` …). Hook-Dateien mit
+Punkt: `garten.pb.js`.
+
+**2. Manifest** – siehe Beispiel oben: `id`, `version`, `minCore` (älteste passende pinn.-Version), `icon`, `name` und `text` in allen 20 Sprachen,
+`client` (Skripte, Styles, Texte, eigene Seite mit Position im Menü `after`/`before`, Gäste/Kinder, Links), `server.module`, `data` (Sammlungen,
+Datenbereiche, Browser-Speicher – für „Daten löschen“, immer mit Sicherung). `files` füllt das Prüfskript.
+
+**3. In der App anmelden** – am Ende des Skripts `pinnAddon.register({ … })` (Beispiel und Tabelle aller Felder oben). pinn. ruft nie eine Funktion
+des Add-ons beim Namen auf, sondern fragt das Add-on an den passenden Stellen; jeder Aufruf ist abgesichert. Nutzbare Bausteine von pinn.:
+`tk`, `escapeHtml`, `setView`, `currentUser()`, `members`, `persistState()`, `apiFetch`, die Fenster und Formular-Helfer aus `js/formfenster.js`
+(`fzOpenModal2`, `fzIn`, `fzSel` …) und die Banner (`bwBand`). Elemente von pinn. mit `data-addon-only="<id>"` erscheinen nur, solange das Add-on an ist.
+
+**4. Texte in 20 Sprachen** – `pb_public/i18n/<name>.<sprache>.js` mit `PINN_I18N.addKeys`, genau die Schlüssel der englischen Datei; im Code
+`tk('…')`, im HTML `data-tk`. Englisch ist Vorlage und Rückfall, Schlüssel von pinn. gewinnen – eigene Schlüssel mit der Add-on-ID beginnen.
+Mehrzahlformen je Sprache beachten; Datum mit `PINN_I18N.language.locale`, Uhrzeiten in der Zeitzone des Geräts.
+
+**5. Server-Teil (optional)** – Routen, Crons und Hooks in `<name>.pb.js` (keine Deklarationen auf oberster Ebene), gemeinsamer Code im Modul
+`pinn-<name>.js`. Eigene Sammlungen im eigenen `onBootstrap` anlegen (auch ausgeschaltet), Crons fragen `isOn("<id>")` und bleiben sonst ruhig.
+Routen unter `/api/pinn/<id>/…`, mit Anmelde- und Familienprüfung. Über `server.module` darf pinn. `afterAreaSave` und `bellAfterSave` aufrufen.
+
+**6. Regeln und Prüfungen** – ein Add-on ändert **nie** eine Datei von pinn. und umhüllt keine Funktion; was fehlt, zuerst als Issue oder Pull
+Request für die Schnittstelle vorschlagen. Kommentare auf Englisch. Nach **jeder** Änderung `node .github/scripts/check-addons.js --write`, dann
+`node .github/scripts/check-all.js`.
+
+**7. Verträglichkeits-Liste** – `COMPATIBILITY.md` nennt alle Namen von pinn., die das Add-on benutzt; Beispiel:
+[`fahrzeuge/COMPATIBILITY.md`](fahrzeuge/COMPATIBILITY.md).
+
+**8. Ausprobieren** – Dateien in eine Test-Installation kopieren, `addon.json` als `pb_hooks/erweiterungen/<id>.json` mit `"privat": true` ablegen,
+PocketBase neu starten: die Karte „Add-ons“ zeigt es als „privat“. Ein- und ausgeschaltet testen, als Admin, Gast und Kinderprofil, am Handy und
+am PC, in mindestens einer weiteren Sprache.
+
+**9. Veröffentlichen** – Repository forken, `addons/<id>/` anlegen, Prüfungen laufen lassen, Pull Request stellen (siehe
+[CONTRIBUTING.md](../.github/CONTRIBUTING.md)). Nach dem Zusammenführen legt der Betreuer den Release `addon-<id>-<version>` an (Ziel `main`);
+ab dann bietet jedes pinn. ab `minCore` das Add-on an. Neue Version: Dateien ändern, `version` und `VERSION` erhöhen, `check-addons.js --write`,
+Release Notes (erst Englisch, dann Deutsch), neuer Release.

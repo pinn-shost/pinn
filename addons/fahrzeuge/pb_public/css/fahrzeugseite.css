@@ -1,0 +1,61 @@
+/* pinn. add-on "fahrzeuge" – own styles of the vehicles page (css/fahrzeugseite.css)
+   Until pinn. 1.173 these rules were part of css/fahrzeuge.css of pinn.; the shared form and card styles (fz-in, fz-card, fz-hero …)
+   stay there, because other pages use them too. Contents: tabs of the page, the animated street scene in the header of a vehicle,
+   the number plate (js/kennzeichen.js), the comparison table and the results of the calculators. */
+.fz-tab-btn { -webkit-tap-highlight-color: transparent; white-space: nowrap; }
+.fz-tab-btn.active { background: var(--c-pine); color: #fff; }
+/* Vehicle: animated street scene in the header (hills in the vehicle colour, trees & street lamps, road with traffic), day and night */
+.fz-scene .fz-hills { left: 0; bottom: 24px; width: 100%; height: 34px; }
+.fz-scene .fz-hill-far { fill: color-mix(in srgb, var(--fz, #2F4B41) 35%, #A9CFA0); }
+.fz-scene .fz-hill-near { fill: color-mix(in srgb, var(--fz, #2F4B41) 18%, #8CC07A); }
+.fz-scene.is-night .fz-hill-far { fill: color-mix(in srgb, var(--fz, #2F4B41) 30%, #1F3328); }
+.fz-scene.is-night .fz-hill-near { fill: color-mix(in srgb, var(--fz, #2F4B41) 15%, #263E2E); }
+.fz-trees { left: -400px; bottom: 25px; width: 1600px; height: 40px; display: flex; animation: fzScroll 30s linear infinite; }
+.fz-trees svg { flex-shrink: 0; display: block; }
+.fz-verge { left: 0; right: 0; bottom: 22px; height: 4px; background: #79B35A; }
+.fz-scene.is-night .fz-verge { background: #2F4A33; }
+.fz-road { left: 0; right: 0; bottom: 0; height: 23px; background: #59606A; overflow: hidden; border-top: 1.5px solid rgba(255,255,255,.55); }
+.fz-road::after { content: ''; position: absolute; left: 0; right: 0; bottom: 1px; height: 1.5px; background: rgba(255,255,255,.45); }
+.fz-scene.is-night .fz-road { background: #262B33; border-top-color: rgba(255,255,255,.3); }
+.fz-lane { position: absolute; left: -40px; right: -40px; top: 10px; height: 2px; background: repeating-linear-gradient(90deg, rgba(255,255,255,.75) 0 16px, transparent 16px 32px); animation: fzLane 1.1s linear infinite; }
+.fz-car.far { bottom: 11px; font-size: 13px; }
+.fz-car.near { bottom: 0; font-size: 17px; }
+.fz-car.ltr > span { transform: scaleX(-1); }
+@keyframes fzScroll { from { transform: translateX(0); } to { transform: translateX(400px); } }
+@keyframes fzLane { from { transform: translateX(0); } to { transform: translateX(32px); } }
+.fz-plate { position: relative; display: inline-flex; align-items: stretch; height: 22px; border: 1.5px solid #1b1b1b; border-radius: 4px; background: #fff; color: #111; overflow: hidden; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; font-size: 12px; letter-spacing: .06em; white-space: nowrap; vertical-align: middle; }
+.fz-plate.round { border-radius: 7px; }
+/* Left strip: EU circle of stars with the country letters, or only the letters (.fz-plate-band) */
+.fz-plate-eu { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; min-width: 16px; padding: 0 2px; background: #1E4AA8; color: #fff; }
+.fz-plate-eu svg { display: block; width: 11px; height: 11px; fill: #FFCC00; flex-shrink: 0; }
+.fz-plate-cc { display: block; font-family: system-ui, -apple-system, sans-serif; font-size: 7px; line-height: 1; letter-spacing: 0; font-weight: 700; color: #fff; }
+.fz-plate-band { justify-content: flex-end; padding-bottom: 3px; }
+.fz-plate-band .fz-plate-cc { font-size: 8px; }
+.fz-plate-txt { display: flex; flex: 1 1 auto; align-items: center; padding: 0 6px; }
+/* Narrow band on the right (France, Italy, Portugal) and band on top (Mercosur) */
+.fz-plate-r { width: 6px; flex-shrink: 0; }
+.fz-plate-top { position: absolute; left: 0; right: 0; top: 0; height: 4px; }
+.fz-plate.has-top .fz-plate-txt { padding-top: 3px; }
+.fz-plate.big { height: 30px; font-size: 16px; }
+.fz-plate.big .fz-plate-eu { min-width: 22px; padding: 0 3px; }
+.fz-plate.big .fz-plate-eu svg { width: 15px; height: 15px; }
+.fz-plate.big .fz-plate-cc { font-size: 9px; }
+.fz-plate.big .fz-plate-band .fz-plate-cc { font-size: 10px; }
+.fz-plate.big .fz-plate-r { width: 8px; }
+.fz-plate.big .fz-plate-top { height: 6px; }
+.fz-plate.big.has-top .fz-plate-txt { padding-top: 5px; }
+/* Preview in the vehicle popup */
+.fz-plate-preview { display: flex; justify-content: flex-start; margin: 0.35rem 0 0.5rem; }
+.fz-plate-preview.is-sample .fz-plate-txt { opacity: .45; }
+.fz-res { border-radius: 14px; padding: 10px 12px; background: color-mix(in srgb, var(--c-pine) 8%, transparent); color: var(--c-pine); font-size: 0.8125rem; line-height: 1.5; }
+.fz-res b { font-size: 1.05rem; }
+.fz-res.good { background: rgba(47,158,91,0.10); color: #22713F; }
+.fz-res.bad { background: rgba(214,69,69,0.08); color: #A2291F; }
+.fz-cmp th, .fz-cmp td { padding: 6px 4px; text-align: right; font-size: 12px; white-space: nowrap; }
+.fz-cmp th:first-child, .fz-cmp td:first-child { text-align: left; white-space: normal; }
+.fz-cmp th { font-weight: 600; color: rgba(37,35,31,0.45); font-size: 10px; text-transform: uppercase; letter-spacing: .04em; }
+.fz-cmp tr + tr td { border-top: 1px dashed rgba(37,35,31,0.1); }
+html.dark .fz-res { color: #9FD3BE; }
+html.dark .fz-res.good { color: #7FD6A1; }
+html.dark .fz-res.bad { color: #F08A85; }
+html.dark .fz-cmp tr + tr td { border-top-color: rgba(255,255,255,0.1); }

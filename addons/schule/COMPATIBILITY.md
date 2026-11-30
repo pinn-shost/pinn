@@ -39,8 +39,7 @@ Reserved names: add-on id `schule`, tab `schule` of the family page, element ids
 
 ### 3. Globals (classic scripts, one global scope)
 `addDaysToDateStr`, `apiFetch`, `attemptCloseModal`, `aufgaben`, `aufgabenLoaded`, `buildAssignedNotes`, `curSym`, `currentMember`, `currentUser`, `currentView`, `escapeHtml`, `famAttr`, `famAvatarInner`, `famCanEdit`, `famCloseModal`, `famColor`, `famDetailId`, `famFmtDate`, `famIsPet`, `famOpenModal`, `famSetTab`, `famTa`, `famTab`, `famTel`, `famVal`, `finQueueSave`, `finShowToast`, `finTodayIso`, `finance`, `flushOutbox`, `fmtEur`, `fzChecked`, `fzCloseModal2`, `fzIn`, `fzMemberOptions`, `fzOpenModal2`, `fzSel`, `fzShowErr`, `fzVal`, `homeCalendarEvents`, `hsDec`, `hsDecInput`, `isCurrentUserGuest`, `isViewAllowed`, `isoDate`, `kidAttr`, `kidPageMemberId`, `memberById`, `memberLabel`, `memberLabelRaw`, `members`, `newRecordId`, `pad2`, `persistState`, `queueTaskDelete`, `queueTaskDone`, `queueTaskSave`, `rebuildAufgaben`, `rebuildEvents`, `recipeKiFilePart`, `recipeKiImagePart`, `recipeKiLoadStatus`, `recipeKiLocale`, `renderCalendar`, `renderFamily`, `renderFamilyTile`, `renderKidPage`, `renderTasks`, `schoolClosures`, `schoolHomework`, `schoolLetters`, `schoolProfiles`, `setView`, `skKiOn`.
-Pop-ups of pinn.: `famOpenModal`/`famCloseModal` (`#famModal`) and `fzOpenModal2`/`fzCloseModal2` (`js/fahrzeuge.js` – must stay in the core
-when Vehicles becomes an add-on). AI: `recipeKi*` and the routes `/api/pinn/ki/stundenplan` and `/api/pinn/ki/elternbrief` of pinn.
+Pop-ups of pinn.: `famOpenModal`/`famCloseModal` (`#famModal`) and `fzOpenModal2`/`fzCloseModal2` (`js/formfenster.js` of pinn. since 1.174.0, until 1.173 `js/fahrzeuge.js`). AI: `recipeKi*` and the routes `/api/pinn/ki/stundenplan` and `/api/pinn/ki/elternbrief` of pinn.
 
 ### 4. Server
 None of its own: the data is in the family data, the AI routes belong to pinn. (`pb_hooks/pinn-ki.js`).
