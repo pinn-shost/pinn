@@ -2,7 +2,8 @@
 // Not a *.pb.js file -> it is NOT loaded automatically as a hook, only pulled in via require().
 //
 // Outlook: weekly preview (every Sunday from 6 p.m.), monthly finance outlook (on the last day of the
-// month from 6 p.m.) and, since 1.142.0, the year in review (28 December from 6 p.m.). What is in it is calculated by the app itself from the data it has anyway - the
+// month from 6 p.m.) and, since 1.142.0, the year in review (28 December from 6 p.m.; since 1.172.0 the add-on "rueckblick" - its
+// server module pinn-rueckblick.js gives the text of the push, without the add-on there is none). What is in it is calculated by the app itself from the data it has anyway - the
 // server only takes care of
 //   - the push message (once per week, month or year and profile, in the profile's language),
 //   - the "already seen" marker per profile, so that the banner only appears once on all devices,
@@ -271,29 +272,6 @@ function monthMessage(lang, key) {
     return { titel: "💶 Finance outlook: " + next.charAt(0).toUpperCase() + next.slice(1), text: "What's coming up in " + next + " – and how " + prev + " went." };
 }
 
-function yearMessage(lang, year) {
-    if (lang === "de") return { titel: "🎁 Euer Jahresrückblick " + year, text: "Ausgaben, gekochte Gerichte und Urlaube – so war euer Jahr." };
-    if (lang === "fr") return { titel: "🎁 Votre bilan de l’année " + year, text: "Dépenses, repas cuisinés et voyages – voici votre année." };
-    if (lang === "es") return { titel: "🎁 Vuestro resumen del año " + year, text: "Gastos, comidas cocinadas y viajes: así fue vuestro año." };
-    if (lang === "it") return { titel: "🎁 Il riepilogo del vostro " + year, text: "Spese, piatti cucinati e viaggi: ecco com’è andato il vostro anno." };
-    if (lang === "pt") return { titel: "🎁 O resumo do vosso ano " + year, text: "Despesas, refeições cozinhadas e viagens – assim foi o vosso ano." };
-    if (lang === "zh") return { titel: "🎁 你们的 " + year + " 年度回顾", text: "支出、做过的菜和旅行——这就是你们的一年。" };
-    if (lang === "ja") return { titel: "🎁 " + year + "年のふりかえり", text: "支出、作った料理、旅行 – 今年のまとめです。" };
-    if (lang === "ko") return { titel: "🎁 " + year + "년 돌아보기", text: "지출, 만든 요리, 여행 – 올해를 한눈에 돌아보세요." };
-    if (lang === "ru") return { titel: "🎁 Итоги вашего " + year + " года", text: "Расходы, приготовленные блюда и поездки – таким был ваш год." };
-    if (lang === "nl") return { titel: "🎁 Jullie jaaroverzicht " + year, text: "Uitgaven, gekookte gerechten en reizen – zo was jullie jaar." };
-    if (lang === "tr") return { titel: "🎁 " + year + " yıl özetiniz hazır", text: "Harcamalar, pişirilen yemekler ve geziler – işte yılınız." };
-    if (lang === "pl") return { titel: "🎁 Wasze podsumowanie roku " + year, text: "Wydatki, ugotowane dania i wyjazdy – tak wyglądał wasz rok." };
-    if (lang === "uk") return { titel: "🎁 Підсумки вашого " + year + " року", text: "Витрати, приготовані страви та подорожі – таким був ваш рік." };
-    if (lang === "cs") return { titel: "🎁 Tvůj rok " + year + " v přehledu", text: "Výdaje, uvařená jídla a cesty – takový byl tvůj rok." };
-    if (lang === "sv") return { titel: "🎁 Ditt år " + year + " i översikt", text: "Utgifter, lagade måltider och resor – så var ditt år." };
-    if (lang === "da") return { titel: "🎁 Dit år " + year + " i overblik", text: "Udgifter, lavede måltider og rejser – sådan var dit år." };
-    if (lang === "nb") return { titel: "🎁 Året ditt " + year + " i oversikt", text: "Utgifter, lagde måltider og reiser – slik var året ditt." };
-    if (lang === "fi") return { titel: "🎁 Vuotesi " + year + " yhteenveto", text: "Menot, valmistetut ateriat ja matkat – tällainen oli vuotesi." };
-    if (lang === "hu") return { titel: "🎁 A te " + year + " éved összefoglalva", text: "Kiadások, elkészített ételek és utazások – ilyen volt az éved." };
-    return { titel: "🎁 Your year in review " + year, text: "Expenses, meals cooked and trips – this was your year." };
-}
-
 // ---------------------------------------------------------------------------------------------
 // Sending
 // ---------------------------------------------------------------------------------------------
@@ -305,7 +283,7 @@ function runCron() {
     const status = readStatus();
     const membersByFamily = {};
     const out = {};
-    let push = null, dirty = false;
+    let push = null, dirty = false, yearAddon;
     allUsers().forEach(u => {
         if (role(u) === "hauptadmin") return;
         const guest = role(u) === "gast";
@@ -339,10 +317,16 @@ function runCron() {
                 send("monat", key, monthMessage(lang, key), "/?ausblick=monat", "ausblick-monat-", "Monatsausblick");
             }
         }
+        // year in review: since 1.172.0 the add-on "rueckblick" (its module gives the text; without it there is no year push)
         if (isYearDay && !guest) {
             const key = String(w.y);
             if (st.pushJahr && st.jahr !== key && status.versendet.jahr[u.id] !== key) {
-                send("jahr", key, yearMessage(lang, key), "/?ausblick=jahr", "ausblick-jahr-", "Jahresrückblick");
+                if (yearAddon === undefined) {
+                    try { yearAddon = require(`${__hooks}/pinn-erweiterungen.js`).serverModule("rueckblick"); } catch (e) { yearAddon = null; }
+                }
+                let msg = null;
+                try { msg = yearAddon && typeof yearAddon.outlookPush === "function" ? yearAddon.outlookPush(lang, "jahr", key) : null; } catch (e) { msg = null; }
+                if (msg && msg.titel) send("jahr", key, msg, "/?ausblick=jahr", "ausblick-jahr-", "Jahresrückblick");
             }
         }
     });

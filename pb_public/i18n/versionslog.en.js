@@ -3,6 +3,11 @@
    language other than German. One entry per version of PINN_CHANGELOG: t = title, p = points in the same order
    (null = no translation, the German text is shown). Older versions are not translated. */
 window.PINN_CHANGELOG_EN = {
+  "1.172": {"t": "Board, chat, year in review and voice control become add-ons", "p": [
+"Four parts are now add-ons that can be switched on and off one by one under \u201cSettings \u2192 Add-ons\u201d: board, chat, year in review and voice control & widgets (Siri, Android, widgets, Apple Watch). Whoever does not need one switches it off \u2013 its menu entry, tiles, shortcuts and settings disappear.",
+"Nothing is lost for existing installations: the update sets up the four add-ons right away and keeps them switched on; all notes, chats, photos and voice links stay. Menu order, tiles and shortcuts stay as they were. New installations choose the add-ons themselves.",
+"Switched off only means hidden: the data stays stored and is back at once after switching on again. Deleting only works through \u201cDelete data\u201d \u2013 with a backup.",
+"For contributors: the add-on interface can do more now (start, new data, services like \u201cdiscuss in chat\u201d, own pages in the outlook, entries of the bell, own texts in all 20 languages). The checks on GitHub also check the texts and comments of the add-ons."]},
   "1.171": {"t": "Add-ons: switch on and off, keep up to date automatically", "p": [
 "New card \u201cSettings \u2192 Add-ons\u201d (admins only, applies to the whole installation): all available add-ons at a glance, switched-off ones greyed out. One switch per add-on, \u201cKeep up to date automatically\u201d and \u201cUpdate now\u201d. Add-ons come checked from GitHub (every file with a checksum); pinn. restarts once by itself afterwards.",
 "Switching off asks \u201cKeep or delete?\u201d (keep is preselected). Deleting the data asks a second time and makes a backup first, which can be restored on the card. Switched-off add-ons that still have data show a hint and \u201cDelete data\u201d.",

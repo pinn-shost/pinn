@@ -27,7 +27,7 @@
 
 var MLS_KEY = 'pinn.menuesperre';
 var MLS_VIEWS = [
-  ['uebersicht', 'nav.overview'], ['pinnwand', 'nav.board'], ['chat', 'nav.chat'], ['termine', 'nav.calendar'],
+  ['uebersicht', 'nav.overview'], ['termine', 'nav.calendar'],
   ['aufgaben', 'nav.tasks'], ['familie', 'nav.family'], ['rezepte', 'nav.recipes'], ['vorrat', 'nav.pantry'],
   ['einkauf', 'nav.lists'], ['finanzen', 'nav.finance'], ['dokumente', 'nav.documents'], ['fahrzeuge', 'nav.vehicles'],
   ['haus', 'nav.home'],

@@ -67,13 +67,10 @@ function checks() {
         ["dokumente", () => require(`${__hooks}/pinn-dokumente.js`).ensureSchema()],
         ["kurse", () => require(`${__hooks}/pinn-kurse.js`).ensureSchema()],
         ["rezepte", () => require(`${__hooks}/pinn-rezepte.js`).ensureSchema()],
-        ["pinnwand", () => require(`${__hooks}/pinn-pinnwand.js`).ensureSchema()],
         ["muell", () => require(`${__hooks}/pinn-muell.js`).ensureSchema()],
         ["ortung", () => require(`${__hooks}/pinn-ortung.js`).ensureSchema()],
         ["smarthome", () => require(`${__hooks}/pinn-smarthome.js`).ensureSchema()],
-        ["sprache", () => require(`${__hooks}/pinn-sprache.js`).ensureSchema()],
         ["zuhause", () => require(`${__hooks}/pinn-zuhause.js`).ensureSchema()],
-        ["chat", () => require(`${__hooks}/pinn-chat.js`).ensureSchema()],
         ["gesundheit", () => require(`${__hooks}/pinn-gesundheit.js`).ensureSchema()],
         ["sicherheit", () => require(`${__hooks}/pinn-sicherheit.js`).ensureSchema()],
     ];
@@ -108,7 +105,11 @@ const BASELINE_COLLECTIONS = [
 
 // Step 1: the starting point of the schema version – the database as of 1.110, set up by the checks
 function baseline() {
-    const missing = BASELINE_COLLECTIONS.filter(name => !findCol(name));
+    // collections that left the core with an add-on (since 1.172.0) are created by the add-on - not required here
+    let carved = [];
+    try { carved = require(`${__hooks}/pinn-erweiterungen.js`).carvedCollections(); } catch (e) { carved = []; }
+    if (!Array.isArray(carved)) carved = [];
+    const missing = BASELINE_COLLECTIONS.filter(name => carved.indexOf(name) < 0 && !findCol(name));
     if (missing.length) throw new Error("Sammlung(en) fehlen: " + missing.join(", "));
     return true;
 }

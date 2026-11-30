@@ -234,26 +234,7 @@ function kzMealSheet() {
   return (rows || kzEmpty(kzT('noMeals'))) + kzBtn('planmeal', '＋ ' + escapeHtml(kzT('planMeal')), '', 'kz-btn primary wide');
 }
 
-/* ---------- Pin board, chat, home, pets, pantry ---------- */
-function kzNoteSheet() {
-  return `<textarea class="kz-input kz-area" id="kzNoteInput" rows="3" maxlength="2000" placeholder="${escapeHtml(kzT('notePlaceholder'))}"></textarea>` +
-    kzBtn('notepin', '📌 ' + escapeHtml(kzT('notePin')), '', 'kz-btn primary wide');
-}
-function kzNotePin() {
-  const input = document.getElementById('kzNoteInput');
-  const text = input ? input.value.trim() : '';
-  if (!text) { if (input) input.focus(); return; }
-  const n = pwNewNoteBase('note');
-  n.text = text.slice(0, 2000);
-  const soft = PW_COLORS.slice(0, 6);
-  n.color = soft[Math.floor(Math.random() * soft.length)].id;
-  pinboard = [n, ...pinboard];
-  persistState();
-  try { pwRerenderAll(); } catch (e) { /* board not built */ }
-  finShowToast(kzT('notePinned'));
-  if (input) input.value = '';
-}
-function kzChatSheet() { return `<p class="kz-hint">${escapeHtml(kzT('chatHint'))}</p>`; }
+/* ---------- Home, pets, pantry (since 1.172.0 the quick windows of the board and the chat come from their add-ons) ---------- */
 function kzHomeSheet() {
   const tabs = [['uebersicht', 'homeOverview'], ['garten', 'homeGarden'], ['wartung', 'homeMaint'], ['zaehler', 'homeMeters'], ['maengel', 'homeDefects'], ['kosten', 'homeCosts']];
   return `<div class="kz-chips">${tabs.map(([id, k]) => kzBtn('hsopen', escapeHtml(kzT(k)), kzData({ tab: id }), 'kz-chip')).join('')}</div>`;
@@ -314,7 +295,7 @@ function kzWaySheet() {
 var KZ_SHEETS = {
   trinken: kzDrinkSheet, haende: kzHandsSheet, medikamente: kzMedsSheet,
   einkauf: kzShopSheet, aufgabe: () => kzTaskSheet(false), putzplan: () => kzTaskSheet(true), termin: kzEventSheet, kochen: kzMealSheet,
-  zettel: kzNoteSheet, chat: kzChatSheet, pflanzen: kzHomeSheet, haustier: kzPetSheet, vorrat: kzPantrySheet,
+  pflanzen: kzHomeSheet, haustier: kzPetSheet, vorrat: kzPantrySheet,
   ausgabe: () => kzExpenseSheet(false), einnahme: () => kzExpenseSheet(true), finanzen: kzFinanceSheet,
   sos: kzSosSheet, unterwegs: kzWaySheet,
 };
@@ -348,12 +329,15 @@ function kzSheetRender() {
   const ov = document.getElementById('kzSheetOverlay');
   if (!a || !ov) return;
   let body = '';
-  try { body = (KZ_SHEETS[a.id] || (() => ''))(); } catch (e) { console.error('kurzfenster', a.id, e); body = kzEmpty(kzT('healthNone')); }
+  // shortcuts of add-ons bring their own quick window (sheet, js/erweiterungen.js, since 1.172.0)
+  const sheetOf = a.addon ? (typeof a.sheet === 'function' ? a.sheet : null) : KZ_SHEETS[a.id];
+  try { body = (sheetOf || (() => ''))(); } catch (e) { console.error('kurzfenster', a.id, e); body = kzEmpty(kzT('healthNone')); }
   ov.innerHTML = `<div class="hp-sheet kz-sheet" role="dialog" aria-modal="true" aria-label="${escapeHtml(kzLabel(a))}">
     <div class="kz-sheet-head">${kzIconHtml(a, true)}<div class="kz-sheet-title">${escapeHtml(kzLabel(a))}</div><button type="button" class="hp-x big" data-kzs="close" aria-label="${escapeHtml(tk('common.close'))}">×</button></div>
     <div class="kz-sheet-body">${body}</div>
     <div class="kz-sheet-foot">${kzBtn('open', escapeHtml(kzT('open')) + ' ›', '', 'kz-open')}</div>
   </div>`;
+  if (a.addon && typeof a.sheetWire === 'function') { try { a.sheetWire(ov.querySelector('.kz-sheet-body'), kzSheetClose); } catch (e) { console.error('kurzfenster', a.id, e); } }
   kzSheetSchedule();
 }
 async function kzSheetOpen(id) {
@@ -406,7 +390,6 @@ function kzSheetAct(act, el) {
     case 'planmeal': kzSheetClose(); openMealModal(kzToday(), 'abend'); return;
     case 'recipe': kzSheetClose(); openRecipeDetailPage(el.dataset.id); return;
     case 'cooked': kzMealCooked(el.dataset.id); break;
-    case 'notepin': kzNotePin(); return;
     case 'hsopen': kzSheetClose(); hsOpen(el.dataset.tab); return;
     case 'petnext': ptFeedNext(el.dataset.pet); break;
     case 'pettoggle': kzPetToggle(el.dataset.pet, el.dataset.slot); break;

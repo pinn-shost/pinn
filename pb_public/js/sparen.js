@@ -1696,7 +1696,7 @@ function openGoalModal(goalId = null, depotId = null) {
   updateGoalRateInfo();
   document.getElementById('finGoalError').classList.add('hidden');
   document.getElementById('deleteFinGoalBtn').classList.toggle('hidden', !g);
-  document.getElementById('chatFinGoalBtn').classList.toggle('hidden', !(g && typeof chatCanShare === 'function' && chatCanShare()));
+  document.getElementById('chatFinGoalBtn').classList.toggle('hidden', !(g && typeof paCanShare === 'function' && paCanShare()));
   renderGoalIconPicker();
   document.getElementById('finGoalModal').classList.remove('hidden');
   armModalSnapshot('finGoalModal');
@@ -2444,7 +2444,7 @@ function initSavingsAndAllowanceUi() {
   document.getElementById('deleteFinGoalBtn').addEventListener('click', deleteGoalFromModal);
   document.getElementById('chatFinGoalBtn').addEventListener('click', () => {
     const g = editingGoalId ? finGoal(editingGoalId) : null;
-    if (g) window.pinnChat.share({ k: 'goal', id: g.id, ti: String(g.name || '').trim() }, closeGoalModal);
+    if (g) paShare({ k: 'goal', id: g.id, ti: String(g.name || '').trim() }, closeGoalModal);
   });
   document.getElementById('finGoalIcon').addEventListener('input', renderGoalIconPicker);
   document.getElementById('finGoalKind').addEventListener('change', () => {

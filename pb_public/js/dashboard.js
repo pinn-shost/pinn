@@ -28,9 +28,9 @@ const SS_DASH_ACTIVE = 'pinn.dashSession';  // profile was opened via the dashbo
 const SS_DASH_FOREIGN = 'pinn.dashForeign'; // password login of a profile from ANOTHER family on this dashboard device (normal session)
 const SS_DASH_KID = 'pinn.dashKid';         // kid profile: member whose kids' page is open
 const DASH_DEFAULT_TIMEOUT = 5;             // minutes without interaction until the profile selection
-const GUEST_BLOCKED_VIEWS = ['chat', 'finanzen', 'dokumente', 'fahrzeuge', 'haus', 'einstellungen']; // always locked for guests (settings: only "Logged in as", see settingsFullAccess)
+const GUEST_BLOCKED_VIEWS = ['finanzen', 'dokumente', 'fahrzeuge', 'haus', 'einstellungen']; // always locked for guests (settings: only "Logged in as", see settingsFullAccess)
 // menus an admin can additionally hide for guests (without the always locked ones)
-const GUEST_SELECTABLE_VIEWS = ['uebersicht', 'pinnwand', 'termine', 'aufgaben', 'rezepte', 'vorrat', 'einkauf', 'familie'];
+const GUEST_SELECTABLE_VIEWS = ['uebersicht', 'termine', 'aufgaben', 'rezepte', 'vorrat', 'einkauf', 'familie'];
 // child lock (per family member): these menus are locked, deleting is not possible
 const CHILD_BLOCKED_VIEWS = ['finanzen', 'dokumente', 'fahrzeuge', 'haus'];
 // Most recently built overview: was the calendar hidden in it for the guest? (null = not built yet)
@@ -106,7 +106,9 @@ function childLockTaskVisible(a) {
 let childLockTasksState = null; // most recently applied state (to rebuild on a change)
 function isViewAllowed(view) {
   if (view === 'haushalt') view = 'aufgaben'; // household is part of "Aufgaben"
-  if (view === 'konto' || view === 'einstellungen') return true; // settings page: guests only see "Logged in as" (settingsFullAccess)
+  if (view === 'konto' || view === 'einstellungen') return true;
+  // a page that is neither part of pinn. nor of a switched-on add-on (e.g. the board while its add-on is off, since 1.172.0)
+  if (typeof paUnknownView === 'function' && paUnknownView(view)) return false; // settings page: guests only see "Logged in as" (settingsFullAccess)
   // Chat on the dashboard: allowed since 1.143.0 once a profile is opened with its PIN (guests stay locked out via GUEST_BLOCKED_VIEWS, kids' page only has no menu)
   if (CHILD_BLOCKED_VIEWS.includes(view) && childLockActive()) return false;
   if (!isCurrentUserGuest()) return true;
@@ -247,7 +249,6 @@ window.addEventListener('DOMContentLoaded', function wrapEditorsForChildLock() {
   try { openEditTaskModal = guard(openEditTaskModal); } catch (e) { console.warn('Child lock: openEditTaskModal missing', e); }
   try { openAddEventModal = guard(openAddEventModal); } catch (e) { console.warn('Child lock: openAddEventModal missing', e); }
   try { openMealModal = guard(openMealModal); } catch (e) { console.warn('Child lock: openMealModal missing', e); }
-  try { openPinboardEditor = guard(openPinboardEditor); } catch (e) { console.warn('Child lock: openPinboardEditor missing', e); }
   try { openKidRoutineEditor = guard(openKidRoutineEditor); } catch (e) { console.warn('Child lock: openKidRoutineEditor missing', e); }
 });
 // If the calendar is hidden for guests, it is also missing in the overview (only meals and tasks there)

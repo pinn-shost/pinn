@@ -94,7 +94,6 @@ function setView(view) {
   if (!isViewAllowed(view)) view = firstAllowedView(); // Guests: locked menus
   if (view === 'konto') view = 'einstellungen';
   try { if (typeof mlsCheck === 'function') mlsCheck(view); } catch (e) { /* menu lock (js/menuesperre.js): never block navigation by an error */ }
-  if (view !== 'pinnwand' && typeof pwArr !== 'undefined' && pwArr.on) pwArrangeEnd(); // Board: end arranging
   const isNavigatingToNewView = view !== currentView;
   if (isNavigatingToNewView && (view === 'uebersicht' || view === 'rezepte')) {
     weekSliderNeedsAutoScroll = true;
@@ -112,8 +111,6 @@ function setView(view) {
   const einkaufSection = document.getElementById('einkaufSection');
   const financeSection = document.getElementById('financeSection');
   const pantrySection = document.getElementById('pantrySection');
-  const pinboardSection = document.getElementById('pinboardSection');
-  const chatSection = document.getElementById('chatSection');
   const documentsSection = document.getElementById('documentsSection');
   const vehiclesSection = document.getElementById('vehiclesSection');
   const houseSection = document.getElementById('houseSection');
@@ -142,7 +139,6 @@ function setView(view) {
     settingsView.classList.add('hidden');
     settingsView.classList.remove('flex', 'flex-col');
     overviewUndock();
-    if (typeof chatLeave === 'function') chatLeave();
     famStopPolling();
     paShowPage(view);
     setSidebar(false);
@@ -175,11 +171,6 @@ function setView(view) {
   financeSection.classList.remove('flex');
   pantrySection.classList.add('hidden');
   pantrySection.classList.remove('flex');
-  pinboardSection.classList.add('hidden');
-  pinboardSection.classList.remove('flex');
-  chatSection.classList.add('hidden');
-  chatSection.classList.remove('flex');
-  if (view !== 'chat' && typeof chatLeave === 'function') chatLeave();
   documentsSection.classList.add('hidden');
   documentsSection.classList.remove('flex');
   vehiclesSection.classList.add('hidden');
@@ -287,29 +278,6 @@ function setView(view) {
     calendarModeToggle.classList.add('hidden');
     calendarModeToggle.classList.remove('flex');
     renderPantry();
-  } else if (view === 'pinnwand') {
-    mainGrid.classList.remove('lg:grid-cols-[1.1fr_0.8fr_0.8fr]', 'grid-cols-[1.1fr_0.8fr_0.8fr]', 'grid-cols-[1.3fr_1fr]', 'grid-cols-[1.3fr_minmax(0,1fr)]');
-    mainGrid.classList.add('grid-cols-1');
-    taskSection.classList.add('hidden');
-    calendarSection.classList.add('hidden');
-    recipeSection.classList.add('hidden');
-    pinboardSection.classList.remove('hidden');
-    pinboardSection.classList.add('flex');
-    calendarModeToggle.classList.add('hidden');
-    calendarModeToggle.classList.remove('flex');
-    renderPinboard();
-    pwScheduleMarkSeen();
-  } else if (view === 'chat') {
-    mainGrid.classList.remove('lg:grid-cols-[1.1fr_0.8fr_0.8fr]', 'grid-cols-[1.1fr_0.8fr_0.8fr]', 'grid-cols-[1.3fr_1fr]', 'grid-cols-[1.3fr_minmax(0,1fr)]');
-    mainGrid.classList.add('grid-cols-1');
-    taskSection.classList.add('hidden');
-    calendarSection.classList.add('hidden');
-    recipeSection.classList.add('hidden');
-    chatSection.classList.remove('hidden');
-    chatSection.classList.add('flex');
-    calendarModeToggle.classList.add('hidden');
-    calendarModeToggle.classList.remove('flex');
-    chatEnter();
   } else if (view === 'finanzen') {
     mainGrid.classList.remove('lg:grid-cols-[1.1fr_0.8fr_0.8fr]', 'grid-cols-[1.1fr_0.8fr_0.8fr]', 'grid-cols-[1.3fr_1fr]', 'grid-cols-[1.3fr_minmax(0,1fr)]');
     mainGrid.classList.add('grid-cols-1');
@@ -386,7 +354,6 @@ function setView(view) {
     renderBirthdayTile();
     renderFamilyTile();
     renderContractTile();
-    renderBoardTile();
     renderShortcutsTile();
   }
 

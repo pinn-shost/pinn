@@ -1971,20 +1971,6 @@ function gsCollect(q) {
     });
   });
 
-  // Family board (without the archive)
-  if (allowed('pinnwand')) safe(() => {
-    pinboard.forEach(n => {
-      if (!n || pwIsArchived(n)) return;
-      const firstLine = String(n.text || '').split('\n').map(x => x.trim()).find(Boolean) || '';
-      const title = n.title || firstLine || ({ photo: tk('search.note.photo'), poll: tk('search.note.poll'), kudos: tk('search.note.kudos'), countdown: tk('search.note.countdown'), list: tk('search.note.list') }[n.type] || tk('search.note.note'));
-      const hay = [n.text, ...(n.items || []).map(i => i && i.text), ...(n.options || []).map(o => o && o.text), n.authorName].join(' ');
-      add('pin', {
-        icon: '📌', typeLabel: tk('search.type.board'), sub: [n.authorName, n.title && firstLine ? firstLine : ''].filter(Boolean).join(' · ') || tk('search.openNote'),
-        run: () => { setView('pinnwand'); openPinboardDetail(n.id); },
-      }, title, hay);
-    });
-  });
-
   // Documents
   if (allowed('dokumente') && !guest) safe(() => {
     docAll().forEach(d => {
@@ -2071,7 +2057,7 @@ function gsCollect(q) {
   if (typeof mlsHidden === 'function') {
     const lockOf = {
       event: 'termine', task: 'aufgaben', recipe: 'rezepte', precipe: 'rezepte', list: 'einkauf', item: 'einkauf', pantry: 'vorrat',
-      pin: 'pinnwand', doc: 'dokumente', contract: ['finanzen', 'finanzen:vertraege'], recurring: ['finanzen', 'finanzen:ausgaben'],
+      doc: 'dokumente', contract: ['finanzen', 'finanzen:vertraege'], recurring: ['finanzen', 'finanzen:ausgaben'],
       expense: ['finanzen', 'finanzen:ausgaben'], vehicle: 'fahrzeuge', member: 'familie', birthday: 'familie',
     };
     for (let i = out.length - 1; i >= 0; i--) if (lockOf[out[i].type] && mlsHidden(lockOf[out[i].type])) out.splice(i, 1);

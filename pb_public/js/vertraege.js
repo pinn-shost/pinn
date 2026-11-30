@@ -1065,7 +1065,7 @@ function renderContractDetail() {
     <div class="flex flex-wrap gap-2 mt-3">
       ${canCancel ? ('<button type="button" data-act="cancel" class="px-3 py-1.5 rounded-lg border border-red-300 text-xs text-red-500 hover:bg-red-50 transition">' + escapeHtml(tk('contract.cancel')) + '</button>') : ''}
       ${isCancelled ? '<button type="button" data-act="cancel" class="px-3 py-1.5 rounded-lg border border-ink/15 text-xs text-ink/70 hover:text-pine hover:border-pine transition">✉️ ' + escapeHtml(tk('contract.cancelAndLetter')) + '</button>' : ''}
-      ${(typeof chatCanShare === 'function' && chatCanShare()) ? '<button type="button" data-act="chat" class="px-3 py-1.5 rounded-lg border border-ink/15 text-xs text-ink/70 hover:text-pine hover:border-pine transition">💬 ' + escapeHtml(tk('chat.discuss')) + '</button>' : ''}
+      ${(typeof paCanShare === 'function' && paCanShare()) ? '<button type="button" data-act="chat" class="px-3 py-1.5 rounded-lg border border-ink/15 text-xs text-ink/70 hover:text-pine hover:border-pine transition">💬 ' + escapeHtml(tk('chat.discuss')) + '</button>' : ''}
     </div>
 
     ${(infoRows.length || contactBtns || contact.address) ? `
@@ -1093,7 +1093,7 @@ function renderContractDetail() {
   body.querySelectorAll('[data-act="cancel"]').forEach(b => b.addEventListener('click', () => openContractCancel(c.id)));
   body.querySelector('[data-act="edit"]').addEventListener('click', () => openContractModal({ contract: c }));
   const chatBtn = body.querySelector('[data-act="chat"]');
-  if (chatBtn) chatBtn.addEventListener('click', () => window.pinnChat.share({ k: 'contract', id: c.id, ti: [c.name, i18nT(v.label)].filter(Boolean).join(' · ') }, closeContractDetail));
+  if (chatBtn) chatBtn.addEventListener('click', () => paShare({ k: 'contract', id: c.id, ti: [c.name, i18nT(v.label)].filter(Boolean).join(' · ') }, closeContractDetail));
   body.querySelector('[data-act="close"]').addEventListener('click', closeContractDetail);
   const fzBtn = body.querySelector('[data-act="fz-open"]');
   if (fzBtn) fzBtn.addEventListener('click', () => { const vid = c.vehicle; closeContractDetail(); fzOpenVehicle(vid); });
@@ -1902,7 +1902,7 @@ function vtOpenFromUrl() {
   document.getElementById('cancelExpenseBtn').addEventListener('click', closeExpenseModal);
   document.getElementById('saveExpenseBtn').addEventListener('click', saveExpenseFromModal);
   document.getElementById('deleteExpenseBtn').addEventListener('click', deleteFromExpenseModal);
-  document.getElementById('chatExpenseBtn').addEventListener('click', () => { const ref = finChatRef(); if (ref) window.pinnChat.share(ref, closeExpenseModal); });
+  document.getElementById('chatExpenseBtn').addEventListener('click', () => { const ref = finChatRef(); if (ref) paShare(ref, closeExpenseModal); });
   document.getElementById('endRecurringBtn').addEventListener('click', endRecurringFromModal);
   document.getElementById('expenseRepeatSelect').addEventListener('change', updateExpenseRecurringUi);
   document.getElementById('expenseLinkSelect').addEventListener('change', (e) => { expenseModalLink = e.target.value; expenseLinkAuto = false; expenseLinkTouched = true; expenseDepotTouched = true; });

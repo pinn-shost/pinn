@@ -1,11 +1,12 @@
-/* pinn. – Add-ons: interface and loader (js/erweiterungen.js, since 1.171.0)
+/* pinn. – Add-ons: interface and loader (js/erweiterungen.js, since 1.171.0; interface version 2 since 1.172.0)
    Classic script, no build step: shares the global scope with the other files in js/. Loaded right before js/ausblick.js.
 
    The server says which add-ons are switched on (GET /api/pinn/erweiterungen/laden, pb_hooks/pinn-erweiterungen.js). This file
    - declares them at once from the last known list (localStorage "pinn.erweiterungen"), before the app starts: menu entry, page
      container, menu lists (guests, child lock, menu lock), so saved settings and "continue where you left off" know them,
    - fetches the current list, loads the scripts and styles of the add-ons (not twice: an old add-on that still adds its own line to
-     index.html is left alone) and keeps them in the offline cache,
+     index.html is left alone) and keeps them in the offline cache; texts of an add-on (client.i18n, e.g. ["chat"]) come first:
+     i18n/<name>.en.js and i18n/<name>.<language>.js,
    - offers the interface window.pinnAddon.register(def). The add-on describes there what it brings; the core asks it at the right
      places (it never calls a function of an add-on by name):
        view       { show(el), hide(el), label() }                 own page; el = the page container
@@ -13,12 +14,26 @@
        shortcuts  [{ id, label(), c: [colour, colour], g: '<svg paths>', view, available(), run() }]
        search(words, q)  -> [{ icon, title, sub, hay, run }]      search hits
        notices()  -> [{ key, icon, title, text, when, run }]      bell (removing one is remembered on the device)
-       settings   [{ id, icon, title(), subtitle(), admin, render(body) }]          own cards in the settings
+       settings   [{ id, icon, title(), subtitle(), admin, after, render(body) }]   own cards in the settings (after = id of the card
+                                                                  of pinn. it follows, since 1.172.0; otherwise right before "Help")
        lockSubs   [[area id, label()]]                            areas of its page that can be locked (menu lock)
        taskAction(task) -> { run } | null                         "tick off with an input"
        link(params)     -> true when handled                      deep links (?<param>= from pushes, the bell, widgets)
        help       { icon, title(), quick(), detail() }            chapter of the help (quick: one step per line, detail: "Title::Text")
        exportLabels { <collection>: () => label }                 names in the data export
+     since 1.172.0 (interface version 2):
+       ready()          called once as soon as the app has started and the family data is there (at once if that happened already)
+       sync()           called after the family data changed (pulled from the server, js/familiensync.js)
+       provides { name: fn }   services for the core and other add-ons: pinnAddon.has(name), pinnAddon.call(name, …args).
+                        Names the core uses: "share.can"/"share.open" (chat: discuss a task, an event …), "board.compose"
+                        (pin board: note to a member), "board.photoUrl" (pin board: picture of a note)
+       outlook   { art, icon, color, due(date) -> key|'', defaultKey(), banner(key) -> { title, sub }, render(body, key) }
+                        an extra page of the outlook (js/ausblick.js: banner, page, push link ?ausblick=<art>)
+       bell      { <type>: { view, allowed(a), text(a, h) -> { ico, main, sub }, link(a, q) -> url } }   entries of the server for the
+                        bell (pb_hooks/pinn-hinweise.js) of types the add-on records itself; h = { nm, n, first, listNames, q, k }
+       tiles[].legacyId / shortcuts[].legacyId   id the tile / shortcut had while the function was part of the core (keeps the
+                        saved order and the hidden tiles of everybody); shortcuts[].sheet(body) = own quick window
+     Elements of the core that only make sense with an add-on carry data-addon-only="<id>" – they are hidden without it.
    Every call into an add-on is guarded: a faulty add-on can only make its own parts disappear, never break the app. */
 
 const PA_LS = 'pinn.erweiterungen';
@@ -30,6 +45,9 @@ const paDefs = {};               // registered add-ons (pinnAddon.register)
 const paViews = {};              // view id -> { addon, v }
 const paLoaded = {};             // add-on id -> version whose files were put into the page
 let paFetchedAt = 0;
+let paIsReady = false;           // the app has started (paAppReady from js/appstart.js)
+const paStartedAt = Date.now();
+const paReadyDone = {};          // add-on id -> ready() was called
 let paPendingResume = '';        // a remembered page of an add-on that was not there yet at the start
 const paUrlAtStart = (function () { try { return new URLSearchParams(location.search); } catch (e) { return new URLSearchParams(''); } })();
 
@@ -99,20 +117,37 @@ function paMountPage(v, id) {
 }
 function paMountNav(v, id) {
   if (document.querySelector('.nav-item[data-view="' + v.id + '"]')) return;
-  const ref = (v.after && document.querySelector('.nav-item[data-view="' + v.after + '"]')) || document.querySelector('#sidebarScroll > .nav-item[data-view="haus"]') || document.querySelector('.nav-item[data-view]');
+  // after: one view or a list ("pinnwand,uebersicht") - the first one that is in the menu
+  const afterList = String(v.after || '').split(',').filter(Boolean);
+  let ref = null;
+  afterList.some(a => { ref = document.querySelector('.nav-item[data-view="' + a + '"]'); return !!ref; });
+  ref = ref || document.querySelector('#sidebarScroll > .nav-item[data-view="haus"]') || document.querySelector('.nav-item[data-view]');
   if (!ref || !ref.parentNode) return;
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = ref.className.replace(/\bbg-white\/10\b|\bborder-mustard\b/g, '').trim() + ' border-transparent';
   btn.dataset.view = v.id;
   btn.dataset.addon = id;
-  btn.textContent = paName(id);
+  // the name sits in a span of its own, so an add-on can put a badge next to it
+  const label = document.createElement('span');
+  label.className = 'pa-nav-label';
+  label.textContent = paName(id);
+  btn.appendChild(label);
   btn.addEventListener('click', () => setView(v.id));
   ref.parentNode.insertBefore(btn, ref.nextSibling);
 }
 // Texts of the menu entries after a change of the language or after the add-on registered its own label
 function paRelabel() {
-  document.querySelectorAll('.nav-item[data-addon]').forEach(b => { b.textContent = paName(b.dataset.addon); });
+  document.querySelectorAll('.nav-item[data-addon]').forEach(b => {
+    const l = b.querySelector('.pa-nav-label');
+    if (l) l.textContent = paName(b.dataset.addon); else b.textContent = paName(b.dataset.addon);
+  });
+}
+// Elements of the core that belong to an add-on (data-addon-only="<id>"): only visible while it is switched on
+function paToggleOnly(root) {
+  (root || document).querySelectorAll('[data-addon-only]').forEach(el => {
+    el.classList.toggle('pa-off', !paEntry(el.getAttribute('data-addon-only')));
+  });
 }
 
 /* ---------- loading the files ---------- */
@@ -127,6 +162,23 @@ function paLoadFiles(entry) {
   paLoaded[entry.id] = entry.version || '1';
   const q = '?v=' + encodeURIComponent(entry.version || '1');
   const urls = [];
+  // texts first (the scripts may need them at once): English as the base for missing keys, then the file of the language
+  (entry.client.i18n || []).forEach(name => {
+    if (!/^[a-z][a-z0-9-]{1,30}$/.test(String(name))) return;
+    const lang = paLang();
+    const file = 'i18n/' + name + '.' + lang + '.js';
+    if (paHasTag('script[src]', file)) return;
+    const add = (src, onerror) => {
+      const s = document.createElement('script');
+      s.src = src + q;
+      s.async = false;
+      if (onerror) s.onerror = onerror;
+      document.body.appendChild(s);
+      urls.push(src + q);
+    };
+    if (lang !== 'en') add('i18n/' + name + '.en.js');
+    add(file, () => { console.warn('[Add-ons] ' + entry.id + ': ' + file + ' could not be loaded'); });
+  });
   (entry.client.css || []).forEach(f => {
     if (paHasTag('link[rel="stylesheet"]', f)) return;
     const l = document.createElement('link');
@@ -178,6 +230,7 @@ function paApplyList(list) {
   paList.forEach(paDeclare);
   paSafe(() => { if (typeof applyRoleRestrictions === 'function') applyRoleRestrictions(); });
   paRelabel();
+  paToggleOnly();
 }
 async function paFetch() {
   try {
@@ -201,6 +254,15 @@ function paRegister(def) {
   paSafe(() => paRegisterHelp(def));
   paSafe(() => { if (Array.isArray(def.lockSubs) && def.view) { const v = paViewOf(def.id); if (v) MLS_SUBS[v.id] = def.lockSubs.filter(x => Array.isArray(x) && x[0]); } });
   paRelabel();
+  paToggleOnly();
+  // the app has started already: ready() at once (otherwise paAppReady calls it)
+  if (paIsReady) paCallReady(def);
+  paSafe(() => {
+    if (!def.outlook || typeof abRenderBanner !== 'function') return;
+    abRenderBanner();
+    if (typeof abRenderSettings === 'function') abRenderSettings();
+    if (typeof abAddonOutlook === 'function') abAddonOutlook(def.outlook.art);
+  });
   // the page was open when the add-on was not there yet (reload, "continue where you left off")
   const v = paViewOf(def.id);
   if (v && paPendingResume === v.id) { paPendingResume = ''; setTimeout(() => paSafe(() => setView(v.id)), 0); }
@@ -229,14 +291,102 @@ function paStartLink(def) {
     } catch (err) { /* ignore */ }
   }, 600);
 }
+/* ---------- start, data, services (interface version 2) ---------- */
+function paCallReady(def) {
+  if (!def || paReadyDone[def.id] || typeof def.ready !== 'function' || !paEntry(def.id)) return;
+  paReadyDone[def.id] = true;
+  paSafe(() => def.ready());
+}
+// The app has started and the family data is there (js/appstart.js)
+function paAppReady() {
+  paIsReady = true;
+  Object.keys(paDefs).forEach(id => paCallReady(paDefs[id]));
+}
+// The family data changed (js/familiensync.js): every switched-on add-on may redraw what it shows
+function paSync() {
+  Object.keys(paDefs).forEach(id => {
+    const def = paDefs[id];
+    if (typeof def.sync !== 'function' || !paEntry(id)) return;
+    paSafe(() => def.sync());
+  });
+}
+// A view that is neither a page of pinn. nor of a switched-on add-on (js/dashboard.js isViewAllowed: not allowed)
+function paUnknownView(view) {
+  view = String(view || '');
+  if (!view || view === 'haushalt' || view === 'konto' || view === 'einstellungen' || paViews[view]) return false;
+  return !ALL_MENU_TABS.some(t => t.id === view && !t.addon);
+}
+// Are switched-on add-ons still loading? (shortly after the start: a link for one of them waits for it, e.g. js/ausblick.js)
+function paAwaiting() {
+  return paList.some(e => !paDefs[e.id]) && Date.now() - paStartedAt < 20000;
+}
+// Services of the add-ons (provides)
+function paProvider(name) {
+  for (const id of Object.keys(paDefs)) {
+    const p = paDefs[id].provides;
+    if (p && typeof p[name] === 'function' && paEntry(id)) return p[name];
+  }
+  return null;
+}
+function paHas(name) { return !!paProvider(name); }
+function paCall(name, ...args) {
+  const fn = paProvider(name);
+  if (!fn) return undefined;
+  try { return fn(...args); } catch (e) { console.warn('[Add-ons] ' + name, e); return undefined; }
+}
+// "Discuss in the chat" buttons of the core (tasks, events, documents, contracts …): only with an add-on that can share
+function paCanShare() { return paHas('share.open') && paCall('share.can') !== false; }
+function paShare(ref, onDone) { return paCall('share.open', ref, onDone); }
+
+/* ---------- extra pages of the outlook (js/ausblick.js) ---------- */
+function paOutlookKinds() {
+  const out = [];
+  Object.keys(paDefs).forEach(id => {
+    const o = paDefs[id].outlook;
+    if (!o || !paEntry(id) || !/^[a-z]{2,20}$/.test(String(o.art || '')) || o.art === 'woche' || o.art === 'monat') return;
+    if (typeof o.render !== 'function' || typeof o.due !== 'function') return;
+    out.push(Object.assign({ addon: id }, o));
+  });
+  return out;
+}
+function paOutlookKind(art) { return paOutlookKinds().find(k => k.art === art) || null; }
+
+/* ---------- bell entries recorded by add-ons (js/hinweise.js) ---------- */
+function paBellType(art) {
+  for (const id of Object.keys(paDefs)) {
+    const b = paDefs[id].bell;
+    if (b && b[art] && paEntry(id)) return Object.assign({ addon: id }, b[art]);
+  }
+  return null;
+}
+// false = an entry of a type no switched-on add-on knows (e.g. the add-on is switched off): hidden
+function paBellAllowed(a) {
+  const b = paBellType(a.art);
+  if (!b) return false;
+  const view = b.view || (paViewOf(b.addon) || {}).id;
+  if (view && (!isViewAllowed(view) || (typeof mlsHidden === 'function' && mlsHidden(view)))) return false;
+  return paSafe(() => typeof b.allowed !== 'function' || !!b.allowed(a), false);
+}
+function paBellText(a, h) {
+  const b = paBellType(a.art);
+  return b && typeof b.text === 'function' ? paSafe(() => b.text(a, h), null) : null;
+}
+function paBellLink(a, q) {
+  const b = paBellType(a.art);
+  return b && typeof b.link === 'function' ? paSafe(() => b.link(a, q), '') : '';
+}
+
 window.pinnAddon = {
-  version: 1,
+  version: 2,
   register: paRegister,
   isOn: (id) => !!paEntry(id),
   lang: paLang,
   text: paPick,
   name: paName,
   section: (id) => { const v = paViewOf(id); return v ? document.getElementById(paSectionId(v)) : null; },
+  has: paHas,
+  call: paCall,
+  ready: () => paIsReady,
 };
 
 /* ---------- pages (called by setView in js/ansichten.js) ---------- */
@@ -273,7 +423,14 @@ function paShowPage(view) {
 function paRememberResume(view) { if (paViews[view]) paPendingResume = view; }
 
 /* ---------- overview tiles ---------- */
-function paTileId(def, t) { return def.id + '.' + t.id; }
+// Tiles get the id "<add-on>.<tile>" - or the id they had while they were part of the core (legacyId)
+function paTileId(def, t) { return t.legacyId && /^[a-z][a-z0-9]{1,30}$/.test(String(t.legacyId)) ? String(t.legacyId) : def.id + '.' + t.id; }
+// Does the tile id belong to an add-on? (js/uebersicht.js)
+function paIsAddonTile(id) {
+  id = String(id || '');
+  if (id.indexOf('.') > 0) return true;
+  return Object.keys(paDefs).some(aid => (paDefs[aid].tiles || []).some(t => t && paTileId(paDefs[aid], t) === id));
+}
 function paRegisterTiles(def) {
   (Array.isArray(def.tiles) ? def.tiles : []).forEach(t => {
     if (!t || !/^[a-z][a-z0-9]{0,20}$/.test(String(t.id || ''))) return;
@@ -301,11 +458,13 @@ function paRegisterTiles(def) {
   });
 }
 function paTileDef(id) {
-  const i = String(id).indexOf('.');
-  if (i < 0) return null;
-  const def = paDefs[id.slice(0, i)];
-  if (!def || !paEntry(def.id)) return null;
-  return { def: def, t: (def.tiles || []).find(t => t && t.id === id.slice(i + 1)) || null };
+  id = String(id || '');
+  for (const aid of Object.keys(paDefs)) {
+    const def = paDefs[aid];
+    const t = (def.tiles || []).find(x => x && paTileId(def, x) === id);
+    if (t) return paEntry(aid) ? { def: def, t: t } : null;
+  }
+  return null;
 }
 // Can the tile of an add-on appear? (called by overviewTileAvailable in js/uebersicht.js)
 function paTileAvailable(id) {
@@ -335,14 +494,16 @@ function paRenderTiles() {
 function paRegisterShortcuts(def) {
   const list = Array.isArray(def.shortcuts) ? def.shortcuts : [];
   if (!list.length) return;
-  if (!KZ_GROUPS.includes('addons')) KZ_GROUPS.push('addons');
   list.forEach(s => {
     if (!s || !/^[a-z][a-z0-9]{0,20}$/.test(String(s.id || ''))) return;
-    const id = def.id + '.' + s.id;
+    const id = s.legacyId && /^[a-z][a-z0-9]{1,30}$/.test(String(s.legacyId)) ? String(s.legacyId) : def.id + '.' + s.id;
     if (KZ_APPS.some(a => a.id === id)) return;
     const v = paViewOf(def.id);
-    KZ_APPS.push({ id: id, addon: def.id, group: 'addons', c: Array.isArray(s.c) && s.c.length === 2 ? s.c : ['#8A9BA8', '#4E5D6A'], g: String(s.g || '<circle cx="12" cy="12" r="7"/>'),
-      view: s.view || (v ? v.id : 'uebersicht'), label: s.label, run: s.run, available: s.available });
+    // group: one of the groups of pinn. (e.g. "everyday"), otherwise the group "Add-ons"
+    const group = s.group && KZ_GROUPS.includes(s.group) && s.group !== 'addons' ? s.group : 'addons';
+    if (group === 'addons' && !KZ_GROUPS.includes('addons')) KZ_GROUPS.push('addons');
+    KZ_APPS.push({ id: id, addon: def.id, group: group, c: Array.isArray(s.c) && s.c.length === 2 ? s.c : ['#8A9BA8', '#4E5D6A'], g: String(s.g || '<circle cx="12" cy="12" r="7"/>'),
+      view: s.view || (v ? v.id : 'uebersicht'), label: s.label, run: s.run, available: s.available, sheet: s.sheet, sheetWire: s.sheetWire });
   });
 }
 // Locked-for-guests rules and the label of shortcuts of add-ons (used by js/kurzbefehle.js)
@@ -469,7 +630,9 @@ function paRenderSettingsCards() {
         det.innerHTML = '<summary class="set-sum"><span class="set-ico"></span><span class="set-head"><span class="sa-title"></span><small></small></span>'
           + '<svg class="accordion-chevron w-3.5 h-3.5 text-ink/30 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"></polyline></svg></summary>'
           + '<div class="set-body"></div>';
-        help.parentNode.insertBefore(det, help);
+        const prev = c.after && /^[A-Za-z][A-Za-z0-9_-]{1,60}$/.test(String(c.after)) ? document.getElementById(c.after) : null;
+        if (prev && prev.parentNode === help.parentNode) prev.parentNode.insertBefore(det, prev.nextSibling);
+        else help.parentNode.insertBefore(det, help);
         det.addEventListener('toggle', () => { if (det.open) paSafe(() => c.render(det.querySelector('.set-body'))); });
       }
       det.querySelector('.set-ico').textContent = c.icon || (v && v.icon) || '🧩';

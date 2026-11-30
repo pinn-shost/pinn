@@ -30,6 +30,9 @@
 #  Replaced files are kept in _alt/<date>/ just in case. Your data (pb_data, konfig, backups,
 #  caddy/data …) is never touched. Files that an earlier version installed and the app no longer
 #  uses (list OBSOLET below, since 1.102.1) are moved to _alt/<date>/ as well – nothing else is removed.
+#  Functions that left pinn. as add-ons (since 1.172.0: board, chat, year in review, voice & widgets) are installed
+#  from the folder addons/ of the release if the installation had them (block "carved add-ons" below); a copy of
+#  their files goes to pb_data/pinn_erweiterungen/dateien/ (the folder pinn. keeps for its add-ons).
 #  Once pinn. is installed, updates also work with a button in the app (Settings → System →
 #  Backups & updates) – the container "wartung" runs exactly this script for that.
 # ─────────────────────────────────────────────────────────────
@@ -79,6 +82,10 @@ m() {
     en:nothing) echo "No new files to sort" ;;
     fr:nothing) echo "Aucun nouveau fichier à ranger" ;;
     es:nothing) echo "No hay archivos nuevos que ordenar" ;;
+    de:addon) echo "Add-on übernommen (war bisher Teil von pinn.):" ;;
+    en:addon) echo "Add-on taken over (was part of pinn. until now):" ;;
+    fr:addon) echo "Module complémentaire repris (faisait partie de pinn. jusqu'ici) :" ;;
+    es:addon) echo "Complemento adoptado (hasta ahora formaba parte de pinn.):" ;;
     de:cleaned) echo "alte, nicht mehr benutzte Datei(en) aufgeräumt" ;;
     en:cleaned) echo "old, unused file(s) tidied up" ;;
     fr:cleaned) echo "ancien(s) fichier(s) inutilisé(s) rangé(s)" ;;
@@ -210,8 +217,8 @@ ziel() {
     pinn.css)                        echo "pb_public/vendor/pinn.css" ;;
     pocketbase_umd.js|pocketbase.umd.js|pocketbase.umd.min.js) echo "pb_public/vendor/pocketbase/pocketbase.umd.js" ;;
     pdf.min.mjs|pdf.worker.min.mjs)  echo "pb_public/vendor/pdfjs/$1" ;;
-    sicherheit.js|wetterlogos.js|symbole.js|symbole2.js|symbole3.js|szenen.js|banner.js|symbolwahl.js|ausblick.js|erweiterungen.js|erweiterungskarte.js|hinweise.js|hilfe.js|familie.js|gesundheit.js|zeit.js|kurzbefehle.js|kurzfenster.js|listen.js|pinnwand.js|appstart.js|pdflesen.js|dokumente.js|zuhause.js|kennzeichen.js|fahrzeuge.js|vertraege.js|sparen.js|vorrat2.js|vorrat.js|kassen.js|finanzen.js|buchungsimport.js|ausleihe.js|terminabstimmung.js|kalenderkonto.js|einstellungen.js|dunkelzeit.js|winterzeit.js|versionslog.js|fehlerprotokoll.js|geraete.js|entsperren.js|menuesperre.js|fortsetzen.js|sicherungen.js|versionspruefung.js|ansichten.js|termine.js|sprachsteuerung.js|smarthome.js|aufgaben.js|reihum.js|haushalt.js|aufgabendaten.js|reisen.js|appbadge.js|aufgabenextras.js|offline.js|rezepte.js|rezeptaktionen.js|einkaufseingabe.js|einkaufslisten.js|kassenbon.js|rezeptplus.js|kochmodus.js|einkauf.js|rezeptmengen.js|rezeptbild.js|rezeptdialog.js|rezeptparser.js|essenplanen.js|kalenderansicht.js|sterne.js|kinderroutine.js|kinderseite.js|mitglied.js|profilbild.js|mitglieder.js|muellkalender.js|feiertage.js|wohnort.js|wetter.js|kalenderdatei.js|termindetails.js|zeitleiste.js|icsparser.js|kalenderquellen.js|bereiche.js|familiensync.js|uebersichteinstellungen.js|geburtstage.js|wetterkachel.js|geburtstagsfeier.js|wobistdu.js|chat.js|chatmedien.js|chatstimme.js|chatextras.js|chatgruppen.js|familienkachel.js|uebersicht.js|sprache.js|standardnamen.js|design.js|speichern.js|zusammenfuehren.js|rezeptbilder.js|bedienzustand.js|zustand.js|profilverwaltung.js|konto.js|anmeldung.js|hauptadminseite.js|exportieren.js|einrichten.js|familienverwalten.js|dashboardkonto.js|dashboardsitzung.js|pineingabe.js|profilauswahl.js|dashboardhintergrund.js|dashboard.js|anmeldemaske.js|tastatur.js|tabpfeile.js|serverzugriff.js|mitteilungen.js|benutzer.js|verbindung.js|popups.js|grundlagen.js|region.js|ruhemodus.js|sprachen.js|textkern.js) echo "pb_public/js/$1" ;;   # app parts split out of index.html
-    sicherheit.css|winterzeit.css|haustierewetter.css|wetterlogos.css|symbolfarbe.css|banner.css|tabpfeile.css|dunkelfarbe.css|chat.css|pinnwand.css|familienkachel.css|wohnort.css|uebersicht.css|dashboard.css|kinderaufgaben.css|sparen.css|dokumente.css|familie.css|gesundheit.css|kurzbefehle.css|hinweise.css|notfall.css|fahrzeuge.css|vertraege.css|listen.css|kochen.css|finanzen.css|seitenleiste.css|einstellungen.css|mobil.css|basis.css|glocke.css|terminal.css|hilfe.css|energiesparen.css|ergaenzung.css) echo "pb_public/css/$1" ;;   # app styles split out of index.html
+    sicherheit.js|wetterlogos.js|symbole.js|symbole2.js|symbole3.js|szenen.js|banner.js|symbolwahl.js|ausblick.js|erweiterungen.js|erweiterungskarte.js|hinweise.js|hilfe.js|familie.js|gesundheit.js|zeit.js|kurzbefehle.js|kurzfenster.js|listen.js|appstart.js|pdflesen.js|dokumente.js|zuhause.js|kennzeichen.js|fahrzeuge.js|vertraege.js|sparen.js|vorrat2.js|vorrat.js|kassen.js|finanzen.js|buchungsimport.js|ausleihe.js|terminabstimmung.js|kalenderkonto.js|einstellungen.js|dunkelzeit.js|winterzeit.js|versionslog.js|fehlerprotokoll.js|geraete.js|entsperren.js|menuesperre.js|fortsetzen.js|sicherungen.js|versionspruefung.js|ansichten.js|termine.js|smarthome.js|aufgaben.js|reihum.js|haushalt.js|aufgabendaten.js|reisen.js|appbadge.js|aufgabenextras.js|offline.js|rezepte.js|rezeptaktionen.js|einkaufseingabe.js|einkaufslisten.js|kassenbon.js|rezeptplus.js|kochmodus.js|einkauf.js|rezeptmengen.js|rezeptbild.js|rezeptdialog.js|rezeptparser.js|essenplanen.js|kalenderansicht.js|sterne.js|kinderroutine.js|kinderseite.js|mitglied.js|profilbild.js|mitglieder.js|muellkalender.js|feiertage.js|wohnort.js|wetter.js|kalenderdatei.js|termindetails.js|zeitleiste.js|icsparser.js|kalenderquellen.js|bereiche.js|familiensync.js|uebersichteinstellungen.js|geburtstage.js|wetterkachel.js|geburtstagsfeier.js|wobistdu.js|familienkachel.js|uebersicht.js|sprache.js|standardnamen.js|design.js|speichern.js|zusammenfuehren.js|rezeptbilder.js|bedienzustand.js|zustand.js|profilverwaltung.js|konto.js|anmeldung.js|hauptadminseite.js|exportieren.js|einrichten.js|familienverwalten.js|dashboardkonto.js|dashboardsitzung.js|pineingabe.js|profilauswahl.js|dashboardhintergrund.js|dashboard.js|anmeldemaske.js|tastatur.js|tabpfeile.js|serverzugriff.js|mitteilungen.js|benutzer.js|verbindung.js|popups.js|grundlagen.js|region.js|ruhemodus.js|sprachen.js|textkern.js) echo "pb_public/js/$1" ;;   # app parts split out of index.html
+    sicherheit.css|winterzeit.css|haustierewetter.css|wetterlogos.css|symbolfarbe.css|banner.css|tabpfeile.css|dunkelfarbe.css|familienkachel.css|wohnort.css|uebersicht.css|dashboard.css|kinderaufgaben.css|sparen.css|dokumente.css|familie.css|gesundheit.css|kurzbefehle.css|hinweise.css|notfall.css|fahrzeuge.css|vertraege.css|listen.css|kochen.css|finanzen.css|seitenleiste.css|einstellungen.css|mobil.css|basis.css|glocke.css|terminal.css|hilfe.css|energiesparen.css|ergaenzung.css) echo "pb_public/css/$1" ;;   # app styles split out of index.html
     Caddyfile)                       echo "caddy/Caddyfile" ;;
     *) echo "" ;;
   esac
@@ -255,11 +262,49 @@ einsortieren() {
   uebernehmen "$QUELLE" "$ZIEL" "$BASIS"
 }
 
+# >>> carved add-ons
+# Functions that left pinn. as add-ons (since 1.172.0, list CARVED in pb_hooks/pinn-erweiterungen.js). An installation that still has
+# the old file of such a function gets the add-on right away from the same release folder (addons/<id>/) – BEFORE the files of the
+# core are replaced, so nothing is missing for a moment and no download from GitHub is needed. Installed: the files of
+# addons/<id>/pb_hooks and pb_public at the same paths (the old core file goes to _alt/ as usual), the manifest as
+# pb_hooks/erweiterungen/<id>.json and a copy for the Docker image (pb_data/pinn_erweiterungen/dateien/<id>/). pinn. takes the
+# add-on over switched on at its next start. Nothing happens if the add-on is installed already (its manifest is there) –
+# its updates come through Settings → Add-ons. Entries: <id>:<old file of the core>[@<text that file contained>]
+AUSGEGLIEDERT="pinnwand:pb_public/js/pinnwand.js chat:pb_public/js/chat.js sprache:pb_hooks/pinn-sprache.js rueckblick:pb_public/js/ausblick.js@abRenderYear"
+addons_uebernehmen() {   # addons_uebernehmen <release folder>
+  AQ="$1"
+  [ -d "$AQ/addons" ] || return 0
+  for E in $AUSGEGLIEDERT; do
+    AID=${E%%:*}; AREST=${E#*:}; ADATEI=${AREST%%@*}; AMUSTER=""
+    case "$AREST" in *@*) AMUSTER=${AREST#*@} ;; esac
+    [ -f "$AQ/addons/$AID/addon.json" ] || continue
+    [ -f "pb_hooks/erweiterungen/$AID.json" ] && continue
+    [ -f "$ADATEI" ] || continue
+    if [ -n "$AMUSTER" ]; then grep -q "$AMUSTER" "$ADATEI" 2>/dev/null || continue; fi
+    for AT in pb_hooks pb_public; do
+      [ -d "$AQ/addons/$AID/$AT" ] || continue
+      find "$AQ/addons/$AID/$AT" -type f | sort | while IFS= read -r f; do
+        AREL=${f#"$AQ/addons/$AID/"}
+        case "$(basename "$AREL")" in .DS_Store|._*|Thumbs.db) continue ;; esac
+        if [ -d pb_data ]; then mkdir -p "pb_data/pinn_erweiterungen/dateien/$AID/$(dirname "$AREL")" && cp "$f" "pb_data/pinn_erweiterungen/dateien/$AID/$AREL"; fi
+        uebernehmen "$f" "$AREL" "addons/$AID/$AREL"
+      done
+    done
+    mkdir -p pb_hooks/erweiterungen
+    cp "$AQ/addons/$AID/addon.json" "pb_hooks/erweiterungen/$AID.json"
+    if [ -d pb_data ]; then mkdir -p "pb_data/pinn_erweiterungen/dateien/$AID/pb_hooks/erweiterungen" && cp "$AQ/addons/$AID/addon.json" "pb_data/pinn_erweiterungen/dateien/$AID/pb_hooks/erweiterungen/$AID.json"; fi
+    ok "$(m addon) $AID"
+  done
+}
+# <<< carved add-ons
+
 # A whole release folder: loose top-level files as above, then the folders pb_hooks/, pb_public/
-# and caddy/Caddyfile 1:1 at the same relative path. Anything else (.github, tests …) is not installed.
+# and caddy/Caddyfile 1:1 at the same relative path. Anything else (.github, tests …) is not installed –
+# except the add-ons that left the core (addons_uebernehmen above, since 1.172.0).
 paket_einsortieren() {   # paket_einsortieren <folder>
   PK="$1"
   [ -d "$PK" ] || return 0
+  addons_uebernehmen "$PK"
   for f in "$PK"/*; do
     [ -f "$f" ] || continue
     einsortieren "$f"

@@ -5,7 +5,7 @@
    The text file of the chosen language (i18n/<code>.i18n.js) is added with document.write right behind this
    script, so its texts are there before any other app file runs.
    Contents: PINN_LANGUAGES (list of languages with flag and locale) and window.PINN_I18N (current language,
-   language, stored, find, available, switchTo, wohnform, setWohnform, tk, has, famIcon, apply, keys, keysFail), plus the
+   language, stored, find, available, switchTo, wohnform, setWohnform, tk, has, famIcon, apply, keys, addKeys, keysFail), plus the
    global tk(). Everything else sits in one IIFE – the only global names are PINN_LANGUAGES, PINN_I18N and tk.
    Needs js/textkern.js (plural rules, placeholders), which index.html loads right before this file.
    Since 1.119.3 there is no dictionary any more: every text of the app comes from a key (roadmap step 6 is done).
@@ -164,7 +164,7 @@ window.PINN_LANGUAGES = [
 
   // Raise with every change to a text file in i18n/, otherwise devices keep using the old file.
   // .github/scripts/check-keys.js makes sure it matches src/version.txt.
-  var FILE_VERSION = '1.171.0';
+  var FILE_VERSION = '1.172.0';
 
   // Invisible until the texts are in place (no short flash of English placeholder texts)
   var style = document.createElement('style');
@@ -246,6 +246,16 @@ window.PINN_LANGUAGES = [
     if (lang.hidden && c === DEFAULT && c !== lang.code) { if (!BACKUP) BACKUP = data || {}; return; }
     if (c !== lang.code || KEYS) return;
     KEYS = data || {};
+  };
+  // Texts of an add-on (i18n/<name>.<code>.js, loaded by js/erweiterungen.js, since 1.172.0): added to the chosen language;
+  // English texts of the add-on fill the gaps of a language the add-on has no file for (yet). Keys of the core always win.
+  api.addKeys = function (c, data) {
+    if (!data || typeof data !== 'object') return;
+    var target;
+    if (c === lang.code) { if (!KEYS) KEYS = {}; target = KEYS; }
+    else if (c === DEFAULT) { if (!BACKUP) BACKUP = {}; target = BACKUP; }
+    else return;
+    for (var k in data) if (Object.prototype.hasOwnProperty.call(data, k) && target[k] === undefined) target[k] = data[k];
   };
   // The text file could not be loaded: keys are shown as they are (the start check reports it)
   api.keysFail = function () { if (!KEYS) { KEYS = {}; api.keysMissing = lang.i18n; } };

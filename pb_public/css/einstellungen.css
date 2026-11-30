@@ -191,6 +191,8 @@ html.dark .net-check.is-net { background: rgba(255,255,255,.04); }
 html.dark .net-check.is-home { background: rgba(233,196,106,.08); border-color: rgba(233,196,106,.4); }
 
 /* ---------- Add-ons (card "Settings → Add-ons", dialogs, waiting page; js/erweiterungskarte.js, js/erweiterungen.js, since 1.171.0) ---------- */
+/* elements of the core that belong to an add-on (data-addon-only, js/erweiterungen.js, since 1.172.0) */
+.pa-off { display: none !important; }
 .pa-list { display: flex; flex-direction: column; gap: 8px; }
 .pa-row { border: 1px solid rgba(37,35,31,0.10); border-radius: 14px; padding: 10px 12px; background: #fff; transition: opacity .2s; }
 .pa-row.is-off { background: rgba(37,35,31,0.03); }

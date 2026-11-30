@@ -724,11 +724,9 @@ function afterSave(familyId, name, previous, saved, auth) {
         try { syncPublicRecipes(familyId, saved.kitchenTools); }
         catch (err) { console.log("[Rezepte] Abgleich öffentlicher Rezepte fehlgeschlagen: " + err.message); }
     }
-    if (name === "pinnwand") {
-        // Board: remember new notes, replies and reminders for the push messages
-        try { require(`${__hooks}/pinn-pinnwand.js`).afterSave(familyId, saved, auth ? auth.id : ""); }
-        catch (err) { console.log("[Pinnwand] Auswertung nach dem Speichern fehlgeschlagen: " + err.message); }
-    }
+    // Areas of add-ons (since 1.172.0, e.g. the board of the add-on "pinnwand"): the add-on evaluates them itself (push messages)
+    try { require(`${__hooks}/pinn-erweiterungen.js`).areaSaved(name, familyId, saved, auth ? auth.id : ""); }
+    catch (err) { console.log("[Add-ons] Evaluation after saving failed: " + err.message); }
     try {
         // Context areas only where needed (a new meal gets the title of its recipe). A key that was not
         // stored before counts as unchanged – otherwise everything in it would be reported as new.

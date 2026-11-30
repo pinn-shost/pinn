@@ -1269,7 +1269,7 @@ const NT_LOCK_KEYS = {
   einkauf: 'einkauf', einkaufsliste: 'einkauf', 'einkauf-ab': 'einkauf', 'einkauf-weg': 'einkauf', 'einkaufsliste-um': 'einkauf', 'einkaufsliste-weg': 'einkauf',
   liste: 'einkauf', 'liste-neu': 'einkauf', 'liste-ab': 'einkauf', 'liste-um': 'einkauf', 'liste-weg': 'einkauf',
   essen: 'rezepte', rezept: 'rezepte', aufgabe: 'aufgaben', 'aufgabe-ab': 'aufgaben', termin: 'termine', vorrat: 'vorrat',
-  notfallpass: ['familie', 'familie:gesundheit'], pinnwand: 'pinnwand', 'pinnwand-antwort': 'pinnwand',
+  notfallpass: ['familie', 'familie:gesundheit'],
   ausgabe: ['finanzen', 'finanzen:ausgaben'], ausgleich: ['finanzen', 'finanzen:ausgaben'], vertrag: ['finanzen', 'finanzen:vertraege'],
   fahrzeug: 'fahrzeuge', 'fahrzeug-log': 'fahrzeuge', dokument: 'dokumente',
 };
@@ -1296,13 +1296,13 @@ function ntActAllowed(a) {
     case 'vorrat': return isViewAllowed('vorrat');
     case 'mitglied': return true;
     case 'notfallpass': return isViewAllowed('familie');
-    case 'pinnwand': case 'pinnwand-antwort': return isViewAllowed('pinnwand');
     case 'ausgabe': case 'ausgleich': case 'vertrag':
       return !isCurrentUserGuest() && isViewAllowed('finanzen');
     case 'fahrzeug': case 'fahrzeug-log':
       return !isCurrentUserGuest() && (isViewAllowed('fahrzeuge') || isViewAllowed('finanzen'));
     case 'dokument': return !isCurrentUserGuest() && isViewAllowed('dokumente');
-    default: return false;
+    // types that add-ons record (e.g. "pinnwand" of the add-on board, since 1.172.0) - hidden while the add-on is off
+    default: return typeof paBellAllowed === 'function' && paBellAllowed(a);
   }
 }
 function ntActivities() {
@@ -1567,10 +1567,6 @@ function ntActText(a) {
     }
     case 'notfallpass':
       return { ico: '🩺', main: ntK('bell.act.emergencyCard', { name: nm, member: `<b>${escapeHtml(a.titel || first.t)}</b>` }), sub: '' };
-    case 'pinnwand':
-      return { ico: '🧷', main: n === 1 ? ntK('bell.act.board', { name: nm, title: q(first.t) }) : ntK('bell.act.boardN', { name: nm, n }), sub: n === 1 ? '' : listNames() };
-    case 'pinnwand-antwort':
-      return { ico: '💬', main: n === 1 ? ntK('bell.act.reply', { name: nm, title: q(a.titel) }) : ntK('bell.act.replyN', { name: nm, n, title: q(a.titel) }), sub: escapeHtml(first.t) };
     case 'ausgabe': {
       const sum = a.eintraege.reduce((x, e) => x + (Number(e.b) || 0), 0);
       const bal = ntKasseBalanceHtml(a.ziel);
@@ -1608,8 +1604,12 @@ function ntActText(a) {
         sub: n === 1 ? escapeHtml(cat && i18nT(cat.label) ? i18nT(cat.label) : '') : listNames(),
       };
     }
-    default:
+    default: {
+      // types of add-ons (js/erweiterungen.js, since 1.172.0)
+      const own = typeof paBellText === 'function' ? paBellText(a, { nm, n, first, listNames, q, k: ntK }) : null;
+      if (own && own.main) return { ico: own.ico || '🔔', main: own.main, sub: own.sub || '' };
       return { ico: '🔔', main: nm, sub: '' };
+    }
   }
 }
 // List type: icon, name ("Packing list") and – for the sentences – the name as the language uses it
@@ -1657,8 +1657,6 @@ function ntActLink(a) {
     case 'vorrat': return q('vorrat', one ? first.id : '1');
     case 'mitglied': return q('mitglied', first.id);
     case 'notfallpass': return q('mitglied', a.ziel);
-    case 'pinnwand': return q('pinnwand', one ? first.id : '1');
-    case 'pinnwand-antwort': return q('pinnwand', a.ziel);
     case 'ausgabe': case 'ausgleich':
       return one ? q('ausgabe', first.id) + '&kasse=' + encodeURIComponent(a.ziel) : q('kasse', a.ziel);
     case 'fahrzeug-log':
@@ -1666,7 +1664,7 @@ function ntActLink(a) {
     case 'vertrag': return (one ? q('vertrag', first.id) + '&' : '/?') + 'kasse=' + encodeURIComponent(a.ziel);
     case 'fahrzeug': return q('fahrzeug', one ? first.id : '1') + '&kasse=' + encodeURIComponent(a.ziel);
     case 'dokument': return q('dokument', one ? first.id : '1');
-    default: return '/';
+    default: return (typeof paBellLink === 'function' && paBellLink(a, q)) || '/';
   }
 }
 // Tap: open the matching place (the notice is done with that)
@@ -1681,7 +1679,7 @@ function ntActOpen(id) {
 // Opens the place behind an app address (from the bell, from a push message tapped while the app
 // is already open, or on start via ?aufgabe=… etc.). Result: true if recognised.
 //   ?sos= ?heimweg= ?hinweise=1 ?ausgabe=(&kasse=) ?fahrzeug=(&kasse=) ?vertrag=(&kasse=) ?kasse=
-//   ?dokument= ?pinnwand= ?familie= ?mitglied= ?aufgabe= ?termin= ?rezept= ?essen= ?vorrat=
+//   ?dokument= ?familie= ?mitglied= ?aufgabe= ?termin= ?rezept= ?essen= ?vorrat=
 //   ?listen= (packing/check lists …) ?liste= (shopping list) ?einkauf=1      (value 1 = page only)
 function ntUseQuery(k, v) {
   try { history.replaceState(null, '', location.pathname + '?' + k + '=' + encodeURIComponent(v) + location.hash); } catch (e) { /* ignore */ }
@@ -1697,11 +1695,7 @@ function ntOpenLink(url) {
   const real = v => v && v !== '1';
   try {
     if (typeof paOpenLink === 'function' && paOpenLink(p)) return true; // links of add-ons (js/erweiterungen.js, since 1.171.0)
-    if (g('ausblick')) { abOpen(['monat', 'jahr'].indexOf(g('ausblick')) >= 0 ? g('ausblick') : 'woche'); return true; }
-    if (g('chat')) {
-      if (!isCurrentUserGuest()) setTimeout(() => chatOpenRoom(g('chat')), 100);
-      return true;
-    }
+    if (g('ausblick')) { abOpen(/^[a-z]{2,20}$/.test(g('ausblick')) ? g('ausblick') : 'woche'); return true; } // week, month or a page of an add-on (since 1.172.0)
     if (g('wobistdu')) {
       if (!isCurrentUserGuest()) setTimeout(() => wbOpen(g('wobistdu')), 150);
       return true;
@@ -1770,7 +1764,6 @@ function ntOpenLink(url) {
     if (g('system')) { ntUseQuery('system', g('system')); sysOpenFromUrl(); return true; }
     if (g('protokoll')) { ntUseQuery('protokoll', g('protokoll')); errLogOpenFromUrl(); return true; }
     if (g('dokument')) { ntUseQuery('dokument', g('dokument')); docOpenFromUrl(); return true; }
-    if (g('pinnwand')) { ntUseQuery('pinnwand', g('pinnwand')); pwOpenFromUrl(); return true; }
     if (g('familie')) { ntUseQuery('familie', g('familie')); famOpenFromUrl(); return true; }
     if (g('mitglied')) {
       if (isViewAllowed('familie')) famOpenPass(g('mitglied'));
@@ -2412,7 +2405,6 @@ function ntStart() {
     if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', (ev) => {
       const d = ev.data || {};
       if (d.type === 'pinn-push') {
-        try { if (typeof chatBadgeTick === 'function') setTimeout(chatBadgeTick, 800); } catch (e) { /* chat not loaded */ }
         if (ntStarted) setTimeout(() => ntActFetch(true), 1200);
         return;
       }

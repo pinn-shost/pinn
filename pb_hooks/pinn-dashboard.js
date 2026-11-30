@@ -492,7 +492,9 @@ function attachCounts(familyId, profiles) {
     const chatIds = profiles.filter(p => p.rolle !== "gast" && !p.kinderseite).map(p => p.id);
     let chats = {};
     try {
-        chats = require(`${__hooks}/pinn-chat.js`).unreadCountsForFamily(fid, chatIds);
+        // unread chat messages - only while the add-on "chat" is installed and switched on (since 1.172.0)
+        const chat = require(`${__hooks}/pinn-erweiterungen.js`).serverModule("chat");
+        if (chat && typeof chat.unreadCountsForFamily === "function") chats = chat.unreadCountsForFamily(fid, chatIds);
     } catch (e) { chats = {}; }
     profiles.forEach(p => {
         if (p.rolle === "gast") return;

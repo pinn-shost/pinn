@@ -130,8 +130,8 @@ function showEventDetail(ev, anchorEl) {
   }
   if (evChatBtn) {
     evChatBtn.textContent = '💬 ' + tk('chat.discuss');
-    evChatBtn.classList.toggle('hidden', isHoliday || !(typeof chatCanShare === 'function' && chatCanShare()));
-    evChatBtn.onclick = () => window.pinnChat.share({ k: 'event', id: ev.date + '|' + (ev.title || ''), ti: (ev.title || '') + ' · ' + dateStr }, closeEventDetail);
+    evChatBtn.classList.toggle('hidden', isHoliday || !(typeof paCanShare === 'function' && paCanShare()));
+    evChatBtn.onclick = () => paShare({ k: 'event', id: ev.date + '|' + (ev.title || ''), ti: (ev.title || '') + ' · ' + dateStr }, closeEventDetail);
   }
   editBtn.classList.toggle('hidden', isHoliday);
   if (editBtn.parentElement) editBtn.parentElement.classList.toggle('hidden', isHoliday);

@@ -57,9 +57,7 @@ function rerenderAfterRemoteChange() {
     if (currentView === 'dokumente') renderDocuments();
     if (currentView === 'fahrzeuge') renderVehicles();
     if (currentView === 'familie') renderFamily();
-    if (currentView === 'pinnwand') renderPinboard();
-    if (pwDetailId) renderPinboardDetail();
-    pwUpdateBadges();
+    if (typeof paSync === 'function') paSync(); // add-ons (e.g. the board) redraw what they show (since 1.172.0)
     refreshOverviewTiles();
   } catch (e) { console.warn('Neuzeichnen nach Sync fehlgeschlagen', e); }
   try { if (typeof ntActFetch === 'function') ntActFetch(false); } catch (e) { /* bell not ready yet */ }

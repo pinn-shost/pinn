@@ -163,8 +163,6 @@
 <link rel="stylesheet" href="css/uebersicht.css?v={{VERSION}}">
 <link rel="stylesheet" href="css/wohnort.css?v={{VERSION}}">
 <link rel="stylesheet" href="css/familienkachel.css?v={{VERSION}}">
-<link rel="stylesheet" href="css/pinnwand.css?v={{VERSION}}">
-<link rel="stylesheet" href="css/chat.css?v={{VERSION}}">
 <link rel="stylesheet" href="css/haustierewetter.css?v={{VERSION}}">
 <link rel="stylesheet" href="css/wetterlogos.css?v={{VERSION}}">
 <link rel="stylesheet" href="css/symbolfarbe.css?v={{VERSION}}">
@@ -209,7 +207,6 @@
 
 <!-- @include popups/listen.html -->
 
-<!-- @include popups/pinnwand.html -->
 
 <!-- @include popups/kategorien.html -->
 
@@ -251,9 +248,6 @@
 if (window.PINN_I18N && PINN_I18N.apply) PINN_I18N.apply(document.body);
 </script>
 <script>
-// Moving notes (see "Zettel verschieben" in the pin board section) - created early because renderPinboard uses them
-var PW_LONGPRESS_MS = 450;
-var pwArr = { on: false, press: null, drag: null, quietUntil: 0, renderPending: false, ro: null, layoutQueued: false, raf: 0 };
 /* ==========================================================
    iOS: prevent the double-tap offset
    ========================================================== */
@@ -454,11 +448,6 @@ const APP_VERSION = '{{VERSION}}';
 <script src="js/uebersicht.js?v={{VERSION}}"></script>
 <script src="js/familienkachel.js?v={{VERSION}}"></script>
 <script src="js/wobistdu.js?v={{VERSION}}"></script>
-<script src="js/chat.js?v={{VERSION}}"></script>
-<script src="js/chatmedien.js?v={{VERSION}}"></script>
-<script src="js/chatstimme.js?v={{VERSION}}"></script>
-<script src="js/chatextras.js?v={{VERSION}}"></script>
-<script src="js/chatgruppen.js?v={{VERSION}}"></script>
 <script src="js/geburtstagsfeier.js?v={{VERSION}}"></script>
 <script src="js/wetterkachel.js?v={{VERSION}}"></script>
 <script src="js/geburtstage.js?v={{VERSION}}"></script>
@@ -504,7 +493,6 @@ const APP_VERSION = '{{VERSION}}';
 <script src="js/reihum.js?v={{VERSION}}"></script>
 <script src="js/aufgaben.js?v={{VERSION}}"></script>
 <script src="js/smarthome.js?v={{VERSION}}"></script>
-<script src="js/sprachsteuerung.js?v={{VERSION}}"></script>
 <script src="js/termine.js?v={{VERSION}}"></script>
 <script src="js/ansichten.js?v={{VERSION}}"></script>
 <script src="js/versionspruefung.js?v={{VERSION}}"></script>
@@ -534,7 +522,6 @@ const APP_VERSION = '{{VERSION}}';
 <script src="js/pdflesen.js?v={{VERSION}}"></script>
 <script src="js/fortsetzen.js?v={{VERSION}}"></script>
 <script src="js/appstart.js?v={{VERSION}}"></script>
-<script src="js/pinnwand.js?v={{VERSION}}"></script>
 <script src="js/listen.js?v={{VERSION}}"></script>
 <script src="js/familie.js?v={{VERSION}}"></script>
 <script src="js/gesundheit.js?v={{VERSION}}"></script>

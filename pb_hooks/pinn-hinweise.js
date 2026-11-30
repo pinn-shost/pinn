@@ -525,26 +525,17 @@ function afterSave(familyId, oldData, newData, auth) {
         });
     }
 
-    // --- Board: new notes and replies ---
-    if (Array.isArray(oldData.pinboard)) {
-        const oldNotes = byId(oldData.pinboard);
-        const fresh2 = ms => !ms || Number(ms) >= now - ITEM_MAX_AGE;
-        const newNotes = [];
-        arr(newData.pinboard).forEach(n => {
-            if (!n || !n.id) return;
-            const prev = oldNotes[n.id];
-            const head = cleanText(n.title || n.text || (n.type === "photo" ? "Foto" : "Zettel"), 80) || "Zettel";
-            if (!prev) {
-                if (!n.archived && fresh2(n.createdAt)) newNotes.push({ id: n.id, t: head, k: "pinnwand:" + n.id });
-                return;
-            }
-            const hadC = byId(prev.comments);
-            const replies = arr(n.comments).filter(c => c && c.id && c.text && !hadC[c.id] && fresh2(c.at))
-                .map(c => ({ id: c.id, t: cleanText(c.text, 120) }));
-            if (replies.length) record(familyId, who, "pinnwand-antwort", n.id, n.type || "", head, replies);
-        });
-        if (newNotes.length) record(familyId, who, "pinnwand", "pinnwand", "", "Pinnwand", newNotes);
-    }
+    // --- Add-ons (since 1.172.0, e.g. new notes and replies of the board): each add-on adds its own entries ---
+    let addons = [];
+    try { addons = require(`${__hooks}/pinn-erweiterungen.js`).modules(); } catch (e) { addons = []; }
+    addons.forEach(x => {
+        if (typeof x.mod.bellAfterSave !== "function") return;
+        const ctx = {
+            now: now, maxAge: ITEM_MAX_AGE, byId: byId, arr: arr, cleanText: cleanText,
+            record: (type, ref, sub, title, items) => record(familyId, who, type, ref, sub, title, items),
+        };
+        try { x.mod.bellAfterSave(oldData, newData, ctx); } catch (e) { console.log("[Hinweise] Add-on " + x.id + ": " + e.message); }
+    });
 }
 
 // ---------------------------------------------------------------------------------------------

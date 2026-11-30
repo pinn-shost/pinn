@@ -9,8 +9,10 @@
 function renderOverviewSettings() {
   const list = document.getElementById('overviewTileSettingsList');
   if (!list) return;
-  const shownCount = overviewOrder.filter(id => !overviewHidden.includes(id)).length;
-  list.innerHTML = overviewOrder.map((id, i) => {
+  // only tiles that exist right now (a tile of a switched-off add-on keeps its place in the saved order, but is not listed)
+  const ids = overviewOrder.filter(id => !!overviewTile(id));
+  const shownCount = ids.filter(id => !overviewHidden.includes(id)).length;
+  list.innerHTML = ids.map((id, i) => {
     const t = overviewTile(id);
     const on = !overviewHidden.includes(id);
     const lastOn = on && shownCount <= 1;
@@ -23,7 +25,7 @@ function renderOverviewSettings() {
           ${id === 'shortcuts' ? `<button type="button" class="ov-set-kz" data-ov-kz="1">${escapeHtml(tk('shortcut.chooseApps'))} ›</button>` : ''}
         </div>
         <button type="button" class="ov-set-move" data-ov-move="-1" data-ov-id="${id}" aria-label="${escapeHtml(tk('settings.overview.moveUp', { name: t.label }))}" ${i === 0 ? 'disabled' : ''}>▲</button>
-        <button type="button" class="ov-set-move" data-ov-move="1" data-ov-id="${id}" aria-label="${escapeHtml(tk('settings.overview.moveDown', { name: t.label }))}" ${i === overviewOrder.length - 1 ? 'disabled' : ''}>▼</button>
+        <button type="button" class="ov-set-move" data-ov-move="1" data-ov-id="${id}" aria-label="${escapeHtml(tk('settings.overview.moveDown', { name: t.label }))}" ${i === ids.length - 1 ? 'disabled' : ''}>▼</button>
         <label class="ov-set-switch" title="${escapeHtml(lastOn ? tk('settings.overview.keepOne') : (on ? tk('settings.overview.hide') : tk('settings.overview.show')))}">
           <input type="checkbox" data-ov-toggle="${id}" aria-label="${escapeHtml(tk('settings.overview.showTile', { name: t.label }))}" ${on ? 'checked' : ''} ${lastOn ? 'disabled' : ''} />
           <span class="ov-track"></span>
@@ -80,7 +82,9 @@ document.getElementById('overviewTileSettingsList').addEventListener('click', (e
   if (!btn || btn.disabled) return;
   const id = btn.dataset.ovId;
   const i = overviewOrder.indexOf(id);
-  const j = i + Number(btn.dataset.ovMove);
+  // the neighbour among the tiles that exist right now (ids of switched-off add-ons in between are skipped)
+  let j = i + Number(btn.dataset.ovMove);
+  while (j >= 0 && j < overviewOrder.length && !overviewTile(overviewOrder[j])) j += Number(btn.dataset.ovMove);
   if (i < 0 || j < 0 || j >= overviewOrder.length) return;
   const order = overviewOrder.slice();
   [order[i], order[j]] = [order[j], order[i]];
@@ -97,7 +101,7 @@ document.getElementById('overviewTileSettingsList').addEventListener('change', (
   if (box.checked) {
     overviewHidden = overviewHidden.filter(x => x !== id);
   } else {
-    if (overviewOrder.filter(x => !overviewHidden.includes(x)).length <= 1) { box.checked = true; return; }
+    if (overviewOrder.filter(x => !overviewHidden.includes(x) && overviewTile(x)).length <= 1) { box.checked = true; return; }
     overviewHidden = [...overviewHidden.filter(x => x !== id), id];
   }
   saveOverviewPrefs();

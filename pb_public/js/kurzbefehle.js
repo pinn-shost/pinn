@@ -43,10 +43,6 @@ var KZ_APPS = [
     g: '<rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M12 13v4M10 15h4"/>' },
   { id: 'kochen', group: 'everyday', c: ['#F58A66', '#CC4B25'], view: 'rezepte',
     g: '<path d="M4 11h16v4a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M3 11h18M9 7c0-1.5 1.5-1.5 1.5-3M14 7c0-1.5 1.5-1.5 1.5-3"/>' },
-  { id: 'zettel', group: 'everyday', c: ['#F4CB55', '#CC9A12'], view: 'pinnwand',
-    g: '<path d="M9 4h6l-1 5 3 3H7l3-3z"/><path d="M12 12v8"/>' },
-  { id: 'chat', group: 'everyday', c: ['#56BDF0', '#2582C9'], view: 'chat',
-    g: '<path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8l-4.5 3.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/>' },
   { id: 'putzplan', group: 'home', c: ['#5CCAD8', '#228C9C'], view: 'aufgaben',
     g: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18.5 16.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>' },
   { id: 'pflanzen', group: 'home', c: ['#78C657', '#3A8F2A'], view: 'haus',
@@ -70,8 +66,9 @@ var KZ_GROUPS = ['health', 'everyday', 'home', 'finance', 'safety'];
 
 function kzApp(id) { return KZ_APPS.find(a => a.id === id); }
 function kzApplyPrefs(list, chosen) {
-  // apps of add-ons ("<add-on>.<app>") stay chosen even before the add-on registered them (js/erweiterungen.js)
-  const clean = Array.isArray(list) ? list.filter((id, i, a) => (kzApp(id) || /^[a-z][a-z0-9]{1,23}\.[a-z][a-z0-9]{0,20}$/.test(String(id))) && a.indexOf(id) === i) : [];
+  // apps of add-ons ("<add-on>.<app>", or the old id of an app that left the core, e.g. "zettel" and "chat" since 1.172.0) stay chosen
+  // even before the add-on registered them or while it is switched off (js/erweiterungen.js); only the available ones are shown
+  const clean = Array.isArray(list) ? list.filter((id, i, a) => (kzApp(id) || /^[a-z][a-z0-9]{1,23}(\.[a-z][a-z0-9]{0,20})?$/.test(String(id))) && a.indexOf(id) === i) : [];
   // 1.150.0 saved an empty list with every design change - only a list with apps counts as chosen there
   kzChosen = !!chosen || clean.length > 0;
   kzEnabled = kzChosen ? clean : KZ_DEFAULT.slice();
@@ -227,7 +224,6 @@ function kzRun(id) {
     case 'haende': kzCountHands(); break;
     case 'aufgabe': openTaskModal(); break;
     case 'termin': openAddEventModal(); break;
-    case 'zettel': openPinboardEditor(null, 'note'); break;
     case 'ausgabe': openExpenseModal(); break;
     case 'einnahme': openExpenseModal({ preset: { amountText: '-' } }); break;
     default: kzOpenPage(id);
@@ -244,8 +240,6 @@ function kzOpenPage(id) {
     case 'aufgabe': kzGo('aufgaben'); break;
     case 'termin': kzGo('termine'); break;
     case 'kochen': kzGo('rezepte'); break;
-    case 'zettel': kzGo('pinnwand'); break;
-    case 'chat': kzGo('chat'); break;
     case 'putzplan': kzGo('haushalt'); break;
     case 'pflanzen': hsOpen('garten'); break;
     case 'haustier': kzGo('familie', () => famSetTab('tiere')); break;
@@ -300,7 +294,9 @@ function kzOpenPage(id) {
     const box = e.target.closest('[data-kz-toggle]');
     if (!box) return;
     const id = box.dataset.kzToggle;
-    kzEnabled = box.checked ? KZ_APPS.map(a => a.id).filter(x => x === id || kzEnabled.includes(x)) : kzEnabled.filter(x => x !== id);
+    // apps of add-ons that are not there right now (switched off) stay chosen
+    const away = kzEnabled.filter(x => !kzApp(x));
+    kzEnabled = box.checked ? KZ_APPS.map(a => a.id).filter(x => x === id || kzEnabled.includes(x)).concat(away) : kzEnabled.filter(x => x !== id);
     kzChosen = true;
     saveOverviewPrefs();
   });

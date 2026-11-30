@@ -38,9 +38,27 @@ const MAX_FILE = 3 * 1024 * 1024;
 const ID_RE = /^[a-z][a-z0-9]{1,23}$/;
 const LANGS = ["de", "en", "fr", "es", "it", "pt", "zh", "ja", "ko", "ru", "nl", "tr", "pl", "uk", "cs", "sv", "da", "nb", "fi", "hu"];
 
-// Add-ons that were part of the core until the given version. An installation that already ran an older version keeps them:
-// they are installed from the catalogue at the first start (stage 2 of the plan fills this list).
-const CARVED = [];
+// Add-ons that were part of the core until the given version ("since" = first core version without them). An installation that
+// already ran an older version keeps them: pinn-setup.sh installs them from the same release folder (addons/<id>/), and if that did not
+// happen (Docker image, a package without the folder), the server installs them from the catalogue (cron, every 2 minutes).
+//   files        paths the function had in the core - the add-on may overwrite them (they were never files of the add-on before)
+//   collections  collections the add-on creates itself from now on (left out of the check of schema step 1, pinn-schema.js)
+const CARVED = [
+    { id: "pinnwand", since: "1.172.0", files: ["pb_public/js/pinnwand.js", "pb_public/css/pinnwand.css", "pb_hooks/pinnwand.pb.js", "pb_hooks/pinn-pinnwand.js"],
+        collections: ["pinnwand_bilder"] },
+    { id: "chat", since: "1.172.0", files: ["pb_public/js/chat.js", "pb_public/js/chatmedien.js", "pb_public/js/chatstimme.js", "pb_public/js/chatextras.js",
+        "pb_public/js/chatgruppen.js", "pb_public/css/chat.css", "pb_hooks/chat.pb.js", "pb_hooks/pinn-chat.js"], collections: [] },
+    { id: "rueckblick", since: "1.172.0", files: [], collections: [] },
+    { id: "sprache", since: "1.172.0", files: ["pb_public/js/sprachsteuerung.js", "pb_hooks/sprache.pb.js", "pb_hooks/pinn-sprache.js"],
+        collections: ["sprache_zugaenge"] },
+];
+function carvedEntry(id) { return CARVED.find(c => c.id === id) || null; }
+// Collections that left the core with an add-on (pinn-schema.js: not required by the check of schema step 1 any more)
+function carvedCollections() {
+    const out = [];
+    CARVED.forEach(c => (c.collections || []).forEach(n => { if (out.indexOf(n) < 0) out.push(n); }));
+    return out;
+}
 
 // Add-ons that were installed with their own scripts before 1.171.0. Found by a file, taken over at the first start.
 // The manifest describes the files of the last version before the add-on interface (for the protection of existing files and
@@ -171,6 +189,11 @@ function cleanLangMap(m, max) {
 // State (one file for the whole installation)
 // ---------------------------------------------------------------------------------------------
 function emptyState() { return { v: 1, seit: coreVersion() || "", angelegt: nowIso(), addons: {}, geloescht: {}, ausgegliedert: {} }; }
+// Does this server already have families? (then it ran an older version, even if this is the first start with add-ons - e.g. an
+// update from 1.170 straight to a version that carved functions out: they must stay)
+function hasFamilies() {
+    try { return $app.countRecords("familien") > 0; } catch (e) { return false; }
+}
 function readState() {
     const s = readJson(F_STATE);
     if (!s || typeof s !== "object" || !s.addons) return null;
@@ -205,14 +228,17 @@ function cleanManifest(m, id) {
         client: {
             css: list(c.css, /^css\/[a-z0-9][a-z0-9._-]*\.css$/), js: list(c.js, /^js\/[a-z0-9][a-z0-9._-]*\.js$/),
             links: list(c.links, /^[a-z][a-z0-9_]{1,30}$/),
+            i18n: list(c.i18n, /^[a-z][a-z0-9-]{1,30}$/),
             view: v && /^[a-z][a-z0-9_]{1,30}$/.test(String(v.id || "")) ? {
                 id: String(v.id), section: /^[A-Za-z][A-Za-z0-9_-]{1,40}$/.test(String(v.section || "")) ? String(v.section) : "",
-                icon: String(v.icon || m.icon || "🧩").slice(0, 8), after: /^[a-z][a-z0-9_]{1,30}$/.test(String(v.after || "")) ? String(v.after) : "",
+                icon: String(v.icon || m.icon || "🧩").slice(0, 8),
+                after: /^[a-z][a-z0-9_]{1,30}(,[a-z][a-z0-9_]{1,30}){0,4}$/.test(String(v.after || "")) ? String(v.after) : "",
                 guests: !!v.guests, kids: !!v.kids,
             } : null,
         },
         files: (Array.isArray(m.files) ? m.files : []).filter(f => f && allowedPath(f.path) && /^[0-9a-f]{64}$/.test(String(f.sha256 || "")))
             .map(f => ({ path: String(f.path), sha256: String(f.sha256) })).slice(0, 200),
+        server: { module: m.server && /^pinn-[a-z0-9-]{1,40}\.js$/.test(String(m.server.module || "")) ? String(m.server.module) : "" },
         filePrefix: (Array.isArray(m.filePrefix) ? m.filePrefix : []).map(String).filter(p => /^pb_(hooks|public)\//.test(p)).slice(0, 20),
         data: {
             collections: list(m.data && m.data.collections, /^[a-z][a-z0-9_]{1,40}$/),
@@ -257,7 +283,7 @@ function ownsPath(man, rel) {
 function ensureState() {
     let s = readState();
     const fresh = !s;
-    if (!s) s = emptyState();
+    if (!s) { s = emptyState(); if (hasFamilies()) s.seit = "0"; }
     let changed = fresh;
     Object.keys(LEGACY).forEach(id => {
         const L = LEGACY[id];
@@ -376,7 +402,9 @@ function install(id, opts) {
         const target = livePath(f.path);
         if (!target) throw fehler("pfad", "Unerlaubter Pfad: " + f.path);
         if (others.some(o => ownsPath(o, f.path))) throw fehler("pfad", "Die Datei gehört zu einem anderen Add-on: " + f.path);
-        if (exists(target) && !ownsPath(prev, f.path) && !ownsPath(legacyManifest(id), f.path)) throw fehler("pfad", "Die Datei gehört zu pinn. und wird nicht überschrieben: " + f.path);
+        const carved = carvedEntry(id);
+        const wasCore = !!(carved && (carved.files || []).indexOf(f.path) >= 0);
+        if (exists(target) && !wasCore && !ownsPath(prev, f.path) && !ownsPath(legacyManifest(id), f.path)) throw fehler("pfad", "Die Datei gehört zu pinn. und wird nicht überschrieben: " + f.path);
         const text = fetchText(rawUrl(entry.tag, base + f.path));
         if (sha256(text) !== f.sha256) throw fehler("pruefsumme", "Prüfsumme stimmt nicht: " + f.path);
         loaded.push({ path: f.path, target: target, text: text });
@@ -575,6 +603,44 @@ function setAuto(id, on) {
 }
 
 // ---------------------------------------------------------------------------------------------
+// Server modules of add-ons (since 1.172.0)
+// ---------------------------------------------------------------------------------------------
+// An add-on can name one module of its own in the manifest (server.module, e.g. "pinn-chat.js"). The core calls it at a few places
+// by agreed function names, never a file of an add-on by its name:
+//   afterAreaSave(area, familyId, saved, actorUserId)   after a data area of the add-on (data.areas) was saved
+//   bellAfterSave(oldData, newData, ctx)                  entries for the bell from a saved family state (pinn-hinweise.js)
+//   unreadCountsForFamily(familyId, profileIds)           numbers for the family dashboard (pinn-dashboard.js, add-on "chat")
+//   outlookPush(lang, art, key)                           text of an outlook push (pinn-ausblick.js, add-on "rueckblick")
+// serverModule(id) returns the module only while the add-on is installed and switched on (opts.evenOff: also when switched off).
+function serverModule(id, opts) {
+    try {
+        const m = readManifest(String(id || ""));
+        if (!m || !m.server || !m.server.module) return null;
+        if (!(opts && opts.evenOff) && !isOn(id)) return null;
+        if (!exists(hooksDir() + "/" + m.server.module)) return null;
+        return require(hooksDir() + "/" + m.server.module);
+    } catch (e) { return null; }
+}
+// All modules of switched-on add-ons: [{ id, mod, man }]
+function modules() {
+    const out = [];
+    installedIds().forEach(id => {
+        const mod = serverModule(id);
+        if (mod) out.push({ id: id, mod: mod, man: readManifest(id) });
+    });
+    return out;
+}
+// A data area was saved (pinn-bereiche.js): the add-on that owns the area gets it
+function areaSaved(area, familyId, saved, actorUserId) {
+    modules().forEach(x => {
+        if (!x.man || !x.man.data || (x.man.data.areas || []).indexOf(area) < 0 || typeof x.mod.afterAreaSave !== "function") return;
+        try { x.mod.afterAreaSave(area, familyId, saved, actorUserId); } catch (e) { console.log("[Add-ons] " + x.id + ": after saving \"" + area + "\" failed: " + e.message); }
+    });
+}
+// Is the add-on installed and switched on? (installed = its manifest is there)
+function active(id) { return !!readManifest(String(id || "")) && isOn(id); }
+
+// ---------------------------------------------------------------------------------------------
 // What the app needs
 // ---------------------------------------------------------------------------------------------
 // Load list for every device (no sign-in needed: only names, versions and file names of the switched-on add-ons)
@@ -629,14 +695,21 @@ function overview(e, force) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Cron: pending installs (carved-out functions) and automatic updates (once a day, at night)
+// Cron (every 2 minutes): pending installs (carved-out functions) and automatic updates (once a day, at night)
 // ---------------------------------------------------------------------------------------------
 function cron() {
     const st = readState();
     if (!st) return 0;
     let n = 0;
+    // pending installs (functions that left the core): right after the start, then at most every 10 minutes per add-on
     const pending = Object.keys(st.addons).filter(id => st.addons[id].ausstehend && st.addons[id].an !== false);
-    pending.forEach(id => { try { install(id, { auto: true }); n++; } catch (e) { console.log("[Add-ons] \"" + id + "\" could not be installed yet: " + e.message); } });
+    pending.forEach(id => {
+        const key = "pinnAddonTry:" + id;
+        const last = Number(storeGet(key)) || 0;
+        if (Date.now() - last < 10 * 60000) return;
+        storeSet(key, Date.now());
+        try { install(id, { auto: true }); n++; } catch (e) { console.log("[Add-ons] \"" + id + "\" could not be installed yet: " + e.message); }
+    });
     const h = new Date().getHours();
     const today = new Date().toISOString().slice(0, 10);
     if (h >= 3 && h < 6 && storeGet("pinnAddonAutoDay") !== today) {
@@ -655,7 +728,7 @@ function cron() {
 }
 
 module.exports = {
-    isOn, ensureState, cleanMarkers, catalog, install, setOn, setAuto, deleteData, restoreData, backup, countData, loadList, overview, cron,
+    isOn, active, serverModule, modules, areaSaved, carvedCollections, ensureState, cleanMarkers, catalog, install, setOn, setAuto, deleteData, restoreData, backup, countData, loadList, overview, cron,
     restartDue, restartDone, restartPending, markBoot, readManifest, legacyManifest, installedIds, allowedPath, cleanManifest, sha256,
     LEGACY, CARVED, LANGS,
 };

@@ -22,6 +22,15 @@
    ========================================================== */
 const PINN_CHANGELOG = [
   {
+    v: '1.172', datum: '30.11.2026', titel: 'Pinnwand, Chat, Jahresrückblick und Sprachsteuerung werden Add-ons',
+    punkte: [
+      ['neu', 'Vier Bereiche sind jetzt Add-ons, die sich unter „Einstellungen → Add-ons“ einzeln ein- und ausschalten lassen: Pinnwand, Chat, Jahresrückblick sowie Sprachsteuerung & Widgets (Siri, Android, Widgets, Apple Watch). Wer etwas davon nicht braucht, schaltet es aus – Menü, Kacheln, Kurzbefehle und Einstellungen dazu verschwinden.'],
+      ['info', 'Wer pinn. schon nutzt, verliert nichts: Beim Update werden die vier Add-ons gleich mit eingerichtet und bleiben eingeschaltet, alle Zettel, Chats, Fotos und Sprach-Links bleiben. Menüreihenfolge, Kacheln und Kurzbefehle bleiben, wie sie waren. Neue Installationen wählen die Add-ons selbst aus.'],
+      ['info', 'Ausgeschaltet heißt nur ausgeblendet: Die Daten bleiben gespeichert und sind nach dem Einschalten sofort wieder da. Löschen geht nur über „Daten löschen“ – mit Sicherung.'],
+      ['info', 'Für Mitwirkende: Die Add-on-Schnittstelle kann jetzt mehr (Start, neue Daten, Dienste wie „im Chat besprechen“, eigene Seiten im Ausblick, Einträge der Glocke, eigene Texte in allen 20 Sprachen). Die Prüfungen auf GitHub prüfen auch die Texte und Kommentare der Add-ons.'],
+    ],
+  },
+  {
     v: '1.171', datum: '29.11.2026', titel: 'Add-ons: ein- und ausschalten, automatisch aktuell halten',
     punkte: [
       ['neu', 'Neue Karte „Einstellungen → Add-ons“ (nur Admins, gilt für die ganze Installation): alle verfügbaren Add-ons auf einen Blick, ausgeschaltete grau. Pro Add-on ein Schalter, „automatisch aktuell halten“ und „Jetzt aktualisieren“. Add-ons kommen geprüft von GitHub (jede Datei mit Prüfsumme), pinn. startet danach einmal von selbst neu.'],

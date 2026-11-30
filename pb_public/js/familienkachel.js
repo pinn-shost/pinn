@@ -264,7 +264,7 @@ function ofsSheetHtml(m) {
 
   // Birthday
   if (st.bday && st.bday.today) {
-    const canNote = !isMe && isViewAllowed('pinnwand') && ofsCanAdd();
+    const canNote = !isMe && isViewAllowed('pinnwand') && ofsCanAdd() && typeof paHas === 'function' && paHas('board.compose');
     out.push(`<div class="ofs-bday">
       <span class="ofs-bday-ic">🎂</span>
       <div class="min-w-0 flex-1">
@@ -379,7 +379,7 @@ function ofsSheetHtml(m) {
   if (wbCanAsk(m, st)) act('wobistdu', '📍', tk('wb.whereAreYou'));
   if (st.hw) act('heimweg', '🚶', tk('famTile.wayHome'));
   if (!pet && ofsCanAdd() && isViewAllowed('aufgaben')) act('task', '✅', tk('search.type.task'));
-  if (!pet && ofsCanAdd() && isViewAllowed('pinnwand')) {
+  if (!pet && ofsCanAdd() && isViewAllowed('pinnwand') && typeof paHas === 'function' && paHas('board.compose')) {
     act('zettel', '📝', tk('search.note.note'));
     if (!isMe) act('danke', '💛', tk('famTile.thanks'));
   }
@@ -469,13 +469,8 @@ function ofsWire(body) {
     else if (k === 'zettel' || k === 'danke' || k === 'gratulieren') {
       ofsClose();
       const preset = k === 'gratulieren' ? tk('famTile.happyBirthday') + ' 🎂🎉' : '';
-      openPinboardEditor(null, k === 'danke' ? 'kudos' : 'note', preset);
-      if (pwDraft) {
-        pwDraft.to = [id];
-        if (k === 'gratulieren') { pwDraft.color = 'rosa'; pwDraft.colorTouched = true; }
-        pwRenderEditor();
-      }
-      armModalSnapshot('pinboardEditModal');
+      // the board is the add-on "pinnwand" (since 1.172.0): it opens its editor for this member
+      if (paCall('board.compose', k === 'danke' ? 'kudos' : 'note', preset, [id], k === 'gratulieren' ? { color: 'rosa' } : null)) armModalSnapshot('pinboardEditModal');
     }
     else if (k === 'unterwegs') {
       await famSetUnterwegs(b.dataset.an === '1', b);

@@ -1334,7 +1334,7 @@ function openExpenseModal({ expense = null, recurring = null, asRecurring = fals
   document.getElementById('expenseItemsList').innerHTML = items.map(n => `<span class="inline-block px-2 py-0.5 rounded-full bg-ink/5 text-xs">${escapeHtml(n)}</span>`).join(' ');
 
   document.getElementById('deleteExpenseBtn').classList.toggle('hidden', !expense && !recurring);
-  document.getElementById('chatExpenseBtn').classList.toggle('hidden', !((expense || recurring) && typeof chatCanShare === 'function' && chatCanShare()));
+  document.getElementById('chatExpenseBtn').classList.toggle('hidden', !((expense || recurring) && typeof paCanShare === 'function' && paCanShare()));
   document.getElementById('endRecurringBtn').classList.toggle('hidden', !recurring || !!recurring.until);
   document.getElementById('expenseModalError').classList.add('hidden');
 

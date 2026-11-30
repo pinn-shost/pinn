@@ -12,7 +12,7 @@
 // with the right "updates & restore" (the same rule as for updates, pinn-system.js#rechte).
 //
 //  start                     takes over add-ons that are already there (protection of existing installations), cleans old loader lines
-//  cron „pinnErweiterungen“  every 10 minutes: pending installs; at night (03–06 h) the automatic updates
+//  cron „pinnErweiterungen“  every 2 minutes: pending installs (at most every 10 minutes per add-on); at night (03–06 h) the automatic updates
 //  cron „pinnErweiterungenNeustart“ every minute: restart after new hooks, if the immediate restart did not work
 
 onBootstrap((e) => {
@@ -26,7 +26,7 @@ onBootstrap((e) => {
     } catch (err) { console.log("[Add-ons] Start: " + err.message); }
 });
 
-cronAdd("pinnErweiterungen", "*/10 * * * *", () => {
+cronAdd("pinnErweiterungen", "*/2 * * * *", () => {
     try { require(`${__hooks}/pinn-erweiterungen.js`).cron(); } catch (err) { console.log("[Add-ons] Check failed: " + err.message); }
 });
 

@@ -246,11 +246,11 @@
       </summary>
       <div class="set-body">
         <p data-tk="settings.outlook.intro" class="text-xs text-ink/50 mb-4">Every Sunday from 6 pm there's the weekly preview with everything important for the family in the coming week, and on the last day of the month from 6 pm the outlook on next month's finances. Both appear once as a notice at the top and as a push notification – you can open them again here at any time.</p>
-        <p data-tk="settings.outlook.introYear" class="text-xs text-ink/50 mb-4">On 28 December from 6 pm the year in review follows: expenses, meals cooked and trips of the year. It stays visible until 10 January and can be opened here at any time.</p>
+        <p data-tk="settings.outlook.introYear" data-addon-only="rueckblick" class="text-xs text-ink/50 mb-4">On 28 December from 6 pm the year in review follows: expenses, meals cooked and trips of the year. It stays visible until 10 January and can be opened here at any time.</p>
         <div class="ab-set-btns mb-5">
           <button data-tk="settings.outlook.openWeek" type="button" id="abSetWeekBtn" class="px-3 py-2 rounded-lg bg-pine text-white text-sm hover:bg-pine/90">🗓️ Open weekly preview</button>
           <button data-tk="settings.outlook.openMonth" type="button" id="abSetMonthBtn" class="px-3 py-2 rounded-lg border border-ink/15 text-sm hover:border-pine hover:text-pine transition">💶 Open monthly outlook</button>
-          <button data-tk="settings.outlook.openYear" type="button" id="abSetYearBtn" class="px-3 py-2 rounded-lg border border-ink/15 text-sm hover:border-pine hover:text-pine transition">🎁 Open year in review</button>
+          <button data-tk="settings.outlook.openYear" data-addon-only="rueckblick" type="button" id="abSetYearBtn" class="px-3 py-2 rounded-lg border border-ink/15 text-sm hover:border-pine hover:text-pine transition">🎁 Open year in review</button>
         </div>
         <h4 data-tk="settings.outlook.pushNotifications" class="text-xs uppercase tracking-wide text-ink/40 mb-2">Push notifications</h4>
         <div id="abSetPushRows" class="flex flex-col gap-3">
@@ -270,7 +270,7 @@
             </span>
             <span data-tk="settings.outlook.pushMonth" class="text-sm">Monthly outlook at the end of the month at 6 pm</span>
           </label>
-          <label class="flex items-center gap-3 cursor-pointer w-fit">
+          <label data-addon-only="rueckblick" class="flex items-center gap-3 cursor-pointer w-fit">
             <span class="relative inline-block w-11 h-6 shrink-0">
               <input id="abSetPushYear" type="checkbox" class="peer sr-only" checked />
               <span class="absolute inset-0 rounded-full bg-ink/20 peer-checked:bg-pine transition"></span>
@@ -390,49 +390,55 @@
           <span data-tk="account.push.kidAll" class="text-sm">When a child has done all tasks</span>
         </label>
         <p data-tk="account.push.kidHint" id="pushKidHint" class="text-[11px] text-ink/40 -mt-2">Children are members with a kids' page or the role “Child”. You also get the notifications when someone else checks off a child's task.</p>
-        <h4 data-tk="nav.board" class="text-xs uppercase tracking-wide text-ink/40 mt-2 -mb-1">Board</h4>
-        <label class="flex items-center gap-3 cursor-pointer w-fit">
-          <span class="relative inline-block w-11 h-6 shrink-0">
-            <input id="pushOptPwMich" type="checkbox" class="push-opt peer sr-only" />
-            <span class="absolute inset-0 rounded-full bg-ink/20 peer-checked:bg-pine transition"></span>
-            <span class="absolute left-0.5 top-0.5 w-5 h-5 rounded-full bg-white transition peer-checked:translate-x-5"></span>
-          </span>
-          <span data-tk="account.push.boardMe" class="text-sm">Notes to me, thank-yous and important notes</span>
-        </label>
-        <label class="flex items-center gap-3 cursor-pointer w-fit">
-          <span class="relative inline-block w-11 h-6 shrink-0">
-            <input id="pushOptPwAlle" type="checkbox" class="push-opt peer sr-only" />
-            <span class="absolute inset-0 rounded-full bg-ink/20 peer-checked:bg-pine transition"></span>
-            <span class="absolute left-0.5 top-0.5 w-5 h-5 rounded-full bg-white transition peer-checked:translate-x-5"></span>
-          </span>
-          <span data-tk="account.push.boardAll" class="text-sm">Every new note for the whole family</span>
-        </label>
-        <label class="flex items-center gap-3 cursor-pointer w-fit">
-          <span class="relative inline-block w-11 h-6 shrink-0">
-            <input id="pushOptPwAntworten" type="checkbox" class="push-opt peer sr-only" />
-            <span class="absolute inset-0 rounded-full bg-ink/20 peer-checked:bg-pine transition"></span>
-            <span class="absolute left-0.5 top-0.5 w-5 h-5 rounded-full bg-white transition peer-checked:translate-x-5"></span>
-          </span>
-          <span data-tk="account.push.boardReplies" class="text-sm">Replies, reactions and votes on my notes</span>
-        </label>
-        <label class="flex items-center gap-3 cursor-pointer w-fit">
-          <span class="relative inline-block w-11 h-6 shrink-0">
-            <input id="pushOptPwErinnerung" type="checkbox" class="push-opt peer sr-only" />
-            <span class="absolute inset-0 rounded-full bg-ink/20 peer-checked:bg-pine transition"></span>
-            <span class="absolute left-0.5 top-0.5 w-5 h-5 rounded-full bg-white transition peer-checked:translate-x-5"></span>
-          </span>
-          <span data-tk="account.push.boardReminders" class="text-sm">Reminders from notes</span>
-        </label>
-        <p data-tk="account.push.boardHint" class="text-[11px] text-ink/40 -mt-2">The message arrives about half a minute after pinning – several reactions are combined. Your own notes and replies never notify yourself.</p>
-        <h4 data-tk="nav.chat" class="text-xs uppercase tracking-wide text-ink/40 mt-2 -mb-1">Chat</h4>
-        <label class="flex items-center gap-3 cursor-pointer w-fit">
-          <span class="relative inline-block w-11 h-6 shrink-0">
-            <input id="pushOptChat" type="checkbox" class="push-opt peer sr-only" />
-            <span class="absolute inset-0 rounded-full bg-ink/20 peer-checked:bg-pine transition"></span>
-            <span class="absolute left-0.5 top-0.5 w-5 h-5 rounded-full bg-white transition peer-checked:translate-x-5"></span>
-          </span>
-          <span data-tk="account.push.chat" class="text-sm">New chat messages</span>
-        </label>
+        <!-- only with the add-on "pinnwand" (js/erweiterungen.js, since 1.172.0) -->
+        <div data-addon-only="pinnwand" class="flex flex-col gap-4">
+          <h4 data-tk="nav.board" class="text-xs uppercase tracking-wide text-ink/40 mt-2 -mb-1">Board</h4>
+          <label class="flex items-center gap-3 cursor-pointer w-fit">
+            <span class="relative inline-block w-11 h-6 shrink-0">
+              <input id="pushOptPwMich" type="checkbox" class="push-opt peer sr-only" />
+              <span class="absolute inset-0 rounded-full bg-ink/20 peer-checked:bg-pine transition"></span>
+              <span class="absolute left-0.5 top-0.5 w-5 h-5 rounded-full bg-white transition peer-checked:translate-x-5"></span>
+            </span>
+            <span data-tk="account.push.boardMe" class="text-sm">Notes to me, thank-yous and important notes</span>
+          </label>
+          <label class="flex items-center gap-3 cursor-pointer w-fit">
+            <span class="relative inline-block w-11 h-6 shrink-0">
+              <input id="pushOptPwAlle" type="checkbox" class="push-opt peer sr-only" />
+              <span class="absolute inset-0 rounded-full bg-ink/20 peer-checked:bg-pine transition"></span>
+              <span class="absolute left-0.5 top-0.5 w-5 h-5 rounded-full bg-white transition peer-checked:translate-x-5"></span>
+            </span>
+            <span data-tk="account.push.boardAll" class="text-sm">Every new note for the whole family</span>
+          </label>
+          <label class="flex items-center gap-3 cursor-pointer w-fit">
+            <span class="relative inline-block w-11 h-6 shrink-0">
+              <input id="pushOptPwAntworten" type="checkbox" class="push-opt peer sr-only" />
+              <span class="absolute inset-0 rounded-full bg-ink/20 peer-checked:bg-pine transition"></span>
+              <span class="absolute left-0.5 top-0.5 w-5 h-5 rounded-full bg-white transition peer-checked:translate-x-5"></span>
+            </span>
+            <span data-tk="account.push.boardReplies" class="text-sm">Replies, reactions and votes on my notes</span>
+          </label>
+          <label class="flex items-center gap-3 cursor-pointer w-fit">
+            <span class="relative inline-block w-11 h-6 shrink-0">
+              <input id="pushOptPwErinnerung" type="checkbox" class="push-opt peer sr-only" />
+              <span class="absolute inset-0 rounded-full bg-ink/20 peer-checked:bg-pine transition"></span>
+              <span class="absolute left-0.5 top-0.5 w-5 h-5 rounded-full bg-white transition peer-checked:translate-x-5"></span>
+            </span>
+            <span data-tk="account.push.boardReminders" class="text-sm">Reminders from notes</span>
+          </label>
+          <p data-tk="account.push.boardHint" class="text-[11px] text-ink/40 -mt-2">The message arrives about half a minute after pinning – several reactions are combined. Your own notes and replies never notify yourself.</p>
+        </div>
+        <!-- only with the add-on "chat" (js/erweiterungen.js, since 1.172.0) -->
+        <div data-addon-only="chat" class="flex flex-col gap-4">
+          <h4 data-tk="nav.chat" class="text-xs uppercase tracking-wide text-ink/40 mt-2 -mb-1">Chat</h4>
+          <label class="flex items-center gap-3 cursor-pointer w-fit">
+            <span class="relative inline-block w-11 h-6 shrink-0">
+              <input id="pushOptChat" type="checkbox" class="push-opt peer sr-only" />
+              <span class="absolute inset-0 rounded-full bg-ink/20 peer-checked:bg-pine transition"></span>
+              <span class="absolute left-0.5 top-0.5 w-5 h-5 rounded-full bg-white transition peer-checked:translate-x-5"></span>
+            </span>
+            <span data-tk="account.push.chat" class="text-sm">New chat messages</span>
+          </label>
+        </div>
         <div id="pushUpdatesWrap" class="hidden flex flex-col gap-4">
         <h4 data-tk="account.push.updatesTitle" class="text-xs uppercase tracking-wide text-ink/40 mt-2 -mb-1">Updates</h4>
         <label class="flex items-center gap-3 cursor-pointer w-fit">
@@ -825,16 +831,6 @@
           </button>
         </div>
         <p data-tk="settings.smartHome.footer" class="text-[11px] text-ink/40 mt-3">You set which action belongs to which task on the household page in the respective cleaning task or on the bin.</p>
-      </div>
-    </details>
-    <details class="settings-accordion set-card" id="settingsVoiceAccordion">
-      <summary class="set-sum">
-        <span class="set-ico">🎙️</span>
-        <span class="set-head"><span data-tk="settings.voice.title" class="sa-title">Voice control &amp; widgets</span><small data-tk="settings.voice.subtitle">Siri, Android, widgets &amp; Apple Watch: shopping list, tasks, daily overview</small></span>
-        <svg class="accordion-chevron w-3.5 h-3.5 text-ink/30 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"></polyline></svg>
-      </summary>
-      <div class="set-body">
-        <div id="voiceSettingsBody" class="flex flex-col gap-3"><p data-tk="common.loading" class="text-xs text-ink/50">Loading …</p></div>
       </div>
     </details>
     <!-- Add-ons: admins only, switches apply to the whole installation (js/erweiterungskarte.js, since 1.171.0) -->

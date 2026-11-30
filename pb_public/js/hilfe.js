@@ -15,7 +15,6 @@
    ========================================================== */
 const HLP_CHAPTERS = [
   { id: 'uebersicht', view: 'uebersicht', icon: '🏠', title: 'nav.overview', quick: 'help.ch.uebersicht.quick', detail: 'help.ch.uebersicht.detail' },
-  { id: 'pinnwand', view: 'pinnwand', icon: '📌', title: 'nav.board', quick: 'help.ch.pinnwand.quick', detail: 'help.ch.pinnwand.detail' },
   { id: 'termine', view: 'termine', icon: '📅', title: 'nav.calendar', quick: 'help.ch.termine.quick', detail: 'help.ch.termine.detail' },
   { id: 'rezepte', view: 'rezepte', icon: '🍽', title: 'nav.recipes', quick: 'help.ch.rezepte.quick', detail: 'help.ch.rezepte.detail' },
   { id: 'vorrat', view: 'vorrat', icon: '🥫', title: 'nav.pantry', quick: 'help.ch.vorrat.quick', detail: 'help.ch.vorrat.detail' },

@@ -23,7 +23,6 @@ const OVERVIEW_TILES = [
   { id: 'familie', get icon() { return PINN_I18N.famIcon(); }, get label() { return tk('overview.tile.members'); }, get hint() { return tk('overview.tileHint.members'); }, big: false },
   { id: 'shortcuts', icon: '⚡', get label() { return tk('overview.tile.shortcuts'); }, get hint() { return tk('overview.tileHint.shortcuts'); }, big: false },
   { id: 'vertraege', icon: '📄', get label() { return tk('overview.tile.contracts'); }, get hint() { return tk('overview.tileHint.contracts'); }, big: false },
-  { id: 'pinnwand', icon: '📌', get label() { return tk('overview.tile.board'); }, get hint() { return tk('overview.tileHint.board'); }, big: false },
   { id: 'kalender', icon: '📅', get label() { return tk('overview.tile.calendar'); }, get hint() { return tk('overview.tileHint.calendar'); }, big: true },
   { id: 'essen', icon: '🍽️', get label() { return tk('overview.tile.meals'); }, get hint() { return tk('overview.tileHint.meals'); }, big: true },
   { id: 'aufgaben', icon: '✅', get label() { return tk('overview.tile.tasks'); }, get hint() { return tk('overview.tileHint.tasks'); }, big: true },
@@ -34,7 +33,7 @@ const OVERVIEW_DEFAULT_ORDER = OVERVIEW_TILES.map(t => t.id);
 const OVERVIEW_SECTION_IDS = {
   kalender: 'calendarSection', essen: 'recipeSection', aufgaben: 'taskSection',
   wetter: 'weatherTileSection', geburtstage: 'birthdayTileSection', vertraege: 'contractTileSection',
-  pinnwand: 'boardTileSection', familie: 'familyTileSection', shortcuts: 'shortcutsTileSection',
+  familie: 'familyTileSection', shortcuts: 'shortcutsTileSection',
   sicherheit: 'securityTileSection',
 };
 const OVERVIEW_BDAY_DAY_OPTIONS = [7, 14, 30, 60];
@@ -81,8 +80,9 @@ function overviewSection(id) { return document.getElementById(OVERVIEW_SECTION_I
 
 function applyOverviewPrefs(w) {
   const known = OVERVIEW_DEFAULT_ORDER;
-  // tiles of add-ons ("<add-on>.<tile>") are kept even before the add-on registered them (js/erweiterungen.js)
-  const keep = id => known.includes(id) || /^[a-z][a-z0-9]{1,23}\.[a-z][a-z0-9]{0,20}$/.test(String(id));
+  // tiles of add-ons ("<add-on>.<tile>", or the old id of a tile that left the core, e.g. "pinnwand" since 1.172.0) are kept even
+  // before the add-on registered them or while it is switched off (js/erweiterungen.js) - their place and "hidden" stay
+  const keep = id => known.includes(id) || /^[a-z][a-z0-9]{1,23}(\.[a-z][a-z0-9]{0,20})?$/.test(String(id));
   const order = Array.isArray(w.ovOrder) ? w.ovOrder.filter((id, i, a) => keep(id) && a.indexOf(id) === i) : [];
   // Sort tiles added later into their default position
   known.forEach(id => {
@@ -102,11 +102,12 @@ function applyOverviewPrefs(w) {
 // Menus/areas whose lock hides a tile (js/menuesperre.js, since 1.168.0)
 const OVERVIEW_LOCK_KEYS = {
   kalender: 'termine', essen: 'rezepte', aufgaben: 'aufgaben', geburtstage: 'familie', vertraege: ['finanzen', 'finanzen:vertraege'],
-  pinnwand: 'pinnwand', familie: ['familie', 'familie:ortung'], sicherheit: 'haus',
+  familie: ['familie', 'familie:ortung'], sicherheit: 'haus',
 };
 // Can the tile appear at all right now (regardless of the setting)?
 function overviewTileAvailable(id) {
-  if (String(id).indexOf('.') > 0) return typeof paTileAvailable === 'function' && paTileAvailable(id); // tile of an add-on
+  if (typeof paIsAddonTile === 'function' && paIsAddonTile(id)) return typeof paTileAvailable === 'function' && paTileAvailable(id); // tile of an add-on (since 1.172.0 also with its old id, e.g. "pinnwand")
+  if (!overviewTile(id)) return false; // a remembered tile of an add-on that is not there (switched off)
   if (typeof mlsHidden === 'function' && mlsHidden(OVERVIEW_LOCK_KEYS[id])) return false;
   if (id === 'kalender') return !isCalendarHiddenForGuest();
   if (id === 'geburtstage') {
@@ -122,10 +123,6 @@ function overviewTileAvailable(id) {
   if (id === 'sicherheit') { try { return secTileAvailable(); } catch (e) { return false; } }
   // Apps chosen under Settings → Shortcuts are usable, or none chosen yet (then the tile offers the selection)
   if (id === 'shortcuts') { try { return kzTileAvailable(); } catch (e) { return false; } }
-  if (id === 'pinnwand') {
-    // Only if something is pinned (and the pinboard is not hidden for guests)
-    try { return isViewAllowed('pinnwand') && pwTileNotes().length > 0; } catch (e) { return false; }
-  }
   return true;
 }
 function visibleOverviewTiles() {
@@ -245,7 +242,6 @@ function refreshOverviewTiles() {
     renderBirthdayTile();
     renderFamilyTile();
     renderContractTile();
-    renderBoardTile();
     renderShortcutsTile();
     renderSecurityTile();
     if (typeof paRenderTiles === 'function') paRenderTiles();
