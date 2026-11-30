@@ -1,0 +1,159 @@
+{
+  "id": "sprache",
+  "version": "1.0.0",
+  "minCore": "1.172.0",
+  "icon": "🎙️",
+  "name": {
+    "de": "Sprache & Widgets",
+    "en": "Voice & widgets",
+    "fr": "Voix et widgets",
+    "es": "Voz y widgets",
+    "it": "Voce e widget",
+    "pt": "Voz e widgets",
+    "zh": "语音与小组件",
+    "ja": "音声とウィジェット",
+    "ko": "음성 및 위젯",
+    "ru": "Голос и виджеты",
+    "nl": "Spraak & widgets",
+    "tr": "Ses ve widget'lar",
+    "pl": "Głos i widżety",
+    "uk": "Голос і віджети",
+    "cs": "Hlas a widgety",
+    "sv": "Röst och widgetar",
+    "da": "Stemme og widgets",
+    "nb": "Stemme og widgeter",
+    "fi": "Puhe ja widgetit",
+    "hu": "Hang és widgetek"
+  },
+  "text": {
+    "de": "Siri- und Android-Kurzbefehle („Milch auf die Einkaufsliste“), Widgets für iPhone und Android sowie die Apple Watch – über einen persönlichen Link.",
+    "en": "Siri and Android shortcuts (“milk on the shopping list”), widgets for iPhone and Android and the Apple Watch – through a personal link.",
+    "fr": "Raccourcis Siri et Android (« du lait sur la liste de courses »), widgets pour iPhone et Android et l’Apple Watch – via un lien personnel.",
+    "es": "Atajos de Siri y Android («leche a la lista de la compra»), widgets para iPhone y Android y el Apple Watch, mediante un enlace personal.",
+    "it": "Comandi rapidi Siri e Android («latte nella lista della spesa»), widget per iPhone e Android e l’Apple Watch – tramite un link personale.",
+    "pt": "Atalhos da Siri e do Android (“leite na lista de compras”), widgets para iPhone e Android e o Apple Watch – por meio de um link pessoal.",
+    "zh": "Siri 和 Android 快捷指令（“把牛奶加到购物清单”）、iPhone 和 Android 小组件以及 Apple Watch——通过个人链接。",
+    "ja": "Siri と Android のショートカット（「牛乳を買い物リストに」）、iPhone と Android のウィジェット、Apple Watch ― 個人用リンクで。",
+    "ko": "Siri 및 Android 단축어(“우유를 장보기 목록에”), iPhone·Android 위젯과 Apple Watch – 개인 링크로.",
+    "ru": "Быстрые команды Siri и Android («молоко в список покупок»), виджеты для iPhone и Android и Apple Watch – по личной ссылке.",
+    "nl": "Siri- en Android-opdrachten („melk op de boodschappenlijst”), widgets voor iPhone en Android en de Apple Watch – via een persoonlijke link.",
+    "tr": "Siri ve Android kestirmeleri („süt alışveriş listesine”), iPhone ve Android widget'ları ile Apple Watch – kişisel bir bağlantı üzerinden.",
+    "pl": "Skróty Siri i Android („mleko na listę zakupów”), widżety na iPhone’a i Androida oraz Apple Watch – przez osobisty link.",
+    "uk": "Швидкі команди Siri та Android («молоко до списку покупок»), віджети для iPhone і Android та Apple Watch – через особисте посилання.",
+    "cs": "Zkratky Siri a Android („mléko na nákupní seznam“), widgety pro iPhone a Android a Apple Watch – přes osobní odkaz.",
+    "sv": "Siri- och Android-genvägar (”mjölk på inköpslistan”), widgetar för iPhone och Android samt Apple Watch – via en personlig länk.",
+    "da": "Siri- og Android-genveje (”mælk på indkøbslisten”), widgets til iPhone og Android samt Apple Watch – via et personligt link.",
+    "nb": "Siri- og Android-snarveier («melk på handlelisten»), widgeter for iPhone og Android og Apple Watch – via en personlig lenke.",
+    "fi": "Siri- ja Android-pikakomennot (”maito ostoslistalle”), widgetit iPhonelle ja Androidille sekä Apple Watch – henkilökohtaisen linkin kautta.",
+    "hu": "Siri- és Android-parancsok („tej a bevásárlólistára”), widgetek iPhone-ra és Androidra, valamint Apple Watch – személyes linken keresztül."
+  },
+  "client": {
+    "js": [
+      "js/sprachsteuerung.js"
+    ],
+    "i18n": [
+      "sprache"
+    ],
+    "links": []
+  },
+  "data": {
+    "collections": [
+      "sprache_zugaenge"
+    ],
+    "localStorage": []
+  },
+  "files": [
+    {
+      "path": "pb_hooks/pinn-sprache.js",
+      "sha256": "df20458a16c6ed330999b4d1444e78d9d624a76f9ceaf333aca3d6cfdd6fccd1"
+    },
+    {
+      "path": "pb_hooks/sprache.pb.js",
+      "sha256": "0bbb2d0549f10b1045a285a62647937e871a13389c1384fd07f650f90e56a9dd"
+    },
+    {
+      "path": "pb_public/i18n/sprache.cs.js",
+      "sha256": "5034869f64b8f7480bdf09e57e453507e802282beef46a8a89154a7f3d669e2b"
+    },
+    {
+      "path": "pb_public/i18n/sprache.da.js",
+      "sha256": "52f6170b2be4614d48989e473fc0f56a39b4faf6f5ae220cbee5240de1d37818"
+    },
+    {
+      "path": "pb_public/i18n/sprache.de.js",
+      "sha256": "b41a61c166b486c08d75b61b6831af8f813060f50508465f926b52b5027fb499"
+    },
+    {
+      "path": "pb_public/i18n/sprache.en.js",
+      "sha256": "2ce9f3ad2f94e272a34effa1679300dc512381fcc1ac0c3922c2f9016b736a0d"
+    },
+    {
+      "path": "pb_public/i18n/sprache.es.js",
+      "sha256": "9ede1c4b707f1d7aaabe038395b5097739f5607404d483bc4cd56483efb50a20"
+    },
+    {
+      "path": "pb_public/i18n/sprache.fi.js",
+      "sha256": "ac96f9f8f0420fa2018d24ee586c1ad44652d93b66bdc84e60773fc37eedf993"
+    },
+    {
+      "path": "pb_public/i18n/sprache.fr.js",
+      "sha256": "632b85f4a76e16c07823db594930a97225ff19055558f678d03d67cafea418ee"
+    },
+    {
+      "path": "pb_public/i18n/sprache.hu.js",
+      "sha256": "8c8001b001e0245f3f0148b225bad26bfe78bbbc2b1d10150ddefcdebfef6f4d"
+    },
+    {
+      "path": "pb_public/i18n/sprache.it.js",
+      "sha256": "de4b19382ee1e9a68be39a548bad8e183ef5eade3f7a7415334a190900fb3d66"
+    },
+    {
+      "path": "pb_public/i18n/sprache.ja.js",
+      "sha256": "3e6d328886cba181d59afbe6d02472e2058421b79263dd95cbc5d4cb0d175125"
+    },
+    {
+      "path": "pb_public/i18n/sprache.ko.js",
+      "sha256": "2563f17791271cb50163f26af9b1067355734357057c20659ba17f3831deb056"
+    },
+    {
+      "path": "pb_public/i18n/sprache.nb.js",
+      "sha256": "35a7e48e4ef6d0d5c8a8e0d3f0551e17030c4f28d50cf8d81c5f683ada94b268"
+    },
+    {
+      "path": "pb_public/i18n/sprache.nl.js",
+      "sha256": "864f30acaf2881a44982ec8d793f54818cc7f5044f96846d0235f79b19ddf14f"
+    },
+    {
+      "path": "pb_public/i18n/sprache.pl.js",
+      "sha256": "1d2b9bc23d663e39ef4da2bb28fbbea5257467438c907604b299bf61b3729914"
+    },
+    {
+      "path": "pb_public/i18n/sprache.pt.js",
+      "sha256": "e6d562f061461bd2278e008fc58a5179fd320e70a7f8b4ed04806f179b48fb02"
+    },
+    {
+      "path": "pb_public/i18n/sprache.ru.js",
+      "sha256": "ea97b3c69795ae6c6b6bd67a38c3b7e1b7201b4e8f86e2ac7d259506242ef8f1"
+    },
+    {
+      "path": "pb_public/i18n/sprache.sv.js",
+      "sha256": "bbd22744fa6fbfb03fd47d13789e81846d71dd3b52d243c2d4ea173954b0c4b0"
+    },
+    {
+      "path": "pb_public/i18n/sprache.tr.js",
+      "sha256": "ced97591977712e189b8e2950c871ceff498449714b7e6a2d9327a3de0abe84e"
+    },
+    {
+      "path": "pb_public/i18n/sprache.uk.js",
+      "sha256": "6fdc0d1b98974a0c0339fde9c1d06f4f5650144443c3114e2793e788c9b9273e"
+    },
+    {
+      "path": "pb_public/i18n/sprache.zh.js",
+      "sha256": "09b10bd10aa1b4e00ff6cb23a0e115c3dde60317e3f98d8e418de36a8a75df30"
+    },
+    {
+      "path": "pb_public/js/sprachsteuerung.js",
+      "sha256": "3ce9789ca9ab756172f02b215947f450c6e23d378adb69a09d4cdf8625bfdf60"
+    }
+  ]
+}
