@@ -1,0 +1,163 @@
+{
+  "id": "rueckblick",
+  "version": "1.0.0",
+  "minCore": "1.172.0",
+  "icon": "🎁",
+  "name": {
+    "de": "Jahresrückblick",
+    "en": "Year in review",
+    "fr": "Bilan de l’année",
+    "es": "Resumen del año",
+    "it": "Riepilogo dell’anno",
+    "pt": "Retrospectiva do ano",
+    "zh": "年度回顾",
+    "ja": "年間ふりかえり",
+    "ko": "연말 돌아보기",
+    "ru": "Итоги года",
+    "nl": "Jaaroverzicht",
+    "tr": "Yıl özeti",
+    "pl": "Podsumowanie roku",
+    "uk": "Підсумки року",
+    "cs": "Ohlédnutí za rokem",
+    "sv": "Året i korthet",
+    "da": "Året der gik",
+    "nb": "Året som var",
+    "fi": "Vuoden kooste",
+    "hu": "Évértékelő"
+  },
+  "text": {
+    "de": "Ab dem 28. Dezember: Ausgaben und Einnahmen, gekochte Gerichte, Urlaube mit Pinnwand-Fotos, Termine, Aufgaben und Geburtstage des Jahres.",
+    "en": "From 28 December: expenses and income, meals cooked, trips with board photos, appointments, tasks and birthdays of the year.",
+    "fr": "À partir du 28 décembre : dépenses et revenus, plats cuisinés, voyages avec photos du tableau, rendez-vous, tâches et anniversaires de l’année.",
+    "es": "Desde el 28 de diciembre: gastos e ingresos, platos cocinados, viajes con fotos del tablón, citas, tareas y cumpleaños del año.",
+    "it": "Dal 28 dicembre: spese ed entrate, piatti cucinati, viaggi con le foto della bacheca, appuntamenti, attività e compleanni dell’anno.",
+    "pt": "A partir de 28 de dezembro: despesas e receitas, pratos cozinhados, viagens com fotos do mural, compromissos, tarefas e aniversários do ano.",
+    "zh": "12 月 28 日起：全年的支出与收入、做过的菜、带留言板照片的旅行、约会、任务和生日。",
+    "ja": "12月28日から：1年の支出と収入、作った料理、掲示板の写真付き旅行、予定、タスク、誕生日。",
+    "ko": "12월 28일부터: 한 해의 지출과 수입, 만든 요리, 게시판 사진이 있는 여행, 일정, 할 일, 생일.",
+    "ru": "С 28 декабря: расходы и доходы, приготовленные блюда, поездки с фото с доски, встречи, задачи и дни рождения за год.",
+    "nl": "Vanaf 28 december: uitgaven en inkomsten, gekookte gerechten, reizen met prikbordfoto's, afspraken, taken en verjaardagen van het jaar.",
+    "tr": "28 Aralık'tan itibaren: yılın harcamaları ve gelirleri, pişirilen yemekler, pano fotoğraflı geziler, randevular, görevler ve doğum günleri.",
+    "pl": "Od 28 grudnia: wydatki i przychody, ugotowane dania, wyjazdy ze zdjęciami z tablicy, terminy, zadania i urodziny z całego roku.",
+    "uk": "З 28 грудня: витрати й доходи, приготовані страви, подорожі з фото з дошки, зустрічі, завдання та дні народження за рік.",
+    "cs": "Od 28. prosince: výdaje a příjmy, uvařená jídla, výlety s fotkami z nástěnky, termíny, úkoly a narozeniny za celý rok.",
+    "sv": "Från 28 december: årets utgifter och inkomster, lagade rätter, resor med foton från anslagstavlan, möten, uppgifter och födelsedagar.",
+    "da": "Fra 28. december: årets udgifter og indtægter, lavede retter, rejser med fotos fra opslagstavlen, aftaler, opgaver og fødselsdage.",
+    "nb": "Fra 28. desember: årets utgifter og inntekter, lagde retter, reiser med bilder fra oppslagstavlen, avtaler, oppgaver og bursdager.",
+    "fi": "28. joulukuuta alkaen: vuoden menot ja tulot, valmistetut ruoat, matkat ilmoitustaulun kuvineen, tapaamiset, tehtävät ja syntymäpäivät.",
+    "hu": "December 28-tól: az év kiadásai és bevételei, főzött ételek, utazások üzenőfal-fotókkal, időpontok, feladatok és születésnapok."
+  },
+  "client": {
+    "css": [
+      "css/rueckblick.css"
+    ],
+    "js": [
+      "js/rueckblick.js"
+    ],
+    "i18n": [
+      "rueckblick"
+    ],
+    "links": []
+  },
+  "server": {
+    "module": "pinn-rueckblick.js"
+  },
+  "data": {
+    "collections": [],
+    "localStorage": []
+  },
+  "files": [
+    {
+      "path": "pb_hooks/pinn-rueckblick.js",
+      "sha256": "1de370b850d2309f100edb9e1eb60e322e62a3d5e8102406068c4244ff0c9cc5"
+    },
+    {
+      "path": "pb_public/css/rueckblick.css",
+      "sha256": "0c6c2938737b3a2fdb0b09c5b9e5165acdc26f9276e0442bf8b840e3216e53f6"
+    },
+    {
+      "path": "pb_public/i18n/rueckblick.cs.js",
+      "sha256": "b52f1341b884516e642eee40855a1329c89efb8340e81946cd6ebd9808f9dc9c"
+    },
+    {
+      "path": "pb_public/i18n/rueckblick.da.js",
+      "sha256": "c39d9177895b2a162d838e5868b554bed70cae8a9e67aa6425b4966454154db6"
+    },
+    {
+      "path": "pb_public/i18n/rueckblick.de.js",
+      "sha256": "1baa407f0e8d9cc14fd86bb6c3cdbb7d08f4ab9818181632e0d9cc72b39ab060"
+    },
+    {
+      "path": "pb_public/i18n/rueckblick.en.js",
+      "sha256": "3d67d88ea07bf7588587ffcf380776a79b00d99fcec217bae264fa322ae56e43"
+    },
+    {
+      "path": "pb_public/i18n/rueckblick.es.js",
+      "sha256": "de34974ae2c4d33b8d06716b5d2b712360dfd4149d2cfe5c39c953f493279471"
+    },
+    {
+      "path": "pb_public/i18n/rueckblick.fi.js",
+      "sha256": "b3aba707cd90b57252f52fb3e954cbb4a2803fb5a18b1fd87422e82a55e1518c"
+    },
+    {
+      "path": "pb_public/i18n/rueckblick.fr.js",
+      "sha256": "550847d191059225a8579bd9d9401f0cfb48d150d0b87271fce721cb34317c5b"
+    },
+    {
+      "path": "pb_public/i18n/rueckblick.hu.js",
+      "sha256": "d3a2328bb503654c78586427d09c35f895ebe30b702bd697019da2d38e483af5"
+    },
+    {
+      "path": "pb_public/i18n/rueckblick.it.js",
+      "sha256": "7efb69ba970eebc7d83c7af7a826b88911ecc1939885b6940fda021c9e4b147c"
+    },
+    {
+      "path": "pb_public/i18n/rueckblick.ja.js",
+      "sha256": "4fd884d61bf6fa38b1acf908f39b13ab9bd95015a4c7a25abf1abeb386a147fa"
+    },
+    {
+      "path": "pb_public/i18n/rueckblick.ko.js",
+      "sha256": "57b2512bdead529b866faf60a973b84848cd54c21af7fe7da360992b02a3a30e"
+    },
+    {
+      "path": "pb_public/i18n/rueckblick.nb.js",
+      "sha256": "8925105af5c789b35fa806393708e063207f290a7c2f67d22df30d66e59d9524"
+    },
+    {
+      "path": "pb_public/i18n/rueckblick.nl.js",
+      "sha256": "00d90ad7571537fcd32c9392fbbb99d9faad67e9ead6fd5928e4ba0140f38efc"
+    },
+    {
+      "path": "pb_public/i18n/rueckblick.pl.js",
+      "sha256": "970fabf087b3c0d11604993f39d143a833b7b5c6779a155577c74e681aeb8428"
+    },
+    {
+      "path": "pb_public/i18n/rueckblick.pt.js",
+      "sha256": "70e15605155bdd6b8b4b8df9caffc4aa0af04acab9f84ad90786237ada7a0c63"
+    },
+    {
+      "path": "pb_public/i18n/rueckblick.ru.js",
+      "sha256": "276aa579f9071a7ac8dbfb80436cf3d8fea89ec00eaa103e9f5281e53d11d7ac"
+    },
+    {
+      "path": "pb_public/i18n/rueckblick.sv.js",
+      "sha256": "e8317fe4daed4728cbe4d5c9505a1047c7737cf30ee2bd5973f42509b6779d51"
+    },
+    {
+      "path": "pb_public/i18n/rueckblick.tr.js",
+      "sha256": "dcd20e18e815634a512fa90fa0a9fc11fd38dfefa3c43fbf1738dbe4289652d2"
+    },
+    {
+      "path": "pb_public/i18n/rueckblick.uk.js",
+      "sha256": "f98cf0d77bab93b5240b97c14d23a580802ffee709a8b5d3514af714db0fc723"
+    },
+    {
+      "path": "pb_public/i18n/rueckblick.zh.js",
+      "sha256": "88c7d753fc06d718769c8891454cddc0d0c30db4096620dd825409191c68635a"
+    },
+    {
+      "path": "pb_public/js/rueckblick.js",
+      "sha256": "dc3d145db825c6ca159f6979b1af86bef0e656bbf43f9e96710c2786c8cd52f2"
+    }
+  ]
+}

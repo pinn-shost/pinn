@@ -1,0 +1,189 @@
+{
+  "id": "pinnwand",
+  "version": "1.0.0",
+  "minCore": "1.172.0",
+  "icon": "📌",
+  "name": {
+    "de": "Pinnwand",
+    "en": "Board",
+    "fr": "Tableau",
+    "es": "Tablón",
+    "it": "Bacheca",
+    "pt": "Mural",
+    "zh": "留言板",
+    "ja": "掲示板",
+    "ko": "게시판",
+    "ru": "Доска",
+    "nl": "Prikbord",
+    "tr": "Pano",
+    "pl": "Tablica",
+    "uk": "Дошка",
+    "cs": "Nástěnka",
+    "sv": "Anslagstavla",
+    "da": "Opslagstavle",
+    "nb": "Oppslagstavle",
+    "fi": "Ilmoitustaulu",
+    "hu": "Üzenőfal"
+  },
+  "text": {
+    "de": "Zettel, Listen, Fotos, Umfragen, Danke-Zettel und Countdowns für die ganze Familie – mit Erinnerungen, Archiv und Kachel in der Übersicht.",
+    "en": "Notes, lists, photos, polls, thank-you notes and countdowns for the whole family – with reminders, archive and a tile in the overview.",
+    "fr": "Notes, listes, photos, sondages, mots de remerciement et comptes à rebours pour toute la famille – avec rappels, archives et tuile dans l’aperçu.",
+    "es": "Notas, listas, fotos, encuestas, notas de agradecimiento y cuentas atrás para toda la familia, con recordatorios, archivo y mosaico en el resumen.",
+    "it": "Note, liste, foto, sondaggi, ringraziamenti e conti alla rovescia per tutta la famiglia – con promemoria, archivio e riquadro nella panoramica.",
+    "pt": "Notas, listas, fotos, enquetes, agradecimentos e contagens regressivas para toda a família – com lembretes, arquivo e bloco na visão geral.",
+    "zh": "面向全家的便签、清单、照片、投票、感谢便签和倒计时——带提醒、归档和概览卡片。",
+    "ja": "家族みんなのメモ、リスト、写真、投票、ありがとうメモ、カウントダウン ― リマインダー、アーカイブ、概要タイル付き。",
+    "ko": "가족 모두를 위한 메모, 목록, 사진, 투표, 감사 메모, 카운트다운 – 알림, 보관함, 개요 타일 포함.",
+    "ru": "Заметки, списки, фото, опросы, благодарности и обратные отсчёты для всей семьи – с напоминаниями, архивом и плиткой в обзоре.",
+    "nl": "Briefjes, lijsten, foto's, peilingen, bedankjes en aftellers voor het hele gezin – met herinneringen, archief en tegel in het overzicht.",
+    "tr": "Tüm aile için notlar, listeler, fotoğraflar, anketler, teşekkür notları ve geri sayımlar – hatırlatmalar, arşiv ve genel bakış kutucuğu ile.",
+    "pl": "Notatki, listy, zdjęcia, ankiety, podziękowania i odliczania dla całej rodziny – z przypomnieniami, archiwum i kafelkiem w przeglądzie.",
+    "uk": "Нотатки, списки, фото, опитування, подяки та зворотні відліки для всієї родини – з нагадуваннями, архівом і плиткою в огляді.",
+    "cs": "Lístečky, seznamy, fotky, ankety, poděkování a odpočty pro celou rodinu – s připomínkami, archivem a dlaždicí v přehledu.",
+    "sv": "Lappar, listor, foton, omröstningar, tack-lappar och nedräkningar för hela familjen – med påminnelser, arkiv och ruta i översikten.",
+    "da": "Sedler, lister, fotos, afstemninger, tak-sedler og nedtællinger for hele familien – med påmindelser, arkiv og felt i oversigten.",
+    "nb": "Lapper, lister, bilder, avstemninger, takkelapper og nedtellinger for hele familien – med påminnelser, arkiv og flis i oversikten.",
+    "fi": "Lappuja, listoja, kuvia, kyselyjä, kiitoslappuja ja laskureita koko perheelle – muistutuksin, arkistolla ja yleiskatsauksen ruudulla.",
+    "hu": "Cetlik, listák, fotók, szavazások, köszönőcetlik és visszaszámlálók az egész családnak – emlékeztetőkkel, archívummal és csempével az áttekintésben."
+  },
+  "client": {
+    "css": [
+      "css/pinnwand.css"
+    ],
+    "js": [
+      "js/pinnwandseite.js",
+      "js/pinnwand.js"
+    ],
+    "i18n": [
+      "pinnwand"
+    ],
+    "view": {
+      "id": "pinnwand",
+      "section": "pinboardSection",
+      "icon": "📌",
+      "after": "uebersicht",
+      "guests": true,
+      "kids": true
+    },
+    "links": [
+      "pinnwand"
+    ]
+  },
+  "server": {
+    "module": "pinn-pinnwand.js"
+  },
+  "data": {
+    "collections": [
+      "pinnwand_bilder"
+    ],
+    "areas": [
+      "pinnwand"
+    ],
+    "localStorage": [
+      "pinn.pinnwand."
+    ]
+  },
+  "files": [
+    {
+      "path": "pb_hooks/pinn-pinnwand.js",
+      "sha256": "5b285233ecccfafcbc8f480a55b76f275e8d2e63457191852f8b9ce0c827920b"
+    },
+    {
+      "path": "pb_hooks/pinnwand.pb.js",
+      "sha256": "e8b6d8ead6dd5d3b84c805012c77f954598c4cc09738fc6b2dc03148cebaa74f"
+    },
+    {
+      "path": "pb_public/css/pinnwand.css",
+      "sha256": "a7ba479f262f6d54b5999c78d9c970e60e72fcc13f9507eba3d2a4ac637ba6db"
+    },
+    {
+      "path": "pb_public/i18n/pinnwand.cs.js",
+      "sha256": "40f4cc6223a79ba264a3a93525393cddb152368b406119ba8aa3f465c8b9231a"
+    },
+    {
+      "path": "pb_public/i18n/pinnwand.da.js",
+      "sha256": "d27c1abf6549cf183ada1f5fdc12efabe222d34400f5d591ebec69eeffb6f35e"
+    },
+    {
+      "path": "pb_public/i18n/pinnwand.de.js",
+      "sha256": "ea8e6fd3f270b4679db1584c366bd32412abd837740559e11fe7428db8a3866f"
+    },
+    {
+      "path": "pb_public/i18n/pinnwand.en.js",
+      "sha256": "58b6f927b5f02c0f42584865024b6e40a33d002898d67178676d0de2768dd752"
+    },
+    {
+      "path": "pb_public/i18n/pinnwand.es.js",
+      "sha256": "6c12941f1c8106a4a4b4b00f8d52956d4135f7e8fbe794c6751bec47ee59cf1f"
+    },
+    {
+      "path": "pb_public/i18n/pinnwand.fi.js",
+      "sha256": "b07bb70f5de4b63130d7f66ba4ed4ffa0a0452c6f61e13f5a914351213488d14"
+    },
+    {
+      "path": "pb_public/i18n/pinnwand.fr.js",
+      "sha256": "6cd5fade369dceb899e2684e34da403bc9a33632bc937ed2b2203e5a84d968a8"
+    },
+    {
+      "path": "pb_public/i18n/pinnwand.hu.js",
+      "sha256": "db43a7dc89c893369ec1234742d08891875034bda22f434785df383be126adf0"
+    },
+    {
+      "path": "pb_public/i18n/pinnwand.it.js",
+      "sha256": "09615abc1bdb6143f0c5294163032cfe4546c8be856011f3898c7db9d2ce5063"
+    },
+    {
+      "path": "pb_public/i18n/pinnwand.ja.js",
+      "sha256": "5fb02b657d5cdfb8846878a54aa851470077736ced7c9e474d4242accfa39eb8"
+    },
+    {
+      "path": "pb_public/i18n/pinnwand.ko.js",
+      "sha256": "f0f71dafc3c1da0ac4fdf7e54ac763e1f5a59ef444914292b3589018faf4d8cb"
+    },
+    {
+      "path": "pb_public/i18n/pinnwand.nb.js",
+      "sha256": "1994eaab772bdf5896c6c6f124da55182d267af7ca8cede43cf29e9003b82279"
+    },
+    {
+      "path": "pb_public/i18n/pinnwand.nl.js",
+      "sha256": "e010a321878cb9fd48c22588827667cdc1905a2bb428a43fd7180d53f5969335"
+    },
+    {
+      "path": "pb_public/i18n/pinnwand.pl.js",
+      "sha256": "543e72a0a90a5892b7f1ee0ff93b8b51ecb4ced5ab21d9ec9c8a02457395b0d2"
+    },
+    {
+      "path": "pb_public/i18n/pinnwand.pt.js",
+      "sha256": "38879c6d7a2ecee21d6342d51b022a378711941ed738d8ec9a6f7492b4bb16c9"
+    },
+    {
+      "path": "pb_public/i18n/pinnwand.ru.js",
+      "sha256": "ef1529bea8045ff42d9de6f17096953c6f5be5a6badc638daeabe208f6b784c3"
+    },
+    {
+      "path": "pb_public/i18n/pinnwand.sv.js",
+      "sha256": "33f23a1d09acecb8f98c8556c8bd439d8dcda52f9c8c946b5102d248f2580bca"
+    },
+    {
+      "path": "pb_public/i18n/pinnwand.tr.js",
+      "sha256": "3d94776a48fefc80ff1e0120302e455041514583973268a8f372d693052f1624"
+    },
+    {
+      "path": "pb_public/i18n/pinnwand.uk.js",
+      "sha256": "6f06bbb0e63921b256668f44697878a95773a8619f2f8366da156a343af0fbc9"
+    },
+    {
+      "path": "pb_public/i18n/pinnwand.zh.js",
+      "sha256": "ea7eceaa60df6f5bc1d22248788570dfe22c27796d95c621174602da2da4da51"
+    },
+    {
+      "path": "pb_public/js/pinnwand.js",
+      "sha256": "b85ccf91ee09ec7ca4c87f330ea56522304b3b389bd8e1ade849012b0ff52bdf"
+    },
+    {
+      "path": "pb_public/js/pinnwandseite.js",
+      "sha256": "d52f794f3739c95fa43adbea765667d3f769a0bf7332aaece81d58896ee5297e"
+    }
+  ]
+}

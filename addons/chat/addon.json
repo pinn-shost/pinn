@@ -1,0 +1,207 @@
+{
+  "id": "chat",
+  "version": "1.0.0",
+  "minCore": "1.172.0",
+  "icon": "💬",
+  "name": {
+    "de": "Chat",
+    "en": "Chat",
+    "fr": "Chat",
+    "es": "Chat",
+    "it": "Chat",
+    "pt": "Chat",
+    "zh": "聊天",
+    "ja": "チャット",
+    "ko": "채팅",
+    "ru": "Чат",
+    "nl": "Chat",
+    "tr": "Sohbet",
+    "pl": "Czat",
+    "uk": "Чат",
+    "cs": "Chat",
+    "sv": "Chatt",
+    "da": "Chat",
+    "nb": "Chat",
+    "fi": "Chat",
+    "hu": "Csevegés"
+  },
+  "text": {
+    "de": "Familien-Chat mit Ende-zu-Ende-Verschlüsselung: Gruppen, Fotos und Videos, Sprachnachrichten, Standorte, Umfragen und „im Chat besprechen“.",
+    "en": "Family chat with end-to-end encryption: groups, photos and videos, voice messages, locations, polls and “discuss in the chat”.",
+    "fr": "Chat familial chiffré de bout en bout : groupes, photos et vidéos, messages vocaux, positions, sondages et « discuter dans le chat ».",
+    "es": "Chat familiar con cifrado de extremo a extremo: grupos, fotos y vídeos, mensajes de voz, ubicaciones, encuestas y «comentar en el chat».",
+    "it": "Chat di famiglia con crittografia end-to-end: gruppi, foto e video, messaggi vocali, posizioni, sondaggi e «parlane in chat».",
+    "pt": "Chat da família com criptografia de ponta a ponta: grupos, fotos e vídeos, mensagens de voz, localizações, enquetes e “conversar no chat”.",
+    "zh": "端到端加密的家庭聊天：群组、照片和视频、语音消息、位置、投票以及“在聊天中讨论”。",
+    "ja": "エンドツーエンド暗号化の家族チャット：グループ、写真と動画、音声メッセージ、位置情報、投票、「チャットで相談」。",
+    "ko": "종단 간 암호화 가족 채팅: 그룹, 사진과 동영상, 음성 메시지, 위치, 투표, ‘채팅에서 이야기하기’.",
+    "ru": "Семейный чат со сквозным шифрованием: группы, фото и видео, голосовые сообщения, местоположения, опросы и «обсудить в чате».",
+    "nl": "Gezinschat met end-to-end-versleuteling: groepen, foto's en video's, spraakberichten, locaties, peilingen en „bespreken in de chat”.",
+    "tr": "Uçtan uca şifreli aile sohbeti: gruplar, fotoğraf ve videolar, sesli mesajlar, konumlar, anketler ve „sohbette konuş”.",
+    "pl": "Czat rodzinny z szyfrowaniem end-to-end: grupy, zdjęcia i filmy, wiadomości głosowe, lokalizacje, ankiety i „omów na czacie”.",
+    "uk": "Сімейний чат із наскрізним шифруванням: групи, фото й відео, голосові повідомлення, місцезнаходження, опитування та «обговорити в чаті».",
+    "cs": "Rodinný chat s koncovým šifrováním: skupiny, fotky a videa, hlasové zprávy, polohy, ankety a „probrat v chatu“.",
+    "sv": "Familjechatt med end-to-end-kryptering: grupper, foton och videor, röstmeddelanden, platser, omröstningar och ”diskutera i chatten”.",
+    "da": "Familiechat med end-to-end-kryptering: grupper, fotos og videoer, talebeskeder, placeringer, afstemninger og ”drøft i chatten”.",
+    "nb": "Familiechat med ende-til-ende-kryptering: grupper, bilder og videoer, talemeldinger, posisjoner, avstemninger og «diskuter i chatten».",
+    "fi": "Perheen chat päästä päähän -salauksella: ryhmät, kuvat ja videot, ääniviestit, sijainnit, kyselyt ja ”keskustele chatissa”.",
+    "hu": "Végpontok közötti titkosítású családi csevegés: csoportok, fotók és videók, hangüzenetek, helyek, szavazások és „beszéljük meg a csevegésben”."
+  },
+  "client": {
+    "css": [
+      "css/chat.css"
+    ],
+    "js": [
+      "js/chat.js",
+      "js/chatmedien.js",
+      "js/chatstimme.js",
+      "js/chatextras.js",
+      "js/chatgruppen.js",
+      "js/chatstart.js"
+    ],
+    "i18n": [
+      "chat"
+    ],
+    "view": {
+      "id": "chat",
+      "section": "chatSection",
+      "icon": "💬",
+      "after": "pinnwand,uebersicht",
+      "guests": false,
+      "kids": true
+    },
+    "links": [
+      "chat"
+    ]
+  },
+  "server": {
+    "module": "pinn-chat.js"
+  },
+  "data": {
+    "collections": [],
+    "prefix": [
+      "chat_"
+    ],
+    "localStorage": [
+      "pinn.chat."
+    ]
+  },
+  "files": [
+    {
+      "path": "pb_hooks/chat.pb.js",
+      "sha256": "ed3f09f4f5f9fd235a7f5458636998d81f52e30a24ef02a8330df214092d109d"
+    },
+    {
+      "path": "pb_hooks/pinn-chat.js",
+      "sha256": "cfcd6c59a141d7da464d62743e42522d14aa038cc6cd43da9faedb274c6a3b41"
+    },
+    {
+      "path": "pb_public/css/chat.css",
+      "sha256": "b2288d362ec7bb9beb9ec31e90f11e096374141a555916149923aa7a528e1eca"
+    },
+    {
+      "path": "pb_public/i18n/chat.cs.js",
+      "sha256": "812395cebebe00b41a3f0d4b74c69b58bef2ee48cafaf3641315837a2369a80f"
+    },
+    {
+      "path": "pb_public/i18n/chat.da.js",
+      "sha256": "1d0ba0befac7bf64c606a0cdaa04cfb9525d2e67bdb9937cc72c379cc2e8013f"
+    },
+    {
+      "path": "pb_public/i18n/chat.de.js",
+      "sha256": "feeda7e84e938f654dce0d280b636a7b16d8f6f98c1d8f20b278aa859cd66fed"
+    },
+    {
+      "path": "pb_public/i18n/chat.en.js",
+      "sha256": "75188cc6f77ebb0dc95458b3145a6a36d985af5ef7e64d357b49d79611cbed83"
+    },
+    {
+      "path": "pb_public/i18n/chat.es.js",
+      "sha256": "5910a2b724c0f0ce47c04f5c08287283f97606f3043315c6f4090a0a8404c603"
+    },
+    {
+      "path": "pb_public/i18n/chat.fi.js",
+      "sha256": "d2c81a4c38c09dc6e54d6c86724d798c71670891cb1a40efc2a697ee34dfe486"
+    },
+    {
+      "path": "pb_public/i18n/chat.fr.js",
+      "sha256": "8b3e98c9d0915895e83f4e3ed54afeaa7b3714654540a9aafa1f648341bd7087"
+    },
+    {
+      "path": "pb_public/i18n/chat.hu.js",
+      "sha256": "e7fa4bbee301266bf16cd1692aaf3cad75f0adf870d772771226fe20c2ae9aff"
+    },
+    {
+      "path": "pb_public/i18n/chat.it.js",
+      "sha256": "098f09b8406e379f5e7cc314ad825117f1f68be90003a9de3e02605504a175ae"
+    },
+    {
+      "path": "pb_public/i18n/chat.ja.js",
+      "sha256": "81956be55a9b1f2e5d254db1d4178dfe2a08ae6ef7ef2b9b65d8b1928df8481c"
+    },
+    {
+      "path": "pb_public/i18n/chat.ko.js",
+      "sha256": "9edfe9dcdef5826a7d70f0f9e117c8494e4924f152a885fad11ab8b5f193bb71"
+    },
+    {
+      "path": "pb_public/i18n/chat.nb.js",
+      "sha256": "a7f0c2e6b58fd58c016e501ace16c52d1e649c525f9ed334c0e435ac91db76e1"
+    },
+    {
+      "path": "pb_public/i18n/chat.nl.js",
+      "sha256": "6d4043afd71753ede32d7c363d93dcff3cee078dd6ffc492e2e555f2c1ae2c3c"
+    },
+    {
+      "path": "pb_public/i18n/chat.pl.js",
+      "sha256": "26c64672ded3f42d5578b835a3ae8fb8519608636d483d0cddedbb4222e9981f"
+    },
+    {
+      "path": "pb_public/i18n/chat.pt.js",
+      "sha256": "b1c012faab4095dbbb6f513acf513288d98b81d23aa706e9c386d43a98cbe6ed"
+    },
+    {
+      "path": "pb_public/i18n/chat.ru.js",
+      "sha256": "2fe8e2d8e95e032d265426129b8b0a889a622755318525638d276046082da69f"
+    },
+    {
+      "path": "pb_public/i18n/chat.sv.js",
+      "sha256": "a3efffc9e9cf0144e7cb84a4d77de2097f3e5d53e29c8112415f63a0f949eefd"
+    },
+    {
+      "path": "pb_public/i18n/chat.tr.js",
+      "sha256": "cb712cce49492ba9971f9dcfa7ef8f24f39f2c417224cb249cd0c85bd8d5557d"
+    },
+    {
+      "path": "pb_public/i18n/chat.uk.js",
+      "sha256": "b2e8d67735b7c03ec396b779dab72ca05b7cffd2c635924e1c027694de0413a1"
+    },
+    {
+      "path": "pb_public/i18n/chat.zh.js",
+      "sha256": "fda5aaca02f9a2fca632e3e6c3b72fca5cc7ad866fdd4d237817ed6a6e07cd80"
+    },
+    {
+      "path": "pb_public/js/chat.js",
+      "sha256": "1e6193e33cbbdc8d4a4eac426ad77eadde6e57ec698e8edae62b99434f40765a"
+    },
+    {
+      "path": "pb_public/js/chatextras.js",
+      "sha256": "0d734180c431a9a30280043bd9bf5ac91374579482fa552637b527cc2631de74"
+    },
+    {
+      "path": "pb_public/js/chatgruppen.js",
+      "sha256": "3dd84f95924f2a80cc13cc51441d08fb764197a9aa6a650e7f6fad1d03394b35"
+    },
+    {
+      "path": "pb_public/js/chatmedien.js",
+      "sha256": "0812a4030940065276ee1c44d958fd2c7c8921f583537894c7b4d4838a3c75c2"
+    },
+    {
+      "path": "pb_public/js/chatstart.js",
+      "sha256": "045c887cf22da28b907eaaaffc7f81678eb28976d85cc04049095440d5953ad1"
+    },
+    {
+      "path": "pb_public/js/chatstimme.js",
+      "sha256": "d98f74074820da955cbac9269323cf7e52bac155aeab49a61a0a7a5aa58b56a7"
+    }
+  ]
+}
