@@ -1,0 +1,58 @@
+# Baby add-on – what it needs from pinn. (compatibility ledger)
+
+The add-on lives in the pinn. repository under `addons/baby/` and is installed from Settings → Add-ons (release tag `addon-baby-<version>`,
+list `addons/katalog.json`). It needs **pinn. 1.171.0 or newer** (`minCore` in `addon.json`). It changes no file of pinn. If a pinn. change touches
+one of the points below, the add-on must be adapted in the same step (new add-on version, `node .github/scripts/check-addons.js --write`).
+
+## Own files
+
+| File | Purpose |
+|---|---|
+| `addon.json` | manifest: version, `minCore`, names and texts in 20 languages, files with SHA-256, page, data |
+| `pb_hooks/sleep.pb.js` | start-up hook, reminders (cron `pinnSleepNotify`, */2, only while switched on), clean-up on delete |
+| `pb_hooks/pinn-sleep.js` | collections, access rules, reminder push in 20 languages, `addonOn()` (`require`d, not a hook itself) |
+| `pb_public/js/sleep.js` | core: children, page, sleep model, time wheel, areas on/off, offline queue, reminders, registration with pinn. (own names `sl*` / `SL_*`) |
+| `pb_public/js/sleep-baby.js` | feeding (forecast), pumping, diapers, growth, tummy time, temperature, notes, overview |
+| `pb_public/js/sleep-who.js` | WHO LMS tables 0–24 months (`window.SL_WHO`) |
+| `pb_public/css/sleep.css` | own classes `sl-*` |
+| `pb_public/i18n/sleep.<code>.js` | texts of the page in the 20 languages of pinn. (own loader `SL_I18N.keys`, English is the fallback) – not `client.i18n`, so the keys never mix with keys of pinn. |
+| `VERSION` | version |
+
+Reserved names: add-on id `baby`, view id `sleep`, element `#sleepSection`, collections `sleep_children`, `sleep_logs`, `baby_entries`,
+localStorage keys `pinn.sleep.*`, cron job `pinnSleepNotify`, URL parameters `?pinnsleep=<child id>&pinntab=<tab>` (push links), globals `SL_I18N`, `SL_WHO`, `SL_FEED_NEXT`, element ids `slToast`, `slEntryModal`, `slLogModal`, `slKidModal`, `slPickModal`,
+`slWheelModal`. Fields of `sleep_children` for the areas and "wakes up soon": `modules` (areas switched off), `wake_at`, `wake_label`, `wake_sent`.
+
+## What the add-on uses from pinn.
+
+### 1. Add-on interface (pinn. 1.171.0)
+- Server: `require(`${__hooks}/pinn-erweiterungen.js`).isOn("baby")` – no reminders while switched off.
+- Client: `window.pinnAddon.register({ id, view: { label, show, hide }, link, search, shortcuts, help, exportLabels })`.
+  pinn. creates `#sleepSection`, the menu entry after `familie`, the entries in the menu lists (allowed for guests and under the child lock),
+  shows / hides the page and hands over the push links (`links: ["pinnsleep"]` in the manifest).
+
+### 2. Globals (classic scripts, one global scope)
+Functions: `setView` (opening the page from the search / shortcut), `currentUser` (fields `id`, `familie`).
+Optional: `PINN_TEXTKERN.text` (plural forms; without it `Intl.PluralRules`), `Notification.requestPermission`.
+Family members: `members` (fields `id`, `name`, `color`, `birthday`, `childLock`, `kid.enabled`, `role`), `emergencyPasses[id].birth`,
+`memberAvatarInnerHTML(m)`, `memberLabelRaw(m)`, `familyProfiles` (fields `id`, `mitglied`, `username`; "logged by"). Renaming one of them only
+makes the picker empty / pictures fall back to letters; linked children keep their stored name and birthday.
+Variables: `currentView` (read), `pb` (PocketBase client: `collection().getFullList/getOne/create/update/delete`, `filter`),
+`PINN_I18N.language.code/.locale`.
+
+### 3. Page structure
+- Popups use `fixed inset-0` (keyboard handling of `tastatur.js`). CSS variables `--c-pine`, `--c-mustard`, `--dk-gold`, animation `fadeIn`, dark mode `html.dark`.
+- Emoji in the page (😴 ☀️ 🧸 🌡️ 📝 ⚙️ …) are turned into line symbols by `js/symbole.js` of pinn.; the tab band gets its arrows from `js/tabpfeile.js` (`role="tablist"`).
+- Offline: the add-on copies its files into every Cache Storage cache whose name contains "pinn" (`caches.keys()`), so the service worker of pinn. can serve them offline if it answers with `caches.match`.
+
+### 4. Server
+- `pb_hooks/pinn-schema.js` exports `ensureCurrent()`; collection `familien` (relation target, cascade delete); profile collection `benutzer` with field `familie`.
+- `pb_hooks/pinn-push.js` exports `notifyUser(profileId, { titel, text, url, tag })`.
+- Access rules use `@request.auth.familie` only (all profiles of the family, guests included).
+
+## Faustregel (Deutsch)
+pinn. darf sich frei weiterentwickeln, solange die Namen und Bauteile aus Abschnitt 1–4 bleiben. Wird eins davon umbenannt oder entfernt,
+im selben Schritt das Baby-Add-on anpassen (neue Add-on-Version, neuer Release `addon-baby-<Version>`).
+
+## History
+- 1.0.0: first release. Sleep with forecast, feeding, pumping, diapers, growth (WHO), tummy time, temperature, notes; areas on/off per child,
+  time wheel, reminders (sleep window, feed, "wakes up soon"), texts and push messages in 20 languages.

@@ -16,6 +16,7 @@ The add-ons in this folder are real, working examples – read them side by side
 | [`sprache`](sprache/) | a card in the settings, server routes |
 | [`schule`](schule/), [`haustiere`](haustiere/) | a tab inside a page of the core (`family.pane.<tab>`), shortcut with a quick window, crons |
 | [`fahrzeuge`](fahrzeuge/) | own page with a menu position (`before`), "continue where you left off", services the core asks (`vehicles.*`) |
+| [`baby`](baby/) | own page with its own text files and loader, own collections, offline queue, push reminders in 20 languages |
 
 ## 1. Folder
 

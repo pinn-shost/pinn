@@ -1,0 +1,185 @@
+{
+  "id": "baby",
+  "version": "1.0.0",
+  "minCore": "1.171.0",
+  "icon": "👶",
+  "name": {
+    "de": "Baby",
+    "en": "Baby",
+    "fr": "Bébé",
+    "es": "Bebé",
+    "it": "Bebè",
+    "pt": "Bebê",
+    "zh": "宝宝",
+    "ja": "ベビー",
+    "ko": "아기",
+    "ru": "Малыш",
+    "nl": "Baby",
+    "tr": "Bebek",
+    "pl": "Niemowlę",
+    "uk": "Малюк",
+    "cs": "Miminko",
+    "sv": "Bebis",
+    "da": "Baby",
+    "nb": "Baby",
+    "fi": "Vauva",
+    "hu": "Baba"
+  },
+  "text": {
+    "de": "Schlaf mit Schlaffenstern, Stillen und Fläschchen, Windeln, Wachstum (WHO) – für Babys und Kleinkinder.",
+    "en": "Sleep with predicted nap windows, breastfeeding and bottles, diapers, growth (WHO) – for babies and toddlers.",
+    "fr": "Sommeil avec fenêtres de sieste prévues, allaitement et biberons, couches, croissance (OMS) – pour bébés et tout-petits.",
+    "es": "Sueño con ventanas de siesta previstas, lactancia y biberones, pañales, crecimiento (OMS) – para bebés y niños pequeños.",
+    "it": "Sonno con finestre del pisolino previste, allattamento e biberon, pannolini, crescita (OMS) – per neonati e bambini piccoli.",
+    "pt": "Sono com janelas de soneca previstas, amamentação e mamadeiras, fraldas, crescimento (OMS) – para bebês e crianças pequenas.",
+    "zh": "睡眠（预测小睡时段）、母乳与奶瓶喂养、尿布、生长曲线（WHO）——适合婴幼儿。",
+    "ja": "お昼寝の予測つき睡眠、授乳とミルク、おむつ、成長曲線（WHO）――赤ちゃんと幼児向け。",
+    "ko": "낮잠 시간 예측이 있는 수면, 모유·분유 수유, 기저귀, 성장(WHO) – 아기와 유아를 위해.",
+    "ru": "Сон с прогнозом окон для дневного сна, кормление грудью и из бутылочки, подгузники, рост (ВОЗ) – для малышей.",
+    "nl": "Slaap met voorspelde dutjesvensters, borst- en flesvoeding, luiers, groei (WHO) – voor baby's en peuters.",
+    "tr": "Tahmini uyku pencereli uyku, emzirme ve biberon, bez, büyüme (DSÖ) – bebekler ve küçük çocuklar için.",
+    "pl": "Sen z przewidywanymi oknami drzemek, karmienie piersią i butelką, pieluchy, wzrost (WHO) – dla niemowląt i maluchów.",
+    "uk": "Сон із прогнозом вікон для денного сну, годування груддю та з пляшечки, підгузки, ріст (ВООЗ) – для малюків.",
+    "cs": "Spánek s předpovědí oken pro zdřímnutí, kojení a lahve, pleny, růst (WHO) – pro miminka a batolata.",
+    "sv": "Sömn med förutsagda tuppluresfönster, amning och flaska, blöjor, tillväxt (WHO) – för bebisar och småbarn.",
+    "da": "Søvn med forventede lurvinduer, amning og flaske, bleer, vækst (WHO) – til babyer og småbørn.",
+    "nb": "Søvn med forventede hvilevinduer, amming og flaske, bleier, vekst (WHO) – for babyer og småbarn.",
+    "fi": "Uni ennustetuilla päiväuni-ikkunoilla, imetys ja pullo, vaipat, kasvu (WHO) – vauvoille ja taaperoille.",
+    "hu": "Alvás előre jelzett szunyókálási ablakokkal, szoptatás és cumisüveg, pelenkák, növekedés (WHO) – babáknak és kisgyerekeknek."
+  },
+  "client": {
+    "css": [
+      "css/sleep.css"
+    ],
+    "js": [
+      "js/sleep.js"
+    ],
+    "view": {
+      "id": "sleep",
+      "section": "sleepSection",
+      "icon": "👶",
+      "after": "familie",
+      "guests": true,
+      "kids": true
+    },
+    "links": [
+      "pinnsleep"
+    ]
+  },
+  "data": {
+    "collections": [
+      "sleep_children",
+      "sleep_logs",
+      "baby_entries"
+    ],
+    "localStorage": [
+      "pinn.sleep."
+    ]
+  },
+  "files": [
+    {
+      "path": "pb_hooks/pinn-sleep.js",
+      "sha256": "b61dc0258f63ca5cc710e40f7ad421287eb3b5997f027f9c06e2f727569adfce"
+    },
+    {
+      "path": "pb_hooks/sleep.pb.js",
+      "sha256": "57466b57827b3d65d89b395897c6d0ef66ecf7cab3a8bf5c352e95a2732922fa"
+    },
+    {
+      "path": "pb_public/css/sleep.css",
+      "sha256": "457d8a3fa62a1311d6fdfb9bc154ee3eb4d456e4c4c83c1ebd536a6c8fc72047"
+    },
+    {
+      "path": "pb_public/i18n/sleep.cs.js",
+      "sha256": "c655365f2d381e03d9320ac97c0bbba16cd07fa32230dcaf70cdc70ea41e89e5"
+    },
+    {
+      "path": "pb_public/i18n/sleep.da.js",
+      "sha256": "74f5cdb7a25eabddafcdda96666f309abdde6a9933bbf4714a06915e0ec462dd"
+    },
+    {
+      "path": "pb_public/i18n/sleep.de.js",
+      "sha256": "16ac11743ed949e9bd419f3b0271c8a56c87a51a25443b780208f43986b525d5"
+    },
+    {
+      "path": "pb_public/i18n/sleep.en.js",
+      "sha256": "f81b6a1e4ed1f4a578d1744fdae40dff1e13f579494e54e69584372a06697663"
+    },
+    {
+      "path": "pb_public/i18n/sleep.es.js",
+      "sha256": "d51d2ce380482c1b551751daad490f1f16468780fd602d856b723202fdc82265"
+    },
+    {
+      "path": "pb_public/i18n/sleep.fi.js",
+      "sha256": "b97cde4119c7d130dc8d6856c833090fb38dddc479bf8fd0a355d69ea84b51b6"
+    },
+    {
+      "path": "pb_public/i18n/sleep.fr.js",
+      "sha256": "61ea68d11909d9421385d4f7823c07b2f05ab20133f9730b54d4e1cebd78773d"
+    },
+    {
+      "path": "pb_public/i18n/sleep.hu.js",
+      "sha256": "b72b641ea5bb93149befd112bd633f27752b161f4ad6c11cef63f512eeb9b834"
+    },
+    {
+      "path": "pb_public/i18n/sleep.it.js",
+      "sha256": "6462cc1c4de485971bddfd9e7b102791a2d849eb18d9b8935b805a2d069e29b9"
+    },
+    {
+      "path": "pb_public/i18n/sleep.ja.js",
+      "sha256": "bf330f0c76ae4c4c0e4f9a0d8288c9fcb0b55ef7d30803e6497db2a69517c1e0"
+    },
+    {
+      "path": "pb_public/i18n/sleep.ko.js",
+      "sha256": "84497ab10397a239530445f65ba1c912cf63be9e739d11c87aab85bac7262584"
+    },
+    {
+      "path": "pb_public/i18n/sleep.nb.js",
+      "sha256": "ad1845069a26c74c1b0c98027c6bff6f98548f3c8d328b034cd08ded7770b177"
+    },
+    {
+      "path": "pb_public/i18n/sleep.nl.js",
+      "sha256": "1a21baf5664283cd4a6c4f0f2419df1290a681503ee3833496b32c35fa806aac"
+    },
+    {
+      "path": "pb_public/i18n/sleep.pl.js",
+      "sha256": "c88519cb4c6264e84f4b3d8de0e0eaa4c43804dbab8fa25c99f24a82c2f8c813"
+    },
+    {
+      "path": "pb_public/i18n/sleep.pt.js",
+      "sha256": "08baa0f42d56df49df6e08c57938800e9f2d03b0e38e1e462ffa063a39f9d713"
+    },
+    {
+      "path": "pb_public/i18n/sleep.ru.js",
+      "sha256": "6accdc95286723fd376a7a37e65df77bf10941c7f1fe9afa55803299709b4dda"
+    },
+    {
+      "path": "pb_public/i18n/sleep.sv.js",
+      "sha256": "e1a14f3c0b0f0b4466e53a9ee5c998fdd1cd3d6808bfb932bbba3276918a76e5"
+    },
+    {
+      "path": "pb_public/i18n/sleep.tr.js",
+      "sha256": "693964bf2ab9e78350cfc5db023d8fb766746f88eadce1537cfa894ca903cf11"
+    },
+    {
+      "path": "pb_public/i18n/sleep.uk.js",
+      "sha256": "3f610a0561413ef4155699b3a838d6f0148a843046244b25ffa3f6c55c52eee9"
+    },
+    {
+      "path": "pb_public/i18n/sleep.zh.js",
+      "sha256": "83ec30421fbf86fb3e574680ced1440db8de839be07c52de06e4063f5dc9a667"
+    },
+    {
+      "path": "pb_public/js/sleep-baby.js",
+      "sha256": "46354e656b0ce9ac740daefc7843afc84c72f6dc55c0a5ea1ebaadec0644877c"
+    },
+    {
+      "path": "pb_public/js/sleep-who.js",
+      "sha256": "555116a3f3210c2f1c6759dc290f04423363b44c61c17e7b468aad5b3a5c491c"
+    },
+    {
+      "path": "pb_public/js/sleep.js",
+      "sha256": "3e044ffc761158123719a35ce036ac0748e2cd89478a412d7b4c3edf87803848"
+    }
+  ]
+}

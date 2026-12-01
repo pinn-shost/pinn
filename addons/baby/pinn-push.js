@@ -1,0 +1,1 @@
+module.exports = { notifyUser(u, m) { global.__sent.push(m); } };
