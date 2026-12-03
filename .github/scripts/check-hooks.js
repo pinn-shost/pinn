@@ -634,6 +634,8 @@ if (exists(path.join(HOOKS, 'pinn-sprache.js'))) {
     });
   });
   test('country codes of the Dutch-speaking regions give Dutch (NL), Belgium stays French', () => {
+    // pinn-wobistdu.js belongs to the add-on "Location" since 1.175.0 (checked when the hooks of the add-ons are added)
+    if (!exists(path.join(HOOKS, 'pinn-wobistdu.js'))) return '';
     const src = read(path.join(HOOKS, 'pinn-wobistdu.js'));
     return /\["NL", "SR", "AW", "CW", "SX"\]\.indexOf\(land\) >= 0\) return "nl"/.test(src) && /\["FR", "BE", "MC"\]/.test(src) ? '' : 'country mapping for nl missing';
   });
