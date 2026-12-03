@@ -3,8 +3,8 @@
         <div class="flex items-center justify-between gap-3">
           <h2 data-tk="app.family" class="font-serif text-lg">Family</h2>
           <div class="flex items-center gap-2 shrink-0">
-            <button data-tk="family.places" id="famPlacesBtn" type="button" class="hidden px-3 py-1.5 rounded-lg border border-ink/15 text-xs font-medium hover:bg-ink/5 transition whitespace-nowrap">📍 Places</button>
-            <button data-tk="family.location" id="famSetupBtn" type="button" class="hidden px-3 py-1.5 rounded-lg bg-pine text-white text-xs font-medium hover:bg-pine/90 transition whitespace-nowrap">⚙︎ Location</button>
+            <button data-tk="family.places" id="famPlacesBtn" type="button" data-addon-only="ortung" class="hidden px-3 py-1.5 rounded-lg border border-ink/15 text-xs font-medium hover:bg-ink/5 transition whitespace-nowrap">📍 Places</button>
+            <button data-tk="family.location" id="famSetupBtn" type="button" data-addon-only="ortung" class="hidden px-3 py-1.5 rounded-lg bg-pine text-white text-xs font-medium hover:bg-pine/90 transition whitespace-nowrap">⚙︎ Location</button>
           </div>
         </div>
         <!-- Switch: overview / school & daycare / pets / location / health (with the emergency passes) -->
@@ -12,7 +12,7 @@
           <button data-tk="nav.overview" type="button" data-famtab="uebersicht" class="fam-tab-btn flex-1 sm:flex-none px-2.5 sm:px-4 py-1.5 rounded-full transition" role="tab">Overview</button>
           <button data-tk="school.title" type="button" data-addon-only="schule" data-famtab="schule" class="fam-tab-btn flex-1 sm:flex-none px-2.5 sm:px-4 py-1.5 rounded-full transition" role="tab">School &amp; daycare</button>
           <button data-tk="pet.pets4" type="button" data-addon-only="haustiere" data-famtab="tiere" class="fam-tab-btn flex-1 sm:flex-none px-2.5 sm:px-4 py-1.5 rounded-full transition" role="tab">Pets</button>
-          <button data-tk="family.location3" type="button" data-famtab="ortung" class="fam-tab-btn flex-1 sm:flex-none px-2.5 sm:px-4 py-1.5 rounded-full transition" role="tab">Location</button>
+          <button data-tk="family.location3" type="button" data-addon-only="ortung" data-famtab="ortung" class="fam-tab-btn flex-1 sm:flex-none px-2.5 sm:px-4 py-1.5 rounded-full transition" role="tab">Location</button>
           <button data-tk="gh.title" type="button" data-famtab="gesundheit" class="fam-tab-btn flex-1 sm:flex-none px-2.5 sm:px-4 py-1.5 rounded-full transition" role="tab">Health</button>
         </div>
       </div>
