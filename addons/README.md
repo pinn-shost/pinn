@@ -19,6 +19,7 @@ The add-ons in this folder are real, working examples – read them side by side
 | [`ortung`](ortung/) | a tab of the family page plus parts of other core pages (family tile, profiles, bell), banners at the top, server module the core asks (`sosExtras`) |
 | [`ausleihe`](ausleihe/) | an own tab on the Lists page (`lists.tabs`), search, a cron with push reminders |
 | [`abstimmung`](abstimmung/) | a button inside a page of the core (`data-addon-only`, `calendar.rendered`), a route the app calls after saving |
+| [`kinder`](kinder/) | a full-screen page with its own popups (template in the script), a section of a core popup (`data-addon-only`), services the core asks (`kids.*`) while the core keeps the data – and a safe fallback of the core while the add-on is off or still loading |
 | [`baby`](baby/) | own page with its own text files and loader, own collections, offline queue, push reminders in 20 languages |
 
 ## 1. Folder
@@ -249,6 +250,8 @@ Stellen, die mehrere Add-ons zugleich füllen dürfen (seit 1.175.0, `pinnAddon.
 Inhalt direkt unter dem SOS-Knopf (z. B. Notfallnummern aus den Kontakten; `where`: `"family"` oder `"shortcut"`), `sos.data` / `sos.applied` /
 `sos.poll` = Daten der SOS-Abfrage, `view.changed(view)` = eine Seite wurde geöffnet; seit 1.176.0 `lists.tabs()` = eigene Reiter in den Listen
 (Beispiel `ausleihe`) und `calendar.rendered()` = der Kalender wurde neu gezeichnet (Beispiel `abstimmung`).
+Beispiel `kinder` (seit 1.177.0): Daten und Sicherheit bleiben in pinn., das Add-on liefert Seite und Fenster; pinn. fragt es über `paCall('kids.…')`
+und zeigt einen sicheren Ersatz, solange es aus ist oder noch lädt.
 
 **4. Texte in 20 Sprachen** – `pb_public/i18n/<name>.<sprache>.js` mit `PINN_I18N.addKeys`, genau die Schlüssel der englischen Datei; im Code
 `tk('…')`, im HTML `data-tk`. Englisch ist Vorlage und Rückfall, Schlüssel von pinn. gewinnen – eigene Schlüssel mit der Add-on-ID beginnen.

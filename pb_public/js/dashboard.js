@@ -2,7 +2,7 @@
    Part of the app code that used to be a single block in index.html. Classic script, no build step:
    it is loaded right after the inline script of index.html and before the other files in js/
    (the load order is listed at the bottom of index.html and in pinn-setup.sh).
-   Contents: the dashboard configuration of this device (LS_DASHBOARD, readDashboardConfig, isDashboardDevice, isDashboardSession …), guest and child lock rules (GUEST_ and CHILD_ lists, isCurrentUserGuest, memberKidsOnly, kidsOnlyActive, childLockActive, childLockTaskVisible, isViewAllowed, the delete and edit guards incl. the stylesheet), wrapEditorsForChildLock (runs at DOMContentLoaded, after all files in js/ – it wraps the six edit dialogs), firstAllowedView, roleLabel, canBeDashboardDevice, dashboardTimeoutMinutes and returnToDashboard. */
+   Contents: the dashboard configuration of this device (LS_DASHBOARD, readDashboardConfig, isDashboardDevice, isDashboardSession …), guest and child lock rules (GUEST_ and CHILD_ lists, isCurrentUserGuest, memberKidsOnly, kidsOnlyActive, childLockActive, childLockTaskVisible, isViewAllowed, the delete and edit guards incl. the stylesheet), wrapEditorsForChildLock (runs at DOMContentLoaded, after all files in js/ – it wraps the edit dialogs of the core; since 1.177.0 the routine editor of the add-on "kinder" checks the child lock itself), firstAllowedView, roleLabel, canBeDashboardDevice, dashboardTimeoutMinutes and returnToDashboard. */
 
 /* ==========================================================
    Family dashboard (iPad): profile selection with optional PIN
@@ -249,7 +249,6 @@ window.addEventListener('DOMContentLoaded', function wrapEditorsForChildLock() {
   try { openEditTaskModal = guard(openEditTaskModal); } catch (e) { console.warn('Child lock: openEditTaskModal missing', e); }
   try { openAddEventModal = guard(openAddEventModal); } catch (e) { console.warn('Child lock: openAddEventModal missing', e); }
   try { openMealModal = guard(openMealModal); } catch (e) { console.warn('Child lock: openMealModal missing', e); }
-  try { openKidRoutineEditor = guard(openKidRoutineEditor); } catch (e) { console.warn('Child lock: openKidRoutineEditor missing', e); }
 });
 // If the calendar is hidden for guests, it is also missing in the overview (only meals and tasks there)
 function isCalendarHiddenForGuest() {

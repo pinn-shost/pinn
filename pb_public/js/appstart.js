@@ -48,7 +48,6 @@ async function bootApp() {
   await enforceDashboardPin(); // the family has a dashboard and this profile has no PIN yet: set it now
 
   await loadFamilyProfiles();
-  setTimeout(() => { try { kidStarsHandleUrl(); } catch (e) { /* ignore */ } }, 0);
   // Personal notifications: not on the family dashboard (shared device) and not for guests
   const dashSession = isDashboardSession();
   const guest = isCurrentUserGuest();

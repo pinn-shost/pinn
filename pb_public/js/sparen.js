@@ -2148,7 +2148,7 @@ function renderAllowances() {
         </div>
         ${tiles}
         ${pocketHtml}
-        ${kidStarsFinHtml(m)}
+        ${paCall('kids.finHtml', m) || ''}
         ${others > 0 ? `<p class="text-xs text-ink/50 mt-3">${escapeHtml(tk('depot.moreExpenses', { name, year }))} <b>${fmtEur(finRound(others))}</b></p>` : ''}
         <p class="text-[11px] text-ink/45 mt-3">${visText}</p>
       </div>`;
@@ -2177,7 +2177,7 @@ function renderAllowances() {
       else openPocketModal(kidId, b.dataset.act);
     }));
     card.querySelectorAll('[data-move]').forEach(b => b.addEventListener('click', () => deletePocketMove(b.dataset.move)));
-    card.querySelectorAll('[data-star-act]').forEach(b => b.addEventListener('click', () => kidStarFinAction(kidId, b.dataset.starAct, b.dataset.id)));
+    card.querySelectorAll('[data-star-act]').forEach(b => b.addEventListener('click', () => paCall('kids.finAction', kidId, b.dataset.starAct, b.dataset.id)));
     const det = card.querySelector('.fin-kid-moves');
     if (det) det.addEventListener('toggle', () => { if (det.open) finOpenKidMoves.add(kidId); else finOpenKidMoves.delete(kidId); });
   });

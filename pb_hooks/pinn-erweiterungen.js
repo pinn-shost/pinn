@@ -64,6 +64,10 @@ const CARVED = [
     { id: "ausleihe", since: "1.176.0", files: ["pb_public/js/ausleihe.js", "pb_hooks/ausleihe.pb.js", "pb_hooks/pinn-ausleihe.js"], collections: [] },
     { id: "abstimmung", since: "1.176.0", files: ["pb_public/js/terminabstimmung.js", "pb_hooks/abstimmung.pb.js", "pb_hooks/pinn-abstimmung.js"],
         collections: [] },
+    // since 1.177.0: the kids' page with stars & rewards (three scripts; the data of the members, pocket money and the
+    // protection of "kids' page only" profiles stay in pinn.)
+    { id: "kinder", since: "1.177.0", files: ["pb_public/js/kinderseite.js", "pb_public/js/kinderroutine.js", "pb_public/js/sterne.js"],
+        collections: [] },
 ];
 function carvedEntry(id) { return CARVED.find(c => c.id === id) || null; }
 // Collections that left the core with an add-on (pinn-schema.js: not required by the check of schema step 1 any more)

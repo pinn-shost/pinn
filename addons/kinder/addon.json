@@ -1,0 +1,169 @@
+{
+  "id": "kinder",
+  "version": "1.0.0",
+  "minCore": "1.177.0",
+  "icon": "⭐",
+  "name": {
+    "de": "Kinderseite & Sterne",
+    "en": "Kids' page & stars",
+    "fr": "Page enfant & étoiles",
+    "es": "Página infantil y estrellas",
+    "it": "Pagina del bambino e stelle",
+    "pt": "Página infantil e estrelas",
+    "zh": "儿童页面与星星",
+    "ja": "子どものページとスター",
+    "ko": "아이 페이지와 별",
+    "ru": "Детская страница и звёзды",
+    "nl": "Kinderpagina & sterren",
+    "tr": "Çocuk sayfası ve yıldızlar",
+    "pl": "Strona dla dzieci i gwiazdki",
+    "uk": "Дитяча сторінка й зірки",
+    "cs": "Dětská stránka a hvězdičky",
+    "sv": "Barnsida & stjärnor",
+    "da": "Børneside & stjerner",
+    "nb": "Barneside og stjerner",
+    "fi": "Lastensivu ja tähdet",
+    "hu": "Gyerekoldal és csillagok"
+  },
+  "text": {
+    "de": "Bunte Aufgaben-Seite für Kinder – nach Tageszeit, mit Ton und Konfetti. Dazu Sterne sammeln und gegen Belohnungen eintauschen. Das Taschengeld bleibt unter Finanzen.",
+    "en": "A colourful task page for kids – by time of day, with sound and confetti. Plus stars to collect and trade for rewards. Pocket money stays under Finance.",
+    "fr": "Une page de tâches colorée pour les enfants – selon le moment de la journée, avec sons et confettis. Et des étoiles à gagner et à échanger contre des récompenses. L’argent de poche reste dans Finances.",
+    "es": "Una página de tareas colorida para niños: según la hora del día, con sonido y confeti. Además, estrellas para reunir y canjear por premios. La paga sigue en Finanzas.",
+    "it": "Una pagina di compiti colorata per bambini – secondo il momento della giornata, con suoni e coriandoli. In più stelle da raccogliere e scambiare con premi. La paghetta resta in Finanze.",
+    "pt": "Uma página de tarefas colorida para crianças – conforme a hora do dia, com som e confetes. E ainda estrelas para juntar e trocar por recompensas. A mesada fica em Finanças.",
+    "zh": "为孩子准备的彩色任务页面——按时段显示，带声音和彩纸。还能收集星星并兑换奖励。零花钱仍在“财务”中。",
+    "ja": "子ども向けのカラフルなタスクページ ― 時間帯ごとに表示、音と紙吹雪つき。スターを集めてごほうびと交換できます。お小遣いは「家計」に残ります。",
+    "ko": "아이를 위한 알록달록한 할 일 페이지 – 시간대별로, 소리와 색종이 효과와 함께. 별을 모아 보상으로 바꿀 수도 있어요. 용돈은 ‘가계’에 그대로 있습니다.",
+    "ru": "Яркая страница заданий для детей – по времени суток, со звуком и конфетти. А ещё звёзды, которые можно копить и обменивать на награды. Карманные деньги остаются в «Финансах».",
+    "nl": "Een kleurrijke takenpagina voor kinderen – per dagdeel, met geluid en confetti. Plus sterren om te verzamelen en in te ruilen voor beloningen. Zakgeld blijft onder Financiën.",
+    "tr": "Çocuklar için renkli bir görev sayfası – günün saatine göre, ses ve konfetiyle. Ayrıca yıldız toplayıp ödüllerle takas etme. Harçlık Finans altında kalır.",
+    "pl": "Kolorowa strona zadań dla dzieci – według pory dnia, z dźwiękiem i konfetti. Do tego gwiazdki do zbierania i wymiany na nagrody. Kieszonkowe zostaje w Finansach.",
+    "uk": "Яскрава сторінка завдань для дітей – за часом доби, зі звуком і конфеті. А ще зірки, які можна збирати й обмінювати на винагороди. Кишенькові гроші залишаються у «Фінансах».",
+    "cs": "Barevná stránka úkolů pro děti – podle denní doby, se zvukem a konfetami. K tomu hvězdičky ke sbírání a výměně za odměny. Kapesné zůstává ve Financích.",
+    "sv": "En färgglad uppgiftssida för barn – efter tid på dagen, med ljud och konfetti. Plus stjärnor att samla och byta mot belöningar. Fickpengarna ligger kvar under Ekonomi.",
+    "da": "En farverig opgaveside for børn – efter tidspunkt på dagen, med lyd og konfetti. Plus stjerner at samle og bytte til belønninger. Lommepengene bliver under Økonomi.",
+    "nb": "En fargerik oppgaveside for barn – etter tid på døgnet, med lyd og konfetti. I tillegg stjerner å samle og bytte mot belønninger. Lommepengene blir under Økonomi.",
+    "fi": "Värikäs tehtäväsivu lapsille – vuorokaudenajan mukaan, äänillä ja konfeteilla. Lisäksi tähtiä kerättäväksi ja vaihdettavaksi palkintoihin. Taskuraha pysyy Taloudessa.",
+    "hu": "Színes feladatoldal gyerekeknek – napszak szerint, hanggal és konfettivel. Emellett gyűjthető csillagok, amelyeket jutalmakra lehet beváltani. A zsebpénz a Pénzügyekben marad."
+  },
+  "client": {
+    "js": [
+      "js/kinderseite.js",
+      "js/kinderroutine.js",
+      "js/sterne.js"
+    ],
+    "css": [
+      "css/kinderseite.css"
+    ],
+    "i18n": [
+      "kinder"
+    ],
+    "links": [
+      "sterne"
+    ]
+  },
+  "data": {
+    "collections": [],
+    "areas": [],
+    "localStorage": []
+  },
+  "files": [
+    {
+      "path": "pb_public/css/kinderseite.css",
+      "sha256": "919311a784ee89c8e3c76ae04b1a0a98fceaea6aada477e325141ef019199da1"
+    },
+    {
+      "path": "pb_public/i18n/kinder.cs.js",
+      "sha256": "b92d13da685f19bcca758f395abf40b382bd1a748920d10037419adb274dd314"
+    },
+    {
+      "path": "pb_public/i18n/kinder.da.js",
+      "sha256": "0f7c85d881a648f2163acd376e3f72a314a6010e809c58098f2a9c80312ab095"
+    },
+    {
+      "path": "pb_public/i18n/kinder.de.js",
+      "sha256": "e2f238793ce243c28080fbd520dd342b813fc58149bac0002420f8e2f0e6a8f8"
+    },
+    {
+      "path": "pb_public/i18n/kinder.en.js",
+      "sha256": "50c90d0b987cba8206897a3958f522ee5885c8f6d6dd7d06bb5ebd19687aa966"
+    },
+    {
+      "path": "pb_public/i18n/kinder.es.js",
+      "sha256": "29e2cf3c459f32712ac1aa45a6a53d5ee069e12afac62118be2df38b462822c9"
+    },
+    {
+      "path": "pb_public/i18n/kinder.fi.js",
+      "sha256": "d02e3192da31164917bfc06200792a8ee8cdff6a283c28b8bbf4a6c26838729e"
+    },
+    {
+      "path": "pb_public/i18n/kinder.fr.js",
+      "sha256": "875047ddd7708a3668279bf8482dc1e566120f8599d1d16d9c6d2052e321b82b"
+    },
+    {
+      "path": "pb_public/i18n/kinder.hu.js",
+      "sha256": "a6ca72665cd00fa0361a3898c02e43c9925bef07da1a247027eec24df1ebf7a0"
+    },
+    {
+      "path": "pb_public/i18n/kinder.it.js",
+      "sha256": "6881169ec3919362b5ef910497e0717361144faf4544f536c2c220b3ce29821c"
+    },
+    {
+      "path": "pb_public/i18n/kinder.ja.js",
+      "sha256": "f23fbf477420013ecb2cce38a9ee7d5b883742dcc738e267dde4d1c823fb6c3e"
+    },
+    {
+      "path": "pb_public/i18n/kinder.ko.js",
+      "sha256": "2d409883d51a0d35b257d1cfed42dc2e999847ef996949796d0b63329bd48262"
+    },
+    {
+      "path": "pb_public/i18n/kinder.nb.js",
+      "sha256": "4f71216c2ace31c25fa32c47f7dff6c4e6885ede32170c9242f9c6e2d6996306"
+    },
+    {
+      "path": "pb_public/i18n/kinder.nl.js",
+      "sha256": "9dbb9cdf5f97676b7c53fd82bb848442d2bb67c06a1905fd24935f6ff316852b"
+    },
+    {
+      "path": "pb_public/i18n/kinder.pl.js",
+      "sha256": "dd6faa75605648048b139891c7c1a788c42a30dc971776b18f60d2dfcecc8249"
+    },
+    {
+      "path": "pb_public/i18n/kinder.pt.js",
+      "sha256": "2741b3ece9e391894bc1f4d168e17d549c24e5b2cc86d24f3441f8d95b3cb7ae"
+    },
+    {
+      "path": "pb_public/i18n/kinder.ru.js",
+      "sha256": "39565a6adcd59700d7c66b7ceaab6d666a49174e93d3e7c9dd48d55398ddcd5b"
+    },
+    {
+      "path": "pb_public/i18n/kinder.sv.js",
+      "sha256": "4b757d370940d8a90c62a1258013dc189dc23b39d40e0ceaa454107bcc1b90e9"
+    },
+    {
+      "path": "pb_public/i18n/kinder.tr.js",
+      "sha256": "c6aaf8a0d5a4a7d549947bf02f77f91a788c2612d87af80dc95d18231d3c7929"
+    },
+    {
+      "path": "pb_public/i18n/kinder.uk.js",
+      "sha256": "b094a181bb2c16429cd01e97a7591cb8a1f6f4291575507b5410af10b4b8fd42"
+    },
+    {
+      "path": "pb_public/i18n/kinder.zh.js",
+      "sha256": "b3e510ef15acf1e6b3eeaab2c84559e44c05de582d660a2873c98a505a02fcca"
+    },
+    {
+      "path": "pb_public/js/kinderroutine.js",
+      "sha256": "0b662f13440b42a13e8a59270ac88d1a0646e2633c298ea0b800d88d23350df3"
+    },
+    {
+      "path": "pb_public/js/kinderseite.js",
+      "sha256": "a9b197fcc67ddde1cb520320af07f51fd2b1e84dab99598f5006bcb374644f50"
+    },
+    {
+      "path": "pb_public/js/sterne.js",
+      "sha256": "1d9b4122a4d09221fe6a9baeaa1dac41f488294820500e134bdce6fff651cfd8"
+    }
+  ]
+}

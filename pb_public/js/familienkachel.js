@@ -49,8 +49,9 @@ function ofsBirthday(m) {
   const age = next.getFullYear() - Number(mm[1]);
   return { diff, today: diff === 0, age: age > 0 && age < 130 ? age : null };
 }
+// kids' page (add-on "kinder" since 1.177.0): only while the add-on is there
 function ofsKidProgress(m) {
-  if (!isKidPageEnabled(m)) return null;
+  if (!kidPageAvailable(m)) return null;
   try {
     const cfg = normalizeKidConfig(m.kid);
     const now = new Date();
@@ -63,7 +64,7 @@ function ofsKidProgress(m) {
 // Stars of the kids page: balance, earned today, waiting wishes
 function ofsStars(m) {
   try {
-    if (!kidStarsOn(m)) return null;
+    if (!kidStarsOn(m) || !kidsAddonOn()) return null;
     const today = isoDate(new Date());
     const heute = kidStarLog(m).filter(e => e.d === today && e.k !== 'tausch' && e.s !== 'nein').reduce((s, e) => s + (Number(e.n) || 0), 0);
     return { stand: kidStarBalance(m), heute, offen: kidStarPending(m).length };
@@ -113,7 +114,7 @@ function renderFamilyTile() {
   const rows = members.map(m => ({ m, st: ofsState(m) }));
   const anySub = rows.some(r => ofsSubLine(r.st));
   body.innerHTML = `<div class="ov-fam-row">${rows.map(({ m, st }) => {
-    const kid = isKidPageEnabled(m);
+    const kid = kidPageAvailable(m);
     const sub = ofsSubLine(st);
     const cls = ['ov-fam-item', kid ? 'is-kid' : '', st.sos ? 'is-sos' : '', st.bday && st.bday.today ? 'is-bday' : '', st.soon ? 'is-soon' : (st.hw ? 'is-hw' : '')].filter(Boolean).join(' ');
     let badge = '', badgeCls = '';
@@ -158,7 +159,7 @@ function renderFamilyTile() {
       if (!m) return;
       const a = sosActiveFor(id);
       if (a) { sosOpen(a.id); return; }
-      if (isKidPageEnabled(m)) { openKidPage(id); return; }
+      if (kidPageAvailable(m)) { openKidPage(id); return; }
       ofsOpen(id);
     });
   });
@@ -232,7 +233,7 @@ function ofsSheetHtml(m) {
   const pet = famIsPet(m);
   const color = famColor(m);
   const isMe = m.id === famMyMemberId();
-  const kid = isKidPageEnabled(m);
+  const kid = kidPageAvailable(m);
   const age = famAge(p.birth);
   const sub = [m.role && memberLabel(m) !== m.role ? m.role : '', age != null ? tk('family.ageYears', { n: age }) : '', pet && p.species ? p.species : ''].filter(Boolean).join(' · ');
   const phone = String(p.phone || '').trim();

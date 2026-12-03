@@ -176,7 +176,7 @@ function memberTypeHtml(m, profile) {
         <button type="button" class="member-type-btn${child ? '' : ' active'}" data-member-type="adult" data-member-type-for="${id}"${dis}>${escapeHtml(tk('settings.members.adult'))}</button>
         <button type="button" class="member-type-btn${child ? ' active' : ''}" data-member-type="child" data-member-type-for="${id}"${dis}>${escapeHtml(tk('settings.members.child'))}</button>
       </div>
-      ${child ? `<label class="member-lock-row">
+      ${child && (only || kidsAddonOn()) ? `<label class="member-lock-row">
         <span class="ov-set-switch"><input type="checkbox" data-kids-only="${id}" ${only ? 'checked' : ''} /><span class="ov-track"></span><span class="ov-knob"></span></span>
         <span>${escapeHtml(tk('settings.members.kidsPageOnly'))}</span>
       </label>` : ''}

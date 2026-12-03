@@ -3,6 +3,11 @@
    language other than German. One entry per version of PINN_CHANGELOG: t = title, p = points in the same order
    (null = no translation, the German text is shown). Older versions are not translated. */
 window.PINN_CHANGELOG_EN = {
+  "1.177": {"t": "Kids' page and stars become an add-on", "p": [
+"The kids' page is an add-on now, \u201cKids' page & stars\u201d (stage 4 of the split, part 2): the colourful task page, \u201cEdit tasks & times of day\u201d and stars & rewards. If you don\u2019t need it, switch it off under \u201cSettings \u2192 Add-ons\u201d \u2013 the section \u201cKids' page\u201d in the member window, the progress in the family tile and the stars under Finance \u2192 Pocket money disappear.",
+"Nothing is lost for existing installations: the update sets the add-on up right away and keeps it switched on. Tasks, ticks, stars and rewards stay saved, also while the add-on is off. Pocket money stays part of Finance; kids' protection and the child lock stay part of pinn.",
+"Safety: while the add-on is off (or still loading), a \u201ckids' page only\u201d profile does not see the app but the notice \u201cThe kids' page is switched off right now \u2013 please ask your parents\u201d. An admin can switch the child to \u201cChild\u201d under Settings \u2192 Family members.",
+"Fixed: a change right after opening the app (for example the first tick on the kids' page) was sometimes not saved and did not show on the other devices."]},
   "1.176": {"t": "Lending and date polls become add-ons", "p": [
 "Lending and date polls are two add-ons of their own now (stage 4 of the split, part 1). If you don\u2019t need them, switch them off under \u201cSettings \u2192 Add-ons\u201d \u2013 the tab \u201cLending\u201d in the lists or the button \ud83d\udcca in the calendar disappears and no more reminders come.",
 "Nothing is lost for existing installations: the update sets both add-ons up right away and keeps them switched on. All entries and polls stay; switched off, the data stays saved. Wish and gift lists stay a fixed part of pinn. (they belong to the lists like packing and check lists).",

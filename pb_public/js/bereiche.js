@@ -91,11 +91,18 @@ function areaCurrent(name) {
   if (p && p.local) return p.local;
   return (areaState[name] && areaState[name].base) || {};
 }
-// All area keys with their current values – put on top of the family data (see composeFamilyState)
+// All area keys with their current values – put on top of the family data (see composeFamilyState).
+// A copy (since 1.177.0): the app changes its data in place (e.g. m.kidDone on the kids' page). Before, those objects were the
+// server state of the area itself (base) – the first change after loading then looked "already sent" and was not saved.
 function areaOverlay() {
   const out = {};
   if (!areasActive()) return out;
-  Object.keys(areaState).forEach(n => Object.assign(out, areaPick(areaCurrent(n), areaState[n].keys || [])));
+  Object.keys(areaState).forEach(n => {
+    const picked = areaPick(areaCurrent(n), areaState[n].keys || []);
+    let copy = picked;
+    try { copy = JSON.parse(JSON.stringify(picked)); } catch (e) { /* keep the original */ }
+    Object.assign(out, copy);
+  });
   return out;
 }
 /* ---------- Loading ---------- */

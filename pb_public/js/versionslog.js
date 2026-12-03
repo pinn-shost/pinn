@@ -22,6 +22,15 @@
    ========================================================== */
 const PINN_CHANGELOG = [
   {
+    v: '1.177', datum: '03.12.2026', titel: 'Kinderseite und Sterne werden ein Add-on',
+    punkte: [
+      ['neu', 'Die Kinderseite ist jetzt ein Add-on „Kinderseite & Sterne“ (Stufe 4 der Aufteilung, Teil 2): die bunte Aufgaben-Seite, „Aufgaben & Tageszeiten bearbeiten“ und Sterne & Belohnungen. Wer sie nicht braucht, schaltet sie unter „Einstellungen → Add-ons“ aus – dann verschwinden der Bereich „Kinderseite“ im Mitglieder-Fenster, der Fortschritt in der Familienkachel und die Sterne unter Finanzen → Taschengeld.'],
+      ['info', 'Wer pinn. schon nutzt, verliert nichts: Beim Update wird das Add-on gleich mit eingerichtet und bleibt eingeschaltet. Aufgaben, Häkchen, Sterne und Belohnungen bleiben gespeichert, auch wenn das Add-on aus ist. Das Taschengeld bleibt fest unter Finanzen, Kinderschutz und Kindersicherung bleiben fest in pinn.'],
+      ['info', 'Sicherheit: Ist das Add-on aus (oder lädt es noch), sieht ein Profil „nur Kinderseite“ nicht die App, sondern den Hinweis „Die Kinderseite ist gerade ausgeschaltet – frag bitte deine Eltern“. Ein Admin kann das Kind unter Einstellungen → Familienmitglieder auf „Kind“ umstellen.'],
+      ['fix', 'Behoben: Eine Änderung gleich nach dem Öffnen der App (zum Beispiel das erste Häkchen auf der Kinderseite) wurde manchmal nicht gespeichert und war auf den anderen Geräten nicht zu sehen.'],
+    ],
+  },
+  {
     v: '1.176', datum: '03.12.2026', titel: 'Ausleihe und Terminabstimmung werden Add-ons',
     punkte: [
       ['neu', 'Ausleihe und Terminabstimmung sind jetzt zwei eigene Add-ons (Stufe 4 der Aufteilung, Teil 1). Wer sie nicht braucht, schaltet sie unter „Einstellungen → Add-ons“ aus – dann verschwinden der Reiter „Ausleihe“ in den Listen bzw. der Knopf 📊 im Kalender, und es kommen keine Erinnerungen mehr.'],
