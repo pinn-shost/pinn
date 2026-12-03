@@ -137,7 +137,7 @@ Ein Klick auf ein Bild öffnet es in voller Größe.
 | 🎙️ **Sprachsteuerung** | „Hey Siri, pinn“: auf die Einkaufsliste setzen, sie vorlesen lassen, Aufgaben anlegen und hören, was heute ansteht – auch auf Android. |
 | 💬 **Chat** | Familienchat und private Chats, Ende-zu-Ende verschlüsselt, mit Push, Lesehaken und Antworten. |
 | 🔔 **Benachrichtigungen** | Persönliche Push-Nachrichten auf iPhone, iPad und Android sowie eine Glocke, die jede Änderung in der Familie sammelt. |
-| 🔌 **Add-ons** | Zusatzfunktionen, die du unter Einstellungen → Add-ons einschaltest. Admins wählen für die ganze Installation; Add-ons kommen geprüft von GitHub, halten sich auf Wunsch selbst aktuell, und beim Ausschalten fragt pinn., ob die Daten bleiben oder gehen (vorher mit Sicherung). Auch Pinnwand, Chat, Jahresrückblick, Sprachsteuerung & Widgets, Schule & Kita, Haustiere, Fahrzeuge, Ortung sowie Baby sind Add-ons – was du nicht brauchst, schaltest du aus. Selbst eins bauen? → [Add-on-Anleitung](addons/README.md#deutsch) |
+| 🔌 **Add-ons** | Zusatzfunktionen, die du unter Einstellungen → Add-ons einschaltest. Admins wählen für die ganze Installation; Add-ons kommen geprüft von GitHub, halten sich auf Wunsch selbst aktuell, und beim Ausschalten fragt pinn., ob die Daten bleiben oder gehen (vorher mit Sicherung). Auch Pinnwand, Chat, Jahresrückblick, Sprachsteuerung & Widgets, Schule & Kita, Haustiere, Fahrzeuge, Ortung, Ausleihe, Terminabstimmung sowie Baby sind Add-ons – was du nicht brauchst, schaltest du aus. Selbst eins bauen? → [Add-on-Anleitung](addons/README.md#deutsch) |
 | 🧩 **Und mehr** | Familien-Pinnwand mit verschiebbaren Zetteln, globale Suche, Offline-Modus mit automatischem Abgleich, Dunkelmodus, iPad-Dashboard mit Profil-PINs, Gastzugang, Kindersicherung, und einzelne Menüs lassen sich mit Face ID, Fingerabdruck oder einer PIN sperren. |
 
 pinn. spricht **🇬🇧 English, 🇩🇪 Deutsch, 🇪🇸 Español, 🇫🇷 Français, 🇮🇹 Italiano, 🇧🇷 Português, 🇨🇳 中文, 🇯🇵 日本語, 🇰🇷 한국어, 🇷🇺 Русский, 🇳🇱 Nederlands, 🇹🇷 Türkçe, 🇵🇱 Polski, 🇺🇦 Українська, 🇨🇿 Čeština, 🇸🇪 Svenska, 🇩🇰 Dansk, 🇳🇴 Norsk, 🇫🇮 Suomi und 🇭🇺 Magyar**, passt Währung und Notrufnummern an deine Region an und wechselt zwischen den Begriffen **Familie** und **WG**. Ein Server kann mehrere Familien beherbergen, jede mit eigenen Admins.
@@ -299,7 +299,7 @@ pinn/
 │   ├── i18n/            texts by key (de, en, fr, es, it, pt, zh, ja, ko) – English is the reference
 │   └── vendor/          pinn.css, pocketbase/ (pdf.js and Tesseract are downloaded by the setup)
 ├── .github/             GitHub Actions (workflows/check.yml), checks (scripts/), CONTRIBUTING.md, SECURITY.md, images – not installed
-├── addons/            add-ons (addons/<id>/addon.json + files) and the list addons/katalog.json – installed from Settings → Add-ons; pinn-setup.sh only takes over the add-ons that left the core (board, chat, year in review, voice, school & daycare, pets, vehicles, location); guide for developers: addons/README.md
+├── addons/            add-ons (addons/<id>/addon.json + files) and the list addons/katalog.json – installed from Settings → Add-ons; pinn-setup.sh only takes over the add-ons that left the core (board, chat, year in review, voice, school & daycare, pets, vehicles, location, lending, date polls); guide for developers: addons/README.md
 ├── src/                 sources of index.html (build.js, rahmen.html, teile/) – not installed
 ├── caddy/Caddyfile      HTTPS reverse proxy
 ├── docker-compose.yaml  all containers

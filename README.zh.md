@@ -137,7 +137,7 @@ pinn. 是一个管理家庭日常的应用：共享日历、本周餐食、购�
 | 🎙️ **语音控制** | “嘿 Siri，pinn”：添加到购物清单、朗读清单、创建任务并听取今天的安排——Android 上也可使用。 |
 | 💬 **聊天** | 家庭群聊和私聊,端到端加密,支持推送、已读勾和回复。 |
 | 🔔 **通知** | iPhone、iPad 和 Android 上的个人推送消息，以及汇总家庭中每项变动的通知铃。 |
-| 🔌 **扩展** | 在“设置 → 扩展”中开启的附加功能。管理员为整个安装统一选择；扩展从 GitHub 下载并经过校验，可自动保持最新；关闭时 pinn. 会询问保留还是删除数据（删除前先备份）。留言板、聊天、年度回顾、语音控制与小组件、学校与幼儿园、宠物、车辆、定位以及宝宝也都是扩展——用不到的可以关闭。想自己开发？→ [扩展开发指南](addons/README.md)（英文） |
+| 🔌 **扩展** | 在“设置 → 扩展”中开启的附加功能。管理员为整个安装统一选择；扩展从 GitHub 下载并经过校验，可自动保持最新；关闭时 pinn. 会询问保留还是删除数据（删除前先备份）。留言板、聊天、年度回顾、语音控制与小组件、学校与幼儿园、宠物、车辆、定位、借还、日期投票以及宝宝也都是扩展——用不到的可以关闭。想自己开发？→ [扩展开发指南](addons/README.md)（英文） |
 | 🧩 **其他功能** | 带可移动便签的家庭公告板、全局搜索、带自动同步的离线模式、深色模式、带个人 PIN 的 iPad 仪表板、访客账户、儿童锁。单个菜单可用 Face ID、指纹或 PIN 锁定。 |
 
 pinn. 支持 **🇬🇧 English、🇩🇪 Deutsch、🇪🇸 Español、🇫🇷 Français、🇮🇹 Italiano、🇧🇷 Português、🇨🇳 中文、🇯🇵 日本語、🇰🇷 한국어、🇷🇺 Русский、🇳🇱 Nederlands、🇹🇷 Türkçe、🇵🇱 Polski、🇺🇦 Українська、🇨🇿 Čeština、🇸🇪 Svenska、🇩🇰 Dansk、🇳🇴 Norsk、🇫🇮 Suomi和 🇭🇺 Magyar**，会根据你所在的地区调整货币和紧急号码，并可在**家庭**和**合租**两种用语之间切换。一台服务器可以托管多个家庭，每个家庭有各自的管理员。
@@ -299,7 +299,7 @@ pinn/
 │   ├── i18n/            texts by key (de, en, fr, es, it, pt, zh, ja, ko) – English is the reference
 │   └── vendor/          pinn.css, pocketbase/ (pdf.js and Tesseract are downloaded by the setup)
 ├── .github/             GitHub Actions (workflows/check.yml), checks (scripts/), CONTRIBUTING.md, SECURITY.md, images – not installed
-├── addons/            add-ons (addons/<id>/addon.json + files) and the list addons/katalog.json – installed from Settings → Add-ons; pinn-setup.sh only takes over the add-ons that left the core (board, chat, year in review, voice, school & daycare, pets, vehicles, location); guide for developers: addons/README.md
+├── addons/            add-ons (addons/<id>/addon.json + files) and the list addons/katalog.json – installed from Settings → Add-ons; pinn-setup.sh only takes over the add-ons that left the core (board, chat, year in review, voice, school & daycare, pets, vehicles, location, lending, date polls); guide for developers: addons/README.md
 ├── src/                 sources of index.html (build.js, rahmen.html, teile/) – not installed
 ├── caddy/Caddyfile      HTTPS reverse proxy
 ├── docker-compose.yaml  all containers
