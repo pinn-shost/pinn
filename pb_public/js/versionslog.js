@@ -22,6 +22,15 @@
    ========================================================== */
 const PINN_CHANGELOG = [
   {
+    v: '1.176', datum: '03.12.2026', titel: 'Ausleihe und Terminabstimmung werden Add-ons',
+    punkte: [
+      ['neu', 'Ausleihe und Terminabstimmung sind jetzt zwei eigene Add-ons (Stufe 4 der Aufteilung, Teil 1). Wer sie nicht braucht, schaltet sie unter „Einstellungen → Add-ons“ aus – dann verschwinden der Reiter „Ausleihe“ in den Listen bzw. der Knopf 📊 im Kalender, und es kommen keine Erinnerungen mehr.'],
+      ['info', 'Wer pinn. schon nutzt, verliert nichts: Beim Update werden beide Add-ons gleich mit eingerichtet und bleiben eingeschaltet. Alle Einträge und Abstimmungen bleiben, ausgeschaltet bleiben die Daten gespeichert. Wunsch- und Geschenklisten bleiben fest in pinn. (sie gehören zu den Listen wie Pack- und Checklisten).'],
+      ['neu', 'Neu: Ausgeliehene Dinge und Terminabstimmungen findet jetzt auch die Suche. Für Add-ons: eigene Reiter in den Listen und ein Signal, wenn der Kalender neu gezeichnet wird.'],
+      ['fix', 'Ausleihe: Fehlte beim Speichern eine Angabe, stand statt eines Hinweises nur ein interner Textschlüssel im Fenster. Behoben, in allen 20 Sprachen.'],
+    ],
+  },
+  {
     v: '1.175', datum: '02.12.2026', titel: 'Ortung wird ein Add-on, SOS bleibt in pinn.',
     punkte: [
       ['neu', 'Die Ortung ist jetzt ein Add-on (Stufe 3 der Aufteilung, Teil 3): Familienkarte, Orte, Geräte, „Ich bin unterwegs nach Hause“, „Wo bist du?“ und die Adressen der Läden. Wer sie nicht braucht, schaltet sie unter „Einstellungen → Add-ons“ aus – dann verschwinden der Reiter „Ortung“, die Standorte in Familienkachel und Profilen und der Kurzbefehl „Unterwegs“.'],

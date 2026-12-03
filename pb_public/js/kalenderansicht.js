@@ -26,14 +26,19 @@ function applyOverviewCalendarHeight() {
 }
 
 function renderCalendar() {
-  applyOverviewCalendarHeight();
-  if (currentView === 'uebersicht' && calendarMode === 'day') { renderDayView(); return; }
-  if (currentView === 'termine') {
-    if (calendarMode === 'day') { renderDayView(); return; }
-    if (calendarMode === 'month') { renderMonthGrid(); return; }
-    if (calendarMode === 'year') { renderYearGrid(); return; }
+  try {
+    applyOverviewCalendarHeight();
+    if (currentView === 'uebersicht' && calendarMode === 'day') { renderDayView(); return; }
+    if (currentView === 'termine') {
+      if (calendarMode === 'day') { renderDayView(); return; }
+      if (calendarMode === 'month') { renderMonthGrid(); return; }
+      if (calendarMode === 'year') { renderYearGrid(); return; }
+    }
+    renderWeekGrid();
+  } finally {
+    // add-ons with something in the calendar (since 1.176.0, e.g. the number of open date polls on the button of "abstimmung")
+    if (typeof paCallAll === 'function') paCallAll('calendar.rendered');
   }
-  renderWeekGrid();
 }
 
 function currentWeekRange() {

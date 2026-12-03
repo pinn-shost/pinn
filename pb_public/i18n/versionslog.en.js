@@ -3,6 +3,11 @@
    language other than German. One entry per version of PINN_CHANGELOG: t = title, p = points in the same order
    (null = no translation, the German text is shown). Older versions are not translated. */
 window.PINN_CHANGELOG_EN = {
+  "1.176": {"t": "Lending and date polls become add-ons", "p": [
+"Lending and date polls are two add-ons of their own now (stage 4 of the split, part 1). If you don\u2019t need them, switch them off under \u201cSettings \u2192 Add-ons\u201d \u2013 the tab \u201cLending\u201d in the lists or the button \ud83d\udcca in the calendar disappears and no more reminders come.",
+"Nothing is lost for existing installations: the update sets both add-ons up right away and keeps them switched on. All entries and polls stay; switched off, the data stays saved. Wish and gift lists stay a fixed part of pinn. (they belong to the lists like packing and check lists).",
+"New: the search now also finds lent things and date polls. For add-ons: own tabs in the lists and a signal when the calendar is drawn again.",
+"Lending: when a detail was missing on saving, the window showed an internal text key instead of a hint. Fixed, in all 20 languages."]},
   "1.175": {"t": "Location becomes an add-on, SOS stays in pinn.", "p": [
 "Location is an add-on now (stage 3 of the split, part 3): family map, places, devices, \u201cI\u2019m on my way home\u201d, \u201cWhere are you?\u201d and the addresses of the shops. If you don\u2019t need it, switch it off under \u201cSettings \u2192 Add-ons\u201d \u2013 the tab \u201cLocation\u201d, the locations in the family tile and the profiles and the shortcut \u201cOn my way\u201d disappear.",
 "SOS stays a fixed part of pinn. and works without the add-on too: the SOS button is then under Family \u2192 Overview and in the shortcut \u201cSOS\u201d and sends the location of the browser along. A distress call from \u201cTraccar Client\u201d or a GPS tracker also arrives while the location is switched off.",

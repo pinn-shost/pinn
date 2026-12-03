@@ -88,6 +88,9 @@ function renderShoppingList() {
   // Menu item „Listen“: shopping is one of several list types. If a shopping list is opened directly
   // (task, search, overview …), the switch jumps to „Einkauf“ automatically.
   if (currentShoppingListId || currentShoppingPlanTaskId) { listsTab = 'einkauf'; listsDetailId = null; }
+  // a tab of an add-on that is switched off (or not there any more) - back to shopping
+  if (listsTab !== 'einkauf' && !lsTypes().some(t => t.id === listsTab)) { listsTab = 'einkauf'; listsDetailId = null; }
+  if (lsPendingTab && typeof paAwaiting === 'function' && !paAwaiting()) lsPendingTab = '';   // its add-on did not come (switched off)
   renderListsTabs();
   if (listsTab !== 'einkauf') {
     overviewEl.classList.add('hidden'); overviewEl.classList.remove('flex');

@@ -188,8 +188,8 @@ function defaultFamilyData() {
     schoolClosures: [],      // family → school & daycare: closing days (shown in the calendar)
     pets: [],                // family → pets (see the „Haustiere“ section)
     petLog: [],              // family → pets: walks, feeding, medication (last 60 days)
-    loans: [],               // lists → lending (js/ausleihe.js): { id, thing, from, to, date, due, again, back, note, … }
-    eventPolls: [],          // calendar → date polls (js/terminabstimmung.js): { id, title, options, votes, … }
+    loans: [],               // lists → lending (add-on "ausleihe", js/ausleihe.js): { id, thing, from, to, date, due, again, back, note, … }
+    eventPolls: [],          // calendar → date polls (add-on "abstimmung", js/terminabstimmung.js): { id, title, options, votes, … }
     tasks: [],
     lastName: '',
     wohnform: 'familie',     // 'familie' or 'wg' (settings → family members → type of household)

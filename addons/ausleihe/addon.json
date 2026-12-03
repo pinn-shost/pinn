@@ -1,0 +1,162 @@
+{
+  "id": "ausleihe",
+  "version": "1.0.0",
+  "minCore": "1.176.0",
+  "icon": "🤝",
+  "name": {
+    "de": "Ausleihe",
+    "en": "Lending",
+    "fr": "Prêts",
+    "es": "Préstamos",
+    "it": "Prestiti",
+    "pt": "Empréstimos",
+    "zh": "借还",
+    "ja": "貸し借り",
+    "ko": "대여",
+    "ru": "Одолженное",
+    "nl": "Uitleen",
+    "tr": "Ödünç",
+    "pl": "Pożyczki",
+    "uk": "Позичене",
+    "cs": "Půjčky",
+    "sv": "Utlåning",
+    "da": "Udlån",
+    "nb": "Utlån",
+    "fi": "Lainat",
+    "hu": "Kölcsönzés"
+  },
+  "text": {
+    "de": "Wer hat was von wem? Eigener Reiter unter Listen – mit Rückgabedatum, privaten Einträgen und Erinnerung per Push.",
+    "en": "Who has what from whom? Its own tab under Lists – with return date, private entries and push reminders.",
+    "fr": "Qui a quoi, de la part de qui ? Un onglet à part dans Listes – avec date de retour, entrées privées et rappels push.",
+    "es": "¿Quién tiene qué y de quién? Pestaña propia en Listas, con fecha de devolución, entradas privadas y avisos push.",
+    "it": "Chi ha cosa e da chi? Una scheda propria in Liste – con data di restituzione, voci private e promemoria push.",
+    "pt": "Quem tem o quê e de quem? Separador próprio em Listas – com data de devolução, entradas privadas e lembretes push.",
+    "zh": "谁借了谁的什么？在“清单”中有独立标签页——含归还日期、私人条目和推送提醒。",
+    "ja": "誰が誰から何を借りているか。「リスト」の専用タブ ― 返却日、非公開の項目、プッシュ通知つき。",
+    "ko": "누가 누구에게 무엇을 빌렸는지. ‘목록’의 전용 탭 – 반납일, 비공개 항목, 푸시 알림 포함.",
+    "ru": "Кто что у кого взял? Отдельная вкладка в «Списках» – с датой возврата, личными записями и push-напоминаниями.",
+    "nl": "Wie heeft wat van wie? Eigen tabblad onder Lijsten – met terugdatum, privé-items en push-herinneringen.",
+    "tr": "Kimde ne var, kimden? Listeler altında ayrı sekme – iade tarihi, özel kayıtlar ve anlık bildirimlerle.",
+    "pl": "Kto ma co od kogo? Osobna karta w Listach – z terminem zwrotu, prywatnymi wpisami i przypomnieniami push.",
+    "uk": "Хто що в кого взяв? Окрема вкладка в «Списках» – з датою повернення, приватними записами та push-нагадуваннями.",
+    "cs": "Kdo má co od koho? Vlastní karta v Seznamech – s datem vrácení, soukromými záznamy a push připomenutími.",
+    "sv": "Vem har vad av vem? Egen flik under Listor – med återlämningsdatum, privata poster och push-påminnelser.",
+    "da": "Hvem har hvad af hvem? Egen fane under Lister – med afleveringsdato, private poster og push-påmindelser.",
+    "nb": "Hvem har hva av hvem? Egen fane under Lister – med returdato, private oppføringer og push-påminnelser.",
+    "fi": "Kenellä on mitä keneltä? Oma välilehti Listoissa – palautuspäivä, yksityiset merkinnät ja push-muistutukset.",
+    "hu": "Kinél mi van kitől? Saját fül a Listákban – visszaadási dátummal, privát bejegyzésekkel és push-emlékeztetőkkel."
+  },
+  "client": {
+    "js": [
+      "js/ausleihe.js"
+    ],
+    "i18n": [
+      "ausleihe"
+    ],
+    "links": [
+      "leihe"
+    ]
+  },
+  "data": {
+    "collections": [],
+    "areas": [
+      "ausleihe"
+    ],
+    "localStorage": []
+  },
+  "files": [
+    {
+      "path": "pb_hooks/ausleihe.pb.js",
+      "sha256": "dadcd8df81f29fa4a1cf2cae2c62e0b4398fa8e942077cd2672243485dabe171"
+    },
+    {
+      "path": "pb_hooks/pinn-ausleihe.js",
+      "sha256": "3cd5c911d912f564aeb5d6648f9e8e030ef9f722b9a5bd1504707363912079b8"
+    },
+    {
+      "path": "pb_public/i18n/ausleihe.cs.js",
+      "sha256": "6fbf3c1ffb5de0810359cc14f635bc35609e4ee212dfec3bfee4a14e0159e30e"
+    },
+    {
+      "path": "pb_public/i18n/ausleihe.da.js",
+      "sha256": "e0b33c64da63b042dbd32bca8fca1bfab794b36926a87df5ac325b621ba04aca"
+    },
+    {
+      "path": "pb_public/i18n/ausleihe.de.js",
+      "sha256": "be0d61e70eebe5dd6b6f218e9d38541c9833afe2cee34c07d4112b8db64ecc03"
+    },
+    {
+      "path": "pb_public/i18n/ausleihe.en.js",
+      "sha256": "3769e9c8afd56a82367e8c734e4c6d0a573eef5f40c7394c7de85363d5d2c43d"
+    },
+    {
+      "path": "pb_public/i18n/ausleihe.es.js",
+      "sha256": "b59bf045b75f88fec9d41697360401c24f9d27020de0a077f62f3f56d43d4987"
+    },
+    {
+      "path": "pb_public/i18n/ausleihe.fi.js",
+      "sha256": "880934f130b43ef638ade94278905314ed3924fb00d856fc9fc85cde653343ad"
+    },
+    {
+      "path": "pb_public/i18n/ausleihe.fr.js",
+      "sha256": "d60f3be5a4d04ac884ef3f2df846da7fccd34002750d09e05a476c66b33f0031"
+    },
+    {
+      "path": "pb_public/i18n/ausleihe.hu.js",
+      "sha256": "6ca4483a4b3a56892c165559cb6c428227753e8b1b3b4a69a9fe78d8bbe19b38"
+    },
+    {
+      "path": "pb_public/i18n/ausleihe.it.js",
+      "sha256": "6463300a3e49bc1e9dd6738b8126444a36eaaaa1a454eab1de461a47abcd9140"
+    },
+    {
+      "path": "pb_public/i18n/ausleihe.ja.js",
+      "sha256": "0580e33d801f0e95960a393aea4f38ab1ca235e9ff5ef7c1534c909b77f70625"
+    },
+    {
+      "path": "pb_public/i18n/ausleihe.ko.js",
+      "sha256": "18449c2b96f6ed97a356784273118cd4d8e8acafaa04aaa09e08b298c6441730"
+    },
+    {
+      "path": "pb_public/i18n/ausleihe.nb.js",
+      "sha256": "5fb68ffd8f7f43eb162c9ab34de8178afa8b9c5bbc734d8e94b0ca2c93e902f9"
+    },
+    {
+      "path": "pb_public/i18n/ausleihe.nl.js",
+      "sha256": "abd2efdd644c7bf459ae5ce91ee731a875808b7c4f88ff0b9ad6db46c16342ca"
+    },
+    {
+      "path": "pb_public/i18n/ausleihe.pl.js",
+      "sha256": "41d868d2eb6e1f6a190504130a40e7ff3661446a0d2b02e9423c4c90478af3f0"
+    },
+    {
+      "path": "pb_public/i18n/ausleihe.pt.js",
+      "sha256": "dcc103fd18aeeba786c5c360353edf800ecb1e7d7bba989b3e8b2150bf234219"
+    },
+    {
+      "path": "pb_public/i18n/ausleihe.ru.js",
+      "sha256": "eaa694c90d5432f187661958ba3d4aff03ef21e71f93f30ed1d8e4eeff3aca1f"
+    },
+    {
+      "path": "pb_public/i18n/ausleihe.sv.js",
+      "sha256": "dca500c4a886c1ce1d77c702db6b4722648839b0771a1a6962a348dade77e811"
+    },
+    {
+      "path": "pb_public/i18n/ausleihe.tr.js",
+      "sha256": "e9e63ac869fc191191539da7a82919842867da6564f732e2af8f2c170eae0f05"
+    },
+    {
+      "path": "pb_public/i18n/ausleihe.uk.js",
+      "sha256": "be90c83558d0b2907bac8d563755cf9e5afe1bea734d545487f6221038fb732f"
+    },
+    {
+      "path": "pb_public/i18n/ausleihe.zh.js",
+      "sha256": "e5b5b2681b9efa9a5045dfe9260ba531d7e7442ed1698f98d069f7c4e3556fde"
+    },
+    {
+      "path": "pb_public/js/ausleihe.js",
+      "sha256": "b53a5d65e4abd09129fe40be0f8ac15212026c399baaf39c1fed15d15883ec63"
+    }
+  ]
+}

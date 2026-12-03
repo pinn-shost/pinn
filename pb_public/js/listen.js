@@ -61,10 +61,39 @@ const LIST_TYPES = [
   { id: 'idea', icon: '💡', get label() { return tk('lists.type.idea'); }, get one() { return tk('lists.type.ideaOne'); }, get newOne() { return tk('lists.type.ideaNew'); }, sections: true, progress: true,
     get doneWord() { return tk('lists.type.done'); }, get hideWord() { return tk('lists.type.hideDone'); },
     get intro() { return tk('lists.type.ideaIntro'); } },
-  // Lending (js/ausleihe.js): not a list of items but its own view; stored in the family data key "loans"
-  { id: 'leihe', icon: '🤝', get label() { return tk('loan.tab'); }, get one() { return tk('loan.tab'); }, get newOne() { return tk('loan.new'); }, loan: true,
-    get intro() { return tk('loan.intro'); } },
 ];
+// Tabs of add-ons (since 1.176.0, e.g. "Lending" of the add-on "ausleihe"): not lists of items but an own view each. Every switched-on
+// add-on may answer the service "lists.tabs" with [{ id, icon, label(), intro(), newLabel(), count(), render(el), create() }].
+let lsPendingTab = '';   // tab of an add-on that "continue where you left off" asked for before the add-on registered
+function lsAddonTypes() {
+  const out = [];
+  if (typeof paCallAll !== 'function') return out;
+  paCallAll('lists.tabs').forEach(list => (Array.isArray(list) ? list : []).forEach(t => {
+    if (!t || !/^[a-z]{2,20}$/.test(String(t.id || '')) || typeof t.render !== 'function') return;
+    if (LIST_TYPES.some(b => b.id === t.id) || out.some(b => b.id === t.id)) return;
+    const call = (fn, fb) => { try { return typeof fn === 'function' ? fn() : fb; } catch (e) { return fb; } };
+    out.push({
+      id: t.id, icon: String(t.icon || '🧩'), addon: true,
+      get label() { return String(call(t.label, t.id)); }, get one() { return this.label; }, get newOne() { return this.label; },
+      get intro() { return String(call(t.intro, '')); }, get newLabel() { return String(call(t.newLabel, tk('lists.newListBtn'))); },
+      count: () => Number(call(t.count, 0)) || 0,
+      render: (el) => { try { t.render(el); } catch (e) { console.warn('[Lists] tab ' + t.id, e); el.innerHTML = ''; } },
+      create: () => call(t.create, null),
+    });
+  }));
+  return out;
+}
+function lsTypes() { return LIST_TYPES.concat(lsAddonTypes()); }
+// An add-on with list tabs registered (js/erweiterungen.js): show its tab, open the remembered one
+function lsAddonTabsChanged() {
+  const want = lsPendingTab;
+  if (want && lsTypes().some(t => t.id === want)) {
+    lsPendingTab = '';
+    if (listsTab === 'einkauf' && !currentShoppingListId) listsTab = want;
+  } else if (want && typeof paAwaiting === 'function' && !paAwaiting()) lsPendingTab = '';
+  if (currentView === 'einkauf') renderShoppingList();
+  else renderListsTabs();
+}
 const LS_GIFT_STATUS = [
   { id: 'idee', icon: '💡', get label() { return tk('lists.gift.idea'); } },
   { id: 'besorgt', icon: '🛍️', get label() { return tk('lists.gift.got'); } },
@@ -231,7 +260,7 @@ let listsHideDone = false;
 let listsAddSectionValue = '';
 
 function lsId(prefix) { return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
-function lsType(id) { return LIST_TYPES.find(t => t.id === id) || LIST_TYPES[LIST_TYPES.length - 1]; }
+function lsType(id) { return lsTypes().find(t => t.id === id) || LIST_TYPES[LIST_TYPES.length - 1]; }
 function lsMyUserId() { const u = currentUser(); return (u && u.id) || ''; }
 function lsMyName() {
   const me = currentMember();
@@ -441,8 +470,8 @@ function lsUpdateItem(listId, itemId, fn) {
 
 /* ---------- Switcher ---------- */
 function renderListsTabs() {
-  const html = LIST_TYPES.map(t => {
-    const n = t.id === 'einkauf' ? 0 : (t.loan ? loanOpenCount() : familyLists.filter(l => l.type === t.id && lsVisible(l)).length);
+  const html = lsTypes().map(t => {
+    const n = t.id === 'einkauf' ? 0 : (t.addon ? t.count() : familyLists.filter(l => l.type === t.id && lsVisible(l)).length);
     return `<button type="button" class="ls-tab${listsTab === t.id ? ' active' : ''}" data-ltab="${t.id}" role="tab" aria-selected="${listsTab === t.id}">${t.icon} ${escapeHtml(t.label)}${n ? `<b>${n}</b>` : ''}</button>`;
   }).join('');
   document.querySelectorAll('.lists-tabbar').forEach(bar => {
@@ -459,8 +488,9 @@ function renderListsTabs() {
   });
 }
 function listsSetTab(tab) {
-  if (!LIST_TYPES.some(t => t.id === tab)) tab = 'einkauf';
+  if (!lsTypes().some(t => t.id === tab)) tab = 'einkauf';
   listsTab = tab;
+  lsPendingTab = '';
   listsDetailId = null;
   listsFilter = '';
   lsItemFilterReset();
@@ -524,11 +554,11 @@ function lsHideGenericViews() {
 function lsRenderOverview() {
   const t = lsType(listsTab);
   document.getElementById('listsIntro').textContent = t.intro || '';
-  document.getElementById('listsNewBtn').textContent = t.wish ? tk('lists.newWishBtn') : t.loan ? tk('loan.newBtn') : tk('lists.newListBtn');
-  if (t.loan) {
-    // Lending has its own view instead of cards of lists
+  document.getElementById('listsNewBtn').textContent = t.wish ? tk('lists.newWishBtn') : t.addon ? t.newLabel : tk('lists.newListBtn');
+  if (t.addon) {
+    // A tab of an add-on has its own view instead of cards of lists
     document.getElementById('listsGrid').innerHTML = '';
-    loanRender(document.getElementById('listsExtra'));
+    t.render(document.getElementById('listsExtra'));
     return;
   }
   const lists = lsListsOfType(t.id);
@@ -1603,7 +1633,7 @@ function lsOpenShopModal() {
     const tab = e.target.closest('[data-ltab]');
     if (tab) { listsSetTab(tab.dataset.ltab); return; }
   });
-  document.getElementById('listsNewBtn').addEventListener('click', () => { if (listsTab === 'leihe') loanOpenEditor(''); else lsOpenListModal(null); });
+  document.getElementById('listsNewBtn').addEventListener('click', () => { const t = lsType(listsTab); if (t.addon && t.id === listsTab) t.create(); else lsOpenListModal(null); });
   document.getElementById('listsBackBtn').addEventListener('click', lsBackToOverview);
   document.getElementById('listsEditBtn').addEventListener('click', () => { if (listsDetailId) lsOpenListModal(listsDetailId); });
   document.getElementById('listsDetailChips').addEventListener('click', (e) => {

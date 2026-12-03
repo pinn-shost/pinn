@@ -182,7 +182,9 @@ function resumeRestore() {
   try { if (['kalender', 'rezepte', 'aufgaben'].includes(s.mobileTab)) mobileOverviewTab = s.mobileTab; } catch (e) { /* ignore */ }
   try {
     if (view === 'einkauf' && s.lists) {
-      if (LIST_TYPES.some(t => t.id === s.lists.tab)) listsTab = s.lists.tab;
+      if (lsTypes().some(t => t.id === s.lists.tab)) listsTab = s.lists.tab;
+      // tab of an add-on that is not there yet (it loads after the start): taken once it registered (js/listen.js lsAddonTabsChanged)
+      else if (/^[a-z]{2,20}$/.test(String(s.lists.tab || ''))) lsPendingTab = s.lists.tab;
       listsDetailId = s.lists.detail && lsGetList(s.lists.detail) ? s.lists.detail : null;
       currentShoppingListId = s.lists.shop && getShoppingList(s.lists.shop) ? s.lists.shop : null;
     }

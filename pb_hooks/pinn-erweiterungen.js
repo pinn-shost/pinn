@@ -60,6 +60,10 @@ const CARVED = [
     // search stay in the core: pinn-sos.js, pinn-karte.js)
     { id: "ortung", since: "1.175.0", files: ["pb_public/js/wobistdu.js", "pb_hooks/ortung.pb.js", "pb_hooks/pinn-ortung.js",
         "pb_hooks/wobistdu.pb.js", "pb_hooks/pinn-wobistdu.js"], collections: ["ortung"] },
+    // since 1.176.0: Lending and Date polls (one script and two hooks each; the data stays in the family data of pinn.)
+    { id: "ausleihe", since: "1.176.0", files: ["pb_public/js/ausleihe.js", "pb_hooks/ausleihe.pb.js", "pb_hooks/pinn-ausleihe.js"], collections: [] },
+    { id: "abstimmung", since: "1.176.0", files: ["pb_public/js/terminabstimmung.js", "pb_hooks/abstimmung.pb.js", "pb_hooks/pinn-abstimmung.js"],
+        collections: [] },
 ];
 function carvedEntry(id) { return CARVED.find(c => c.id === id) || null; }
 // Collections that left the core with an add-on (pinn-schema.js: not required by the check of schema step 1 any more)

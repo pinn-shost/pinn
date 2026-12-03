@@ -1,5 +1,5 @@
 /* pinn. – Add-ons: interface and loader (js/erweiterungen.js, since 1.171.0; interface version 2 since 1.172.0, 3 since 1.174.0,
-   4 since 1.175.0)
+   4 since 1.175.0, 5 since 1.176.0)
    Classic script, no build step: shares the global scope with the other files in js/. Loaded right before js/ausblick.js.
 
    The server says which add-ons are switched on (GET /api/pinn/erweiterungen/laden, pb_hooks/pinn-erweiterungen.js). This file
@@ -53,6 +53,12 @@
        providers the core asks:  "location.*" (Location add-on: tab "ortung" of the family page, family tile, profiles, bell,
                         map start, home), "shops.*" (addresses of the shopping lists, planned shopping trips) – see
                         addons/ortung/COMPATIBILITY.md
+     since 1.176.0 (interface version 5), more places for pinnAddon.callAll:
+       "lists.tabs"() -> [{ id, icon, label(), intro(), newLabel(), count(), render(el), create() }]   own tabs on the Lists page next to
+                        Packing, Gifts … (js/listen.js; e.g. "leihe" of the add-on "ausleihe"); render draws into #listsExtra,
+                        create is the button "+ New"
+       "calendar.rendered"()   the calendar was drawn again (js/kalenderansicht.js renderCalendar; e.g. the number on the button of the
+                        add-on "abstimmung")
      Elements of the core that only make sense with an add-on carry data-addon-only="<id>" – they are hidden without it.
    Every call into an add-on is guarded: a faulty add-on can only make its own parts disappear, never break the app. */
 
@@ -305,6 +311,8 @@ function paAfterRegister(def) {
   else if (v && currentView === v.id) setTimeout(() => paSafe(() => setView(v.id)), 0);
   paSafe(() => { if (typeof refreshOverviewTiles === 'function') refreshOverviewTiles(); });
   paSafe(() => { if (currentView === 'einstellungen') paRenderSettingsCards(); });
+  // own tabs on the Lists page (since 1.176.0): show them, open the one "continue where you left off" remembered
+  paSafe(() => { if (def.provides && typeof def.provides['lists.tabs'] === 'function' && typeof lsAddonTabsChanged === 'function') lsAddonTabsChanged(); });
 }
 function paViewOf(id) {
   const k = Object.keys(paViews).find(x => paViews[x].addon === id);
@@ -422,7 +430,7 @@ function paBellLink(a, q) {
 }
 
 window.pinnAddon = {
-  version: 4,
+  version: 5,
   register: paRegister,
   isOn: (id) => !!paEntry(id),
   lang: paLang,

@@ -17,6 +17,8 @@ The add-ons in this folder are real, working examples – read them side by side
 | [`schule`](schule/), [`haustiere`](haustiere/) | a tab inside a page of the core (`family.pane.<tab>`), shortcut with a quick window, crons |
 | [`fahrzeuge`](fahrzeuge/) | own page with a menu position (`before`), "continue where you left off", services the core asks (`vehicles.*`) |
 | [`ortung`](ortung/) | a tab of the family page plus parts of other core pages (family tile, profiles, bell), banners at the top, server module the core asks (`sosExtras`) |
+| [`ausleihe`](ausleihe/) | an own tab on the Lists page (`lists.tabs`), search, a cron with push reminders |
+| [`abstimmung`](abstimmung/) | a button inside a page of the core (`data-addon-only`, `calendar.rendered`), a route the app calls after saving |
 | [`baby`](baby/) | own page with its own text files and loader, own collections, offline queue, push reminders in 20 languages |
 
 ## 1. Folder
@@ -132,6 +134,8 @@ Places of pinn. that several add-ons may fill at the same time (pinn. asks all o
 | `sos.below(where)` → html, `sos.belowWire(box, where)` | own content right below the SOS button (`where`: `"family"` = Family → Location or Overview, `"shortcut"` = quick window of the shortcut "SOS") – e.g. emergency numbers from the contacts. Keep it short: it is an emergency. |
 | `sos.data(body)`, `sos.applied()`, `sos.poll()` → `"open"`/`"active"`/`""` | the SOS query of pinn. (`/api/pinn/ortung/sos`) carries more data for add-ons; ask for faster polling while you need it |
 | `view.changed(view)` | a page of pinn. was opened |
+| `lists.tabs()` → `[{ id, icon, label(), intro(), newLabel(), count(), render(el), create() }]` | own tabs on the Lists page next to Packing, Gifts … (since 1.176.0): `count` = number on the tab, `render(el)` draws the tab, `create` = button "+ New". Example: `ausleihe` |
+| `calendar.rendered()` | the calendar was drawn again (since 1.176.0) – e.g. to update a number on an own button. Example: `abstimmung` |
 
 ## 4. Texts in 20 languages
 
@@ -243,7 +247,8 @@ des Add-ons beim Namen auf, sondern fragt das Add-on an den passenden Stellen; j
 (`fzOpenModal2`, `fzIn`, `fzSel` …) und die Banner (`bwBand`). Elemente von pinn. mit `data-addon-only="<id>"` erscheinen nur, solange das Add-on an ist.
 Stellen, die mehrere Add-ons zugleich füllen dürfen (seit 1.175.0, `pinnAddon.callAll`): `sos.below(where)` / `sos.belowWire(box, where)` = eigener
 Inhalt direkt unter dem SOS-Knopf (z. B. Notfallnummern aus den Kontakten; `where`: `"family"` oder `"shortcut"`), `sos.data` / `sos.applied` /
-`sos.poll` = Daten der SOS-Abfrage, `view.changed(view)` = eine Seite wurde geöffnet.
+`sos.poll` = Daten der SOS-Abfrage, `view.changed(view)` = eine Seite wurde geöffnet; seit 1.176.0 `lists.tabs()` = eigene Reiter in den Listen
+(Beispiel `ausleihe`) und `calendar.rendered()` = der Kalender wurde neu gezeichnet (Beispiel `abstimmung`).
 
 **4. Texte in 20 Sprachen** – `pb_public/i18n/<name>.<sprache>.js` mit `PINN_I18N.addKeys`, genau die Schlüssel der englischen Datei; im Code
 `tk('…')`, im HTML `data-tk`. Englisch ist Vorlage und Rückfall, Schlüssel von pinn. gewinnen – eigene Schlüssel mit der Add-on-ID beginnen.
