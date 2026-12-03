@@ -99,7 +99,7 @@ function setView(view) {
     weekSliderNeedsAutoScroll = true;
   }
   currentView = view;
-  try { lpRenderBanner(); } catch (e) { /* Shopping notice: hide on the lists page */ }
+  try { if (typeof paCallAll === 'function') paCallAll('view.changed', view); } catch (e) { /* add-ons: e.g. the shopping notice hides on the lists page */ }
   if (view !== 'uebersicht') { expandedMealCardId = null; }
   applyMealCardLayout();
   const mainGrid = document.getElementById('mainGrid');
@@ -324,7 +324,7 @@ function setView(view) {
     familySection.classList.add('flex');
     calendarModeToggle.classList.add('hidden');
     calendarModeToggle.classList.remove('flex');
-    if (isNavigatingToNewView) famFitted = false;
+    if (isNavigatingToNewView) paCall('location.resetView');
     renderFamily();
     if (famPollWanted()) famStartPolling(); else famStopPolling();
   } else {

@@ -16,6 +16,7 @@ The add-ons in this folder are real, working examples – read them side by side
 | [`sprache`](sprache/) | a card in the settings, server routes |
 | [`schule`](schule/), [`haustiere`](haustiere/) | a tab inside a page of the core (`family.pane.<tab>`), shortcut with a quick window, crons |
 | [`fahrzeuge`](fahrzeuge/) | own page with a menu position (`before`), "continue where you left off", services the core asks (`vehicles.*`) |
+| [`ortung`](ortung/) | a tab of the family page plus parts of other core pages (family tile, profiles, bell), banners at the top, server module the core asks (`sosExtras`) |
 | [`baby`](baby/) | own page with its own text files and loader, own collections, offline queue, push reminders in 20 languages |
 
 ## 1. Folder
@@ -114,7 +115,7 @@ Everything you can register:
 | `help` `{ icon, title(), quick(), detail() }` | chapter of the help (`quick`: one step per line, `detail`: `Title::Text` blocks) |
 | `exportLabels` `{ <collection>: () => label }` | names in the data export |
 | `ready()` / `sync()` | start once the app is ready / redraw after new family data |
-| `provides` `{ name: fn }` | services for pinn. and other add-ons (`pinnAddon.has(name)`, `pinnAddon.call(name, …args)`) |
+| `provides` `{ name: fn }` | services for pinn. and other add-ons (`pinnAddon.has(name)`, `pinnAddon.call(name, …args)`; `pinnAddon.callAll(name, …args)` asks every add-on that provides the name – since pinn. 1.175.0) |
 | `outlook` `{ art, icon, color, due(date), defaultKey(), banner(key), render(body, key) }` | an extra page of the outlook |
 | `bell` `{ <type>: { view, allowed(a), text(a, h), link(a, q) } }` | bell entries the server records for the add-on |
 
@@ -123,6 +124,14 @@ Helpful parts of pinn. you can use (they are global – the app uses classic scr
 `apiFetch(url, opts)` (signed-in requests), `isCurrentUserGuest()`, `childLockActive()`, `finShowToast(text)`, the popups and form helpers of
 `js/formfenster.js` (`fzOpenModal2(html, onReady)`, `fzCloseModal2()`, `fzIn`, `fzSel`, `fzVal`, `fzShowErr`, `fzCard` …) and the banners
 `bwBand(key, html)` (`js/bannerwahl.js`). Elements of pinn. with `data-addon-only="<id>"` are only shown while your add-on is on.
+
+Places of pinn. that several add-ons may fill at the same time (pinn. asks all of them with `callAll`, since 1.175.0):
+
+| Service | What for |
+|---|---|
+| `sos.below(where)` → html, `sos.belowWire(box, where)` | own content right below the SOS button (`where`: `"family"` = Family → Location or Overview, `"shortcut"` = quick window of the shortcut "SOS") – e.g. emergency numbers from the contacts. Keep it short: it is an emergency. |
+| `sos.data(body)`, `sos.applied()`, `sos.poll()` → `"open"`/`"active"`/`""` | the SOS query of pinn. (`/api/pinn/ortung/sos`) carries more data for add-ons; ask for faster polling while you need it |
+| `view.changed(view)` | a page of pinn. was opened |
 
 ## 4. Texts in 20 languages
 
@@ -232,6 +241,9 @@ Datenbereiche, Browser-Speicher – für „Daten löschen“, immer mit Sicheru
 des Add-ons beim Namen auf, sondern fragt das Add-on an den passenden Stellen; jeder Aufruf ist abgesichert. Nutzbare Bausteine von pinn.:
 `tk`, `escapeHtml`, `setView`, `currentUser()`, `members`, `persistState()`, `apiFetch`, die Fenster und Formular-Helfer aus `js/formfenster.js`
 (`fzOpenModal2`, `fzIn`, `fzSel` …) und die Banner (`bwBand`). Elemente von pinn. mit `data-addon-only="<id>"` erscheinen nur, solange das Add-on an ist.
+Stellen, die mehrere Add-ons zugleich füllen dürfen (seit 1.175.0, `pinnAddon.callAll`): `sos.below(where)` / `sos.belowWire(box, where)` = eigener
+Inhalt direkt unter dem SOS-Knopf (z. B. Notfallnummern aus den Kontakten; `where`: `"family"` oder `"shortcut"`), `sos.data` / `sos.applied` /
+`sos.poll` = Daten der SOS-Abfrage, `view.changed(view)` = eine Seite wurde geöffnet.
 
 **4. Texte in 20 Sprachen** – `pb_public/i18n/<name>.<sprache>.js` mit `PINN_I18N.addKeys`, genau die Schlüssel der englischen Datei; im Code
 `tk('…')`, im HTML `data-tk`. Englisch ist Vorlage und Rückfall, Schlüssel von pinn. gewinnen – eigene Schlüssel mit der Add-on-ID beginnen.

@@ -22,6 +22,15 @@
    ========================================================== */
 const PINN_CHANGELOG = [
   {
+    v: '1.175', datum: '02.12.2026', titel: 'Ortung wird ein Add-on, SOS bleibt in pinn.',
+    punkte: [
+      ['neu', 'Die Ortung ist jetzt ein Add-on (Stufe 3 der Aufteilung, Teil 3): Familienkarte, Orte, Geräte, „Ich bin unterwegs nach Hause“, „Wo bist du?“ und die Adressen der Läden. Wer sie nicht braucht, schaltet sie unter „Einstellungen → Add-ons“ aus – dann verschwinden der Reiter „Ortung“, die Standorte in Familienkachel und Profilen und der Kurzbefehl „Unterwegs“.'],
+      ['info', 'SOS bleibt fest in pinn. und funktioniert auch ohne das Add-on: Der SOS-Knopf steht dann unter Familie → Übersicht und im Kurzbefehl „SOS“ und sendet den Standort des Browsers mit. Ein Hilferuf aus „Traccar Client“ oder von einem GPS-Tracker kommt auch bei ausgeschalteter Ortung an.'],
+      ['info', 'Wer pinn. schon nutzt, verliert nichts: Beim Update wird das Add-on gleich mit eingerichtet und bleibt eingeschaltet. Geräte, Orte, Läden, Freigaben und laufende Heimwege bleiben, ebenso der Kurzbefehl „Unterwegs“ an seinem Platz.'],
+      ['neu', 'Für Add-ons: Unter dem SOS-Knopf gibt es jetzt einen Platz, den Add-ons füllen dürfen – zum Beispiel mit Notfallnummern aus den Kontakten (Anregung aus der Community). Die Anleitung für Entwickler auf GitHub erklärt, wie es geht.'],
+    ],
+  },
+  {
     v: '1.174', datum: '30.11.2026', titel: 'Fahrzeuge werden ein Add-on, Dashboard lädt nicht mehr ständig neu',
     punkte: [
       ['neu', 'Fahrzeuge sind jetzt ein Add-on (Stufe 3 der Aufteilung, Teil 2). Wer keine Fahrzeuge braucht, schaltet sie unter „Einstellungen → Add-ons“ aus – dann verschwinden Menüpunkt, Suche und die Fahrzeug-Auswahl in Dokumenten und Verträgen.'],

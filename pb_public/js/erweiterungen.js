@@ -1,4 +1,5 @@
-/* pinn. – Add-ons: interface and loader (js/erweiterungen.js, since 1.171.0; interface version 2 since 1.172.0, 3 since 1.174.0)
+/* pinn. – Add-ons: interface and loader (js/erweiterungen.js, since 1.171.0; interface version 2 since 1.172.0, 3 since 1.174.0,
+   4 since 1.175.0)
    Classic script, no build step: shares the global scope with the other files in js/. Loaded right before js/ausblick.js.
 
    The server says which add-ons are switched on (GET /api/pinn/erweiterungen/laden, pb_hooks/pinn-erweiterungen.js). This file
@@ -41,6 +42,17 @@
                         Contracts, Finance, the bell and the PDF reader; see addons/fahrzeuge/COMPATIBILITY.md)
        Nothing is drawn by an add-on before the app has started (sign-in screen, profile selection of the family dashboard):
        its ready() and the redraw of the overview wait for paAppReady.
+     since 1.175.0 (interface version 4):
+       pinnAddon.callAll(name, …args) / paCallAll   asks EVERY switched-on add-on that provides the name (call asks only the first)
+                        and returns the list of their answers – for places that several add-ons may fill:
+         "sos.below"(where) -> html, "sos.belowWire"(box, where)   own content right below the SOS button of the core
+                        (where = "family": Family → Location / Overview, "shortcut": quick window of the shortcut "SOS")
+         "sos.data"(body), "sos.applied"(), "sos.poll"() -> "open"|"active"|""   the SOS query of the core (/api/pinn/ortung/sos)
+                        carries more data for add-ons (ways home, shops nearby) and polls faster while they need it
+         "view.changed"(view)   a page of pinn. was opened
+       providers the core asks:  "location.*" (Location add-on: tab "ortung" of the family page, family tile, profiles, bell,
+                        map start, home), "shops.*" (addresses of the shopping lists, planned shopping trips) – see
+                        addons/ortung/COMPATIBILITY.md
      Elements of the core that only make sense with an add-on carry data-addon-only="<id>" – they are hidden without it.
    Every call into an add-on is guarded: a faulty add-on can only make its own parts disappear, never break the app. */
 
@@ -352,6 +364,16 @@ function paProvider(name) {
   return null;
 }
 function paHas(name) { return !!paProvider(name); }
+// Every switched-on add-on that provides the name (interface version 4, since 1.175.0) – list of the answers
+function paCallAll(name, ...args) {
+  const out = [];
+  Object.keys(paDefs).forEach(id => {
+    const p = paDefs[id].provides;
+    if (!p || typeof p[name] !== 'function' || !paEntry(id)) return;
+    try { out.push(p[name](...args)); } catch (e) { console.warn('[Add-ons] ' + id + ' ' + name, e); }
+  });
+  return out;
+}
 function paCall(name, ...args) {
   const fn = paProvider(name);
   if (!fn) return undefined;
@@ -400,7 +422,7 @@ function paBellLink(a, q) {
 }
 
 window.pinnAddon = {
-  version: 3,
+  version: 4,
   register: paRegister,
   isOn: (id) => !!paEntry(id),
   lang: paLang,
@@ -409,6 +431,7 @@ window.pinnAddon = {
   section: (id) => { const v = paViewOf(id); return v ? document.getElementById(paSectionId(v)) : null; },
   has: paHas,
   call: paCall,
+  callAll: paCallAll,
   ready: () => paIsReady,
 };
 

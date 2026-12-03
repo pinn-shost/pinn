@@ -75,15 +75,14 @@ async function bootApp() {
   setTimeout(() => { try { hlpTourMaybeStart(); } catch (e) { /* ignore */ } }, 1800); // tutorial for a new profile (js/hilfe.js)
   openDashboardKidPageIfNeeded(); // child profile on the dashboard: go straight to the kids page
   setTimeout(() => { try { bdayCheck(); } catch (e) { /* ignore */ } }, 1500); // birthday: play Happy Birthday once
-  setTimeout(() => { try { if (!new URLSearchParams(location.search).get('wobistdu')) wbCheckIncoming(); } catch (e) { /* ignore */ } }, 2500); // open "Where are you?" question
   vtOpenFromUrl(); // from a push reminder: open the contract directly
   if (!guest) kasseOpenFromUrl(); // from a push message: open the cash box
   if (typeof paAppReady === 'function') paAppReady(); // add-ons (js/erweiterungen.js): start, e.g. board and chat (since 1.172.0)
   docOpenFromUrl(); // from a push reminder: open the document directly
   sysOpenFromUrl(); // from the update push message: Settings → System with the update popup
   errLogOpenFromUrl(); // from a security warning: error log, area security
-  famOpenFromUrl(); // from a location message: open Family with the person on the map
-  sosStart(); // SOS from Traccar Client: check running alarms, open ?sos=<ID> from the push message
+  famOpenFromUrl(); // from a location message: open Family (with the add-on "Location": the person on the map)
+  sosStart(); // SOS (core): check running alarms, open ?sos=<ID> from the push message
   googleReturnFromUrl(); // return from the Google login (Android calendar): open the calendar settings
   openPageFromUrl(); // from a widget tile: open lists, finances or tasks
   hideDashboardScreen();

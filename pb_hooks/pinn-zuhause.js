@@ -10,7 +10,7 @@
 //    server, OpenHolidays API) in the calendar.
 //  - Sunrise/sunset (calculated by the app itself from the coordinates, also offline).
 //  - Location: the place "Home" for push on arrival/departure is created or moved automatically
-//    (pinn-ortung.js -> syncHome), the family map starts at Home.
+//    (add-on "Location", pinn-ortung.js -> syncHome), the family map starts at Home.
 //
 // Only this server talks to third-party servers, never the app:
 //  - Address suggestions while typing: Photon (photon.komoot.io, OpenStreetMap, made for search-as-you-type),
@@ -259,8 +259,11 @@ function remove(e) {
 }
 
 function afterChange(familyId) {
-    try { require(`${__hooks}/pinn-ortung.js`).syncHome(familyId, get(familyId)); }
-    catch (err) { console.log("[Zuhause] Ortung nicht abgeglichen: " + err.message); }
+    // the place "Home" lives in the add-on "Location" (since pinn. 1.175.0) - only while it is installed (also when switched off)
+    try {
+        const o = require(`${__hooks}/pinn-erweiterungen.js`).serverModule("ortung", { evenOff: true });
+        if (o && typeof o.syncHome === "function") o.syncHome(familyId, get(familyId));
+    } catch (err) { console.log("[Zuhause] Ortung nicht abgeglichen: " + err.message); }
 }
 
 // ---------------------------------------------------------------------------------------------

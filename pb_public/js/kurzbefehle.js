@@ -57,8 +57,7 @@ var KZ_APPS = [
     g: '<path d="M4 18V9M10 18V5M16 18v-7M21 20H3"/>' },
   { id: 'sos', group: 'safety', c: ['#F05A55', '#B8191B'], view: 'familie', notGuest: true,
     g: '<path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17v.5"/>' },
-  { id: 'unterwegs', group: 'safety', c: ['#5C98E8', '#2D63B8'], view: 'familie', notGuest: true,
-    g: '<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>' },
+  // 'unterwegs' ("I'm on my way") comes from the add-on "Location" since 1.175.0 (same id, group "safety")
 ];
 var KZ_GROUPS = ['health', 'everyday', 'home', 'finance', 'safety'];
 
@@ -211,7 +210,7 @@ async function kzCountHands() {
   renderShortcutsTile();
 }
 // Apps whose tap opens the quick window at the bottom instead of leaving the overview (since 1.150.2)
-var KZ_TAP_SHEET = ['trinken', 'medikamente', 'einkauf', 'kochen', 'putzplan', 'vorrat', 'sos', 'unterwegs']; // 'haustier' comes from the add-on "Pets" since 1.173.0
+var KZ_TAP_SHEET = ['trinken', 'medikamente', 'einkauf', 'kochen', 'putzplan', 'vorrat', 'sos']; // 'haustier' (add-on "Pets", 1.173.0) and 'unterwegs' (add-on "Location", 1.175.0) bring their own
 function kzRun(id) {
   const a = kzApp(id);
   if (!a || !kzAvailable(a)) return;
@@ -242,7 +241,7 @@ function kzOpenPage(id) {
     case 'pflanzen': hsOpen('garten'); break;
     case 'vorrat': kzGo('vorrat'); break;
     case 'ausgabe': case 'einnahme': case 'finanzen': kzGo('finanzen'); break;
-    case 'sos': case 'unterwegs': kzGo('familie', () => famSetTab('ortung')); break;
+    case 'sos': kzGo('familie', () => famSetTab(famAddonTab('ortung') ? 'ortung' : 'uebersicht')); break;
   }
 }
 

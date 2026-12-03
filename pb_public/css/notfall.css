@@ -32,6 +32,9 @@
 .fam-sos-btn { display: block; width: 100%; margin-top: 10px; padding: 10px 12px; border-radius: 12px; border: 0; color: #fff; font-size: 14px; font-weight: 600; text-align: center; background: linear-gradient(135deg, #B8261E 0%, #E5483D 100%); box-shadow: 0 4px 12px rgba(214,59,50,0.28); -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
 .fam-sos-btn.counting { background: #7A1712; }
 .fam-sos-btn:disabled { opacity: .7; }
+/* Place below the SOS button for add-ons (since 1.175.0, e.g. emergency numbers): their own content, a little space above */
+.sos-below { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+.sos-below:empty { display: none; }
 .fam-chip-row { display: flex; align-items: center; gap: 6px; overflow-x: auto; padding-bottom: 8px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
 .fam-chip-row::-webkit-scrollbar { display: none; }
 .fam-sel { flex-shrink: 0; border: 1px solid rgba(37,35,31,0.15); border-radius: 9999px; padding: 4px 8px; font-size: 12px; background: #fff; color: inherit; max-width: 11rem; }

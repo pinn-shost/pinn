@@ -63,7 +63,7 @@ function homeChanged() {
   try { renderHomeSettings(); } catch (e) { /* ignore */ }
   try { renderWeatherTile(); } catch (e) { /* ignore */ }
   try { if (kidPageMemberId) renderKidPage(); } catch (e) { /* ignore */ }
-  try { if (currentView === 'familie') { famFitted = false; famLoadStatus(); } } catch (e) { /* ignore */ }
+  try { paCall('location.homeChanged'); } catch (e) { /* add-on "Location": the map starts at the new home */ }
 }
 async function loadHome() {
   const fam = outboxFamily();

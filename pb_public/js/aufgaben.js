@@ -218,7 +218,7 @@ async function toggleTaskDone(task, opts = {}) {
   // Last open task so far checked off? -> celebration animation (the server sends the notification 10 s later)
   if (newDone && !openPlan && allMyTasksDoneUntilNow(task.id)) showAllTasksDoneCelebration();
   if (openPlan) openShoppingPlanDone(task.id, task.title);
-  if (plan || shoppingPlanForTask(task.id)) ladenPlansSync(false);
+  if (plan || shoppingPlanForTask(task.id)) paCall('shops.sync', false); // add-on "Location": planned shopping trips
   // Smart home: action "On check-off" (e.g. reminder LED off) - let it save briefly first, then start
   const smartDone = newDone ? smartDoneActionForTask(task) : null;
   if (smartDone) {

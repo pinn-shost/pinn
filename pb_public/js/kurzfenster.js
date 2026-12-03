@@ -271,15 +271,9 @@ function kzFinanceSheet() {
 }
 
 /* ---------- Safety ---------- */
+// SOS (core): the button and below it the place for add-ons (sos.below, e.g. emergency numbers – since 1.175.0)
 function kzSosSheet() {
-  return `<p class="kz-hint">${escapeHtml(kzT('sosHint'))}</p><button type="button" id="famSosBtn" class="fam-sos-btn" data-kzs="sos">${escapeHtml(famSosLabel())}</button>`;
-}
-function kzWaySheet() {
-  const g = famMyDevice();
-  const on = !!(g && famUnterwegs(g));
-  return `<p class="kz-hint">${escapeHtml(kzT(on ? 'wayOn' : 'wayOff'))}</p>
-    ${kzBtn(on ? 'wayoff' : 'wayon', on ? escapeHtml(kzT('wayEnd')) : '🚶 ' + escapeHtml(kzT('wayStart')), '', 'kz-btn primary wide')}
-    ${kzBtn('sendloc', '📍 ' + escapeHtml(kzT('sendLocation')), '', 'kz-btn wide')}`;
+  return `<p class="kz-hint">${escapeHtml(kzT('sosHint'))}</p>${sosButtonHtml('shortcut', 'data-kzs="sos"')}`;
 }
 
 var KZ_SHEETS = {
@@ -287,7 +281,7 @@ var KZ_SHEETS = {
   einkauf: kzShopSheet, aufgabe: () => kzTaskSheet(false), putzplan: () => kzTaskSheet(true), termin: kzEventSheet, kochen: kzMealSheet,
   pflanzen: kzHomeSheet, vorrat: kzPantrySheet,
   ausgabe: () => kzExpenseSheet(false), einnahme: () => kzExpenseSheet(true), finanzen: kzFinanceSheet,
-  sos: kzSosSheet, unterwegs: kzWaySheet,
+  sos: kzSosSheet,
 };
 
 /* ---------- Window ---------- */
@@ -328,6 +322,7 @@ function kzSheetRender() {
     <div class="kz-sheet-foot">${kzBtn('open', escapeHtml(kzT('open')) + ' ›', '', 'kz-open')}</div>
   </div>`;
   if (a.addon && typeof a.sheetWire === 'function') { try { a.sheetWire(ov.querySelector('.kz-sheet-body'), kzSheetClose); } catch (e) { console.error('kurzfenster', a.id, e); } }
+  if (a.id === 'sos') sosBelowWire(ov.querySelector('.kz-sheet-body'), 'shortcut');
   kzSheetSchedule();
 }
 async function kzSheetOpen(id) {
@@ -342,9 +337,6 @@ async function kzSheetOpen(id) {
   ov.classList.remove('hidden');
   if (a.health) {
     await kzHealthReady();
-    if (kzSheetApp === id) kzSheetRender();
-  } else if (id === 'unterwegs' || id === 'sos') {
-    try { await famLoadStatus(); } catch (e) { /* offline */ }
     if (kzSheetApp === id) kzSheetRender();
   }
 }
@@ -386,9 +378,6 @@ function kzSheetAct(act, el) {
     case 'newexp': kzSheetClose(); openExpenseModal(); return;
     case 'newinc': kzSheetClose(); openExpenseModal({ preset: { amountText: '-' } }); return;
     case 'sos': famSosPress(); return;
-    case 'wayon': famSetUnterwegs(true, el).then(() => { if (kzSheetApp) kzSheetRender(); }); return;
-    case 'wayoff': famSetUnterwegs(false, el).then(() => { if (kzSheetApp) kzSheetRender(); }); return;
-    case 'sendloc': kzSendLocation(el); return;
   }
   kzSheetRender();
 }
@@ -405,17 +394,6 @@ function kzSheetKeepInputs() {
   document.querySelectorAll('#kzSheetOverlay input, #kzSheetOverlay textarea').forEach(i => { if (i.id) keep[i.id] = i.value; });
   kzSheetRender();
   Object.keys(keep).forEach(id => { const i = document.getElementById(id); if (i) i.value = keep[id]; });
-}
-async function kzSendLocation(btn) {
-  if (btn) btn.disabled = true;
-  try {
-    const pos = await famGetPosition();
-    if (!pos) { finShowToast(tk('loc.alarmCouldNotSent'), true); return; }
-    await famPost('standort', pos);
-    finShowToast(kzT('locationSent'));
-  } catch (e) {
-    finShowToast(e.message || tk('common.actionFailed'), true);
-  } finally { if (btn) btn.disabled = false; }
 }
 
 // Marks this file as loaded – the start check in index.html reports missing app files

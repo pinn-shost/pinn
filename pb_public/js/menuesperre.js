@@ -41,7 +41,7 @@ var mlsBusy = false;
 // Lockable areas inside a menu (since 1.168.0): view -> [[area id, text key]]; Home takes its names from HS_MODULES
 var MLS_SUBS = {
   // third entry: add-on the area belongs to (since 1.173.0) – only listed while it is switched on
-  familie: [['schule', 'school.title', 'schule'], ['tiere', 'pet.pets4', 'haustiere'], ['ortung', 'family.location3'], ['gesundheit', 'gh.title']],
+  familie: [['schule', 'school.title', 'schule'], ['tiere', 'pet.pets4', 'haustiere'], ['ortung', 'family.location3', 'ortung'], ['gesundheit', 'gh.title']],
   finanzen: [['ausgaben', 'fin.expenses'], ['sparen', 'fin.savings'], ['taschengeld', 'depot.pocketMoney'], ['vertraege', 'contract.contracts']],
   haus: [['maengel', ''], ['kosten', ''], ['zaehler', ''], ['wartung', ''], ['garten', '']],
 };

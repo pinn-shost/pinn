@@ -1042,7 +1042,7 @@ function openShoppingListModal(editId = null, opts = {}) {
   renderShoppingListModalStamm();
   renderShoppingStorePicker();
   updateShoppingListModalPreview();
-  ladenModalOpen(existing ? existing.id : '');
+  paCall('shops.editOpen', existing ? existing.id : ''); // address of the shop (add-on "Location", since 1.175.0)
   kasseListModalSetup(existing);
   document.getElementById('shoppingListModal').classList.remove('hidden');
 }
@@ -1065,7 +1065,7 @@ function saveShoppingListFromModal() {
     savedId = 'sl' + Date.now() + Math.random().toString(36).slice(2, 6);
     shoppingLists = [...shoppingLists, { id: savedId, name: draft.name, store: draft.store, domain: draft.domain, logo: draft.logo, kasse: kasseListModalValue(''), createdAt: Date.now() }];
   }
-  ladenModalSave(savedId, draft.name);
+  paCall('shops.editSave', savedId, draft.name);
   const wasStamm = savedId === shoppingStammladenId();
   if (shoppingListModalStamm) {
     if (!wasStamm || shoppingListModalStammMode !== shoppingMealTarget.mode) applyShoppingMealTarget(savedId, shoppingListModalStammMode);
@@ -1088,7 +1088,7 @@ function deleteShoppingListFromModal() {
   if (!confirm(msg)) return;
   shoppingItems = shoppingItems.filter(it => it.listId !== id);
   shoppingLists = shoppingLists.filter(l => l.id !== id);
-  ladenQueueDelete(id); // Remove the shop's address/place
+  paCall('shops.delete', id); // Remove the shop's address/place (add-on "Location")
   if (shoppingMealTarget.listId === id) {
     shoppingMealTarget = { ...shoppingMealTarget, listId: '' };
     syncPantryToShopping();

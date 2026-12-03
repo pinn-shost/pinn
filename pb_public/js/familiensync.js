@@ -104,7 +104,7 @@ async function persistState() {
   kassenCapture(); // note changed finance data of the fund shown
   areasCapture(collectFamilyState()); // every changed area is queued and sent separately (js/bereiche.js)
   // Shops: report open items per list to the server (delayed, only on change)
-  try { if (typeof ladenPlansSync === 'function') ladenPlansSync(false); } catch (e) { /* ignore */ }
+  try { paCall('shops.sync', false); } catch (e) { /* add-on "Location" */ }
   // When persistState returns, the changes are on the server (or queued on the device when offline)
   await areasSettle();
 }

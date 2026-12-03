@@ -3,6 +3,11 @@
    language other than German. One entry per version of PINN_CHANGELOG: t = title, p = points in the same order
    (null = no translation, the German text is shown). Older versions are not translated. */
 window.PINN_CHANGELOG_EN = {
+  "1.175": {"t": "Location becomes an add-on, SOS stays in pinn.", "p": [
+"Location is an add-on now (stage 3 of the split, part 3): family map, places, devices, \u201cI\u2019m on my way home\u201d, \u201cWhere are you?\u201d and the addresses of the shops. If you don\u2019t need it, switch it off under \u201cSettings \u2192 Add-ons\u201d \u2013 the tab \u201cLocation\u201d, the locations in the family tile and the profiles and the shortcut \u201cOn my way\u201d disappear.",
+"SOS stays a fixed part of pinn. and works without the add-on too: the SOS button is then under Family \u2192 Overview and in the shortcut \u201cSOS\u201d and sends the location of the browser along. A distress call from \u201cTraccar Client\u201d or a GPS tracker also arrives while the location is switched off.",
+"Nothing is lost for existing installations: the update sets the add-on up right away and keeps it switched on. Devices, places, shops, shares and running ways home stay, and so does the shortcut \u201cOn my way\u201d in its place.",
+"For add-ons: below the SOS button there is now a place add-ons may fill \u2013 for example with emergency numbers from the contacts (an idea from the community). The guide for developers on GitHub explains how."]},
   "1.174": {"t": "Vehicles becomes an add-on, the dashboard no longer keeps reloading", "p": [
 "Vehicles is an add-on now (stage 3 of the split, part 2). If you don\u2019t need vehicles, switch them off under \u201cSettings \u2192 Add-ons\u201d \u2013 the menu entry, the search and the vehicle choice in documents and contracts disappear.",
 "Nothing is lost for existing installations: the update sets the add-on up right away and keeps it switched on. Vehicles, log, bookings, documents and automatic tasks stay; while it is off, the data stays stored in Finance.",

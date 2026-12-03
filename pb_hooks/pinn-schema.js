@@ -68,7 +68,8 @@ function checks() {
         ["kurse", () => require(`${__hooks}/pinn-kurse.js`).ensureSchema()],
         ["rezepte", () => require(`${__hooks}/pinn-rezepte.js`).ensureSchema()],
         ["muell", () => require(`${__hooks}/pinn-muell.js`).ensureSchema()],
-        ["ortung", () => require(`${__hooks}/pinn-ortung.js`).ensureSchema()],
+        // SOS (core since 1.175.0; the collection "ortung" belongs to the add-on "Location" since then)
+        ["sos", () => require(`${__hooks}/pinn-sos.js`).ensureSchema()],
         ["smarthome", () => require(`${__hooks}/pinn-smarthome.js`).ensureSchema()],
         ["zuhause", () => require(`${__hooks}/pinn-zuhause.js`).ensureSchema()],
         ["gesundheit", () => require(`${__hooks}/pinn-gesundheit.js`).ensureSchema()],

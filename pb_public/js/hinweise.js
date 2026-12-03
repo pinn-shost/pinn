@@ -5,263 +5,22 @@
    Loaded right before js/ausblick.js (which stays last and starts the app with bootApp()).
 
    Contents (moved unchanged from index.html in 1.41.0, only the comments were translated):
-   - Shopping notice – "Going shopping?" banner when arriving at a shop (lp…)
-   - Way home – "I'm on my way home" banner, popup, map and SOS countdown (hw…)
+   - Stacking of the notices at the top and the SOS helpers (hwLayout, hwBannerOffset, hwSosVibrate, hwSosBrowserPos)
    - Bell (notices) – open expenses, family news, version news, swipe to dismiss (nt…)
-   - Shops with an address – places cache, offline queue, "Edit list" popup, planned shopping
-     trips reported to the server (laden…)
+   Since 1.175.0 part of the add-on "Location" (addons/ortung, js/heimweg.js, js/laeden.js): the shopping notice
+   ("Going shopping?", lp…), the way home ("I'm on my way home", hw…, also its cards in the bell) and the shops with an
+   address (laden…). The bell asks it through its services ("location.bell…", "shops.…").
    index.html only calls these functions later (when the user acts or from bootApp), never while
    it is still loading – that is why this file may come after the inline script. */
 
 /* ==========================================================
-   Shopping notice – "Going shopping?"
+   Notices at the top & SOS helpers
    ----------------------------------------------------------
-   - The shops come with the SOS query (/api/pinn/ortung/sos → laeden): all shops (shopping lists with an
-     address and the "Remind me on arrival" switch on) within whose radius the user's OWN phone is right now.
-     Only while you are there – not if you were there earlier in the day.
-   - A shop is only shown if there is something on its list – whether or not a shopping trip is planned.
-   - One shop: a tile across the full width. Two shops: the banner splits, one tile per shop with a link
-     to its list. Three or more: one tile with a link to the "Lists" page.
-   - × hides the notice for this visit (key: shop + arrival time). It is hidden on the "Lists" page.
-     The push message on arrival is sent by the server (pinn-ortung.js).
+   - Banners at the top stack below the header in this order: way home (#hwBanner) and shopping notice (#lpBanner) –
+     both from the add-on "Location" since 1.175.0, missing without it –, the outlook (#abBanner) and the bell notice.
+   - hwSosVibrate / hwSosBrowserPos: vibration and the location of the browser for the SOS buttons (core, js/familie.js;
+     the way-home popup of the add-on uses them too).
    ========================================================== */
-var LS_LP_DISMISS = 'pinn.ladenHinweisAus';
-var lpHere = [];
-function lpTake(body) {
-  lpHere = Array.isArray(body && body.laeden) ? body.laeden.filter(x => x && x.laden) : [];
-}
-function lpKey(x) { return String(x.laden) + '|' + String(Number(x.seit || 0)); }
-function lpDismissed() {
-  let o = {};
-  try { o = JSON.parse(localStorage.getItem(LS_LP_DISMISS) || '{}') || {}; } catch (e) { o = {}; }
-  return (o && typeof o === 'object') ? o : {};
-}
-function lpDismiss(keys) {
-  const o = lpDismissed();
-  const now = Date.now();
-  keys.forEach(k => { o[k] = now; });
-  Object.keys(o).forEach(k => { if (now - Number(o[k] || 0) > 2 * 24 * 60 * 60 * 1000) delete o[k]; });
-  try { localStorage.setItem(LS_LP_DISMISS, JSON.stringify(o)); } catch (e) { /* ignore */ }
-}
-function lpItems() {
-  if (!lpHere.length || !sosEnabled() || isCurrentUserGuest() || !isViewAllowed('einkauf')) return [];
-  if (currentView === 'einkauf') return [];
-  const hidden = lpDismissed();
-  return lpHere
-    .filter(x => getShoppingList(x.laden) && !hidden[lpKey(x)])
-    .map(x => ({ ...x, list: getShoppingList(x.laden), count: ladenOpenCount(x.laden) }))
-    .filter(x => x.count > 0);
-}
-function lpName(x) { return (x.list && x.list.name) || x.name || ''; }
-function lpRenderBanner() {
-  const b = document.getElementById('lpBanner');
-  if (!b) return;
-  const items = lpItems();
-  if (!items.length) {
-    if (!b.classList.contains('hidden')) { b.classList.add('hidden'); b.innerHTML = ''; try { hwLayout(); } catch (e) { /* ignore */ } }
-    return;
-  }
-  const tile = (attr, title, sub, ic) => `<button type="button" class="lp-tile" ${attr}>
-      <span class="lp-ic" aria-hidden="true">${ic}</span>
-      <span class="lp-txt"><span class="lp-t">${title}</span><span class="lp-s">${escapeHtml(sub)}</span></span>
-      <span class="lp-chev" aria-hidden="true">›</span>
-    </button>`;
-  let tiles;
-  if (items.length === 1) {
-    const x = items[0];
-    tiles = tile(`data-lplist="${escapeHtml(x.laden)}"`, escapeHtml(tk('bell.shop.youreAt', { shop: lpName(x) })), tk('bell.shop.itemsOnList', { n: x.count }), '🛒');
-  } else if (items.length === 2) {
-    tiles = items.map(x => tile(`data-lplist="${escapeHtml(x.laden)}"`, escapeHtml(lpName(x)), tk('bell.shop.items', { n: x.count }), '🛒')).join('');
-  } else {
-    tiles = tile('data-lpall="1"', escapeHtml(tk('bell.shop.nearby', { n: items.length })), tk('bell.shop.toLists') + ' · ' + items.map(lpName).join(', '), '🛍️');
-  }
-  const html = `<div class="lp-head"><span class="lp-q">${escapeHtml(tk('bell.shop.goingShopping'))}</span><button type="button" class="lp-x" data-lpx="1" aria-label="${escapeHtml(tk('bell.shop.dismiss'))}">×</button></div>
-    <div class="lp-tiles">${tiles}</div>`;
-  b.dataset.keys = items.map(lpKey).join(',');
-  const wasHidden = b.classList.contains('hidden');
-  if (b.innerHTML !== html) b.innerHTML = html;
-  b.classList.remove('hidden');
-  if (wasHidden) { try { if (navigator.vibrate) navigator.vibrate(60); } catch (e) { /* ignore */ } }
-  try { hwLayout(); } catch (e) { /* ignore */ }
-}
-(function lpWire() {
-  const b = document.getElementById('lpBanner');
-  if (!b) return;
-  b.addEventListener('click', (e) => {
-    if (e.target.closest('[data-lpx]')) {
-      e.stopPropagation();
-      lpDismiss(String(b.dataset.keys || '').split(',').filter(Boolean));
-      lpRenderBanner();
-      return;
-    }
-    const one = e.target.closest('[data-lplist]');
-    if (one) { ntOpenLink('/?liste=' + encodeURIComponent(one.dataset.lplist)); return; }
-    if (e.target.closest('[data-lpall]')) {
-      if (!isViewAllowed('einkauf')) return;
-      setView('einkauf');
-      try { if (currentShoppingListId || currentShoppingPlanTaskId) showShoppingOverview(); } catch (err) { /* ignore */ }
-    }
-  });
-  window.addEventListener('resize', () => { if (!b.classList.contains('hidden')) { try { hwLayout(); } catch (e) { /* ignore */ } } });
-})();
-
-/* ==========================================================
-   Way home – "I'm on my way home"
-   ----------------------------------------------------------
-   - The data comes with the SOS query (/api/pinn/ortung/sos → heimwege, zuhause): running trips home
-     with current location, address and distance to home (as the crow flies), plus the ones ended in
-     the last hour (arrived / ended).
-   - A notice (banner) appears at the top. Tapping opens the popup. "Close" keeps a running trip home
-     in the banner, arrivals that were looked at disappear. The × removes everything the banner is
-     currently reporting at once (on this device, until a new trip home starts or someone arrives).
-     The push message "… has arrived home" opens the popup directly.
-     All trips home can always be opened from the bell.
-   - Family: map with everyone who is on the way, address, time, distance, call/message per person
-     (mobile number from the emergency card). Emergency numbers are deliberately not shown here – they
-     only come with an SOS.
-   - The person themselves: SOS button (tapping starts a 3-second countdown, tapping again cancels;
-     then the same alarm as from "Traccar Client" – route /api/pinn/ortung/sos-ausloesen), family
-     contacts to call, emergency number 110 and "End way home".
-   ========================================================== */
-var LS_HW_DISMISS = 'pinn.heimwegAusgeblendet';
-var hwList = [];
-var hwHome = null;
-var hwOpenFlag = false;
-var hwForceId = '';
-var hwMap = null;
-var hwMapFree = false;
-var hwRenderedKey = '';
-var hwBusy = false;
-var HW_SOS_SEC = 3;         // Countdown before the SOS is sent (tap again = cancel)
-var hwSosUntil = 0;
-var hwSosTimer = null;
-var hwSosLastSec = 0;
-var hwSosSending = false;
-var hwSosError = '';
-
-function hwActive() { return hwList.filter(h => h.aktiv); }
-function hwDone() { return hwList.filter(h => !h.aktiv); }
-function hwIsMine(h) { const me = famMyMemberId(); return !!me && h.memberId === me; }
-function hwMember(h) { return memberById(h.memberId) || null; }
-function hwName(h) { const m = hwMember(h); return m ? memberLabelRaw(m) : (h.name || tk('lists.someone')); }
-function hwPhone(memberId) { return String((famPass(memberId) || {}).phone || '').trim(); }
-function hwKm(m) {
-  if (m == null || !isFinite(m)) return '';
-  if (PINN_REGION.imperial && PINN_REGION.imperial()) return PINN_REGION.fmtDist(m); // miles / feet
-  if (m < 1000) return (Math.round(m / 10) * 10) + ' ' + PINN_REGION.unit('m');
-  return (m < 10000 ? numDec((m / 1000).toFixed(1)) : Math.round(m / 1000)) + ' ' + PINN_REGION.unit('km');
-}
-function hwDur(min) {
-  const n = Math.max(1, Math.round(Number(min) || 0));
-  return n >= 60 ? tk('bell.durHM', { h: Math.floor(n / 60), m: n % 60 }) : tk('loc.durMin', { n });
-}
-function hwJoinNames(names) {
-  if (names.length <= 1) return names[0] || '';
-  return tk('bell.namesAnd', { a: names.slice(0, -1).join(', '), b: names[names.length - 1] });
-}
-// "… on the way home" for a list of names ("You" first if it is the own trip home)
-function hwOnWayTitle(names, mine) {
-  return mine ? tk('bell.hw.youAndOthersOnWay', { names: hwJoinNames(names) }) : tk('bell.hw.onWay', { n: names.length, names: hwJoinNames(names) });
-}
-function hwBannerKey(h) { return h.aktiv ? h.id : h.id + '|ende'; }
-
-/* ---------- Hide (×) – per device and family ---------- */
-function hwDismissed() {
-  try {
-    const o = JSON.parse(localStorage.getItem(LS_HW_DISMISS) || 'null');
-    return o && o.familie === ((currentUser() && currentUser().familie) || '') && o.ids && typeof o.ids === 'object' ? o.ids : {};
-  } catch (e) { return {}; }
-}
-function hwDismiss(keys) {
-  const ids = hwDismissed();
-  const now = Date.now();
-  keys.forEach(k => { ids[k] = now; });
-  Object.keys(ids).forEach(k => { if (now - Number(ids[k] || 0) > 2 * 24 * 3600 * 1000) delete ids[k]; });
-  try { localStorage.setItem(LS_HW_DISMISS, JSON.stringify({ familie: (currentUser() && currentUser().familie) || '', ids })); } catch (e) { /* ignore */ }
-}
-// Arrivals of the others in the last hour
-function hwArrivals() { return hwDone().filter(h => h.grund === 'angekommen' && !hwIsMine(h)); }
-// Everything the banner would report (running trips home and arrivals) – the × removes it all at once,
-// otherwise dismissing the running trip home was immediately followed by another person's arrival
-function hwPendingKeys() {
-  const hidden = hwDismissed();
-  return hwActive().concat(hwArrivals()).map(hwBannerKey).filter(k => !hidden[k]);
-}
-// What the banner currently shows: running trips home; otherwise arrivals of the others in the last hour
-function hwBannerItems() {
-  if (!sosEnabled()) return [];
-  const hidden = hwDismissed();
-  const act = hwActive();
-  if (act.some(h => !hidden[hwBannerKey(h)])) return act;
-  return hwArrivals().filter(h => !hidden[hwBannerKey(h)]);
-}
-
-/* ---------- Data (from sosCheck) ---------- */
-function hwTake(body) {
-  hwList = Array.isArray(body && body.heimwege) ? body.heimwege : [];
-  hwHome = body && body.zuhause && isFinite(body.zuhause.lat) ? body.zuhause : null;
-}
-function hwApply() {
-  hwRenderBanner();
-  try { ntRefresh(); } catch (e) { /* bell not ready yet */ }
-  if (hwOpenFlag) {
-    if (hwList.length) hwRender(); else hwClose();
-    return;
-  }
-  if (hwForceId) {
-    const want = hwForceId;
-    hwForceId = '';
-    if (hwList.some(h => h.id === want) || hwActive().length) hwOpen(want);
-  }
-}
-
-/* ---------- Banner ---------- */
-function hwRenderBanner() {
-  const b = document.getElementById('hwBanner');
-  if (!b) return;
-  const items = hwBannerItems();
-  if (!items.length) { b.classList.add('hidden'); hwLayout(); return; }
-  const active = items[0].aktiv;
-  const mine = items.find(hwIsMine);
-  const others = items.filter(h => !hwIsMine(h));
-  let title, sub;
-  if (active) {
-    if (mine && !others.length) {
-      title = '<b>' + escapeHtml(tk('bell.hw.youOnWay')) + '</b>';
-      sub = tk('bell.hw.familySeesContacts');
-    } else {
-      const names = (mine ? [tk('bell.you')] : []).concat(others.map(hwName));
-      title = ntK(mine ? 'bell.hw.youAndOthersOnWay' : 'bell.hw.onWay', { n: names.length, names: `<b>${escapeHtml(hwJoinNames(names))}</b>` });
-      if (others.length === 1) {
-        const h = others[0];
-        const parts = [];
-        if (h.entfernung != null) parts.push(tk('bell.hw.leftToHome', { dist: hwKm(h.entfernung) }));
-        if (h.aktuell && h.aktuell.zeit) parts.push(famAgo(h.aktuell.zeit));
-        else parts.push(tk('bell.hw.since', { time: sosClock(h.seit) }));
-        sub = parts.join(' · ');
-      } else {
-        sub = tk('bell.hw.tapMapCall');
-      }
-    }
-  } else {
-    title = '🏠 ' + ntK('bell.hw.arrived', { n: others.length, names: `<b>${escapeHtml(hwJoinNames(others.map(hwName)))}</b>` });
-    sub = others.length === 1 ? sosClock(others[0].ende) + ' · ' + tk('bell.hw.durOnWay', { dur: hwDur(others[0].minuten) }) : tk('bell.hw.tapDetails');
-  }
-  const avas = items.slice(0, 3).map(h => {
-    const m = hwMember(h);
-    return `<span class="fam-ava sm" style="--fam:${famAttr(famColor(m))}">${m ? famAvatarInner(m) : '<span class="fam-ava-in">🚶</span>'}</span>`;
-  }).join('');
-  b.classList.toggle('done', !active);
-  b.classList.toggle('mine', !!active && !!mine && !others.length);
-  b.style.setProperty('--hw', active ? famColor(hwMember(others[0] || mine)) : '#2F7D4F');
-  b.dataset.id = items[0].id;
-  b.innerHTML = `<span class="hw-avas">${avas}</span>
-    <span class="hw-txt"><span class="hw-t">${title}</span><span class="hw-s">${active ? '<span class="hw-walk" aria-hidden="true"><i></i><i></i><i></i></span>' : ''}${escapeHtml(sub)}</span></span>
-    <span class="hw-chev" aria-hidden="true">›</span>
-    <button type="button" class="hw-x" data-hwbanner="x" aria-label="${escapeHtml(tk('bell.removeNotice'))}">×</button>`;
-  b.classList.remove('hidden');
-  hwLayout();
-}
 // Banner below the header, the bell notice (if open) below it
 function hwLayout() {
   const header = document.querySelector('#appShell > header');
@@ -297,284 +56,7 @@ function hwBannerOffset() {
   return hw + lp + ab;
 }
 
-/* ---------- Popup ---------- */
-function hwOpen(id) {
-  if (!sosEnabled()) return;
-  if (!hwList.length) { hwForceId = id || 'x'; sosCheck(); return; }
-  hwOpenFlag = true;
-  hwRenderedKey = '';
-  hwMapFree = false;
-  document.getElementById('hwOverlay').classList.remove('hidden');
-  hwRender();
-  if (id) {
-    const h = hwList.find(x => x.id === id);
-    if (h && h.aktiv && h.aktuell && hwMap) { hwMapFree = true; hwMap.setView(Number(h.aktuell.lat), Number(h.aktuell.lon), 15); }
-  }
-  sosSchedule();
-}
-function hwClose() {
-  if (hwSosUntil) { hwSosStop(); finShowToast(tk('sos.cancelled')); }
-  hwOpenFlag = false;
-  hwRenderedKey = '';
-  if (hwMap) { hwMap.destroy(); hwMap = null; }
-  const ov = document.getElementById('hwOverlay');
-  if (ov) ov.classList.add('hidden');
-  const card = document.getElementById('hwCard');
-  if (card) card.innerHTML = '';
-  // Arrivals looked at in the popup are done – no need to dismiss them in the banner again.
-  // Running trips home stay in the banner.
-  const seen = hwArrivals().map(hwBannerKey);
-  if (seen.length) hwDismiss(seen);
-  hwRenderBanner();
-  sosSchedule();
-}
-function hwShowMap() { return hwActive().some(h => !hwIsMine(h) || h.aktuell); }
-function hwRender() {
-  const card = document.getElementById('hwCard');
-  if (!card) return;
-  const act = hwActive();
-  const mine = act.find(hwIsMine) || null;
-  const key = [act.map(h => h.id).join(','), hwDone().map(h => h.id).join(','), mine ? 'm' : '', hwShowMap() ? 'k' : ''].join('|');
-  if (hwRenderedKey !== key) {
-    if (hwMap) { hwMap.destroy(); hwMap = null; }
-    card.innerHTML = hwSkeleton();
-    hwRenderedKey = key;
-    if (hwShowMap()) requestAnimationFrame(hwAttachMap);
-  }
-  hwUpdate();
-}
-function hwSkeleton() {
-  const act = hwActive();
-  const mine = act.find(hwIsMine) || null;
-  const others = act.filter(h => !hwIsMine(h));
-  const lead = others[0] || mine || hwDone()[0] || null;
-  const m = lead ? hwMember(lead) : null;
-  let kicker, title;
-  if (!act.length) { kicker = '🏠 ' + tk('famTile.wayHome'); title = tk('bell.hw.allArrived'); }
-  else if (mine && !others.length) { kicker = '🚶 ' + tk('bell.hw.yourWayHome'); title = tk('bell.hw.youOnWay'); }
-  else {
-    const names = (mine ? [tk('bell.you')] : []).concat(others.map(hwName));
-    kicker = '🚶 ' + tk('famTile.wayHome');
-    title = hwOnWayTitle(names, !!mine);
-  }
-  const ava = `<span class="fam-ava" style="--fam:#fff">${m ? famAvatarInner(m) : '<span class="fam-ava-in">🚶</span>'}</span>`;
-  const canFam = isViewAllowed('familie');
-  return `
-    <div class="sos-head hw-head${act.length ? '' : ' done'}" style="--hw:${famAttr(act.length ? famColor(m) : '#2F7D4F')}">
-      ${ava}
-      <div class="min-w-0">
-        <div class="sos-kicker">${kicker}</div>
-        <div class="sos-title">${escapeHtml(title)}</div>
-        <div class="sos-sub" id="hwSub"></div>
-      </div>
-    </div>
-    <div class="sos-body">
-      ${mine ? '<div id="hwMine"></div>' : ''}
-      ${hwShowMap() ? `<div class="sos-map-slot"><div id="hwMapHost" class="fam-map-host"></div></div>` : ''}
-      <div id="hwPeople" class="flex flex-col gap-2"></div>
-      <div id="hwDoneList"></div>
-    </div>
-    <div class="sos-foot">
-      ${canFam ? `<button type="button" class="sos-btn-close" data-hwact="familie">${escapeHtml(tk('mainAdmin.family'))}</button>` : ''}
-      <button type="button" class="sos-btn-close" data-hwact="close">${escapeHtml(tk('common.close'))}</button>
-    </div>`;
-}
-// Fill the contents with the latest data (without rebuilding the map)
-function hwUpdate() {
-  const act = hwActive();
-  const mine = act.find(hwIsMine) || null;
-  const others = act.filter(h => !hwIsMine(h));
-  const sub = document.getElementById('hwSub');
-  if (sub) {
-    if (others.length === 1) sub.textContent = tk('bell.hw.since', { time: sosClock(others[0].seit) }) + (others[0].entfernung != null ? ' · ' + tk('bell.hw.leftCrow', { dist: hwKm(others[0].entfernung) }) : '');
-    else if (others.length > 1) sub.textContent = tk('bell.hw.peopleOnWay', { n: others.length });
-    else if (mine) sub.textContent = tk('bell.hw.since', { time: sosClock(mine.seit) }) + ' · ' + tk('bell.hw.familySeesLive');
-    else sub.textContent = tk('bell.hw.lastHour');
-  }
-  const mineBox = document.getElementById('hwMine');
-  if (mineBox && mine && !hwSosUntil && !hwSosSending) { mineBox.innerHTML = hwMineHtml(mine); hwSosPaint(); }
-  const people = document.getElementById('hwPeople');
-  if (people) people.innerHTML = others.map(hwPersonHtml).join('');
-  const doneBox = document.getElementById('hwDoneList');
-  if (doneBox) {
-    const done = hwDone();
-    doneBox.innerHTML = done.length ? `<div class="hw-sec">${escapeHtml(tk('loc.wayHomeEnded'))}</div>` + done.map(hwDoneHtml).join('') : '';
-  }
-  hwDrawMap();
-}
-function hwMineHtml(h) {
-  const me = famMyMemberId();
-  const seen = new Set();
-  const calls = [];
-  members.filter(m => m.id !== me && !famIsPet(m)).forEach(m => {
-    const ph = hwPhone(m.id);
-    const k = ph.replace(/[^\d+]/g, '');
-    if (!ph || seen.has(k)) return;
-    seen.add(k);
-    calls.push(`<a class="sos-call person hw-call" style="--hw:${famAttr(famColor(m))}" href="${famAttr(famTel(ph))}"><span class="ic">📞</span><b>${escapeHtml(memberLabel(m))}</b><span>${escapeHtml(ph)}</span></a>`);
-  });
-  // own emergency contacts from the emergency card
-  const own = famPass(me) || {};
-  (Array.isArray(own.contacts) ? own.contacts : []).forEach(c => {
-    const ph = String((c && c.phone) || '').trim();
-    const k = ph.replace(/[^\d+]/g, '');
-    if (!ph || seen.has(k)) return;
-    seen.add(k);
-    calls.push(`<a class="sos-call person hw-call" href="${famAttr(famTel(ph))}"><span class="ic">📞</span><b>${escapeHtml(c.name || tk('home.contact'))}</b><span>${escapeHtml(c.relation || ph)}</span></a>`);
-  });
-  const pol = regionNotruf().polizei;
-  calls.push(`<a class="sos-call police" href="tel:${escapeHtml(pol)}"><span class="ic">🚓</span><b>${escapeHtml(pol)}</b><span>${escapeHtml(tk('bell.hw.policeCall'))}</span></a>`);
-  const pos = h.aktuell;
-  return `<div class="hw-mine">
-      <div class="hw-mine-h">${pos ? `📍 ${escapeHtml(pos.adresse || (Number(pos.lat).toFixed(5) + ', ' + Number(pos.lon).toFixed(5)))}` : '📍 ' + escapeHtml(tk('bell.hw.noLocationYet'))}</div>
-      ${pos ? `<div class="sos-when">🕒 ${escapeHtml(sosClock(pos.zeit))}${pos.genau ? ` <span class="acc">(± ${escapeHtml(String(pos.genau))} m)</span>` : ''}${h.entfernung != null ? ' · 🏠 ' + escapeHtml(tk('bell.hw.left', { dist: hwKm(h.entfernung) })) : ''}</div>` : ''}
-      <button type="button" id="hwSosBtn" class="hw-sos" data-hwact="sos" aria-live="assertive">
-        <span class="hw-sos-fill"></span>
-        <span class="hw-sos-in"><span class="hw-sos-ic" data-sosic>SOS</span><span class="hw-sos-txt"><b data-sost>${escapeHtml(tk('bell.hw.sosTitle'))}</b><small data-soss>${escapeHtml(tk('bell.hw.sosSub'))}</small></span></span>
-      </button>
-      ${hwSosError ? `<div class="hw-sos-err">⚠️ ${escapeHtml(hwSosError)}</div>` : `<div class="hw-sos-note">${escapeHtml(tk('bell.hw.sosNote', { n: HW_SOS_SEC }))}</div>`}
-      <div class="hw-sec">${escapeHtml(tk('bell.hw.callFamily'))}</div>
-      <div class="hw-calls">${calls.join('')}</div>
-      ${calls.length === 1 ? `<p class="text-[11px] text-ink/50 mt-1">${escapeHtml(tk(famCanEdit() ? 'bell.hw.noPhonesEdit' : 'bell.hw.noPhones'))}</p>` : ''}
-      <button type="button" class="hw-end" data-hwact="ende">🏁 ${escapeHtml(tk('bell.hw.arrivedEnd'))}</button>
-    </div>`;
-}
-function hwPersonHtml(h) {
-  const m = hwMember(h);
-  const name = hwName(h);
-  const ph = hwPhone(h.memberId);
-  const c = h.aktuell;
-  const live = c && famNow() - Number(c.zeit || 0) < 2 * 60 * 1000;
-  const meta = [];
-  meta.push(escapeHtml(tk('bell.hw.since', { time: sosClock(h.seit) })));
-  if (c) meta.push(live ? '<span class="sos-live">' + escapeHtml(tk('family.live')) + '</span>' : escapeHtml(tk('bell.hw.updated', { ago: famAgo(c.zeit) })));
-  if (c && c.akku != null) meta.push('🔋 ' + escapeHtml(String(c.akku)) + ' %');
-  if (c && c.tempo) meta.push(escapeHtml(PINN_REGION.fmtSpeed(c.tempo)));
-  return `<div class="hw-person" style="--hw:${famAttr(famColor(m))}">
-      <div class="flex items-center gap-3">
-        <span class="fam-ava sm" style="--fam:${famAttr(famColor(m))}">${m ? famAvatarInner(m) : '<span class="fam-ava-in">🚶</span>'}</span>
-        <div class="min-w-0 flex-1">
-          <div class="text-sm font-semibold leading-snug">${escapeHtml(name)}</div>
-          <div class="text-[12.5px] leading-snug break-words">${c ? '📍 ' + escapeHtml(c.adresse || (Number(c.lat).toFixed(5) + ', ' + Number(c.lon).toFixed(5))) + (c.genau ? ` <span class="text-ink/45">(± ${escapeHtml(String(c.genau))} m)</span>` : '') : escapeHtml(tk('sos.locationStillUnknown'))}</div>
-          <div class="text-[11px] text-ink/55 leading-snug mt-0.5">${meta.join(' · ')}</div>
-        </div>
-        ${h.entfernung != null ? `<span class="hw-dist" title="${escapeHtml(tk('bell.hw.crowToHome'))}">🏠 ${escapeHtml(hwKm(h.entfernung))}</span>` : ''}
-      </div>
-      <div class="flex flex-wrap gap-2 mt-2.5">
-        ${ph ? `<a class="fz-mini-btn primary" href="${famAttr(famTel(ph))}">📞 ${escapeHtml(tk('bell.hw.callName', { name }))}</a>
-        <a class="fz-mini-btn" href="${famAttr('sms:' + ph.replace(/[^\d+]/g, ''))}">💬 ${escapeHtml(tk('bell.hw.message'))}</a>` : `<span class="text-[11px] text-ink/50 self-center">${escapeHtml(tk(famCanEdit() ? 'bell.hw.noPhoneEdit' : 'bell.hw.noPhone'))}</span>`}
-        ${c ? `<button type="button" class="fz-mini-btn" data-hwact="zeigen" data-hwid="${famAttr(h.id)}">📍 ${escapeHtml(tk('bell.hw.onMap'))}</button>` : ''}
-      </div>
-    </div>`;
-}
-function hwDoneHtml(h) {
-  const mine = hwIsMine(h);
-  const vals = { name: `<b>${escapeHtml(mine ? tk('bell.you') : hwName(h))}</b>`, time: escapeHtml(sosClock(h.ende)), dur: escapeHtml(hwDur(h.minuten)) };
-  const txt = h.grund === 'angekommen'
-    ? ntK(mine ? 'bell.hw.doneArrivedYou' : 'bell.hw.doneArrived', vals)
-    : ntK(mine ? 'bell.hw.doneEndedYou' : 'bell.hw.doneEnded', vals);
-  return `<div class="hw-done"><span>${h.grund === 'angekommen' ? '🏠' : '🏁'}</span><span>${txt}</span></div>`;
-}
-
-/* ---------- Map ---------- */
-function hwAttachMap() {
-  const host = document.getElementById('hwMapHost');
-  if (!host || hwMap) return;
-  hwMap = famCreateMap(host, { fitBtn: true, onFit: () => { hwMapFree = false; hwFit(); }, onUserMove: () => { hwMapFree = true; } });
-  hwMapFree = false;
-  const h = hwHome || famHomePoint();
-  if (h) hwMap.setView(Number(h.lat), Number(h.lon), 13); else hwMap.setView(51.1657, 10.4515, 6);
-  hwDrawMap();
-}
-function hwFit() {
-  if (!hwMap) return;
-  const pts = hwActive().filter(h => h.aktuell).map(h => [Number(h.aktuell.lat), Number(h.aktuell.lon)]);
-  const home = hwHome || famHomePoint();
-  if (home) pts.push([Number(home.lat), Number(home.lon)]);
-  if (pts.length) hwMap.fit(pts, 16);
-}
-function hwDrawMap() {
-  if (!hwMap) return;
-  const marks = [];
-  const circles = [];
-  const home = hwHome || famHomePoint();
-  if (home) {
-    marks.push({ lat: Number(home.lat), lon: Number(home.lon), html: '<div class="fm-place">🏠</div>', cls: 'is-place' });
-    circles.push({ lat: Number(home.lat), lon: Number(home.lon), r: Number(home.radius) || 150, color: '#2F7D4F', dash: true });
-  }
-  hwActive().filter(h => h.aktuell).forEach(h => {
-    const m = hwMember(h);
-    const c = h.aktuell;
-    const live = famNow() - Number(c.zeit || 0) < FAM_LIVE_MS;
-    marks.push({
-      id: h.id, lat: Number(c.lat), lon: Number(c.lon),
-      html: `<div class="fm-mk${live ? ' live' : ' stale'}" style="--fam:${famAttr(famColor(m))}">
-          <div class="fm-mk-ava">${m ? famAvatarInner(m) : '<span class="fam-ava-in">🚶</span>'}</div>
-          <div class="fm-mk-lbl">🚶 ${escapeHtml(hwIsMine(h) ? tk('bell.you') : hwName(h))}</div>
-        </div>`,
-    });
-    if (c.genau) circles.push({ lat: Number(c.lat), lon: Number(c.lon), r: Math.max(5, Number(c.genau)), color: famColor(m) });
-  });
-  hwMap.setMarkers(marks);
-  hwMap.setCircles(circles);
-  if (!hwMapFree) hwFit();
-}
-
-/* ---------- SOS from the way-home popup ---------- */
-function hwSosPaint() {
-  const b = document.getElementById('hwSosBtn');
-  if (!b) return;
-  const t = b.querySelector('[data-sost]'), sub = b.querySelector('[data-soss]'), ic = b.querySelector('[data-sosic]'), fill = b.querySelector('.hw-sos-fill');
-  b.classList.toggle('counting', !!hwSosUntil && !hwSosSending);
-  b.classList.toggle('sending', hwSosSending);
-  b.disabled = hwSosSending;
-  if (hwSosSending) {
-    ic.textContent = '📡'; t.textContent = tk('bell.hw.sending'); sub.textContent = tk('bell.hw.oneMoment');
-    fill.style.width = '100%';
-  } else if (hwSosUntil) {
-    const left = Math.max(0, hwSosUntil - Date.now());
-    ic.textContent = String(Math.max(1, Math.ceil(left / 1000)));
-    t.textContent = tk('bell.hw.alarmIn', { n: Math.max(1, Math.ceil(left / 1000)) });
-    sub.textContent = tk('bell.hw.tapCancel');
-    fill.style.width = Math.min(100, 100 - (left / (HW_SOS_SEC * 1000)) * 100).toFixed(1) + '%';
-  } else {
-    ic.textContent = 'SOS'; t.textContent = tk('bell.hw.sosTitle'); sub.textContent = tk('bell.hw.sosSub');
-    fill.style.width = '0';
-  }
-}
 function hwSosVibrate(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) { /* ignore */ } }
-function hwSosStop() {
-  clearInterval(hwSosTimer);
-  hwSosTimer = null;
-  hwSosUntil = 0;
-  hwSosPaint();
-}
-function hwSosPress() {
-  if (hwSosSending) return;
-  if (hwSosUntil) { hwSosStop(); hwSosVibrate(60); finShowToast(tk('sos.cancelled')); return; }
-  hwSosError = '';
-  const note = document.querySelector('#hwMine .hw-sos-err');
-  if (note) { note.className = 'hw-sos-note'; note.textContent = tk('bell.hw.tapCancelAlarm'); }
-  hwSosUntil = Date.now() + HW_SOS_SEC * 1000;
-  hwSosLastSec = HW_SOS_SEC;
-  hwSosVibrate(200);
-  hwSosPaint();
-  clearInterval(hwSosTimer);
-  hwSosTimer = setInterval(() => {
-    if (!hwSosUntil) return;
-    const left = hwSosUntil - Date.now();
-    if (left <= 0) {
-      clearInterval(hwSosTimer);
-      hwSosTimer = null;
-      hwSosUntil = 0;
-      hwSosSend();
-      return;
-    }
-    const sec = Math.ceil(left / 1000);
-    if (sec !== hwSosLastSec) { hwSosLastSec = sec; hwSosVibrate(150); }
-    hwSosPaint();
-  }, 100);
-}
 // Location from the browser only if it is already allowed (no prompt in an emergency), at most 2.5 seconds
 async function hwSosBrowserPos() {
   try {
@@ -591,148 +73,22 @@ async function hwSosBrowserPos() {
     });
   } catch (e) { return null; }
 }
-async function hwSosSend() {
-  hwSosSending = true;
-  hwSosPaint();
-  let failed = '';
-  let id = '';
-  if (navigator.onLine === false) {
-    failed = tk('loc.noConnectionPinnAlarm');
-  } else {
-    const pos = await hwSosBrowserPos();
-    try {
-      const r = await famPost('sos-ausloesen', pos || {});
-      id = (r && r.id) || '';
-    } catch (e) {
-      failed = e.message || tk('loc.alarmCouldNotSent');
-    }
-  }
-  hwSosSending = false;
-  if (failed) {
-    hwSosError = failed;
-    hwSosVibrate([400, 120, 400]);
-    const mine = hwActive().find(hwIsMine);
-    const box = document.getElementById('hwMine');
-    if (box && mine) { box.innerHTML = hwMineHtml(mine); hwSosPaint(); } else hwSosPaint();
-    const pol = regionNotruf().polizei;
-    if (confirm(failed + '\n\n' + tk('sos.callPoliceNow', { number: pol }))) location.href = 'tel:' + pol;
-    return;
-  }
-  hwSosError = '';
-  hwSosVibrate([300, 100, 300]);
-  finShowToast(tk('loc.alarmSentFamilyHas'));
-  hwClose();
-  sosStarted = true;
-  if (id) sosForceId = id;
-  await sosCheck();
-}
-
-/* ---------- End your own way home ---------- */
-async function hwEndMine(btn) {
-  if (hwBusy) return;
-  if (!confirm(tk('bell.hw.endConfirm'))) return;
-  hwBusy = true;
-  if (btn) btn.disabled = true;
-  try {
-    await famPost('unterwegs', { an: false });
-    finShowToast(tk('loc.wayHomeEnded'));
-    if (currentView === 'familie') famLoadStatus().then(() => famRefreshLive()).catch(() => {});
-    await sosCheck();
-  } catch (e) {
-    finShowToast(e.message || tk('bell.noConnectionRetry'), true);
-    if (btn) btn.disabled = false;
-  } finally {
-    hwBusy = false;
-  }
-}
-
-/* ---------- Start & wiring ---------- */
-// From the push message: /?heimweg=<ID> opens the popup
-function hwReadUrl() {
-  let id = '';
-  try { id = new URLSearchParams(location.search).get('heimweg') || ''; } catch (e) { id = ''; }
-  if (!id) return;
-  hwForceId = id;
-  try {
-    const q = new URLSearchParams(location.search);
-    q.delete('heimweg');
-    const rest = q.toString();
-    history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
-  } catch (e) { /* ignore */ }
-}
-(function wireHeimweg() {
-  const banner = document.getElementById('hwBanner');
-  const overlay = document.getElementById('hwOverlay');
-  const card = document.getElementById('hwCard');
-  if (!banner || !overlay || !card) return;
-  banner.addEventListener('click', (e) => {
-    if (e.target.closest('[data-hwbanner="x"]')) {
-      e.stopPropagation();
-      hwDismiss(hwPendingKeys());
-      hwRenderBanner();
-      finShowToast(tk('bell.removedToast'));
-      return;
-    }
-    hwOpen(banner.dataset.id || '');
-  });
-  overlay.addEventListener('click', (e) => { if (e.target === overlay) hwClose(); });
-  card.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-hwact]');
-    if (!b) return;
-    switch (b.dataset.hwact) {
-      case 'close': hwClose(); break;
-      case 'ende': hwEndMine(b); break;
-      case 'sos': hwSosPress(); break;
-      case 'familie': hwClose(); setView('familie'); break;
-      case 'zeigen': {
-        const h = hwList.find(x => x.id === b.dataset.hwid);
-        if (h && h.aktuell && hwMap) {
-          hwMapFree = true;
-          hwMap.setView(Number(h.aktuell.lat), Number(h.aktuell.lon), Math.max(hwMap.zoom(), 16));
-          const slot = card.querySelector('.sos-map-slot');
-          if (slot) slot.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-        }
-        break;
-      }
-    }
-  });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && hwOpenFlag && !sosOpenId) hwClose(); });
-  window.addEventListener('resize', hwLayout);
-  // Notification "… is on the way home" tapped while pinn. is already open
-  try {
-    if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', (ev) => {
-      const d = ev.data || {};
-      if (d.type !== 'pinn-open') return;
-      let id = '';
-      try { id = new URL(d.url || '/', location.origin).searchParams.get('heimweg') || ''; } catch (e) { id = ''; }
-      if (!id || !sosEnabled()) return;
-      sosStarted = true;
-      hwForceId = id;
-      sosCheck();
-    });
-  } catch (e) { /* ignore */ }
-})();
 
 /* ==========================================================
-   Bell (notices) & shops with an address
+   Bell (notices)
    ----------------------------------------------------------
    - Bell to the right of the family name: open expenses of planned shopping trips (ticked off, but no
      amount booked yet – whether by hand, on another device or automatically in the shop) and news
      from the version log that have not been read on this device yet.
    - When the app opens (and after a longer break) a notice appears as long as expenses are missing.
-   - Shops: one or more addresses (branches) per shopping list (Lists → Edit list).
-     Stored as "shop" places in the location feature on the NAS (pinn-ortung.js, route /laden), so they
-     also show up under Family → Places. Without a connection the change is queued and sent later.
-   - Open "Plan shopping" tasks are reported to the server (/api/pinn/ortung/einkaeufe). If a phone stays
-     in the shop for "verweil" minutes (default 10), the server ticks off the task.
+   - Shops (add-on "Location" since 1.175.0, js/laeden.js): one or more addresses (branches) per shopping list
+     (Lists → Edit list). Open "Plan shopping" tasks are reported to the server; if a phone stays in the shop long enough,
+     the server ticks off the task (ntApplyAuto notes it here).
    - Family news (/api/pinn/hinweise, pb_hooks/pinn-hinweise.js): new items on shopping lists, new lists
      and entries, planned meals, new recipes, tasks and events of the others. Tapping opens the matching
      page, swipe/× removes, "Clear all" empties the bell.
      The server never reports gift lists and private lists.
    ========================================================== */
-var LS_LADEN_ORTE = 'pinn.ladenOrte';
-var LS_LADEN_QUEUE = 'pinn.ladenQueue';
-var LS_LADEN_SENT = 'pinn.ladenPlaeneGesendet';
 var LS_NT_SEEN = 'pinn.hinweise.gelesen';
 var LS_NT_HIDDEN_NEWS = 'pinn.hinweise.ausgeblendet';   // news dismissed one by one (versions)
 var LS_NT_HIDDEN_HW = 'pinn.hinweise.heimwegeWeg';      // dismissed trips home (ID + state)
@@ -751,12 +107,6 @@ var ntPanelOpen = false;
 var ntKnownPending = null;     // plan IDs that were already open (for the notice on new ones)
 var ntAutoAsked = new Set();   // plans for which the server has already been asked about "ticked off automatically"
 var ntHiddenAt = 0;
-var ladenSyncTimer = null;
-var ladenSyncBusy = false;
-var ladenFlushBusy = false;
-var ladenModalState = null;
-var ladenSearchTimer = null;
-var ladenSearchSeq = 0;
 
 /* ---------- small helpers ---------- */
 function ntFamily() { return (currentUser() && currentUser().familie) || ''; }
@@ -824,7 +174,10 @@ function ntClock(ms) {
   const t = tk('bell.clock', { time: d.toLocaleTimeString(sysLocale(), { hour: '2-digit', minute: '2-digit' }) });
   return d.toDateString() === new Date().toDateString() ? t : d.toLocaleDateString(sysLocale(), { day: '2-digit', month: '2-digit' }) + ', ' + t;
 }
-function ntDur(min) { return hwDur(min); }
+function ntDur(min) {
+  const n = Math.max(1, Math.round(Number(min) || 0));
+  return n >= 60 ? tk('bell.durHM', { h: Math.floor(n / 60), m: n % 60 }) : tk('loc.durMin', { n });
+}
 // Event suffix from the server ("Di 06.10., 14:00 Uhr") in the selected language
 function ntTerminZ(e) {
   const z = String((e && e.z) || '');
@@ -836,338 +189,7 @@ function ntTerminZ(e) {
   return tm ? tk('bell.dateAt', { date: day, time: tm[1] }) : day;
 }
 
-/* ==========================================================
-   Shops: places cache, queue, "Edit list" popup
-   ========================================================== */
-function ladenCacheFromStatus(st) {
-  if (!st || !Array.isArray(st.orte)) return;
-  ntWriteLs(LS_LADEN_ORTE, { orte: st.orte.filter(o => o && o.laden), at: Date.now() });
-}
-function ladenCachedPlaces() { const c = ntReadLs(LS_LADEN_ORTE); return c && Array.isArray(c.orte) ? c.orte : []; }
-function ladenQueueRead() { const q = ntReadLs(LS_LADEN_QUEUE); return q && q.ops && typeof q.ops === 'object' ? q.ops : {}; }
-function ladenQueueWrite(ops) { ntWriteLs(LS_LADEN_QUEUE, { ops }); }
-var LADEN_MAX_FILIALEN = 10;
-function ladenNewId() { let s = 'f'; const a = 'abcdefghijklmnopqrstuvwxyz0123456789'; for (let i = 0; i < 11; i++) s += a[Math.floor(Math.random() * a.length)]; return s; }
-// Queued save as a shop with branches (older format { ort } is converted)
-function ladenQueuedShop(listId, op) {
-  if (!op || op.op !== 'save') return null;
-  if (op.laden && Array.isArray(op.laden.filialen)) return op.laden;
-  const o = op.ort;
-  if (!o) return null;
-  const known = ladenCachedPlaces().find(x => x.laden === listId);
-  return {
-    laden: listId, name: o.name || tk('shop.list.shop'),
-    filialen: [{ id: o.id || (known ? known.id : '') || ladenNewId(), lat: o.lat, lon: o.lon, adresse: o.adresse || '' }],
-    verweil: o.verweil, abhaken: o.abhaken !== false, erledigtPush: o.erledigtPush !== false, erinnern: o.erinnern !== false, ankunft: !!o.ankunft,
-  };
-}
-// Places (branches) of a shop – queued changes take precedence over the server state
-function ladenPlacesFor(listId) {
-  if (!listId) return [];
-  const cached = ladenCachedPlaces().filter(o => o.laden === listId);
-  const q = ladenQueueRead()[listId];
-  if (!q) return cached;
-  const shop = ladenQueuedShop(listId, q);
-  if (!shop) return [];
-  return shop.filialen.map(f => ({
-    ...(cached.find(o => o.id === f.id) || {}),
-    id: f.id, laden: listId, name: shop.name, lat: f.lat, lon: f.lon, adresse: f.adresse || '',
-    verweil: shop.verweil, abhaken: shop.abhaken, erledigtPush: shop.erledigtPush, erinnern: shop.erinnern, ankunft: shop.ankunft,
-  }));
-}
-async function ladenRefreshCache() {
-  if (isCurrentUserGuest() || !ntFamily()) return false;
-  try {
-    const res = await apiFetch('/api/pinn/ortung/status', { cache: 'no-store' });
-    if (!res.ok) return false;
-    const body = await res.json().catch(() => null);
-    if (body && Array.isArray(body.orte)) { ladenCacheFromStatus(body); return true; }
-  } catch (e) { /* offline */ }
-  return false;
-}
-function ladenQueueSave(listId, shop) {
-  const ops = ladenQueueRead();
-  ops[listId] = { op: 'save', laden: shop, at: Date.now() };
-  ladenQueueWrite(ops);
-  ladenFlush();
-}
-function ladenQueueDelete(listId) {
-  if (!listId || isCurrentUserGuest()) return;
-  const ops = ladenQueueRead();
-  const known = ladenCachedPlaces().some(o => o.laden === listId);
-  if (!known && !ops[listId]) return; // never had an address
-  if (!known) delete ops[listId]; else ops[listId] = { op: 'del', at: Date.now() };
-  ladenQueueWrite(ops);
-  ladenFlush();
-}
-async function ladenFlush() {
-  if (ladenFlushBusy || isCurrentUserGuest() || !ntFamily()) return;
-  const ids = Object.keys(ladenQueueRead());
-  if (!ids.length) return;
-  ladenFlushBusy = true;
-  let sent = false;
-  try {
-    for (const listId of ids) {
-      const op = ladenQueueRead()[listId];
-      if (!op) continue;
-      let res;
-      const shop = ladenQueuedShop(listId, op);
-      try {
-        res = shop
-          ? await apiFetch('/api/pinn/ortung/laden', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(shop) })
-          : await apiFetch('/api/pinn/ortung/ort-loeschen', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ laden: listId }) });
-      } catch (e) { break; } // no connection - try again later
-      if (res.status === 404) break; // server files not installed yet
-      if (!res.ok && res.status !== 400 && res.status !== 403) break; // server not ready right now
-      if (!res.ok) {
-        const b = await res.json().catch(() => ({}));
-        finShowToast(tk('bell.shopAddrNotSaved', { error: b.error || tk('common.error') }), true);
-      }
-      const cur = ladenQueueRead();
-      if (cur[listId] && cur[listId].at === op.at) { delete cur[listId]; ladenQueueWrite(cur); }
-      sent = true;
-    }
-  } finally {
-    ladenFlushBusy = false;
-  }
-  if (sent) { await ladenRefreshCache(); ladenPlansSync(true); }
-}
-
-/* ---------- "Edit list" popup: address ---------- */
-function ladenModalOpen(listId) {
-  const block = document.getElementById('shoppingListAddrBlock');
-  if (!block) return;
-  const allowed = !isCurrentUserGuest();
-  block.classList.toggle('hidden', !allowed);
-  if (!allowed) { ladenModalState = null; return; }
-  const ps = ladenPlacesFor(listId);
-  ladenModalState = { listId, filialen: [], orig: ps, dirty: false, adding: false };
-  ladenModalFill(ps);
-  document.getElementById('shoppingListAddrInput').value = '';
-  document.getElementById('shoppingListAddrResults').innerHTML = '';
-  ladenModalRender();
-  // Reload the server state (e.g. changed on another device)
-  if (listId) ladenRefreshCache().then(ok => {
-    if (!ok || !ladenModalState || ladenModalState.listId !== listId || ladenModalState.dirty) return;
-    if (document.getElementById('shoppingListModal').classList.contains('hidden')) return;
-    const fresh = ladenPlacesFor(listId);
-    ladenModalState.orig = fresh;
-    ladenModalFill(fresh);
-    ladenModalRender();
-  });
-}
-function ladenModalFill(ps) {
-  if (!ladenModalState) return;
-  const list = (Array.isArray(ps) ? ps : []).filter(x => x && isFinite(Number(x.lat)) && isFinite(Number(x.lon)));
-  ladenModalState.filialen = list.map(x => ({ id: x.id || ladenNewId(), adresse: x.adresse || '', lat: Number(x.lat), lon: Number(x.lon) }));
-  ladenModalState.adding = false;
-  const p = list[0] || null;
-  document.getElementById('shoppingListAddrStay').value = String(p && p.verweil ? [5, 10, 15, 20, 30, 45, 60].reduce((a, b) => Math.abs(b - p.verweil) < Math.abs(a - p.verweil) ? b : a) : 10);
-  document.getElementById('shoppingListAddrDone').checked = !p || p.abhaken !== false;
-  document.getElementById('shoppingListAddrDonePush').checked = !p || p.erledigtPush !== false;
-  document.getElementById('shoppingListAddrRemind').checked = !p || p.erinnern !== false;
-  document.getElementById('shoppingListAddrArrive').checked = !!(p && p.ankunft);
-}
-function ladenModalRender() {
-  const st = ladenModalState;
-  if (!st) return;
-  const chosen = document.getElementById('shoppingListAddrChosen');
-  const n = st.filialen.length;
-  const has = n > 0;
-  const full = n >= LADEN_MAX_FILIALEN;
-  chosen.classList.toggle('hidden', !has);
-  document.getElementById('shoppingListAddrSearchWrap').classList.toggle('hidden', has && (!st.adding || full));
-  document.getElementById('shoppingListAddrAdd').classList.toggle('hidden', !has || st.adding || full);
-  document.getElementById('shoppingListAddrOpts').classList.toggle('hidden', !has);
-  const input = document.getElementById('shoppingListAddrInput');
-  input.placeholder = has ? tk('shop.addr.searchMore') : tk('shop.list.addressPlaceholder');
-  chosen.innerHTML = st.filialen.map((f, i) => `<div class="ntl-chosen">
-      <span class="text-lg leading-none">📍</span>
-      <span class="min-w-0 flex-1 text-sm leading-snug">${n > 1 ? `<span class="block text-[10px] uppercase tracking-wide text-ink/40">${escapeHtml(tk('shop.addr.branch', { n: i + 1 }))}</span>` : ''}${escapeHtml(f.adresse || tk('shop.addr.mapOnly'))}</span>
-      <button type="button" class="fz-mini-btn" data-ladenact="remove" data-ladenidx="${i}" aria-label="${escapeHtml(tk('bell.removeAddress'))}">✕</button>
-    </div>`).join('');
-}
-async function ladenSearch(q) {
-  const box = document.getElementById('shoppingListAddrResults');
-  const seq = ++ladenSearchSeq;
-  if (String(q || '').trim().length < 3) { box.innerHTML = ''; return; }
-  box.innerHTML = '<p class="text-xs text-ink/40 px-1">' + escapeHtml(tk('shop.addr.searching')) + '</p>';
-  try {
-    const res = await apiFetch('/api/pinn/ortung/suche?q=' + encodeURIComponent(q.trim()));
-    const body = await res.json().catch(() => ({}));
-    if (seq !== ladenSearchSeq) return;
-    const list = Array.isArray(body.treffer) ? body.treffer : [];
-    box.innerHTML = list.length
-      ? list.map((t, i) => `<button type="button" class="fz-pick-row text-xs" data-ladenhit="${i}">📍 <span class="min-w-0 flex-1">${escapeHtml(ntShortAddr(t.name))}</span></button>`).join('')
-      : `<p class="text-xs text-ink/40 px-1">${escapeHtml(res.status === 404 ? tk('shop.addr.noHook') : (body.error || tk('shop.addr.nothing')))}</p>`;
-    box._hits = list;
-  } catch (e) {
-    if (seq === ladenSearchSeq) box.innerHTML = '<p class="text-xs text-red-600 px-1">' + escapeHtml(tk('shop.addr.offline')) + '</p>';
-  }
-}
-function ladenModalSave(listId, name) {
-  const st = ladenModalState;
-  ladenModalState = null;
-  if (!st || isCurrentUserGuest() || !listId) return;
-  const orig = Array.isArray(st.orig) ? st.orig : [];
-  if (!st.filialen.length) {
-    if (orig.length) ladenQueueDelete(listId);
-    return;
-  }
-  const shop = {
-    laden: listId, name: String(name || tk('shop.list.shop')).slice(0, 40),
-    filialen: st.filialen.slice(0, LADEN_MAX_FILIALEN).map(f => ({ id: f.id, lat: f.lat, lon: f.lon, adresse: f.adresse || '' })),
-    verweil: Number(document.getElementById('shoppingListAddrStay').value) || 10,
-    abhaken: document.getElementById('shoppingListAddrDone').checked,
-    erledigtPush: document.getElementById('shoppingListAddrDonePush').checked,
-    erinnern: document.getElementById('shoppingListAddrRemind').checked,
-    ankunft: document.getElementById('shoppingListAddrArrive').checked,
-  };
-  if (orig.length) {
-    const o = orig[0];
-    const sameBranches = orig.length === shop.filialen.length && shop.filialen.every((f, i) => {
-      const x = orig[i];
-      return x && x.id === f.id && Number(x.lat) === Number(f.lat) && Number(x.lon) === Number(f.lon) && String(x.adresse || '') === f.adresse;
-    });
-    const same = sameBranches && orig.every(x => String(x.name || '') === shop.name)
-      && String(o.verweil == null ? 10 : o.verweil) === String(shop.verweil)
-      && (o.abhaken !== false) === shop.abhaken && (o.erledigtPush !== false) === shop.erledigtPush
-      && (o.erinnern !== false) === shop.erinnern && !!o.ankunft === shop.ankunft;
-    if (same) return;
-  }
-  ladenQueueSave(listId, shop);
-  const n = shop.filialen.length;
-  finShowToast(tk('shop.addr.saved', { n }));
-}
-(function wireLadenModal() {
-  const input = document.getElementById('shoppingListAddrInput');
-  const box = document.getElementById('shoppingListAddrResults');
-  if (!input || !box) return;
-  input.addEventListener('input', () => {
-    clearTimeout(ladenSearchTimer);
-    ladenSearchTimer = setTimeout(() => ladenSearch(input.value), 450);
-  });
-  input.addEventListener('keydown', (e) => {
-    if (e.key !== 'Enter' || e.isComposing) return;
-    e.preventDefault();
-    clearTimeout(ladenSearchTimer);
-    ladenSearch(input.value);
-  });
-  input.addEventListener('focus', () => {
-    // Keyboard: keep the field visible
-    setTimeout(() => { try { input.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { /* ignore */ } }, 300);
-  });
-  box.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-ladenhit]');
-    if (!b || !ladenModalState) return;
-    const t = (box._hits || [])[Number(b.dataset.ladenhit)];
-    if (!t) return;
-    const lat = Number(t.lat), lon = Number(t.lon);
-    const st = ladenModalState;
-    // Do not add the same branch twice
-    if (st.filialen.some(f => Math.abs(f.lat - lat) < 0.0002 && Math.abs(f.lon - lon) < 0.0002)) {
-      finShowToast(tk('shop.addr.duplicate'), true);
-      return;
-    }
-    if (st.filialen.length >= LADEN_MAX_FILIALEN) return;
-    st.filialen.push({ id: ladenNewId(), adresse: ntShortAddr(t.name), lat, lon });
-    st.adding = false;
-    st.dirty = true;
-    box.innerHTML = '';
-    input.value = '';
-    input.blur();
-    ladenModalRender();
-  });
-  document.getElementById('shoppingListAddrChosen').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-ladenact="remove"]');
-    if (!b || !ladenModalState) return;
-    const i = Number(b.dataset.ladenidx);
-    if (!(i >= 0)) return;
-    ladenModalState.filialen.splice(i, 1);
-    ladenModalState.dirty = true;
-    ladenModalRender();
-  });
-  // Another branch: show the search, pre-filled with the list's name
-  document.getElementById('shoppingListAddrAdd').addEventListener('click', () => {
-    if (!ladenModalState) return;
-    ladenModalState.adding = true;
-    ladenModalRender();
-    box.innerHTML = '';
-    input.value = document.getElementById('shoppingListNameInput').value.trim() + ' ';
-    input.focus();
-  });
-  ['shoppingListAddrStay', 'shoppingListAddrDone', 'shoppingListAddrDonePush', 'shoppingListAddrRemind', 'shoppingListAddrArrive'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.addEventListener('change', () => { if (ladenModalState) ladenModalState.dirty = true; });
-  });
-})();
-
-/* ---------- Report planned shopping trips to the server ---------- */
-function ladenPlansPayload() {
-  const stamm = shoppingStammladenId();
-  return shoppingPlans
-    .filter(p => !p.bookedAt)
-    .map(p => {
-      const t = aufgaben.find(a => a.id === p.id);
-      if (!t || t.done) return null;
-      const listen = p.listIds
-        .map(id => (id === SHOPPING_MEAL_LIST_ID ? stamm : id))
-        .filter(id => id && shoppingLists.some(l => l.id === id))
-        .filter((x, i, a) => a.indexOf(x) === i);
-      return listen.length ? { aufgabe: p.id, titel: String(t.title || '').slice(0, 120), listen } : null;
-    })
-    .filter(Boolean)
-    .sort((a, b) => (a.aufgabe < b.aufgabe ? -1 : 1));
-}
-// Open items per shopping list with a shop address – for "Going shopping?" on arrival.
-// Meal planning counts for the main shop unless it is shown there anyway.
-function ladenOpenCount(listId) {
-  let n = 0;
-  try { n = shoppingListSummary(listId).count; } catch (e) { n = 0; }
-  try {
-    if (listId === shoppingStammladenId() && !listHasRecipeItems(listId)) n += shoppingListSummary(SHOPPING_MEAL_LIST_ID).count;
-  } catch (e) { /* ignore */ }
-  return n;
-}
-function ladenOffenPayload() {
-  const withAddr = new Set(ladenCachedPlaces().map(o => o && o.laden).filter(Boolean));
-  const out = {};
-  shoppingLists.forEach(l => {
-    if (!l || !l.id || l.id === SHOPPING_MEAL_LIST_ID || !withAddr.has(l.id)) return;
-    const n = ladenOpenCount(l.id);
-    if (n > 0) out[l.id] = n;
-  });
-  return out;
-}
-function ladenPlansSync(force) {
-  clearTimeout(ladenSyncTimer);
-  ladenSyncTimer = setTimeout(() => ladenPlansSyncNow(!!force), force ? 50 : 1200);
-}
-async function ladenPlansSyncNow(force) {
-  try { lpRenderBanner(); } catch (e) { /* list changed: update the shopping notice at the top */ }
-  if (ladenSyncBusy || isCurrentUserGuest() || !ntFamily() || !pb.authStore.isValid) return;
-  const plaene = ladenPlansPayload();
-  const offen = ladenOffenPayload();
-  const json = JSON.stringify({ plaene, offen });
-  const last = ntReadLs(LS_LADEN_SENT);
-  if (!force) {
-    if (last && last.json === json && Date.now() - (last.at || 0) < 30 * 60 * 1000) return;
-    if (!last && !plaene.length && !Object.keys(offen).length) return;
-  }
-  ladenSyncBusy = true;
-  try {
-    const res = await apiFetch('/api/pinn/ortung/einkaeufe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ plaene, offen }) });
-    if (!res.ok) return;
-    const body = await res.json().catch(() => ({}));
-    ntWriteLs(LS_LADEN_SENT, { json, at: Date.now() });
-    if (Array.isArray(body.erledigt)) ntApplyAuto(body.erledigt);
-  } catch (e) {
-    /* offline - try again next time */
-  } finally {
-    ladenSyncBusy = false;
-  }
-}
-// Note shopping trips ticked off by the server on the plan (for the text in the bell)
+// Note shopping trips ticked off by the server (add-on "Location", js/laeden.js) on the plan (for the text in the bell)
 function ntApplyAuto(list) {
   let changed = false;
   shoppingPlans = shoppingPlans.map(p => {
@@ -1696,10 +718,6 @@ function ntOpenLink(url) {
   try {
     if (typeof paOpenLink === 'function' && paOpenLink(p)) return true; // links of add-ons (js/erweiterungen.js, since 1.171.0)
     if (g('ausblick')) { abOpen(/^[a-z]{2,20}$/.test(g('ausblick')) ? g('ausblick') : 'woche'); return true; } // week, month or a page of an add-on (since 1.172.0)
-    if (g('wobistdu')) {
-      if (!isCurrentUserGuest()) setTimeout(() => wbOpen(g('wobistdu')), 150);
-      return true;
-    }
     if (g('gesundheit')) {
       if (!isCurrentUserGuest()) ghOpenFromLink(g('gesundheit'), g('person'));
       return true;
@@ -1711,10 +729,6 @@ function ntOpenLink(url) {
     }
     if (g('sos')) {
       if (sosEnabled()) { sosStarted = true; sosForceId = g('sos'); sosCheck(); }
-      return true;
-    }
-    if (g('heimweg')) {
-      if (sosEnabled()) { sosStarted = true; hwForceId = g('heimweg'); sosCheck(); }
       return true;
     }
     if (g('hinweise')) {
@@ -1837,7 +851,7 @@ function ntOpenLink(url) {
 }
 // The bell opens these addresses itself on start (the others - ?sos, ?heimweg, ?kasse, ?vertrag,
 // ?dokument, ?pinnwand, ?familie - are already handled by their own sections during start-up)
-var NT_START_LINKS = ['packliste', 'wobistdu', 'gesundheit', 'geburtstag', 'haustier', 'urlaub', 'wetter', 'ausblick', 'ausgabe', 'fahrzeug', 'mitglied', 'aufgabe', 'termin', 'rezept', 'essen', 'vorrat', 'listen', 'einkauf', 'konto', 'leihe', 'abstimmung'];
+var NT_START_LINKS = ['packliste', 'gesundheit', 'geburtstag', 'haustier', 'urlaub', 'wetter', 'ausblick', 'ausgabe', 'fahrzeug', 'mitglied', 'aufgabe', 'termin', 'rezept', 'essen', 'vorrat', 'listen', 'einkauf', 'konto', 'leihe', 'abstimmung'];
 
 // Number on the bell: open expenses, running trips home, unread news and new family notices
 function ntUpdateBadge() {
@@ -1845,7 +859,7 @@ function ntUpdateBadge() {
   if (!btn) return { buys: [] };
   const buys = ntPurchases();
   const news = ntNews();
-  const hwN = ntHeimwege().filter(h => h.aktiv).length;
+  const hwN = Number(paCall('location.bellActive')) || 0; // running ways home (add-on "Location")
   const actN = ntActUnseen().length;
   const addN = typeof paNotices === 'function' ? paNotices().length : 0;
   const n = buys.length + news.length + hwN + actN + addN;
@@ -1873,7 +887,7 @@ function ntRefresh() {
   if (!buys.length) ntHideHint();
   // Was one of them ticked off automatically? Ask the server once
   const ask = buys.filter(b => !b.plan.auto && !ntAutoAsked.has(b.plan.id));
-  if (ask.length) { ask.forEach(b => ntAutoAsked.add(b.plan.id)); ladenPlansSync(true); }
+  if (ask.length) { ask.forEach(b => ntAutoAsked.add(b.plan.id)); paCall('shops.sync', true); }
   if (ntPanelOpen) ntRenderPanel();
 }
 function ntRing() {
@@ -1977,68 +991,6 @@ function ntNewsHtml(e) {
     <ul class="nt-pts">${(L.punkte || []).map(p => `<li class="t-${escapeHtml(p[0])}"><span>${sym[p[0]] || '·'}</span><span>${escapeHtml(p[1])}</span></li>`).join('')}</ul>
   </div>`;
 }
-// Trips home (running and ended in the last hour) – stay available here even if the banner was removed
-function ntHwKey(h) { return String(h.id) + ':' + (h.aktiv ? 'a' : 'e'); }
-function ntHeimwege() {
-  if (!(typeof sosEnabled === 'function' && sosEnabled())) return [];
-  const hidden = new Set(ntHiddenRead(LS_NT_HIDDEN_HW));
-  return hwList.filter(h => h && !hidden.has(ntHwKey(h)));
-}
-// Merge trips home of the same person on the same day into ONE card (the running or newest one
-// is in front, the others appear as times below it)
-function ntHwDay(h) {
-  const t = Number(h.aktiv ? h.seit : (h.ende || h.seit)) || Date.now();
-  return new Date(t).toDateString();
-}
-function ntHwTime(h) { return Number(h.aktiv ? h.seit : (h.ende || h.seit)) || 0; }
-function ntHwGroups() {
-  const map = new Map();
-  ntHeimwege().forEach(h => {
-    const k = (h.memberId || h.name || h.id) + '|' + ntHwDay(h);
-    if (!map.has(k)) map.set(k, []);
-    map.get(k).push(h);
-  });
-  return Array.from(map.values()).map(list => {
-    list.sort((a, b) => ((b.aktiv ? 1 : 0) - (a.aktiv ? 1 : 0)) || (ntHwTime(b) - ntHwTime(a)));
-    return { main: list[0], all: list };
-  }).sort((a, b) => ((b.main.aktiv ? 1 : 0) - (a.main.aktiv ? 1 : 0)) || (ntHwTime(b.main) - ntHwTime(a.main)));
-}
-function ntHwCardHtml(g) {
-  const h = g.main;
-  const m = hwMember(h);
-  const mine = hwIsMine(h);
-  const nm = escapeHtml(hwName(h));
-  let t, sub;
-  if (h.aktiv) {
-    t = mine ? escapeHtml(tk('bell.hw.youOnWay')) : ntK('bell.hw.nameOnWay', { name: nm });
-    sub = [tk('bell.hw.since', { time: ntClock(h.seit) }), h.entfernung != null ? tk('bell.hw.left', { dist: hwKm(h.entfernung) }) : '', h.aktuell && h.aktuell.adresse ? h.aktuell.adresse : ''].filter(Boolean).join(' · ');
-  } else {
-    t = h.grund === 'angekommen'
-      ? (mine ? escapeHtml(tk('bell.hw.youArrived')) : ntK('bell.hw.nameArrived', { name: nm }))
-      : (mine ? escapeHtml(tk('bell.hw.youEnded')) : ntK('bell.hw.nameEnded', { name: nm }));
-    sub = ntClock(h.ende) + (h.minuten ? ' · ' + tk('bell.hw.durOnWay', { dur: ntDur(h.minuten) }) : '');
-  }
-  // More trips home on the same day: count and times
-  let more = '';
-  if (g.all.length > 1) {
-    const today = new Date(ntHwTime(h)).toDateString() === new Date().toDateString();
-    const times = g.all.slice(1).sort((a, b) => ntHwTime(a) - ntHwTime(b)).map(x => ntClock(ntHwTime(x))).filter(Boolean);
-    more = (today ? tk('bell.hw.waysToday', { n: g.all.length }) : tk('bell.hw.waysThatDay', { n: g.all.length })) + (times.length ? ' · ' + tk('bell.hw.also', { times: times.join(', ') }) : '');
-  }
-  const key = g.all.map(ntHwKey).join(',');
-  return `<div class="nt-card hw${h.aktiv ? '' : ' done'}" style="--hw:${famAttr(h.aktiv ? famColor(m) : '#2F7D4F')}" data-ntact="hw" data-hwid="${famAttr(h.id)}" data-ntkey="hw:${famAttr(key)}" role="button" tabindex="0">
-    <button type="button" class="nt-del" data-ntact="del" aria-label="${escapeHtml(tk('bell.removeNotice'))}" title="${escapeHtml(tk('common.remove'))}">×</button>
-    <div class="flex items-center gap-2.5">
-      <span class="fam-ava sm" style="--fam:${famAttr(famColor(m))}">${m ? famAvatarInner(m) : '<span class="fam-ava-in">🚶</span>'}</span>
-      <div class="min-w-0 flex-1" data-no-i18n>
-        <div class="text-sm font-medium leading-snug">${h.aktiv ? '🚶 ' : (h.grund === 'angekommen' ? '🏠 ' : '🏁 ')}${t}</div>
-        <div class="text-[11px] text-ink/55 leading-snug truncate">${escapeHtml(sub)}</div>
-        ${more ? `<div class="text-[11px] text-ink/45 leading-snug">${escapeHtml(more)}</div>` : ''}
-      </div>
-      <span class="text-ink/30 text-xl leading-none">›</span>
-    </div>
-  </div>`;
-}
 function ntRenderPanel() {
   const el = ntPanelEl();
   // Do not redraw in the middle of a swipe gesture or during "Clear all"
@@ -2046,10 +998,10 @@ function ntRenderPanel() {
   ntRenderDeferred = false;
   const buys = ntPurchases();
   const news = ntNews();
-  const hws = ntHwGroups();
+  const hws = String(paCall('location.bellHtml') || ''); // ways home (add-on "Location": its section with the cards)
   const acts = ntActivities();
   const adds = typeof paNotices === 'function' ? paNotices() : []; // notices of add-ons (js/erweiterungen.js)
-  const any = buys.length || news.length || hws.length || acts.length || adds.length;
+  const any = buys.length || news.length || hws || acts.length || adds.length;
   let html = `<div class="nt-head">
       <span class="font-serif text-lg">${escapeHtml(tk('app.notifications'))}</span>
       <span class="flex items-center gap-1">
@@ -2057,9 +1009,7 @@ function ntRenderPanel() {
         <button type="button" class="nt-x" data-ntact="close" aria-label="${escapeHtml(tk('common.close'))}">×</button>
       </span>
     </div>`;
-  if (hws.length) {
-    html += `<div class="nt-sec">${escapeHtml(tk('famTile.wayHome'))}</div>` + hws.map(ntHwCardHtml).join('');
-  }
+  if (hws) html += hws;
   if (buys.length) {
     html += `<div class="nt-sec">${escapeHtml(tk('bell.sec.addExpenses'))}</div>` + buys.map(ntBuyCardHtml).join('');
   }
@@ -2097,7 +1047,7 @@ function ntPanelClick(e) {
       if (c && ntDismissAllowed(c)) ntAnimateOut(c, 1, () => ntDismissCommit(c.dataset.ntkey));
       break;
     }
-    case 'hw': ntClosePanel(); hwOpen(b.dataset.hwid || ''); break;
+    case 'hw': ntClosePanel(); paCall('location.openWayHome', b.dataset.hwid || ''); break;
     case 'act': ntActOpen(b.dataset.actid || ''); break;
     case 'addon': { const k = b.dataset.addonkey || ''; ntClosePanel(); if (typeof paNoticeOpen === 'function') paNoticeOpen(k); break; }
     case 'clear': e.stopPropagation(); ntClearAll(); break;
@@ -2339,9 +1289,7 @@ function ntStart() {
   ntRefresh();
   ntActFetch(true);
   if (!isCurrentUserGuest()) {
-    ladenFlush();
-    ladenPlansSync(true);
-    if (!ladenCachedPlaces().length) ladenRefreshCache();
+    paCall('shops.start'); // shops with an address (add-on "Location"): send what is queued, report the planned trips
   }
   // From a push message: ?hinweise=1 (enter amount) or ?liste=<ID> (arrived at the shop)
   const wantPanel = ntUrlParams.get('hinweise');
@@ -2415,12 +1363,12 @@ function ntStart() {
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') { ntHiddenAt = Date.now(); return; }
     if (!ntStarted) return;
-    ladenFlush();
+    paCall('shops.flush');
     ntActFetch(true);
     // After a longer break this counts like opening again: show open expenses again
     if (ntHiddenAt && Date.now() - ntHiddenAt > 10 * 60 * 1000) setTimeout(ntShowHint, 1500);
   });
-  window.addEventListener('online', () => { if (ntStarted) { ladenFlush(); ladenPlansSync(true); ntActFetch(true); } });
+  window.addEventListener('online', () => { if (ntStarted) { paCall('shops.flush'); paCall('shops.sync', true); ntActFetch(true); } });
   // Fetch family news regularly while pinn. is visible
   setInterval(() => { if (ntStarted && document.visibilityState === 'visible') ntActFetch(false); }, 90 * 1000);
 })();

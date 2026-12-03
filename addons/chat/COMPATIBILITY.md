@@ -40,6 +40,8 @@ IndexedDB of the keys, link `?chat=<room>`, shortcut id `chat`, globals `CHAT_*`
 `fzVehicle`, `fzVehicles`, `hsAfterChange`, `hsCanEdit`, `hsDefects`, `hsHomes`, `hsLinkDoc`, `hsName`, `i18nT`, `isAndroidDevice`,
 `isAppleMobile`, `isCurrentUserGuest`, `isViewAllowed`, `jumpToDayView`, `loadDocuments`, `memberById`, `members`, `newRecordId`,
 `openDocDetail`, `pb`, `persistState`, `pinboard`, `readAvatarPhotoFile`, `rooms`, `setView`, `vtOpenContract`, `tk`.
+Since pinn. 1.175.0 `famPlaces` and `famShowPoint` come from the add-on "Location" (`ortung`) – the chat checks them with `typeof` and
+`famOrtungAllowed()`, the map itself (`famCreateMap`, tiles `/api/pinn/ortung/kachel/…`) stays in pinn.
 Optional (only with the add-on `pinnwand`, checked with `chatBoardOn()`): `pwCreatePoll`, `pwVote`, `pwMyKeys`, `pwOpenNote`.
 
 ### 3. Server

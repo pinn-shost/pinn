@@ -26,38 +26,17 @@
        { birth, blood, height, weight, allergies, conditions, meds: [{ name, dose }], vaccinations,
          organDonor, livingWill, insurance, insuranceNo, doctor, doctorPhone, contacts: [{ name,
          relation, phone }], notes, species, chip, vet, vetPhone, updated, updatedBy }
-   - Location (server only, not for guest accounts): one shared map with everyone who shares
-     their location. Live locations (newer than 15 min.) blink red. Filter (chips),
-     follow (map follows the person) and trail of the last hours.
-     Known places (home, school …) with push on arrival/departure, "I'm on my way" with
-     automatic end when arriving home. The family's admins manage the devices.
-     Server: pb_hooks/ortung.pb.js + pinn-ortung.js. Phones send directly to pinn. (pinn. itself or
-     "Traccar Client" in the background); the Traccar container is only used for GPS trackers now.
-   - pinn. draws the map itself (OpenStreetMap tiles via the own server) – no third-party
-     program code is loaded.
+   - Location (map, devices, places, sharing, way home, "Where are you?") is the add-on "Location" (addons/ortung, since
+     1.175.0). The core asks it only through its services (provides "location.*", js/erweiterungen.js); without it the tab
+     "Location" is hidden and the location parts of the profiles, the passes and the family tile stay empty.
+   - SOS stays part of the core (safety): the SOS button (also without the add-on, then with the location of the browser),
+     the SOS popup with the map and the place below the SOS button for add-ons ("sos.below", e.g. emergency numbers).
+   - pinn. draws the map itself (famCreateMap, OpenStreetMap tiles via the own server, pb_hooks/karte.pb.js) – no third-party
+     program code is loaded. Used by the SOS popup, the add-on "Location" and the chat.
    ========================================================== */
-var FAM_POLL_MS = 15000;
-var FAM_POLL_FOLLOW_MS = 8000;
-var FAM_LIVE_MS = 15 * 60 * 1000;
-var LS_FAM_STATUS = 'pinn.famOrtung';
-var FAM_PLACE_EMOJIS = ['🏠', '🏫', '🏢', '🌳', '🐕', '🏥', '🛒', '⚽', '👵', '🏊', '🎵', '⛪', '🚉', '📍'];
 var FAM_BLOOD = ['', '0+', '0−', 'A+', 'A−', 'B+', 'B−', 'AB+', 'AB−'];
 var famDetailId = null;
-var famStatus = null;
-var famStatusErr = '';
-var famStatusLoading = false;
 var famSkew = 0;               // Clock difference server - device
-var famPollTimer = null;
-var famHidden = new Set();     // devices hidden on the map
-var famFollow = '';            // followed device
-var famTrailHours = 0;
-var famTrail = null;           // { geraet, punkte, at }
-var famFollowFree = false;     // moved/zoomed by hand while following: trail stays, map does not jump back
-var famSelected = '';          // tapped device (info line below the map)
-var famAddress = {};           // device ID -> { lat, lon, name }
-var famMap = null;
-var famMapHost = null;
-var famFitted = false;
 var famModalState = null;
 var famPickMap = null;
 
@@ -68,28 +47,11 @@ function famIsPet(m) { try { return lsIsPet(m); } catch (e) { return false; } }
 function famCanEdit() { return !isCurrentUserGuest() && !childLockActive(); }
 // AI (Gemini) switched on? Used by the add-ons "School & daycare" (photo of a timetable / letter) and Health (photo of a pack)
 function skKiOn() { return !!(typeof recipeKiStatus !== 'undefined' && recipeKiStatus && recipeKiStatus.aktiv); }
-function famOrtungAllowed() { return !isCurrentUserGuest(); }
-function famDevices() { return (famStatus && Array.isArray(famStatus.geraete)) ? famStatus.geraete : []; }
-function famDevice(id) { return famDevices().find(g => g.id === id) || null; }
-function famDeviceForMember(mid) {
-  const list = famDevices().filter(g => g.memberId === mid);
-  return list.filter(g => g.position).sort((a, b) => b.position.zeit - a.position.zeit)[0] || list[0] || null;
-}
-function famPlaces() { return (famStatus && Array.isArray(famStatus.orte)) ? famStatus.orte : []; }
-function famPlace(id) { return id ? (famPlaces().find(o => o.id === id) || null) : null; }
-function famHome() { return famPlaces().find(o => o.zuhause) || null; }
+// Location (add-on "ortung", since 1.175.0): only with the add-on and not for guest accounts
+function famOrtungAllowed() { return !isCurrentUserGuest() && typeof paHas === 'function' && paHas('location.devices'); }
 function famNow() { return Date.now() + famSkew; }
-function famIsLive(g) { return !!(g && g.teilen && g.position && famNow() - g.position.zeit < FAM_LIVE_MS); }
-function famUnterwegs(g) { return !!(g && famStatus && famStatus.unterwegs && famStatus.unterwegs[g.id]); }
 function famMyMemberId() { const m = currentMember(); return m ? m.id : ''; }
-function famMyDevice() {
-  const mid = famMyMemberId();
-  if (!mid) return null;
-  return famDevices().find(g => g.memberId === mid && g.typ === 'handy') || famDevices().find(g => g.memberId === mid) || null;
-}
 function famColor(m) { return (m && m.color && m.color !== 'transparent') ? m.color : '#00374A'; }
-function famDeviceColor(g) { const m = g ? memberById(g.memberId) : null; return famColor(m); }
-function famDeviceName(g) { const m = g ? memberById(g.memberId) : null; return m ? memberLabel(m) : (g ? g.name : ''); }
 function famAgo(ms) {
   if (!ms) return '';
   const d = Math.max(0, famNow() - ms);
@@ -133,80 +95,31 @@ function famCopyFallback(text, done) {
   try { document.execCommand('copy'); done(); } catch (e) { finShowToast(tk('family.copyingNotPossible'), true); }
   ta.remove();
 }
-function famOsmandUrl() { return location.origin + '/api/pinn/ortung/osmand'; }
-function famNewUniqueId() {
-  const abc = 'abcdefghjkmnpqrstuvwxyz23456789';
-  let s = '';
-  const arr = new Uint32Array(8);
-  try { crypto.getRandomValues(arr); } catch (e) { for (let i = 0; i < 8; i++) arr[i] = Math.floor(Math.random() * 1e9); }
-  for (let i = 0; i < 8; i++) s += abc[arr[i] % abc.length];
-  return 'pinn-' + s;
-}
 
-/* ---------- Server ---------- */
-async function famLoadStatus() {
-  if (!famOrtungAllowed()) { famStatus = null; return; }
-  if (famStatusLoading) return;
-  famStatusLoading = true;
-  try {
-    const res = await apiFetch('/api/pinn/ortung/status', { cache: 'no-store' });
-    const body = await res.json().catch(() => ({}));
-    if (res.status === 404) {
-      famStatusErr = tk('family.locationNotInstalledServer');
-      if (!famStatus) famStatus = { geraete: [], orte: [], unterwegs: {}, verbunden: false };
-    } else if (!res.ok) {
-      famStatusErr = body.error || tk('family.locationsNotRetrievableRight');
-    } else {
-      famStatus = body;
-      famStatusErr = '';
-      ladenCacheFromStatus(body); // Remember shops with an address for lists as well
-      try { pinnTeilenAusStatus(); } catch (e) { /* ignore */ }
-      if (body.jetzt) famSkew = Number(body.jetzt) - Date.now();
-      try { localStorage.setItem(LS_FAM_STATUS, JSON.stringify({ familie: (currentUser() && currentUser().familie) || '', data: body })); } catch (e) { /* ignore */ }
-    }
-  } catch (e) {
-    famStatusErr = tk('app.offline');
-    if (!famStatus) {
-      try {
-        const c = JSON.parse(localStorage.getItem(LS_FAM_STATUS) || 'null');
-        if (c && c.familie === ((currentUser() && currentUser().familie) || '')) famStatus = c.data;
-      } catch (e2) { /* ignore */ }
-    }
-  } finally {
-    famStatusLoading = false;
-  }
-  if (famFollow && famTrailHours) famLoadTrail(false);
-  famRefreshLive();
-  try { if (currentView === 'uebersicht') renderFamilyTile(); ofsRefreshSheet(); } catch (e) { /* overview not built yet */ }
+/* ---------- Location (add-on "ortung" since 1.175.0) ----------
+   The core asks the add-on only through its services; without it they return nothing. famStartPolling, famStopPolling,
+   famRefreshLive and famHomePoint keep their names: other parts of pinn. and the published add-on "Pets" call them. */
+function famStartPolling() { if (typeof paCall === 'function') paCall('location.startPolling'); }
+function famStopPolling() { if (typeof paCall === 'function') paCall('location.stopPolling'); }
+// Home for maps (SOS popup, way home): from the location data, otherwise from Settings → Home
+function famHomePoint() {
+  const p = typeof paCall === 'function' ? paCall('location.homePoint') : null;
+  if (p && isFinite(p.lat)) return p;
+  return homeInfo && isFinite(homeInfo.lat) ? homeInfo : null;
 }
-function famStartPolling() {
-  famStopPolling();
-  if (!famOrtungAllowed()) return;
-  const tick = async () => {
-    if (currentView !== 'familie' || !famPollWanted()) { famStopPolling(); return; }
-    if (document.visibilityState === 'visible') await famLoadStatus();
-    if (currentView !== 'familie') return;
-    const ms = (window.pinnRuhe && window.pinnRuhe()) ? 60 * 1000 : (famFollow ? FAM_POLL_FOLLOW_MS : FAM_POLL_MS);
-    famPollTimer = setTimeout(tick, ms);
-  };
-  tick();
-}
-// Back from sleep mode: refresh the map right away
-window.addEventListener('pinn-wach', () => { if (currentView === 'familie' && famPollTimer) famStartPolling(); });
-function famStopPolling() { clearTimeout(famPollTimer); famPollTimer = null; }
-async function famPost(path, payload) {
-  return postJson('/api/pinn/ortung/' + path, payload);
-}
-async function famLoadTrail(force) {
-  if (!famFollow || !famTrailHours) { famTrail = null; famDrawMap(); return; }
-  if (!force && famTrail && famTrail.geraet === famFollow && famTrail.hours === famTrailHours && Date.now() - famTrail.at < 60000) return;
-  try {
-    const r = await postJson('/api/pinn/ortung/spur', { geraet: famFollow, stunden: famTrailHours });
-    famTrail = { geraet: famFollow, hours: famTrailHours, punkte: Array.isArray(r.punkte) ? r.punkte : [], at: Date.now() };
-  } catch (e) {
-    famTrail = null;
-  }
-  famDrawMap();
+// Location card of a person (profile, emergency pass) and "live" marker – only with the add-on
+function famDetailLocHtml(m) { return (m && famOrtungAllowed() && paCall('location.memberCard', m)) || ''; }
+function famMemberLive(memberId) { return famOrtungAllowed() && paCall('location.memberLive', memberId) === true; }
+// Parts of the page that change with new locations or an SOS (without rebuilding the map)
+function famRefreshLive() {
+  if (currentView !== 'familie') return;
+  const grid = document.getElementById('famGrid');
+  if (grid) grid.innerHTML = members.map(famPersonHtml).join('');
+  const loc = document.getElementById('famDetailLoc');
+  if (loc && famDetailId) loc.innerHTML = famDetailLocHtml(memberById(famDetailId));
+  const ping = document.getElementById('famDetailPing');
+  if (ping && famDetailId) ping.classList.toggle('hidden', !famMemberLive(famDetailId));
+  if (typeof paCall === 'function') paCall('location.refreshLive');
 }
 
 /* ==========================================================
@@ -463,8 +376,7 @@ function famCreateMap(host, opts) {
 function renderFamily() {
   const pane = document.getElementById('famPane');
   if (!pane) return;
-  if (famTab === 'ortung' && !famOrtungAllowed()) famTab = 'uebersicht';
-  if ((famTab === 'schule' || famTab === 'tiere') && !famAddonTab(famTab)) famTab = 'uebersicht';
+  if ((famTab === 'schule' || famTab === 'tiere' || famTab === 'ortung') && !famAddonTab(famTab)) famTab = 'uebersicht';
   if (famDetailId && !memberById(famDetailId)) famDetailId = null;
   document.querySelectorAll('.fam-tab-btn').forEach(b => {
     b.classList.toggle('active', !famDetailId && b.dataset.famtab === famTab);
@@ -485,32 +397,25 @@ function renderFamily() {
   } else if (famTab !== 'uebersicht' && subLock(famTab)) {
     pane.innerHTML = mlsLockedPaneHtml('familie', famTab);
   } else if (famAddonTab(famTab)) {
-    // School & daycare, Pets (add-ons since 1.173.0): the add-on draws the tab and wires it itself
+    // School & daycare, Pets (add-ons since 1.173.0), Location (since 1.175.0): the add-on draws the tab and wires it itself
     pane.innerHTML = paCall('family.pane.' + famTab) || '';
     paCall('family.shown.' + famTab);
   } else if (famTab === 'gesundheit') {
     // Health (js/gesundheit.js, since 1.149.0) – replaces the former tab "Emergency"
     pane.innerHTML = (ghPersonId && memberById(ghPersonId)) ? ghPersonHtml(memberById(ghPersonId)) : ghPaneHtml();
-  } else if (famTab === 'ortung') {
-    pane.innerHTML = famOrtungHtml();
-    famAttachMap();
   } else {
     pane.innerHTML = famHomeHtml();
+    sosBelowWire(pane, 'family');
   }
   famRefreshLive();
 }
 
 function famPersonHtml(m) {
-  const g = famOrtungAllowed() ? famDeviceForMember(m.id) : null;
-  const live = famIsLive(g);
-  const pos = g && g.teilen ? g.position : null;
-  let sub = '';
-  if (g && famUnterwegs(g)) sub = tk('family.wayHome');
-  else if (g && !g.teilen) sub = tk('family.locationOff');
-  else if (pos) {
-    const pl = famPlace(pos.ort);
-    sub = (pl ? pl.emoji + ' ' + pl.name : (live ? tk('loc.statusOnTheWay') : tk('loc.statusLastSeen'))) + ' · ' + famAgo(pos.zeit);
-  } else if (famPass(m.id)) sub = tk('family.emergencyCard');
+  // location line and "live" marker from the add-on "Location" ({ live, sub } – sub empty: nothing to report)
+  const li = famOrtungAllowed() ? (paCall('location.personInfo', m) || null) : null;
+  const live = !!(li && li.live);
+  let sub = li && li.sub ? li.sub : '';
+  if (!sub && famPass(m.id)) sub = tk('family.emergencyCard');
   const sosA = sosActiveFor(m.id);
   if (sosA) sub = tk('family.sosActive');
   return `<button type="button" class="fam-person${sosA ? ' sos' : ''}" data-${sosA ? 'sosopen' : 'famopen'}="${famAttr(sosA ? sosA.id : m.id)}" style="--fam:${famAttr(famColor(m))}">
@@ -520,247 +425,11 @@ function famPersonHtml(m) {
   </button>`;
 }
 
-function famAttachMap() {
-  const slot = document.getElementById('famMapSlot');
-  if (!slot) return;
-  if (!famMapHost) {
-    famMapHost = document.createElement('div');
-    famMapHost.className = 'fam-map-host';
-    famMap = famCreateMap(famMapHost, {
-      fitBtn: true,
-      centerBtn: true,
-      onMarker: (id) => { famSelected = famSelected === id ? '' : id; famDrawMap(); famRenderInfo(); },
-      onTap: () => { if (famSelected) { famSelected = ''; famDrawMap(); famRenderInfo(); } },
-      // Moved/zoomed by hand while following: following and trail stay on, but the map no longer
-      // jumps back to the person – ◎ brings them back to the centre
-      onUserMove: () => { if (famFollow && !famFollowFree) { famFollowFree = true; if (famMap) famMap.showCenter(true); } },
-      onFit: () => { famFollowFree = !!famFollow; famFitAll(); famDrawMap(); },
-      onCenter: () => { famFollowFree = false; if (famMap) famMap.showCenter(false); famDrawMap(); },
-    });
-  }
-  slot.appendChild(famMapHost);
-  requestAnimationFrame(() => { if (famMap) famMap.render(); });
-}
 
-function famVisibleDevices() {
-  return famDevices().filter(g => g.teilen && g.position && !famHidden.has(g.id));
-}
-// Home for the map: from the location data, otherwise from Settings → Home
-function famHomePoint() {
-  if (famStatus && famStatus.zuhause && isFinite(famStatus.zuhause.lat)) return famStatus.zuhause;
-  const h = famHome();
-  if (h) return h;
-  return homeInfo && isFinite(homeInfo.lat) ? homeInfo : null;
-}
-// Map start: home in the centre, zoomed out far enough that everyone nearby (up to 30 km) is visible
-function famStartView() {
-  if (!famMap) return;
-  const home = famHomePoint();
-  if (!home) { famFitAll(); return; }
-  const hl = Number(home.lat), ho = Number(home.lon);
-  const pts = [[hl, ho]];
-  famVisibleDevices().forEach(g => {
-    const la = g.position.lat, lo = g.position.lon;
-    if (Math.abs(la - hl) > 0.3 || Math.abs(lo - ho) > 0.45) return;
-    pts.push([la, lo], [2 * hl - la, 2 * ho - lo]);
-  });
-  if (pts.length === 1) famMap.setView(hl, ho, 15);
-  else famMap.fit(pts, 16);
-}
-function famFitAll() {
-  if (!famMap) return;
-  const pts = famVisibleDevices().map(g => [g.position.lat, g.position.lon]);
-  const home = famHome();
-  if (!pts.length && home) pts.push([home.lat, home.lon]);
-  if (!pts.length) famPlaces().forEach(o => pts.push([o.lat, o.lon]));
-  if (pts.length) famMap.fit(pts, 16);
-  else famMap.setView(51.1657, 10.4515, 6);
-}
-function famMarkerHtml(g) {
-  const m = memberById(g.memberId);
-  const live = famIsLive(g);
-  const sosA = sosActiveFor(g.memberId);
-  return `<div class="fm-mk${live || sosA ? ' live' : ' stale'}${sosA ? ' sos' : ''}${famSelected === g.id ? ' sel' : ''}" style="--fam:${famAttr(famColor(m))}">
-    <div class="fm-mk-ava">${m ? famAvatarInner(m) : `<span class="fam-ava-in">${escapeHtml(g.emoji || '📍')}</span>`}</div>
-    <div class="fm-mk-lbl">${sosA ? '🆘 ' : ''}${escapeHtml(famDeviceName(g))}${famUnterwegs(g) ? ' 🚶' : ''}</div>
-  </div>`;
-}
-function famDrawMap() {
-  if (!famMap || !document.getElementById('famMapSlot')) return;
-  const devs = famVisibleDevices();
-  const placeMarks = famPlaces().map(o => ({ lat: o.lat, lon: o.lon, html: `<div class="fm-place">${escapeHtml(o.emoji || '📍')}</div>`, cls: 'is-place' }));
-  if (famPin) placeMarks.push({ lat: famPin.lat, lon: famPin.lon, html: `<div class="fm-place">📍</div><div class="fm-mk-lbl">${escapeHtml(famPin.label || tk('chat.loc.label'))}</div>`, cls: 'is-place' });
-  const devMarks = devs.slice().sort((a, b) => (a.id === famSelected) - (b.id === famSelected)).map(g => ({ id: g.id, lat: g.position.lat, lon: g.position.lon, html: famMarkerHtml(g) }));
-  famMap.setMarkers(placeMarks.concat(devMarks));
-  famMap.setCircles(famPlaces().map(o => ({ lat: o.lat, lon: o.lon, r: Number(o.radius) || 150, color: o.zuhause ? '#2F7D4F' : '#00374A', dash: !o.zuhause })));
-  const tr = famTrail && famTrail.geraet === famFollow && famTrailHours ? famTrail.punkte : [];
-  const g = famFollow ? famDevice(famFollow) : null;
-  const linePts = tr.map(p => [p[0], p[1]]);
-  if (g && g.position && linePts.length) linePts.push([g.position.lat, g.position.lon]);
-  famMap.setLine(linePts);
-  if (!g) famFollowFree = false;
-  famMap.showCenter(!!g && famFollowFree);
-  if (g && g.position) { if (!famFollowFree) famMap.setView(g.position.lat, g.position.lon, Math.max(famMap.zoom(), 15)); }
-  else if (!famFitted && famStatus && !famPin) { famFitted = true; famStartView(); }
-  if (famPin && famPinFocus) { famPinFocus = false; famMap.setView(famPin.lat, famPin.lon, 16); }
-}
 
-function famRenderChips() {
-  const wrap = document.getElementById('famChips');
-  if (!wrap) return;
-  const devs = famDevices().filter(g => g.teilen && g.position);
-  if (!devs.length) { wrap.innerHTML = ''; wrap.classList.add('hidden'); return; }
-  wrap.classList.remove('hidden');
-  const chips = devs.map(g => {
-    const m = memberById(g.memberId);
-    const on = !famHidden.has(g.id);
-    return `<button type="button" class="fz-filter-chip${on ? ' active' : ''}" data-famchip="${famAttr(g.id)}">${famIsLive(g) ? '<span class="fam-dot"></span>' : ''}${escapeHtml((m && m.avatar) ? m.avatar + ' ' : '')}${escapeHtml(famDeviceName(g))}</button>`;
-  }).join('');
-  const follow = `<select id="famFollowSel" class="fam-sel" aria-label="${escapeHtml(tk('family.followPerson'))}">
-      <option value="">${tk('family.follow')}</option>
-      ${devs.map(g => `<option value="${famAttr(g.id)}"${famFollow === g.id ? ' selected' : ''}>${escapeHtml(famDeviceName(g))}</option>`).join('')}
-    </select>`;
-  const trail = famFollow ? `<select id="famTrailSel" class="fam-sel" aria-label="${escapeHtml(tk('family.showTrail'))}">
-      ${[[0, tk('family.trailOff')], [1, tk('family.trailHours', { n: 1 })], [3, tk('family.trailHours', { n: 3 })], [8, tk('family.trailHours', { n: 8 })], [24, tk('family.trailHours', { n: 24 })]].map(([v, l]) => `<option value="${v}"${famTrailHours === v ? ' selected' : ''}>〰 ${l}</option>`).join('')}
-    </select>` : '';
-  wrap.innerHTML = follow + trail + chips;
-}
 
-function famRenderInfo() {
-  const box = document.getElementById('famInfo');
-  if (!box) return;
-  const g = famSelected ? famDevice(famSelected) : null;
-  if (famPin && !(g && g.position && g.teilen)) {
-    box.innerHTML = `<div class="fam-info"><div class="flex items-start gap-3"><div class="min-w-0 flex-1"><div class="font-medium text-sm">📍 ${escapeHtml(famPin.label || tk('chat.loc.label'))}</div><div class="text-xs text-ink/60 mt-0.5">${escapeHtml(tk('chat.loc.fromChat'))}</div></div></div><div class="flex flex-wrap gap-2 mt-2"><button type="button" class="fz-mini-btn" data-famact="pin-clear">${escapeHtml(tk('chat.loc.removePin'))}</button></div></div>`;
-    const clr = box.querySelector('[data-famact="pin-clear"]');
-    if (clr) clr.addEventListener('click', () => { famPin = null; famDrawMap(); famRenderInfo(); });
-    return;
-  }
-  if (!g || !g.position || !g.teilen) { box.innerHTML = ''; return; }
-  const p = g.position;
-  const pl = famPlace(p.ort);
-  const live = famIsLive(g);
-  const addr = famAddress[g.id] && Math.abs(famAddress[g.id].lat - p.lat) < 0.0002 && Math.abs(famAddress[g.id].lon - p.lon) < 0.0002 ? famAddress[g.id].name : '';
-  const facts = [
-    live ? ('<span class="text-red-600 font-medium">' + tk('family.live') + '</span>') : '',
-    famAgo(p.zeit),
-    p.akku != null ? (p.laedt ? '🔌 ' : '🔋 ') + p.akku + ' %' : '',
-    p.tempo ? '🏃 ' + PINN_REGION.fmtSpeed(p.tempo) : '',
-    p.genau ? '± ' + PINN_REGION.fmtSmall(p.genau) : '',
-  ].filter(Boolean).join(' · ');
-  const nav = isAppleMobile()
-    ? `https://maps.apple.com/?ll=${p.lat},${p.lon}&q=${encodeURIComponent(famDeviceName(g))}`
-    : `geo:${p.lat},${p.lon}?q=${p.lat},${p.lon}(${encodeURIComponent(famDeviceName(g))})`;
-  box.innerHTML = `<div class="fam-info">
-    <div class="flex items-start gap-3">
-      <div class="min-w-0 flex-1">
-        <div class="font-medium text-sm">${escapeHtml(famDeviceName(g))}${famUnterwegs(g) ? (' ' + tk('family.wayHome2')) : ''}</div>
-        <div class="text-xs text-ink/60 mt-0.5">${pl ? escapeHtml(pl.emoji + ' ' + pl.name) + ' · ' : ''}${facts}</div>
-        ${addr ? `<div class="text-xs text-ink/60 mt-1">📮 ${escapeHtml(addr)}</div>` : ''}
-      </div>
-    </div>
-    <div class="flex flex-wrap gap-2 mt-2">
-      <button type="button" class="fz-mini-btn${famFollow === g.id ? ' primary' : ''}" data-famact="follow" data-id="${famAttr(g.id)}">👁 ${famFollow === g.id ? tk('family.stopFollowing') : tk('family.follow2')}</button>
-      ${addr ? '' : `<button type="button" class="fz-mini-btn" data-famact="address" data-id="${famAttr(g.id)}">${tk('family.address')}</button>`}
-      <a class="fz-mini-btn" href="${famAttr(nav)}" target="_blank" rel="noopener">${tk('family.navigation')}</a>
-      ${memberById(g.memberId) ? `<button type="button" class="fz-mini-btn" data-famopen="${famAttr(g.memberId)}">${tk('family.profile')}</button><button type="button" class="fz-mini-btn" data-fampass="${famAttr(g.memberId)}">${tk('family.emergencyCard')}</button>` : ''}
-    </div>
-  </div>`;
-}
 
-function famRenderNote() {
-  const box = document.getElementById('famNote');
-  const stamp = document.getElementById('famStamp');
-  if (stamp) stamp.textContent = famStatusLoading && !famStatus ? tk('family.loading') : (famStatusErr === 'offline' ? tk('app.offline') : (famStatus ? (tk('family.updated') + ' ') + new Date().toLocaleTimeString(sysLocale(), { hour: '2-digit', minute: '2-digit' }) : ''));
-  if (!box) return;
-  const notes = [];
-  if (famStatusErr && famStatusErr !== 'offline') notes.push(['urgent', '⚠️', escapeHtml(famStatusErr)]);
-  else if (famStatusErr === 'offline') notes.push(['warn', '📴', tk('family.noConnectionServerShowing')]);
-  if (famStatus && famStatus.verbunden === false && famStatus.fehler && !famStatusErr) notes.push(['urgent', '⚠️', escapeHtml(famStatus.fehler)]);
-  else if (famStatus && famStatus.fehler && !famStatusErr && isCurrentUserAdmin()) notes.push(['warn', '🛰️', escapeHtml(famStatus.fehler)]);
-  if (famStatus && !famDevices().some(g => g.teilen && g.position)) {
-    notes.push(['', '⏳', tk('loc.noLocationsTapShare', { btn: '<b>' + tk('family.shareLocation') + '</b>' }) +
-      (isCurrentUserAdmin() ? ' ' + tk('loc.setupTrackersUnder', { btn: '<b>' + tk('family.location') + '</b>' }) : '')]);
-  }
-  if (famStatus && famDevices().length && !famPlaces().length && famCanEdit()) {
-    notes.push(['', '🏠', (tk('family.tipUnder') + ' <b>' + tk('family.places') + '</b> ' + tk('family.homeThenNotificationsArrival'))]);
-  }
-  box.innerHTML = notes.length ? `<div class="flex flex-col gap-2 mt-3">${notes.map(([cls, ic, t]) => `<div class="fz-note-box ${cls}"><span>${ic}</span><span class="text-xs leading-relaxed">${t}</span></div>`).join('')}</div>` : '';
-}
 
-// "until 6:30 pm" / "until you are home" / "until you stop it" – duration of a share
-function famShareUntil(g, du) {
-  if (!g || !g.teilen) return '';
-  if (g.endeZuhause) return du ? tk('loc.untilYouAreHome') : tk('loc.untilArrivalHome');
-  if (g.bis) {
-    const d = new Date(g.bis);
-    const heute = new Date().toDateString() === d.toDateString();
-    return tk('loc.untilTime', { time: (heute ? '' : d.toLocaleDateString(sysLocale(), { weekday: 'short', day: 'numeric', month: 'numeric' }) + ' ') + tk('cal.timeAt', { time: d.toLocaleTimeString(sysLocale(), { hour: '2-digit', minute: '2-digit' }) }) });
-  }
-  return du ? tk('loc.untilYouStop') : '';
-}
-function famMyPhone() {
-  const mid = famMyMemberId();
-  return mid ? (famDevices().find(g => g.memberId === mid && g.typ === 'handy') || null) : null;
-}
-function famRenderMine() {
-  const box = document.getElementById('famMine');
-  if (!box) return;
-  const mid = famMyMemberId();
-  if (!mid || !famStatus || isCurrentUserGuest()) { box.innerHTML = ''; return; }
-  const g = famMyPhone();
-  const unterwegs = famUnterwegs(g);
-  const dauerhaft = !!(g && g.teilen && !g.nurEinmal);
-  const einmal = !!(g && g.nurEinmal);
-  const p = g ? g.position : null;
-  const appFresh = !!(p && p.quelle === 'app' && famNow() - p.zeit < 30 * 60 * 1000);
-  const quelle = p ? (p.quelle === 'app' ? ' · ' + tk('loc.fromTraccar') : (p.quelle === 'pinn' || p.quelle === 'einmal') ? ' · ' + tk('loc.fromPinn') : '') : '';
-  const bis = famShareUntil(g, true);
-  let head;
-  if (dauerhaft) {
-    head = `<div class="flex items-start gap-2 mb-2"><span class="fam-dot" style="margin-top:6px"></span><div class="min-w-0">
-        <div class="text-sm font-medium">${tk('loc.youSendPermanently')}${bis ? ' · ' + escapeHtml(bis) : ''}</div>
-        <div class="text-[11px] text-ink/50 mt-0.5">${p ? (tk('family.lastTime') + ' ') + escapeHtml(famAgo(p.zeit)) + escapeHtml(quelle) : tk('loc.noLocationArrivedYet')} · ${tk('loc.nothingSentStanding')}</div>
-      </div></div>`;
-  } else if (einmal) {
-    head = `<p class="text-xs text-ink/60 mb-2">${tk('loc.sentOnceVisible', { ago: escapeHtml(famAgo(p.zeit)), until: escapeHtml(bis) })}</p>`;
-  } else {
-    head = `<p class="text-xs text-ink/55 mb-2">${tk('loc.familyDoesntSeeYou')}${g && g.zuletzt && g.zuletzt.quelle === 'app' && famNow() - g.zuletzt.zeit < 24 * 3600 * 1000 ? ' ' + tk('loc.traccarSetUpShownWhen') : ''}</p>`;
-  }
-  const bg = dauerhaft && !appFresh
-    ? `<div class="fz-note-box mb-2"><span>💤</span><span class="text-xs">${tk('loc.whilePinnOpen')}</span></div>`
-    : '';
-  box.innerHTML = `<div class="fam-card">
-    <div class="fz-h">${tk('family.myLocation')}</div>
-    ${head}
-    ${bg}
-    <label class="fz-check"><input type="checkbox" data-famact="dauerhaft"${dauerhaft ? ' checked' : ''} /><span>${tk('loc.sendPermanently')}<span class="block text-[11px] text-ink/45">${tk('loc.familySeesLiveDuration')}</span></span></label>
-    <label class="fz-check"><input type="checkbox" id="famMinePush"${famSharePushPref() ? ' checked' : ''} /><span>🔔 ${tk('loc.notifyFamilyPush')}<span class="block text-[11px] text-ink/45">${tk('loc.whenSwitchingOnSos')}</span></span></label>
-    <div class="flex flex-wrap gap-2">
-      <button type="button" class="fz-mini-btn primary" data-famact="einmal">📍 ${tk('loc.sendOnce')}</button>
-      ${dauerhaft ? '<button type="button" class="fz-mini-btn" data-famact="share">⏱ ' + tk('loc.changeDuration') + '</button>' : ''}
-      <button type="button" class="fz-mini-btn${unterwegs ? ' primary' : ''}" data-famact="unterwegs" data-an="${unterwegs ? '0' : '1'}">${unterwegs ? tk('family.endWayHome') : tk('family.imMyWayHome')}</button>
-      ${g ? `<button type="button" class="fz-mini-btn" data-famact="guide" data-id="${famAttr(g.id)}">⚙︎ ${tk('loc.backgroundApp')}</button>` : ''}
-    </div>
-    <button type="button" id="famSosBtn" class="fam-sos-btn${famSosUntil ? ' counting' : ''}" data-famact="sos">${famSosLabel()}</button>
-    ${unterwegs ? `<p class="text-[11px] text-ink/45 mt-2">${tk('family.familyHasBeenNotified')}</p>` : ''}
-  </div>`;
-}
-// Parts of the page that change with new locations (without rebuilding the map)
-function famRefreshLive() {
-  if (currentView !== 'familie') return;
-  const grid = document.getElementById('famGrid');
-  if (grid) grid.innerHTML = members.map(famPersonHtml).join('');
-  famRenderMine();
-  famRenderChips();
-  famDrawMap();
-  famRenderInfo();
-  famRenderNote();
-  const loc = document.getElementById('famDetailLoc');
-  if (loc && famDetailId) loc.innerHTML = famDetailLocHtml(memberById(famDetailId));
-  const ping = document.getElementById('famDetailPing');
-  if (ping && famDetailId) ping.classList.toggle('hidden', !famIsLive(famDeviceForMember(famDetailId)));
-}
 
 /* ---------- View emergency pass ---------- */
 // Weights are stored in kg; shown and typed in kg or lb depending on the region (see PINN_REGION.wTo / wFrom)
@@ -785,26 +454,6 @@ function famRow(label, value, extra) {
 }
 function famCallBtn(phone) {
   return phone ? `<a class="fz-mini-btn primary" href="${famAttr(famTel(phone))}">${tk('family.call')}</a>` : '';
-}
-function famDetailLocHtml(m) {
-  if (!m || !famOrtungAllowed()) return '';
-  const g = famDeviceForMember(m.id);
-  if (!g) return '';
-  const p = g.teilen ? g.position : null;
-  const pl = p ? famPlace(p.ort) : null;
-  const live = famIsLive(g);
-  const own = g.memberId === famMyMemberId();
-  const canToggle = own || isCurrentUserAdmin();
-  return `<div class="fam-card">
-    <div class="fz-h">${tk('family.location2')}</div>
-    <div class="text-sm">${!g.teilen ? tk('family.locationNotShared') : p ? `${live ? ('<span class="text-red-600 font-medium">' + tk('family.live') + '</span> · ') : ''}${pl ? escapeHtml(pl.emoji + ' ' + pl.name) + ' · ' : ''}${escapeHtml(famAgo(p.zeit))}${p.akku != null ? ' · 🔋 ' + p.akku + ' %' : ''}` : tk('family.noLocationReceivedYet')}</div>
-    ${famUnterwegs(g) ? ('<div class="text-xs text-ink/60 mt-1">' + tk('family.wayHome') + '</div>') : ''}
-    ${g.teilen && famShareUntil(g) ? `<div class="text-xs text-ink/60 mt-1">⏱ ${g.nurEinmal ? tk('loc.sentOnceVisibleUntil', { until: escapeHtml(famShareUntil(g)) }) : tk('loc.sharedUntil', { until: escapeHtml(famShareUntil(g)) })}</div>` : ''}
-    <div class="flex flex-wrap gap-2 mt-2">
-      ${p ? `<button type="button" class="fz-mini-btn primary" data-famact="showmap" data-id="${famAttr(g.id)}">${tk('family.showMap')}</button>` : ''}
-      ${canToggle ? `<label class="fz-check" style="margin:0;align-items:center"><input type="checkbox" data-famshare="${famAttr(g.id)}"${g.teilen && !g.nurEinmal ? ' checked' : ''} /><span>${tk('loc.sendPermanently')}</span></label>` : ''}
-    </div>
-  </div>`;
 }
 // Emergency numbers of the selected country (Settings → Language & region)
 function regionNotruf() {
@@ -857,7 +506,7 @@ function famDetailHtml(m) {
     <button type="button" class="self-start text-sm text-ink/55 hover:text-pine -mb-1" data-famact="back">‹ ${famPassFrom === 'profil' ? escapeHtml(memberLabel(m)) : tk('cal.back')}</button>
     <div class="fz-hero" style="--fz:${famAttr(color)}">
       ${bwBand(bwKey('person', m.id), '<div class="fam-band"><svg class="fam-ecg" viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 22 H105 L114 10 L124 34 L134 4 L146 30 L154 22 H300"></path></svg></div>')}
-      <div class="fam-hero-ava"><span class="fam-ava big" style="--fam:${famAttr(color)}">${famAvatarInner(m)}<span id="famDetailPing" class="fam-ping${famIsLive(famDeviceForMember(m.id)) ? '' : ' hidden'}"></span></span></div>
+      <div class="fam-hero-ava"><span class="fam-ava big" style="--fam:${famAttr(color)}">${famAvatarInner(m)}<span id="famDetailPing" class="fam-ping${famMemberLive(m.id) ? '' : ' hidden'}"></span></span></div>
       <div class="fam-hero-body">
         <div class="flex items-center gap-2 flex-wrap">
           <div class="font-serif text-xl">${escapeHtml(memberLabelRaw(m))}</div>
@@ -1051,527 +700,11 @@ function famClearPass() {
   renderFamily();
 }
 
-/* ---------- Setup: devices (admins) ---------- */
-function famOpenSetup() {
-  if (!isCurrentUserAdmin()) return;
-  const devs = famDevices();
-  const trackerWeg = devs.some(g => g.typ === 'tracker') && famStatus && famStatus.traccar && famStatus.traccar !== 'an';
-  const ok = famStatus && !famStatusErr && !trackerWeg;
-  const rows = devs.map(g => {
-    const m = memberById(g.memberId);
-    const p = g.position;
-    return `<div class="fz-pick-row">
-      <span class="fam-ava sm" style="--fam:${famAttr(famColor(m))}">${m ? famAvatarInner(m) : `<span class="fam-ava-in">${escapeHtml(g.emoji || '📍')}</span>`}</span>
-      <div class="min-w-0 flex-1">
-        <div class="text-sm font-medium truncate">${escapeHtml(famDeviceName(g))} <span class="text-ink/45 font-normal">· ${g.typ === 'tracker' ? tk('loc.gpsTracker') : tk('settings.display.phone')}</span></div>
-        <div class="text-[11px] text-ink/50 truncate">ID ${escapeHtml(g.uniqueId || '')} · ${!g.teilen ? tk('loc.sharingOff') : p ? escapeHtml(tk('loc.statusLastSeen')) + ' ' + escapeHtml(famAgo(p.zeit)) : tk('loc.noLocationYet')}</div>
-      </div>
-      <button type="button" class="fz-mini-btn" data-famact="guide" data-id="${famAttr(g.id)}">${tk('loc.instructions')}</button>
-      <button type="button" class="fam-x" data-famact="deldevice" data-id="${famAttr(g.id)}" aria-label="${escapeHtml(tk('loc.deleteDevice'))}">×</button>
-    </div>`;
-  }).join('');
-  famOpenModal(`
-    <h3 class="font-serif text-lg mb-1">${tk('loc.setUpLocation')}</h3>
-    <p class="text-xs text-ink/50 mb-3">${tk('loc.setupIntro')}</p>
-    <div class="fz-note-box ${ok ? 'ok' : 'warn'} mb-4"><span>${ok ? '✅' : '⚠️'}</span><span class="text-xs">${ok ? tk('loc.readyPhonesDirect') : escapeHtml(famStatusErr || (famStatus && famStatus.fehler) || tk('loc.trackersNeedContainer'))}</span></div>
-    <div class="fz-h">${tk('smart.devices')}</div>
-    <div class="flex flex-col gap-2 mb-3">${rows || ('<p class="text-xs text-ink/40">' + tk('loc.noDevicesYet') + '</p>')}</div>
-    <button type="button" class="px-4 py-2 rounded-lg bg-pine text-white text-sm font-medium" data-famact="adddevice">${tk('loc.addDevice')}</button>
-    ${devs.length ? `
-    <div class="fz-h mt-5">🆘 SOS</div>
-    <p class="text-xs text-ink/50 mb-2">${tk('loc.testSameProcessReal')}</p>
-    <div class="flex flex-wrap items-center gap-2 mb-2">
-      <select id="famSosTestDev" class="fam-sel">${devs.map(g => `<option value="${famAttr(g.id)}">${escapeHtml(famDeviceName(g))}</option>`).join('')}</select>
-      <button type="button" class="fz-mini-btn primary" data-famact="sostest">${tk('loc.sosTestMe')}</button>
-    </div>
-    <details id="famLogBox" class="fz-tool">
-      <summary class="text-sm font-medium py-1">${tk('loc.latestReportsFromPhones')}</summary>
-      <p class="text-[11px] text-ink/45 mt-1">${tk('loc.showsWhatTraccarClient')}</p>
-      <div id="famLogList" class="flex flex-col gap-1.5 mt-2 text-xs"></div>
-      <button type="button" class="fz-mini-btn mt-2" data-famact="reloadlog">${tk('loc.refresh')}</button>
-    </details>` : ''}
-    <details class="fz-tool mt-5">
-      <summary class="text-sm font-medium py-1">${tk('loc.serverData')}</summary>
-      <div class="text-xs text-ink/60 mt-2 leading-relaxed">
-        <div class="mb-1">${tk('loc.phonesTraccarDirect')}</div>
-        <div class="fam-copy"><code>${escapeHtml(famOsmandUrl())}</code><button type="button" class="fz-mini-btn" data-famcopy="${famAttr(famOsmandUrl())}">${tk('common.copy')}</button></div>
-        <div class="mt-3 mb-1">${tk('loc.trackerPorts')}</div>
-      </div>
-    </details>
-    <div class="flex justify-end mt-4"><button type="button" class="px-3 py-2 rounded-lg text-sm text-ink/60 hover:text-ink" data-famact="cancel">${tk('common.close')}</button></div>`);
-}
-// SOS test (only to me) and log of the latest alerts
-async function famSosTest(btn) {
-  const sel = document.getElementById('famSosTestDev');
-  if (btn) btn.disabled = true;
-  try {
-    const r = await postJson('/api/pinn/ortung/sos-test', { geraet: sel ? sel.value : '' });
-    finShowToast(r.push ? tk('loc.sosTestSent') : tk('loc.sosTestCreatedPush'));
-    famCloseModal();
-    sosStarted = true;
-    sosOpen(r.id);
-  } catch (e) {
-    finShowToast(e.message || tk('loc.sosTestNotPossible'), true);
-  } finally {
-    if (btn) btn.disabled = false;
-  }
-}
-async function famLoadOsmandLog() {
-  const box = document.getElementById('famLogList');
-  if (!box) return;
-  box.innerHTML = ('<span class="text-ink/40">' + tk('family.loading') + '</span>');
-  try {
-    const res = await apiFetch('/api/pinn/ortung/protokoll', { cache: 'no-store' });
-    const body = await res.json().catch(() => ({}));
-    if (res.status === 404) { box.innerHTML = ('<span class="text-red-600">' + tk('loc.serverDoesntHaveFunction') + '</span>'); return; }
-    if (!res.ok) throw new Error(body.error || tk('loc.notRetrievable'));
-    const list = Array.isArray(body.meldungen) ? body.meldungen : [];
-    if (!list.length) { box.innerHTML = '<span class="text-ink/45">' + tk('loc.noReportYet') + '</span>'; return; }
-    box.innerHTML = list.map(x => {
-      const t = new Date(x.zeit).toLocaleTimeString(sysLocale(), { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-      const tag = x.sos ? (x.fehler ? ('<span class="text-red-600 font-semibold">' + tk('loc.detectedError') + '</span>') : '<span class="text-red-600 font-semibold">' + tk('loc.sosDetected') + '</span>') : (x.alarm ? ('<span class="text-mustard font-semibold">' + tk('loc.alarmWithoutSos') + '</span>') : ('<span class="text-ink/45">' + tk('loc.location') + '</span>'));
-      return `<div class="fz-note-box ${x.sos ? 'urgent' : ''}" style="padding:6px 9px"><span class="flex-1 min-w-0">
-        <span class="font-medium">${escapeHtml(t)}</span> · ${escapeHtml(x.name || x.uid || tk('loc.unknown'))} · ${tag}${x.status ? ' · ' + tk('loc.response', { code: escapeHtml(String(x.status)) }) : ''}
-        ${x.alarm ? `<span class="block text-ink/55">${escapeHtml(x.alarm)}</span>` : ''}
-        ${x.fehler ? `<span class="block text-red-600">${escapeHtml(x.fehler)}</span>` : ''}
-        <span class="block text-ink/40 break-all">${tk('loc.fields', { felder: escapeHtml(x.felder || '–') })}</span>
-      </span></div>`;
-    }).join('');
-  } catch (e) {
-    box.innerHTML = `<span class="text-red-600">${escapeHtml(e.message || tk('common.error'))}</span>`;
-  }
-}
-document.addEventListener('toggle', (e) => {
-  if (e.target && e.target.id === 'famLogBox' && e.target.open) famLoadOsmandLog();
-}, true);
-function famOpenDeviceForm(preset) {
-  const used = new Set(famDevices().map(g => g.memberId + '|' + g.typ));
-  const typ = (preset && preset.typ) || 'handy';
-  const free = members.filter(m => !used.has(m.id + '|' + typ));
-  const mid = (preset && preset.memberId) || (free[0] && free[0].id) || (members[0] && members[0].id) || '';
-  famOpenModal2(`
-    <h3 class="font-serif text-lg mb-3">${tk('loc.addDevice2')}</h3>
-    <div class="fz-field"><label class="fz-lbl" for="famD_member">${tk('loc.whoBeingLocated')}</label>
-      <select id="famD_member" class="fz-in">${members.map(m => `<option value="${famAttr(m.id)}"${m.id === mid ? ' selected' : ''}>${escapeHtml((m.avatar ? m.avatar + ' ' : '') + memberLabel(m))}</option>`).join('')}</select></div>
-    <label class="fz-lbl">${tk('devices.device')}</label>
-    <div class="fz-grid2 mb-3">
-      <button type="button" class="fz-kind-btn py-2 text-sm${typ === 'handy' ? ' active' : ''}" data-famtyp="handy">${tk('settings.display.phone')}<br><span class="text-[11px] text-ink/50">${tk('loc.pinnOrTraccar')}</span></button>
-      <button type="button" class="fz-kind-btn py-2 text-sm${typ === 'tracker' ? ' active' : ''}" data-famtyp="tracker">${tk('loc.gpsTracker')}<br><span class="text-[11px] text-ink/50">${tk('loc.simContainer')}</span></button>
-    </div>
-    <div class="fz-field"><label class="fz-lbl" for="famD_uid">${typ === 'tracker' ? tk('loc.deviceIdImeiTracker') : tk('loc.deviceIdEnteredApp')}</label>
-      <div class="flex gap-2"><input id="famD_uid" class="fz-in" value="${famAttr(typ === 'handy' ? famNewUniqueId() : '')}" ${typ === 'tracker' ? 'inputmode="numeric" placeholder="15-stellige IMEI"' : ''} autocapitalize="off" autocorrect="off" spellcheck="false" />
-      ${typ === 'handy' ? ('<button type="button" class="fz-mini-btn" data-famact="newuid" aria-label="' + escapeHtml(tk('loc.newId')) + '">↻</button>') : ''}</div>
-      <p class="text-[11px] text-ink/45 mt-1">${typ === 'tracker' ? tk('loc.imeiTrackerPackagingComes') : tk('loc.idRandomLinksPhone')}</p></div>
-    <p id="famD_err" class="text-xs text-red-600 mb-2 hidden"></p>
-    <div class="flex justify-end gap-2 mt-2">
-      <button type="button" class="px-3 py-2 rounded-lg text-sm text-ink/60 hover:text-ink" data-famact="cancel2">${tk('common.cancel')}</button>
-      <button type="button" class="px-4 py-2 rounded-lg bg-pine text-white text-sm font-medium" data-famact="savedevice" data-typ="${typ}">${tk('common.add')}</button>
-    </div>`);
-}
-async function famSaveDevice(btn) {
-  const memberId = famVal('famD_member');
-  const m = memberById(memberId);
-  const err = document.getElementById('famD_err');
-  const typ = btn.dataset.typ === 'tracker' ? 'tracker' : 'handy';
-  btn.disabled = true;
-  try {
-    const r = await famPost('geraet', { memberId, name: m ? memberLabelRaw(m) : tk('devices.device'), emoji: (m && m.avatar) || '', typ, uniqueId: famVal('famD_uid') });
-    famCloseModal2();
-    await famLoadStatus();
-    famOpenSetup();
-    finShowToast(tk('loc.deviceAdded'));
-    if (r && r.id) famOpenGuide(r.id);
-  } catch (e) {
-    if (err) { err.textContent = e.message; err.classList.remove('hidden'); }
-  } finally {
-    btn.disabled = false;
-  }
-}
-async function famDeleteDevice(id) {
-  const g = famDevice(id);
-  if (!g || childLockActive()) return;
-  if (!confirm(`${tk('loc.removeSDevicePerson', { famDeviceName: famDeviceName(g) })}`)) return;
-  try {
-    await famPost('geraet-loeschen', { id });
-    await famLoadStatus();
-    famOpenSetup();
-  } catch (e) { finShowToast(e.message, true); }
-}
-function famOpenGuide(id) {
-  const g = famDevice(id);
-  if (!g) return;
-  const uid = g.uniqueId || '';
-  const url = famOsmandUrl();
-  const copy = (v) => `<div class="fam-copy"><code>${escapeHtml(v)}</code><button type="button" class="fz-mini-btn" data-famcopy="${famAttr(v)}">${tk('common.copy')}</button></div>`;
-  const last = g.position ? tk('loc.lastLocationReceived', { ago: famAgo(g.position.zeit) }) : tk('loc.noLocationHasCome');
-  const body = g.typ === 'tracker' ? `
-    <p class="text-xs text-ink/60 mb-3">${tk('loc.trackerViaSim')}</p>
-    <ol class="fam-steps">
-      <li>${tk('loc.insertSimCardMobile')}</li>
-      <li>${tk('loc.enterInternetConnectionsAddress')}</li>
-      <li>${tk('loc.portDependingTrackersProtocol')} <b>GT06 5023</b>${tk('loc.h025013Watch5093')}</li>
-      <li>${tk('loc.deviceIdImeiPinn', { copy: copy(uid) })}</li>
-      <li>${tk('loc.setSendIntervalE')}</li>
-    </ol>
-    <div class="fz-note-box urgent mt-3"><span>🆘</span><span class="text-xs">${tk('loc.ifTrackerHasSos')}</span></div>` : `
-    <p class="text-xs text-ink/60 mb-2">${tk('loc.guideIntro')}</p>
-    <ol class="fam-steps">
-      <li>${tk('loc.guide1')}</li>
-      <li>${tk('loc.guide2')}${copy(uid)}</li>
-      <li>${tk('loc.guide3')}${copy(url)}</li>
-      <li>${tk('loc.guide4')}</li>
-      <li>${tk('loc.guide5')}<br><span class="text-ink/50">${tk('loc.iphoneSettingsTraccarClient')}</span></li>
-      <li>${tk('loc.guide6')}</li>
-    </ol>
-    <p class="text-[11px] text-ink/45 mt-2">${tk('loc.phoneMustReachPinn')}</p>
-    <div class="fz-note-box urgent mt-3"><span>🆘</span><span class="text-xs"><b>SOS:</b> ${tk('loc.traccarClientChooseSend', { regionNotrufText: escapeHtml(regionNotrufText()) })}</span></div>`;
-  famOpenModal2(`
-    <h3 class="font-serif text-lg mb-1">${tk('loc.setup', { famDeviceName: escapeHtml(famDeviceName(g)) })}</h3>
-    <div class="fz-note-box ${g.position ? 'ok' : ''} mb-3"><span>${g.position ? '✅' : '⏳'}</span><span class="text-xs">${escapeHtml(last)}</span></div>
-    ${body}
-    <div class="flex justify-end mt-4"><button type="button" class="px-4 py-2 rounded-lg bg-pine text-white text-sm font-medium" data-famact="cancel2">${tk('common.done')}</button></div>`);
-}
-
-/* ---------- Places ---------- */
-function famOpenPlaces() {
-  if (!famCanEdit()) return;
-  ladenCacheFromStatus(famStatus);
-  const shopAll = famPlaces().filter(o => o.laden);
-  const shopRows = shopAll.map(o => {
-    const list = getShoppingList(o.laden);
-    const sib = shopAll.filter(x => x.laden === o.laden);
-    const fil = sib.length > 1 ? ` <span class="text-[11px] text-ink/45 font-normal">${tk('loc.branch', { v: sib.indexOf(o) + 1, n: sib.length })}</span>` : '';
-    return `<button type="button" class="fz-pick-row" data-famplace="${famAttr(o.id)}">
-      ${list ? shoppingListLogoHtml(list, 30) : '<span class="text-2xl leading-none">🛒</span>'}
-      <div class="min-w-0 flex-1">
-        <div class="text-sm font-medium truncate">${escapeHtml(o.name)}${fil}${list ? '' : (' <span class="text-[11px] text-red-600 font-normal">' + tk('loc.listDeleted') + '</span>')}</div>
-        <div class="text-[11px] text-ink/50 truncate">${escapeHtml(o.adresse || tk('shop.addr.mapOnly'))}</div>
-        <div class="text-[11px] text-ink/50">${o.abhaken === false ? tk('loc.noAutoCheckOff') : tk('loc.checkOffAfterMin', { n: Number(o.verweil) || 10 })}${o.erinnern === false ? '' : (' ' + tk('loc.reminder'))}${o.ankunft ? (' ' + tk('loc.pushArrival')) : ''}</div>
-      </div>
-      <span class="text-ink/30">›</span>
-    </button>`;
-  }).join('');
-  const rows = famPlaces().filter(o => !o.laden).map(o => `<button type="button" class="fz-pick-row" data-famplace="${famAttr(o.id)}">
-      <span class="text-2xl leading-none">${escapeHtml(o.emoji || '📍')}</span>
-      <div class="min-w-0 flex-1">
-        <div class="text-sm font-medium truncate">${escapeHtml(o.name)}${o.zuhause ? (' <span class="text-[11px] text-ink/45 font-normal">' + tk('loc.home') + '</span>') : ''}</div>
-        <div class="text-[11px] text-ink/50">${Math.round(o.radius)} m · ${[o.ankunft ? tk('loc.arrival') : '', o.verlassen ? tk('fund.leave') : ''].filter(Boolean).join(' & ') || tk('loc.noNotification')}</div>
-      </div>
-      <span class="text-ink/30">›</span>
-    </button>`).join('');
-  famOpenModal(`
-    <h3 class="font-serif text-lg mb-1">${tk('loc.knownPlaces')}</h3>
-    <p class="text-xs text-ink/50 mb-3">${tk('loc.ifSomeoneArrivesLeaves')}</p>
-    ${famStatus && famStatus.zuhause ? '' : ('<div class="fz-note-box mb-3"><span>🏠</span><span class="text-xs">' + tk('loc.tipSetAddressUnder') + '</span></div>')}
-    <div class="flex flex-col gap-2 mb-3">${rows || ('<p class="text-xs text-ink/40">' + tk('loc.noPlacesYet') + '</p>')}</div>
-    <div class="fz-lbl mt-4">${tk('loc.shops')}</div>
-    <div class="flex flex-col gap-2 mb-2">${shopRows || ('<p class="text-xs text-ink/40">' + tk('loc.noShopsAddressYet') + '</p>')}</div>
-    <p class="text-[11px] text-ink/45 mb-3">${tk('loc.enterShopAddressesUnder')}</p>
-    <div class="flex justify-between gap-2">
-      <button type="button" class="px-3 py-2 rounded-lg text-sm text-ink/60 hover:text-ink" data-famact="cancel">${tk('common.close')}</button>
-      <button type="button" class="px-4 py-2 rounded-lg bg-pine text-white text-sm font-medium" data-famact="addplace">${tk('loc.place')}</button>
-    </div>`);
-}
-function famOpenPlaceEdit(id) {
-  const o = id ? famPlace(id) : null;
-  const home = famHome();
-  const auto = !!(o && o.auto); // Place "Home" from Settings → Home: its position is fixed
-  const homeFixed = !!(famStatus && famStatus.zuhause);
-  const center = o ? [o.lat, o.lon] : home ? [home.lat, home.lon] : (() => {
-    const g = famMyDevice();
-    return g && g.position ? [g.position.lat, g.position.lon] : null;
-  })();
-  const shop = !!(o && o.laden);
-  const shopList = shop ? getShoppingList(o.laden) : null;
-  famModalState = {
-    placeId: o ? o.id : '',
-    laden: shop ? o.laden : '',
-    adresse: shop ? (o.adresse || '') : '',
-    emoji: o ? o.emoji : (home || homeFixed ? '🏫' : '🏠'),
-    lat: o ? o.lat : null, lon: o ? o.lon : null,
-    geraete: o && Array.isArray(o.geraete) ? o.geraete.slice() : [],
-    empfaenger: o && Array.isArray(o.empfaenger) ? o.empfaenger.slice() : [],
-  };
-  const devs = famDevices();
-  const profs = familyProfiles.filter(p => p.rolle !== 'gast');
-  const profLabel = (p) => { const m = p.mitglied ? memberById(p.mitglied) : null; return m ? memberLabel(m) : p.username; };
-  famOpenModal(`
-    <button type="button" class="text-sm text-ink/55 hover:text-pine mb-2" data-famact="places">${tk('loc.places')}</button>
-    <h3 class="font-serif text-lg mb-3">${shop ? tk('loc.editShop') : o ? tk('loc.editPlace') : tk('loc.newPlace')}</h3>
-    ${shop ? `<div class="flex items-center gap-2.5 mb-3">${shopList ? shoppingListLogoHtml(shopList, 36) : '<span class="text-2xl">🛒</span>'}<div class="min-w-0"><div class="text-sm font-medium truncate">${escapeHtml(o.name)}</div><div class="text-[11px] text-ink/45">${tk('loc.nameFromList')}${o.adresse ? ' · ' + escapeHtml(o.adresse) : ''}</div></div></div>
-    <input id="famP_name" type="hidden" value="${famAttr(o.name)}" />` : `${famIn('famP_name', tk('common.name'), o ? o.name : (home || homeFixed ? '' : tk('nav.home')), ('placeholder="' + escapeHtml(tk('loc.eGSchoolGrandma')) + '"'))}
-    <div class="fam-emoji-row mb-3">${FAM_PLACE_EMOJIS.map(e => `<button type="button" class="fam-emoji${famModalState.emoji === e ? ' active' : ''}" data-famemoji="${e}">${e}</button>`).join('')}</div>`}
-    ${auto ? `<div class="fz-note-box ok mb-2"><span>🏠</span><span class="text-xs">${escapeHtml((famStatus.zuhause && famStatus.zuhause.adresse) || tk('loc.addressFromSettings'))}<br><span class="text-ink/50">${tk('loc.locationComesFromSettings')}</span></span></div>
-    <div class="fam-pick-slot mb-3"><div id="famP_map" class="fam-pick-map"></div></div>` : `<label class="fz-lbl" for="famP_search">${tk('loc.searchAddressTapMap')}</label>
-    <div class="flex gap-2 mb-2"><input id="famP_search" class="fz-in" type="search" placeholder="${escapeHtml(tk('loc.streetTown'))}" enterkeyhint="search" /><button type="button" class="fz-mini-btn" data-famact="placesearch">${tk('nav.search')}</button></div>
-    <div id="famP_results" class="flex flex-col gap-1 mb-2"></div>
-    <div class="fam-pick-slot mb-2"><div id="famP_map" class="fam-pick-map"></div></div>
-    <div class="flex flex-wrap gap-2 mb-3">
-      <button type="button" class="fz-mini-btn" data-famact="placehere">${tk('loc.myPosition')}</button>
-      ${devs.filter(g => g.teilen && g.position).map(g => `<button type="button" class="fz-mini-btn" data-famact="placedev" data-id="${famAttr(g.id)}">👤 ${escapeHtml(famDeviceName(g))}</button>`).join('')}
-    </div>`}
-    <div class="fz-field"><label class="fz-lbl" for="famP_radius">${tk('loc.radius')} <span id="famP_rlabel">${o ? Math.round(o.radius) : 150}</span> m</label>
-      <input id="famP_radius" type="range" min="50" max="1000" step="10" value="${o ? Math.round(o.radius) : 150}" class="w-full" style="accent-color: var(--c-pine)" /></div>
-    ${shop ? `<label class="fz-lbl" for="famP_stay">${tk('shop.list.checkOffAfter')}</label>
-    <select id="famP_stay" class="fz-in mb-3">${[5, 10, 15, 20, 30, 45, 60].map(n => `<option value="${n}"${(Number(o.verweil) || 10) === n ? ' selected' : ''}>${tk('loc.minutesOnSite', { n })}${n === 10 ? (' ' + tk('fund.default')) : ''}</option>`).join('')}</select>
-    <label class="fz-check"><input type="checkbox" id="famP_done"${o.abhaken === false ? '' : ' checked'} /><span>${tk('shop.list.autoCheckOff')}</span></label>
-    <label class="fz-check"><input type="checkbox" id="famP_donepush"${o.erledigtPush === false ? '' : ' checked'} /><span>${tk('shop.list.pushAmount')}</span></label>
-    <label class="fz-check"><input type="checkbox" id="famP_remind"${o.erinnern === false ? '' : ' checked'} /><span>${tk('shop.list.remindArrival')}</span></label>
-    ${famPlaces().filter(x => x.laden === o.laden).length > 1 ? ('<p class="text-[11px] text-ink/45 -mt-1 mb-3">' + tk('loc.checkingOffPushReminders') + '</p>') : ''}` : ''}
-    ${homeFixed || shop ? '' : `<label class="fz-check"><input type="checkbox" id="famP_home"${o ? (o.zuhause ? ' checked' : '') : (!home ? ' checked' : '')} /><span>${tk('loc.ourHome')}<span class="block text-[11px] text-ink/45">${tk('loc.endsImMyWay')}</span></span></label>`}
-    <label class="fz-check"><input type="checkbox" id="famP_in"${!o || o.ankunft ? ' checked' : ''} /><span>${shop ? tk('shop.list.notifyFamily') : tk('loc.pushArrival2')}</span></label>
-    <label class="fz-check"><input type="checkbox" id="famP_out"${o && o.verlassen ? ' checked' : ''} /><span>${tk('loc.pushLeaving')}</span></label>
-    ${devs.length ? `<label class="fz-lbl mt-2">${tk('lists.item.forWhom')} <span class="normal-case text-ink/40">${tk('loc.nothingSelectedAll')}</span></label>
-      <div class="flex flex-wrap gap-1.5 mb-3">${devs.map(g => `<button type="button" class="fz-filter-chip${famModalState.geraete.includes(g.id) ? ' active' : ''}" data-famdev="${famAttr(g.id)}">${escapeHtml(famDeviceName(g))}</button>`).join('')}</div>` : ''}
-    ${profs.length ? `<label class="fz-lbl">${tk('loc.whoGetsMessage')} <span class="normal-case text-ink/40">${tk('loc.nothingSelectedAll')}</span></label>
-      <div class="flex flex-wrap gap-1.5 mb-3">${profs.map(p => `<button type="button" class="fz-filter-chip${famModalState.empfaenger.includes(p.id) ? ' active' : ''}" data-famrcpt="${famAttr(p.id)}">${escapeHtml(profLabel(p))}</button>`).join('')}</div>
-      <p class="text-[11px] text-ink/45 -mt-2 mb-3">${tk('loc.personThemselfGetsNo')}</p>` : ''}
-    <p id="famP_err" class="text-xs text-red-600 mb-2 hidden"></p>
-    <div class="flex items-center justify-between gap-2 mt-3">
-      ${o && !auto ? `<button type="button" class="px-3 py-2 rounded-lg text-sm text-red-600 hover:bg-red-50" data-famact="delplace" aria-label="${escapeHtml(tk('loc.deletePlace'))}">${tk('loc.delete')}</button>` : '<span></span>'}
-      <div class="flex gap-2">
-        <button type="button" class="px-3 py-2 rounded-lg text-sm text-ink/60 hover:text-ink" data-famact="places">${tk('common.cancel')}</button>
-        <button type="button" class="px-4 py-2 rounded-lg bg-pine text-white text-sm font-medium" data-famact="saveplace">${tk('common.save')}</button>
-      </div>
-    </div>`, () => {
-    const host = document.getElementById('famP_map');
-    famPickMap = famCreateMap(host, { onTap: (lat, lon) => { if (!auto) { famSetPick(lat, lon, false); if (famModalState && famModalState.laden) famModalState.adresse = ''; } } });
-    requestAnimationFrame(() => {
-      if (!famPickMap) return;
-      if (famModalState.lat != null) famSetPick(famModalState.lat, famModalState.lon, true);
-      else if (center) famPickMap.setView(center[0], center[1], 15);
-      else famPickMap.setView(51.1657, 10.4515, 6);
-    });
-    const r = document.getElementById('famP_radius');
-    r.addEventListener('input', () => { document.getElementById('famP_rlabel').textContent = r.value; famDrawPick(); });
-    const searchEl = document.getElementById('famP_search');
-    if (searchEl) searchEl.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); famPlaceSearch(); } });
-  });
-}
-function famDrawPick() {
-  if (!famPickMap || !famModalState || famModalState.lat == null) return;
-  const r = Number((document.getElementById('famP_radius') || {}).value) || 150;
-  famPickMap.setCircles([{ lat: famModalState.lat, lon: famModalState.lon, r, color: '#00374A' }]);
-  famPickMap.setMarkers([{ lat: famModalState.lat, lon: famModalState.lon, html: `<div class="fm-pick">${escapeHtml(famModalState.emoji || '📍')}</div>` }]);
-}
-function famSetPick(lat, lon, recenter) {
-  if (!famModalState) return;
-  famModalState.lat = Math.round(lat * 1e6) / 1e6;
-  famModalState.lon = Math.round(lon * 1e6) / 1e6;
-  if (recenter && famPickMap) famPickMap.setView(lat, lon, Math.max(famPickMap.zoom(), 16));
-  famDrawPick();
-}
-async function famPlaceSearch() {
-  const q = famVal('famP_search');
-  const box = document.getElementById('famP_results');
-  if (!q || !box) return;
-  box.innerHTML = ('<p class="text-xs text-ink/40">' + tk('login.searching') + '</p>');
-  try {
-    const res = await apiFetch('/api/pinn/ortung/suche?q=' + encodeURIComponent(q));
-    const body = await res.json().catch(() => ({}));
-    const list = Array.isArray(body.treffer) ? body.treffer : [];
-    box.innerHTML = list.length
-      ? list.map(t => `<button type="button" class="fz-pick-row text-xs" data-famhit="${t.lat},${t.lon}" data-famhitname="${famAttr(t.name)}">📍 <span class="min-w-0 flex-1 truncate">${escapeHtml(t.name)}</span></button>`).join('')
-      : `<p class="text-xs text-ink/40">${escapeHtml(body.error || tk('loc.nothingFound'))}</p>`;
-  } catch (e) {
-    box.innerHTML = ('<p class="text-xs text-red-600">' + tk('shop.addr.offline') + '</p>');
-  }
-}
-async function famSavePlace(btn) {
-  const st = famModalState;
-  const err = document.getElementById('famP_err');
-  if (!st) return;
-  if (st.lat == null) { err.textContent = tk('loc.pleaseTapPlaceMap'); err.classList.remove('hidden'); return; }
-  btn.disabled = true;
-  try {
-    const ort = {
-      id: st.placeId, name: famVal('famP_name'), emoji: st.emoji, lat: st.lat, lon: st.lon,
-      radius: Number(famVal('famP_radius')) || 150,
-      zuhause: !!(document.getElementById('famP_home') || {}).checked,
-      ankunft: !!(document.getElementById('famP_in') || {}).checked,
-      verlassen: !!(document.getElementById('famP_out') || {}).checked,
-      geraete: st.geraete, empfaenger: st.empfaenger,
-    };
-    if (st.laden) {
-      Object.assign(ort, {
-        laden: st.laden, adresse: st.adresse || '', zuhause: false,
-        verweil: Number(famVal('famP_stay')) || 10,
-        abhaken: !!(document.getElementById('famP_done') || {}).checked,
-        erledigtPush: !!(document.getElementById('famP_donepush') || {}).checked,
-        erinnern: !!(document.getElementById('famP_remind') || {}).checked,
-      });
-    }
-    await famPost('ort', { ort });
-    await famLoadStatus();
-    ladenCacheFromStatus(famStatus);
-    famOpenPlaces();
-    finShowToast(st.laden ? tk('loc.shopSaved') : tk('loc.placeSaved'));
-  } catch (e) {
-    err.textContent = e.message; err.classList.remove('hidden');
-  } finally {
-    btn.disabled = false;
-  }
-}
-async function famDeletePlace() {
-  const st = famModalState;
-  if (!st || !st.placeId || childLockActive()) return;
-  const o = famPlace(st.placeId);
-  if (!confirm(o && o.laden && o.adresse ? `${tk('loc.deleteBranch', { name: o.name, adresse: o.adresse })}` : `${tk('loc.deletePlace2', { v: o ? o.name : '' })}`)) return;
-  try {
-    await famPost('ort-loeschen', { id: st.placeId });
-    await famLoadStatus();
-    ladenCacheFromStatus(famStatus);
-    famOpenPlaces();
-  } catch (e) { finShowToast(e.message, true); }
-}
-
-/* ---------- Actions ---------- */
-async function famSetSharing(id, on, input) {
-  try {
-    if (input) input.disabled = true;
-    await famPost('teilen', { id, an: !!on });
-    await famLoadStatus();
-    finShowToast(on ? tk('loc.locationBeingShared') : tk('loc.locationNoLongerShared'));
-  } catch (e) {
-    if (input) input.checked = !on;
-    finShowToast(e.message, true);
-  } finally {
-    if (input) input.disabled = false;
-  }
-}
-/* ---------- Share location (directly from pinn., no other app) ----------
-   - Once: on tap pinn. asks for the location once and sends it to the server.
-   - Selectable duration (30 min. … 24 h, until I am home, until I stop it); the server ends
-     the share by itself. Push to the family is optional – for SOS it is always sent.
-   - Live: as long as pinn. is open and the share is running, pinn. sends new locations along
-     (only on movement of 50 m or more, at most about once a minute – nothing while standing still). It never
-     asks for the location on its own: only if it is already allowed or was shared by the user in this session.
-   - If the location currently comes from "Traccar Client", pinn. sends nothing extra (saves battery). */
-var famShareMin = 0;    // chosen duration in minutes, -1 = until I am home, 0 = until I stop it
-function famSharePushPref() { try { return localStorage.getItem('pinn.teilenPush') !== '0'; } catch (e) { return true; } }
-function famPosPayload(p) {
-  const c = p.coords;
-  const out = { lat: c.latitude, lon: c.longitude, genau: Math.round(c.accuracy || 0) || null };
-  if (c.speed != null && isFinite(c.speed) && c.speed >= 0) out.tempo = Math.round(c.speed * 3.6);
-  if (c.heading != null && isFinite(c.heading) && c.heading >= 0) out.kurs = Math.round(c.heading);
-  return out;
-}
-function famGetPosition() {
-  return new Promise((resolve) => {
-    if (!navigator.geolocation) { resolve(null); return; }
-    navigator.geolocation.getCurrentPosition(
-      (p) => resolve(famPosPayload(p)),
-      () => resolve(null),
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
-  });
-}
-function famOpenShare() {
-  const home = !!famHome();
-  const g = famMyPhone();
-  if (g && g.teilen) famShareMin = g.endeZuhause ? -1 : (g.bis ? famShareMin : 0);
-  if (famShareMin === -1 && !home) famShareMin = 60;
-  const opts = [[30, tk('loc.durMin', { n: 30 })], [60, tk('loc.durHours', { n: 1 })], [240, tk('loc.durHours', { n: 4 })], [480, tk('loc.durHours', { n: 8 })], [1440, tk('loc.durHours', { n: 24 })]];
-  if (home) opts.push([-1, '🏠 ' + tk('loc.untilImHome')]);
-  opts.push([0, '∞ ' + tk('loc.untilIStop')]);
-  famOpenModal(`
-    <h3 class="font-serif text-lg mb-1">📍 ${tk('loc.sendPermanently')}</h3>
-    <p class="text-xs text-ink/50 mb-3">${tk('loc.shareIntro')}</p>
-    <label class="fz-lbl">${tk('loc.howLong')}</label>
-    <div class="flex flex-wrap gap-2 mb-3">${opts.map(([v, l]) => `<button type="button" class="fz-filter-chip px-3 py-1.5 text-sm${famShareMin === v ? ' active' : ''}" data-famact="sharedur" data-min="${v}">${escapeHtml(l)}</button>`).join('')}</div>
-    <label class="fz-check"><input type="checkbox" id="famSharePush"${famSharePushPref() ? ' checked' : ''} /><span>${tk('loc.notifyFamilyPush')}<span class="block text-[11px] text-ink/45">${tk('loc.sosAlwaysPush')}</span></span></label>
-    <p id="famShareErr" class="text-xs text-red-600 mb-2 hidden"></p>
-    <div class="flex justify-end gap-2 mt-3">
-      <button type="button" class="px-3 py-2 rounded-lg text-sm text-ink/60 hover:text-ink" data-famact="cancel">${tk('common.cancel')}</button>
-      <button type="button" class="px-4 py-2 rounded-lg bg-pine text-white text-sm font-medium" data-famact="sharego">📍 ${tk('loc.startSending')}</button>
-    </div>`);
-}
-function famShareDur(btn) {
-  famShareMin = Number(btn.dataset.min) || 0;
-  btn.parentElement.querySelectorAll('[data-famact="sharedur"]').forEach(b => b.classList.toggle('active', b === btn));
-}
-async function famShareGo(btn) {
-  const pushEl = document.getElementById('famSharePush');
-  const push = !!(pushEl && pushEl.checked);
-  const err = document.getElementById('famShareErr');
-  try { localStorage.setItem('pinn.teilenPush', push ? '1' : '0'); } catch (e) { /* ignore */ }
-  const label = btn.textContent;
-  btn.disabled = true;
-  btn.textContent = tk('loc.gettingLocation');
-  try {
-    const pos = await famGetPosition();
-    const r = await famPost('standort-teilen', Object.assign({ an: true, minuten: famShareMin > 0 ? famShareMin : 0, zuhause: famShareMin === -1, push }, pos || {}));
-    pinnTeilenMerken({ an: true, bis: r.bis || 0, seit: Date.now() });
-    famCloseModal();
-    await famLoadStatus();
-    finShowToast(pos ? tk('loc.nowSendingPermanently') : tk('loc.runningNoLocation'), !pos);
-    pinnTeilenLiveCheck(true);
-  } catch (e) {
-    if (err) { err.textContent = e.message || tk('loc.sharingNotPossible'); err.classList.remove('hidden'); }
-  } finally {
-    btn.disabled = false;
-    btn.textContent = label;
-  }
-}
-async function famShareEnd(btn) {
-  if (btn) btn.disabled = true;
-  try {
-    await famPost('standort-teilen', { an: false });
-    pinnTeilenMerken(null);
-    pinnTeilenStop();
-    await famLoadStatus();
-    finShowToast(tk('loc.permanentOff'));
-  } catch (e) {
-    finShowToast(e.message, true);
-  } finally {
-    if (btn) btn.disabled = false;
-  }
-}
-async function famShareNow(btn) {
-  if (btn) btn.disabled = true;
-  try {
-    const pos = await famGetPosition();
-    if (!pos) throw new Error(tk('loc.locationUnavailable'));
-    const r = await famPost('standort', pos);
-    if (r && r.teilen === false) { pinnTeilenMerken(null); throw new Error(tk('loc.shareAlreadyEnded')); }
-    pinnTeilenLast = { t: Date.now(), lat: pos.lat, lon: pos.lon };
-    await famLoadStatus();
-    finShowToast(tk('loc.locationSent'));
-    pinnTeilenLiveCheck(true);
-  } catch (e) {
-    finShowToast(e.message, true);
-  } finally {
-    if (btn) btn.disabled = false;
-  }
-}
-
-// "Send once": show exactly this location for one hour (without sending continuously).
-// If "Send continuously" is running, it is simply a current location.
-async function famSendOnce(btn) {
-  const pushEl = document.getElementById('famMinePush');
-  const push = !!(pushEl && pushEl.checked);
-  const label = btn ? btn.textContent : '';
-  if (btn) { btn.disabled = true; btn.textContent = tk('loc.gettingLocation'); }
-  try {
-    const pos = await famGetPosition();
-    if (!pos) throw new Error(tk('loc.locationUnavailable'));
-    const r = await famPost('standort-einmal', Object.assign({ push }, pos));
-    pinnTeilenLast = { t: Date.now(), lat: pos.lat, lon: pos.lon };
-    await famLoadStatus();
-    finShowToast(r && r.dauerhaft ? tk('loc.locationSent') : tk('loc.sentOnceOneHour'));
-  } catch (e) {
-    finShowToast(e.message || tk('loc.sendingNotPossible'), true);
-  } finally {
-    if (btn) { btn.disabled = false; btn.textContent = label; }
-  }
-}
-// Switch "Send continuously": on -> choose duration, off -> stop right away
-function famToggleDauerhaft(input) {
-  const on = !!input.checked;
-  input.checked = !on; // display only follows the server
-  if (on) famOpenShare(); else famShareEnd(input);
-}
-// SOS button below "My location": 3 second countdown (tap again to cancel), then the same
-// alarm as from the way-home popup or "Traccar Client" – push to the whole family, always
+/* ---------- SOS button ----------
+   On Family → Location (add-on), on Family → Overview (without the add-on) and in the quick window of the shortcut "SOS":
+   3 second countdown (tap again to cancel), then the same alarm as from the way-home popup or "Traccar Client" – push to the
+   whole family, always. Below the button add-ons may put something of their own (provides "sos.below", e.g. emergency
+   numbers from the contacts – since 1.175.0): sosBelowHtml(where) / sosBelowWire(root, where), where = "family" | "shortcut". */
 var FAM_SOS_SEC = 3;
 var famSosUntil = 0, famSosTimer = null, famSosSending = false;
 function famSosLabel() {
@@ -1614,7 +747,7 @@ async function famSosSend() {
   if (navigator.onLine === false) failed = tk('loc.noConnectionPinnAlarm');
   else {
     const pos = await hwSosBrowserPos();
-    try { const r = await famPost('sos-ausloesen', pos || {}); id = (r && r.id) || ''; }
+    try { const r = await postJson('/api/pinn/ortung/sos-ausloesen', pos || {}); id = (r && r.id) || ''; }
     catch (e) { failed = e.message || tk('loc.alarmCouldNotSent'); }
   }
   famSosSending = false;
@@ -1632,125 +765,29 @@ async function famSosSend() {
   await sosCheck();
 }
 
-/* Live location while pinn. is open (on every page, not only under Family) */
-var LS_TEILEN = 'pinn.meinTeilen';
-var pinnTeilenWatch = null;
-var pinnTeilenLast = null;     // { t, lat, lon } last sent
-var pinnTeilenGeste = false;   // shared by the user in this session -> location may be read without asking
-var pinnTeilenSendet = false;
-function pinnTeilenStand() { try { return JSON.parse(localStorage.getItem(LS_TEILEN) || 'null'); } catch (e) { return null; } }
-function pinnTeilenMerken(s) {
-  try {
-    if (s && s.an) localStorage.setItem(LS_TEILEN, JSON.stringify(Object.assign({}, s, { user: (currentUser() && currentUser().id) || '' })));
-    else localStorage.removeItem(LS_TEILEN);
-  } catch (e) { /* ignore */ }
+// The button itself (id famSosBtn: the countdown paints it) and the place below it for add-ons
+function sosButtonHtml(where, act) {
+  return `<button type="button" id="famSosBtn" class="fam-sos-btn${famSosUntil ? ' counting' : ''}" ${act || 'data-famact="sos"'}>${escapeHtml(famSosLabel())}</button>${sosBelowHtml(where)}`;
 }
-function pinnTeilenAktiv() {
-  const s = pinnTeilenStand();
-  if (!s || !s.an || s.app) return false;
-  const u = currentUser();
-  if (!u || (s.user && s.user !== u.id)) return false;
-  if (s.bis && Date.now() > s.bis) { pinnTeilenMerken(null); return false; }
-  return true;
+function sosBelowHtml(where) {
+  const parts = typeof paCallAll === 'function' ? paCallAll('sos.below', where).filter(x => typeof x === 'string' && x) : [];
+  return parts.length ? `<div class="sos-below" data-sos-below="${famAttr(where)}">${parts.join('')}</div>` : '';
 }
-// After every load of the locations: remember own state (share started from pinn., "Traccar Client" active?)
-function pinnTeilenAusStatus() {
-  const g = famMyPhone();
-  if (!g || !g.teilen || !g.seit) { pinnTeilenMerken(null); pinnTeilenStop(); return; }
-  const app = !!(g.position && g.position.quelle === 'app' && famNow() - g.position.zeit < 10 * 60 * 1000);
-  pinnTeilenMerken({ an: true, bis: g.bis || 0, seit: g.seit, app: app });
-  pinnTeilenLiveCheck(false);
+function sosBelowWire(root, where) {
+  if (!root || typeof paCallAll !== 'function') return;
+  const box = root.querySelector('[data-sos-below]');
+  if (box) paCallAll('sos.belowWire', box, where);
 }
-async function pinnTeilenErlaubt() {
-  if (!navigator.geolocation) return false;
-  if (pinnTeilenGeste) return true;
-  try {
-    if (navigator.permissions && navigator.permissions.query) {
-      const st = await navigator.permissions.query({ name: 'geolocation' });
-      return !!st && st.state === 'granted';
-    }
-  } catch (e) { /* cannot be queried */ }
-  return false;
+// Family → Overview without the add-on "Location": the SOS button in a card of its own
+function famSosCardHtml() {
+  if (paHas('family.pane.ortung') || !sosEnabled()) return '';
+  return `<div class="fam-card">
+    <div class="fz-h">🆘 ${tk('sos.callForHelp')}</div>
+    <p class="text-xs text-ink/55 mb-2">${tk('shortcut.sheet.sosHint')}</p>
+    ${sosButtonHtml('family')}
+  </div>`;
 }
-function pinnTeilenStop() {
-  if (pinnTeilenWatch === null) return;
-  try { navigator.geolocation.clearWatch(pinnTeilenWatch); } catch (e) { /* ignore */ }
-  pinnTeilenWatch = null;
-}
-async function pinnTeilenLiveCheck(geste) {
-  if (geste) pinnTeilenGeste = true;
-  const ok = document.visibilityState === 'visible' && navigator.onLine !== false && pinnTeilenAktiv() &&
-    !(typeof isCurrentUserGuest === 'function' && isCurrentUserGuest());
-  if (!ok) { pinnTeilenStop(); return; }
-  if (pinnTeilenWatch !== null) return;
-  if (!(await pinnTeilenErlaubt()) || pinnTeilenWatch !== null) return;
-  try {
-    pinnTeilenWatch = navigator.geolocation.watchPosition(pinnTeilenNeu, (err) => { if (err && err.code === 1) pinnTeilenStop(); },
-      { enableHighAccuracy: false, maximumAge: 30000, timeout: 120000 });
-  } catch (e) { pinnTeilenWatch = null; }
-}
-async function pinnTeilenNeu(p) {
-  if (!pinnTeilenAktiv()) { pinnTeilenStop(); return; }
-  const c = p.coords;
-  const now = Date.now();
-  const last = pinnTeilenLast;
-  if (last) {
-    const dt = now - last.t;
-    const d = famDistM(last.lat, last.lon, c.latitude, c.longitude);
-    // only on movement (like "Traccar Client": 50 m), at most about once a minute – nothing while standing still
-    if (!(dt >= 50 * 1000 && d >= Math.max(50, (c.accuracy || 0) / 2))) return;
-  }
-  if (pinnTeilenSendet) return;
-  pinnTeilenSendet = true;
-  try {
-    const r = await postJson('/api/pinn/ortung/standort', famPosPayload(p));
-    pinnTeilenLast = { t: now, lat: c.latitude, lon: c.longitude };
-    if (r && r.teilen === false) { pinnTeilenMerken(null); pinnTeilenStop(); }
-  } catch (e) {
-    /* next attempt with the next location */
-  } finally {
-    pinnTeilenSendet = false;
-  }
-}
-document.addEventListener('visibilitychange', () => pinnTeilenLiveCheck(false));
-window.addEventListener('online', () => pinnTeilenLiveCheck(false));
-setInterval(() => { if (document.visibilityState === 'visible') pinnTeilenLiveCheck(false); }, 60 * 1000);
-setTimeout(() => pinnTeilenLiveCheck(false), 3000);
 
-async function famSetUnterwegs(on, btn) {
-  if (on && !confirm(tk('loc.familyGetsMessageSees'))) return;
-  if (btn) btn.disabled = true;
-  try {
-    await famPost('unterwegs', { an: !!on });
-    if (on) {
-      // send a current location right away – on the way the open pinn. app then sends along when moving
-      const pos = await famGetPosition();
-      if (pos) { try { await famPost('standort', pos); pinnTeilenLast = { t: Date.now(), lat: pos.lat, lon: pos.lon }; } catch (e) { /* ignore */ } }
-      pinnTeilenGeste = true;
-    }
-    await famLoadStatus();
-    finShowToast(on ? tk('loc.haveGoodTripFamily') : tk('loc.wayHomeEnded'));
-    sosStarted = true;
-    sosCheck(); // Show or remove the notice at the top (with contacts and emergency call) right away
-  } catch (e) {
-    finShowToast(e.message, true);
-  } finally {
-    if (btn) btn.disabled = false;
-  }
-}
-async function famLoadAddress(id) {
-  const g = famDevice(id);
-  if (!g || !g.position) return;
-  try {
-    const res = await apiFetch(`/api/pinn/ortung/suche?lat=${g.position.lat}&lon=${g.position.lon}`);
-    const body = await res.json().catch(() => ({}));
-    const t = Array.isArray(body.treffer) && body.treffer[0];
-    famAddress[id] = { lat: g.position.lat, lon: g.position.lon, name: t ? t.name : (body.error || tk('loc.noAddressFound')) };
-  } catch (e) {
-    famAddress[id] = { lat: g.position.lat, lon: g.position.lon, name: tk('loc.noConnection') };
-  }
-  famRenderInfo();
-}
 function famOpenMember(memberId) {
   famDetailId = memberById(memberId) ? memberId : null;
   famDetailMode = 'profil';
@@ -1759,19 +796,6 @@ function famOpenMember(memberId) {
   const sc = document.getElementById('famScroll');
   if (sc) sc.scrollTop = 0;
 }
-function famShowOnMap(deviceId) {
-  famDetailId = null;
-  famTab = 'ortung';
-  famHidden.delete(deviceId);
-  famFollow = deviceId;
-  famFollowFree = false;
-  famSelected = deviceId;
-  if (currentView !== 'familie') setView('familie'); else renderFamily();
-  requestAnimationFrame(() => {
-    const slot = document.getElementById('famMapSlot');
-    if (slot) slot.scrollIntoView({ block: 'center', behavior: 'smooth' });
-  });
-}
 // Push message tapped: /?familie=<member ID>
 function famOpenFromUrl() {
   let id = '';
@@ -1779,20 +803,10 @@ function famOpenFromUrl() {
   if (!id) return;
   try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* ignore */ }
   if (!isViewAllowed('familie')) return;
-  const g = famOrtungAllowed() ? famDevices().find(x => x.memberId === id) : null;
   famDetailId = null;
-  if (g) famShowOnMap(g.id);
-  else setView('familie');
-  if (!g && famOrtungAllowed()) {
-    // Locations only arrive after loading - then show the person on the map
-    const wait = setInterval(() => {
-      if (!famStatus) return;
-      clearInterval(wait);
-      const d = famDevices().find(x => x.memberId === id);
-      if (d && currentView === 'familie' && !famDetailId) { famFollow = d.id; famFollowFree = false; famSelected = d.id; famRefreshLive(); }
-    }, 400);
-    setTimeout(() => clearInterval(wait), 15000);
-  }
+  // with the add-on "Location": the person on the map (it waits for the locations itself)
+  if (famOrtungAllowed() && paHas('location.openMember')) { paCall('location.openMember', id); return; }
+  setView('familie');
 }
 
 /* ==========================================================
@@ -1871,25 +885,26 @@ async function sosCheck() {
       if (body && Array.isArray(body.sos)) {
         if (body.jetzt) famSkew = Number(body.jetzt) - Date.now();
         sosAlarms = body.sos;
-        hwTake(body); // Ways home come with the same query
-        try { lpTake(body); } catch (e) { /* ignore */ } // as do the shops nearby
+        // ways home and the shops nearby come with the same query (add-on "Location", since 1.175.0)
+        if (typeof paCallAll === 'function') paCallAll('sos.data', body);
         ok = true;
       }
     }
   } catch (e) { /* offline: next attempt */ }
   sosLoading = false;
   if (ok) {
-    sosApply(); hwApply();
-    try { lpRenderBanner(); } catch (e) { /* ignore */ }
+    sosApply();
+    if (typeof paCallAll === 'function') paCallAll('sos.applied');
     try { if (currentView === 'uebersicht') renderFamilyTile(); ofsRefreshSheet(); } catch (e) { /* ignore */ }
-    try { hwSoonCheck(); } catch (e) { /* ignore */ }
   }
   sosSchedule();
 }
 function sosSchedule() {
   clearTimeout(sosTimer);
   if (!sosEnabled()) return;
-  let ms = (sosOpenId || hwOpenFlag) ? SOS_POLL_OPEN_MS : ((sosAlarms.some(a => a.aktiv) || hwList.some(h => h.aktiv)) ? SOS_POLL_ACTIVE_MS : SOS_POLL_IDLE_MS);
+  // add-ons may ask for a faster query: "open" (their popup is open, e.g. the way home) or "active" (something is running)
+  const want = typeof paCallAll === 'function' ? paCallAll('sos.poll') : [];
+  let ms = (sosOpenId || want.includes('open')) ? SOS_POLL_OPEN_MS : ((sosAlarms.some(a => a.aktiv) || want.includes('active')) ? SOS_POLL_ACTIVE_MS : SOS_POLL_IDLE_MS);
   // Saving energy: without an open/active alarm only every 2 minutes in sleep mode - a new call for help arrives by push anyway
   if (ms === SOS_POLL_IDLE_MS && window.pinnRuhe && window.pinnRuhe()) ms = 2 * 60 * 1000;
   sosTimer = setTimeout(() => {
@@ -2108,7 +1123,6 @@ async function sosEnd(btn) {
 
 /* ---------- Start & wiring ---------- */
 function sosStart() {
-  hwReadUrl(); // ?heimweg=<ID> from the push message "… is on the way home"
   let id = '';
   try { id = new URLSearchParams(location.search).get('sos') || ''; } catch (e) { id = ''; }
   if (id) {
@@ -2183,28 +1197,23 @@ function sosStart() {
      The emergency pass itself opens directly from the SOS popup, the "Emergency" tab and the map.
    - Locations are only polled continuously on "Overview", "Location" and in the profile.
    ========================================================== */
-var famPin = null;          // { lat, lon, label } a location sent in the chat (1.127.4), shown on the map until it is removed
-var famPinFocus = false;
-// Shows a location from the chat on the location map (opens Family -> Location and centres the map there)
-function famShowPoint(lat, lon, label) {
-  famPin = { lat: Number(lat), lon: Number(lon), label: String(label || '').slice(0, 80) };
-  famPinFocus = true; famFollow = ''; famFollowFree = true; famSelected = ''; famDetailId = null; famTab = 'ortung';
-  setView('familie');
-  setTimeout(() => { try { famDrawMap(); famRenderInfo(); } catch (e) { /* map not ready: the next redraw shows it */ } }, 250);
-}
 var famTab = 'uebersicht';      // 'uebersicht' | 'schule' | 'tiere' | 'ortung' | 'gesundheit' (until 1.148: 'notfall')
 var famDetailMode = 'profil';   // 'profil' | 'pass'
 var famPassFrom = '';           // 'profil' = back to the profile, otherwise to the list
 function famPollWanted() { return !!famDetailId || famTab === 'uebersicht' || famTab === 'ortung' || (famTab === 'tiere' && paCall('pets.wantsPolling') === true); }
-// Tab of an add-on (since 1.173.0): 'schule' and 'tiere' only while their add-on is switched on
-function famAddonTab(tab) { return (tab === 'schule' || tab === 'tiere') && paHas('family.pane.' + tab); }
+// Tab of an add-on (since 1.173.0): 'schule', 'tiere' and 'ortung' (since 1.175.0) only while their add-on is switched on
+// (the location also not for guest accounts)
+function famAddonTab(tab) {
+  if (tab === 'ortung') return famOrtungAllowed() && paHas('family.pane.ortung');
+  return (tab === 'schule' || tab === 'tiere') && paHas('family.pane.' + tab);
+}
 function famSetTab(tab) {
   if (tab === 'notfall') tab = 'gesundheit'; // old name of the tab (links, notes)
-  famTab = ['uebersicht', 'ortung', 'gesundheit'].includes(tab) || famAddonTab(tab) ? tab : 'uebersicht';
+  famTab = ['uebersicht', 'gesundheit'].includes(tab) || famAddonTab(tab) ? tab : 'uebersicht';
   famDetailId = null;
   ghPersonId = null;
   paCall('pets.reset');
-  if (famTab === 'ortung') famFitted = false;
+  if (famTab === 'ortung') paCall('location.resetView');
   renderFamily();
   if (famPollWanted()) famStartPolling(); else famStopPolling();
   const sc = document.getElementById('famScroll');
@@ -2229,6 +1238,7 @@ function famHomeHtml() {
   return `${grid}
     ${(typeof mlsSubLocked === 'function' && mlsSubLocked('familie', 'schule', true)) || !paHas('school.todayCard') ? '' : (paCall('school.todayCard') || '')}
     ${famQuickCardsHtml()}
+    ${famSosCardHtml()}
     ${members.length ? ('<p class="text-[11px] text-ink/40 text-center">' + tk('family.tapPersonOpenTheir') + '</p>') : ''}`;
 }
 function famQuickCardsHtml() {
@@ -2239,14 +1249,7 @@ function famQuickCardsHtml() {
       <span class="fam-quick-t">${tk('gh.title')}</span>
       <span class="fam-quick-s">${tk('gh.quickSub')}</span>
     </button>`);
-  if (famOrtungAllowed()) {
-    const sharing = famDevices().filter(g => g.teilen && g.position).length;
-    cards.push(`<button type="button" class="fam-quick" data-famtabgo="ortung">
-      <span class="fam-quick-ic">📍</span>
-      <span class="fam-quick-t">${tk('family.location3')}</span>
-      <span class="fam-quick-s">${sharing ? `${tk('family.sharingTheirLocation', { sharing })}` : tk('family.mapPlaces')}</span>
-    </button>`);
-  }
+  if (famAddonTab('ortung')) cards.push(paCall('location.quickCard') || '');
   if (paHas('school.profiles') && !(paCall('school.profiles') || []).length && people.length) {
     cards.push(`<button type="button" class="fam-quick" data-famtabgo="schule">
       <span class="fam-quick-ic">🎒</span>
@@ -2257,34 +1260,18 @@ function famQuickCardsHtml() {
   if (paHas('pets.quickCard')) cards.push(paCall('pets.quickCard') || '');
   return `<div class="fam-quick-grid">${cards.join('')}</div>`;
 }
-function famOrtungHtml() {
-  if (!famOrtungAllowed()) return '';
-  return `
-    <div id="famMine"></div>
-    <div class="fam-card">
-      <div class="flex items-center justify-between gap-2 mb-2">
-        <div class="fz-h" style="margin-bottom:0">${tk('family.liveLocations')}</div>
-        <span id="famStamp" class="text-[11px] text-ink/40"></span>
-      </div>
-      <div id="famChips" class="fam-chip-row"></div>
-      <div id="famMapSlot" class="fam-map-slot"></div>
-      <div id="famInfo"></div>
-      <div id="famNote"></div>
-    </div>`;
-}
 function famProfileHtml(m) {
   const p = famPass(m.id) || {};
   const pet = famIsPet(m);
   const age = famAge(p.birth);
   const color = famColor(m);
   const sp = paCall('school.profile', m.id) || null;
-  const g = famOrtungAllowed() ? famDeviceForMember(m.id) : null;
   const sub = [m.role && memberLabel(m) !== m.role ? m.role : '', age != null ? tk('family.ageYears', { n: age }) : '', pet && p.species ? p.species : ''].filter(Boolean).join(' · ');
   const btns = [
     p.phone ? `<a class="fz-act-btn" href="${famAttr(famTel(p.phone))}"><span class="fz-ti">📞</span>${tk('family.callBtn')}</a>` : '',
     `<button type="button" class="fz-act-btn" data-famact="pass"><span class="fz-ti">🩺</span>${tk('family.emergencyCard2')}</button>`,
     sp ? `<button type="button" class="fz-act-btn" data-sk="open" data-id="${famAttr(m.id)}"><span class="fz-ti">${paCall('school.icon', sp) || '🎒'}</span>${paCall('school.typeLabel', sp) || ''}</button>` : '',
-    g && g.teilen && g.position ? `<button type="button" class="fz-act-btn" data-famact="showmap" data-id="${famAttr(g.id)}"><span class="fz-ti">🗺</span>${tk('family.map')}</button>` : '',
+    famOrtungAllowed() ? (paCall('location.profileButton', m) || '') : '',
   ].filter(Boolean).join('');
   const school = sp ? (paCall('school.memberCard', m, sp) || '')
     : (!pet && famCanEdit() && paHas('school.profile') ? `<div class="fam-card flex items-center gap-3">
@@ -2296,7 +1283,7 @@ function famProfileHtml(m) {
     <button type="button" class="self-start text-sm text-ink/55 hover:text-pine -mb-1" data-famact="back">${tk('family.family')}</button>
     <div class="fz-hero" style="--fz:${famAttr(color)}">
       ${bwBand(bwKey('person', m.id), '<div class="fam-band"></div>')}
-      <div class="fam-hero-ava"><span class="fam-ava big" style="--fam:${famAttr(color)}">${famAvatarInner(m)}<span id="famDetailPing" class="fam-ping${famIsLive(g) ? '' : ' hidden'}"></span></span></div>
+      <div class="fam-hero-ava"><span class="fam-ava big" style="--fam:${famAttr(color)}">${famAvatarInner(m)}<span id="famDetailPing" class="fam-ping${famMemberLive(m.id) ? '' : ' hidden'}"></span></span></div>
       <div class="fam-hero-body">
         <div class="flex items-center gap-2 flex-wrap">
           <div class="font-serif text-xl">${escapeHtml(memberLabel(m))}</div>
@@ -2969,6 +1956,8 @@ async function abTripCardsHtml(mondayIso, endIso) {
 /* ---------- Wiring ---------- */
 (function wireFamily() {
   const pane = document.getElementById('famPane');
+  // Clicks of the tab "Location" (map, sharing, way home …) and of its popups are handled by the add-on "Location" itself
+  // (capture listeners on #famPane, #famModalBody and #famModal2Body, since 1.175.0)
   pane.addEventListener('click', (e) => {
     // quick cards ("go to the tab …") and rows that open an emergency pass (also inside the panes of the add-ons)
     const go = e.target.closest('[data-famtabgo]');
@@ -2979,18 +1968,8 @@ async function abTripCardsHtml(mondayIso, endIso) {
     if (sosBtn) { sosOpen(sosBtn.dataset.sosopen); return; }
     const open = e.target.closest('[data-famopen]');
     if (open) { famOpenMember(open.dataset.famopen); return; }
-    const chip = e.target.closest('[data-famchip]');
-    if (chip) {
-      const id = chip.dataset.famchip;
-      if (famHidden.has(id)) famHidden.delete(id); else famHidden.add(id);
-      if (famHidden.has(id) && famFollow === id) { famFollow = ''; famTrail = null; famTrailHours = 0; }
-      if (famHidden.has(id) && famSelected === id) famSelected = '';
-      famRenderChips(); famDrawMap(); famRenderInfo();
-      return;
-    }
     const act = e.target.closest('[data-famact]');
     if (!act) return;
-    const id = act.dataset.id;
     switch (act.dataset.famact) {
       case 'back':
         if (famDetailId && famDetailMode === 'pass' && famPassFrom === 'profil') famDetailMode = 'profil';
@@ -3001,43 +1980,7 @@ async function abTripCardsHtml(mondayIso, endIso) {
         break;
       case 'pass': famDetailMode = 'pass'; famPassFrom = 'profil'; renderFamily(); { const sc = document.getElementById('famScroll'); if (sc) sc.scrollTop = 0; } break;
       case 'edit': famOpenEdit(famDetailId); break;
-      case 'showmap': famShowOnMap(id); break;
-      case 'follow':
-        famFollow = famFollow === id ? '' : id;
-        famFollowFree = false;
-        if (!famFollow) { famTrail = null; famTrailHours = 0; }
-        famRenderChips(); famDrawMap(); famRenderInfo();
-        if (famFollow) famStartPolling();
-        break;
-      case 'address': famLoadAddress(id); break;
-      case 'unterwegs': famSetUnterwegs(act.dataset.an === '1', act); break;
-      case 'guide': famOpenGuide(id); break;
-      case 'share': famOpenShare(); break;
-      case 'shareend': famShareEnd(act); break;
-      case 'sharenow': famShareNow(act); break;
-      case 'einmal': famSendOnce(act); break;
-      case 'dauerhaft': famToggleDauerhaft(act); break;
       case 'sos': famSosPress(); break;
-    }
-  });
-  pane.addEventListener('change', (e) => {
-    if (e.target.id === 'famMinePush') { try { localStorage.setItem('pinn.teilenPush', e.target.checked ? '1' : '0'); } catch (err) { /* ignore */ } return; }
-    const share = e.target.closest('[data-famshare]');
-    if (share) { famSetSharing(share.dataset.famshare, share.checked, share); return; }
-    if (e.target.id === 'famFollowSel') {
-      famFollow = e.target.value;
-      famFollowFree = false;
-      famSelected = famFollow || famSelected;
-      famTrail = null;
-      if (!famFollow) famTrailHours = 0;
-      famRenderChips(); famDrawMap(); famRenderInfo();
-      if (famFollow && famTrailHours) famLoadTrail(true);
-      famStartPolling();
-      return;
-    }
-    if (e.target.id === 'famTrailSel') {
-      famTrailHours = Number(e.target.value) || 0;
-      famLoadTrail(true);
     }
   });
 
@@ -3063,39 +2006,6 @@ async function abTripCardsHtml(mondayIso, endIso) {
       famRenderLists();
       return;
     }
-    const em = e.target.closest('[data-famemoji]');
-    if (em && famModalState) {
-      famModalState.emoji = em.dataset.famemoji;
-      body.querySelectorAll('[data-famemoji]').forEach(b => b.classList.toggle('active', b === em));
-      famDrawPick();
-      return;
-    }
-    const hit = e.target.closest('[data-famhit]');
-    if (hit) {
-      const [la, lo] = hit.dataset.famhit.split(',').map(Number);
-      famSetPick(la, lo, true);
-      if (famModalState && famModalState.laden) famModalState.adresse = ntShortAddr(hit.dataset.famhitname || '');
-      document.getElementById('famP_results').innerHTML = '';
-      return;
-    }
-    const dv = e.target.closest('[data-famdev]');
-    if (dv && famModalState) {
-      const id = dv.dataset.famdev;
-      famModalState.geraete = famModalState.geraete.includes(id) ? famModalState.geraete.filter(x => x !== id) : famModalState.geraete.concat(id);
-      dv.classList.toggle('active', famModalState.geraete.includes(id));
-      return;
-    }
-    const rc = e.target.closest('[data-famrcpt]');
-    if (rc && famModalState) {
-      const id = rc.dataset.famrcpt;
-      famModalState.empfaenger = famModalState.empfaenger.includes(id) ? famModalState.empfaenger.filter(x => x !== id) : famModalState.empfaenger.concat(id);
-      rc.classList.toggle('active', famModalState.empfaenger.includes(id));
-      return;
-    }
-    const pl = e.target.closest('[data-famplace]');
-    if (pl) { if (famPickMap) { famPickMap.destroy(); famPickMap = null; } famOpenPlaceEdit(pl.dataset.famplace); return; }
-    const ty = e.target.closest('[data-famtyp]');
-    if (ty) { famOpenDeviceForm({ typ: ty.dataset.famtyp, memberId: famVal('famD_member') }); return; }
     const act = e.target.closest('[data-famact]');
     if (!act) return;
     switch (act.dataset.famact) {
@@ -3103,28 +2013,6 @@ async function abTripCardsHtml(mondayIso, endIso) {
       case 'cancel2': famCloseModal2(); break;
       case 'savepass': famSavePass(); break;
       case 'clearpass': famClearPass(); break;
-      case 'adddevice': famOpenDeviceForm(null); break;
-      case 'sostest': famSosTest(act); break;
-      case 'sharedur': famShareDur(act); break;
-      case 'sharego': famShareGo(act); break;
-      case 'reloadlog': famLoadOsmandLog(); break;
-      case 'savedevice': famSaveDevice(act); break;
-      case 'deldevice': famDeleteDevice(act.dataset.id); break;
-      case 'guide': famOpenGuide(act.dataset.id); break;
-      case 'newuid': { const el = document.getElementById('famD_uid'); if (el) el.value = famNewUniqueId(); break; }
-      case 'places': if (famPickMap) { famPickMap.destroy(); famPickMap = null; } famModalState = null; famOpenPlaces(); break;
-      case 'addplace': famOpenPlaceEdit(''); break;
-      case 'saveplace': famSavePlace(act); break;
-      case 'delplace': famDeletePlace(); break;
-      case 'placesearch': famPlaceSearch(); break;
-      case 'placehere':
-        if (!navigator.geolocation) { finShowToast(tk('wx.locationNotAvailableDevice'), true); break; }
-        navigator.geolocation.getCurrentPosition(
-          (pos) => famSetPick(pos.coords.latitude, pos.coords.longitude, true),
-          () => finShowToast(tk('wx.locationNotShared'), true),
-          { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
-        break;
-      case 'placedev': { const g = famDevice(act.dataset.id); if (g && g.position) famSetPick(g.position.lat, g.position.lon, true); break; }
     }
   };
   body.addEventListener('click', onModalClick);
@@ -3134,19 +2022,10 @@ async function abTripCardsHtml(mondayIso, endIso) {
     if (b) famSetTab(b.dataset.famtab);
   });
 
-  document.getElementById('famPlacesBtn').addEventListener('click', famOpenPlaces);
-  document.getElementById('famSetupBtn').addEventListener('click', async () => {
-    if (!famStatus) await famLoadStatus();
-    famOpenSetup();
-  });
   document.getElementById('famModalClose').addEventListener('click', () => attemptCloseModal('famModal', famCloseModal));
   document.getElementById('famModal2Close').addEventListener('click', famCloseModal2);
   wireModalOutsideClick('famModal', famCloseModal);
   wireModalOutsideClick('famModal2', famCloseModal2);
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && currentView === 'familie' && familyRecordId) famLoadStatus();
-  });
-  window.addEventListener('online', () => { if (currentView === 'familie') famLoadStatus(); });
 })();
 
 // Marks this file as loaded – the start check in index.html reports missing app files

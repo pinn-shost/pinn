@@ -1219,13 +1219,13 @@ function saveShoppingPlan(taskId, listIds) {
     shoppingPlans = [...shoppingPlans, { id: taskId, listIds: [...listIds], createdAt: Date.now(), bookedAt: '' }];
   }
   persistState();
-  ladenPlansSync(false);
+  paCall('shops.sync', false); // add-on "Location": planned shopping trips
 }
 function removeShoppingPlan(taskId) {
   if (!shoppingPlanForTask(taskId)) return;
   shoppingPlans = shoppingPlans.filter(p => p.id !== taskId);
   persistState();
-  ladenPlansSync(false);
+  paCall('shops.sync', false); // add-on "Location": planned shopping trips
   ntRefresh();
 }
 // Remove links to tasks that no longer exist on the NAS (e.g. done ones cleaned up

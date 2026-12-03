@@ -3,8 +3,11 @@
    it is loaded right after the inline script of index.html and before the other files in js/
    (the load order is listed at the bottom of index.html and in pinn-setup.sh).
    Contents: the family-members tile (renderFamilyTile) with live location, birthday, way home, SOS, battery, kids' progress,
-   stars and school markers, the sparing reload of locations (ofsEnsurePolling, ofsTick), the quick-action sheet of a person
-   (ofsOpen, ofsSheetHtml, ofsWire) and the „gleich zu Hause“ notice on the way home (hwSoonCheck). */
+   stars and school markers, the sparing reload of locations (ofsEnsurePolling, ofsTick) and the quick-action sheet of a person
+   (ofsOpen, ofsSheetHtml, ofsWire).
+   Since 1.175.0 the location, the way home and "Where are you?" come from the add-on "Location" (services "location.*"):
+   memberState(m) -> { g, live, place, low, hw, soon }, refresh(), fresh(), cached(), sheetHtml(m, st, isMe, part), sheetActs,
+   sheetAction(key, button, m, st), sheetShare(input), sheetOpened(), sheetTick(). Without the add-on these parts stay empty. */
 
 /* ---------- Tile: family members ----------
    All members side by side, name and status in small print below. Markers on the picture:
@@ -31,13 +34,9 @@ function ofsTileVisible() {
   const s = document.getElementById('familyTileSection');
   return currentView === 'uebersicht' && !!s && !s.classList.contains('hidden');
 }
-// Without fresh data: locations last remembered on this device (live markers expire over time)
+// Without fresh data: locations last remembered on this device (live markers expire over time) – add-on "Location"
 function ofsEnsureStatus() {
-  if (famStatus || !famOrtungAllowed()) return;
-  try {
-    const c = JSON.parse(localStorage.getItem(LS_FAM_STATUS) || 'null');
-    if (c && c.familie === ((currentUser() && currentUser().familie) || '')) famStatus = c.data;
-  } catch (e) { /* ignore */ }
+  if (famOrtungAllowed()) paCall('location.cached');
 }
 function ofsBirthday(m) {
   const p = m ? famPass(m.id) : null;
@@ -60,13 +59,6 @@ function ofsKidProgress(m) {
     const today = isoDate(now);
     return { total: list.length, done: list.filter(t => kidIsDone(m, t.id, today)).length };
   } catch (e) { return null; }
-}
-// Way home: „gleich zu Hause“ – at most 600 m as the crow flies or at most 5 minutes by speed
-function ofsSoon(h) {
-  if (!h || !h.aktiv || h.entfernung == null || !isFinite(h.entfernung)) return null;
-  const tempo = h.aktuell && Number(h.aktuell.tempo) >= 4 ? Number(h.aktuell.tempo) : 4.5; // km/h, otherwise on foot
-  const eta = Math.max(1, Math.round(Number(h.entfernung) / 1000 / tempo * 60));
-  return (Number(h.entfernung) <= 600 || eta <= 5) ? { eta } : null;
 }
 // Stars of the kids page: balance, earned today, waiting wishes
 function ofsStars(m) {
@@ -95,26 +87,17 @@ function ofsSchool(m) {
 function ofsState(m) {
   const st = { g: null, live: false, place: null, low: false, sos: null, hw: null, soon: null, bday: ofsBirthday(m), kid: ofsKidProgress(m), stars: ofsStars(m), school: ofsSchool(m) };
   try { st.sos = sosActiveFor(m.id); } catch (e) { st.sos = null; }
-  try { st.hw = (Array.isArray(hwList) ? hwList : []).find(h => h.aktiv && h.memberId === m.id) || null; } catch (e) { st.hw = null; }
-  st.soon = ofsSoon(st.hw);
+  // location, battery and way home (add-on "Location")
   if (famOrtungAllowed()) {
-    const g = famDeviceForMember(m.id);
-    if (g) {
-      st.g = g;
-      st.live = famIsLive(g);
-      if (st.live) {
-        st.place = famPlace(g.position.ort);
-        const a = g.position.akku;
-        st.low = a != null && Number(a) <= 15 && !g.position.laedt;
-      }
-    }
+    const loc = paCall('location.memberState', m);
+    if (loc && typeof loc === 'object') ['g', 'live', 'place', 'low', 'hw', 'soon'].forEach(k => { if (loc[k] !== undefined) st[k] = loc[k]; });
   }
   return st;
 }
 function ofsSubLine(st) {
   if (st.sos) return { cls: 'sos', t: '🆘 SOS' };
   if (st.soon) return { cls: 'soon', t: '🏠 ' + tk('famTile.almostThere') };
-  if (st.hw) return { cls: '', t: '🚶 ' + (st.hw.entfernung != null ? (tk('famTile.left') + ' ') + hwKm(st.hw.entfernung) : tk('famTile.wayHome')) };
+  if (st.hw) return { cls: '', t: '🚶 ' + (st.hw.distText ? (tk('famTile.left') + ' ') + st.hw.distText : tk('famTile.wayHome')) };
   if (st.bday && st.bday.today) return { cls: 'bday', t: tk('famTile.birthday') };
   if (st.live) return { cls: 'live', t: st.place ? st.place.name : tk('loc.statusOnTheWay') };
   if (st.bday && st.bday.diff === 1) return { cls: '', t: tk('famTile.tomorrow') };
@@ -186,7 +169,7 @@ function renderFamilyTile() {
 function ofsEnsurePolling() {
   if (ofsPollTimer || ofsTicking) return;
   if (!ofsTileVisible() && !ofsOpenId) return;
-  const fresh = famStatus && famStatus.jetzt && Date.now() - (Number(famStatus.jetzt) - famSkew) < 30 * 1000;
+  const fresh = famOrtungAllowed() && paCall('location.fresh') === true;
   ofsSchedule(famOrtungAllowed() && !ofsNoServer && !fresh ? 400 : OFS_POLL_MS);
 }
 function ofsSchedule(ms) {
@@ -199,12 +182,12 @@ async function ofsTick() {
   ofsTicking = true;
   try {
     if (document.visibilityState === 'visible' && famOrtungAllowed() && !ofsNoServer && currentView !== 'familie') {
-      await famLoadStatus();
-      if (famStatusErr && /nicht eingespielt/.test(famStatusErr)) ofsNoServer = true;
+      const r = await paCall('location.refresh');
+      if (r && r.noServer) ofsNoServer = true;
     }
   } catch (e) { /* next attempt */ }
   ofsTicking = false;
-  if (ofsOpenId && wbWaiting()) { try { await wbLoad(); } catch (e) { /* ignore */ } }
+  if (ofsOpenId && famOrtungAllowed()) { try { await paCall('location.sheetTick'); } catch (e) { /* ignore */ } }
   if (ofsTileVisible()) renderFamilyTile(); // even without new data: expired live dots disappear
   ofsRefreshSheet();
   if (!ofsTileVisible() && !ofsOpenId) return;
@@ -215,7 +198,6 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
   try { if (ofsTileVisible() || ofsOpenId) { clearTimeout(ofsPollTimer); ofsPollTimer = null; ofsSchedule(500); } } catch (e) { /* app not ready yet */ }
   try { bdayCheck(); } catch (e) { /* app not ready yet */ }
-  try { wbCheckIncoming(); } catch (e) { /* app not ready yet */ }
 });
 window.addEventListener('pinn-wach', () => {
   try { if (ofsTileVisible()) { clearTimeout(ofsPollTimer); ofsPollTimer = null; ofsSchedule(300); } } catch (e) { /* ignore */ }
@@ -283,37 +265,8 @@ function ofsSheetHtml(m) {
   if (st.sos) {
     out.push(`<button type="button" class="fz-note-box urgent w-full text-left" data-ofs="sos"><span>🆘</span><span class="text-sm font-medium">${tk('famTile.sosActiveTap')}</span></button>`);
   }
-  if (famOrtungAllowed() && st.g) {
-    const g = st.g;
-    const pos = g.teilen ? g.position : null;
-    let line;
-    if (!g.teilen) line = tk('family.locationNotShared');
-    else if (!pos) line = tk('family.noLocationReceivedYet');
-    else {
-      line = [st.place ? st.place.emoji + ' ' + st.place.name : (st.live ? tk('loc.statusOnTheWay') : tk('loc.statusLastSeen')), famAgo(pos.zeit),
-        pos.akku != null ? (st.low ? '🪫 ' : '🔋 ') + pos.akku + ' %' : ''].filter(Boolean).join(' · ');
-    }
-    out.push(`<div class="fam-card">
-      <div class="text-sm">${st.live ? '<span class="fam-dot"></span><span class="text-red-600 font-medium">live</span> · ' : ''}${escapeHtml(line)}</div>
-      ${st.soon ? `<div class="text-xs mt-1" style="color:#2E9C7A;font-weight:600">🏠 <span>${tk('famTile.almostHome')}</span> · ${escapeHtml(tk('famTile.approxMin', { n: st.soon.eta }))}</div>`
-        : (st.hw ? `<div class="text-xs text-ink/60 mt-1">🚶 ${tk('famTile.onWayHome')}${st.hw.entfernung != null ? ' · ' + escapeHtml((tk('famTile.left') + ' ') + hwKm(st.hw.entfernung)) : ''}</div>` : '')}
-      ${st.low ? '<div class="text-xs text-red-600 mt-1">🪫 ' + tk('famTile.batteryLow') + '</div>' : ''}
-    </div>`);
-  }
-
-  // „Wo bist du?“: my last question to this person
-  const wb = isMe ? null : wbLastAskTo(m.id);
-  if (wb) {
-    const a = wb.antwort;
-    out.push(`<div class="fam-card flex items-center gap-3">
-      <span class="text-2xl leading-none">${a ? (a.lat != null ? '📍' : '💬') : '⏳'}</span>
-      <div class="min-w-0 flex-1">
-        <div class="text-sm font-medium truncate">${a ? (a.lat != null ? '<span>' + tk('famTile.locationSent') + '</span>' : escapeHtml(wbAnswerText(a.text))) : '<span>' + tk('famTile.askedWhere') + '</span>'}</div>
-        <div class="text-[11px] text-ink/50">${escapeHtml(a ? tk('famTile.answerAgo', { ago: famAgo(a.zeit) }) : tk('famTile.noAnswerYet', { ago: famAgo(wb.zeit) }))}</div>
-      </div>
-      ${a ? `<button type="button" class="fz-mini-btn${a.lat != null ? ' primary' : ''}" data-ofs="wbview" data-id="${famAttr(wb.id)}">${tk('common.view')}</button>` : ''}
-    </div>`);
-  }
+  // location card and "Where are you?" (add-on "Location")
+  if (famOrtungAllowed()) out.push(paCall('location.sheetHtml', m, st, isMe, 'status') || '');
 
   // Stars
   if (kid && st.stars) {
@@ -377,9 +330,8 @@ function ofsSheetHtml(m) {
     acts.push(`<a class="fz-act-btn" href="${famAttr(famTel(phone))}"><span class="fz-ti">📞</span><span>${tk('family.callBtn')}</span></a>`);
     acts.push(`<a class="fz-act-btn" href="${famAttr('sms:' + phone.replace(/[^\d+]/g, ''))}"><span class="fz-ti">💬</span><span>${tk('famTile.message')}</span></a>`);
   }
-  if (st.g && st.g.teilen && st.g.position && isViewAllowed('familie')) act('karte', '🗺', tk('family.map'));
-  if (wbCanAsk(m, st)) act('wobistdu', '📍', tk('wb.whereAreYou'));
-  if (st.hw) act('heimweg', '🚶', tk('famTile.wayHome'));
+  // map, "Where are you?", way home (add-on "Location": [key, icon, label])
+  if (famOrtungAllowed()) (paCall('location.sheetActs', m, st, isMe) || []).forEach(a => { if (Array.isArray(a) && a[0]) act(a[0], a[1], a[2]); });
   if (!pet && ofsCanAdd() && isViewAllowed('aufgaben')) act('task', '✅', tk('search.type.task'));
   if (!pet && ofsCanAdd() && isViewAllowed('pinnwand') && typeof paHas === 'function' && paHas('board.compose')) {
     act('zettel', '📝', tk('search.note.note'));
@@ -391,17 +343,8 @@ function ofsSheetHtml(m) {
   }
   if (acts.length) out.push(`<div class="ofs-acts">${acts.join('')}</div>`);
 
-  // Own phone: way home and sharing directly here
-  if (isMe && famOrtungAllowed()) {
-    const g = famMyDevice();
-    if (g) {
-      const unterwegs = famUnterwegs(g);
-      out.push(`<div class="fam-card">
-        <label class="fz-check" style="margin-bottom:8px"><input type="checkbox" data-ofs-share="${famAttr(g.id)}"${g.teilen ? ' checked' : ''} /><span>${tk('famTile.shareLocationFamily')}</span></label>
-        <button type="button" class="fz-mini-btn${unterwegs ? ' primary' : ''}" data-ofs="unterwegs" data-an="${unterwegs ? '0' : '1'}">${unterwegs ? tk('family.endWayHome') : tk('family.imMyWayHome')}</button>
-      </div>`);
-    }
-  }
+  // Own phone: way home and sharing directly here (add-on "Location")
+  if (isMe && famOrtungAllowed()) out.push(paCall('location.sheetHtml', m, st, isMe, 'mine') || '');
   if (kid) out.push('<p class="text-[11px] text-ink/40 text-center">' + tk('famTile.tapHoldTip') + '</p>');
   return `<div class="ofs" data-ofs-root="${famAttr(m.id)}">${out.join('')}</div>`;
 }
@@ -412,7 +355,7 @@ function ofsOpen(memberId) {
   ofsEnsureStatus();
   famOpenModal(ofsSheetHtml(m), ofsWire);
   ofsEnsurePolling();
-  wbLoad().then(() => ofsRefreshSheet());
+  if (famOrtungAllowed()) Promise.resolve(paCall('location.sheetOpened')).then(() => ofsRefreshSheet()).catch(() => {});
 }
 function ofsRefreshSheet() {
   if (!ofsOpenId) return;
@@ -437,7 +380,7 @@ function ofsWire(body) {
   if (!root) return;
   const id = root.dataset.ofsRoot;
   root.querySelectorAll('[data-ofs-share]').forEach(cb => cb.addEventListener('change', async () => {
-    await famSetSharing(cb.dataset.ofsShare, cb.checked, cb);
+    await paCall('location.sheetShare', cb);
     ofsRefreshSheet();
     renderFamilyTile();
   }));
@@ -450,8 +393,6 @@ function ofsWire(body) {
     const st = ofsState(m);
     if (k === 'kid') { ofsClose(); openKidPage(id); }
     else if (k === 'sos') { ofsClose(); if (st.sos) sosOpen(st.sos.id); }
-    else if (k === 'heimweg') { ofsClose(); if (st.hw) hwOpen(st.hw.id); }
-    else if (k === 'karte') { ofsClose(); if (st.g) famShowOnMap(st.g.id); }
     else if (k === 'profil') { ofsClose(); famOpenMember(id); }
     else if (k === 'pass') { ofsClose(); famOpenPass(id); }
     else if (k === 'termine') { ofsClose(); setView('termine'); }
@@ -474,17 +415,12 @@ function ofsWire(body) {
       // the board is the add-on "pinnwand" (since 1.172.0): it opens its editor for this member
       if (paCall('board.compose', k === 'danke' ? 'kudos' : 'note', preset, [id], k === 'gratulieren' ? { color: 'rosa' } : null)) armModalSnapshot('pinboardEditModal');
     }
-    else if (k === 'unterwegs') {
-      await famSetUnterwegs(b.dataset.an === '1', b);
-      ofsRefreshSheet();
-      renderFamilyTile();
-    }
     else if (k === 'replay') { ofsClose(); bdayShow(m, ofsBirthday(m)); }
-    else if (k === 'wobistdu') { await wbAsk(id, b); }
-    else if (k === 'wbview') { wbOpen(b.dataset.id); }
     else if (k === 'school') { ofsClose(); paCall('school.open', id); }
     else if (k === 'letter') { ofsClose(); paCall('school.open', id, b.dataset.id); }
     else if (k === 'hwtoggle') { paCall('school.toggleHomework', b.dataset.id); setTimeout(() => { ofsRefreshSheet(); renderFamilyTile(); }, 60); }
+    // location, way home, "Where are you?" (add-on "Location": karte, heimweg, unterwegs, wobistdu, wbview)
+    else if (famOrtungAllowed()) await paCall('location.sheetAction', k, b, m, st);
   });
 }
 
@@ -495,20 +431,6 @@ function ofsDueLabel(iso) {
   if (iso === addDaysToDateStr(today, 1)) return tk('contract.tomorrow');
   const d = new Date(iso + 'T12:00:00');
   return isNaN(d) ? iso : d.toLocaleDateString(sysLocale(), { weekday: 'short', day: 'numeric', month: 'numeric' });
-}
-
-/* ---------- Way home: „gleich zu Hause“ ----------
-   If someone on the way home gets close (≤ 600 m or ≤ 5 min.), pinn. shows a short notice once per way
-   home – data from the SOS query that runs anyway. */
-var hwSoonSeen = new Set();
-function hwSoonCheck() {
-  (Array.isArray(hwList) ? hwList : []).forEach(h => {
-    if (!h.aktiv || hwIsMine(h) || hwSoonSeen.has(h.id)) return;
-    const s = ofsSoon(h);
-    if (!s) return;
-    hwSoonSeen.add(h.id);
-    try { finShowToast('🏠 ' + tk('famTile.isAlmostHome', { name: hwName(h), n: s.eta })); } catch (e) { /* ignore */ }
-  });
 }
 
 // Marks this file as loaded – the start check in index.html reports missing app files
