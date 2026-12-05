@@ -43,6 +43,12 @@ const FELDER = {
     PINN_TRACCAR_EMAIL: { geheim: false, pruef: (v) => v.length <= 200 && v.indexOf("@") > 0 },
     PINN_TRACCAR_PASSWORT: { geheim: true, pruef: (v) => v.length <= 200 },
     PINN_PUSH_KONTAKT: { geheim: false, sauber: (v) => v.replace(/\s+/g, ""), pruef: (v) => /^(mailto:)?[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(v) || /^https:\/\/\S+$/i.test(v) },
+    // Since 1.182.0: allowed CalDAV servers (pinn-caldav.js), e.g. "dav.example.org http://192.168.1.20:5232"
+    PINN_CALDAV_HOSTS: {
+        geheim: false,
+        sauber: (v) => v.toLowerCase().split(/[\s,;]+/).filter(Boolean).join(" ").slice(0, 1000),
+        pruef: (v) => { try { const r = require(`${__hooks}/pinn-caldav.js`).parseList(v); return r.entries.length > 0 && r.invalid.length === 0; } catch (e) { return false; } },
+    },
     HA_IP: { geheim: false, pruef: (v) => IPV4.test(v) },
     HILFS_IP: { geheim: false, pruef: (v) => IPV4.test(v) },
     NAS_NETZWERKKARTE: { geheim: false, sauber: (v) => v.replace(/\s+/g, ""), pruef: (v) => v === "auto" || /^[A-Za-z0-9._-]{1,15}$/.test(v) },

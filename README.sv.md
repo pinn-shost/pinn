@@ -63,7 +63,7 @@ Alltid med dig: pinn. installeras på varje iPhone och Android-telefon som en ri
 <table>
   <tr>
     <td align="center" width="33%"><a href=".github/assets/screenshots/home.png"><img src=".github/assets/screenshots/home.png" alt="Startsida med genvägar, familjemedlemmar, anslagstavla och veckans plan" width="240"></a><br><sub><b>Start</b> – dagen med en blick</sub></td>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/calendar.png"><img src=".github/assets/screenshots/calendar.png" alt="Familjekalender i dagsvy med möten och måltider" width="240"></a><br><sub><b>Kalender</b> – iCloud och Google i en vy</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/calendar.png"><img src=".github/assets/screenshots/calendar.png" alt="Familjekalender i dagsvy med möten och måltider" width="240"></a><br><sub><b>Kalender</b> – iCloud, Google och CalDAV i en vy</sub></td>
     <td align="center" width="33%"><a href=".github/assets/screenshots/chat.png"><img src=".github/assets/screenshots/chat.png" alt="Familjechatt med meddelande, delad position och röstmeddelande" width="240"></a><br><sub><b>Chatt</b> – end-to-end-krypterad, med röstmeddelanden och position</sub></td>
   </tr>
   <tr>
@@ -105,7 +105,7 @@ Tryck på en bild för att öppna den i full storlek.
 
 ## Vad pinn. kan
 
-- 📅 **Kalender** – gemensam familjekalender, koppling till iCloud och Google, helgdagar och skollov. Datumomröstningar: föreslå flera datum, varje profil svarar Ja / Nej / Kanske och det vinnande datumet blir en kalenderpost.
+- 📅 **Kalender** – gemensam familjekalender, koppling till iCloud, Google och egen CalDAV-server (Baïkal, Nextcloud …), helgdagar och skollov. Datumomröstningar: föreslå flera datum, varje profil svarar Ja / Nej / Kanske och det vinnande datumet blir en kalenderpost.
 - ✅ **Uppgifter och hushåll** – uppgifter, turordning, sopor, städning, ”Vem gör hur mycket?”. En utlåningslista noterar vem som har vad av vem (bofränder eller utomstående), med pushpåminnelser tills det är tillbaka.
 - 🍽️ **Måltider** – veckomeny, receptimport, skafferi med skanner, inköpslista. E-kvitton (PDF) bockar av listan, fyller på förrådet och bokförs i ekonomin. Matlagningsläge med timer och röst, betyg, anteckningar, allergivarningar, pris per portion, samlingar, utskrift.
 - 💶 **Ekonomi** – utgifter, budget, kassor med utjämning, avtal med uppsägningstider, fickpengar. Kontoutdrag kan importeras som CSV: inkomster och utgifter känns igen och kategoriseras automatiskt; liknande befintliga poster (samma belopp inom 7 dagar) visas så att du kan importera eller ignorera dem, och du kan välja en period ur filen.

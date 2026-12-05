@@ -64,7 +64,7 @@ Hep yanında: pinn., her iPhone ve Android telefona gerçek bir uygulama gibi ku
 <table>
   <tr>
     <td align="center" width="33%"><a href=".github/assets/screenshots/home.png"><img src=".github/assets/screenshots/home.png" alt="Kısayollar, aile üyeleri, pano ve haftalık planla ana sayfa" width="240"></a><br><sub><b>Genel bakış</b> – gününün özeti</sub></td>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/calendar.png"><img src=".github/assets/screenshots/calendar.png" alt="Randevular ve yemeklerle gün görünümünde aile takvimi" width="240"></a><br><sub><b>Takvim</b> – iCloud ve Google tek görünümde</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/calendar.png"><img src=".github/assets/screenshots/calendar.png" alt="Randevular ve yemeklerle gün görünümünde aile takvimi" width="240"></a><br><sub><b>Takvim</b> – iCloud, Google ve CalDAV tek görünümde</sub></td>
     <td align="center" width="33%"><a href=".github/assets/screenshots/chat.png"><img src=".github/assets/screenshots/chat.png" alt="Bir mesaj, paylaşılan bir konum ve bir sesli mesajla aile sohbeti" width="240"></a><br><sub><b>Sohbet</b> – uçtan uca şifreli, sesli mesaj ve konumla</sub></td>
   </tr>
   <tr>
@@ -106,7 +106,7 @@ Tam boyutta açmak için bir resme dokun.
 
 ## pinn. neler yapar
 
-- 📅 **Takvim** – ortak aile takvimi, iCloud ve Google bağlantısı, resmî tatiller ve okul tatilleri. Tarih oylamaları: birkaç tarih öner, her profil Evet / Hayır / Belki ile yanıtlar ve kazanan tarih takvim kaydı olur.
+- 📅 **Takvim** – ortak aile takvimi, iCloud, Google ve kendi CalDAV sunucusu (Baïkal, Nextcloud …) bağlantısı, resmî tatiller ve okul tatilleri. Tarih oylamaları: birkaç tarih öner, her profil Evet / Hayır / Belki ile yanıtlar ve kazanan tarih takvim kaydı olur.
 - ✅ **Görevler ve ev işleri** – görevler, nöbet sırası, atık, temizlik, “Kim ne kadar yapıyor?”. Bir ödünç listesi kimin kimden ne aldığını (ev arkadaşları veya üçüncü kişiler) tutar ve geri gelene kadar anlık bildirimle hatırlatır.
 - 🍽️ **Yemekler** – haftalık yemek planı, tarif içe aktarma, tarayıcılı kiler, alışveriş listesi. E-fişler (PDF) listeyi işaretler, kileri doldurur ve finansa kaydedilir. Zamanlayıcılı ve sesli pişirme modu, puanlar, notlar, alerji uyarıları, porsiyon başı fiyat, koleksiyonlar, yazdırma.
 - 💶 **Finans** – giderler, bütçe, hesaplaşmalı kasalar, fesih sürelerine sahip sözleşmeler, harçlık. Banka ekstreleri CSV olarak içe aktarılabilir: gelir ve giderler otomatik tanınır ve kategorilere ayrılır; zaten girilmiş benzer kayıtlar (7 gün içinde aynı tutar) içe aktarmak veya yok saymak için gösterilir, dosyanın bir dönemi de seçilebilir.

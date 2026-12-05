@@ -98,6 +98,7 @@ html.dark .cal-agenda-num { background: rgba(255,255,255,0.1); }
 .pinn-cal-seg button.on { background: #fff; color: var(--c-pine); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
 .pinn-cal-seg.locked { opacity: 0.55; pointer-events: none; }
 .pinn-cal-seg.three { grid-template-columns: repeat(3, 1fr); }
+.pinn-cal-seg.four { grid-template-columns: repeat(2, 1fr); }
 .pinn-cal-seg button:disabled { opacity: 0.4; }
 .pinn-cal-src { border-radius: 12px; border: 1px solid rgba(37,35,31,0.1); background: rgba(37,35,31,0.03); padding: 0.65rem 0.75rem; font-size: 0.8rem; }
 .pinn-cal-src:empty { display: none; }

@@ -65,7 +65,7 @@ Vždy u tebe: pinn. se instaluje na každý iPhone a telefon s Androidem jako sk
 <table>
   <tr>
     <td align="center" width="33%"><a href=".github/assets/screenshots/home.png"><img src=".github/assets/screenshots/home.png" alt="Úvodní stránka se zkratkami, členy rodiny, nástěnkou a plánem týdne" width="240"></a><br><sub><b>Úvod</b> – dnešek na první pohled</sub></td>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/calendar.png"><img src=".github/assets/screenshots/calendar.png" alt="Rodinný kalendář v denním zobrazení se schůzkami a jídly" width="240"></a><br><sub><b>Kalendář</b> – iCloud a Google v jednom zobrazení</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/calendar.png"><img src=".github/assets/screenshots/calendar.png" alt="Rodinný kalendář v denním zobrazení se schůzkami a jídly" width="240"></a><br><sub><b>Kalendář</b> – iCloud, Google a CalDAV v jednom zobrazení</sub></td>
     <td align="center" width="33%"><a href=".github/assets/screenshots/chat.png"><img src=".github/assets/screenshots/chat.png" alt="Rodinný chat se zprávou, odeslanou polohou a hlasovou zprávou" width="240"></a><br><sub><b>Chat</b> – koncové šifrování, s hlasovými zprávami a polohou</sub></td>
   </tr>
   <tr>
@@ -107,7 +107,7 @@ Klepnutím na obrázek ho otevřeš v plné velikosti.
 
 ## Co pinn. umí
 
-- 📅 **Kalendář** – společný rodinný kalendář, propojení s iCloudem a Googlem, státní svátky a školní prázdniny. Hlasování o termínu: navrhněte několik termínů, každý profil odpoví Ano / Ne / Možná a vítězný termín se stane záznamem v kalendáři.
+- 📅 **Kalendář** – společný rodinný kalendář, propojení s iCloudem, Googlem a vlastním serverem CalDAV (Baïkal, Nextcloud …), státní svátky a školní prázdniny. Hlasování o termínu: navrhněte několik termínů, každý profil odpoví Ano / Ne / Možná a vítězný termín se stane záznamem v kalendáři.
 - ✅ **Úkoly a domácnost** – úkoly, střídání, odpad, úklid, „Kdo kolik dělá?“. Seznam půjček eviduje, kdo má co od koho (spolubydlící nebo cizí lidé), a připomíná push zprávami, dokud se věc nevrátí.
 - 🍽️ **Jídla** – týdenní plán jídel, import receptů, spíž se skenerem, nákupní seznam. E-účtenky (PDF) odškrtnou seznam, doplní spíž a zaúčtují nákup. Režim vaření s časovači a hlasem, hodnocení, poznámky, upozornění na alergie, cena za porci, sbírky, tisk.
 - 💶 **Finance** – výdaje, rozpočet, pokladny s vyrovnáním, smlouvy s výpovědními lhůtami, kapesné. Bankovní výpisy lze importovat jako CSV: příjmy a výdaje se rozpoznají a zařadí do kategorií samy; podobné už zapsané položky (stejná částka do 7 dnů) se zobrazí k importu nebo přeskočení a lze zvolit období ze souboru.

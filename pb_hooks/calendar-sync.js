@@ -10,6 +10,8 @@
 // account of a profile (pinn-kalender-konten.js).
 // Google speaks CalDAV as well - so all event functions work with
 // an "account" object (see the section "Accounts" further below), whether iCloud or Google.
+// Since 1.182.0 also own CalDAV servers (Baïkal, Radicale, Nextcloud …, pinn-caldav.js): such an account
+// carries "dav" - every request of it goes through pinn-caldav.js (allow list PINN_CALDAV_HOSTS, Basic/Digest).
 
 function base64Encode(input) {
     const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
@@ -211,9 +213,9 @@ function discoverReminders(email, password) {
 // important so that we can later delete exactly THIS one resource in iCloud. One
 // resource can contain several VEVENT blocks (e.g. for recurring events with
 // exception events), which then share the same href.
-function downloadCalendarEvents(host, xmlHeaders, href) {
-    const icsRes = $http.send({
-        url: resolveHref(host, href),
+function downloadCalendarEvents(host, xmlHeaders, href, acc) {
+    const icsRes = accSend(acc, {
+        url: acc && acc.dav ? accUrl(acc, href) : resolveHref(host, href),
         method: "REPORT",
         timeout: 30,
         headers: Object.assign({ "Depth": "1" }, xmlHeaders),
@@ -225,10 +227,10 @@ function downloadCalendarEvents(host, xmlHeaders, href) {
     if (icsRes.statusCode !== 207 && icsRes.statusCode !== 200) {
         const err = new Error("Termine konnten nicht geladen werden (Status " + icsRes.statusCode + ").");
         err.status = icsRes.statusCode;
-        err.body = String(icsRes.raw || "").slice(0, 2000);
+        err.body = String(resText(icsRes)).slice(0, 2000);
         throw err;
     }
-    const raw = icsRes.raw || "";
+    const raw = icsRes.text !== undefined ? icsRes.text : (icsRes.raw || "");
     // Roughly split into single <d:response> blocks so that href and calendar-data stay together
     const responseChunks = raw.split(/<\/[^>]*response>/i);
     const resources = [];
@@ -236,7 +238,11 @@ function downloadCalendarEvents(host, xmlHeaders, href) {
         const hrefMatch = chunk.match(/<[^>]*href[^>]*>(.*?)<\/[^>]*href[^>]*>/);
         const calDataMatch = chunk.match(/<[^>]*calendar-data[^>]*>([\s\S]*?)<\/[^>]*calendar-data[^>]*>/);
         if (!hrefMatch || !calDataMatch) return;
-        const decoded = calDataMatch[1].replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+        // CDATA and numeric entities: some CalDAV servers (Radicale, Nextcloud) send them, iCloud/Google do not
+        const decoded = calDataMatch[1].replace(/^\s*<!\[CDATA\[([\s\S]*)\]\]>\s*$/, '$1')
+            .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'")
+            .replace(/&#(\d+);/g, (m, n) => String.fromCharCode(Number(n))).replace(/&#x([0-9a-f]+);/gi, (m, n) => String.fromCharCode(parseInt(n, 16)))
+            .replace(/&amp;/g, '&');
         const veventBlocks = decoded.match(/BEGIN:VEVENT[\s\S]*?END:VEVENT/g);
         if (veventBlocks && veventBlocks.length) {
             resources.push({ href: hrefMatch[1], veventBlocks: veventBlocks });
@@ -269,7 +275,7 @@ function collectAccountBlocks(acc, selectedNames, result) {
         if (selectedNames.indexOf(cal.name) === -1) return;
         let resources;
         try {
-            resources = downloadCalendarEvents(acc.host, acc.xmlHeaders, cal.href);
+            resources = downloadCalendarEvents(acc.host, acc.xmlHeaders, cal.href, acc);
         } catch (e) {
             if (acc.kind === "google") {
                 const google = require(`${__hooks}/pinn-google.js`);
@@ -314,7 +320,21 @@ function isGoogleCalendarName(name) {
     try { return googleLib().isGoogleName(name); } catch (e) { return false; }
 }
 function providerLabel(acc) {
+    if (acc && acc.kind === "caldav") return "CalDAV";
     return acc && acc.kind === "google" ? "Google" : "iCloud";
+}
+// Own CalDAV servers (pinn-caldav.js): address and request go through the allow list and the sign-in there
+function caldavLib() {
+    return require(`${__hooks}/pinn-caldav.js`);
+}
+function accUrl(acc, href) {
+    return acc && acc.dav ? caldavLib().resolve(acc.dav, href) : resolveHref(acc.host, href);
+}
+function accSend(acc, opts) {
+    return acc && acc.dav ? caldavLib().send(acc.dav, opts) : $http.send(opts);
+}
+function resText(res) {
+    return res ? (res.text !== undefined ? res.text : (res.raw || "")) : "";
 }
 
 function appleAccount(email, password, forceFresh) {
@@ -344,7 +364,7 @@ function calendarIn(acc, name) {
     return cal;
 }
 function collectionUrl(acc, cal) {
-    let url = resolveHref(acc.host, cal.href);
+    let url = accUrl(acc, cal.href);
     if (url.charAt(url.length - 1) !== '/') url += '/';
     return url;
 }
@@ -383,13 +403,13 @@ function resourceUrlFor(acc, cal, uid) {
     return collectionUrl(acc, cal) + encodeURIComponent(uid) + '.ics';
 }
 function putIcs(acc, url, icsBody) {
-    const res = $http.send({
+    const res = accSend(acc, {
         url: url, method: "PUT", timeout: 30,
         headers: { "Authorization": acc.xmlHeaders.Authorization, "Content-Type": "text/calendar; charset=utf-8" },
         body: icsBody,
     });
     if (res.statusCode !== 201 && res.statusCode !== 204 && res.statusCode !== 200) {
-        if (acc.kind === "google" && googleLib().isApiDisabled(res.raw)) throw new Error(googleLib().CALDAV_DISABLED_MESSAGE);
+        if (acc.kind === "google" && googleLib().isApiDisabled(resText(res))) throw new Error(googleLib().CALDAV_DISABLED_MESSAGE);
         const err = new Error("Status " + res.statusCode);
         err.status = res.statusCode;
         throw err;
@@ -397,7 +417,7 @@ function putIcs(acc, url, icsBody) {
     return res.statusCode;
 }
 function sendDelete(acc, url) {
-    const res = $http.send({
+    const res = accSend(acc, {
         url: url, method: "DELETE", timeout: 30,
         headers: { "Authorization": acc.xmlHeaders.Authorization },
     });
@@ -419,27 +439,27 @@ function createEventInAccount(acc, calendarName, ev) {
 }
 
 function fetchRawEventInAccount(acc, href) {
-    const url = resolveHref(acc.host, href);
-    const res = $http.send({
+    const url = accUrl(acc, href);
+    const res = accSend(acc, {
         url: url, method: "GET", timeout: 30,
         headers: { "Authorization": acc.xmlHeaders.Authorization },
     });
     if (res.statusCode !== 200) {
         throw new Error("Termin konnte nicht geladen werden (Status " + res.statusCode + ").");
     }
-    const raw = res.raw || "";
+    const raw = resText(res);
     console.log("[Termin-Rohtext] " + providerLabel(acc) + " - Status: " + res.statusCode + " - Länge: " + raw.length + " - Anfang: " + raw.slice(0, 150));
     return raw;
 }
 
 function deleteEventInAccount(acc, eventHref) {
-    const fullUrl = resolveHref(acc.host, eventHref);
+    const fullUrl = accUrl(acc, eventHref);
     console.log("[Kalender-Loeschen] Sende DELETE (" + providerLabel(acc) + ") an: " + fullUrl);
     const res = sendDelete(acc, fullUrl);
-    console.log("[Kalender-Loeschen] Antwort-Status: " + res.statusCode + " - Body: " + (res.raw || "").slice(0, 300));
+    console.log("[Kalender-Loeschen] Antwort-Status: " + res.statusCode + " - Body: " + resText(res).slice(0, 300));
     // 404/410 = already gone -> a success for us as well (the goal "it is gone" is reached)
     if (res.statusCode !== 204 && res.statusCode !== 200 && res.statusCode !== 404 && res.statusCode !== 410) {
-        if (acc.kind === "google" && googleLib().isApiDisabled(res.raw)) throw new Error(googleLib().CALDAV_DISABLED_MESSAGE);
+        if (acc.kind === "google" && googleLib().isApiDisabled(resText(res))) throw new Error(googleLib().CALDAV_DISABLED_MESSAGE);
         throw new Error("Löschen in " + providerLabel(acc) + " fehlgeschlagen (Status " + res.statusCode + ").");
     }
     console.log("[Kalender-Loeschen] Erfolgreich gelöscht.");
@@ -452,9 +472,9 @@ function deleteEventInAccount(acc, eventHref) {
 function updateEventAcrossAccounts(src, dst, eventHref, uid, ev) {
     const targetCal = calendarIn(dst, ev.calendarName);
     const targetCalUrl = collectionUrl(dst, targetCal);
-    const oldFullUrl = resolveHref(src.host, eventHref);
+    const oldFullUrl = accUrl(src, eventHref);
     const icsBody = buildVEventICS(uid, utcStampNow(), ev, dst.kind === "google" ? targetCal.timeZone : "");
-    const sameAccount = src.kind === dst.kind;
+    const sameAccount = src.kind === dst.kind && src.host === dst.host;
 
     if (sameAccount && normUrl(oldFullUrl).indexOf(normUrl(targetCalUrl)) === 0) {
         // Normal case: the calendar stays the same, simply overwrite the event.
@@ -478,7 +498,7 @@ function updateEventAcrossAccounts(src, dst, eventHref, uid, ev) {
     if (sameAccount && normUrl(newUrl) === normUrl(oldFullUrl)) return true; // Safety net: never delete the event that was just written
     const deleteRes = sendDelete(src, oldFullUrl);
     if (deleteRes.statusCode !== 204 && deleteRes.statusCode !== 200 && deleteRes.statusCode !== 404 && deleteRes.statusCode !== 410) {
-        throw new Error("Verschieben nur teilweise gelungen: im neuen Kalender angelegt, aber die alte Version im ursprünglichen Kalender konnte nicht gelöscht werden (Status " + deleteRes.statusCode + "). Bitte den alten Termin manuell im " + (src.kind === "google" ? "Google" : "Apple") + "-Kalender löschen.");
+        throw new Error("Verschieben nur teilweise gelungen: im neuen Kalender angelegt, aber die alte Version im ursprünglichen Kalender konnte nicht gelöscht werden (Status " + deleteRes.statusCode + "). Bitte den alten Termin manuell im " + (src.kind === "google" ? "Google" : src.kind === "caldav" ? "CalDAV" : "Apple") + "-Kalender löschen.");
     }
     return true;
 }
@@ -1353,5 +1373,5 @@ module.exports = {
     fetchRawEventForFamily, discoverCalendarsForFamily,
     // Account functions for personal accounts (private "only for me" calendars, pinn-kalender.js)
     appleAccount, downloadCalendarEvents, createEventInAccount, updateEventAcrossAccounts, deleteEventInAccount,
-    fetchRawEventInAccount, resourceUrlFor, normUrl,
+    fetchRawEventInAccount, resourceUrlFor, collectionUrl, normUrl,
 };

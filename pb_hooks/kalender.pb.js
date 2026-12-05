@@ -9,10 +9,12 @@
 //   POST /api/pinn/kalender/eigene/speichern  { id?, name, farbe, geteilt }  -> { kalender, id }
 //   POST /api/pinn/kalender/eigene/loeschen   { id }                         -> { kalender }  (with all events)
 //
-// Personal accounts per profile (iCloud/Google, pinn-kalender-konten.js), no guests:
+// Personal accounts per profile (iCloud/Google/CalDAV, pinn-kalender-konten.js), no guests:
 //   GET  /api/pinn/kalender/konten?origin=…        { apple: {verbunden, konto, fehler},
-//                                                    google: {verfuegbar, verbunden, konto, fehler, client, weiterleitung, einrichtbar} }
+//                                                    google: {verfuegbar, verbunden, konto, fehler, client, weiterleitung, einrichtbar},
+//                                                    caldav: {verfuegbar, erlaubt, verbunden, konto, server, benutzer, fehler} }
 //   POST /api/pinn/kalender/konten/apple           { appleId, appPassword }  -> { konten, extern }
+//   POST /api/pinn/kalender/konten/caldav          { server, benutzer, passwort } -> { konten, extern }   (since 1.182.0, own CalDAV server)
 //   POST /api/pinn/kalender/konten/liste           { art }                   -> { extern: [{name, href, nurLesen, ziel, id}] }
 //   POST /api/pinn/kalender/konten/auswahl         { art, auswahl: [{href, ziel: "ich"|"familie"|""}] } -> { kalender, hinweis }
 //   POST /api/pinn/kalender/konten/google/start    { origin }                -> { url }      (return via /api/pinn/google/callback)
@@ -62,7 +64,7 @@ routerAdd("POST", "/api/pinn/kalender/eigene/loeschen", (e) => {
     }
 }, $apis.requireAuth("benutzer"));
 
-// Sync linked calendars (iCloud/Google) of all profiles - offset from the family cron (*/15)
+// Sync linked calendars (iCloud/Google/CalDAV) of all profiles - offset from the family cron (*/15)
 cronAdd("pinnEigeneKalenderSync", "7,22,37,52 * * * *", () => {
     try { require(`${__hooks}/pinn-kalender.js`).syncAllLinked(); } catch (err) {
         console.log("[Kalender] Abgleich verknüpfter Kalender fehlgeschlagen: " + err.message);
@@ -84,6 +86,14 @@ routerAdd("GET", "/api/pinn/kalender/konten", (e) => {
 routerAdd("POST", "/api/pinn/kalender/konten/apple", (e) => {
     try {
         return e.json(200, require(`${__hooks}/pinn-kalender.js`).connectApple(e, e.requestInfo().body || {}));
+    } catch (err) {
+        return e.json(400, { error: err.message });
+    }
+}, $apis.requireAuth("benutzer"));
+
+routerAdd("POST", "/api/pinn/kalender/konten/caldav", (e) => {
+    try {
+        return e.json(200, require(`${__hooks}/pinn-kalender.js`).connectCaldav(e, e.requestInfo().body || {}));
     } catch (err) {
         return e.json(400, { error: err.message });
     }

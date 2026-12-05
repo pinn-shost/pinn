@@ -76,7 +76,7 @@ pinn. 是一个管理家庭日常的应用：共享日历、本周餐食、购�
 <table>
   <tr>
     <td align="center" width="33%"><a href=".github/assets/screenshots/home.png"><img src=".github/assets/screenshots/home.png" alt="首页：快捷方式、家庭成员、留言板和本周计划" width="240"></a><br><sub><b>概览</b>：你的一天一目了然</sub></td>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/calendar.png"><img src=".github/assets/screenshots/calendar.png" alt="家庭日历的日视图，含预约和餐食" width="240"></a><br><sub><b>日历</b>：iCloud 和 Google 合在一个视图</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/calendar.png"><img src=".github/assets/screenshots/calendar.png" alt="家庭日历的日视图，含预约和餐食" width="240"></a><br><sub><b>日历</b>：iCloud、Google 和 CalDAV 合在一个视图</sub></td>
     <td align="center" width="33%"><a href=".github/assets/screenshots/chat.png"><img src=".github/assets/screenshots/chat.png" alt="家庭聊天：一条消息、一个共享位置和一条语音消息" width="240"></a><br><sub><b>聊天</b>：端到端加密，支持语音消息和位置</sub></td>
   </tr>
   <tr>
@@ -122,7 +122,7 @@ pinn. 是一个管理家庭日常的应用：共享日历、本周餐食、购�
 
 | | |
 |---|---|
-| 📅 **日历** | 每人可使用 iCloud 和 Google 日历，可设为私人或与家人共享。公共假日、学校假期、垃圾回收日期和通讯录中的生日会自动显示。日期投票：提出多个候选日期，每个成员回答“可以／不行／也许”，胜出的日期会成为日历事项。 |
+| 📅 **日历** | 每人可使用 iCloud、Google 和自建 CalDAV（Baïkal、Radicale、Nextcloud …）日历，可设为私人或与家人共享。公共假日、学校假期、垃圾回收日期和通讯录中的生日会自动显示。日期投票：提出多个候选日期，每个成员回答“可以／不行／也许”，胜出的日期会成为日历事项。 |
 | 🍝 **餐食与食谱** | 规划一周餐食，然后把食材直接发送到购物清单。可从文字、PDF、照片或链接导入食谱，还可选用 AI。与服务器上的其他家庭分享喜爱的食谱。分步烹饪模式（计时器和语音控制）、按人评分、笔记、饮食与过敏提示、根据电子小票计算的每份价格、合集、剩菜、打印和食谱文件。 |
 | 🛒 **清单** | 按商店分类的购物清单、库存不足时自动补充清单的储备柜、基于模板的打包清单（度假、待产包、派对），以及礼物和心愿清单（带有收礼的人看不到的“谁送什么”策划功能）。借还清单记录谁向谁借了什么（室友或第三方），并通过推送提醒直到归还。电子小票（REWE、dm 等的 PDF）可勾选清单、补充库存并记入财务——奖励积分只写入备注。 |
 | ✅ **任务与家务** | 带推送提醒的任务、清洁计划和垃圾桶——还有带动画作息的儿童页面，只显示符合当前时段的内容。 |
@@ -225,7 +225,7 @@ pinn. 为那些你绝不会交给云服务的数据而生：银行对账单、�
 - **所有数据都保存在你的 NAS 上**，存放在单个 PocketBase 数据库中。没有 pinn. 服务器，也没有遥测。
 - **没有来自第三方服务器的脚本。**所有代码和库都由你的 NAS 提供。
 - **推送通知不含内容。**Apple、Google 和 Mozilla 只传递一个空的唤醒信号；设备随后从你的 NAS 获取消息。
-- **iCloud 和 Google 的密码**加密存放在受保护的集合中。
+- **iCloud、Google 和 CalDAV 的密码**加密存放在受保护的集合中。
 - **无法从互联网访问。**远程访问通过你自己的 VPN。
 
 只有需要外部服务的功能，pinn. 才会联系外部服务：
@@ -239,6 +239,7 @@ pinn. 为那些你绝不会交给云服务的数据而生：银行对账单、�
 | [OpenHolidays API](https://www.openholidaysapi.org) | 公共假日和学校假期 | 设置了家庭地址时 |
 | [DuckDNS](https://www.duckdns.org) | HTTPS 证书和地址 | 如已配置 |
 | iCloud / Google | 日历和联系人 | 仅限你连接的账户 |
+| 自建 CalDAV 服务器 | 日历 | 仅限主管理员允许的服务器 |
 | Google Gemini | 读取食谱和文档 | 仅在你添加 API 密钥时 |
 | jsDelivr | 一次性下载 pdf.js 和 Tesseract | 仅在安装期间 |
 | GitHub | 下载扩展 | 仅当管理员开启或更新扩展时 |

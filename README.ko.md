@@ -76,7 +76,7 @@ pinn.은 집안을 굴러가게 하는 모든 것을 한곳에 모은 앱이에�
 <table>
   <tr>
     <td align="center" width="33%"><a href=".github/assets/screenshots/home.png"><img src=".github/assets/screenshots/home.png" alt="바로가기, 가족 구성원, 게시판, 이번 주 계획이 있는 홈 화면" width="240"></a><br><sub><b>개요</b>: 오늘 하루를 한눈에</sub></td>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/calendar.png"><img src=".github/assets/screenshots/calendar.png" alt="일정과 식사가 표시된 가족 캘린더 일간 보기" width="240"></a><br><sub><b>캘린더</b>: iCloud와 Google을 한 화면에</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/calendar.png"><img src=".github/assets/screenshots/calendar.png" alt="일정과 식사가 표시된 가족 캘린더 일간 보기" width="240"></a><br><sub><b>캘린더</b>: iCloud, Google, CalDAV를 한 화면에</sub></td>
     <td align="center" width="33%"><a href=".github/assets/screenshots/chat.png"><img src=".github/assets/screenshots/chat.png" alt="메시지, 공유된 위치, 음성 메시지가 있는 가족 채팅" width="240"></a><br><sub><b>채팅</b>: 종단 간 암호화, 음성 메시지와 위치 공유</sub></td>
   </tr>
   <tr>
@@ -122,7 +122,7 @@ pinn.은 집안을 굴러가게 하는 모든 것을 한곳에 모은 앱이에�
 
 | | |
 |---|---|
-| 📅 **캘린더** | 사람별 iCloud 및 Google 캘린더를 비공개로 쓰거나 가족과 공유할 수 있어요. 공휴일, 학교 방학, 쓰레기 수거일, 연락처의 생일이 자동으로 표시돼요. 날짜 투표: 여러 날짜를 제안하면 각 프로필이 예 / 아니요 / 어쩌면으로 답하고, 선택된 날짜가 캘린더 일정이 됩니다. |
+| 📅 **캘린더** | 사람별 iCloud, Google 및 직접 운영하는 CalDAV(Baïkal, Radicale, Nextcloud …) 캘린더를 비공개로 쓰거나 가족과 공유할 수 있어요. 공휴일, 학교 방학, 쓰레기 수거일, 연락처의 생일이 자동으로 표시돼요. 날짜 투표: 여러 날짜를 제안하면 각 프로필이 예 / 아니요 / 어쩌면으로 답하고, 선택된 날짜가 캘린더 일정이 됩니다. |
 | 🍝 **식단과 레시피** | 한 주를 계획하고 재료를 바로 장보기 목록으로 보내세요. 텍스트, PDF, 사진, 링크로 레시피를 가져올 수 있고, 원하면 AI도 쓸 수 있어요. 같은 서버의 다른 가족과 즐겨 찾는 레시피를 공유하세요. 단계별 요리 모드(타이머·음성 제어), 구성원별 평점, 메모, 식단·알레르기 안내, 전자 영수증 기반 1인분 가격, 컬렉션, 남은 음식, 인쇄와 레시피 파일. |
 | 🛒 **목록** | 가게별 장보기 목록, 재고가 줄면 목록을 채워 주는 비축품, 템플릿 기반 짐 목록(휴가, 출산 가방, 파티), 선물 목록과 위시리스트(받는 사람에게는 보이지 않는 '누가 무엇을 선물할까' 플래너 포함). 대여 목록으로 누가 누구에게 무엇을 빌렸는지(룸메이트나 제3자)를 기록하고, 돌려받을 때까지 푸시로 알려 줍니다. 전자 영수증(REWE, dm 등의 PDF)으로 목록을 체크하고 재고를 채우고 재정에 기록합니다. 보너스 포인트는 메모에만 남습니다. |
 | ✅ **할 일과 집안일** | 푸시 알림이 있는 할 일, 청소 계획, 쓰레기통 – 그리고 시간대에 맞는 것만 보여주는 애니메이션 일과가 있는 아이 페이지. |
@@ -225,7 +225,7 @@ pinn.은 클라우드 서비스에 절대 맡기고 싶지 않은 데이터를 �
 - **모든 데이터는 내 NAS에** 하나의 PocketBase 데이터베이스로 저장돼요. pinn. 서버도, 텔레메트리도 없어요.
 - **외부 서버의 스크립트를 쓰지 않아요.** 모든 코드와 라이브러리는 내 NAS에서 제공돼요.
 - **푸시 알림에는 내용이 없어요.** Apple, Google, Mozilla는 빈 깨우기 신호만 전달하고, 기기가 내 NAS에서 메시지를 가져와요.
-- **iCloud와 Google 비밀번호**는 잠긴 컬렉션에 암호화되어 저장돼요.
+- **iCloud, Google, CalDAV 비밀번호**는 잠긴 컬렉션에 암호화되어 저장돼요.
 - **인터넷에서 접근할 수 없어요.** 원격 접속은 내 VPN을 통해 이루어져요.
 
 pinn.은 필요한 기능에서만 외부 서비스에 접속해요:
@@ -239,6 +239,7 @@ pinn.은 필요한 기능에서만 외부 서비스에 접속해요:
 | [OpenHolidays API](https://www.openholidaysapi.org) | 공휴일과 학교 방학 | 집 주소를 설정했을 때 |
 | [DuckDNS](https://www.duckdns.org) | HTTPS 인증서와 주소 | 설정한 경우 |
 | iCloud / Google | 캘린더와 연락처 | 연결한 계정에 한해서만 |
+| 직접 운영하는 CalDAV 서버 | 캘린더 | 메인 관리자가 허용한 서버만 |
 | Google Gemini | 레시피와 문서 읽기 | API 키를 추가한 경우에만 |
 | jsDelivr | pdf.js와 Tesseract 일회성 내려받기 | 설치하는 동안에만 |
 | GitHub | 애드온 다운로드 | 관리자가 애드온을 켜거나 업데이트할 때만 |

@@ -1152,8 +1152,13 @@ document.getElementById('disconnectAppleCalendar').addEventListener('click', asy
    on the pinn. server. Server: pinn-kalender.js + pinn-kalender-konten.js (routes /api/pinn/kalender/…).
    The former family connection (Bearbeiten → „Kalender verbinden“) only appears as long as calendars
    are selected there. */
-const PINN_CAL_SRC_LABEL = { apple: 'iCloud', google: 'Google' };
-const PINN_CAL_SRC_ICON = { apple: '🍎', google: '🟢' };
+const PINN_CAL_SRC_LABEL = { apple: 'iCloud', google: 'Google', caldav: 'CalDAV' };
+const PINN_CAL_SRC_ICON = { apple: '🍎', google: '🟢', caldav: '📆' };
+const PINN_CAL_ARTS = ['apple', 'google', 'caldav'];
+// Error texts of the server inside nested answers (account status, calendar list) - translated like apiFetch does
+function pinnCalServerText(msg) {
+  return typeof serverMessageText === 'function' ? serverMessageText(msg) : msg;
+}
 function pinnCalSrcTag(c) {
   return c.quelle ? PINN_CAL_SRC_ICON[c.quelle] + ' ' + PINN_CAL_SRC_LABEL[c.quelle] : '🗄 pinn.';
 }
@@ -1183,11 +1188,11 @@ function renderPinnCalAccounts() {
   const box = document.getElementById('pinnCalAccounts');
   if (!box) return;
   if (isCurrentUserGuest() || !pinnCalKonten) { box.innerHTML = ''; return; }
-  box.innerHTML = ['apple', 'google'].filter(art => pinnCalKonten[art] && pinnCalKonten[art].verbunden).map(art => {
+  box.innerHTML = PINN_CAL_ARTS.filter(art => pinnCalKonten[art] && pinnCalKonten[art].verbunden).map(art => {
     const st = pinnCalKonten[art];
     return `<div class="pca-row${st.fehler ? ' err' : ''}">
       <span class="pca-ico">${PINN_CAL_SRC_ICON[art]}</span>
-      <span class="pca-txt"><b>${escapeHtml(st.konto || PINN_CAL_SRC_LABEL[art])}</b><small>${st.fehler ? '⚠️ ' + escapeHtml(st.fehler) : escapeHtml(tk('settings.calendar.account', { name: PINN_CAL_SRC_LABEL[art] }))}</small></span>
+      <span class="pca-txt"><b>${escapeHtml(st.konto || PINN_CAL_SRC_LABEL[art])}</b><small>${st.fehler ? '⚠️ ' + escapeHtml(pinnCalServerText(st.fehler)) : escapeHtml(tk('settings.calendar.account', { name: PINN_CAL_SRC_LABEL[art] }))}</small></span>
       <button type="button" class="pc-edit" data-pca="${art}">${escapeHtml(tk('settings.calendar.pickCalendars'))}</button>
     </div>`;
   }).join('');
@@ -1202,7 +1207,7 @@ function renderPinnCalSettings() {
   const order = [...mine.filter(c => !c.geteilt), ...mine.filter(c => c.geteilt)];
   list.innerHTML = order.map(c => `<li class="pinn-cal-item">
       <span class="pc-dot" style="background:${escapeHtml(c.farbe || PINN_CAL_COLORS[0])}"></span>
-      <span class="pc-txt"><b>${escapeHtml(c.name)}</b><small>${pinnCalSubLabel(c)}</small>${c.fehler ? `<small class="err">⚠️ ${escapeHtml(c.fehler)}</small>` : ''}</span>
+      <span class="pc-txt"><b>${escapeHtml(c.name)}</b><small>${pinnCalSubLabel(c)}</small>${c.fehler ? `<small class="err">⚠️ ${escapeHtml(pinnCalServerText(c.fehler))}</small>` : ''}</span>
       ${c.darf ? `<button type="button" class="pc-edit" data-pinncal="${escapeHtml(c.id)}">${escapeHtml(tk('common.edit'))}</button>` : ''}
     </li>`).join('');
   // Other people's family calendars: only as a hint about which (masked) account they come from
@@ -1253,11 +1258,11 @@ async function loadPinnCalKonten() {
 let pinnCalEditing = null;   // Calendar being edited, null = add
 let pinnCalColor = PINN_CAL_COLORS[0];
 let pinnCalShared = false;   // Calendar without an account or while editing: "Family" ticked
-let pinnCalSource = 'apple'; // 'apple' | 'google' | '' (without an account, pinn. server only)
-let pinnCalExtern = { apple: null, google: null };   // Calendars of the accounts (null = not loaded yet)
-let pinnCalExternErr = { apple: '', google: '' };
-let pinnCalSel = { apple: {}, google: {} };          // href -> 'ich' | 'familie' | '' (ticked)
-let pinnCalSelOrig = { apple: {}, google: {} };      // State from the server
+let pinnCalSource = 'apple'; // 'apple' | 'google' | 'caldav' | '' (without an account, pinn. server only)
+let pinnCalExtern = { apple: null, google: null, caldav: null };   // Calendars of the accounts (null = not loaded yet)
+let pinnCalExternErr = { apple: '', google: '', caldav: '' };
+let pinnCalSel = { apple: {}, google: {}, caldav: {} };            // href -> 'ich' | 'familie' | '' (ticked)
+let pinnCalSelOrig = { apple: {}, google: {}, caldav: {} };        // State from the server
 let pinnCalSrcBusy = false;
 let pinnCalSrcMsg = '';
 
@@ -1311,6 +1316,22 @@ function renderPinnCalSource() {
       : `<p>${escapeHtml(tk('calForm.adminOnce'))}</p>${msg}`}`;
     return;
   }
+  if (art === 'caldav' && !st.verfuegbar) {
+    body.innerHTML = `<p><b>${escapeHtml(tk('calForm.caldavLocked'))}</b></p><p>${escapeHtml(tk('calForm.caldavUnlock'))}</p>${msg}`;
+    return;
+  }
+  if (!st.verbunden && art === 'caldav') {
+    const keep = (id, fallback) => { const el = document.getElementById(id); return el ? el.value : (fallback || ''); };
+    const srv = keep('pinnCalDavServer', st.server), usr = keep('pinnCalDavUser', st.benutzer), pw = keep('pinnCalDavPw', '');
+    body.innerHTML = `<p>${tk('calForm.caldavSignIn')}</p>
+      <input id="pinnCalDavServer" type="url" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" enterkeyhint="next" placeholder="${escapeHtml(tk('calForm.caldavServerPh'))}" value="${escapeHtml(srv)}" />
+      <input id="pinnCalDavUser" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" enterkeyhint="next" placeholder="${escapeHtml(tk('calForm.caldavUserPh'))}" value="${escapeHtml(usr)}" />
+      <input id="pinnCalDavPw" type="password" autocomplete="current-password" enterkeyhint="go" placeholder="${escapeHtml(tk('calForm.caldavPwPh'))}" value="${escapeHtml(pw)}" />
+      <small style="margin-bottom:0.5rem">${escapeHtml(tk('calForm.caldavAllowed', { list: (st.erlaubt || []).join(', ') }))}</small>
+      ${msg}
+      <button type="button" class="pcs-btn" id="pinnCalDavConnect"${pinnCalSrcBusy ? ' disabled' : ''}>${escapeHtml(pinnCalSrcBusy ? tk('calForm.caldavChecking') : tk('calForm.caldavConnect'))}</button>`;
+    return;
+  }
   if (!st.verbunden) {
     if (art === 'apple') {
       const prevId = (document.getElementById('pinnCalAppleId') || {}).value || '';
@@ -1346,7 +1367,7 @@ function renderPinnCalSource() {
     saveBtn.textContent = tk('common.apply');
   }
   body.innerHTML = `<div class="pcs-acc"><span>${PINN_CAL_SRC_ICON[art]} ${escapeHtml(st.konto || lbl)}</span><button type="button" class="pcs-link red" data-pcs="trennen">${escapeHtml(tk('common.logOut'))}</button></div>
-    ${st.fehler ? `<p class="pcs-err">${escapeHtml(st.fehler)}</p>` : ''}${msg}${picker}`;
+    ${st.fehler ? `<p class="pcs-err">${escapeHtml(pinnCalServerText(st.fehler))}</p>` : ''}${msg}${picker}`;
 }
 
 function renderPinnCalModalParts() {
@@ -1374,16 +1395,16 @@ function openPinnCalModal(cal, opts) {
   pinnCalColor = cal ? (cal.farbe || PINN_CAL_COLORS[0]) : (PINN_CAL_COLORS.find(c => !used.includes(c.toUpperCase())) || PINN_CAL_COLORS[pinnCals.length % PINN_CAL_COLORS.length]);
   pinnCalShared = cal ? !!cal.geteilt : false;
   if (!cal) {
+    const on = (art) => !!(pinnCalKonten && pinnCalKonten[art] && pinnCalKonten[art].verbunden);
     if (opts.quelle !== undefined) pinnCalSource = opts.quelle;
-    else if (pinnCalKonten && pinnCalKonten.google && pinnCalKonten.google.verbunden && !(pinnCalKonten.apple && pinnCalKonten.apple.verbunden)) pinnCalSource = 'google';
-    else pinnCalSource = 'apple';
+    else pinnCalSource = on('apple') ? 'apple' : on('google') ? 'google' : on('caldav') ? 'caldav' : 'apple';
   }
   pinnCalSrcBusy = false;
   pinnCalSrcMsg = opts.msg || '';
-  pinnCalExtern = { apple: null, google: null };
-  pinnCalExternErr = { apple: '', google: '' };
-  pinnCalSel = { apple: {}, google: {} };
-  pinnCalSelOrig = { apple: {}, google: {} };
+  pinnCalExtern = { apple: null, google: null, caldav: null };
+  pinnCalExternErr = { apple: '', google: '', caldav: '' };
+  pinnCalSel = { apple: {}, google: {}, caldav: {} };
+  pinnCalSelOrig = { apple: {}, google: {}, caldav: {} };
   document.getElementById('pinnCalModalTitle').textContent = cal ? tk('calForm.editTitle') : tk('calForm.addTitle');
   const saveBtn = document.getElementById('pinnCalSaveBtn');
   saveBtn.textContent = cal ? tk('common.save') : tk('common.create');
@@ -1474,6 +1495,9 @@ document.getElementById('pinnCalSourceBody').addEventListener('keydown', (ev) =>
   if (ev.key !== 'Enter') return;
   if (ev.target.id === 'pinnCalAppleId') { ev.preventDefault(); document.getElementById('pinnCalApplePw').focus(); }
   else if (ev.target.id === 'pinnCalApplePw') { ev.preventDefault(); ev.target.blur(); pinnCalConnectApple(); }
+  else if (ev.target.id === 'pinnCalDavServer') { ev.preventDefault(); document.getElementById('pinnCalDavUser').focus(); }
+  else if (ev.target.id === 'pinnCalDavUser') { ev.preventDefault(); document.getElementById('pinnCalDavPw').focus(); }
+  else if (ev.target.id === 'pinnCalDavPw') { ev.preventDefault(); ev.target.blur(); pinnCalConnectCaldav(); }
   else if (ev.target.id === 'pinnCalGClientId') { ev.preventDefault(); document.getElementById('pinnCalGClientSecret').focus(); }
   else if (ev.target.id === 'pinnCalGClientSecret') { ev.preventDefault(); ev.target.blur(); pinnCalSaveGoogleClient(); }
 });
@@ -1496,6 +1520,28 @@ async function pinnCalConnectApple() {
     pinnCalSrcMsg = tk('calForm.signedIn');
     renderPinnCalAccounts();
     loadBirthdays(true); // the own iCloud contacts now also count for birthdays
+  } catch (err) {
+    pinnCalSrcMsg = pinnCalErrorText(err);
+  } finally {
+    pinnCalSrcBusy = false;
+    renderPinnCalSource();
+  }
+}
+// Own CalDAV server (Baïkal, Radicale, Nextcloud …): the server checks the sign-in and the allow list
+async function pinnCalConnectCaldav() {
+  const server = (document.getElementById('pinnCalDavServer').value || '').trim();
+  const benutzer = (document.getElementById('pinnCalDavUser').value || '').trim();
+  const passwort = document.getElementById('pinnCalDavPw').value || '';
+  if (!server || !benutzer || !passwort) { pinnCalSrcMsg = tk('calForm.caldavNeed'); renderPinnCalSource(); return; }
+  pinnCalSrcBusy = true;
+  pinnCalSrcMsg = '';
+  renderPinnCalSource();
+  try {
+    const res = await postJson('/api/pinn/kalender/konten/caldav', { server, benutzer, passwort, origin: location.origin });
+    pinnCalKonten = res.konten || pinnCalKonten;
+    pinnCalSetExtern('caldav', Array.isArray(res.extern) ? res.extern : []);
+    pinnCalSrcMsg = tk('calForm.signedIn');
+    renderPinnCalAccounts();
   } catch (err) {
     pinnCalSrcMsg = pinnCalErrorText(err);
   } finally {
@@ -1542,6 +1588,7 @@ document.getElementById('pinnCalSourceBody').addEventListener('click', async (ev
   }
   if (ev.target.closest('#pinnCalAppleConnect')) { pinnCalConnectApple(); return; }
   if (ev.target.closest('#pinnCalGClientSave')) { pinnCalSaveGoogleClient(); return; }
+  if (ev.target.closest('#pinnCalDavConnect')) { pinnCalConnectCaldav(); return; }
   if (ev.target.closest('#pinnCalGoogleConnect')) {
     pinnCalSrcBusy = true;
     pinnCalSrcMsg = '';

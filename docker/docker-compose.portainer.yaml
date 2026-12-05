@@ -44,6 +44,7 @@ services:
       PINN_GEMINI_KEY: "${PINN_GEMINI_KEY:-}"
       PINN_GEMINI_MODELL: "${PINN_GEMINI_MODELL:-}"
       PINN_PUSH_KONTAKT: "${PINN_PUSH_KONTAKT:-}"
+      PINN_CALDAV_HOSTS: "${PINN_CALDAV_HOSTS:-}"   # own CalDAV servers (since 1.182.0), e.g. dav.example.org http://192.168.1.20:5232
       PINN_PROXY_NETZE: "${PINN_PROXY_NETZE:-}"   # own reverse proxy: which proxies may name the visitor (empty = home/Docker networks)
       PINN_EINBETTEN: "${PINN_EINBETTEN:-}"       # pages that may show pinn. in a frame, e.g. Home Assistant (empty = none)
     ports:

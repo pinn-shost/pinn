@@ -22,6 +22,13 @@
    ========================================================== */
 const PINN_CHANGELOG = [
   {
+    v: '1.182', datum: '05.12.2026', titel: 'Eigener Kalender-Server (CalDAV)',
+    punkte: [
+      ['neu', 'Neu: Kalender vom eigenen CalDAV-Server – z. B. Baïkal, Radicale oder Nextcloud. Unter Einstellungen → Kalender → Kalender hinzufügen gibt es neben iCloud und Google jetzt „CalDAV“: Serveradresse, Benutzername und Passwort eintragen, dann je Kalender „Für mich“ oder „Familie“ anhaken. Termine kommen alle 15 Minuten (und bei „Jetzt aktualisieren“) in pinn. an; Anlegen, Ändern und Löschen gehen direkt an den Server. Jedes Profil kann ein eigenes CalDAV-Konto verbinden.'],
+      ['info', 'Sicher von Anfang an: pinn. spricht nur Server an, die der Hauptadmin in der Einrichtung unter „Erweitert“ freigibt („Erlaubte CalDAV-Server“, oder PINN_CALDAV_HOSTS in der .env) – ohne Eintrag bleibt CalDAV aus. Nur HTTPS; ohne HTTPS nur Heimnetz-Adressen, die ausdrücklich mit http:// in der Liste stehen. Das Passwort liegt verschlüsselt nur auf eurem NAS. Anmeldung mit „Basic“ oder „Digest“ – Baïkal läuft ohne Umstellen. pinn. lädt Termine nur, wenn sich im Kalender etwas geändert hat.'],
+    ],
+  },
+  {
     v: '1.181', datum: '05.12.2026', titel: 'Menüleiste unten',
     punkte: [
       ['neu', 'Neu: eine Menüleiste am unteren Bildschirmrand mit 3 bis 5 Menüs, die jede Person selbst zusammenstellt (Einstellungen → Menüleiste). Einstellbar je Profil: an/aus, auf welchen Geräten (Handy, Tablet, PC) und ob sie die Seitenleiste ergänzt oder ersetzt. Beim Ersetzen verschwindet der ☰-Knopf und „Mehr“ öffnet alle Menüs – auch die der Add-ons –, die Einstellungen und die Suche.'],

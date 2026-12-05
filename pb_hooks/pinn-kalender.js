@@ -13,8 +13,8 @@
 //   The former family calendars from iCloud/Google (calendar-sync.js) keep running unchanged.
 // - The events live on this server. In the app the calendars are called "pinn:<id>" (X-PINN-CALNAME),
 //   their events "pinn-termin:<id>" (X-PINN-HREF).
-// - Calendars from the profile's PERSONAL iCloud or Google account are linked
-//   (quelle = "apple" | "google", accounts: pinn-kalender-konten.js).
+// - Calendars from the profile's PERSONAL iCloud or Google account or own CalDAV server are linked
+//   (quelle = "apple" | "google" | "caldav", accounts: pinn-kalender-konten.js; CalDAV since 1.182.0, pinn-caldav.js).
 //   Then iCloud/Google is the storage location: creating, changing and deleting go directly there, and every
 //   15 minutes (or on "Refresh now") syncLinkedCalendar() fetches the state from there and
 //   mirrors it into "kalender_termine" (field extern = address of the resource at iCloud/Google). This way
@@ -35,7 +35,7 @@
 //
 // Collections (locked, only via the routes):
 //   kalender_eigene:  familie, besitzer (profile ID), name, farbe, geteilt,
-//                     quelle ("" | "apple" | "google"), extern (calendar address), extern_name, nur_lesen
+//                     quelle ("" | "apple" | "google" | "caldav"), extern (calendar address), extern_name, nur_lesen
 //   kalender_termine: familie, kalender (ID from kalender_eigene), uid, ics (VEVENT blocks only),
 //                     extern (address of the event resource at iCloud/Google, only for linked calendars)
 
@@ -45,6 +45,8 @@ const CAL_PREFIX = "pinn:";
 const HREF_PREFIX = "pinn-termin:";
 const ID_RE = /^[a-z0-9]{15}$/;
 const MAX_ICS = 60000;
+const LINKED = ["apple", "google", "caldav"];
+const LINKED_FILTER = "(quelle = 'apple' || quelle = 'google' || quelle = 'caldav')";
 const FARBEN = ["#2F4B41", "#3E7CA6", "#7A5C8E", "#B85C5C", "#B9842E", "#5C8A3E", "#2A9D8F", "#C0567A", "#D9822B", "#546E7A"];
 
 // ---------------------------------------------------------------------------------------------
@@ -82,7 +84,7 @@ function cs() {
 }
 function isLinked(cal) {
     const q = cal ? cal.getString("quelle") : "";
-    return q === "apple" || q === "google";
+    return LINKED.indexOf(q) !== -1;
 }
 function hrefPath(url) {
     return String(url || "").replace(/^https?:\/\/[^\/]+/i, "");
@@ -289,7 +291,7 @@ function saveCalendar(e, body) {
         rec.set("familie", familyId);
         rec.set("besitzer", userId);
         const quelle = String(body.quelle || "");
-        if (quelle === "apple" || quelle === "google") {
+        if (LINKED.indexOf(quelle) !== -1) {
             const konten = kontenLib();
             if (!konten.isConnected(userId, quelle)) throw new Error("Bitte zuerst dein " + konten.label(quelle) + "-Konto verbinden.");
             const href = String(body.extern || "").trim();
@@ -302,7 +304,7 @@ function saveCalendar(e, body) {
             rec.set("quelle", quelle);
             rec.set("extern", String(ext.href));
             rec.set("extern_name", cleanText(konten.displayName(acc, ext.name), 200));
-            rec.set("nur_lesen", quelle === "google" && ext.writable === false);
+            rec.set("nur_lesen", quelle !== "apple" && ext.writable === false);
             rec.set("geteilt", !!body.geteilt);
             neuVerknuepft = true;
         } else {
@@ -332,7 +334,7 @@ function findLinked(userId, quelle, href) {
 }
 
 // Take over the selection from an account (ticks "For me" / "Family"):
-//   { art: "apple"|"google", auswahl: [{ href, ziel: "ich" | "familie" | "" }] }
+//   { art: "apple"|"google"|"caldav", auswahl: [{ href, ziel: "ich" | "familie" | "" }] }
 // Newly ticked -> link the calendar (name from the account, free colour) and fetch events right away;
 // column changed -> only switch "geteilt"; tick removed -> remove the link in pinn. (everything
 // in the account stays). Calendars that do not appear in the selection stay unchanged.
@@ -381,7 +383,7 @@ function saveSelection(e, body) {
         r.set("quelle", art);
         r.set("extern", String(ext.href));
         r.set("extern_name", extName);
-        r.set("nur_lesen", art === "google" && ext.writable === false);
+        r.set("nur_lesen", art !== "apple" && ext.writable === false);
         $app.save(r);
         neu.push(r);
         added++;
@@ -417,6 +419,7 @@ function removeCalendarWithEvents(rec) {
     try { terms = $app.findRecordsByFilter(COL_TER, "kalender = {:k}", "", 0, 0, { k: rec.id }); } catch (e) { terms = []; }
     terms.forEach(t => { try { $app.delete(t); } catch (e) { /* next time */ } });
     clearSyncError(rec.id);
+    forgetStoreTag(rec.id);
     $app.delete(rec);
 }
 
@@ -427,7 +430,7 @@ function cleanupUser(userId) {
     if (ready()) {
         let recs = [];
         // private calendars and all linked to an account of the profile (the account goes with it)
-        try { recs = $app.findRecordsByFilter(COL_KAL, "besitzer = {:u} && (geteilt = false || quelle = 'apple' || quelle = 'google')", "", 0, 0, { u: String(userId) }); } catch (e) { recs = []; }
+        try { recs = $app.findRecordsByFilter(COL_KAL, "besitzer = {:u} && (geteilt = false || quelle = 'apple' || quelle = 'google' || quelle = 'caldav')", "", 0, 0, { u: String(userId) }); } catch (e) { recs = []; }
         recs.forEach(r => { try { removeCalendarWithEvents(r); } catch (e) { /* ignore */ } });
     }
     try { kontenLib().removeAll(userId); } catch (e) { /* already deleted with the profile */ }
@@ -477,6 +480,16 @@ function connectApple(e, body) {
     try { syncLinkedForUser(p.userId, "apple"); } catch (err) { /* next sync */ }
     let extern = [];
     try { extern = accountCalendars(e, { art: "apple" }).extern; } catch (err) { extern = []; }
+    return { konten: accountStatus(e, body.origin), extern: extern };
+}
+// Own CalDAV server: { server, benutzer, passwort } (checked at the server beforehand)
+function connectCaldav(e, body) {
+    const p = requireOwnProfile(e);
+    const konten = kontenLib();
+    konten.saveCaldav(p.userId, body.server, body.benutzer, body.passwort);
+    try { syncLinkedForUser(p.userId, "caldav"); } catch (err) { /* next sync */ }
+    let extern = [];
+    try { extern = accountCalendars(e, { art: "caldav" }).extern; } catch (err) { extern = []; }
     return { konten: accountStatus(e, body.origin), extern: extern };
 }
 function accountCalendars(e, body) {
@@ -541,9 +554,19 @@ function syncLinkedCalendar(cal) {
     if (!isLinked(cal)) return 0;
     try {
         const t = linkedTarget(cal);
+        // Own CalDAV server: skip the download while the change marker (ctag/sync-token) stays the same
+        let tag = "";
+        if (t.acc.kind === "caldav") {
+            try { tag = require(`${__hooks}/pinn-caldav.js`).collectionTag(t.acc.dav, cs().collectionUrl(t.acc, t.c)); } catch (err) { tag = ""; }
+            const known = storeTag(cal.id);
+            if (tag && known && known.tag === tag && known.n >= 0) {
+                clearSyncError(cal.id);
+                return known.n;
+            }
+        }
         let resources;
         try {
-            resources = cs().downloadCalendarEvents(t.acc.host, t.acc.xmlHeaders, t.c.href);
+            resources = cs().downloadCalendarEvents(t.acc.host, t.acc.xmlHeaders, t.c.href, t.acc);
         } catch (err) {
             if (t.acc.kind === "google") {
                 const g = require(`${__hooks}/pinn-google.js`);
@@ -554,7 +577,7 @@ function syncLinkedCalendar(cal) {
         }
         // Name/write permission changed at iCloud/Google? Follow along.
         const extName = cleanText(kontenLib().displayName(t.acc, t.c.name), 200);
-        const ro = t.acc.kind === "google" && t.c.writable === false;
+        const ro = t.acc.kind !== "apple" && t.c.writable === false;
         if (extName !== cal.getString("extern_name") || ro !== cal.getBool("nur_lesen")) {
             cal.set("extern_name", extName);
             cal.set("nur_lesen", ro);
@@ -592,12 +615,17 @@ function syncLinkedCalendar(cal) {
             if (k && !seen[k]) { try { $app.delete(r); } catch (err) { /* next time */ } }
         });
         clearSyncError(cal.id);
+        if (tag) setStoreTag(cal.id, tag, count);
         return count;
     } catch (err) {
         setSyncError(cal.id, err.message);
         throw err;
     }
 }
+// Last change marker of a linked CalDAV calendar (memory only - after a restart the next sync loads everything)
+function storeTag(calId) { try { return $app.store().get("pinnCaldavTag:" + calId) || null; } catch (e) { return null; } }
+function setStoreTag(calId, tag, n) { try { $app.store().set("pinnCaldavTag:" + calId, { tag: String(tag), n: n }); } catch (e) { /* optional */ } }
+function forgetStoreTag(calId) { try { $app.store().remove("pinnCaldavTag:" + calId); } catch (e) { /* ignore */ } }
 
 function linkedCalendars(filter, params) {
     if (!ready()) return [];
@@ -616,25 +644,25 @@ function syncList(cals) {
         } catch (err) {
             console.log("[Kalender] Verknüpfter Kalender " + c.id + " – Fehler: " + err.message);
             const label = c.getString("extern_name") || c.getString("name") || c.id;
-            plog("fehler", "sync", "Verknüpfter Kalender „" + label + "“ (" + (c.getString("quelle") === "google" ? "Google" : "iCloud") + "): " + err.message,
+            plog("fehler", "sync", "Verknüpfter Kalender „" + label + "“ (" + kontenLib().label(c.getString("quelle")) + "): " + err.message,
                 { familie: c.getString("familie"), benutzer: c.getString("besitzer") });
         }
     });
 }
 // Cron: all linked calendars of all families
 function syncAllLinked() {
-    syncList(linkedCalendars("quelle = 'apple' || quelle = 'google'"));
+    syncList(linkedCalendars(LINKED_FILTER));
 }
 // "Refresh now": the linked calendars that a profile sees (own + family calendars of others)
 function syncLinkedVisible(familyId, userId) {
     if (!familyId) { syncLinkedForUser(userId); return; }
-    syncList(linkedCalendars("familie = {:f} && (quelle = 'apple' || quelle = 'google') && (geteilt = true || besitzer = {:u})",
+    syncList(linkedCalendars("familie = {:f} && " + LINKED_FILTER + " && (geteilt = true || besitzer = {:u})",
         { f: String(familyId), u: String(userId || "-") }));
 }
 // After (re)connecting: the linked calendars of a profile
 function syncLinkedForUser(userId, art) {
     if (!userId) return;
-    const q = art ? "besitzer = {:u} && quelle = {:q}" : "besitzer = {:u} && (quelle = 'apple' || quelle = 'google')";
+    const q = art ? "besitzer = {:u} && quelle = {:q}" : "besitzer = {:u} && " + LINKED_FILTER;
     syncList(linkedCalendars(q, { u: String(userId), q: String(art || "") }));
 }
 
@@ -931,6 +959,6 @@ module.exports = {
     ensureSchema, ready, isPinnCalName, isPinnHref, listFor, saveCalendar, deleteCalendar, cleanupUser, cleanupFamily,
     createEvent, updateEvent, deleteEvent, rawEvent, mergeInto, icsAllForFamily, FARBEN,
     // personal accounts + linked calendars (iCloud/Google)
-    accountStatus, connectApple, accountCalendars, startGoogle, disconnect, saveSelection, saveGoogleClient,
+    accountStatus, connectApple, connectCaldav, accountCalendars, startGoogle, disconnect, saveSelection, saveGoogleClient,
     syncLinkedCalendar, syncAllLinked, syncLinkedForUser, syncLinkedVisible,
 };

@@ -64,7 +64,7 @@ Zawsze przy tobie: pinn. instaluje się na każdym iPhonie i telefonie z Android
 <table>
   <tr>
     <td align="center" width="33%"><a href=".github/assets/screenshots/home.png"><img src=".github/assets/screenshots/home.png" alt="Strona główna ze skrótami, członkami rodziny, tablicą i planem tygodnia" width="240"></a><br><sub><b>Przegląd</b> – twój dzień w skrócie</sub></td>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/calendar.png"><img src=".github/assets/screenshots/calendar.png" alt="Kalendarz rodzinny w widoku dnia z terminami i posiłkami" width="240"></a><br><sub><b>Kalendarz</b> – iCloud i Google w jednym widoku</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/calendar.png"><img src=".github/assets/screenshots/calendar.png" alt="Kalendarz rodzinny w widoku dnia z terminami i posiłkami" width="240"></a><br><sub><b>Kalendarz</b> – iCloud, Google i CalDAV w jednym widoku</sub></td>
     <td align="center" width="33%"><a href=".github/assets/screenshots/chat.png"><img src=".github/assets/screenshots/chat.png" alt="Czat rodzinny z wiadomością, udostępnioną lokalizacją i wiadomością głosową" width="240"></a><br><sub><b>Czat</b> – szyfrowany end-to-end, z wiadomościami głosowymi i lokalizacją</sub></td>
   </tr>
   <tr>
@@ -106,7 +106,7 @@ Dotknij obrazu, aby otworzyć go w pełnym rozmiarze.
 
 ## Co potrafi pinn.
 
-- 📅 **Kalendarz** – wspólny kalendarz rodzinny, połączenie z iCloud i Google, święta państwowe i ferie szkolne. Głosowanie nad terminem: zaproponuj kilka terminów, każdy profil odpowiada Tak / Nie / Może, a wybrany termin trafia do kalendarza.
+- 📅 **Kalendarz** – wspólny kalendarz rodzinny, połączenie z iCloud, Google i własnym serwerem CalDAV (Baïkal, Nextcloud …), święta państwowe i ferie szkolne. Głosowanie nad terminem: zaproponuj kilka terminów, każdy profil odpowiada Tak / Nie / Może, a wybrany termin trafia do kalendarza.
 - ✅ **Zadania i obowiązki domowe** – zadania, kolejność dyżurów, odpady, sprzątanie, „Kto ile robi?”. Lista pożyczek notuje, kto co od kogo ma (współlokatorzy lub osoby trzecie), z powiadomieniami push, dopóki rzecz nie wróci.
 - 🍽️ **Posiłki** – tygodniowy plan posiłków, import przepisów, spiżarnia ze skanerem, lista zakupów. E-paragony (PDF) odhaczają listę, uzupełniają zapasy i trafiają do finansów. Tryb gotowania z minutnikami i głosem, oceny, notatki, ostrzeżenia o alergiach, cena za porcję, kolekcje, druk.
 - 💶 **Finanse** – wydatki, budżet, kasy z rozliczeniami, umowy z terminami wypowiedzenia, kieszonkowe. Wyciągi bankowe można importować jako CSV: przychody i wydatki są rozpoznawane i kategoryzowane automatycznie; podobne, już wpisane operacje (ta sama kwota w ciągu 7 dni) są pokazywane do zaimportowania lub pominięcia, a można też wybrać okres z pliku.

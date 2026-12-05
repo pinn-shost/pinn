@@ -64,7 +64,7 @@ Aina mukanasi: pinn. asentuu jokaiseen iPhoneen ja Android-puhelimeen oikeana so
 <table>
   <tr>
     <td align="center" width="33%"><a href=".github/assets/screenshots/home.png"><img src=".github/assets/screenshots/home.png" alt="Etusivu, jossa pikakuvakkeet, perheenjäsenet, ilmoitustaulu ja viikon suunnitelma" width="240"></a><br><sub><b>Koti</b> – päivä yhdellä silmäyksellä</sub></td>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/calendar.png"><img src=".github/assets/screenshots/calendar.png" alt="Perheen kalenteri päivänäkymässä tapaamisineen ja aterioineen" width="240"></a><br><sub><b>Kalenteri</b> – iCloud ja Google samassa näkymässä</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/calendar.png"><img src=".github/assets/screenshots/calendar.png" alt="Perheen kalenteri päivänäkymässä tapaamisineen ja aterioineen" width="240"></a><br><sub><b>Kalenteri</b> – iCloud, Google ja CalDAV samassa näkymässä</sub></td>
     <td align="center" width="33%"><a href=".github/assets/screenshots/chat.png"><img src=".github/assets/screenshots/chat.png" alt="Perhechat viestin, jaetun sijainnin ja ääniviestin kanssa" width="240"></a><br><sub><b>Chat</b> – päästä päähän salattu, ääniviestein ja sijainnein</sub></td>
   </tr>
   <tr>
@@ -106,7 +106,7 @@ Napauta kuvaa avataksesi sen täysikokoisena.
 
 ## Mitä pinn. osaa
 
-- 📅 **Kalenteri** – yhteinen perhekalenteri, iCloud- ja Google-yhteys, pyhäpäivät ja koululomat. Päivämääräkyselyt: ehdota useita päiviä, jokainen profiili vastaa Kyllä / Ei / Ehkä, ja voittanut päivä tulee kalenterimerkinnäksi.
+- 📅 **Kalenteri** – yhteinen perhekalenteri, iCloud-, Google- ja oma CalDAV-yhteys (Baïkal, Nextcloud …), pyhäpäivät ja koululomat. Päivämääräkyselyt: ehdota useita päiviä, jokainen profiili vastaa Kyllä / Ei / Ehkä, ja voittanut päivä tulee kalenterimerkinnäksi.
 - ✅ **Tehtävät ja kotityöt** – tehtävät, vuorottelu, jäte, siivous, ”Kuka tekee paljonko?”. Lainalista kirjaa, kuka on lainannut mitä keneltä (kämppikset tai ulkopuoliset), ja muistuttaa push-ilmoituksin, kunnes tavara on palautettu.
 - 🍽️ **Ateriat** – viikon ruokalista, reseptien tuonti, ruokakomero skannerilla, ostoslista. Sähköiset kuitit (PDF) merkitsevät ostokset, täydentävät varaston ja kirjautuvat raha-asioihin. Kokkaustila ajastimilla ja puheella, arviot, muistiinpanot, allergiavaroitukset, annoshinta, kokoelmat, tulostus.
 - 💶 **Talous** – menot, budjetti, kassat tilityksineen, sopimukset irtisanomisaikoineen, viikkorahat. Tiliotteet voi tuoda CSV-tiedostona: tulot ja menot tunnistetaan ja luokitellaan automaattisesti; jo kirjatut samankaltaiset tapahtumat (sama summa 7 päivän sisällä) näytetään, jotta voit tuoda tai ohittaa ne, ja tiedostosta voi valita ajanjakson.

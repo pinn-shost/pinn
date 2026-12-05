@@ -76,7 +76,7 @@ Sempre con te: pinn. si installa su ogni iPhone e telefono Android come un’app
 <table>
   <tr>
     <td align="center" width="33%"><a href=".github/assets/screenshots/home.png"><img src=".github/assets/screenshots/home.png" alt="Pagina iniziale con scorciatoie, membri della famiglia, bacheca e piano della settimana" width="240"></a><br><sub><b>Panoramica</b> – la tua giornata in un colpo d’occhio</sub></td>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/calendar.png"><img src=".github/assets/screenshots/calendar.png" alt="Calendario di famiglia in vista giornaliera con appuntamenti e pasti" width="240"></a><br><sub><b>Calendario</b> – iCloud e Google in un’unica vista</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/calendar.png"><img src=".github/assets/screenshots/calendar.png" alt="Calendario di famiglia in vista giornaliera con appuntamenti e pasti" width="240"></a><br><sub><b>Calendario</b> – iCloud, Google e CalDAV in un’unica vista</sub></td>
     <td align="center" width="33%"><a href=".github/assets/screenshots/chat.png"><img src=".github/assets/screenshots/chat.png" alt="Chat di famiglia con un messaggio, una posizione condivisa e un messaggio vocale" width="240"></a><br><sub><b>Chat</b> – crittografata end-to-end, con messaggi vocali e posizione</sub></td>
   </tr>
   <tr>
@@ -122,7 +122,7 @@ Tocca un’immagine per aprirla a dimensione intera.
 
 | | |
 |---|---|
-| 📅 **Calendario** | Calendari iCloud e Google per persona, privati o condivisi con la famiglia. Festività, vacanze scolastiche, date della raccolta rifiuti e compleanni dai tuoi contatti compaiono automaticamente. Sondaggi sulla data: proponi più date, ogni profilo risponde Sì / No / Forse e la data scelta diventa un evento del calendario. |
+| 📅 **Calendario** | Calendari iCloud, Google e CalDAV proprio (Baïkal, Radicale, Nextcloud …) per persona, privati o condivisi con la famiglia. Festività, vacanze scolastiche, date della raccolta rifiuti e compleanni dai tuoi contatti compaiono automaticamente. Sondaggi sulla data: proponi più date, ogni profilo risponde Sì / No / Forse e la data scelta diventa un evento del calendario. |
 | 🍝 **Pasti e ricette** | Pianifica la settimana e invia gli ingredienti direttamente alla lista della spesa. Importa ricette da testo, PDF, foto o link, se vuoi con l’IA. Condividi le ricette preferite con altre famiglie sul tuo server. Modalità cucina passo passo con timer e comandi vocali, voti per persona, note, diete e allergie, prezzo a porzione dagli scontrini digitali, raccolte, avanzi, stampa e file ricetta. |
 | 🛒 **Liste** | Liste della spesa per negozio, una dispensa che riempie la lista quando le scorte calano, liste valigia da modelli (vacanza, borsa per l’ospedale, festa), liste regalo e dei desideri con un pianificatore «chi regala cosa» che chi riceve non vede mai. Una lista dei prestiti annota chi ha cosa e da chi (coinquilini o terzi), con promemoria push finché non torna. Gli scontrini digitali (PDF di REWE, dm & co.) spuntano la lista, riempiono la dispensa e registrano la spesa in Finanze – i punti bonus restano solo nella nota. |
 | ✅ **Attività e casa** | Attività con promemoria push, piani di pulizia e bidoni – più una pagina per i bambini con routine animate che mostra solo ciò che si addice al momento della giornata. |
@@ -225,7 +225,7 @@ pinn. è stato creato per dati che non daresti mai a un servizio cloud: estratti
 - **Tutti i dati restano sul tuo NAS** in un unico database PocketBase. Non esiste alcun server pinn. e non c’è telemetria.
 - **Nessuno script da server di terzi.** Tutto il codice e tutte le librerie sono serviti dal tuo NAS.
 - **Le notifiche push non contengono contenuti.** Apple, Google e Mozilla consegnano solo un segnale di risveglio vuoto; poi il dispositivo recupera il messaggio dal tuo NAS.
-- **Le password di iCloud e Google** sono memorizzate cifrate in una raccolta protetta.
+- **Le password di iCloud, Google e CalDAV** sono memorizzate cifrate in una raccolta protetta.
 - **Non raggiungibile da Internet.** L’accesso remoto passa dalla tua VPN.
 
 pinn. contatta servizi esterni solo per le funzioni che ne hanno bisogno:
@@ -239,6 +239,7 @@ pinn. contatta servizi esterni solo per le funzioni che ne hanno bisogno:
 | [OpenHolidays API](https://www.openholidaysapi.org) | Festività e vacanze scolastiche | quando è impostato un indirizzo di casa |
 | [DuckDNS](https://www.duckdns.org) | Certificato HTTPS e indirizzo | se configurato |
 | iCloud / Google | Calendari e contatti | solo per gli account che colleghi |
+| Server CalDAV proprio | Calendari | solo i server consentiti dall’amministratore principale |
 | Google Gemini | Lettura di ricette e documenti | solo se aggiungi una chiave API |
 | jsDelivr | Download una tantum di pdf.js e Tesseract | solo durante l’installazione |
 | GitHub | Download dei componenti aggiuntivi | solo quando un amministratore attiva o aggiorna un componente |

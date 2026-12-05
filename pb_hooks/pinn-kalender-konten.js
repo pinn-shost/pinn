@@ -1,7 +1,7 @@
 // pb_hooks/pinn-kalender-konten.js
 // Not a *.pb.js file -> it is NOT loaded automatically as a hook, only pulled in via require().
 //
-// Personal calendar accounts PER PROFILE (iCloud and Google).
+// Personal calendar accounts PER PROFILE (iCloud, Google and - since 1.182.0 - an own CalDAV server).
 //
 // Every profile (except guests) connects their OWN iCloud and/or Google account and ticks the
 // calendars from it (pinn-kalender.js): "For me" (only this profile sees them) or "Family"
@@ -12,6 +12,8 @@
 //  - iCloud: Apple ID + app-specific password (checked at iCloud before saving)
 //  - Google: sign-in via Google (OAuth, startPersonalAuth in pinn-google.js); only
 //    the permanent access key (refresh token) is stored
+//  - CalDAV (Baïkal, Radicale, Nextcloud …): server address (field "server"), user name ("konto") and password
+//    (checked at the server before saving); only servers on the allow list PINN_CALDAV_HOSTS (pinn-caldav.js)
 //
 // Storage location: locked collection "kalender_konten" (creates itself, all API rules null, fields
 // hidden). The password or token is stored encrypted in it - same key as with the
@@ -19,12 +21,13 @@
 // (cascadeDelete); when disconnecting a Google account, the access is revoked at Google.
 
 const COL = "kalender_konten";
-const ARTEN = ["apple", "google"];
+const ARTEN = ["apple", "google", "caldav"];
 const CLOSED_RULES = ["listRule", "viewRule", "createRule", "updateRule", "deleteRule"];
 const LIST_CACHE_MS = 10 * 60 * 1000;
 
 const MISSING_APPLE = "Für dein Profil ist noch kein iCloud-Konto verbunden.";
 const MISSING_GOOGLE = "Für dein Profil ist noch kein Google-Konto verbunden.";
+const MISSING_CALDAV = "Für dein Profil ist noch kein CalDAV-Konto verbunden.";
 const BROKEN_SECRET = "Die gespeicherten Zugangsdaten können nicht entschlüsselt werden (Schlüssel geändert?). Bitte das Konto bei deinen eigenen Kalendern neu verbinden.";
 const REVOKED_GOOGLE = "Die Verbindung zu deinem Google-Konto ist abgelaufen oder wurde widerrufen. Bitte unter Einstellungen → Kalender → Eigene Kalender neu mit Google verbinden.";
 
@@ -37,9 +40,10 @@ function findCol(name) {
 function apple() { return require(`${__hooks}/pinn-apple.js`); }
 function google() { return require(`${__hooks}/pinn-google.js`); }
 function cs() { return require(`${__hooks}/calendar-sync.js`); }
+function caldav() { return require(`${__hooks}/pinn-caldav.js`); }
 function validId(id) { return /^[a-z0-9]{15}$/.test(String(id || "")); }
 function validArt(art) { return ARTEN.indexOf(String(art || "")) !== -1; }
-function label(art) { return art === "google" ? "Google" : "iCloud"; }
+function label(art) { return art === "google" ? "Google" : art === "caldav" ? "CalDAV" : "iCloud"; }
 
 function storeGet(key) { try { return $app.store().get(key); } catch (e) { return null; } }
 function storeSet(key, value) { try { $app.store().set(key, value); } catch (e) { /* optional */ } }
@@ -54,6 +58,7 @@ function clearCaches(userId, art) {
         storeRemove("pinnGoogleUTok:" + userId);
         storeRemove("pinnGoogleUCals:" + userId);
     }
+    if (art === "caldav") { try { caldav().forget(userId); } catch (e) { /* ignore */ } }
     clearError(userId, art);
 }
 
@@ -67,9 +72,18 @@ function ensureCollection() {
         CLOSED_RULES.forEach(k => {
             if (col[k] !== null && col[k] !== undefined) { col[k] = null; changed = true; }
         });
+        // Since 1.182.0: address of an own CalDAV server
+        let hasServer = false;
+        try { hasServer = !!col.fields.getByName("server"); } catch (e) { hasServer = false; }
+        if (!hasServer) {
+            try {
+                col.fields.add(require(`${__hooks}/pinn-benutzer.js`).makeField({ name: "server", type: "text", max: 500, hidden: true }));
+                changed = true;
+            } catch (e) { console.log("[Kalender-Konten] Feld \"server\" nicht anlegbar: " + e.message); }
+        }
         if (changed) {
             $app.save(col);
-            console.log("[Kalender-Konten] Zugriffsregeln von \"" + COL + "\" wieder gesperrt.");
+            console.log("[Kalender-Konten] Sammlung \"" + COL + "\" angepasst (Regeln gesperrt / Feld \"server\").");
         }
         return col;
     }
@@ -84,6 +98,7 @@ function ensureCollection() {
             { name: "art", type: "text", max: 10, required: true },
             { name: "konto", type: "text", max: 200, hidden: true },
             { name: "geheimnis", type: "text", max: 4000, hidden: true },
+            { name: "server", type: "text", max: 500, hidden: true },
             { name: "created", type: "autodate", onCreate: true, onUpdate: false },
             { name: "updated", type: "autodate", onCreate: true, onUpdate: true },
         ],
@@ -112,7 +127,7 @@ function secretOf(rec) {
     return res.text;
 }
 
-function upsert(userId, art, konto, secret) {
+function upsert(userId, art, konto, secret, server) {
     const col = ensureCollection();
     let rec = findRec(userId, art);
     if (!rec) {
@@ -121,6 +136,7 @@ function upsert(userId, art, konto, secret) {
         rec.set("art", art);
     }
     rec.set("konto", String(konto || "").slice(0, 200));
+    if (server !== undefined) rec.set("server", String(server || "").slice(0, 500));
     rec.set("geheimnis", apple().encrypt(secret));
     $app.save(rec);
     return rec;
@@ -234,11 +250,66 @@ function saveGoogle(userId, accountName, refreshToken, accessToken, ttlMs, calen
 }
 
 // ---------------------------------------------------------------------------------------------
+// Own CalDAV server (pinn-caldav.js)
+// ---------------------------------------------------------------------------------------------
+function cleanUser(v) { return String(v || "").replace(/[\u0000-\u001f]/g, "").trim().slice(0, 200); }
+function cleanPassword(v) { return String(v || "").replace(/[\r\n]/g, "").slice(0, 500); }
+function hostOf(url) {
+    const u = caldav().parseUrl(url);
+    return u ? u.host + (u.port ? ":" + u.port : "") : "";
+}
+// Name of the account for the app: "user@host" (masked for the rest of the family like an address)
+function caldavName(rec) {
+    if (!rec) return "";
+    const user = rec.getString("konto");
+    const host = hostOf(rec.getString("server"));
+    return user && host ? user + "@" + host : (user || host);
+}
+
+// Save a CalDAV account (checked at the server beforehand). Returns: calendar list of the account.
+function saveCaldav(userId, serverRaw, userRaw, pwRaw) {
+    if (!validId(userId)) throw new Error("Ungültiges Profil.");
+    const dav = caldav();
+    if (!dav.available()) throw new Error(dav.MSG.off);
+    const user = cleanUser(userRaw);
+    const pw = cleanPassword(pwRaw);
+    if (!String(serverRaw || "").trim() || !user || !pw) throw new Error(dav.MSG.missing);
+    const server = dav.normalizeServer(String(serverRaw).slice(0, 500));
+    const ctx = { server: server, user: user, password: pw, key: userId };
+    dav.forget(userId);
+    const acc = dav.account(ctx, true);
+    upsert(userId, "caldav", user, pw, server);
+    clearError(userId, "caldav"); // sign-in way and calendar list just learned stay cached for the next requests
+    console.log("[Kalender-Konten] CalDAV-Konto (" + hostOf(server) + ") für Profil " + userId + " gespeichert.");
+    return calendarsOut(acc);
+}
+
+function caldavAccount(userId, forceFresh) {
+    const rec = findRec(userId, "caldav");
+    if (!rec || !rec.getString("geheimnis")) throw new Error(MISSING_CALDAV);
+    const pw = secretOf(rec);
+    if (!pw) { setError(userId, "caldav", BROKEN_SECRET); throw new Error(BROKEN_SECRET); }
+    const dav = caldav();
+    const server = rec.getString("server");
+    try {
+        if (!dav.available()) throw new Error(dav.MSG.off);
+        if (!dav.allowed(server)) throw new Error(dav.MSG.notAllowed);
+        const acc = dav.account({ server: server, user: rec.getString("konto"), password: pw, key: userId }, forceFresh);
+        clearError(userId, "caldav");
+        return acc;
+    } catch (e) {
+        setError(userId, "caldav", e.message);
+        throw e;
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
 // General
 // ---------------------------------------------------------------------------------------------
 function account(userId, art, forceFresh) {
     if (art === "google") return googleAccount(userId, forceFresh);
     if (art === "apple") return appleAccount(userId, forceFresh);
+    if (art === "caldav") return caldavAccount(userId, forceFresh);
     throw new Error("Unbekannte Kontoart.");
 }
 
@@ -255,7 +326,7 @@ function calendarsOut(acc) {
     return (acc.calendars || []).map(c => ({
         name: displayName(acc, c.name),
         href: String(c.href),
-        nurLesen: acc.kind === "google" ? c.writable === false : false,
+        nurLesen: (acc.kind === "google" || acc.kind === "caldav") ? c.writable === false : false,
     }));
 }
 
@@ -273,6 +344,9 @@ function isConnected(userId, art) {
 function status(userId, origin) {
     const a = findRec(userId, "apple");
     const g = findRec(userId, "google");
+    const d = findRec(userId, "caldav");
+    let davOn = false, davList = [];
+    try { davOn = caldav().available(); davList = caldav().allowedForDisplay(); } catch (e) { davOn = false; }
     let available = false, source = "", redirectUri = "";
     try { available = google().isAvailable(); } catch (e) { available = false; }
     try { source = google().clientSource(); } catch (e) { source = ""; }
@@ -283,12 +357,17 @@ function status(userId, origin) {
             verfuegbar: available, verbunden: !!(g && g.getString("geheimnis")), konto: g ? g.getString("konto") : "", fehler: g ? getError(userId, "google") : "",
             client: source, weiterleitung: redirectUri,
         },
+        caldav: {
+            verfuegbar: davOn, erlaubt: davList, verbunden: !!(d && d.getString("geheimnis")), konto: caldavName(d),
+            server: d ? d.getString("server") : "", benutzer: d ? d.getString("konto") : "", fehler: d ? getError(userId, "caldav") : "",
+        },
     };
 }
 
 // Account name (Apple ID or Google address) of a profile - for the calendar list
 function kontoName(userId, art) {
     const rec = findRec(userId, art);
+    if (art === "caldav") return caldavName(rec);
     return rec ? rec.getString("konto") : "";
 }
 
@@ -333,6 +412,6 @@ function setup() {
 
 module.exports = {
     COL, ARTEN, label, validArt, setup, ensureCollection,
-    saveApple, saveGoogle, account, listCalendars, displayName, isConnected, status, remove, removeAll, kontoName, maskAccount,
+    saveApple, saveGoogle, saveCaldav, account, listCalendars, displayName, isConnected, status, remove, removeAll, kontoName, maskAccount,
     setError, clearError, getError,
 };
