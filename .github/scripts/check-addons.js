@@ -13,7 +13,9 @@
    add-on, the catalogue entry matches the manifest (version, tag, checksum of addon.json). Private add-ons are never in the catalogue.
    Since 1.172.0 (interface version 2) also: the text files of client.i18n exist for all 20 languages with exactly the keys of the English
    file; every key the scripts of the add-on use (tk('…'), data-tk="…", data-tk-attr) is in the add-on's English file or in
-   pb_public/i18n/en.i18n.js of pinn.; server.module is a file of the add-on; client.view.after names views ("a" or "a,b"). */
+   pb_public/i18n/en.i18n.js of pinn.; server.module is a file of the add-on; client.view.after names views ("a" or "a,b").
+   Since 1.181.0 (menu bar at the bottom) also: an add-on with a page of its own (client.view) has an icon (client.view.icon or icon)
+   for which pinn. has a line symbol (SYM_MAP in pb_public/js/symbole*.js) – the menu bar and its "More" grid show menus by icon only. */
 
 'use strict';
 const fs = require('fs');
@@ -28,6 +30,20 @@ const CATALOG = path.join(DIR, 'katalog.json');
 const LANGS = ['de', 'en', 'fr', 'es', 'it', 'pt', 'zh', 'ja', 'ko', 'ru', 'nl', 'tr', 'pl', 'uk', 'cs', 'sv', 'da', 'nb', 'fi', 'hu'];
 const VERSION_RE = /^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$/;
 const vm = require('vm');
+// Emoji that have a line symbol (keys of SYM_MAP in pb_public/js/symbole*.js), without the variation selector
+let SYMBOL_KEYS = null;
+function symbolKeys() {
+  if (SYMBOL_KEYS) return SYMBOL_KEYS;
+  SYMBOL_KEYS = new Set();
+  const dir = path.join(ROOT, 'pb_public', 'js');
+  fs.readdirSync(dir).filter(f => /^symbole\d*\.js$/.test(f)).forEach(f => {
+    const src = fs.readFileSync(path.join(dir, f), 'utf8');
+    const re = /(['"])([^'"\x00-\x7F][^'"]{0,30})\1\s*:/g;
+    let m;
+    while ((m = re.exec(src))) SYMBOL_KEYS.add(m[2].replace(/\uFE0F/g, ''));
+  });
+  return SYMBOL_KEYS;
+}
 const rep = reporter('Add-ons');
 // texts of a key file (pinn.: PINN_I18N.keys, add-on: PINN_I18N.addKeys)
 function loadKeys(file) {
@@ -102,6 +118,11 @@ ids.forEach(id => {
   const c = man.client || {};
   (c.js || []).concat(c.css || []).forEach(f => { if (!list.some(x => x.path === 'pb_public/' + f)) r.error(where + ': client file ' + f + ' is not part of the add-on'); });
   if (c.view && !/^[a-z][a-z0-9_]{1,30}$/.test(String(c.view.id || ''))) r.error(where + ': client.view.id is not valid');
+  if (c.view) {
+    const icon = String(c.view.icon || man.icon || '').replace(/\uFE0F/g, '');
+    if (!icon) r.error(where + ': client.view has no icon (needed for the menu bar, since 1.181.0)');
+    else if (!symbolKeys().has(icon)) r.error(where + ': the menu icon ' + icon + ' has no line symbol in pb_public/js/symbole*.js (SYM_MAP) – choose another emoji or add one');
+  }
   if (c.view && c.view.after && !/^[a-z][a-z0-9_]{1,30}(,[a-z][a-z0-9_]{1,30}){0,4}$/.test(String(c.view.after))) r.error(where + ': client.view.after is not like "view" or "view1,view2"');
   // server module (pinn-erweiterungen.js#serverModule)
   if (man.server && man.server.module) {
