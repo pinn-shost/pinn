@@ -135,6 +135,7 @@ function paUndeclare(id) {
     paSafe(() => { const i = GUEST_SELECTABLE_VIEWS.indexOf(viewId); if (i >= 0) GUEST_SELECTABLE_VIEWS.splice(i, 1); });
     document.querySelectorAll('.nav-item[data-view="' + viewId + '"]').forEach(b => b.remove());
     paSafe(() => { if (typeof navUpdateDividers === 'function') navUpdateDividers(); });
+    paSafe(() => { if (typeof nbRefresh === 'function') nbRefresh(); }); // menu bar at the bottom (js/menueleiste.js, since 1.181.0)
     const sec = document.getElementById(paSectionId(v));
     if (sec) { sec.classList.add('hidden'); sec.classList.remove('flex', 'flex-col'); }
     paSafe(() => { if (currentView === viewId) setView(firstAllowedView()); });
@@ -186,6 +187,7 @@ function paMountNav(v, id) {
   btn.addEventListener('click', () => setView(v.id));
   ref.parentNode.insertBefore(btn, before ? ref : ref.nextSibling);
   if (typeof navUpdateDividers === 'function') navUpdateDividers(); // a divider above may have been hidden while nothing stood below it
+  paSafe(() => { if (typeof nbRefresh === 'function') nbRefresh(); }); // menu bar at the bottom: the menu can be chosen and shown (since 1.181.0)
 }
 // Texts of the menu entries after a change of the language or after the add-on registered its own label
 function paRelabel() {

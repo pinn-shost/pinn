@@ -3,6 +3,9 @@
    language other than German. One entry per version of PINN_CHANGELOG: t = title, p = points in the same order
    (null = no translation, the German text is shown). Older versions are not translated. */
 window.PINN_CHANGELOG_EN = {
+  "1.181": {"t": "Menu bar at the bottom", "p": [
+"New: a menu bar at the bottom of the screen with 3 to 5 menus that everyone puts together themselves (Settings \u2192 Menu bar). Per profile: on/off, on which devices (phone, tablet, computer) and whether it adds to or replaces the side menu. When it replaces it, the \u2630 button disappears and \u201cMore\u201d opens every menu \u2013 add-ons included \u2013, the settings and the search.",
+"On phones the bar is switched on after the update and first only shows \u201cSet up\u201d \u2013 a tap leads straight to the settings. It slides away while scrolling down, comes back while scrolling up, never hides the end of a page and disappears while the keyboard is open. Guests, child lock and locked menus apply as in the side menu; numbers such as unread chats appear on the icon."]},
   "1.180": {"t": "Security becomes an add-on", "p": [
 "Security is an add-on now (stage 4 of the split, part 5 \u2013 stage 4 is complete with it): the tile \u201cSecurity\u201d on the overview with the lock button, the bar at the bottom of the family dashboard, Settings \u2192 Admin \u2192 Security with the groups from Home Assistant and the evening check by push. If you don\u2019t need it, switch it off under \u201cSettings \u2192 Add-ons\u201d \u2013 then the tile, the bar and the card disappear.",
 "Nothing is lost for existing installations: the update sets the add-on up right away and keeps it switched on. Groups and settings stay saved, also while the add-on is off, and the tile keeps its place on the overview. The smart home connection to Home Assistant stays part of pinn., and so do the warnings about suspicious sign-in attempts.",

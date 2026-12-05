@@ -77,6 +77,8 @@ addons/<id>/
   (an id of a page of pinn., e.g. `uebersicht`, `termine`, `rezepte`, `einkauf`, `aufgaben`, `finanzen`, `dokumente`, `familie`; since 1.179.0
   `before` also finds the menu entry of another add-on and `"haus"` = the end of the menu, where Home stood before it became an add-on);
   `guests` / `kids` = may guest accounts / child profiles open it.
+  `icon` = the emoji of the menu entry. Since 1.181.0 the menu bar at the bottom and its "More" grid show menus as line symbols only, so
+  the emoji must have one in `pb_public/js/symbole*.js` (`SYM_MAP`) – `check-addons.js` reports an emoji without one.
 - `client.links`: address parameters the add-on handles (`/?garten=…` from a push message or the bell).
 - `data`: what belongs to the add-on – PocketBase collections, data areas of the family data, prefixes in the browser storage. "Delete data"
   in the settings uses this list (always with a backup first).
@@ -244,7 +246,8 @@ Punkt: `garten.pb.js`.
 
 **2. Manifest** – siehe Beispiel oben: `id`, `version`, `minCore` (älteste passende pinn.-Version), `icon`, `name` und `text` in allen 20 Sprachen,
 `client` (Skripte, Styles, Texte, eigene Seite mit Position im Menü `after`/`before`, Gäste/Kinder, Links), `server.module`, `data` (Sammlungen,
-Datenbereiche, Browser-Speicher – für „Daten löschen“, immer mit Sicherung). `files` füllt das Prüfskript.
+Datenbereiche, Browser-Speicher – für „Daten löschen“, immer mit Sicherung). `files` füllt das Prüfskript. Seit 1.181.0 braucht eine eigene Seite ein Symbol
+(`client.view.icon`), für das pinn. ein Linien-Symbol hat (`SYM_MAP` in `pb_public/js/symbole*.js`) – die Menüleiste unten zeigt nur Symbole.
 
 **3. In der App anmelden** – am Ende des Skripts `pinnAddon.register({ … })` (Beispiel und Tabelle aller Felder oben). pinn. ruft nie eine Funktion
 des Add-ons beim Namen auf, sondern fragt das Add-on an den passenden Stellen; jeder Aufruf ist abgesichert. Nutzbare Bausteine von pinn.:

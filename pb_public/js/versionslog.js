@@ -22,6 +22,13 @@
    ========================================================== */
 const PINN_CHANGELOG = [
   {
+    v: '1.181', datum: '05.12.2026', titel: 'Menüleiste unten',
+    punkte: [
+      ['neu', 'Neu: eine Menüleiste am unteren Bildschirmrand mit 3 bis 5 Menüs, die jede Person selbst zusammenstellt (Einstellungen → Menüleiste). Einstellbar je Profil: an/aus, auf welchen Geräten (Handy, Tablet, PC) und ob sie die Seitenleiste ergänzt oder ersetzt. Beim Ersetzen verschwindet der ☰-Knopf und „Mehr“ öffnet alle Menüs – auch die der Add-ons –, die Einstellungen und die Suche.'],
+      ['info', 'Auf dem Handy ist die Leiste nach dem Update eingeschaltet und zeigt zunächst nur „Einrichten“ – ein Tipp darauf führt direkt in die Einstellungen. Sie gleitet beim Herunterscrollen weg, kommt beim Hochscrollen zurück, verdeckt am Seitenende nichts und verschwindet, solange die Tastatur offen ist. Gäste, Kindersicherung und Menüsperre gelten wie in der Seitenleiste; Zahlen wie ungelesene Chats stehen am Symbol.'],
+    ],
+  },
+  {
     v: '1.180', datum: '05.12.2026', titel: 'Sicherheit wird ein Add-on',
     punkte: [
       ['neu', 'Sicherheit ist jetzt ein Add-on (Stufe 4 der Aufteilung, Teil 5 – damit ist Stufe 4 fertig): die Kachel „Sicherheit“ in der Übersicht mit dem Zusperr-Knopf, die Leiste unten am Familien-Dashboard, Einstellungen → Admin → Sicherheit mit den Gruppen aus Home Assistant und der Abend-Check per Push. Wer es nicht braucht, schaltet es unter „Einstellungen → Add-ons“ aus – dann verschwinden Kachel, Leiste und Karte.'],

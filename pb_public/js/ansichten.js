@@ -100,6 +100,7 @@ function setView(view) {
   }
   currentView = view;
   try { if (typeof paCallAll === 'function') paCallAll('view.changed', view); } catch (e) { /* add-ons: e.g. the shopping notice hides on the lists page */ }
+  try { if (typeof nbOnView === 'function') nbOnView(); } catch (e) { /* menu bar at the bottom (js/menueleiste.js, since 1.181.0) */ }
   if (view !== 'uebersicht') { expandedMealCardId = null; }
   applyMealCardLayout();
   const mainGrid = document.getElementById('mainGrid');
