@@ -16,7 +16,9 @@
       <button data-tk="nav.finance" data-view="finanzen" class="nav-item text-left px-6 py-3.5 text-sm border-l-4 border-transparent hover:bg-white/10 transition">Finance</button>
       <button data-tk="nav.documents" data-view="dokumente" class="nav-item text-left px-6 py-3.5 text-sm border-l-4 border-transparent hover:bg-white/10 transition">Documents</button>
       <div class="nav-divider mx-6 my-3 border-t border-white/25" aria-hidden="true"></div>
-      <button data-tk="nav.home" data-view="haus" class="nav-item text-left px-6 py-3.5 text-sm border-l-4 border-transparent hover:bg-white/10 transition">Home</button>
+      <!-- Place of "Home" (add-on "zuhause" since 1.179.0): add-ons whose menu entry goes "before": "haus" (Vehicles) or the Home entry
+           itself come in right above this mark; the divider above is hidden while nothing stands below it (navUpdateDividers) -->
+      <span data-nav-slot="haus" class="hidden" aria-hidden="true"></span>
       </div>
 
       <div class="sidebar-foot mt-auto flex items-center gap-2 px-6 pt-4 pb-3 border-t border-white/10">
