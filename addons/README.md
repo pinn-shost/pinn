@@ -20,6 +20,7 @@ The add-ons in this folder are real, working examples – read them side by side
 | [`ausleihe`](ausleihe/) | an own tab on the Lists page (`lists.tabs`), search, a cron with push reminders |
 | [`abstimmung`](abstimmung/) | a button inside a page of the core (`data-addon-only`, `calendar.rendered`), a route the app calls after saving |
 | [`kinder`](kinder/) | a full-screen page with its own popups (template in the script), a section of a core popup (`data-addon-only`), services the core asks (`kids.*`) while the core keeps the data – and a safe fallback of the core while the add-on is off or still loading |
+| [`gesundheit`](gesundheit/) | the content of a tab of a core page while the core keeps its own fallback there (`family.pane.gesundheit`), shortcuts with a number under the icon and an own quick window (`badge`, `sheet`, `sheetWire`), a service a core feature asks (`health.travelMeds`), own collection + cron |
 | [`baby`](baby/) | own page with its own text files and loader, own collections, offline queue, push reminders in 20 languages |
 
 ## 1. Folder
@@ -108,7 +109,7 @@ Everything you can register:
 |---|---|
 | `view` `{ show(el), hide(el), label() }` | own page; `el` is the container from `client.view.section` |
 | `tiles` `[{ id, icon, label(), hint(), big, available(), render(body) }]` | tiles of the overview |
-| `shortcuts` `[{ id, label(), c: [colour, colour], g: '<svg paths>', view, group, available(), run(), sheet(), sheetWire(root, close) }]` | shortcuts (with an optional quick window) |
+| `shortcuts` `[{ id, label(), c: [colour, colour], g: '<svg paths>', view, group, available(), run(), sheet(), sheetWire(root, close), badge(), open(), guests }]` | shortcuts (with an optional quick window); since pinn. 1.178.0 also `badge()` = small text under the icon, `open()` = button "Open" of the quick window, `guests: false` = not for guest accounts; a shortcut with a `group` of pinn. stands with that group |
 | `search(words, q)` → `[{ icon, title, sub, hay, run }]` | hits of the search |
 | `notices()` → `[{ key, icon, title, text, when, run }]` | entries of the bell |
 | `settings` `[{ id, icon, title(), subtitle(), admin, after, render(body) }]` | own cards in the settings |
@@ -251,7 +252,9 @@ Inhalt direkt unter dem SOS-Knopf (z. B. Notfallnummern aus den Kontakten; `wher
 `sos.poll` = Daten der SOS-Abfrage, `view.changed(view)` = eine Seite wurde geöffnet; seit 1.176.0 `lists.tabs()` = eigene Reiter in den Listen
 (Beispiel `ausleihe`) und `calendar.rendered()` = der Kalender wurde neu gezeichnet (Beispiel `abstimmung`).
 Beispiel `kinder` (seit 1.177.0): Daten und Sicherheit bleiben in pinn., das Add-on liefert Seite und Fenster; pinn. fragt es über `paCall('kids.…')`
-und zeigt einen sicheren Ersatz, solange es aus ist oder noch lädt.
+und zeigt einen sicheren Ersatz, solange es aus ist oder noch lädt. Beispiel `gesundheit` (seit 1.178.0): füllt den Reiter „Gesundheit“ der
+Familienseite (`family.pane.gesundheit`) – ohne Add-on zeigt pinn. dort selbst Notrufnummern und Notfallpässe; Kurzbefehle mit kleiner Zahl unter
+dem Symbol (`badge()`), eigenem Kurzfenster (`sheet`, `sheetWire`) und Knopf „Öffnen“ (`open()`), `guests: false` = nicht für Gäste.
 
 **4. Texte in 20 Sprachen** – `pb_public/i18n/<name>.<sprache>.js` mit `PINN_I18N.addKeys`, genau die Schlüssel der englischen Datei; im Code
 `tk('…')`, im HTML `data-tk`. Englisch ist Vorlage und Rückfall, Schlüssel von pinn. gewinnen – eigene Schlüssel mit der Add-on-ID beginnen.

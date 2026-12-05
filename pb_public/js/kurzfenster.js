@@ -1,31 +1,22 @@
 /* pinn. – Quick windows of the shortcuts (js/kurzfenster.js, since 1.150.0)
    Part of the pinn. web app (pb_public/index.html). Classic script, no build step: all top-level names share
-   one global scope with the other files in js/ (prefix kz…, CSS classes kz-… and the hp-… sheet of the health page).
+   one global scope with the other files in js/ (prefix kz…, CSS classes kz-… on the sheet .hp-overlay / .hp-sheet).
 
    A tap (most apps, since 1.150.2) or a long press (or right click) on an app of the shortcuts tile opens a small
-   window at the bottom for exactly this function with its most important actions – e.g. drinking: pick a drink and an amount, undo the last entry; hand washing: plus and
-   minus; shopping: add an item and tick items off. The window stays open after an action, so several things can
+   window at the bottom for exactly this function with its most important actions – e.g. shopping: add an item and tick items off
+   (drinking, hand washing and medication come with the add-on "Health" since 1.178.0). The window stays open after an action, so several things can
    be done in a row; every action shows a short notice at the bottom (since 1.150.2). The button "Open" at the bottom
    closes the window and goes to the page of the function (js/kurzbefehle.js → kzOpenPage).
-   Every window is built by one function in KZ_SHEETS (returns the HTML of the body); actions are in kzSheetAct.
-   Undo of drinking: the last entry of the day can be taken back for 10 minutes; once it has been taken back the
-   button stays greyed out until the 10 minutes are over, then it disappears. */
+   Every window is built by one function in KZ_SHEETS (returns the HTML of the body); actions are in kzSheetAct. Shortcuts of
+   add-ons bring their window (sheet) and its wiring (sheetWire) themselves. */
 
 var kzSheetApp = '';
 var kzSheetOpenedAt = 0;
 var kzSheetState = {};
-var kzSheetTimer = 0;
-var kzUndone = null;                 // { at: ms of the entry, label } – a drink was just taken back
-var KZ_UNDO_MS = 10 * 60 * 1000;
+var kzSheetTimer = 0;                // timer of a quick window that redraws itself (add-ons: clear it on close)
 
 function kzT(key, vars) { return tk('shortcut.sheet.' + key, vars); }
 function kzToday() { return isoDate(new Date()); }
-// Time of an entry made with ghId(): the id starts with Date.now() in base 36 (8 characters) + 5 random ones
-function kzIdTime(id) {
-  const s = String(id || '');
-  const n = parseInt(s.slice(0, -5), 36);
-  return isFinite(n) && n > 1e12 ? n : 0;
-}
 function kzBtn(act, label, extra, cls) {
   return `<button type="button" class="${cls || 'kz-btn'}" data-kzs="${act}"${extra || ''}>${label}</button>`;
 }
@@ -36,127 +27,6 @@ function kzRow(act, check, text, sub, pairs) {
     <span class="kz-row-text">${escapeHtml(text)}</span>${sub ? `<span class="kz-row-sub">${escapeHtml(sub)}</span>` : ''}</button>`;
 }
 function kzEmpty(text) { return `<p class="kz-empty">${escapeHtml(text)}</p>`; }
-
-/* ---------- Health ---------- */
-function kzHealthBody(inner) {
-  const h = kzHealthData();
-  if (!h) return kzEmpty(ghState.loaded ? kzT('healthNone') : kzT('loading'));
-  return inner(h);
-}
-function kzDrinkUndoHtml(h) {
-  const day = kzToday();
-  const log = h.d.drink.log[day] || [];
-  const last = log[log.length - 1];
-  const at = last ? kzIdTime(last.id) : 0;
-  const live = last && at && Date.now() - at < KZ_UNDO_MS;
-  if (live) {
-    const what = ghMlN(last.ml) + ' ' + PINN_REGION.mlUnit() + ' ' + tk(ghDrinkById(last.kind).key);
-    return `<button type="button" class="kz-undo" data-kzs="undodrink" data-id="${escapeHtml(last.id)}">${wxIcon('undo', 'kz-undo-i')}<span>${escapeHtml(kzT('undo', { what }))}</span></button>`;
-  }
-  if (kzUndone && Date.now() - kzUndone.at < KZ_UNDO_MS) return `<button type="button" class="kz-undo" disabled>${wxIcon('undo', 'kz-undo-i')}<span>${escapeHtml(kzT('undone'))}</span></button>`;
-  return '';
-}
-function kzSheetSchedule() {
-  clearTimeout(kzSheetTimer);
-  kzSheetTimer = 0;
-  if (kzSheetApp !== 'trinken') return;
-  const h = kzHealthData();
-  if (!h) return;
-  const log = h.d.drink.log[kzToday()] || [];
-  const last = log[log.length - 1];
-  const times = [];
-  if (last && kzIdTime(last.id)) times.push(kzIdTime(last.id) + KZ_UNDO_MS);
-  if (kzUndone) times.push(kzUndone.at + KZ_UNDO_MS);
-  const next = times.filter(x => x > Date.now()).sort((a, b) => a - b)[0];
-  if (next) kzSheetTimer = setTimeout(() => { if (kzSheetApp === 'trinken') kzSheetRender(); }, next - Date.now() + 300);
-}
-function kzDrinkSheet() {
-  return kzHealthBody((h) => {
-    const total = ghDrinkTotal(h.d);
-    const goal = h.d.drink.goal;
-    const pick = kzSheetState.drink ? ghDrinkById(kzSheetState.drink) : null;
-    const items = pick
-      ? GH_AMOUNTS.map(ml => `<button type="button" class="hp-pick" data-kzs="ml" data-v="${ml}">${ghVesselSvg(pick, ml / 500)}<span class="hp-pick-t">${ghMlN(ml)} ${PINN_REGION.mlUnit()}</span></button>`).join('')
-      : GH_DRINKS.map(dr => `<button type="button" class="hp-pick" data-kzs="drink" data-v="${dr.id}">${ghVesselSvg(dr, 0.75)}<span class="hp-pick-t">${escapeHtml(tk(dr.key))}</span></button>`).join('');
-    const pct = goal ? Math.min(100, Math.round(total / goal * 100)) : 0;
-    return `<div class="kz-big">${escapeHtml(ghTkV('shortcut.sub.drink', { ml: ghMlN(total), goal: ghMlN(goal) }))}</div>
-      <div class="kz-bar"><i style="width:${pct}%"></i></div>
-      <p class="kz-hint">${escapeHtml(ghDrinkHint(total, goal))}</p>
-      <div class="kz-step">${pick ? `<button type="button" class="kz-back" data-kzs="drinkback">‹ ${escapeHtml(tk('cal.back'))}</button>` : ''}<span>${escapeHtml(pick ? tk('gh.drink.howMuch', { drink: tk(pick.key) }) : tk('gh.drink.what'))}</span></div>
-      <div class="hp-pick-grid">${items}</div>
-      ${kzDrinkUndoHtml(h)}`;
-  });
-}
-function kzLogDrink(kind, ml) {
-  const h = kzHealthData();
-  if (!h || !kind || !ml) return;
-  const now = new Date();
-  const entry = { id: ghId(), t: pad2(now.getHours()) + ':' + pad2(now.getMinutes()), kind, ml };
-  const day = kzToday();
-  try { finShowToast(ghTkV('gh.drink.logged', { ml: ghMlN(ml), drink: tk(ghDrinkById(kind).key) })); } catch (e) { /* no toast */ }
-  ghChange(h.id, (d) => {
-    const list = d.drink.log[day] || [];
-    if (!list.some(x => x.id === entry.id)) list.push(entry);
-    d.drink.log[day] = list;
-  });
-  kzUndone = null;
-  kzSheetState.drink = null;
-}
-function kzUndoDrink(id) {
-  const h = kzHealthData();
-  if (!h) return;
-  const day = kzToday();
-  const at = kzIdTime(id);
-  ghChange(h.id, (d) => { d.drink.log[day] = (d.drink.log[day] || []).filter(x => x.id !== id); });
-  kzUndone = { at: at || Date.now() };
-}
-function kzHandsSheet() {
-  return kzHealthBody((h) => {
-    const n = Number(h.d.hands.log[kzToday()]) || 0;
-    return `<div class="kz-count">
-      <button type="button" class="kz-round" data-kzs="handsminus" aria-label="−"${n ? '' : ' disabled'}>−</button>
-      <div class="kz-count-n">${ghNum(n)}<small>${escapeHtml(kzT('handsToday'))}</small></div>
-      <button type="button" class="kz-round plus" data-kzs="handsplus" aria-label="+">+</button>
-    </div>`;
-  });
-}
-function kzHandsStep(step) {
-  const h = kzHealthData();
-  if (!h) return;
-  const day = kzToday();
-  let count = 0;
-  ghChange(h.id, (d) => {
-    d.blocks.hands = true;
-    d.hands.log[day] = Math.max(0, (Number(d.hands.log[day]) || 0) + step);
-    count = d.hands.log[day];
-  });
-  finShowToast(tk('shortcut.handsDone', { n: ghNum(count) }));
-}
-function kzMedsSheet() {
-  return kzHealthBody((h) => {
-    const slots = ghMedSlots(h.d);
-    if (!slots.length) return kzEmpty(kzT('medsNone'));
-    const taken = h.d.meds.taken[kzToday()] || [];
-    const open = slots.filter(s => !taken.includes(s.key)).length;
-    return `<p class="kz-hint">${escapeHtml(open ? tk('shortcut.sub.meds', { n: open }) : kzT('medsDone'))}</p>` +
-      slots.map(s => kzRow('med', taken.includes(s.key) ? 'on' : 'off', s.med.name + (s.med.dose ? ' (' + s.med.dose + ')' : ''), s.time, { key: s.key })).join('');
-  });
-}
-function kzMedToggle(key) {
-  const h = kzHealthData();
-  if (!h || !key) return;
-  const day = kzToday();
-  const slot = ghMedSlots(h.d).find(x => x.key === key);
-  const name = slot ? slot.med.name : '';
-  const wasTaken = (h.d.meds.taken[day] || []).includes(key);
-  if (name) finShowToast(kzT(wasTaken ? 'medOpen' : 'medTaken', { name }));
-  ghChange(h.id, (d) => {
-    const was = (d.meds.taken[day] || []).includes(key);
-    const list = (d.meds.taken[day] || []).filter(k => k !== key);
-    if (!was) list.push(key);
-    d.meds.taken[day] = list;
-  });
-}
 
 /* ---------- Shopping ---------- */
 function kzShopListId() { return getShoppingList(kzSheetState.list) ? kzSheetState.list : activeShoppingListId(); }
@@ -277,7 +147,6 @@ function kzSosSheet() {
 }
 
 var KZ_SHEETS = {
-  trinken: kzDrinkSheet, haende: kzHandsSheet, medikamente: kzMedsSheet,
   einkauf: kzShopSheet, aufgabe: () => kzTaskSheet(false), putzplan: () => kzTaskSheet(true), termin: kzEventSheet, kochen: kzMealSheet,
   pflanzen: kzHomeSheet, vorrat: kzPantrySheet,
   ausgabe: () => kzExpenseSheet(false), einnahme: () => kzExpenseSheet(true), finanzen: kzFinanceSheet,
@@ -315,7 +184,7 @@ function kzSheetRender() {
   let body = '';
   // shortcuts of add-ons bring their own quick window (sheet, js/erweiterungen.js, since 1.172.0)
   const sheetOf = a.addon ? (typeof a.sheet === 'function' ? a.sheet : null) : KZ_SHEETS[a.id];
-  try { body = (sheetOf || (() => ''))(); } catch (e) { console.error('kurzfenster', a.id, e); body = kzEmpty(kzT('healthNone')); }
+  try { body = (sheetOf || (() => ''))(); } catch (e) { console.error('kurzfenster', a.id, e); body = kzEmpty(tk('shortcut.unavailable')); }
   ov.innerHTML = `<div class="hp-sheet kz-sheet" role="dialog" aria-modal="true" aria-label="${escapeHtml(kzLabel(a))}">
     <div class="kz-sheet-head">${kzIconHtml(a, true)}<div class="kz-sheet-title">${escapeHtml(kzLabel(a))}</div><button type="button" class="hp-x big" data-kzs="close" aria-label="${escapeHtml(tk('common.close'))}">×</button></div>
     <div class="kz-sheet-body">${body}</div>
@@ -323,7 +192,6 @@ function kzSheetRender() {
   </div>`;
   if (a.addon && typeof a.sheetWire === 'function') { try { a.sheetWire(ov.querySelector('.kz-sheet-body'), kzSheetClose); } catch (e) { console.error('kurzfenster', a.id, e); } }
   if (a.id === 'sos') sosBelowWire(ov.querySelector('.kz-sheet-body'), 'shortcut');
-  kzSheetSchedule();
 }
 async function kzSheetOpen(id) {
   const a = kzApp(id);
@@ -335,10 +203,6 @@ async function kzSheetOpen(id) {
   const ov = kzSheetEl();
   kzSheetRender();
   ov.classList.remove('hidden');
-  if (a.health) {
-    await kzHealthReady();
-    if (kzSheetApp === id) kzSheetRender();
-  }
 }
 function kzSheetClose() {
   // A running SOS countdown is cancelled with the window (nothing is sent by accident)
@@ -352,18 +216,10 @@ function kzSheetClose() {
 function kzSheetAct(act, el) {
   const a = kzApp(kzSheetApp);
   if (!a) return;
-  const v = el && el.dataset ? el.dataset.v : '';
   // Pop-ups of other pages are only called from inside this function (child lock)
   switch (act) {
     case 'close': kzSheetClose(); return;
     case 'open': kzSheetClose(); kzOpenPage(a.id); return;
-    case 'drink': kzSheetState.drink = v; break;
-    case 'drinkback': kzSheetState.drink = null; break;
-    case 'ml': kzLogDrink(kzSheetState.drink, Number(v)); break;
-    case 'undodrink': kzUndoDrink(el.dataset.id); break;
-    case 'handsplus': kzHandsStep(1); break;
-    case 'handsminus': kzHandsStep(-1); break;
-    case 'med': kzMedToggle(el.dataset.key); break;
     case 'shopadd': kzShopAdd(); { const i = document.getElementById('kzShopInput'); kzSheetRender(); const n = document.getElementById('kzShopInput'); if (n && i) n.focus(); } return;
     case 'shoptick': kzShopTick(el.dataset.id); break;
     case 'task': kzTaskTick(el.dataset.id); setTimeout(kzSheetRender, 120); return;

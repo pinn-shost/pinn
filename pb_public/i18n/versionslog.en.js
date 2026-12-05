@@ -3,6 +3,10 @@
    language other than German. One entry per version of PINN_CHANGELOG: t = title, p = points in the same order
    (null = no translation, the German text is shown). Older versions are not translated. */
 window.PINN_CHANGELOG_EN = {
+  "1.178": {"t": "Health becomes an add-on", "p": [
+"Health is an add-on now (stage 4 of the split, part 3): the health page of every person with all its blocks (drinking, medication with supply, vaccinations, doctor\u2019s appointments, check-ups \u2026), the shortcuts Drinking, Hand washing and Medication and the push reminders. If you don\u2019t need it, switch it off under \u201cSettings \u2192 Add-ons\u201d \u2013 the tab on the family page is called \u201cEmergency\u201d again.",
+"Nothing is lost for existing installations: the update sets the add-on up right away and keeps it switched on. All health data stays saved, also while the add-on is off. The emergency card and the emergency numbers stay part of pinn., and so does the travel pharmacy of the packing lists (without the add-on with the first-aid basics).",
+"New: the search now finds medication, vaccinations, doctor\u2019s appointments and check-ups too. Shortcuts of add-ons now stand with their group instead of at the end of the tile."]},
   "1.177": {"t": "Kids' page and stars become an add-on", "p": [
 "The kids' page is an add-on now, \u201cKids' page & stars\u201d (stage 4 of the split, part 2): the colourful task page, \u201cEdit tasks & times of day\u201d and stars & rewards. If you don\u2019t need it, switch it off under \u201cSettings \u2192 Add-ons\u201d \u2013 the section \u201cKids' page\u201d in the member window, the progress in the family tile and the stars under Finance \u2192 Pocket money disappear.",
 "Nothing is lost for existing installations: the update sets the add-on up right away and keeps it switched on. Tasks, ticks, stars and rewards stay saved, also while the add-on is off. Pocket money stays part of Finance; kids' protection and the child lock stay part of pinn.",

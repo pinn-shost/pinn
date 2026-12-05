@@ -68,6 +68,10 @@ const CARVED = [
     // protection of "kids' page only" profiles stay in pinn.)
     { id: "kinder", since: "1.177.0", files: ["pb_public/js/kinderseite.js", "pb_public/js/kinderroutine.js", "pb_public/js/sterne.js"],
         collections: [] },
+    // since 1.178.0: Health (the health page per person, its shortcuts and push reminders, collection "gesundheit"; the emergency
+    // pass, the emergency numbers and the push texts stay in pinn.)
+    { id: "gesundheit", since: "1.178.0", files: ["pb_public/js/gesundheit.js", "pb_public/css/gesundheit.css", "pb_hooks/gesundheit.pb.js",
+        "pb_hooks/pinn-gesundheit.js"], collections: ["gesundheit"] },
 ];
 function carvedEntry(id) { return CARVED.find(c => c.id === id) || null; }
 // Collections that left the core with an add-on (pinn-schema.js: not required by the check of schema step 1 any more)

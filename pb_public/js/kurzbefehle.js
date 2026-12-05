@@ -29,12 +29,8 @@ var kzRowsShown = '';
 
 // Glyphs: 24 x 24, white strokes (css/kurzbefehle.css)
 var KZ_APPS = [
-  { id: 'trinken', group: 'health', c: ['#4FB6EA', '#1F7FC4'], view: 'familie', health: true,
-    g: '<path d="M12 3.5C12 3.5 6 10 6 14a6 6 0 0 0 12 0c0-4-6-10.5-6-10.5z"/><path d="M9.5 15a2.5 2.5 0 0 0 2 2.2"/>' },
-  { id: 'haende', group: 'health', c: ['#3FD0B8', '#128F88'], view: 'familie', health: true,
-    g: '<circle cx="9" cy="14" r="5"/><circle cx="17" cy="8" r="2.5"/><circle cx="18.5" cy="16.5" r="1.5"/>' },
-  { id: 'medikamente', group: 'health', c: ['#F27C8E', '#C73A55'], view: 'familie', health: true,
-    g: '<g transform="rotate(-40 12 12)"><rect x="3" y="8.5" width="18" height="7" rx="3.5"/><path d="M12 8.5v7"/></g>' },
+  // 'trinken', 'haende' and 'medikamente' (drinking, hand washing, medication) come from the add-on "Health" since 1.178.0
+  // (same ids, group "health")
   { id: 'einkauf', group: 'everyday', c: ['#FFA659', '#E0701F'], view: 'einkauf',
     g: '<path d="M3 4h2.5l2.2 10.5h9.6L19.5 8H6.2"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/>' },
   { id: 'aufgabe', group: 'everyday', c: ['#6CC184', '#2F8E4E'], view: 'aufgaben',
@@ -104,24 +100,10 @@ function kzLabel(a) {
 }
 
 /* ---------- Small numbers under the icons ---------- */
-function kzHealthData() {
-  const me = ghState && ghState.me;
-  if (!me || !ghState.people || !ghState.people[me]) return null;
-  const p = ghState.people[me];
-  return { id: me, d: ghNorm(p.daten, p.kind) };
-}
 function kzBadge(a) {
   try {
-    if (a.id === 'trinken' || a.id === 'haende' || a.id === 'medikamente') {
-      if (typeof ghEnsureLoaded === 'function') ghEnsureLoaded();
-      const h = kzHealthData();
-      if (!h) return '';
-      if (a.id === 'trinken') return ghTkV('shortcut.sub.drink', { ml: ghMlN(ghDrinkTotal(h.d)), goal: ghMlN(h.d.drink.goal) });
-      if (a.id === 'haende') return tk('shortcut.sub.hands', { n: ghNum(Number(h.d.hands.log[ghToday()]) || 0) });
-      const taken = h.d.meds.taken[ghToday()] || [];
-      const open = ghMedSlots(h.d).filter(s => s.time && !taken.includes(s.key)).length;
-      return h.d.meds.list.length ? tk('shortcut.sub.meds', { n: ghNum(open) }) : '';
-    }
+    // shortcuts of add-ons bring their own small number (badge, js/erweiterungen.js, since 1.178.0)
+    if (a.addon) return typeof a.badge === 'function' ? String(a.badge() || '') : '';
     if (a.id === 'einkauf') {
       const n = shoppingItems.filter(x => !x.done).length;
       return n ? tk('shortcut.sub.shop', { n }) : '';
@@ -191,26 +173,9 @@ function kzGo(view, after) {
   if (currentView !== view) setView(view);
   if (typeof after === 'function') after();
 }
-async function kzHealthReady() {
-  for (let i = 0; i < 40 && ghState.loading; i++) await new Promise(r => setTimeout(r, 150));
-  if (!ghState.loaded || Date.now() - ghState.at > GH_STALE_MS) await ghLoad();
-  return ghState.me && ghState.people[ghState.me] ? ghState.me : null;
-}
-async function kzCountHands() {
-  const id = await kzHealthReady();
-  if (!id) { finShowToast(tk('shortcut.unavailable'), true); return; }
-  const day = ghToday();
-  let count = 0;
-  ghChange(id, (d) => {
-    d.blocks.hands = true;
-    d.hands.log[day] = (Number(d.hands.log[day]) || 0) + 1;
-    count = d.hands.log[day];
-  });
-  finShowToast(tk('shortcut.handsDone', { n: ghNum(count) }));
-  renderShortcutsTile();
-}
 // Apps whose tap opens the quick window at the bottom instead of leaving the overview (since 1.150.2)
-var KZ_TAP_SHEET = ['trinken', 'medikamente', 'einkauf', 'kochen', 'putzplan', 'vorrat', 'sos']; // 'haustier' (add-on "Pets", 1.173.0) and 'unterwegs' (add-on "Location", 1.175.0) bring their own
+// ('haustier' (add-on "Pets", 1.173.0), 'unterwegs' (add-on "Location", 1.175.0), 'trinken' and 'medikamente' (add-on "Health", 1.178.0) bring their own)
+var KZ_TAP_SHEET = ['einkauf', 'kochen', 'putzplan', 'vorrat', 'sos'];
 function kzRun(id) {
   const a = kzApp(id);
   if (!a || !kzAvailable(a)) return;
@@ -218,7 +183,6 @@ function kzRun(id) {
   if (KZ_TAP_SHEET.includes(id)) { kzSheetOpen(id); return; }
   // The calls to the pop-ups stay inside this function (child lock: never hand them out directly)
   switch (id) {
-    case 'haende': kzCountHands(); break;
     case 'aufgabe': openTaskModal(); break;
     case 'termin': openAddEventModal(); break;
     case 'ausgabe': openExpenseModal(); break;
@@ -230,9 +194,9 @@ function kzRun(id) {
 function kzOpenPage(id) {
   const a = kzApp(id);
   if (!a || !kzAvailable(a)) return;
-  if (a.addon) { kzGo(a.view); return; }
+  // shortcuts of add-ons: their own page (open, since 1.178.0), otherwise the view they belong to
+  if (a.addon) { if (typeof a.open === 'function') { try { a.open(); } catch (e) { kzGo(a.view); } } else kzGo(a.view); return; }
   switch (id) {
-    case 'trinken': case 'medikamente': case 'haende': ghOpenFromLink('', ''); break;
     case 'einkauf': kzGo('einkauf'); break;
     case 'aufgabe': kzGo('aufgaben'); break;
     case 'termin': kzGo('termine'); break;

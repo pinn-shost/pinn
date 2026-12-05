@@ -718,10 +718,6 @@ function ntOpenLink(url) {
   try {
     if (typeof paOpenLink === 'function' && paOpenLink(p)) return true; // links of add-ons (js/erweiterungen.js, since 1.171.0)
     if (g('ausblick')) { abOpen(/^[a-z]{2,20}$/.test(g('ausblick')) ? g('ausblick') : 'woche'); return true; } // week, month or a page of an add-on (since 1.172.0)
-    if (g('gesundheit')) {
-      if (!isCurrentUserGuest()) ghOpenFromLink(g('gesundheit'), g('person'));
-      return true;
-    }
     if (g('geburtstag')) {
       setView('uebersicht');
       if (memberById(g('geburtstag'))) setTimeout(() => ofsOpen(g('geburtstag')), 120);
@@ -838,7 +834,7 @@ function ntOpenLink(url) {
 }
 // The bell opens these addresses itself on start (the others - ?sos, ?heimweg, ?kasse, ?vertrag,
 // ?dokument, ?pinnwand, ?familie - are already handled by their own sections during start-up)
-var NT_START_LINKS = ['packliste', 'gesundheit', 'geburtstag', 'haustier', 'urlaub', 'wetter', 'ausblick', 'ausgabe', 'fahrzeug', 'mitglied', 'aufgabe', 'termin', 'rezept', 'essen', 'vorrat', 'listen', 'einkauf', 'konto'];
+var NT_START_LINKS = ['packliste', 'geburtstag', 'haustier', 'urlaub', 'wetter', 'ausblick', 'ausgabe', 'fahrzeug', 'mitglied', 'aufgabe', 'termin', 'rezept', 'essen', 'vorrat', 'listen', 'einkauf', 'konto'];
 
 // Number on the bell: open expenses, running trips home, unread news and new family notices
 function ntUpdateBadge() {

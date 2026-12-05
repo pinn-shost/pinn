@@ -381,6 +381,11 @@ function renderFamily() {
   document.querySelectorAll('.fam-tab-btn').forEach(b => {
     b.classList.toggle('active', !famDetailId && b.dataset.famtab === famTab);
     if (b.dataset.famtab === 'ortung') b.classList.toggle('hidden', !famOrtungAllowed());
+    // "Health" with the add-on, "Emergency" without it (emergency numbers and emergency passes stay in pinn., since 1.178.0)
+    if (b.dataset.famtab === 'gesundheit') {
+      const key = famHealthOn() ? 'gh.title' : 'family.emergency';
+      if (b.dataset.tk !== key) { b.dataset.tk = key; b.textContent = tk(key); }
+    }
   });
   const inOrtung = famTab === 'ortung' && !famDetailId;
   const placesBtn = document.getElementById('famPlacesBtn');
@@ -401,8 +406,14 @@ function renderFamily() {
     pane.innerHTML = paCall('family.pane.' + famTab) || '';
     paCall('family.shown.' + famTab);
   } else if (famTab === 'gesundheit') {
-    // Health (js/gesundheit.js, since 1.149.0) – replaces the former tab "Emergency"
-    pane.innerHTML = (ghPersonId && memberById(ghPersonId)) ? ghPersonHtml(memberById(ghPersonId)) : ghPaneHtml();
+    // Health (since 1.149.0, add-on "gesundheit" since 1.178.0) – without the add-on the tab shows what it was before 1.149:
+    // emergency numbers, the emergency pass of every person and the emergency passes of the pets
+    if (famHealthOn()) {
+      pane.innerHTML = paCall('family.pane.gesundheit') || '';
+      paCall('family.shown.gesundheit');
+    } else {
+      pane.innerHTML = famEmergencyPaneHtml();
+    }
   } else {
     pane.innerHTML = famHomeHtml();
     sosBelowWire(pane, 'family');
@@ -1207,11 +1218,38 @@ function famAddonTab(tab) {
   if (tab === 'ortung') return famOrtungAllowed() && paHas('family.pane.ortung');
   return (tab === 'schule' || tab === 'tiere') && paHas('family.pane.' + tab);
 }
+// Health is an add-on since 1.178.0: the tab "gesundheit" stays (it holds the emergency passes), its content comes from the add-on
+function famHealthOn() { return paHas('family.pane.gesundheit'); }
+// Tab "Emergency" without the add-on "Health": emergency numbers, every person with their emergency pass, the pets' emergency passes
+function famEmergencyPaneHtml() {
+  const n = regionNotruf();
+  const calls = [`<a class="fz-act-btn fam-sos" href="tel:${escapeHtml(n.rettung)}"><span class="fz-ti">🚑</span>${tk('family.call2', { rettung: escapeHtml(n.rettung) })}</a>`];
+  if (n.polizei && n.polizei !== n.rettung) calls.push(`<a class="fz-act-btn" href="tel:${escapeHtml(n.polizei)}"><span class="fz-ti">🚓</span>${tk('family.call3', { polizei: escapeHtml(n.polizei) })}</a>`);
+  const rows = members.filter(m => !famIsPet(m)).map(m => {
+    const filled = famPassFilled(famPass(m.id));
+    return `<button type="button" class="fam-pass-row" data-fampass="${famAttr(m.id)}" style="--fam:${famAttr(famColor(m))}">
+      <span class="fam-ava sm">${famAvatarInner(m)}</span>
+      <span class="min-w-0 flex-1 text-left">
+        <span class="block text-sm font-medium truncate">${escapeHtml(memberLabel(m))}</span>
+        <span class="block text-[11px] ${filled ? 'text-ink/55' : 'text-mustard'} truncate">${escapeHtml(tk(filled ? 'family.emergencyCard2' : 'family.noEmergencyCardYet'))}</span>
+      </span>
+      <span class="text-ink/30 text-lg leading-none">›</span>
+    </button>`;
+  }).join('');
+  return `
+    <div class="fam-card">
+      <div class="fz-h">${tk('family.emergency2')}</div>
+      <div class="flex gap-2">${calls.join('')}</div>
+    </div>
+    ${rows ? `<div class="fam-card"><div class="fz-h">${tk('family.emergencyCards2')}</div><div class="flex flex-col">${rows}</div></div>` : ''}
+    ${paCall('pets.emergencyHtml') || ''}
+    <p class="text-[11px] text-ink/40 text-center">${tk('family.emergencyCardsAvailableOffline')}</p>`;
+}
 function famSetTab(tab) {
   if (tab === 'notfall') tab = 'gesundheit'; // old name of the tab (links, notes)
   famTab = ['uebersicht', 'gesundheit'].includes(tab) || famAddonTab(tab) ? tab : 'uebersicht';
   famDetailId = null;
-  ghPersonId = null;
+  paCall('health.reset');
   paCall('pets.reset');
   if (famTab === 'ortung') paCall('location.resetView');
   renderFamily();
@@ -1244,10 +1282,11 @@ function famHomeHtml() {
 function famQuickCardsHtml() {
   const people = members.filter(m => !famIsPet(m));
   const cards = [];
+  const health = famHealthOn();
   cards.push(`<button type="button" class="fam-quick" data-famtabgo="gesundheit">
       <span class="fam-quick-ic">🩺</span>
-      <span class="fam-quick-t">${tk('gh.title')}</span>
-      <span class="fam-quick-s">${tk('gh.quickSub')}</span>
+      <span class="fam-quick-t">${tk(health ? 'gh.title' : 'family.emergency')}</span>
+      <span class="fam-quick-s">${tk(health ? 'gh.quickSub' : 'family.emergencyQuickSub')}</span>
     </button>`);
   if (famAddonTab('ortung')) cards.push(paCall('location.quickCard') || '');
   if (paHas('school.profiles') && !(paCall('school.profiles') || []).length && people.length) {

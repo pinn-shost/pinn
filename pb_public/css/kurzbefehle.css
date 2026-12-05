@@ -29,7 +29,20 @@
 /* Long press on an icon: no text selection, no system menu */
 .kz-app { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
 
-/* Quick window (js/kurzfenster.js, since 1.150.0) – built on the sheet of the health page (.hp-overlay / .hp-sheet) */
+/* Sheet at the bottom (until 1.177 in css/gesundheit.css; since 1.178.0 here – the quick windows of pinn. and of add-ons use it,
+   e.g. the drink popup of the add-on "Health") */
+.hp-x { width: 22px; height: 22px; border-radius: 999px; display: inline-grid; place-items: center; color: rgba(37,35,31,0.45); font-size: 15px; line-height: 1; flex-shrink: 0; }
+.hp-x:hover { color: #c0392b; background: rgba(192,57,43,0.08); }
+.hp-x.big { width: 32px; height: 32px; font-size: 22px; }
+.hp-overlay { position: fixed; inset: 0; z-index: 320; display: grid; place-items: end center; background: rgba(37,35,31,0.35); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); padding: 12px; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+.hp-overlay.hidden { display: none; }
+@media (min-width: 640px) { .hp-overlay { place-items: center; } }
+.hp-sheet { width: 100%; max-width: 440px; border-radius: 22px; background: #FBFAF7; padding: 16px; box-shadow: 0 12px 40px rgba(0,0,0,0.2); color: #25231F; animation: hp-up .22s ease-out; }
+@keyframes hp-up { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+html.dark .hp-sheet { background: #23211E; color: #EDEAE2; }
+html.dark .hp-x { color: rgba(237,234,226,0.6); }
+
+/* Quick window (js/kurzfenster.js, since 1.150.0) – built on the sheet .hp-overlay / .hp-sheet */
 .kz-overlay { z-index: 330; }
 .kz-sheet { max-height: min(86vh, 640px); display: flex; flex-direction: column; }
 .kz-sheet-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }

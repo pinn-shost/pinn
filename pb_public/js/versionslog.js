@@ -22,6 +22,14 @@
    ========================================================== */
 const PINN_CHANGELOG = [
   {
+    v: '1.178', datum: '03.12.2026', titel: 'Gesundheit wird ein Add-on',
+    punkte: [
+      ['neu', 'Gesundheit ist jetzt ein Add-on (Stufe 4 der Aufteilung, Teil 3): die Gesundheitsseite jeder Person mit allen Bausteinen (Trinken, Medikamente mit Vorrat, Impfungen, Arzttermine, Vorsorge …), die Kurzbefehle Trinken, Händewaschen und Medikamente und die Erinnerungen per Push. Wer es nicht braucht, schaltet es unter „Einstellungen → Add-ons“ aus – dann heißt der Reiter auf der Familienseite wieder „Notfall“.'],
+      ['info', 'Wer pinn. schon nutzt, verliert nichts: Beim Update wird das Add-on gleich mit eingerichtet und bleibt eingeschaltet. Alle Gesundheitsdaten bleiben gespeichert, auch wenn das Add-on aus ist. Notfallpass und Notrufnummern bleiben fest in pinn., ebenso die Reiseapotheke in den Packlisten (ohne Add-on mit der Grundausstattung).'],
+      ['neu', 'Neu: Die Suche findet jetzt auch Medikamente, Impfungen, Arzttermine und Vorsorge-Untersuchungen. Kurzbefehle von Add-ons stehen jetzt bei ihrer Gruppe statt am Ende der Kachel.'],
+    ],
+  },
+  {
     v: '1.177', datum: '03.12.2026', titel: 'Kinderseite und Sterne werden ein Add-on',
     punkte: [
       ['neu', 'Die Kinderseite ist jetzt ein Add-on „Kinderseite & Sterne“ (Stufe 4 der Aufteilung, Teil 2): die bunte Aufgaben-Seite, „Aufgaben & Tageszeiten bearbeiten“ und Sterne & Belohnungen. Wer sie nicht braucht, schaltet sie unter „Einstellungen → Add-ons“ aus – dann verschwinden der Bereich „Kinderseite“ im Mitglieder-Fenster, der Fortschritt in der Familienkachel und die Sterne unter Finanzen → Taschengeld.'],

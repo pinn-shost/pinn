@@ -828,7 +828,7 @@ function lsRenderDetail(l) {
   const filteredEmpty = listsItemFilter && unfiltered && !shown.length
     ? `<div class="text-center py-6"><p class="text-sm text-ink/45 mb-2">${escapeHtml(tk('shop.filter.empty'))}</p><button type="button" class="text-sm text-pine underline" data-lsf="">${escapeHtml(tk('shop.filter.reset'))}</button></div>` : '';
   // Travel pharmacy (since 1.168.0): only packing lists, not for guests
-  const tpBtn = l.type === 'pack' && !isCurrentUserGuest() && typeof ghLoad === 'function'
+  const tpBtn = l.type === 'pack' && !isCurrentUserGuest()
     ? `<div class="flex justify-start mb-2"><button type="button" class="ls-imp-top" data-lstp="1">💊 ${escapeHtml(tk('qdone.tpButton'))}</button></div>` : '';
   content.innerHTML = tpBtn + filterBar + filteredEmpty + groups.map(g => {
     let head = '';
@@ -895,24 +895,19 @@ function lsRenderDetail(l) {
 
 /* ---------- Travel pharmacy for a packing list (since 1.168.0) ----------
    Collects the regular medicines of the family from Health (with the amount for the trip and a warning if the supply
-   does not last - then the entry is marked important) plus the usual items of a first-aid bag. Everything is added
+   does not last - then the entry is marked important) plus the usual items of a first-aid bag. The medicines come from the
+   add-on "Health" (service "health.travelMeds", since 1.178.0); without it only the first-aid items are offered. Everything is added
    as a section "Travel pharmacy" with one entry per person and medicine. */
 var LS_TP_BASICS = ['lists.t.i.plastersBandages', 'qdone.tp.painFever', 'qdone.tp.diarrhoea', 'qdone.tp.travelSickness', 'qdone.tp.allergy',
   'lists.t.i.disinfectant', 'lists.t.i.thermometer', 'lists.t.i.tickTweezers', 'lists.t.i.insectRepellent2', 'lists.t.i.sunscreen'];
 async function lsOpenTravelPharmacy(listId) {
   const l = lsGetList(listId);
   if (!l || typeof fzOpenModal2 !== 'function') return;
-  try { if (!ghState.loaded) await ghLoad(); } catch (e) { /* no health data - only the basics */ }
-  const meds = [];
+  let meds = [];
   try {
-    Object.keys(ghState.people || {}).forEach(mid => {
-      const p = ghState.people[mid];
-      ghNorm(p.daten, p.kind).meds.list.forEach(m => {
-        if (m.paused || m.ended) return;
-        meds.push({ mid, med: m, info: ghStockInfo(m) });
-      });
-    });
-  } catch (e) { /* ignore */ }
+    const got = await paCall('health.travelMeds');
+    meds = (Array.isArray(got) ? got : []).filter(x => x && x.med && x.med.name && memberById(x.mid));
+  } catch (e) { /* no health data - only the basics */ }
   const have = new Set(l.items.map(i => String(i.text || '').toLowerCase()));
   const row = (id, label, sub, checked, warn) => `<label class="flex items-start gap-2.5 py-1.5 cursor-pointer">
       <input type="checkbox" data-tp="${escapeHtml(id)}" ${checked ? 'checked' : ''} class="shrink-0 w-4 h-4 mt-0.5" />

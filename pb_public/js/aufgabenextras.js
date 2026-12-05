@@ -4,7 +4,7 @@
    (the load order is listed at the bottom of index.html and in pinn-setup.sh).
    Contents: the extra reminder via push for tasks and task rules (taskRemindHtml, taskRemindWire, taskRemindLoad,
    taskRemindValue, taskRemindApplyOpen – the push itself is sent by pb_hooks/pinn-push.js) and tasks that are
-   completed by an input (taskActionFor, openTaskFromLink – the actions come from js/zuhause.js, js/gesundheit.js and the add-ons). */
+   completed by an input (taskActionFor, openTaskFromLink – the actions come from js/zuhause.js and the add-ons). */
 
 /* ---------- Extra reminder via push (since 1.57) ----------
    Checkbox + time, stored as remindAt ('HH:MM', empty = off). Directly on tasks, on rules
@@ -64,13 +64,12 @@ function taskRemindApplyOpen(match, remindAt) {
    Some tasks are completed by entering something: „Zählerstände ablesen“ (Home) opens the
    meter-reading window directly, vehicle tasks (MOT, service, tyres …) the matching entry.
    After saving, the task checks itself off. The areas provide the action
-   (js/zuhause.js → hsTaskAction, js/gesundheit.js → ghTaskAction since 1.167.0; Vehicles since 1.174.0 through the add-on interface).
+   (js/zuhause.js → hsTaskAction since 1.167.0; Vehicles since 1.174.0 and Health since 1.178.0 through the add-on interface).
    Since 1.167.0 ticking such a task off opens the input as well (toggleTaskDone in js/aufgaben.js). */
 function taskActionFor(task) {
   if (!task || task.done || isCurrentUserGuest() || childLockActive()) return null;
   try {
     if (typeof hsTaskAction === 'function') { const a = hsTaskAction(task); if (a) return a; }
-    if (typeof ghTaskAction === 'function') { const a = ghTaskAction(task); if (a) return a; }
     if (typeof paTaskAction === 'function') { const a = paTaskAction(task); if (a) return a; } // add-ons (since 1.171.0)
   } catch (e) { /* area not ready */ }
   return null;

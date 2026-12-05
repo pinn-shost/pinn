@@ -59,6 +59,15 @@
                         create is the button "+ New"
        "calendar.rendered"()   the calendar was drawn again (js/kalenderansicht.js renderCalendar; e.g. the number on the button of the
                         add-on "abstimmung")
+     since 1.178.0 (interface version 6):
+       shortcuts[].badge() -> text   small number under the icon of the shortcut (e.g. "1.2 of 2 l" for drinking)
+       shortcuts[].guests: false     the shortcut is not offered to guest accounts (also not in Settings → Shortcuts)
+       shortcuts[].open()            the button "Open" of its quick window (otherwise the page of the add-on)
+       A shortcut of an add-on with a group of pinn. now stands with the other apps of that group (before: at the end of the tile).
+       providers the core asks:  "family.pane.gesundheit" / "family.shown.gesundheit" (tab "Health" of the family page – without them
+                        the core shows the emergency numbers and emergency passes there), "health.reset" (tab changed),
+                        "health.travelMeds"() -> Promise<[{ mid, med: { name, dose }, info: { perDay, left } }]> (travel pharmacy of a
+                        packing list, js/listen.js) – see addons/gesundheit/COMPATIBILITY.md
      Elements of the core that only make sense with an add-on carry data-addon-only="<id>" – they are hidden without it.
    Every call into an add-on is guarded: a faulty add-on can only make its own parts disappear, never break the app. */
 
@@ -430,7 +439,7 @@ function paBellLink(a, q) {
 }
 
 window.pinnAddon = {
-  version: 5,
+  version: 6,
   register: paRegister,
   isOn: (id) => !!paEntry(id),
   lang: paLang,
@@ -556,8 +565,14 @@ function paRegisterShortcuts(def) {
     // group: one of the groups of pinn. (e.g. "everyday"), otherwise the group "Add-ons"
     const group = s.group && KZ_GROUPS.includes(s.group) && s.group !== 'addons' ? s.group : 'addons';
     if (group === 'addons' && !KZ_GROUPS.includes('addons')) KZ_GROUPS.push('addons');
-    KZ_APPS.push({ id: id, addon: def.id, group: group, c: Array.isArray(s.c) && s.c.length === 2 ? s.c : ['#8A9BA8', '#4E5D6A'], g: String(s.g || '<circle cx="12" cy="12" r="7"/>'),
-      view: s.view || (v ? v.id : 'uebersicht'), label: s.label, run: s.run, available: s.available, sheet: s.sheet, sheetWire: s.sheetWire });
+    const app = { id: id, addon: def.id, group: group, c: Array.isArray(s.c) && s.c.length === 2 ? s.c : ['#8A9BA8', '#4E5D6A'], g: String(s.g || '<circle cx="12" cy="12" r="7"/>'),
+      view: s.view || (v ? v.id : 'uebersicht'), label: s.label, run: s.run, available: s.available, sheet: s.sheet, sheetWire: s.sheetWire,
+      badge: typeof s.badge === 'function' ? s.badge : null, open: typeof s.open === 'function' ? s.open : null, notGuest: s.guests === false };
+    // with the apps of its group (the tile and Settings → Shortcuts follow the order of KZ_APPS, since 1.178.0)
+    const gi = KZ_GROUPS.indexOf(group);
+    let at = KZ_APPS.length;
+    if (group !== 'addons') { const k = KZ_APPS.findIndex(a => KZ_GROUPS.indexOf(a.group) > gi); if (k >= 0) at = k; }
+    KZ_APPS.splice(at, 0, app);
   });
 }
 // Locked-for-guests rules and the label of shortcuts of add-ons (used by js/kurzbefehle.js)

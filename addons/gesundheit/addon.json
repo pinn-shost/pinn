@@ -1,0 +1,169 @@
+{
+  "id": "gesundheit",
+  "version": "1.0.0",
+  "minCore": "1.178.0",
+  "icon": "❤️",
+  "name": {
+    "de": "Gesundheit",
+    "en": "Health",
+    "fr": "Santé",
+    "es": "Salud",
+    "it": "Salute",
+    "pt": "Saúde",
+    "zh": "健康",
+    "ja": "健康",
+    "ko": "건강",
+    "ru": "Здоровье",
+    "nl": "Gezondheid",
+    "tr": "Sağlık",
+    "pl": "Zdrowie",
+    "uk": "Здоров’я",
+    "cs": "Zdraví",
+    "sv": "Hälsa",
+    "da": "Sundhed",
+    "nb": "Helse",
+    "fi": "Terveys",
+    "hu": "Egészség"
+  },
+  "text": {
+    "de": "Gesundheitsseite für jede Person: Trinken, Medikamente mit Vorrat, Impfungen, Arzttermine, Vorsorge und mehr – mit Kurzbefehlen und Erinnerungen per Push. Der Notfallpass bleibt immer dabei.",
+    "en": "A health page for every person: drinking, medication with supply, vaccinations, doctor's appointments, check-ups and more – with shortcuts and push reminders. The emergency card always stays.",
+    "fr": "Une page santé pour chaque personne : boire, médicaments avec stock, vaccins, rendez-vous médicaux, examens de prévention et plus – avec raccourcis et rappels push. La fiche d'urgence reste toujours disponible.",
+    "es": "Una página de salud para cada persona: beber, medicamentos con existencias, vacunas, citas médicas, revisiones y más – con accesos rápidos y avisos push. La ficha de emergencia siempre se mantiene.",
+    "it": "Una pagina salute per ogni persona: bere, farmaci con scorte, vaccinazioni, visite mediche, controlli e altro – con scorciatoie e promemoria push. La scheda di emergenza resta sempre.",
+    "pt": "Uma página de saúde para cada pessoa: beber, medicamentos com stock, vacinas, consultas médicas, exames de rotina e mais – com atalhos e lembretes push. A ficha de emergência mantém-se sempre.",
+    "zh": "为每位成员提供健康页面：饮水、药物及库存、疫苗、就诊预约、体检等——附带快捷方式和推送提醒。急救卡始终保留。",
+    "ja": "一人ひとりの健康ページ：水分補給、在庫つきのお薬、予防接種、通院予定、健診など ― ショートカットとプッシュ通知つき。緊急カードは常に残ります。",
+    "ko": "구성원마다 건강 페이지: 수분 섭취, 재고가 있는 약, 예방접종, 진료 예약, 건강검진 등 – 바로가기와 푸시 알림 포함. 응급 카드는 항상 남아 있습니다.",
+    "ru": "Страница здоровья для каждого: питьё, лекарства с запасом, прививки, визиты к врачу, обследования и многое другое – с ярлыками и push-напоминаниями. Экстренная карта остаётся всегда.",
+    "nl": "Een gezondheidspagina voor iedereen: drinken, medicijnen met voorraad, vaccinaties, doktersafspraken, controles en meer – met snelkoppelingen en push-herinneringen. De noodpas blijft altijd.",
+    "tr": "Herkes için bir sağlık sayfası: su içme, stoklu ilaçlar, aşılar, doktor randevuları, kontroller ve daha fazlası – kısayollar ve anlık bildirimlerle. Acil durum kartı her zaman kalır.",
+    "pl": "Strona zdrowia dla każdej osoby: picie, leki z zapasem, szczepienia, wizyty u lekarza, badania kontrolne i więcej – ze skrótami i przypomnieniami push. Karta alarmowa zostaje zawsze.",
+    "uk": "Сторінка здоров’я для кожного: пиття, ліки із запасом, щеплення, візити до лікаря, огляди та інше – з ярликами та push-нагадуваннями. Екстрена картка залишається завжди.",
+    "cs": "Stránka zdraví pro každého: pití, léky se zásobou, očkování, návštěvy lékaře, prohlídky a další – se zkratkami a push připomenutími. Nouzová karta zůstává vždy.",
+    "sv": "En hälsosida för varje person: dricka, mediciner med förråd, vaccinationer, läkarbesök, kontroller och mer – med genvägar och push-påminnelser. Nödkortet finns alltid kvar.",
+    "da": "En sundhedsside for hver person: drikke, medicin med lager, vaccinationer, lægeaftaler, tjek og mere – med genveje og push-påmindelser. Nødkortet bliver altid.",
+    "nb": "En helseside for hver person: drikke, medisiner med lager, vaksiner, legetimer, kontroller og mer – med snarveier og push-påminnelser. Nødkortet blir alltid værende.",
+    "fi": "Terveyssivu jokaiselle: juominen, lääkkeet varastoineen, rokotukset, lääkäriajat, tarkastukset ja muuta – pikakuvakkeilla ja push-muistutuksilla. Hätäkortti säilyy aina.",
+    "hu": "Egészségoldal mindenkinek: folyadékbevitel, gyógyszerek készlettel, oltások, orvosi időpontok, szűrések és még több – gyorsgombokkal és push-emlékeztetőkkel. A segélykártya mindig megmarad."
+  },
+  "client": {
+    "js": [
+      "js/gesundheit.js"
+    ],
+    "css": [
+      "css/gesundheit.css"
+    ],
+    "i18n": [
+      "gesundheit"
+    ],
+    "links": [
+      "gesundheit"
+    ]
+  },
+  "data": {
+    "collections": [
+      "gesundheit"
+    ],
+    "areas": [],
+    "localStorage": []
+  },
+  "files": [
+    {
+      "path": "pb_hooks/gesundheit.pb.js",
+      "sha256": "22c85062512573dfd0146c498d2ee4bbffb98cea35bbc4709dac0096e102991e"
+    },
+    {
+      "path": "pb_hooks/pinn-gesundheit.js",
+      "sha256": "59019c4ea4c1df5d8270b1056fd1aae87e91a20d5816d043cdd556f456e4a5ba"
+    },
+    {
+      "path": "pb_public/css/gesundheit.css",
+      "sha256": "0452fdd84b5491384f38ba33fa9480ae8df23c7842b02d53843390b08cd858de"
+    },
+    {
+      "path": "pb_public/i18n/gesundheit.cs.js",
+      "sha256": "2f66dc6c7442d5a41d1d5c06b80371d83da6ee111b4e8a69a8351fa6022bbdea"
+    },
+    {
+      "path": "pb_public/i18n/gesundheit.da.js",
+      "sha256": "f7dbcd9fc2d009a1e9a5635be1b8b2fc426fe94fa4c392dfaae4077575fae1fb"
+    },
+    {
+      "path": "pb_public/i18n/gesundheit.de.js",
+      "sha256": "af9bda4517023e71014860b98490255df98f680396ebd1f0b8bc458b861494c1"
+    },
+    {
+      "path": "pb_public/i18n/gesundheit.en.js",
+      "sha256": "d7627aea2f9fe630e8eb64dfa67fc7d55205710cf63846ed8c236c45101b55d5"
+    },
+    {
+      "path": "pb_public/i18n/gesundheit.es.js",
+      "sha256": "f7cf9bb7d6dede4b3252fae6de1531f088bd3b09d7ac18627777269f3ecb2591"
+    },
+    {
+      "path": "pb_public/i18n/gesundheit.fi.js",
+      "sha256": "6cb33e4da3a13fcaca4c0ac01e5c1257ef714f96d30a5392416e60a0c9531c1a"
+    },
+    {
+      "path": "pb_public/i18n/gesundheit.fr.js",
+      "sha256": "037cc253169f3d7fe9f9dd89cb79732f9b33e2531f969a781d5a95511f05d967"
+    },
+    {
+      "path": "pb_public/i18n/gesundheit.hu.js",
+      "sha256": "dfa93a93fa47b7138c55e8041d7b3816569217172cc953e45aaa3403f244f3c6"
+    },
+    {
+      "path": "pb_public/i18n/gesundheit.it.js",
+      "sha256": "61b50a4a2e3d701e67e04dc9b4b94700d7b3580b25c77da15951c9fb5e1fa2dc"
+    },
+    {
+      "path": "pb_public/i18n/gesundheit.ja.js",
+      "sha256": "cf97b624ae92a30cf467347510c469a10daa9d81951f8c9c40cffbab93dd6bc3"
+    },
+    {
+      "path": "pb_public/i18n/gesundheit.ko.js",
+      "sha256": "1a3ff6868bc6dedbfc14f823513fe3c0e624a8728ad29ef183ed6bbeb3d90092"
+    },
+    {
+      "path": "pb_public/i18n/gesundheit.nb.js",
+      "sha256": "35d06daf866e07d460c25abe113bb7ee809e02445841abc334af4cc662ae2f50"
+    },
+    {
+      "path": "pb_public/i18n/gesundheit.nl.js",
+      "sha256": "017ba9424f5de84cf62c8e2fab5f746bf8a912919d4423fa2daeba73766df212"
+    },
+    {
+      "path": "pb_public/i18n/gesundheit.pl.js",
+      "sha256": "821e62a97d24ea942fb44eba91ed82e6e840e54ee3dce1bba41d427b96601bac"
+    },
+    {
+      "path": "pb_public/i18n/gesundheit.pt.js",
+      "sha256": "9895d2547a3807d0fa2748694c4b2bdad0787e07abb1f5aa1ac8f4328287a9e2"
+    },
+    {
+      "path": "pb_public/i18n/gesundheit.ru.js",
+      "sha256": "aab8d0de192be6e5b8eed65c7056f93ed96fcae470e806b2c3a21d018804a923"
+    },
+    {
+      "path": "pb_public/i18n/gesundheit.sv.js",
+      "sha256": "1318498a2def4adaf4060c5d54ee7e8ccefd88593c5faa157aac0925f1b80f6e"
+    },
+    {
+      "path": "pb_public/i18n/gesundheit.tr.js",
+      "sha256": "0776728e4580d02c9644ee3fa01a64ae7c02ba42d555a7abeb464767124b701c"
+    },
+    {
+      "path": "pb_public/i18n/gesundheit.uk.js",
+      "sha256": "03dc2e49b1832e68199def826b65c464dc917ad175fa1089f3e6055dc694d5d8"
+    },
+    {
+      "path": "pb_public/i18n/gesundheit.zh.js",
+      "sha256": "0f754082e115030e8579afe4606e3d37d03d68dc57cbda38aa97b22a6674ef80"
+    },
+    {
+      "path": "pb_public/js/gesundheit.js",
+      "sha256": "7e8f16a6288c2bee21e6b7ba2f9d1d6709c32c851fca7accd3eb5f3d5af552fc"
+    }
+  ]
+}
