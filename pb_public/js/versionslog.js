@@ -22,6 +22,14 @@
    ========================================================== */
 const PINN_CHANGELOG = [
   {
+    v: '1.180', datum: '05.12.2026', titel: 'Sicherheit wird ein Add-on',
+    punkte: [
+      ['neu', 'Sicherheit ist jetzt ein Add-on (Stufe 4 der Aufteilung, Teil 5 – damit ist Stufe 4 fertig): die Kachel „Sicherheit“ in der Übersicht mit dem Zusperr-Knopf, die Leiste unten am Familien-Dashboard, Einstellungen → Admin → Sicherheit mit den Gruppen aus Home Assistant und der Abend-Check per Push. Wer es nicht braucht, schaltet es unter „Einstellungen → Add-ons“ aus – dann verschwinden Kachel, Leiste und Karte.'],
+      ['info', 'Wer pinn. schon nutzt, verliert nichts: Beim Update wird das Add-on gleich mit eingerichtet und bleibt eingeschaltet. Gruppen und Einstellungen bleiben gespeichert, auch wenn das Add-on aus ist, die Kachel behält ihren Platz in der Übersicht. Die Smart-Home-Anbindung an Home Assistant bleibt fest in pinn., ebenso die Warnungen bei verdächtigen Anmeldeversuchen.'],
+      ['fix', 'Kacheln von Add-ons erscheinen sofort mit Inhalt, wenn sie in der Übersicht sichtbar werden – vorher konnte eine später auftauchende Kachel bis zum nächsten Auffrischen leer bleiben.'],
+    ],
+  },
+  {
     v: '1.179', datum: '05.12.2026', titel: 'Zuhause wird ein Add-on',
     punkte: [
       ['neu', 'Zuhause ist jetzt ein Add-on (Stufe 4 der Aufteilung, Teil 4): das Menü „Zuhause“ mit Wohnungen und Häusern, Mängeln, Kosten & Renovierung, Zählern, Wartungsplan, Garten & Pflanzen, Schlüsseln und Dokumenten sowie der Kurzbefehl „Pflanzen“. Wer es nicht braucht, schaltet es unter „Einstellungen → Add-ons“ aus – dann verschwinden das Menü, der Kurzbefehl und die Wartungs-Karte auf der Haushaltsseite, und es werden keine neuen Wartungs-Aufgaben mehr angelegt.'],

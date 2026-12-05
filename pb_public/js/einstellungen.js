@@ -94,7 +94,7 @@ function renderSettings() {
   document.getElementById('defaultViewScopeSelectMobile').value = defaultViewScopeMobile;
 
   renderShoppingSettings();
-  if (typeof secRenderSettingsAccess === 'function') secRenderSettingsAccess(); // Security: family admins only (js/sicherheit.js)
+  paCall('security.settingsAccess'); // Security: family admins only (add-on "sicherheit" since 1.180.0; the card stays hidden without it)
   if (typeof mlsRenderCardAccess === 'function') mlsRenderCardAccess(); // Lock menus: not for guests / dashboard (js/menuesperre.js)
   if (typeof paRenderCard === 'function') paRenderCard(); // Add-ons: card for admins + own cards of the add-ons (js/erweiterungskarte.js)
 }

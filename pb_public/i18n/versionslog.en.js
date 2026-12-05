@@ -3,6 +3,10 @@
    language other than German. One entry per version of PINN_CHANGELOG: t = title, p = points in the same order
    (null = no translation, the German text is shown). Older versions are not translated. */
 window.PINN_CHANGELOG_EN = {
+  "1.180": {"t": "Security becomes an add-on", "p": [
+"Security is an add-on now (stage 4 of the split, part 5 \u2013 stage 4 is complete with it): the tile \u201cSecurity\u201d on the overview with the lock button, the bar at the bottom of the family dashboard, Settings \u2192 Admin \u2192 Security with the groups from Home Assistant and the evening check by push. If you don\u2019t need it, switch it off under \u201cSettings \u2192 Add-ons\u201d \u2013 then the tile, the bar and the card disappear.",
+"Nothing is lost for existing installations: the update sets the add-on up right away and keeps it switched on. Groups and settings stay saved, also while the add-on is off, and the tile keeps its place on the overview. The smart home connection to Home Assistant stays part of pinn., and so do the warnings about suspicious sign-in attempts.",
+"Tiles of add-ons show their content as soon as they become visible on the overview \u2013 before, a tile that appeared later could stay empty until the next refresh."]},
   "1.179": {"t": "Home becomes an add-on", "p": [
 "Home is an add-on now (stage 4 of the split, part 4): the menu \u201cHome\u201d with flats and houses, defects, costs & renovation, meters, maintenance plan, garden & plants, keys and documents, and the shortcut \u201cPlants\u201d. If you don\u2019t need it, switch it off under \u201cSettings \u2192 Add-ons\u201d \u2013 then the menu, the shortcut and the maintenance card on the household page disappear, and no new maintenance tasks are created.",
 "Nothing is lost for existing installations: the update sets the add-on up right away and keeps it switched on. All data stays saved, also while the add-on is off. Home address, weather and school holidays (Settings \u2192 Home), the smart home connection and the contracts of the fixed costs under Finance stay part of pinn.",

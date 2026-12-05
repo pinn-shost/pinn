@@ -866,8 +866,9 @@
           <div id="profileList" class="flex flex-col gap-1.5"></div>
           </div>
         </details>
-        <!-- Security: Home Assistant devices in groups for the dashboard and the overview (js/sicherheit.js) -->
-        <details class="set-nest hidden" id="settingsSecurityAccordion">
+        <!-- Security: Home Assistant devices in groups for the dashboard and the overview. Since 1.180.0 the content comes from the
+             add-on "sicherheit" (js/sicherheit.js there); the card stays here, shown only while the add-on is on -->
+        <details class="set-nest hidden" id="settingsSecurityAccordion" data-addon-only="sicherheit">
           <summary class="set-nest-sum">
             <span class="set-ico">🛡️</span>
             <span class="set-head"><span data-tk="security.title" class="sa-title">Security</span><small data-tk="security.settingsSubtitle">Windows, doors, locks and cameras from Home Assistant</small></span>

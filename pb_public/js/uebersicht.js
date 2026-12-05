@@ -12,7 +12,7 @@
    Order and visibility per profile (stored with the personal design, i.e.
    across devices and sent later when offline). Large tiles: calendar, meals, tasks.
    Small tiles: weather (3 days), shortcuts (since 1.150.0), birthdays (iCloud and Google contacts, pb_hooks/geburtstage.pb.js)
-   and security (Home Assistant groups, since 1.153.0, js/sicherheit.js).
+   Since 1.180.0 the tile "Security" (Home Assistant groups) comes from the add-on "sicherheit" (same tile id, saved place kept).
    - Phone / iPad portrait: all visible tiles one below the other in the chosen order.
    - iPad landscape / computer: calendar over the full height on the left (or right, if another large
      tile comes before it), all other tiles next to it one below the other.
@@ -26,15 +26,13 @@ const OVERVIEW_TILES = [
   { id: 'kalender', icon: '📅', get label() { return tk('overview.tile.calendar'); }, get hint() { return tk('overview.tileHint.calendar'); }, big: true },
   { id: 'essen', icon: '🍽️', get label() { return tk('overview.tile.meals'); }, get hint() { return tk('overview.tileHint.meals'); }, big: true },
   { id: 'aufgaben', icon: '✅', get label() { return tk('overview.tile.tasks'); }, get hint() { return tk('overview.tileHint.tasks'); }, big: true },
-  // since 1.153.0 - last in the default order, so it sits at the bottom (js/sicherheit.js)
-  { id: 'sicherheit', icon: '🛡️', get label() { return tk('overview.tile.security'); }, get hint() { return tk('overview.tileHint.security'); }, big: false },
+  // 'sicherheit' (Security) comes from the add-on "sicherheit" since 1.180.0 - it adds itself at the end of the default order
 ];
 const OVERVIEW_DEFAULT_ORDER = OVERVIEW_TILES.map(t => t.id);
 const OVERVIEW_SECTION_IDS = {
   kalender: 'calendarSection', essen: 'recipeSection', aufgaben: 'taskSection',
   wetter: 'weatherTileSection', geburtstage: 'birthdayTileSection', vertraege: 'contractTileSection',
   familie: 'familyTileSection', shortcuts: 'shortcutsTileSection',
-  sicherheit: 'securityTileSection',
 };
 const OVERVIEW_BDAY_DAY_OPTIONS = [7, 14, 30, 60];
 let overviewOrder = OVERVIEW_DEFAULT_ORDER.slice();
@@ -102,7 +100,7 @@ function applyOverviewPrefs(w) {
 // Menus/areas whose lock hides a tile (js/menuesperre.js, since 1.168.0)
 const OVERVIEW_LOCK_KEYS = {
   kalender: 'termine', essen: 'rezepte', aufgaben: 'aufgaben', geburtstage: 'familie', vertraege: ['finanzen', 'finanzen:vertraege'],
-  familie: ['familie', 'familie:ortung'], sicherheit: 'haus',
+  familie: ['familie', 'familie:ortung'],
 };
 // Can the tile appear at all right now (regardless of the setting)?
 function overviewTileAvailable(id) {
@@ -119,8 +117,6 @@ function overviewTileAvailable(id) {
     try { return !isCurrentUserGuest() && isViewAllowed('finanzen') && !!finance && vtTileList().length > 0; } catch (e) { return false; }
   }
   if (id === 'familie') return !isCurrentUserGuest() && members.length > 0;
-  // Security (Home Assistant groups): only if an admin set up groups and allows the overview (js/sicherheit.js)
-  if (id === 'sicherheit') { try { return secTileAvailable(); } catch (e) { return false; } }
   // Apps chosen under Settings → Shortcuts are usable, or none chosen yet (then the tile offers the selection)
   if (id === 'shortcuts') { try { return kzTileAvailable(); } catch (e) { return false; } }
   return true;
@@ -232,6 +228,9 @@ function applyOverviewLayout() {
   // Without this the list stayed "unfolded" to the timeline height, e.g. after going back from a recipe (fixed in 1.118.4).
   try { applyOverviewCalendarHeight(); } catch (e) { /* calendar not built yet */ }
   try { renderHeaderWeather(); } catch (e) { /* header not ready yet */ }
+  // Tiles of add-ons are only drawn while they are shown (js/erweiterungen.js paRenderTiles): a tile that just became visible
+  // (e.g. the security tile after its first answer, or an add-on switched on later) is drawn now (since 1.180.0)
+  if (typeof paRenderTiles === 'function') { try { paRenderTiles(); } catch (e) { /* add-ons not ready yet */ } }
 }
 
 // Redraw the tiles; if this changed which tiles are visible (e.g. a birthday is now
@@ -243,7 +242,6 @@ function refreshOverviewTiles() {
     renderFamilyTile();
     renderContractTile();
     renderShortcutsTile();
-    renderSecurityTile();
     if (typeof paRenderTiles === 'function') paRenderTiles();
     if (currentView !== 'uebersicht' || !familyRecordId || recipeDetailOpenedFromUebersicht) return;
     if (visibleOverviewTiles().join(',') === lastOverviewTileKey) return;

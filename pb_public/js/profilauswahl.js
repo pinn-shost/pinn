@@ -108,6 +108,8 @@ function dashCountsHtml(profile) {
 let dashClockTimer = null;
 let dashWeatherTimer = null;
 let dashCountTimer = null;
+// key of the dashboard device while the profile selection is shown (the add-on "sicherheit" reads it when it loads later, since 1.180.0)
+let dashSecurityKey = '';
 function tickDashboardClock() {
   const now = new Date();
   let clockText = escapeHtml(now.toLocaleTimeString(PINN_I18N.language.locale, { hour: '2-digit', minute: '2-digit' }));
@@ -128,7 +130,9 @@ function hideDashboardScreen() {
   dashWeatherTimer = null;
   clearInterval(dashCountTimer);
   dashCountTimer = null;
-  if (typeof secDashStop === 'function') secDashStop(); // security bar (js/sicherheit.js)
+  // security bar (add-on "sicherheit" since 1.180.0)
+  dashSecurityKey = '';
+  if (typeof paCall === 'function') paCall('security.dashStop');
 }
 
 // Shows the profile selection. Result: 'ok' (profile opened), 'password' (normal login wanted)
@@ -156,8 +160,10 @@ function showDashboardScreen(dash) {
     initWeather();
     clearInterval(dashWeatherTimer);
     dashWeatherTimer = setInterval(initWeather, 30 * 60 * 1000);
-    // security bar at the bottom (Home Assistant groups, since 1.153.0, js/sicherheit.js)
-    if (typeof secDashStart === 'function') secDashStart(dash.key);
+    // security bar at the bottom (Home Assistant groups; add-on "sicherheit" since 1.180.0). The key is kept in dashSecurityKey:
+    // the add-on often loads after this screen is shown and starts the bar itself then
+    dashSecurityKey = String(dash.key || '');
+    if (typeof paCall === 'function') paCall('security.dashStart', dashSecurityKey);
 
     function finish(result) {
       if (finished) return;

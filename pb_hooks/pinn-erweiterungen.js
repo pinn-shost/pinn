@@ -75,6 +75,10 @@ const CARVED = [
     // since 1.179.0: Home (the page "Zuhause" with homes, defects, costs, meters, maintenance and garden; the data stays in the finance and
     // family data of pinn., home address, weather and the smart home connection stay in the core)
     { id: "zuhause", since: "1.179.0", files: ["pb_public/js/zuhause.js"], collections: [] },
+    // since 1.180.0: Security (groups of Home Assistant devices: overview tile, bar of the family dashboard, Settings → Admin → Security,
+    // evening check, collection "sicherheit"; the smart home connection and the push texts stay in pinn.)
+    { id: "sicherheit", since: "1.180.0", files: ["pb_public/js/sicherheit.js", "pb_public/css/sicherheit.css", "pb_hooks/sicherheit.pb.js",
+        "pb_hooks/pinn-sicherheit.js"], collections: ["sicherheit"] },
 ];
 function carvedEntry(id) { return CARVED.find(c => c.id === id) || null; }
 // Collections that left the core with an add-on (pinn-schema.js: not required by the check of schema step 1 any more)

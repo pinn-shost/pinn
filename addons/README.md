@@ -22,6 +22,7 @@ The add-ons in this folder are real, working examples – read them side by side
 | [`kinder`](kinder/) | a full-screen page with its own popups (template in the script), a section of a core popup (`data-addon-only`), services the core asks (`kids.*`) while the core keeps the data – and a safe fallback of the core while the add-on is off or still loading |
 | [`gesundheit`](gesundheit/) | the content of a tab of a core page while the core keeps its own fallback there (`family.pane.gesundheit`), shortcuts with a number under the icon and an own quick window (`badge`, `sheet`, `sheetWire`), a service a core feature asks (`health.travelMeds`), own collection + cron |
 | [`zuhause`](zuhause/) | a former core page as an add-on: own page at the old menu position (`before: "haus"`), the data stays in the core, services for core pages (`house.*`), a card on a core page (`data-addon-only`), shortcut with a quick window, search, task actions |
+| [`sicherheit`](sicherheit/) | no page of its own: an overview tile with its old id (`legacyId`), a card inside the settings of the core and a bar on the family dashboard that the core keeps empty (`data-addon-only`) and asks for (`security.*`), also on the profile selection before sign-in; own collection, schedule and routes that use a service of the core (smart home) |
 | [`baby`](baby/) | own page with its own text files and loader, own collections, offline queue, push reminders in 20 languages |
 
 ## 1. Folder
@@ -260,6 +261,9 @@ dem Symbol (`badge()`), eigenem Kurzfenster (`sheet`, `sheetWire`) und Knopf „
 Beispiel `zuhause` (seit 1.179.0): eine frühere Seite von pinn. als Add-on – eigene Seite an der alten Stelle im Menü (`before: "haus"` = Ende des
 Menüs; `before` findet seit 1.179.0 auch den Menüeintrag eines anderen Add-ons), die Daten bleiben in pinn., pinn. fragt es über `paCall('house.…')`,
 eine Karte auf der Haushaltsseite mit `data-addon-only`, Kurzbefehl mit Kurzfenster, Suche und Aufgaben mit Eingabe.
+Beispiel `sicherheit` (seit 1.180.0): ganz ohne eigene Seite – eine Kachel der Übersicht mit ihrer alten ID (`legacyId`), eine Karte in den
+Einstellungen und eine Leiste am Familien-Dashboard, die pinn. leer bereithält (`data-addon-only`) und über `paCall('security.…')` füllen lässt –
+auch auf der Profilauswahl vor der Anmeldung; eigene Sammlung, Zeitplan und Routen, die die Smart-Home-Anbindung von pinn. nutzen.
 
 **4. Texte in 20 Sprachen** – `pb_public/i18n/<name>.<sprache>.js` mit `PINN_I18N.addKeys`, genau die Schlüssel der englischen Datei; im Code
 `tk('…')`, im HTML `data-tk`. Englisch ist Vorlage und Rückfall, Schlüssel von pinn. gewinnen – eigene Schlüssel mit der Add-on-ID beginnen.
