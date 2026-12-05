@@ -1,6 +1,8 @@
 # pinn. – builds the ready-made Docker image for Portainer / Docker (since 1.151.0)
 #
-# Runs when a release is published (and on request via "Run workflow"):
+# Runs when a release of pinn. itself is published (tag v<version>) and on request via "Run workflow".
+# Releases of add-ons (tag addon-<id>-<version>) are skipped: they carry no image (since 1.179.0; before, the job failed there with
+# "tag is needed when pushing to registry", because such a tag is no version number):
 #   1. builds the image (docker/Dockerfile) for the PC/NAS processor (amd64) and starts it once:
 #      /api/health must answer, so a broken image is never published
 #   2. builds it for amd64 and arm64 and publishes it as ghcr.io/<owner>/<repo> with the tags
@@ -28,6 +30,7 @@ concurrency:
 jobs:
   image:
     name: Build, test and publish the image
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.event.release.tag_name, 'v')
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
