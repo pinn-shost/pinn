@@ -104,11 +104,8 @@ function kzMealSheet() {
   return (rows || kzEmpty(kzT('noMeals'))) + kzBtn('planmeal', '＋ ' + escapeHtml(kzT('planMeal')), '', 'kz-btn primary wide');
 }
 
-/* ---------- Home, pantry (the quick windows of the board and the chat come from their add-ons since 1.172.0, the one of the pets since 1.173.0) ---------- */
-function kzHomeSheet() {
-  const tabs = [['uebersicht', 'homeOverview'], ['garten', 'homeGarden'], ['wartung', 'homeMaint'], ['zaehler', 'homeMeters'], ['maengel', 'homeDefects'], ['kosten', 'homeCosts']];
-  return `<div class="kz-chips">${tabs.map(([id, k]) => kzBtn('hsopen', escapeHtml(kzT(k)), kzData({ tab: id }), 'kz-chip')).join('')}</div>`;
-}
+/* ---------- Pantry (the quick windows of the board and the chat come from their add-ons since 1.172.0, the one of the pets since 1.173.0,
+   the one of Home ("Plants") since 1.179.0) ---------- */
 function kzPantrySheet() {
   const low = pantryItems.filter(p => pantryIsLow(p));
   const exp = pantryItems.filter(p => pantryIsExpiring(p) && !pantryIsLow(p));
@@ -148,7 +145,7 @@ function kzSosSheet() {
 
 var KZ_SHEETS = {
   einkauf: kzShopSheet, aufgabe: () => kzTaskSheet(false), putzplan: () => kzTaskSheet(true), termin: kzEventSheet, kochen: kzMealSheet,
-  pflanzen: kzHomeSheet, vorrat: kzPantrySheet,
+  vorrat: kzPantrySheet,
   ausgabe: () => kzExpenseSheet(false), einnahme: () => kzExpenseSheet(true), finanzen: kzFinanceSheet,
   sos: kzSosSheet,
 };
@@ -228,7 +225,6 @@ function kzSheetAct(act, el) {
     case 'planmeal': kzSheetClose(); openMealModal(kzToday(), 'abend'); return;
     case 'recipe': kzSheetClose(); openRecipeDetailPage(el.dataset.id); return;
     case 'cooked': kzMealCooked(el.dataset.id); break;
-    case 'hsopen': kzSheetClose(); hsOpen(el.dataset.tab); return;
     case 'expcat': kzSheetState.cat = kzSheetState.cat === el.dataset.id ? '' : el.dataset.id; kzSheetKeepInputs(); return;
     case 'expsave': kzExpenseSave(kzSheetApp === 'einnahme' || el.dataset.income === '1'); return;
     case 'newexp': kzSheetClose(); openExpenseModal(); return;

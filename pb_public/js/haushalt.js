@@ -15,7 +15,7 @@
 function renderHousehold() {
   renderRoomList();
   renderHouseholdFairness();
-  renderHouseholdMaintenance();
+  paCall('house.householdCard'); // next maintenance – add-on "zuhause" (since 1.179.0; #hhMaintCard is hidden without it)
   // One-time clean-up: if rooms with an old, endlessly repeating
   // cleaning series still exist (from an earlier version), remove them automatically now.
   rooms.filter(r => r.cleaningTaskHref).forEach(r => cleanupLegacyCleaningSeries(r).then(() => persistState()));

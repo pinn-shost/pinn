@@ -452,7 +452,7 @@ function refreshOpenSmartPicker() {
 }
 // Remove references to deleted actions from cleaning tasks and bins
 function stripSmartRefs() {
-  try { if (typeof hsStripSmartRefs === 'function') hsStripSmartRefs(); } catch (e) { /* ignore */ }
+  try { paCall('house.smartStrip'); } catch (e) { /* ignore */ } // add-on "zuhause" (since 1.179.0): plants lose the removed devices
   [...roomSchedules, ...trashBins].forEach(r => {
     if (!r.smart) return;
     const auto = r.smart.auto && smartActionById(r.smart.auto.action) ? r.smart.auto : null;
@@ -473,7 +473,7 @@ async function loadSmartStatus() {
   } catch (e) {
     smartStatus = { aktiv: false, ha: { verbunden: false }, offline: true };
   }
-  try { if (typeof hsSmartMergePlants === 'function') hsSmartMergePlants(smartStatus); } catch (e) { /* ignore */ }
+  try { paCall('house.smartPlants', smartStatus); } catch (e) { /* ignore */ } // add-on "zuhause" (since 1.179.0): soil moisture of the plants
   return smartStatus;
 }
 function smartServerProblemHtml(st) {

@@ -205,11 +205,17 @@ function pnClassicPetHtml(species) {
   return pnClassicPetsHtml([{ species: species }, { species: species }]);
 }
 
-// Night for the scenes of the banners (vehicle, home …): the home's own rule if Home is there, otherwise fixed times
+// Night for the scenes of the banners (vehicle, home …): after sunset and before sunrise of the home weather (js/wetter.js),
+// without weather fixed times (until 1.178 this rule was hsIsNight in js/zuhause.js – Home is the add-on "zuhause" since 1.179.0)
 function fzSceneIsNight() {
-  if (typeof hsIsNight === 'function') { try { return hsIsNight(); } catch (e) { /* fall back to fixed times */ } }
-  const h = new Date().getHours();
-  return h >= 20 || h < 6;
+  const now = new Date();
+  const hm = now.getHours() * 60 + now.getMinutes();
+  try {
+    const d0 = weatherDaily && Array.isArray(weatherDaily.days) ? weatherDaily.days.find(d => d.date === isoDate(now)) : null;
+    const t = s => /^\d{2}:\d{2}$/.test(s || '') ? Number(s.slice(0, 2)) * 60 + Number(s.slice(3)) : null;
+    if (d0 && t(d0.auf) != null && t(d0.unter) != null) return hm < t(d0.auf) - 15 || hm > t(d0.unter) + 25;
+  } catch (e) { /* without weather: fixed times */ }
+  return hm >= 20 * 60 || hm < 6 * 60;
 }
 
 // Marks this file as loaded – the start check in index.html reports missing app files

@@ -52,7 +52,6 @@ function rerenderAfterRemoteChange() {
     if (currentView === 'einkauf') renderShoppingList();
     if (currentView === 'vorrat') renderPantry();
     if (currentView === 'haushalt') renderHousehold();
-    if (currentView === 'haus') renderHouse();
     if (currentView === 'finanzen') renderFinance();
     if (currentView === 'dokumente') renderDocuments();
     if (currentView === 'familie') renderFamily();

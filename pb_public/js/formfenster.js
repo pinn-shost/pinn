@@ -12,6 +12,8 @@
    - Units in the chosen region: fzU, fzImp, fzDL, FZ_MI (km ↔ miles).
    - Small building blocks: fzCard, fzTile, fzBarsHtml (bar chart), fzMonthName, tkPair (option pairs with a translated label),
      fzTaskId (fixed task ID from a seed, so two devices never create the same automatic task twice).
+   - Decimal numbers in the chosen region: hsDec (read) and hsDecInput (write into a field). Until 1.178 they lived in js/zuhause.js;
+     since 1.179.0 Home is the add-on "zuhause" and the two stay here, because the add-on "schule" (School & daycare) uses them too.
    The night check of the banners (fzSceneIsNight) moved to js/banner.js. */
 
 function fzMonthName(i, style) {
@@ -106,6 +108,10 @@ function fzMemberOptions(empty = '–') { return [['', empty]].concat(members.ma
   wireModalOutsideClick('fzModal', fzCloseModal);
   wireModalOutsideClick('fzModal2', fzCloseModal2);
 })();
+
+// Decimal numbers in the format of the chosen region (js/region.js): read a field, write a value into a field
+function hsDec(s) { const v = window.PINN_REGION ? PINN_REGION.parse(String(s || '')) : parseFloat(String(s || '').replace(',', '.')); return isFinite(v) ? v : NaN; }
+function hsDecInput(v, dec = 2) { if (v === '' || v == null || !isFinite(Number(v))) return ''; return window.PINN_REGION ? PINN_REGION.input(Number(v), dec) : String(Number(v)).replace('.', ','); }
 
 // Marks this file as loaded – the start check in index.html reports missing app files
 (window.PINN_PARTS = window.PINN_PARTS || []).push('formfenster');

@@ -323,7 +323,7 @@ function vtAfterChange() {
   Promise.resolve(persistState()).then(vtScheduleServerCheck).catch(() => { /* to be supplied later */ });
   if (currentView === 'finanzen') renderFinance();
   paCall('vehicles.render'); // add-on "fahrzeuge" (since 1.174.0)
-  if (currentView === 'haus') renderHouse();
+  if (currentView === 'haus') paCall('house.render'); // add-on "zuhause" (since 1.179.0)
   renderFinRecurringEditor();
   refreshOverviewTiles();
 }
@@ -696,6 +696,8 @@ function renderExpenseDocs() {
    Taxes, levies and fees are "running fixed costs" (fixkosten: true): no cancelling, no deadline
    reminder. Deleted automatic contracts do not come back (finance.contractAutoSkip).
    Runs idempotently when Finanzen is opened and after saving in House. */
+// Name of a home (same rule as hsName of the add-on "zuhause")
+function vtHomeName(h) { return (h && String(h.name || '').trim()) || tk(h && (h.mode === 'eigentum' || h.mode === 'vermietet') ? 'home.ourHome' : 'home.ourFlat'); }
 const VT_ABGABE_RE = /(kfz[- ]?steuer|grundsteuer|hundesteuer|zweitwohnungssteuer|rundfunk|beitragsservice|\bgez\b|kurtaxe|straßenreinigung|abwassergebühr|müllgebühr|abfallgebühr|kirchensteuer)/i;
 function vtAutoLink() {
   if (!finance || !Array.isArray(finance.recurring) || isCurrentUserGuest()) return false;
@@ -736,11 +738,12 @@ function vtAutoLink() {
     }
     changed = true;
   };
-  // House
-  (typeof hsHomes === 'function' ? hsHomes() : []).forEach(h => {
+  // House: the homes live in the finance data of pinn. (the page is the add-on "zuhause" since 1.179.0 – the contracts of its fixed
+  // costs are finance and are kept up to date here, also while the add-on is off)
+  (Array.isArray(finance.homes) ? finance.homes : []).filter(h => h && h.id).forEach(h => {
     const fix = h.fix || {};
     const rec = k => recById(fix[k] && fix[k].recId);
-    const name = hsName(h);
+    const name = vtHomeName(h);
     const ll = h.landlord || {};
     const contact = { phone: ll.phone || '', email: ll.email || '', web: '', address: ll.address || '' };
     if (h.mode !== 'eigentum' && h.mode !== 'vermietet') {

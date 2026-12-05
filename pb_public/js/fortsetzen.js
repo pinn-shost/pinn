@@ -105,7 +105,6 @@ function resumeSnapshot() {
   try {
     if (currentView === 'einkauf') s.lists = { tab: listsTab, detail: listsDetailId || '', shop: currentShoppingListId || '' };
   } catch (e) { /* lists not loaded */ }
-  try { if (currentView === 'haus') s.houseTab = hsTab; } catch (e) { /* home not loaded */ }
   // page of an add-on: its own details (provider "resume.<view>", e.g. the add-on "fahrzeuge" since 1.174.0)
   try { if (typeof paViewInfo === 'function' && paViewInfo(currentView)) { const x = paCall('resume.' + currentView); if (x && typeof x === 'object') s.addon = x; } } catch (e) { /* add-on not loaded */ }
   return s;
@@ -189,9 +188,10 @@ function resumeRestore() {
       currentShoppingListId = s.lists.shop && getShoppingList(s.lists.shop) ? s.lists.shop : null;
     }
   } catch (e) { /* lists not ready */ }
-  try { if (view === 'haus' && typeof s.houseTab === 'string') hsTab = s.houseTab; } catch (e) { /* ignore */ }
-  // details of an add-on page: the add-on takes them when its page opens (resumeTake); until 1.173 Vehicles stored them as "vehicles"
-  resumeAddonState = { view, data: s.addon || (view === 'fahrzeuge' ? s.vehicles : null) || null };
+  // details of an add-on page: the add-on takes them when its page opens (resumeTake); until 1.173 Vehicles stored them as "vehicles",
+  // until 1.178 Home (add-on "zuhause" since 1.179.0) its tab as "houseTab"
+  const oldHouse = view === 'haus' && typeof s.houseTab === 'string' ? { tab: s.houseTab } : null;
+  resumeAddonState = { view, data: s.addon || (view === 'fahrzeuge' ? s.vehicles : null) || oldHouse || null };
   const changed = view !== 'uebersicht';
   if (changed) setView(view);
   else { try { applyMobileOverviewTab(); } catch (e) { /* ignore */ } }

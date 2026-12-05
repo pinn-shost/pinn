@@ -134,6 +134,7 @@ function paUndeclare(id) {
     paSafe(() => { const i = MLS_VIEWS.findIndex(x => x[0] === viewId); if (i >= 0) MLS_VIEWS.splice(i, 1); });
     paSafe(() => { const i = GUEST_SELECTABLE_VIEWS.indexOf(viewId); if (i >= 0) GUEST_SELECTABLE_VIEWS.splice(i, 1); });
     document.querySelectorAll('.nav-item[data-view="' + viewId + '"]').forEach(b => b.remove());
+    paSafe(() => { if (typeof navUpdateDividers === 'function') navUpdateDividers(); });
     const sec = document.getElementById(paSectionId(v));
     if (sec) { sec.classList.add('hidden'); sec.classList.remove('flex', 'flex-col'); }
     paSafe(() => { if (currentView === viewId) setView(firstAllowedView()); });
@@ -153,19 +154,27 @@ function paMountPage(v, id) {
 function paMountNav(v, id) {
   if (document.querySelector('.nav-item[data-view="' + v.id + '"]')) return;
   // before (since 1.174.0): the entry goes right in front of that view (e.g. "haus"); after: one view or a list
-  // ("pinnwand,uebersicht") - the first one that is in the menu
+  // ("pinnwand,uebersicht") - the first one that is in the menu. Since 1.179.0 "before" also finds the entry of an add-on and the
+  // mark of a menu that left the core (<span data-nav-slot="haus">: Home is the add-on "zuhause", Vehicles still goes "before": "haus").
   let before = null;
-  String(v.before || '').split(',').filter(Boolean).some(b => { before = document.querySelector('.nav-item[data-view="' + b + '"]:not([data-addon])'); return !!before; });
+  String(v.before || '').split(',').filter(Boolean).some(b => {
+    before = document.querySelector('.nav-item[data-view="' + b + '"]') || document.querySelector('#sidebarScroll > [data-nav-slot="' + b + '"]');
+    return !!before;
+  });
   const afterList = String(v.after || '').split(',').filter(Boolean);
   let ref = null;
   afterList.some(a => { ref = document.querySelector('.nav-item[data-view="' + a + '"]'); return !!ref; });
-  ref = ref || document.querySelector('#sidebarScroll > .nav-item[data-view="haus"]') || document.querySelector('.nav-item[data-view]');
+  // nothing found: at the end of the menu (right above the mark of Home, like before 1.179.0 after "Home")
+  if (!ref && !before) before = document.querySelector('#sidebarScroll > [data-nav-slot]');
+  ref = ref || document.querySelector('.nav-item[data-view]');
   if (before) ref = before;
   if (!ref || !ref.parentNode) return;
   const btn = document.createElement('button');
   btn.type = 'button';
   // copy the classes of the neighbour without its "active" state - whole class names only, so "hover:bg-white/10" stays
-  btn.className = ref.className.split(/\s+/).filter(c => c && c !== 'bg-white/10' && c !== 'border-mustard' && c !== 'border-transparent').concat('border-transparent').join(' ');
+  // (the mark of a menu that left the core is no menu entry: then the classes of "Documents")
+  const proto = ref.classList.contains('nav-item') ? ref : (document.querySelector('#sidebarScroll > .nav-item[data-view="dokumente"]') || document.querySelector('.nav-item[data-view]') || ref);
+  btn.className = proto.className.split(/\s+/).filter(c => c && c !== 'bg-white/10' && c !== 'border-mustard' && c !== 'border-transparent').concat('border-transparent').join(' ');
   if (!/\bhover:bg-white\/10\b/.test(btn.className)) btn.className += ' hover:bg-white/10 transition';
   btn.dataset.view = v.id;
   btn.dataset.addon = id;
@@ -176,6 +185,7 @@ function paMountNav(v, id) {
   btn.appendChild(label);
   btn.addEventListener('click', () => setView(v.id));
   ref.parentNode.insertBefore(btn, before ? ref : ref.nextSibling);
+  if (typeof navUpdateDividers === 'function') navUpdateDividers(); // a divider above may have been hidden while nothing stood below it
 }
 // Texts of the menu entries after a change of the language or after the add-on registered its own label
 function paRelabel() {

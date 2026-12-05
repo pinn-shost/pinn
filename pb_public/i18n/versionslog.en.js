@@ -3,6 +3,10 @@
    language other than German. One entry per version of PINN_CHANGELOG: t = title, p = points in the same order
    (null = no translation, the German text is shown). Older versions are not translated. */
 window.PINN_CHANGELOG_EN = {
+  "1.179": {"t": "Home becomes an add-on", "p": [
+"Home is an add-on now (stage 4 of the split, part 4): the menu \u201cHome\u201d with flats and houses, defects, costs & renovation, meters, maintenance plan, garden & plants, keys and documents, and the shortcut \u201cPlants\u201d. If you don\u2019t need it, switch it off under \u201cSettings \u2192 Add-ons\u201d \u2013 then the menu, the shortcut and the maintenance card on the household page disappear, and no new maintenance tasks are created.",
+"Nothing is lost for existing installations: the update sets the add-on up right away and keeps it switched on. All data stays saved, also while the add-on is off. Home address, weather and school holidays (Settings \u2192 Home), the smart home connection and the contracts of the fixed costs under Finance stay part of pinn.",
+"New: the search now finds homes, open defects, meters, maintenance and plants too. The divider at the end of the menu disappears when nothing stands below it."]},
   "1.178": {"t": "Health becomes an add-on", "p": [
 "Health is an add-on now (stage 4 of the split, part 3): the health page of every person with all its blocks (drinking, medication with supply, vaccinations, doctor\u2019s appointments, check-ups \u2026), the shortcuts Drinking, Hand washing and Medication and the push reminders. If you don\u2019t need it, switch it off under \u201cSettings \u2192 Add-ons\u201d \u2013 the tab on the family page is called \u201cEmergency\u201d again.",
 "Nothing is lost for existing installations: the update sets the add-on up right away and keeps it switched on. All health data stays saved, also while the add-on is off. The emergency card and the emergency numbers stay part of pinn., and so does the travel pharmacy of the packing lists (without the add-on with the first-aid basics).",

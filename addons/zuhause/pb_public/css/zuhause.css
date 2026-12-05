@@ -1,0 +1,55 @@
+/* pinn. add-on "zuhause" – own styles of the Home page (css/zuhause.css)
+   Until pinn. 1.178 these rules were part of css/fahrzeuge.css and css/vertraege.css of pinn.; the shared form and card styles
+   (fz-in, fz-card, fz-hero …) and the parts of the animated scenes that the banners and Vehicles use as well (hs-scene, hs-sun,
+   hs-moon, hs-star, hs-cloud, hs-mover, hs-anim, hs-lamp) stay there. Contents: tabs of the page, the parts of the house and city
+   scene in the header of a home (ground, birds, smoke, road, rail, cars, train, plane, windows), purchase costs, building parts,
+   plants and the smart home button. The dark-mode accents of the chips stay in css/dunkelfarbe.css of pinn. */
+.hs-tab-btn { -webkit-tap-highlight-color: transparent; white-space: nowrap; }
+.hs-tab-btn.active { background: var(--c-pine); color: #fff; }
+.hs-scene svg.hs-art { right: 0; bottom: 0; height: 100%; width: 100%; }
+.hs-ground { left: 0; right: 0; bottom: 0; height: 12px; background: #79B35A; }
+.hs-scene.is-night .hs-ground { background: #2F4A33; }
+.hs-stadt .hs-sun, .hs-stadt .hs-moon { right: auto; left: 26%; }
+.hs-bird { top: 18px; animation-duration: 15s; }
+.hs-bird svg { width: 14px; height: 8px; overflow: visible; }
+.hs-bird path { fill: none; stroke: #2C3E50; stroke-width: 1.6; stroke-linecap: round; transform-origin: 7px 4px; animation: hsFlap .45s ease-in-out infinite alternate; }
+.hs-bird.b2 { top: 30px; animation-duration: 19s; animation-delay: -8s; }
+.hs-bird.b2 svg { transform: scale(.75); }
+.hs-smoke { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.7); animation: hsSmoke 3.6s ease-out infinite; opacity: 0; }
+.hs-road { left: 0; right: 0; bottom: 0; height: 16px; background: #59606A; }
+.hs-road::after { content: ''; position: absolute; left: 0; right: 0; top: 7px; height: 2px; background: repeating-linear-gradient(90deg, rgba(255,255,255,.65) 0 14px, transparent 14px 28px); }
+.hs-scene.is-night .hs-road { background: #262B33; }
+.hs-rail { left: 0; right: 0; bottom: 22px; height: 3px; background: #6E7480; box-shadow: 0 3px 0 rgba(0,0,0,.08); }
+.hs-scene.is-night .hs-rail { background: #4A5160; }
+.hs-car { bottom: 2px; font-size: 15px; }
+.hs-car.l2 { bottom: 5px; font-size: 13px; }
+.hs-train { bottom: 25px; animation-duration: 13s; }
+.hs-train > span { width: 84px; height: 11px; border-radius: 6px 9px 3px 3px; background: #E5E8EC; box-shadow: inset 0 -3px 0 var(--fz, #2F4B41); position: relative; }
+.hs-train > span::after { content: ''; position: absolute; left: 6px; right: 12px; top: 2px; height: 4px; background: repeating-linear-gradient(90deg, #6D8FB0 0 8px, transparent 8px 11px); border-radius: 1px; }
+.hs-scene.is-night .hs-train > span::after { background: repeating-linear-gradient(90deg, #FFD66B 0 8px, transparent 8px 11px); }
+.hs-plane { top: 6px; font-size: 13px; animation: hsPlane 24s linear infinite; }
+.hs-win-tw { animation: hsTwinkle 4.5s steps(2, jump-none) infinite; }
+@keyframes hsPlane { from { transform: translate(-15%, 14px); } to { transform: translate(100%, -2px); } }
+@keyframes hsFlap { from { transform: scaleY(1); } to { transform: scaleY(-.6); } }
+@keyframes hsSmoke { 0% { transform: translate(0, 0) scale(.6); opacity: 0; } 15% { opacity: .75; } 100% { transform: translate(10px, -26px) scale(1.8); opacity: 0; } }
+/* Home: building parts, plants, keys */
+.hs-mod-chip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px; border-radius: 12px; border: 1px dashed rgba(37,35,31,0.22); background: #fff; font-size: 12px; color: rgba(37,35,31,0.6); transition: background .15s, border-color .15s, color .15s; }
+.hs-mod-chip.active { border-style: solid; border-color: var(--c-pine); background: color-mix(in srgb, var(--c-pine) 12%, transparent); color: var(--c-pine); font-weight: 600; }
+.hs-plant { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 14px; border: 1px solid rgba(37,35,31,0.1); background: #fff; }
+.hs-plant.due { border-color: color-mix(in srgb, #3B7EA1 55%, transparent); background: color-mix(in srgb, #3B7EA1 7%, #fff); }
+.hs-plant-ic { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; font-size: 22px; background: color-mix(in srgb, #5E8C31 14%, transparent); flex-shrink: 0; }
+.hs-water-btn { flex-shrink: 0; padding: 7px 10px; border-radius: 11px; border: 1px solid #3B7EA1; color: #3B7EA1; background: #fff; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.hs-water-btn.done { border-color: rgba(37,35,31,0.12); color: rgba(37,35,31,0.45); font-weight: 500; }
+.hs-water-btn.fert { border-color: #8A6D2B; color: #8A6D2B; }
+.hs-wx-tip { border-radius: 16px; padding: 12px 14px; font-size: 13px; background: color-mix(in srgb, #3B7EA1 10%, #fff); border: 1px solid color-mix(in srgb, #3B7EA1 30%, transparent); }
+.hs-season-col h5 { font-size: 11px; font-weight: 600; color: rgba(37,35,31,0.55); margin-bottom: 4px; }
+html.dark .hs-mod-chip, html.dark .hs-plant, html.dark .hs-water-btn { background-color: #2E2C28; border-color: rgba(255,255,255,0.14); color: inherit; }
+html.dark .hs-wx-tip { background: rgba(59,126,161,0.18); }
+/* Ownership: purchase costs (in the home popup) */
+.hs-buycosts { align-items: end; }
+@media (max-width: 560px) {
+  .hs-buycosts { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+  .hs-buycosts > :first-child { grid-column: 1 / -1; }
+}
+/* Plants: button of a smart home watering action */
+.hs-smart-btn { white-space: nowrap; }

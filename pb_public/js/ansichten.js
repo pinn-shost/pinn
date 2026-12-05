@@ -112,7 +112,6 @@ function setView(view) {
   const financeSection = document.getElementById('financeSection');
   const pantrySection = document.getElementById('pantrySection');
   const documentsSection = document.getElementById('documentsSection');
-  const houseSection = document.getElementById('houseSection');
   const familySection = document.getElementById('familySection');
   const recipeControls = document.getElementById('recipeControls');
   const calendarModeToggle = document.getElementById('calendarModeToggle');
@@ -172,8 +171,6 @@ function setView(view) {
   pantrySection.classList.remove('flex');
   documentsSection.classList.add('hidden');
   documentsSection.classList.remove('flex');
-  houseSection.classList.add('hidden');
-  houseSection.classList.remove('flex');
   familySection.classList.add('hidden');
   familySection.classList.remove('flex');
   if (view !== 'familie') famStopPolling();
@@ -301,19 +298,6 @@ function setView(view) {
     renderDocuments();
     loadDocuments();
     docFlush();
-  } else if (view === 'haus') {
-    mainGrid.classList.remove('lg:grid-cols-[1.1fr_0.8fr_0.8fr]', 'grid-cols-[1.1fr_0.8fr_0.8fr]', 'grid-cols-[1.3fr_1fr]', 'grid-cols-[1.3fr_minmax(0,1fr)]');
-    mainGrid.classList.add('grid-cols-1');
-    taskSection.classList.add('hidden');
-    calendarSection.classList.add('hidden');
-    recipeSection.classList.add('hidden');
-    houseSection.classList.remove('hidden');
-    houseSection.classList.add('flex');
-    calendarModeToggle.classList.add('hidden');
-    calendarModeToggle.classList.remove('flex');
-    renderHouse();
-    loadAusgaben();
-    loadDocuments();
   } else if (view === 'familie') {
     mainGrid.classList.remove('lg:grid-cols-[1.1fr_0.8fr_0.8fr]', 'grid-cols-[1.1fr_0.8fr_0.8fr]', 'grid-cols-[1.3fr_1fr]', 'grid-cols-[1.3fr_minmax(0,1fr)]');
     mainGrid.classList.add('grid-cols-1');

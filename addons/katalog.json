@@ -677,6 +677,58 @@
         "hu": "Siri- és Android-parancsok („tej a bevásárlólistára”), widgetek iPhone-ra és Androidra, valamint Apple Watch – személyes linken keresztül."
       },
       "sha256": "8ac8dd9511b057dd1a101099e6ac5c8ee459b16547ee13657da79c1e47ac26e1"
+    },
+    {
+      "id": "zuhause",
+      "version": "1.0.0",
+      "tag": "addon-zuhause-1.0.0",
+      "minCore": "1.179.0",
+      "icon": "🏡",
+      "name": {
+        "de": "Zuhause",
+        "en": "Home",
+        "fr": "Domicile",
+        "es": "Casa",
+        "it": "Casa",
+        "pt": "Casa",
+        "zh": "家",
+        "ja": "自宅",
+        "ko": "집",
+        "ru": "Дом",
+        "nl": "Thuis",
+        "tr": "Ev",
+        "pl": "Dom",
+        "uk": "Дім",
+        "cs": "Domov",
+        "sv": "Hem",
+        "da": "Hjem",
+        "nb": "Hjem",
+        "fi": "Koti",
+        "hu": "Otthon"
+      },
+      "text": {
+        "de": "Wohnung oder Haus – zur Miete, im Eigentum oder vermietet: Mängel, Kosten & Renovierung, Zählerstände mit Prognose, Wartungsplan, Garten & Pflanzen, Schlüssel und Dokumente.",
+        "en": "Flat or house – rented, owned or let: defects, costs & renovation, meter readings with forecast, maintenance plan, garden & plants, keys and documents.",
+        "fr": "Appartement ou maison – en location, en propriété ou loué : défauts, coûts et rénovation, relevés de compteurs avec prévision, plan d’entretien, jardin et plantes, clés et documents.",
+        "es": "Piso o casa – de alquiler, en propiedad o alquilada: desperfectos, costes y reformas, lecturas de contadores con previsión, plan de mantenimiento, jardín y plantas, llaves y documentos.",
+        "it": "Appartamento o casa – in affitto, di proprietà o affittata: difetti, costi e ristrutturazione, letture dei contatori con previsione, piano di manutenzione, giardino e piante, chiavi e documenti.",
+        "pt": "Apartamento ou casa – arrendada, própria ou arrendada a outros: defeitos, custos e obras, leituras de contadores com previsão, plano de manutenção, jardim e plantas, chaves e documentos.",
+        "zh": "公寓或住宅——租住、自有或出租：缺陷、费用与装修、带预测的表计读数、维护计划、花园与植物、钥匙和文件。",
+        "ja": "マンションや一戸建て――賃貸・持ち家・貸し出し中：不具合、費用とリフォーム、予測付きのメーター検針、メンテナンス計画、庭と植物、鍵、書類。",
+        "ko": "아파트나 주택 – 임차, 자가 또는 임대: 하자, 비용과 리모델링, 예측이 포함된 계량기 검침, 관리 계획, 정원과 식물, 열쇠와 문서.",
+        "ru": "Квартира или дом – в аренде, в собственности или сдаётся: недостатки, расходы и ремонт, показания счётчиков с прогнозом, план обслуживания, сад и растения, ключи и документы.",
+        "nl": "Appartement of huis – huur, koop of verhuurd: gebreken, kosten & verbouwing, meterstanden met prognose, onderhoudsplan, tuin & planten, sleutels en documenten.",
+        "tr": "Daire veya ev – kira, mülk ya da kiraya verilmiş: kusurlar, masraflar ve tadilat, tahminli sayaç okumaları, bakım planı, bahçe ve bitkiler, anahtarlar ve belgeler.",
+        "pl": "Mieszkanie lub dom – wynajmowane, własne lub wynajęte innym: usterki, koszty i remonty, odczyty liczników z prognozą, plan konserwacji, ogród i rośliny, klucze i dokumenty.",
+        "uk": "Квартира чи будинок – в оренді, у власності або здається: недоліки, витрати й ремонт, показники лічильників із прогнозом, план обслуговування, сад і рослини, ключі та документи.",
+        "cs": "Byt nebo dům – v nájmu, ve vlastnictví nebo pronajatý: závady, náklady a rekonstrukce, stavy měřidel s prognózou, plán údržby, zahrada a rostliny, klíče a dokumenty.",
+        "sv": "Lägenhet eller hus – hyrt, ägt eller uthyrt: brister, kostnader och renovering, mätarställningar med prognos, underhållsplan, trädgård och växter, nycklar och dokument.",
+        "da": "Lejlighed eller hus – lejet, ejet eller udlejet: mangler, udgifter og renovering, måleraflæsninger med prognose, vedligeholdelsesplan, have og planter, nøgler og dokumenter.",
+        "nb": "Leilighet eller hus – leid, eid eller utleid: mangler, kostnader og oppussing, måleravlesninger med prognose, vedlikeholdsplan, hage og planter, nøkler og dokumenter.",
+        "fi": "Asunto tai talo – vuokralla, omistuksessa tai vuokrattuna: viat, kulut ja remontit, mittarilukemat ennusteineen, huoltosuunnitelma, puutarha ja kasvit, avaimet ja asiakirjat.",
+        "hu": "Lakás vagy ház – bérelt, saját vagy kiadott: hibák, költségek és felújítás, mérőállások előrejelzéssel, karbantartási terv, kert és növények, kulcsok és dokumentumok."
+      },
+      "sha256": "0339d2d8ce5efbd6a4e43f41490c3e27d1476367a8782680346df6afbca14c56"
     }
   ]
 }

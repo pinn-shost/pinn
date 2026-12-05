@@ -72,6 +72,9 @@ const CARVED = [
     // pass, the emergency numbers and the push texts stay in pinn.)
     { id: "gesundheit", since: "1.178.0", files: ["pb_public/js/gesundheit.js", "pb_public/css/gesundheit.css", "pb_hooks/gesundheit.pb.js",
         "pb_hooks/pinn-gesundheit.js"], collections: ["gesundheit"] },
+    // since 1.179.0: Home (the page "Zuhause" with homes, defects, costs, meters, maintenance and garden; the data stays in the finance and
+    // family data of pinn., home address, weather and the smart home connection stay in the core)
+    { id: "zuhause", since: "1.179.0", files: ["pb_public/js/zuhause.js"], collections: [] },
 ];
 function carvedEntry(id) { return CARVED.find(c => c.id === id) || null; }
 // Collections that left the core with an add-on (pinn-schema.js: not required by the check of schema step 1 any more)

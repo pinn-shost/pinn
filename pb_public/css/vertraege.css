@@ -49,15 +49,9 @@ html.dark .vt-row { border-bottom-color: rgba(255,255,255,0.1); }
 .vt-tile-v { font-size: 1rem; font-weight: 600; line-height: 1.2; margin-top: 2px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 /* 1.62: labels in two/three columns wrap instead of running into the next field */
 .fz-grid2 .fz-lbl, .fz-grid3 .fz-lbl { overflow-wrap: break-word; hyphens: auto; }
-.hs-buycosts { align-items: end; }
-@media (max-width: 560px) {
-  .hs-buycosts { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
-  .hs-buycosts > :first-child { grid-column: 1 / -1; }
-}
 /* 1.62: links in the event popup (packing list, holiday weather) */
 .ev-link-btn { padding: 5px 10px; border-radius: 9999px; font-size: 12px; border: 1px solid rgba(37,35,31,0.15); background: #fff; color: var(--c-pine); }
 html.dark .ev-link-btn { background: transparent; border-color: rgba(255,255,255,0.2); }
-.hs-smart-btn { white-space: nowrap; }
 html.dark .vt-row > span:first-child { color: rgba(237,234,226,0.55); }
 .vt-info { font-size: 0.75rem; line-height: 1.45; padding: 8px 10px; border-radius: 10px; background: color-mix(in srgb, var(--c-pine) 8%, transparent); color: var(--c-pine); }
 .vt-info:empty { display: none; }

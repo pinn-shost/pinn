@@ -30,7 +30,7 @@ var MLS_VIEWS = [
   ['uebersicht', 'nav.overview'], ['termine', 'nav.calendar'],
   ['aufgaben', 'nav.tasks'], ['familie', 'nav.family'], ['rezepte', 'nav.recipes'], ['vorrat', 'nav.pantry'],
   ['einkauf', 'nav.lists'], ['finanzen', 'nav.finance'], ['dokumente', 'nav.documents'],
-  ['haus', 'nav.home'],
+  // 'haus' (Home) comes from the add-on "zuhause" since 1.179.0 (same view id, its areas through lockSubs)
 ];
 var MLS_AWAY_KEY = 'pinn.menuesperre.weg';
 var mlsOpenUntil = 0;                // unlocked until (timestamps), for "after n minutes"
@@ -38,12 +38,14 @@ var mlsOpenView = '';                // unlocked view for "immediately"
 var mlsLastFree = 'konto';           // last view that was not locked (target of "back")
 var mlsGate = null;                  // { view, el }
 var mlsBusy = false;
-// Lockable areas inside a menu (since 1.168.0): view -> [[area id, text key]]; Home takes its names from HS_MODULES
+// Lockable areas inside a menu (since 1.168.0): view -> [[area id, text key]]
 var MLS_SUBS = {
   // third entry: add-on the area belongs to (since 1.173.0) – only listed while it is switched on
   familie: [['schule', 'school.title', 'schule'], ['tiere', 'pet.pets4', 'haustiere'], ['ortung', 'family.location3', 'ortung'], ['gesundheit', 'gh.title']],
   finanzen: [['ausgaben', 'fin.expenses'], ['sparen', 'fin.savings'], ['taschengeld', 'depot.pocketMoney'], ['vertraege', 'contract.contracts']],
-  haus: [['maengel', ''], ['kosten', ''], ['zaehler', ''], ['wartung', ''], ['garten', '']],
+  // Home is the add-on "zuhause" since 1.179.0: its areas stay listed here, so a stored lock is kept while the add-on loads or is off
+  haus: [['maengel', 'home.module.maengel', 'zuhause'], ['kosten', 'home.module.kosten', 'zuhause'], ['zaehler', 'home.module.zaehler', 'zuhause'],
+    ['wartung', 'home.module.wartung', 'zuhause'], ['garten', 'home.module.gartenTabLabel', 'zuhause']],
 };
 // Text of a menu or area: a text key, or a function (menus and areas of add-ons, js/erweiterungen.js)
 function mlsLabel(x) {
@@ -61,10 +63,6 @@ function mlsSubName(view, sub) {
   var list = MLS_SUBS[view] || [];
   var hit = list.find(function (x) { return x[0] === sub; });
   if (hit && hit[1]) return mlsLabel(hit[1]);
-  if (view === 'haus' && typeof HS_MODULES !== 'undefined') {
-    var m = HS_MODULES.find(function (x) { return x.id === sub; });
-    if (m) return m.tabLabel || m.label;
-  }
   return sub;
 }
 
@@ -178,7 +176,7 @@ function mlsRedraw(view) {
   try {
     if (view === 'familie' && typeof renderFamily === 'function') renderFamily();
     else if (view === 'finanzen' && typeof renderFinance === 'function') renderFinance();
-    else if (view === 'haus' && typeof renderHouse === 'function') renderHouse();
+    else if (view === 'haus' && typeof paCall === 'function') paCall('house.render'); // add-on "zuhause" (since 1.179.0)
   } catch (e) { /* page not built */ }
 }
 async function mlsSubUnlock(box, how) {
@@ -341,6 +339,7 @@ function mlsRenderCard() {
 function mlsSubsCardHtml(c) {
   var groups = Object.keys(MLS_SUBS).map(function (view) {
     var subs = MLS_SUBS[view].filter(function (x) { return !(view === 'finanzen' && x[0] === 'taschengeld' && typeof wgShowAllowanceTab === 'function' && !wgShowAllowanceTab()) && !(x[2] && typeof paEntry === 'function' && !paEntry(x[2])); });
+    if (!subs.length) return ''; // all areas belong to add-ons that are off (e.g. Home)
     return '<div class="mb-2"><div class="text-[11px] uppercase tracking-wide text-ink/40 mb-0.5">' + escapeHtml(mlsMenuName(view)) + '</div>' +
       '<div class="grid grid-cols-2 gap-x-4">' + subs.map(function (x) {
         var key = view + ':' + x[0];

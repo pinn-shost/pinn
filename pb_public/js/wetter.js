@@ -42,7 +42,7 @@ async function fetchWeather() {
         days: (Array.isArray(data.tage) ? data.tage : []).map(d => ({ ...d, date: String(d.date) })),
         past: (Array.isArray(data.vergangen) ? data.vergangen : []).map(d => ({ date: String(d.date), mm: d.mm, max: d.max, min: d.min })),
       };
-      try { if (currentView === 'haus' && (hsTab === 'garten' || hsTab === 'uebersicht')) renderHouse(); } catch (e) { /* not ready yet */ }
+      paCall('house.weatherChanged'); // add-on "zuhause" (since 1.179.0): garden tips and the overview of the home use the weather
       try { localStorage.setItem(LS_WEATHER_DAILY, JSON.stringify(weatherDaily)); } catch (e) { /* full */ }
       weatherNoLocation = false;
     }

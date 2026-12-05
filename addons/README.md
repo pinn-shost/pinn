@@ -21,6 +21,7 @@ The add-ons in this folder are real, working examples – read them side by side
 | [`abstimmung`](abstimmung/) | a button inside a page of the core (`data-addon-only`, `calendar.rendered`), a route the app calls after saving |
 | [`kinder`](kinder/) | a full-screen page with its own popups (template in the script), a section of a core popup (`data-addon-only`), services the core asks (`kids.*`) while the core keeps the data – and a safe fallback of the core while the add-on is off or still loading |
 | [`gesundheit`](gesundheit/) | the content of a tab of a core page while the core keeps its own fallback there (`family.pane.gesundheit`), shortcuts with a number under the icon and an own quick window (`badge`, `sheet`, `sheetWire`), a service a core feature asks (`health.travelMeds`), own collection + cron |
+| [`zuhause`](zuhause/) | a former core page as an add-on: own page at the old menu position (`before: "haus"`), the data stays in the core, services for core pages (`house.*`), a card on a core page (`data-addon-only`), shortcut with a quick window, search, task actions |
 | [`baby`](baby/) | own page with its own text files and loader, own collections, offline queue, push reminders in 20 languages |
 
 ## 1. Folder
@@ -72,7 +73,8 @@ addons/<id>/
 - `minCore`: the oldest pinn. version it runs on. The 20 languages are `de en fr es it pt zh ja ko ru nl tr pl uk cs sv da nb fi hu`.
 - `client.js` / `client.css`: loaded in this order after the app has started; `client.i18n`: text files loaded **before** the scripts.
 - `client.view` (only if it has a page): `section` = id of the page container pinn. creates for you; `after` / `before` = position in the menu
-  (an id of a page of pinn., e.g. `uebersicht`, `termine`, `rezepte`, `einkauf`, `aufgaben`, `finanzen`, `dokumente`, `haus`, `familie`);
+  (an id of a page of pinn., e.g. `uebersicht`, `termine`, `rezepte`, `einkauf`, `aufgaben`, `finanzen`, `dokumente`, `familie`; since 1.179.0
+  `before` also finds the menu entry of another add-on and `"haus"` = the end of the menu, where Home stood before it became an add-on);
   `guests` / `kids` = may guest accounts / child profiles open it.
 - `client.links`: address parameters the add-on handles (`/?garten=…` from a push message or the bell).
 - `data`: what belongs to the add-on – PocketBase collections, data areas of the family data, prefixes in the browser storage. "Delete data"
@@ -255,6 +257,9 @@ Beispiel `kinder` (seit 1.177.0): Daten und Sicherheit bleiben in pinn., das Add
 und zeigt einen sicheren Ersatz, solange es aus ist oder noch lädt. Beispiel `gesundheit` (seit 1.178.0): füllt den Reiter „Gesundheit“ der
 Familienseite (`family.pane.gesundheit`) – ohne Add-on zeigt pinn. dort selbst Notrufnummern und Notfallpässe; Kurzbefehle mit kleiner Zahl unter
 dem Symbol (`badge()`), eigenem Kurzfenster (`sheet`, `sheetWire`) und Knopf „Öffnen“ (`open()`), `guests: false` = nicht für Gäste.
+Beispiel `zuhause` (seit 1.179.0): eine frühere Seite von pinn. als Add-on – eigene Seite an der alten Stelle im Menü (`before: "haus"` = Ende des
+Menüs; `before` findet seit 1.179.0 auch den Menüeintrag eines anderen Add-ons), die Daten bleiben in pinn., pinn. fragt es über `paCall('house.…')`,
+eine Karte auf der Haushaltsseite mit `data-addon-only`, Kurzbefehl mit Kurzfenster, Suche und Aufgaben mit Eingabe.
 
 **4. Texte in 20 Sprachen** – `pb_public/i18n/<name>.<sprache>.js` mit `PINN_I18N.addKeys`, genau die Schlüssel der englischen Datei; im Code
 `tk('…')`, im HTML `data-tk`. Englisch ist Vorlage und Rückfall, Schlüssel von pinn. gewinnen – eigene Schlüssel mit der Add-on-ID beginnen.

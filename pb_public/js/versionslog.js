@@ -22,6 +22,14 @@
    ========================================================== */
 const PINN_CHANGELOG = [
   {
+    v: '1.179', datum: '05.12.2026', titel: 'Zuhause wird ein Add-on',
+    punkte: [
+      ['neu', 'Zuhause ist jetzt ein Add-on (Stufe 4 der Aufteilung, Teil 4): das Menü „Zuhause“ mit Wohnungen und Häusern, Mängeln, Kosten & Renovierung, Zählern, Wartungsplan, Garten & Pflanzen, Schlüsseln und Dokumenten sowie der Kurzbefehl „Pflanzen“. Wer es nicht braucht, schaltet es unter „Einstellungen → Add-ons“ aus – dann verschwinden das Menü, der Kurzbefehl und die Wartungs-Karte auf der Haushaltsseite, und es werden keine neuen Wartungs-Aufgaben mehr angelegt.'],
+      ['info', 'Wer pinn. schon nutzt, verliert nichts: Beim Update wird das Add-on gleich mit eingerichtet und bleibt eingeschaltet. Alle Daten bleiben gespeichert, auch wenn das Add-on aus ist. Wohnort, Wetter und Ferien (Einstellungen → Zuhause), die Smart-Home-Anbindung und die Verträge der Fixkosten unter Finanzen bleiben fest in pinn.'],
+      ['neu', 'Neu: Die Suche findet jetzt auch Wohnungen, offene Mängel, Zähler, Wartungen und Pflanzen. Die Trennlinie am Ende des Menüs verschwindet, wenn darunter nichts mehr steht.'],
+    ],
+  },
+  {
     v: '1.178', datum: '03.12.2026', titel: 'Gesundheit wird ein Add-on',
     punkte: [
       ['neu', 'Gesundheit ist jetzt ein Add-on (Stufe 4 der Aufteilung, Teil 3): die Gesundheitsseite jeder Person mit allen Bausteinen (Trinken, Medikamente mit Vorrat, Impfungen, Arzttermine, Vorsorge …), die Kurzbefehle Trinken, Händewaschen und Medikamente und die Erinnerungen per Push. Wer es nicht braucht, schaltet es unter „Einstellungen → Add-ons“ aus – dann heißt der Reiter auf der Familienseite wieder „Notfall“.'],

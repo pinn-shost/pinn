@@ -3,14 +3,14 @@
    step: linked in the head of index.html at exactly the place where the <style> block stood, so the order of
    the rules - and with it the look of the app - is unchanged.
    Contents: the shared form and card styles fz-* (fields, chips, cards, notes, deadlines, log rows, charts, header band –
-   used by the popups of js/formfenster.js and by Home, Health, Family, Lists and the add-ons), the animated home scene and home
-   building parts/plants/keys, and the unit of pantry items in shopping lists on the phone. Since 1.174.0 Vehicles is an add-on:
-   its own styles (tabs, street scene, number plate, calculators) are in addons/fahrzeuge/pb_public/css/fahrzeugseite.css.
+   used by the popups of js/formfenster.js and by Health, Family, Lists and the add-ons), the parts of the animated scenes that the
+   banners, Vehicles and Home share (sky, sun, moon, stars, clouds, movers), and the unit of pantry items in shopping lists on the phone.
+   Since 1.174.0 Vehicles is an add-on: its own styles (tabs, street scene, number plate, calculators) are in
+   addons/fahrzeuge/pb_public/css/fahrzeugseite.css; since 1.179.0 Home is the add-on "zuhause": its own styles (tabs, the parts of the
+   house and city scene, building parts, plants) are in addons/zuhause/pb_public/css/zuhause.css.
    Utility classes (Tailwind) live in vendor/pinn.css, not here. */
 
 /* ---------- Vehicles ---------- */
-.hs-tab-btn { -webkit-tap-highlight-color: transparent; white-space: nowrap; }
-.hs-tab-btn.active { background: var(--c-pine); color: #fff; }
 .fz-card, .fz-due-row, .fz-log-row, .fz-kind-btn, .fz-drive-btn, .fz-type-chip, .fz-color-btn, .fz-member-chip, .fz-pick-row, .fz-filter-chip { -webkit-tap-highlight-color: transparent; }
 .fz-card { position: relative; width: 100%; display: flex; align-items: flex-start; gap: 12px; padding: 14px 14px 14px 18px; border-radius: 18px; background: #fff; border: 1px solid rgba(37,35,31,0.1); box-shadow: 0 1px 2px rgba(0,0,0,0.04); text-align: left; overflow: hidden; transition: border-color .15s, transform .1s; }
 .fz-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--fz, var(--c-pine)); }
@@ -36,11 +36,7 @@
 .hs-scene.is-night { background: linear-gradient(180deg, #14213D 0%, #2B3A63 70%, #3A4A72 100%); }
 .hs-scene::after { display: none; }
 .hs-scene > * { position: absolute; pointer-events: none; }
-.hs-scene svg.hs-art { right: 0; bottom: 0; height: 100%; width: 100%; }
-.hs-ground { left: 0; right: 0; bottom: 0; height: 12px; background: #79B35A; }
-.hs-scene.is-night .hs-ground { background: #2F4A33; }
 .hs-sun { right: 54%; top: 10px; width: 20px; height: 20px; border-radius: 50%; background: #FFD45C; box-shadow: 0 0 0 5px rgba(255,212,92,.25), 0 0 18px rgba(255,212,92,.6); }
-.hs-stadt .hs-sun, .hs-stadt .hs-moon { right: auto; left: 26%; }
 .hs-moon { right: 58%; top: 9px; width: 16px; height: 16px; border-radius: 50%; box-shadow: -4px 2px 0 0 #F4E9C8; }
 .hs-star { width: 2px; height: 2px; border-radius: 50%; background: #fff; opacity: .8; }
 .hs-star.tw { animation: hsTwinkle 3.2s ease-in-out infinite; }
@@ -54,47 +50,12 @@
 .hs-mover { left: 0; width: 100%; line-height: 1; animation: hsMoveLeft 10s linear infinite; }
 .hs-mover.ltr { animation-name: hsMoveRight; }
 .hs-mover > span { display: inline-block; }
-.hs-bird { top: 18px; animation-duration: 15s; }
-.hs-bird svg { width: 14px; height: 8px; overflow: visible; }
-.hs-bird path { fill: none; stroke: #2C3E50; stroke-width: 1.6; stroke-linecap: round; transform-origin: 7px 4px; animation: hsFlap .45s ease-in-out infinite alternate; }
-.hs-bird.b2 { top: 30px; animation-duration: 19s; animation-delay: -8s; }
-.hs-bird.b2 svg { transform: scale(.75); }
-.hs-smoke { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.7); animation: hsSmoke 3.6s ease-out infinite; opacity: 0; }
-.hs-road { left: 0; right: 0; bottom: 0; height: 16px; background: #59606A; }
-.hs-road::after { content: ''; position: absolute; left: 0; right: 0; top: 7px; height: 2px; background: repeating-linear-gradient(90deg, rgba(255,255,255,.65) 0 14px, transparent 14px 28px); }
-.hs-scene.is-night .hs-road { background: #262B33; }
-.hs-rail { left: 0; right: 0; bottom: 22px; height: 3px; background: #6E7480; box-shadow: 0 3px 0 rgba(0,0,0,.08); }
-.hs-scene.is-night .hs-rail { background: #4A5160; }
-.hs-car { bottom: 2px; font-size: 15px; }
-.hs-car.l2 { bottom: 5px; font-size: 13px; }
-.hs-train { bottom: 25px; animation-duration: 13s; }
-.hs-train > span { width: 84px; height: 11px; border-radius: 6px 9px 3px 3px; background: #E5E8EC; box-shadow: inset 0 -3px 0 var(--fz, #2F4B41); position: relative; }
-.hs-train > span::after { content: ''; position: absolute; left: 6px; right: 12px; top: 2px; height: 4px; background: repeating-linear-gradient(90deg, #6D8FB0 0 8px, transparent 8px 11px); border-radius: 1px; }
-.hs-scene.is-night .hs-train > span::after { background: repeating-linear-gradient(90deg, #FFD66B 0 8px, transparent 8px 11px); }
-.hs-plane { top: 6px; font-size: 13px; animation: hsPlane 24s linear infinite; }
-.hs-win-tw { animation: hsTwinkle 4.5s steps(2, jump-none) infinite; }
 .hs-lamp { animation: hsGlow 3s ease-in-out infinite alternate; }
 @keyframes hsMoveLeft { from { transform: translateX(100%); } to { transform: translateX(-22%); } }
 @keyframes hsMoveRight { from { transform: translateX(-30%); } to { transform: translateX(100%); } }
 @keyframes hsCloud { from { transform: translateX(105%); } to { transform: translateX(-20%); } }
-@keyframes hsPlane { from { transform: translate(-15%, 14px); } to { transform: translate(100%, -2px); } }
-@keyframes hsFlap { from { transform: scaleY(1); } to { transform: scaleY(-.6); } }
-@keyframes hsSmoke { 0% { transform: translate(0, 0) scale(.6); opacity: 0; } 15% { opacity: .75; } 100% { transform: translate(10px, -26px) scale(1.8); opacity: 0; } }
 @keyframes hsTwinkle { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
 @keyframes hsGlow { from { opacity: .55; } to { opacity: 1; } }
-/* Home: building parts, plants, keys */
-.hs-mod-chip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px; border-radius: 12px; border: 1px dashed rgba(37,35,31,0.22); background: #fff; font-size: 12px; color: rgba(37,35,31,0.6); transition: background .15s, border-color .15s, color .15s; }
-.hs-mod-chip.active { border-style: solid; border-color: var(--c-pine); background: color-mix(in srgb, var(--c-pine) 12%, transparent); color: var(--c-pine); font-weight: 600; }
-.hs-plant { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 14px; border: 1px solid rgba(37,35,31,0.1); background: #fff; }
-.hs-plant.due { border-color: color-mix(in srgb, #3B7EA1 55%, transparent); background: color-mix(in srgb, #3B7EA1 7%, #fff); }
-.hs-plant-ic { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; font-size: 22px; background: color-mix(in srgb, #5E8C31 14%, transparent); flex-shrink: 0; }
-.hs-water-btn { flex-shrink: 0; padding: 7px 10px; border-radius: 11px; border: 1px solid #3B7EA1; color: #3B7EA1; background: #fff; font-size: 12px; font-weight: 600; white-space: nowrap; }
-.hs-water-btn.done { border-color: rgba(37,35,31,0.12); color: rgba(37,35,31,0.45); font-weight: 500; }
-.hs-water-btn.fert { border-color: #8A6D2B; color: #8A6D2B; }
-.hs-wx-tip { border-radius: 16px; padding: 12px 14px; font-size: 13px; background: color-mix(in srgb, #3B7EA1 10%, #fff); border: 1px solid color-mix(in srgb, #3B7EA1 30%, transparent); }
-.hs-season-col h5 { font-size: 11px; font-weight: 600; color: rgba(37,35,31,0.55); margin-bottom: 4px; }
-html.dark .hs-mod-chip, html.dark .hs-plant, html.dark .hs-water-btn { background-color: #2E2C28; border-color: rgba(255,255,255,0.14); color: inherit; }
-html.dark .hs-wx-tip { background: rgba(59,126,161,0.18); }
 /* Shopping list: hide the unit of pantry items on the phone (weight/amount stays) */
 @media (max-width: 639px) { .sq-u-hide { display: none; } }
 .fz-h { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: rgba(37,35,31,0.5); margin-bottom: 0.6rem; }

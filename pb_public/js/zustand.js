@@ -44,7 +44,7 @@ const ALL_MENU_TABS = [
   { id: 'familie', get icon() { return PINN_I18N.famIcon(); }, key: 'nav.family', get label() { return tk(this.key); } },
   { id: 'finanzen', icon: '💶', key: 'nav.finance', get label() { return tk(this.key); } },
   { id: 'dokumente', icon: '🗂️', key: 'nav.documents', get label() { return tk(this.key); } },
-  { id: 'haus', icon: '🏡', key: 'nav.home', get label() { return tk(this.key); } },
+  // 'haus' (Home) is the add-on "zuhause" since 1.179.0 – js/erweiterungen.js adds the menus of add-ons here
 ];
 // Finances: predefined categories (can be changed/extended in the finance settings)
 const FIN_DEFAULT_CATEGORIES = [

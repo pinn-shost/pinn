@@ -41,8 +41,7 @@ var KZ_APPS = [
     g: '<path d="M4 11h16v4a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M3 11h18M9 7c0-1.5 1.5-1.5 1.5-3M14 7c0-1.5 1.5-1.5 1.5-3"/>' },
   { id: 'putzplan', group: 'home', c: ['#5CCAD8', '#228C9C'], view: 'aufgaben',
     g: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18.5 16.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>' },
-  { id: 'pflanzen', group: 'home', c: ['#78C657', '#3A8F2A'], view: 'haus',
-    g: '<path d="M12 20v-8"/><path d="M12 12c0-4 3-6.5 7-6.5 0 4-3 6.5-7 6.5zM12 15c0-3-2.2-5-5.5-5 0 3 2.2 5 5.5 5z"/>' },
+  // 'pflanzen' (plants) comes from the add-on "Home" since 1.179.0 (same id, group "home")
   { id: 'vorrat', group: 'home', c: ['#A98BE0', '#6A47B5'], view: 'vorrat',
     g: '<path d="M4 8l8-4 8 4v9l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v9"/>' },
   { id: 'ausgabe', group: 'finance', c: ['#F0706B', '#C23631'], view: 'finanzen', finance: true,
@@ -202,7 +201,6 @@ function kzOpenPage(id) {
     case 'termin': kzGo('termine'); break;
     case 'kochen': kzGo('rezepte'); break;
     case 'putzplan': kzGo('haushalt'); break;
-    case 'pflanzen': hsOpen('garten'); break;
     case 'vorrat': kzGo('vorrat'); break;
     case 'ausgabe': case 'einnahme': case 'finanzen': kzGo('finanzen'); break;
     case 'sos': kzGo('familie', () => famSetTab(famAddonTab('ortung') ? 'ortung' : 'uebersicht')); break;

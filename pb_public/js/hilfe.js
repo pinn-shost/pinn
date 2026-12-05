@@ -23,7 +23,6 @@ const HLP_CHAPTERS = [
   { id: 'familie', view: 'familie', icon: 'fam', title: 'nav.family', quick: 'help.ch.familie.quick', detail: 'help.ch.familie.detail' },
   { id: 'finanzen', view: 'finanzen', icon: '💶', title: 'nav.finance', quick: 'help.ch.finanzen.quick', detail: 'help.ch.finanzen.detail' },
   { id: 'dokumente', view: 'dokumente', icon: '🗂️', title: 'nav.documents', quick: 'help.ch.dokumente.quick', detail: 'help.ch.dokumente.detail' },
-  { id: 'haus', view: 'haus', icon: '🏡', title: 'nav.home', quick: 'help.ch.haus.quick', detail: 'help.ch.haus.detail' },
   { id: 'suche', view: null, icon: '🔍', title: 'help.ch.suche.title', quick: 'help.ch.suche.quick', detail: 'help.ch.suche.detail' },
   { id: 'einstellungen', view: 'einstellungen', icon: '⚙️', title: 'nav.settings', quick: 'help.ch.einstellungen.quick', detail: 'help.ch.einstellungen.detail' },
 ];

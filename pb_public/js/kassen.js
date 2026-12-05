@@ -234,7 +234,7 @@ function kassenRerender() {
     renderKassePills();
     if (currentView === 'finanzen') renderFinance();
     if (typeof paCall === 'function') paCall('vehicles.render'); // add-on "fahrzeuge" (since 1.174.0)
-    if (currentView === 'haus') renderHouse();
+    if (currentView === 'haus' && typeof paCall === 'function') paCall('house.render'); // add-on "zuhause" (since 1.179.0)
     if (kidPageMemberId) renderKidPage();
     refreshOverviewTiles();
   } catch (e) { console.warn('Funds: redraw failed', e); }

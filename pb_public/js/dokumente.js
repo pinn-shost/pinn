@@ -191,13 +191,26 @@ function docAll() {
   return [...map.values()];
 }
 function docById(id) { return id ? (docAll().find(d => d.id === id) || null) : null; }
+// A deleted document leaves the homes, invoices, defects and projects of Home (finance data of pinn.; the page is the add-on
+// "zuhause" since 1.179.0 – the links are cleaned up here, so they also go while the add-on is off)
+function docUnlinkHome(docId) {
+  if (!docId || !finance) return false;
+  let changed = false;
+  ['homes', 'homeLog', 'homeDefects', 'homeProjects'].forEach(k => {
+    const list = Array.isArray(finance[k]) ? finance[k] : [];
+    if (!list.some(x => x && Array.isArray(x.docLinks) && x.docLinks.includes(docId))) return;
+    changed = true;
+    finance[k] = list.map(x => x && Array.isArray(x.docLinks) && x.docLinks.includes(docId) ? { ...x, docLinks: x.docLinks.filter(y => y !== docId) } : x);
+  });
+  return changed;
+}
 function docsChanged() {
   try {
     if (currentView === 'dokumente') renderDocuments();
     const dm = document.getElementById('docDetailModal');
     if (docDetailId && dm && !dm.classList.contains('hidden')) renderDocDetail();
     paCall('vehicles.docsChanged'); // add-on "fahrzeuge": the open vehicle shows its documents
-    if (currentView === 'haus') renderHouse();
+    if (currentView === 'haus') paCall('house.render'); // add-on "zuhause" (since 1.179.0)
   } catch (e) { /* page not ready yet */ }
 }
 
@@ -1349,7 +1362,8 @@ async function saveDocFromModal() {
     if (fzTyp && vehIds.length) fzNotes = paCall('vehicles.applyDoc', vehIds[0], fzTyp, fields) || [];
     if (fzChanged || fzNotes.length) paCall('vehicles.afterChange');
     // House: uploaded at the home, at an invoice or at a defect
-    if (docDraft.hsRef && hsLinkDoc(docDraft.hsRef, id)) hsAfterChange();
+    // add-on "zuhause" (since 1.179.0): link with the home, invoice, defect or project the upload came from
+    if (docDraft.hsRef && paCall('house.linkDoc', docDraft.hsRef, id)) paCall('house.afterChange');
   }
   if (isNew) { docFilterCategory = (docFilterCategory && docFilterCategory !== cat.id) ? '' : docFilterCategory; docOnlyDue = false; }
   closeDocEditModal();
@@ -1366,7 +1380,7 @@ async function deleteDocFromModal() {
   if (!d || !confirm(tk('doc.confirmDeleteDoc', { name: d.titel || tk('search.type.doc') }))) return;
   await docEnqueueDelete(d);
   if (finance && paCall('vehicles.setDocVehicles', d.id, [])) paCall('vehicles.afterChange');
-  if (finance && hsUnlinkDoc(d.id)) hsAfterChange();
+  if (finance && docUnlinkHome(d.id)) { if (!paCall('house.afterChange')) persistState(); }
   closeDocEditModal();
   renderDocuments();
   finShowToast(tk('contract.documentDeleted'));
