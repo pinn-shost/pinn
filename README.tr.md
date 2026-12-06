@@ -112,8 +112,8 @@ Tam boyutta açmak için bir resme dokun.
 - 💶 **Finans** – giderler, bütçe, hesaplaşmalı kasalar, fesih sürelerine sahip sözleşmeler, harçlık. Banka ekstreleri CSV olarak içe aktarılabilir: gelir ve giderler otomatik tanınır ve kategorilere ayrılır; zaten girilmiş benzer kayıtlar (7 gün içinde aynı tutar) içe aktarmak veya yok saymak için gösterilir, dosyanın bir dönemi de seçilebilir.
 - 👨‍👩‍👧 **Aile** – acil durum kartları, konum, SOS, “Eve geliyorum”, evcil hayvanlar, okul ve bakım
 - 🏠 **Ev ve araçlar** – sayaç okumaları, giderler, tadilat, yakıt ve muayeneli arabalar, akıllı ev
-- 🎙️ **Sesli kontrol** – “Hey Siri, pinn”: alışveriş listesine ekle, sesli oku, görev oluştur, bugünün programını dinle (uygulama Türkçe olduğunda Siri şimdilik İngilizce yanıt verir)
-- 💬 **Sohbet** – aile ve özel sohbet, uçtan uca şifreli, anlık bildirim ve okundu işaretiyle
+- 🎙️ **Sesli kontrol** 🔌 – “Hey Siri, pinn”: alışveriş listesine ekle, sesli oku, görev oluştur, bugünün programını dinle (uygulama Türkçe olduğunda Siri şimdilik İngilizce yanıt verir)
+- 💬 **Sohbet** 🔌 – aile ve özel sohbet, uçtan uca şifreli, anlık bildirim ve okundu işaretiyle
 - 🔔 **Bildirimler** – iPhone, iPad ve Android'de kişiye özel anlık bildirimler ve ailedeki tüm değişiklikleri gösteren bir bildirim zili
 - 🔌 **Eklentiler** – Ayarlar → Eklentiler altında açtığın ek işlevler. Yöneticiler tüm kurulum için seçer; eklentiler GitHub’dan doğrulanarak indirilir, kendiliğinden güncel kalabilir, kapatırken de pinn. verilerin kalıp kalmayacağını sorar (silmeden önce yedek alınır). Pano, sohbet, yıl özeti, sesli kontrol ve widget'lar, okul ve kreş, evcil hayvanlar, araçlar, konum, ödünç, tarih oylaması, çocuk sayfası ve yıldızlar, sağlık, ev, güvenlik ve bebek de eklentidir – ihtiyacın olmayanı kapatabilirsin. Kendin bir tane yazmak mı istiyorsun? → [eklenti rehberi](addons/README.md) (İngilizce)
 - 🔒 Tek tek menüler Face ID, parmak izi veya PIN ile kilitlenebilir.

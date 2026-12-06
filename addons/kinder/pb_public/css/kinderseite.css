@@ -154,3 +154,18 @@ html.dark .kid-fin-stars { background: rgba(255, 209, 102, .12); }
   box-shadow: 0 20px 50px rgba(0,0,0,.22); animation: kidPop .7s cubic-bezier(.3,1.6,.5,1);
 }
 .kid-edit-row + .kid-edit-row { border-top: 1px dashed rgba(37,35,31,0.08); padding-top: 6px; }
+
+/* ---- moved from pinn. in 1.183.0 (were in the css of the core until 1.182) ---- */
+/* from css/sparen.css */
+.kid-empty .kid-money { margin-top: 28px; text-align: left; }
+
+/* from css/kinderaufgaben.css */
+@keyframes kidFloat { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(12px, -10px); } }
+@keyframes kidWiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
+@keyframes kidStarPop { 0% { transform: scale(.3); } 60% { transform: scale(1.5); } 100% { transform: scale(1); } }
+
+/* from css/wohnort.css */
+/* Kids page: sun times */
+.kid-sun-opt { display: flex; align-items: flex-start; gap: 0.5rem; font-size: 0.78rem; margin: 0.2rem 0 1.1rem; cursor: pointer; }
+.kid-sun-opt input { margin-top: 0.15rem; accent-color: var(--c-pine); }
+.kid-sun-opt small { display: block; font-size: 0.7rem; opacity: 0.5; }

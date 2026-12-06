@@ -63,15 +63,6 @@ html.dark .ofs-chk { border-color: rgba(255,255,255,0.3); }
 .ofs-due { flex-shrink: 0; font-size: 11px; color: rgba(37,35,31,0.5); }
 .ofs-due.late { color: #C0392B; font-weight: 600; }
 html.dark .ofs-due { color: rgba(255,255,255,0.5); }
-.wb-quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.wb-quick button { padding: 11px 8px; border-radius: 14px; border: 1px solid rgba(37,35,31,0.12); background: #fff; font-size: 13px; text-align: center; }
-.wb-quick button:hover { border-color: var(--c-pine); }
-html.dark .wb-quick button { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.12); }
-.wb-big { width: 100%; padding: 14px; border-radius: 16px; background: var(--c-pine); color: #fff; font-size: 15px; font-weight: 600; }
-.wb-big:disabled { opacity: 0.6; }
-.wb-map { height: 230px; border-radius: 16px; overflow: hidden; position: relative; }
-.wb-bubble { border-radius: 18px; padding: 14px 16px; background: color-mix(in srgb, var(--c-pine) 10%, #fff); font-size: 17px; font-weight: 600; text-align: center; }
-html.dark .wb-bubble { background: color-mix(in srgb, var(--c-pine) 30%, #2a2925); }
 
 /* Quick actions of a person (popup from the tile) */
 .ofs { display: flex; flex-direction: column; gap: 12px; }
@@ -118,7 +109,6 @@ html.dark .bday-card { background: rgba(40,38,34,0.88); }
   .ov-fam-live, .ov-fam-live::after, .ov-fam-item.is-bday .ov-fam-badge, .ov-fam-item.is-sos .ov-fam-ava, .ofs-bday-ic, .ov-fam-item.is-soon .ov-fam-ava,
   .bday-cake, .bday-hb, .bday-card, #bdayOverlay { animation: none !important; }
 }
-
 
 .fin-planned { opacity: 0.62; }
 .fin-plan-chip { display: inline-block; font-size: 10px; line-height: 1; padding: 2px 6px; border-radius: 999px; border: 1px dashed rgba(37,35,31,0.35); color: rgba(37,35,31,0.6); }

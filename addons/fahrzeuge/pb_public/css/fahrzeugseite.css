@@ -59,3 +59,13 @@ html.dark .fz-res { color: #9FD3BE; }
 html.dark .fz-res.good { color: #7FD6A1; }
 html.dark .fz-res.bad { color: #F08A85; }
 html.dark .fz-cmp tr + tr td { border-top-color: rgba(255,255,255,0.1); }
+
+/* ---- moved from pinn. in 1.183.0 (were in the css of the core until 1.182) ---- */
+/* from css/fahrzeuge.css */
+.fz-car { line-height: 1; }
+.fz-ym { display: flex; align-items: center; gap: 6px; }
+.fz-ym .fz-in { text-align: center; letter-spacing: .04em; }
+.fz-ym-m { width: 3.6rem !important; flex: 0 0 auto; }
+.fz-ym-y { width: 5.2rem !important; flex: 0 0 auto; }
+.fz-ym-slash { font-size: 1.25rem; line-height: 1; color: rgba(37,35,31,0.45); user-select: none; }
+html.dark .fz-ym-slash { color: rgba(237,234,226,0.5); }

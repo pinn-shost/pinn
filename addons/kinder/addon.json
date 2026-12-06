@@ -1,6 +1,6 @@
 {
   "id": "kinder",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "minCore": "1.177.0",
   "icon": "⭐",
   "name": {
@@ -71,7 +71,7 @@
   "files": [
     {
       "path": "pb_public/css/kinderseite.css",
-      "sha256": "919311a784ee89c8e3c76ae04b1a0a98fceaea6aada477e325141ef019199da1"
+      "sha256": "cd96ea4de2b0474468f27cefb97769ef49bf4b5cd30be134742ef10c1f2bfd0c"
     },
     {
       "path": "pb_public/i18n/kinder.cs.js",

@@ -160,8 +160,8 @@
     },
     {
       "id": "chat",
-      "version": "1.0.0",
-      "tag": "addon-chat-1.0.0",
+      "version": "1.0.1",
+      "tag": "addon-chat-1.0.1",
       "minCore": "1.172.0",
       "icon": "💬",
       "name": {
@@ -208,12 +208,12 @@
         "fi": "Perheen chat päästä päähän -salauksella: ryhmät, kuvat ja videot, ääniviestit, sijainnit, kyselyt ja ”keskustele chatissa”.",
         "hu": "Végpontok közötti titkosítású családi csevegés: csoportok, fotók és videók, hangüzenetek, helyek, szavazások és „beszéljük meg a csevegésben”."
       },
-      "sha256": "ed58564ebdb465fe392a4e16fc5584ecad141a1f0b31f5fc7004bac528ca3c24"
+      "sha256": "2353e123e53999de5a7f82ca536c2939b34d3c141d5812829ff60d347392934d"
     },
     {
       "id": "fahrzeuge",
-      "version": "1.0.0",
-      "tag": "addon-fahrzeuge-1.0.0",
+      "version": "1.0.1",
+      "tag": "addon-fahrzeuge-1.0.1",
       "minCore": "1.174.0",
       "icon": "🚗",
       "name": {
@@ -260,12 +260,12 @@
         "fi": "Autot, moottoripyörät, matkailuautot, perävaunut ja polkupyörät: tankkaus ja lataus, korjaamo, renkaat, katsastus ja huolto, kulutase, laskurit ja automaattiset tehtävät.",
         "hu": "Autók, motorok, lakóautók, utánfutók és kerékpárok: tankolás és töltés, szerviz, gumik, műszaki vizsga és karbantartás, költségmérleg, kalkulátorok és automatikus feladatok."
       },
-      "sha256": "909287f565f519a10f47462a69a1ff8bbf3fd440e690ab87e206d593402ebe39"
+      "sha256": "05b57716951e62c679395b00df434922a59b01bd4e5ebd8008030ecdfe8b6cae"
     },
     {
       "id": "gesundheit",
-      "version": "1.0.0",
-      "tag": "addon-gesundheit-1.0.0",
+      "version": "1.0.1",
+      "tag": "addon-gesundheit-1.0.1",
       "minCore": "1.178.0",
       "icon": "❤️",
       "name": {
@@ -312,12 +312,12 @@
         "fi": "Terveyssivu jokaiselle: juominen, lääkkeet varastoineen, rokotukset, lääkäriajat, tarkastukset ja muuta – pikakuvakkeilla ja push-muistutuksilla. Hätäkortti säilyy aina.",
         "hu": "Egészségoldal mindenkinek: folyadékbevitel, gyógyszerek készlettel, oltások, orvosi időpontok, szűrések és még több – gyorsgombokkal és push-emlékeztetőkkel. A segélykártya mindig megmarad."
       },
-      "sha256": "1bb51313edb761a2a062a602d27c4589df62d637c1d8beabb070cc5414e0c7ea"
+      "sha256": "f8b112df69d4f17f9b14346818e425245186817554ef704418e7fd2422691338"
     },
     {
       "id": "haustiere",
-      "version": "1.0.0",
-      "tag": "addon-haustiere-1.0.0",
+      "version": "1.0.1",
+      "tag": "addon-haustiere-1.0.1",
       "minCore": "1.173.0",
       "icon": "🐾",
       "name": {
@@ -364,12 +364,12 @@
         "fi": "Lemmikkiprofiilit ruokinnalla, ulkoilulla, rokotuksilla ja hoidolla, päiväkirjalla, vuorolistalla, painolla, ruoka-automaatilla, hoitajan lapulla ja kadonnut-julisteella – push-muistutuksin.",
         "hu": "Kisállatprofilok etetéssel, sétával, oltásokkal és gondozással, naplóval, beosztással, testsúllyal, etetőautomatával, gondozói cetlivel és eltűnési plakáttal – push-emlékeztetőkkel."
       },
-      "sha256": "27faba963f4acbe96ce4b5b0939d21fe81b96646237c35e791a075b865df0030"
+      "sha256": "bf40d6f0a4c7bf0e0ca4efb78e2048a0a737ccdd6145ec72e8aea50bfe2bad57"
     },
     {
       "id": "kinder",
-      "version": "1.0.0",
-      "tag": "addon-kinder-1.0.0",
+      "version": "1.0.1",
+      "tag": "addon-kinder-1.0.1",
       "minCore": "1.177.0",
       "icon": "⭐",
       "name": {
@@ -416,12 +416,12 @@
         "fi": "Värikäs tehtäväsivu lapsille – vuorokaudenajan mukaan, äänillä ja konfeteilla. Lisäksi tähtiä kerättäväksi ja vaihdettavaksi palkintoihin. Taskuraha pysyy Taloudessa.",
         "hu": "Színes feladatoldal gyerekeknek – napszak szerint, hanggal és konfettivel. Emellett gyűjthető csillagok, amelyeket jutalmakra lehet beváltani. A zsebpénz a Pénzügyekben marad."
       },
-      "sha256": "7b24ad58214e2ec12eb1554e8b8ba55c34d57257c0b2e5da55040e35a888cef4"
+      "sha256": "5a3e501ed1a51a722c7c92aca3652866b17223602e8dfd42cd46e3f9d88aad75"
     },
     {
       "id": "ortung",
-      "version": "1.0.0",
-      "tag": "addon-ortung-1.0.0",
+      "version": "1.0.1",
+      "tag": "addon-ortung-1.0.1",
       "minCore": "1.175.0",
       "icon": "📍",
       "name": {
@@ -468,7 +468,7 @@
         "fi": "Perhekartta reaaliaikaisilla sijainneilla, paikat push-ilmoituksella saapuessa ja lähtiessä, ”Olen matkalla kotiin”, ”Missä olet?”, kaupat osoitteineen ja GPS-paikantimet – SOS jää pinn.iin.",
         "hu": "Családi térkép élő helyzettel, helyek push-értesítéssel érkezéskor és távozáskor, „Úton vagyok haza”, „Hol vagy?”, címmel ellátott boltok és GPS-nyomkövetők – az SOS a pinn.-ben marad."
       },
-      "sha256": "40a445363ac790657f7d5dec945f442975cf2e037065ccbd9661e633dc620263"
+      "sha256": "18b4834d455fc6cff2692e1bd7ee00f91c2cdd5206d443f5a85c7ddc5a309ffb"
     },
     {
       "id": "pinnwand",
@@ -576,8 +576,8 @@
     },
     {
       "id": "schule",
-      "version": "1.0.0",
-      "tag": "addon-schule-1.0.0",
+      "version": "1.0.1",
+      "tag": "addon-schule-1.0.1",
       "minCore": "1.173.0",
       "icon": "🎒",
       "name": {
@@ -624,7 +624,7 @@
         "fi": "Lukujärjestys, hoito- ja vientiajat, läksyt, tehtävälliset vanhempainkirjeet ja sulkupäivät jokaiselle lapselle – kalenterin, lasten sivun ja tekoälykuvan kera.",
         "hu": "Órarend, felügyeleti és hozási idők, házi feladatok, feladattal járó szülői levelek és zárvatartási napok minden gyereknek – naptárral, gyerekoldallal és MI-fotóval."
       },
-      "sha256": "a0229d0b67c65f61ae3f63e14d2474e2f0e87a48cb279357d7ac92bfd78ecd09"
+      "sha256": "b261fdc46eee5d00a388b1829ae7bd1aec9a85547871311200a04494d92842df"
     },
     {
       "id": "sicherheit",

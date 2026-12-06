@@ -1,6 +1,6 @@
 {
   "id": "fahrzeuge",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "minCore": "1.174.0",
   "icon": "🚗",
   "name": {
@@ -79,7 +79,7 @@
   "files": [
     {
       "path": "pb_public/css/fahrzeugseite.css",
-      "sha256": "dccdc1994e43249efef9ae46b328727bb07e83cbc2fadeb08ed24e9cf5d33851"
+      "sha256": "d4bc0fbb10d04790c8dd4712dffea0025e92b3ea99824b4daaefcbafdd0c9da9"
     },
     {
       "path": "pb_public/i18n/fahrzeuge.cs.js",

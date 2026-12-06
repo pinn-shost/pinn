@@ -109,3 +109,24 @@ html.dark .hp-uv.lvl-very { color: #FF6B6B; }
 html.dark .hp-due { color: #FF8A65; }
 html.dark .hp-u { background: rgba(233,196,106,0.10); }
 
+/* ---- moved from pinn. in 1.183.0 (were in the css of the core until 1.182) ---- */
+/* from css/kurzbefehle.css */
+.kz-big { font-size: 22px; font-weight: 700; text-align: center; }
+.kz-bar { height: 8px; border-radius: 99px; background: rgba(37,35,31,.1); overflow: hidden; margin: 8px 0; }
+.kz-bar i { display: block; height: 100%; background: #3AA7E0; border-radius: 99px; transition: width .25s ease; }
+.kz-step { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 14px; font-weight: 600; margin: 8px 0; position: relative; }
+.kz-back { position: absolute; left: 0; font-size: 13px; font-weight: 400; opacity: .6; }
+.kz-undo { width: 100%; margin-top: 12px; padding: 10px; border-radius: 12px; border: 1px solid rgba(37,35,31,.15); font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.kz-undo-i { width: 17px; height: 17px; flex-shrink: 0; }
+.kz-undo:disabled { opacity: .4; }
+.kz-count { display: flex; align-items: center; justify-content: center; gap: 22px; padding: 8px 0; }
+.kz-count-n { font-size: 44px; font-weight: 700; text-align: center; line-height: 1; }
+.kz-count-n small { display: block; font-size: 12px; font-weight: 400; opacity: .6; margin-top: 6px; }
+.kz-round { width: 64px; height: 64px; border-radius: 50%; font-size: 32px; line-height: 1; border: 1px solid rgba(37,35,31,.18); background: #fff; color: inherit; }
+.kz-round.plus { background: var(--c-pine); color: #fff; border-color: transparent; }
+.kz-round:disabled { opacity: .35; }
+.kz-round:active { transform: scale(.94); }
+html.dark .kz-bar { background: rgba(255,255,255,.12); }
+
+/* from css/dunkelfarbe.css */
+html.dark .hp-block.on { border-color: var(--dk-gold-line); color: var(--dk-gold); }

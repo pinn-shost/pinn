@@ -73,3 +73,6 @@ link `?gesundheit=` (with `&person=`), shortcut ids `trinken`, `haende`, `medika
 ## Faustregel (Deutsch)
 pinn. darf sich frei weiterentwickeln, solange die Namen und Bauteile aus Abschnitt 1–4 bleiben. Wird eins davon umbenannt oder entfernt,
 im selben Schritt das Add-on „Gesundheit“ anpassen (neue Add-on-Version, neuer Release `addon-gesundheit-<Version>`).
+
+## History
+- 1.0.1 (pinn. 1.183.0): its styles that were still in the css of pinn. are now in the add-on – counters and buttons of the drink/health quick windows (css/kurzbefehle.css) and a dark-mode rule. pinn. 1.183.0 and newer no longer have them and fetch this version by themselves (`minVersion` in `CARVED`).

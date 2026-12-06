@@ -3,6 +3,10 @@
    language other than German. One entry per version of PINN_CHANGELOG: t = title, p = points in the same order
    (null = no translation, the German text is shown). Older versions are not translated. */
 window.PINN_CHANGELOG_EN = {
+  "1.183": {"t": "Tidied up", "p": [
+"Tidied up: the last styles of Chat, Vehicles, Health, Pets, Kids' page, Location and School & daycare were still part of pinn. itself and now live in the add-ons. pinn. gets a little smaller, and an add-on that is switched off no longer loads its styles. pinn. fetches the matching add-on versions (1.0.1) by itself after the update \u2013 also when \u201cKeep up to date automatically\u201d is off.",
+"Small things: the READMEs mark functions that are add-ons with \ud83d\udd0c and mention the automatic add-on updates under privacy."
+]},
   "1.182": {"t": "Own calendar server (CalDAV)", "p": [
 "New: calendars from your own CalDAV server \u2013 e.g. Ba\u00efkal, Radicale or Nextcloud. Settings \u2192 Calendar \u2192 Add calendar now offers \u201cCalDAV\u201d next to iCloud and Google: enter server address, user name and password, then tick \u201cFor me\u201d or \u201cFamily\u201d for each calendar. Events arrive in pinn. every 15 minutes (and on \u201cRefresh now\u201d); creating, changing and deleting go straight to the server. Every profile can connect its own CalDAV account.",
 "Secure from the start: pinn. only talks to servers the main admin allows in the set-up under \u201cAdvanced\u201d (\u201cAllowed CalDAV servers\u201d, or PINN_CALDAV_HOSTS in the .env) \u2013 without an entry CalDAV stays off. HTTPS only; without HTTPS only home-network addresses that are explicitly listed with http://. The password is stored encrypted on your NAS only. Sign-in with \u201cBasic\u201d or \u201cDigest\u201d \u2013 Ba\u00efkal works without changing anything. pinn. only downloads events when something changed in the calendar.",

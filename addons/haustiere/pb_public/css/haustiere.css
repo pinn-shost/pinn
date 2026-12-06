@@ -142,3 +142,20 @@ html.dark .pt-duty-ava { border-color: #2E2C28; }
 
 /* ---------- Pets page: head line below the banner (the banner itself: css/banner.css since 1.162.0) ---------- */
 .pt-listhero-body { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 12px 16px 14px; }
+
+/* ---- moved from pinn. in 1.183.0 (were in the css of the core until 1.182) ---- */
+/* from css/kurzbefehle.css */
+.kz-pet { padding: 8px 0; border-bottom: 1px solid rgba(37,35,31,.08); }
+.kz-pet-h { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; }
+.kz-pet-h small { opacity: .55; }
+
+/* from css/banner.css */
+/* Empty pet page: the row of animals no longer hops */
+.pt-empty-paws span { animation: none !important; }
+
+/* from css/dunkelfarbe.css */
+/* Pets: "done" button next to a care task and the finished slot */
+html.dark .pt-done-btn { color: var(--dk-gold); border-color: var(--dk-gold); }
+html.dark .pt-done-btn:hover, html.dark .pt-done-btn:active { background: var(--dk-gold); color: #1B1B18; }
+html.dark .pt-slot.done { border-color: var(--dk-gold-line); background: var(--dk-gold-soft); }
+html.dark .pt-slot.done .pt-slot-ic, html.dark .pt-stat.ok { color: var(--dk-gold); }

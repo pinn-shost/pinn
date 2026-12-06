@@ -287,3 +287,14 @@ html.dark .chat-voice-bars i { background: rgba(233,233,230,0.3); }
 html.dark .chat-voice-bars i.on { background: #9ad0e0; }
 html.dark .chat-voice-foot, html.dark .chat-poll-meta, html.dark .chat-pdf-size, html.dark .chat-loc-cap span, html.dark .chat-search-count { color: rgba(233,233,230,0.65); }
 html.dark .chat-list-head { border-bottom-color: rgba(255,255,255,0.12); }
+
+/* ---- moved from pinn. in 1.183.0 (were in the css of the core until 1.182) ---- */
+/* from css/dunkelfarbe.css */
+/* ---------- Chat ---------- */
+html.dark .chat-banner { background: rgba(233, 196, 106, 0.16); color: #EDEAE2; border-bottom-color: rgba(255, 255, 255, 0.12); }
+html.dark .chat-banner.warn { background: rgba(214, 69, 69, 0.22); color: #EDEAE2; }
+html.dark .chat-empty { background: rgba(233, 196, 106, 0.14); color: #EDEAE2; border: 1px solid rgba(233, 196, 106, 0.3); }
+html.dark .chat-attach { color: #fff; }
+/* Notes such as "message deleted": italic and set apart from normal messages by colour */
+html.dark .chat-text.chat-muted { color: #D8C48C; font-style: italic; }
+html.dark .chat-row.mine .chat-text.chat-muted { color: #E9D9A6; }

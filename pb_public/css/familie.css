@@ -20,14 +20,5 @@
 .fam-pass-row + .fam-pass-row { border-top: 1px solid rgba(37,35,31,0.08); }
 html.dark .fam-quick { background-color: #2E2C28; border-color: rgba(255,255,255,0.12); }
 html.dark .fam-quick-s, html.dark .sk-k, html.dark .sk-s, html.dark .sk-dayname, html.dark .sk-slot, html.dark .sk-tt th { color: rgba(237,234,226,0.55); }
-html.dark .sk-slot b, html.dark .sk-daywho { color: rgba(237,234,226,0.75); }
 html.dark .fam-pass-row + .fam-pass-row, html.dark .sk-today-row + .sk-today-row, html.dark .sk-row + .sk-row, html.dark .sk-dayrow + .sk-dayrow, html.dark .sk-dayedit { border-color: rgba(255,255,255,0.1); }
-html.dark .sk-alert, html.dark .sk-daygrid > div, html.dark .sk-cell { background: rgba(255,255,255,0.06); }
-html.dark .sk-cell.has { background: color-mix(in srgb, var(--sk) 30%, #2E2C28); color: #F3F0E8; }
-html.dark .sk-hero-ic { background: color-mix(in srgb, var(--sk) 25%, #2E2C28); }
-html.dark .sk-chk:not(.on):not(.sk-cal) { border-color: rgba(255,255,255,0.3); }
-html.dark .sk-badge { background: rgba(255,255,255,0.1); color: rgba(237,234,226,0.8); }
-html.dark .sk-badge.urgent { background: rgba(214,69,69,0.25); color: #F4A39E; }
-html.dark .sk-badge.warn { color: #E9C46A; }
-html.dark .sk-badge.ok { color: #9FD3BE; }
 html.dark .fm-tile { filter: brightness(0.82) contrast(1.05); }

@@ -112,8 +112,8 @@ Trykk på et bilde for å åpne det i full størrelse.
 - 💶 **Økonomi** – utgifter, budsjett, kasser med oppgjør, kontrakter med oppsigelsesfrister, lommepenger. Kontoutskrifter kan importeres som CSV: inntekter og utgifter gjenkjennes og kategoriseres automatisk; lignende eksisterende posteringer (samme beløp innen 7 dager) vises slik at du kan importere eller ignorere dem, og du kan velge en periode fra filen.
 - 👨‍👩‍👧 **Familie** – nødkort, posisjon, SOS, «På vei hjem», kjæledyr, skole og barnehage
 - 🏠 **Hjem og kjøretøy** – måleravlesninger, kostnader, feil og mangler, biler med drivstoff og EU-kontroll, smarthjem
-- 🎙️ **Stemmestyring** – «Hei Siri, pinn»: sett noe på handlelisten, les den opp, opprett oppgaver, hør dagens program (Siri svarer foreløpig på engelsk)
-- 💬 **Chat** – familie- og privatchat med ende-til-ende-kryptering, push-varsler og lesebekreftelser
+- 🎙️ **Stemmestyring** 🔌 – «Hei Siri, pinn»: sett noe på handlelisten, les den opp, opprett oppgaver, hør dagens program (Siri svarer foreløpig på engelsk)
+- 💬 **Chat** 🔌 – familie- og privatchat med ende-til-ende-kryptering, push-varsler og lesebekreftelser
 - 🔔 **Varsler** – personlige push-varsler på iPhone, iPad og Android samt en klokke som samler alle endringer i familien
 - 🔌 **Tillegg** – ekstra funksjoner du slår på under Innstillinger → Tillegg. Administratorer velger for hele installasjonen; tillegg lastes ned kontrollert fra GitHub, kan holde seg oppdatert selv, og når du slår et av, spør pinn. om dataene skal bli eller slettes (først med sikkerhetskopi). Også oppslagstavle, chat, året som var, stemmestyring og widgeter, skole og barnehage, kjæledyr, kjøretøy, posisjon, utlån, datoavstemning, barneside og stjerner, helse, hjem, sikkerhet og baby er tillegg – slå av det du ikke trenger. Vil du lage et selv? → [veiledning for tillegg](addons/README.md) (på engelsk)
 - 🔒 Enkeltmenyer kan låses med Face ID, fingeravtrykk eller PIN.

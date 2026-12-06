@@ -112,8 +112,8 @@ Tik op een plaatje om het op volledige grootte te openen.
 - 💶 **Financiën** – uitgaven, budget, kassen met verrekening, contracten met opzegtermijnen, zakgeld. Bankafschriften kunnen als CSV worden geïmporteerd: inkomsten en uitgaven worden herkend en gecategoriseerd; vergelijkbare bestaande boekingen (zelfde bedrag binnen 7 dagen) worden getoond om te importeren of te negeren, en je kunt een periode uit het bestand kiezen.
 - 👨‍👩‍👧 **Gezin** – noodpassen, locatie, SOS, “Ik ga naar huis”, huisdieren, school en opvang
 - 🏠 **Huis & voertuigen** – meterstanden, kosten, renovatie, auto’s met tanken en APK, slim huis
-- 🎙️ **Spraakbesturing** – “Hé Siri, pinn”: toevoegen aan de boodschappenlijst, voorlezen, taken maken, horen wat er vandaag op het programma staat (met de app in het Nederlands antwoordt Siri voorlopig nog in het Engels)
-- 💬 **Chat** – gezins- en privéchat, end-to-end versleuteld, met push en leesvinkjes
+- 🎙️ **Spraakbesturing** 🔌 – “Hé Siri, pinn”: toevoegen aan de boodschappenlijst, voorlezen, taken maken, horen wat er vandaag op het programma staat (met de app in het Nederlands antwoordt Siri voorlopig nog in het Engels)
+- 💬 **Chat** 🔌 – gezins- en privéchat, end-to-end versleuteld, met push en leesvinkjes
 - 🔔 **Meldingen** – persoonlijke pushberichten op iPhone, iPad en Android en een meldingenbel met alle wijzigingen in het gezin
 - 🔌 **Add-ons** – extra functies die je inschakelt via Instellingen → Add-ons. Beheerders kiezen voor de hele installatie; add-ons komen gecontroleerd van GitHub, kunnen zichzelf bijwerken, en bij uitschakelen vraagt pinn. of de gegevens blijven of weg mogen (eerst met een back-up). Ook prikbord, chat, jaaroverzicht, spraakbediening & widgets, school & opvang, huisdieren, voertuigen, locatie, uitleen, datumstemmingen, kinderpagina & sterren, gezondheid, thuis, beveiliging en baby zijn add-ons – schakel uit wat je niet nodig hebt. Zelf een add-on bouwen? → [add-on-handleiding](addons/README.md) (Engels)
 - 🔒 Afzonderlijke menu's kunnen worden vergrendeld met Face ID, vingerafdruk of pincode.

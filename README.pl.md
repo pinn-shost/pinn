@@ -112,8 +112,8 @@ Dotknij obrazu, aby otworzyć go w pełnym rozmiarze.
 - 💶 **Finanse** – wydatki, budżet, kasy z rozliczeniami, umowy z terminami wypowiedzenia, kieszonkowe. Wyciągi bankowe można importować jako CSV: przychody i wydatki są rozpoznawane i kategoryzowane automatycznie; podobne, już wpisane operacje (ta sama kwota w ciągu 7 dni) są pokazywane do zaimportowania lub pominięcia, a można też wybrać okres z pliku.
 - 👨‍👩‍👧 **Rodzina** – karty awaryjne, lokalizacja, SOS, „Wracam do domu”, zwierzęta domowe, szkoła i opieka
 - 🏠 **Dom i pojazdy** – odczyty liczników, koszty, remonty, samochody z paliwem i przeglądami, inteligentny dom
-- 🎙️ **Sterowanie głosem** – „Hey Siri, pinn”: dodaj do listy zakupów, przeczytaj na głos, utwórz zadanie, posłuchaj dzisiejszego planu (gdy aplikacja jest po polsku, Siri na razie odpowiada po angielsku)
-- 💬 **Czat** – czat rodzinny i prywatny, szyfrowany end-to-end, z powiadomieniami push i potwierdzeniem odczytu
+- 🎙️ **Sterowanie głosem** 🔌 – „Hey Siri, pinn”: dodaj do listy zakupów, przeczytaj na głos, utwórz zadanie, posłuchaj dzisiejszego planu (gdy aplikacja jest po polsku, Siri na razie odpowiada po angielsku)
+- 💬 **Czat** 🔌 – czat rodzinny i prywatny, szyfrowany end-to-end, z powiadomieniami push i potwierdzeniem odczytu
 - 🔔 **Powiadomienia** – osobiste powiadomienia push na iPhonie, iPadzie i Androidzie oraz dzwonek powiadomień ze wszystkimi zmianami w rodzinie
 - 🔌 **Dodatki** – dodatkowe funkcje, które włączasz w Ustawienia → Dodatki. Administratorzy wybierają dla całej instalacji; dodatki pobierają się sprawdzone z GitHuba, mogą same się aktualizować, a przy wyłączaniu pinn. pyta, czy dane zostają, czy mają zostać usunięte (wcześniej kopia zapasowa). Tablica, czat, podsumowanie roku, sterowanie głosem i widżety, szkoła i przedszkole, zwierzęta, pojazdy, lokalizacja, pożyczki, głosowanie nad terminem, strona dla dzieci z gwiazdkami, zdrowie, dom, bezpieczeństwo oraz niemowlę też są dodatkami – wyłącz to, czego nie potrzebujesz. Chcesz napisać własny? → [przewodnik po dodatkach](addons/README.md) (po angielsku)
 - 🔒 Poszczególne menu można zablokować przez Face ID, odcisk palca lub PIN.

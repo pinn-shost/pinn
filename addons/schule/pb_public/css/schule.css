@@ -56,3 +56,15 @@
 .kid-hw-row.done .kid-hw-chk { background: #2F9E5B; border-color: #2F9E5B; }
 .kid-hw-t { font-size: 16px; line-height: 1.3; }
 .kid-hw-row.done .kid-hw-t { text-decoration: line-through; opacity: .55; }
+
+/* ---- moved from pinn. in 1.183.0 (were in the css of the core until 1.182) ---- */
+/* from css/familie.css */
+html.dark .sk-slot b, html.dark .sk-daywho { color: rgba(237,234,226,0.75); }
+html.dark .sk-alert, html.dark .sk-daygrid > div, html.dark .sk-cell { background: rgba(255,255,255,0.06); }
+html.dark .sk-cell.has { background: color-mix(in srgb, var(--sk) 30%, #2E2C28); color: #F3F0E8; }
+html.dark .sk-hero-ic { background: color-mix(in srgb, var(--sk) 25%, #2E2C28); }
+html.dark .sk-chk:not(.on):not(.sk-cal) { border-color: rgba(255,255,255,0.3); }
+html.dark .sk-badge { background: rgba(255,255,255,0.1); color: rgba(237,234,226,0.8); }
+html.dark .sk-badge.urgent { background: rgba(214,69,69,0.25); color: #F4A39E; }
+html.dark .sk-badge.warn { color: #E9C46A; }
+html.dark .sk-badge.ok { color: #9FD3BE; }

@@ -1,6 +1,6 @@
 {
   "id": "ortung",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "minCore": "1.175.0",
   "icon": "📍",
   "name": {
@@ -54,6 +54,9 @@
       "js/heimweg.js",
       "js/ortung.js"
     ],
+    "css": [
+      "css/ortung.css"
+    ],
     "i18n": [
       "ortung"
     ],
@@ -95,6 +98,10 @@
     {
       "path": "pb_hooks/wobistdu.pb.js",
       "sha256": "a190a17cc2b26432d88cddb8d1531f11abc8bcb601fb93640facaa9f5a0351e0"
+    },
+    {
+      "path": "pb_public/css/ortung.css",
+      "sha256": "df570fda54008b67959b8bd5eabbf2868075320e4097481a66f75c6ef9d8a6f4"
     },
     {
       "path": "pb_public/i18n/ortung.cs.js",

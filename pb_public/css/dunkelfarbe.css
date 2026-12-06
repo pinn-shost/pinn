@@ -74,16 +74,10 @@ html.dark .sk-chk.on {
   box-shadow: none;
 }
 html.dark .task-toggle-done.bg-pine svg, html.dark .shopping-item-row .bg-pine svg { stroke: #1B1B18; }
-/* Pets: "done" button next to a care task and the finished slot */
-html.dark .pt-done-btn { color: var(--dk-gold); border-color: var(--dk-gold); }
-html.dark .pt-done-btn:hover, html.dark .pt-done-btn:active { background: var(--dk-gold); color: #1B1B18; }
-html.dark .pt-slot.done { border-color: var(--dk-gold-line); background: var(--dk-gold-soft); }
-html.dark .pt-slot.done .pt-slot-ic, html.dark .pt-stat.ok { color: var(--dk-gold); }
 /* Health: check boxes in the check-up lists */
 html.dark .hp-tick input, html.dark .fz-check input, html.dark .vt-check, html.dark .chat-switch input,
 html.dark .chat-group-row input, html.dark .kid-sun-opt input, html.dark .fin-scope-opt input[type="radio"],
 html.dark .sm-opt input { accent-color: var(--dk-gold); }
-html.dark .hp-block.on { border-color: var(--dk-gold-line); color: var(--dk-gold); }
 
 /* ---------- Grey text that had no dark rule (was dark grey on dark = unreadable) ---------- */
 html.dark .text-ink\/20, html.dark .text-ink\/45, html.dark .text-ink\/55 { color: rgba(237, 234, 226, 0.72) !important; }
@@ -111,15 +105,6 @@ html.dark .hh-row {
 }
 html.dark .hh-row:hover { background: color-mix(in srgb, var(--rc, #888) 50%, #242320) !important; }
 html.dark .hh-row .text-ink\/30 { color: rgba(237, 234, 226, 0.7) !important; }
-
-/* ---------- Chat ---------- */
-html.dark .chat-banner { background: rgba(233, 196, 106, 0.16); color: #EDEAE2; border-bottom-color: rgba(255, 255, 255, 0.12); }
-html.dark .chat-banner.warn { background: rgba(214, 69, 69, 0.22); color: #EDEAE2; }
-html.dark .chat-empty { background: rgba(233, 196, 106, 0.14); color: #EDEAE2; border: 1px solid rgba(233, 196, 106, 0.3); }
-html.dark .chat-attach { color: #fff; }
-/* Notes such as "message deleted": italic and set apart from normal messages by colour */
-html.dark .chat-text.chat-muted { color: #D8C48C; font-style: italic; }
-html.dark .chat-row.mine .chat-text.chat-muted { color: #E9D9A6; }
 
 /* ---------- Pantry: "on the list" tag ---------- */
 html.dark .bg-pine\/10.text-pine { background: var(--dk-gold-soft) !important; color: var(--dk-gold) !important; }

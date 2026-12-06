@@ -1,6 +1,6 @@
 {
   "id": "haustiere",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "minCore": "1.173.0",
   "icon": "🐾",
   "name": {
@@ -79,7 +79,7 @@
     },
     {
       "path": "pb_public/css/haustiere.css",
-      "sha256": "bd98feb5f794aba1f7480cd38f9fc8f3d62e3ec9cd409d6a68c7004a5c474b51"
+      "sha256": "890d2be4fd6fcbd65d81e65b0f503a73443c4345df21ea2ab301c3c7ad16589e"
     },
     {
       "path": "pb_public/i18n/haustiere.cs.js",

@@ -43,22 +43,24 @@ const LANGS = ["de", "en", "fr", "es", "it", "pt", "zh", "ja", "ko", "ru", "nl",
 // happen (Docker image, a package without the folder), the server installs them from the catalogue (cron, every 2 minutes).
 //   files        paths the function had in the core - the add-on may overwrite them (they were never files of the add-on before)
 //   collections  collections the add-on creates itself from now on (left out of the check of schema step 1, pinn-schema.js)
+// minVersion (since 1.183.0): the oldest version of the add-on that fits this core (e.g. styles that left the css of the core). An
+// installed, switched-on add-on below it is fetched from GitHub like a pending install – also when its automatic updates are off.
 const CARVED = [
     { id: "pinnwand", since: "1.172.0", files: ["pb_public/js/pinnwand.js", "pb_public/css/pinnwand.css", "pb_hooks/pinnwand.pb.js", "pb_hooks/pinn-pinnwand.js"],
         collections: ["pinnwand_bilder"] },
-    { id: "chat", since: "1.172.0", files: ["pb_public/js/chat.js", "pb_public/js/chatmedien.js", "pb_public/js/chatstimme.js", "pb_public/js/chatextras.js",
+    { id: "chat", since: "1.172.0", minVersion: "1.0.1", files: ["pb_public/js/chat.js", "pb_public/js/chatmedien.js", "pb_public/js/chatstimme.js", "pb_public/js/chatextras.js",
         "pb_public/js/chatgruppen.js", "pb_public/css/chat.css", "pb_hooks/chat.pb.js", "pb_hooks/pinn-chat.js"], collections: [] },
     { id: "rueckblick", since: "1.172.0", files: [], collections: [] },
     { id: "sprache", since: "1.172.0", files: ["pb_public/js/sprachsteuerung.js", "pb_hooks/sprache.pb.js", "pb_hooks/pinn-sprache.js"],
         collections: ["sprache_zugaenge"] },
     // since 1.173.0: School & daycare (was part of js/familie.js) and Pets (js/familie.js + two hooks)
-    { id: "schule", since: "1.173.0", files: [], collections: [] },
-    { id: "haustiere", since: "1.173.0", files: ["pb_hooks/haustiere.pb.js", "pb_hooks/pinn-haustiere.js"], collections: [] },
+    { id: "schule", since: "1.173.0", minVersion: "1.0.1", files: [], collections: [] },
+    { id: "haustiere", since: "1.173.0", minVersion: "1.0.1", files: ["pb_hooks/haustiere.pb.js", "pb_hooks/pinn-haustiere.js"], collections: [] },
     // since 1.174.0: Vehicles (js/fahrzeuge.js and js/kennzeichen.js; the data stays in the finance data of pinn.)
-    { id: "fahrzeuge", since: "1.174.0", files: ["pb_public/js/fahrzeuge.js", "pb_public/js/kennzeichen.js"], collections: [] },
+    { id: "fahrzeuge", since: "1.174.0", minVersion: "1.0.1", files: ["pb_public/js/fahrzeuge.js", "pb_public/js/kennzeichen.js"], collections: [] },
     // since 1.175.0: Location (js/familie.js, js/hinweise.js, js/wobistdu.js and four hooks; the SOS, the map tiles and the address
     // search stay in the core: pinn-sos.js, pinn-karte.js)
-    { id: "ortung", since: "1.175.0", files: ["pb_public/js/wobistdu.js", "pb_hooks/ortung.pb.js", "pb_hooks/pinn-ortung.js",
+    { id: "ortung", since: "1.175.0", minVersion: "1.0.1", files: ["pb_public/js/wobistdu.js", "pb_hooks/ortung.pb.js", "pb_hooks/pinn-ortung.js",
         "pb_hooks/wobistdu.pb.js", "pb_hooks/pinn-wobistdu.js"], collections: ["ortung"] },
     // since 1.176.0: Lending and Date polls (one script and two hooks each; the data stays in the family data of pinn.)
     { id: "ausleihe", since: "1.176.0", files: ["pb_public/js/ausleihe.js", "pb_hooks/ausleihe.pb.js", "pb_hooks/pinn-ausleihe.js"], collections: [] },
@@ -66,11 +68,11 @@ const CARVED = [
         collections: [] },
     // since 1.177.0: the kids' page with stars & rewards (three scripts; the data of the members, pocket money and the
     // protection of "kids' page only" profiles stay in pinn.)
-    { id: "kinder", since: "1.177.0", files: ["pb_public/js/kinderseite.js", "pb_public/js/kinderroutine.js", "pb_public/js/sterne.js"],
+    { id: "kinder", since: "1.177.0", minVersion: "1.0.1", files: ["pb_public/js/kinderseite.js", "pb_public/js/kinderroutine.js", "pb_public/js/sterne.js"],
         collections: [] },
     // since 1.178.0: Health (the health page per person, its shortcuts and push reminders, collection "gesundheit"; the emergency
     // pass, the emergency numbers and the push texts stay in pinn.)
-    { id: "gesundheit", since: "1.178.0", files: ["pb_public/js/gesundheit.js", "pb_public/css/gesundheit.css", "pb_hooks/gesundheit.pb.js",
+    { id: "gesundheit", since: "1.178.0", minVersion: "1.0.1", files: ["pb_public/js/gesundheit.js", "pb_public/css/gesundheit.css", "pb_hooks/gesundheit.pb.js",
         "pb_hooks/pinn-gesundheit.js"], collections: ["gesundheit"] },
     // since 1.179.0: Home (the page "Zuhause" with homes, defects, costs, meters, maintenance and garden; the data stays in the finance and
     // family data of pinn., home address, weather and the smart home connection stay in the core)
@@ -739,6 +741,19 @@ function cron() {
         if (Date.now() - last < 10 * 60000) return;
         storeSet(key, Date.now());
         try { install(id, { auto: true }); n++; } catch (e) { console.log("[Add-ons] \"" + id + "\" could not be installed yet: " + e.message); }
+    });
+    // add-ons that this core needs in a newer version (minVersion in CARVED)
+    CARVED.forEach(c => {
+        if (!c.minVersion || pending.indexOf(c.id) >= 0) return;
+        const a = st.addons[c.id];
+        if (!a || a.an === false || a.quelle === "lokal") return;
+        const m = readManifest(c.id);
+        if (!m || cmp(m.version, c.minVersion) >= 0) return;
+        const key = "pinnAddonTry:" + c.id;
+        const last = Number(storeGet(key)) || 0;
+        if (Date.now() - last < 10 * 60000) return;
+        storeSet(key, Date.now());
+        try { install(c.id, { auto: true }); n++; } catch (e) { console.log("[Add-ons] \"" + c.id + "\" " + m.version + " is too old for this pinn. (needs " + c.minVersion + "), update failed: " + e.message); }
     });
     const h = new Date().getHours();
     const today = new Date().toISOString().slice(0, 10);

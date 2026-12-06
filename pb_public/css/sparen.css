@@ -27,4 +27,3 @@ html.dark .fin-depot-tag.out { background: rgba(255,255,255,0.10); color: rgba(2
 .kid-money-sub { font-size: clamp(15px, 4vw, 18px); font-weight: 600; opacity: .7; margin-top: 2px; }
 .kid-money-bal { font-size: clamp(17px, 4.6vw, 21px); font-weight: 700; margin-top: 6px; }
 .kid-money-bal b { color: #1F9D55; }
-.kid-empty .kid-money { margin-top: 28px; text-align: left; }

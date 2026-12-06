@@ -29,10 +29,7 @@ html.dark .hh-rotate { background: rgba(255,255,255,.05); }
 .kid-chip-hit { position: relative; display: inline-flex; padding: 6px; margin: -6px; border-radius: 9999px; cursor: pointer; }
 .kid-chip-badge { position: absolute; right: 1px; bottom: 1px; font-size: 11px; line-height: 1; pointer-events: none; animation: kidTwinkle 2.4s ease-in-out infinite; }
 @keyframes kidBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
-@keyframes kidFloat { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(12px, -10px); } }
 @keyframes kidPop { 0% { transform: scale(1); } 30% { transform: scale(1.12) rotate(-3deg); } 60% { transform: scale(.95) rotate(2deg); } 100% { transform: scale(1); } }
-@keyframes kidWiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
-@keyframes kidStarPop { 0% { transform: scale(.3); } 60% { transform: scale(1.5); } 100% { transform: scale(1); } }
 @keyframes kidTwinkle { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .55; transform: scale(.8); } }
 @media (prefers-reduced-motion: reduce) {
   .kid-deco span, .kid-avatar, .kid-empty-emoji, .kid-chip-badge { animation: none !important; }

@@ -119,11 +119,6 @@ html.cur-before input:has(+ .cur-sym) { order: 2; }
 html.cur-before .cur-sym.ml-1 { margin-left: 0; margin-right: 0.25rem; }
 html.cur-before .fz-unit > span.cur-sym { right: auto; left: 0.65rem; }
 html.cur-before .fz-unit:has(> span.cur-sym) > input { padding-right: 0.75rem; padding-left: 2.9rem; }
-
-/* Kids page: sun times */
-.kid-sun-opt { display: flex; align-items: flex-start; gap: 0.5rem; font-size: 0.78rem; margin: 0.2rem 0 1.1rem; cursor: pointer; }
-.kid-sun-opt input { margin-top: 0.15rem; accent-color: var(--c-pine); }
-.kid-sun-opt small { display: block; font-size: 0.7rem; opacity: 0.5; }
 .kid-sun { margin-top: 0.9rem; font-size: 0.85rem; font-weight: 600; opacity: 0.75; text-align: center; }
 html.dark .ov-weather-day { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.1); }
 html.dark .ov-weather-day.is-today { background: color-mix(in srgb, var(--c-pine) 28%, transparent); border-color: color-mix(in srgb, var(--c-pine) 60%, transparent); }

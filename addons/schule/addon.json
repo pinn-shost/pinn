@@ -1,6 +1,6 @@
 {
   "id": "schule",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "minCore": "1.173.0",
   "icon": "🎒",
   "name": {
@@ -69,7 +69,7 @@
   "files": [
     {
       "path": "pb_public/css/schule.css",
-      "sha256": "e4a3bc3f2e70e175887fe2a6355eee2ea6549196d8ee9969d69b21bd64196d17"
+      "sha256": "9e656f53aec979217341b475761e5994230c0a470cc0be246e2cee3aad9091c7"
     },
     {
       "path": "pb_public/i18n/schule.cs.js",

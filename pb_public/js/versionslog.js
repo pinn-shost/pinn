@@ -22,6 +22,13 @@
    ========================================================== */
 const PINN_CHANGELOG = [
   {
+    v: '1.183', datum: '06.12.2026', titel: 'Aufgeräumt',
+    punkte: [
+      ['info', 'Aufgeräumt: Die letzten Stile von Chat, Fahrzeugen, Gesundheit, Haustieren, Kinderseite, Ortung sowie Schule & Kita lagen noch in pinn. selbst und sind jetzt in den Add-ons. pinn. wird dadurch etwas kleiner, und wer ein Add-on ausschaltet, lädt seine Stile nicht mehr mit. Die passenden Add-on-Versionen (1.0.1) holt pinn. nach dem Update von selbst – auch wenn „Automatisch aktuell halten“ aus ist.'],
+      ['info', 'Kleinigkeiten: Die READMEs kennzeichnen Funktionen, die Add-ons sind, mit 🔌 und nennen beim Datenschutz auch die automatischen Add-on-Updates.'],
+    ],
+  },
+  {
     v: '1.182', datum: '05.12.2026', titel: 'Eigener Kalender-Server (CalDAV)',
     punkte: [
       ['neu', 'Neu: Kalender vom eigenen CalDAV-Server – z. B. Baïkal, Radicale oder Nextcloud. Unter Einstellungen → Kalender → Kalender hinzufügen gibt es neben iCloud und Google jetzt „CalDAV“: Serveradresse, Benutzername und Passwort eintragen, dann je Kalender „Für mich“ oder „Familie“ anhaken. Termine kommen alle 15 Minuten (und bei „Jetzt aktualisieren“) in pinn. an; Anlegen, Ändern und Löschen gehen direkt an den Server. Jedes Profil kann ein eigenes CalDAV-Konto verbinden.'],

@@ -22,6 +22,7 @@ of the notices at the top (`hwLayout`, `hwBannerOffset` in `js/hinweise.js`).
 | `pb_public/js/heimweg.js` | way home (banner, popup, SOS countdown, bell section), shopping notice ("Going shopping?") – adds `#hwOverlay`, `#hwBanner`, `#lpBanner` |
 | `pb_public/js/laeden.js` | addresses of the shopping lists (block `#shoppingListAddrBlock` of the core), offline queue, planned shopping trips |
 | `pb_public/js/wobistdu.js` | "Where are you?" in the app |
+| `pb_public/css/ortung.css` | styles of the way home, the location tiles, "Where are you?", the map slot and the setup steps (since 1.0.1; until then in the css of pinn.) |
 | `pb_public/i18n/ortung.<code>.js` | texts in all 20 languages (keys `loc.*`, `wb.*`, `bell.hw.*`, `bell.shop.*`, `shop.addr.*`, `family.*` of the location …) |
 | `VERSION` | version |
 
@@ -91,3 +92,6 @@ Reserved names: add-on id `ortung`, tab `ortung` of the family page, collection 
 - **Pets** (`haustiere` 1.0.0): the GPS tracker of a pet – `famDevice`, `famDevices`, `famIsLive`, `famPlace`, `famShowOnMap`, only after
   `famOrtungAllowed()` of the core (false without this add-on).
 - **Chat** (`chat` 1.0.0): a location in a message – `famPlaces`, `famShowPoint` (with `typeof` checks).
+
+## History
+- 1.0.1 (pinn. 1.183.0): its styles that were still in the css of pinn. are now in the add-on – way home, location tiles, "Where are you?", map slot and setup steps (css/hinweise.css, css/notfall.css, css/familienkachel.css, css/glocke.css) – new file css/ortung.css. pinn. 1.183.0 and newer no longer have them and fetch this version by themselves (`minVersion` in `CARVED`).

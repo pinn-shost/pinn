@@ -1,6 +1,6 @@
 {
   "id": "chat",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "minCore": "1.172.0",
   "icon": "💬",
   "name": {
@@ -97,7 +97,7 @@
     },
     {
       "path": "pb_public/css/chat.css",
-      "sha256": "b2288d362ec7bb9beb9ec31e90f11e096374141a555916149923aa7a528e1eca"
+      "sha256": "7d8f66697205cf6e76582136cc2bda770354013cec7e5a16f9472e8ec3dd8e98"
     },
     {
       "path": "pb_public/i18n/chat.cs.js",

@@ -47,9 +47,6 @@
 .pn-art .pn-scale { stroke: #fff; stroke-width: 1; }
 .pn-sp-reptil .pn-art { opacity: .3; }
 
-/* Empty pet page: the row of animals no longer hops */
-.pt-empty-paws span { animation: none !important; }
-
 html.dark .fam-band.pn-band { --pn-a: color-mix(in srgb, var(--fz, var(--c-pine)) 62%, #0C1216); --pn-b: color-mix(in srgb, var(--fz, var(--c-pine)) 40%, color-mix(in srgb, var(--pn-tint, #5FB3A8) 70%, #0C1216)); }
 @media (prefers-reduced-motion: reduce) { .pn-blob, .pn-wave { animation: none !important; } }
 

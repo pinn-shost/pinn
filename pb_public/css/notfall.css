@@ -37,11 +37,8 @@
 .sos-below:empty { display: none; }
 .fam-chip-row { display: flex; align-items: center; gap: 6px; overflow-x: auto; padding-bottom: 8px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
 .fam-chip-row::-webkit-scrollbar { display: none; }
-.fam-sel { flex-shrink: 0; border: 1px solid rgba(37,35,31,0.15); border-radius: 9999px; padding: 4px 8px; font-size: 12px; background: #fff; color: inherit; max-width: 11rem; }
-.fam-map-slot { position: relative; height: 340px; border-radius: 14px; overflow: hidden; background: #E8E4DA; }
 .fam-map-host { position: absolute; inset: 0; }
-@media (max-width: 640px) { .fam-map-slot { height: 300px; } }
-.fam-info { margin-top: 10px; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, var(--c-pine) 6%, transparent); border: 1px solid color-mix(in srgb, var(--c-pine) 18%, transparent); }
+
 .fam-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
 .fam-row + .fam-row { border-top: 1px solid rgba(37,35,31,0.08); }
 .fam-k { width: 38%; max-width: 10rem; flex-shrink: 0; font-size: 12px; color: rgba(37,35,31,0.5); align-self: flex-start; padding-top: 1px; }

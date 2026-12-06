@@ -111,8 +111,8 @@ Tryck på en bild för att öppna den i full storlek.
 - 💶 **Ekonomi** – utgifter, budget, kassor med utjämning, avtal med uppsägningstider, fickpengar. Kontoutdrag kan importeras som CSV: inkomster och utgifter känns igen och kategoriseras automatiskt; liknande befintliga poster (samma belopp inom 7 dagar) visas så att du kan importera eller ignorera dem, och du kan välja en period ur filen.
 - 👨‍👩‍👧 **Familj** – nödkort, position, SOS, ”På väg hem”, husdjur, skola och förskola
 - 🏠 **Hem och fordon** – mätaravläsningar, kostnader, brister, bilar med bränsle och besiktning, smarta hem
-- 🎙️ **Röststyrning** – ”Hey Siri, pinn”: lägga till på inköpslistan, läsa upp den, skapa uppgifter, höra dagens program (Siri svarar än så länge på engelska)
-- 💬 **Chatt** – familje- och privatchatt med end-to-end-kryptering, push-aviseringar och läskvitton
+- 🎙️ **Röststyrning** 🔌 – ”Hey Siri, pinn”: lägga till på inköpslistan, läsa upp den, skapa uppgifter, höra dagens program (Siri svarar än så länge på engelska)
+- 💬 **Chatt** 🔌 – familje- och privatchatt med end-to-end-kryptering, push-aviseringar och läskvitton
 - 🔔 **Aviseringar** – personliga push-meddelanden på iPhone, iPad och Android samt en klocka som samlar alla ändringar i familjen
 - 🔌 **Tillägg** – extra funktioner som du slår på under Inställningar → Tillägg. Administratörer väljer för hela installationen; tillägg hämtas kontrollerade från GitHub, kan hålla sig uppdaterade själva, och när du stänger av frågar pinn. om data ska vara kvar eller tas bort (först med säkerhetskopia). Även anslagstavla, chatt, årets sammanfattning, röststyrning och widgetar, skola och förskola, husdjur, fordon, position, utlåning, datumomröstning, barnsida och stjärnor, hälsa, hem, säkerhet samt bebis är tillägg – stäng av det du inte behöver. Vill du bygga ett själv? → [guide för tillägg](addons/README.md) (på engelska)
 - 🔒 Enskilda menyer kan låsas med Face ID, fingeravtryck eller PIN.

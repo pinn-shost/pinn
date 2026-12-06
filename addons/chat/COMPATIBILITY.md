@@ -55,3 +55,4 @@ im selben Schritt das Chat-Add-on anpassen (neue Add-on-Version, neuer Release `
 ## History
 - until pinn. 1.171: part of the core (since 1.127.0).
 - 1.0.0 (pinn. 1.172.0): own add-on; registration in `chatstart.js`, texts in 20 languages of its own.
+- 1.0.1 (pinn. 1.183.0): its styles that were still in the css of pinn. are now in the add-on – dark-mode rules of the chat (css/dunkelfarbe.css). pinn. 1.183.0 and newer no longer have them and fetch this version by themselves (`minVersion` in `CARVED`).

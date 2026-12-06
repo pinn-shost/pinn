@@ -52,3 +52,6 @@ night of the scenes: `fzSceneIsNight` in `js/banner.js`, own banner: `bwBand`, `
 ## Faustregel (Deutsch)
 pinn. darf sich frei weiterentwickeln, solange die Namen und Bauteile aus Abschnitt 1–4 bleiben. Wird eins davon umbenannt oder entfernt,
 im selben Schritt das Add-on „Fahrzeuge“ anpassen (neue Add-on-Version, neuer Release `addon-fahrzeuge-<Version>`).
+
+## History
+- 1.0.1 (pinn. 1.183.0): its styles that were still in the css of pinn. are now in the add-on – month/year field and car picture (css/fahrzeuge.css). pinn. 1.183.0 and newer no longer have them and fetch this version by themselves (`minVersion` in `CARVED`).

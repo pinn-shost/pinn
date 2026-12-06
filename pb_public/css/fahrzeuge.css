@@ -25,7 +25,6 @@
 .fz-hero-icon { position: absolute; left: 18px; top: 46px; width: 72px; height: 72px; border-radius: 22px; display: grid; place-items: center; font-size: 40px; line-height: 1; background: #fff; box-shadow: 0 4px 14px rgba(0,0,0,0.12); z-index: 1; }
 .fz-hero-icon > span { display: inline-block; animation: kidBob 3.4s ease-in-out infinite; }
 .fz-hero-body { padding: 34px 16px 16px; }
-.fz-car { line-height: 1; }
 /* Night only: soft light cone in front (yellowish, the figures face left) and a red glow at the back */
 .fz-car > span, .hs-car > span { position: relative; display: inline-block; }
 .is-night .fz-car > span::before, .is-night .hs-car > span::before { content: ''; position: absolute; right: 88%; top: 38%; width: 1.5em; height: .8em; pointer-events: none; background: radial-gradient(ellipse at 100% 50%, rgba(255,224,130,.7) 0%, rgba(255,224,130,.28) 45%, transparent 75%); }
@@ -73,12 +72,6 @@ select.fz-in { font-size: 0.875rem; }
 .fz-unit { position: relative; }
 .fz-unit > input { padding-right: 3.2rem; }
 .fz-unit > span { position: absolute; right: 0.65rem; top: 50%; transform: translateY(-50%); font-size: 0.8rem; color: rgba(37,35,31,0.45); pointer-events: none; }
-.fz-ym { display: flex; align-items: center; gap: 6px; }
-.fz-ym .fz-in { text-align: center; letter-spacing: .04em; }
-.fz-ym-m { width: 3.6rem !important; flex: 0 0 auto; }
-.fz-ym-y { width: 5.2rem !important; flex: 0 0 auto; }
-.fz-ym-slash { font-size: 1.25rem; line-height: 1; color: rgba(37,35,31,0.45); user-select: none; }
-html.dark .fz-ym-slash { color: rgba(237,234,226,0.5); }
 .fz-grid2 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 0.75rem; }
 .fz-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 0.5rem; }
 .fz-field { margin-bottom: 0.75rem; min-width: 0; }

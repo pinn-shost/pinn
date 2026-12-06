@@ -113,8 +113,8 @@ Klepnutím na obrázek ho otevřeš v plné velikosti.
 - 💶 **Finance** – výdaje, rozpočet, pokladny s vyrovnáním, smlouvy s výpovědními lhůtami, kapesné. Bankovní výpisy lze importovat jako CSV: příjmy a výdaje se rozpoznají a zařadí do kategorií samy; podobné už zapsané položky (stejná částka do 7 dnů) se zobrazí k importu nebo přeskočení a lze zvolit období ze souboru.
 - 👨‍👩‍👧 **Rodina** – nouzové karty, poloha, SOS, „Jdu domů“, mazlíčci, škola a školka
 - 🏠 **Domov a vozidla** – odečty měřičů, náklady, vady, auta s palivem a STK, chytrá domácnost
-- 🎙️ **Hlasové ovládání** – „Hey Siri, pinn“: přidat na nákupní seznam, přečíst ho, vytvořit úkoly, vyslechnout si dnešek (zatím Siri odpovídá anglicky)
-- 💬 **Chat** – rodinný a soukromý chat s koncovým šifrováním, push oznámeními a potvrzením o přečtení
+- 🎙️ **Hlasové ovládání** 🔌 – „Hey Siri, pinn“: přidat na nákupní seznam, přečíst ho, vytvořit úkoly, vyslechnout si dnešek (zatím Siri odpovídá anglicky)
+- 💬 **Chat** 🔌 – rodinný a soukromý chat s koncovým šifrováním, push oznámeními a potvrzením o přečtení
 - 🔔 **Oznámení** – osobní push zprávy na iPhonu, iPadu a Androidu a zvonek, který sbírá všechny změny v rodině
 - 🔌 **Doplňky** – další funkce, které zapneš v Nastavení → Doplňky. Správci je volí pro celou instalaci, stahují se ověřené z GitHubu, mohou se samy aktualizovat a při vypnutí se pinn. zeptá, zda data zůstanou, nebo se smažou (předtím se zálohují). Také nástěnka, chat, ohlédnutí za rokem, hlasové ovládání s widgety, škola a školka, mazlíčci, vozidla, poloha, půjčky, hlasování o termínu, dětská stránka s hvězdičkami, zdraví, domov, zabezpečení a miminko jsou doplňky – co nepotřebuješ, vypneš. Chceš si doplněk napsat sám? → [návod pro doplňky](addons/README.md) (anglicky)
 - 🔒 Jednotlivá menu lze zamknout přes Face ID, otisk prstu nebo PIN.

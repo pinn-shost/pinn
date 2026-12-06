@@ -73,8 +73,6 @@
 .nt-hint-btn { flex-shrink: 0; padding: 6px 12px; border-radius: 10px; background: rgba(255,255,255,0.18); font-size: 13px; font-weight: 600; color: #fff; }
 .nt-hint-btn:hover { background: rgba(255,255,255,0.28); }
 .nt-hint-x { flex-shrink: 0; width: 28px; height: 28px; border-radius: 9999px; font-size: 20px; line-height: 1; color: rgba(255,255,255,0.75); }
-.ntl-chosen { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--c-pine) 30%, transparent); background: color-mix(in srgb, var(--c-pine) 6%, #fff); }
-.ntl-chosen.hidden { display: none; }
 html.dark .nt-bell { color: rgba(255,255,255,0.6); background: rgba(36,35,32,0.8); box-shadow: -8px 0 10px -2px rgba(36,35,32,0.7); }
 html.dark .nt-bell:hover { background: rgba(58,56,52,0.9); color: #fff; }
 html.dark .nt-act-ico { background: rgba(255,255,255,0.08); }
@@ -90,4 +88,3 @@ html.dark .nt-del { color: rgba(255,255,255,0.45); }
 html.dark .nt-del:hover { background: rgba(255,255,255,0.08); color: #fff; }
 html.dark .nt-swipe-tip { color: rgba(255,255,255,0.4); }
 html.dark .nt-pts li, html.dark .nt-empty { color: rgba(255,255,255,0.75); }
-html.dark .ntl-chosen { background: color-mix(in srgb, var(--c-pine) 14%, #2E2C28); }

@@ -68,3 +68,6 @@ Further add-ons asked with `paCall`: `school.kidHomework`, `school.homeworkOf`, 
 ## Faustregel (Deutsch)
 pinn. darf sich frei weiterentwickeln, solange die Namen und Bauteile aus Abschnitt 1–4 bleiben. Wird eins davon umbenannt oder entfernt,
 im selben Schritt das Add-on „Kinderseite & Sterne“ anpassen (neue Add-on-Version, neuer Release `addon-kinder-<Version>`).
+
+## History
+- 1.0.1 (pinn. 1.183.0): its styles that were still in the css of pinn. are now in the add-on – sun options, empty pocket money and three animations (css/wohnort.css, css/sparen.css, css/kinderaufgaben.css). pinn. 1.183.0 and newer no longer have them and fetch this version by themselves (`minVersion` in `CARVED`).
