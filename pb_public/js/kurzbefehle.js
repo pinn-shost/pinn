@@ -163,8 +163,7 @@ function kzOpenSettings() {
   if (!acc) return;
   if (currentView !== 'einstellungen') setView('einstellungen');
   kzRenderSettings();
-  if (acc.open) acc.scrollIntoView({ block: 'start', behavior: 'smooth' });
-  else acc.open = true;
+  openSettingsCard(document.getElementById('kzSettingsList') || acc); // the entry "Choose shortcuts" of the settings menu (since 1.184.0)
 }
 
 /* ---------- Actions ---------- */

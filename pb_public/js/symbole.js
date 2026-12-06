@@ -12,6 +12,7 @@
 Object.assign(WX_ICON_PATHS, {
   alarm: '<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4.2l2.6 1.6M4.6 4.6L2.8 6.4M19.4 4.6l1.8 1.8"/>',
   alert: '<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.3M12 16.3v.01" stroke-width="2"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.4a2.6 2.6 0 0 1 5 1c0 1.7-2.5 2.1-2.5 3.7M12 16.9v.01" stroke-width="2"/>', // question mark (since 1.184.0)
   apple: '<path d="M12 7.5C10 5.8 5 6.5 5 12c0 4 2.8 8.5 5.5 8.5 1 0 1-.6 1.5-.6s.5.6 1.5.6c2.7 0 5.5-4.5 5.5-8.5 0-5.5-5-6.2-7-4.5zM12 7.5c0-1.6.7-3 2.2-4"/>',
   archive: '<rect x="4" y="3.5" width="16" height="17" rx="2.2"/><path d="M4 12h16M10.5 7.8h3M10.5 16.3h3"/>',
   baby: '<circle cx="12" cy="12" r="8.5"/><path d="M9 10.5v.01M15 10.5v.01M9.7 14.4a3.4 3.4 0 0 0 4.6 0M12 3.5c1.5.2 2.3 1.2 1.8 2.4" stroke-width="1.8"/>',
@@ -205,6 +206,8 @@ var SYM_MAP = {
   '⏰': 'alarm',
   '❔': 'alert',
   '❗': 'alert',
+  '❓': 'help',
+  '❔': 'help',
   '🍅': 'apple',
   '🍊': 'apple',
   '🍋': 'apple',

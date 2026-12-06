@@ -209,42 +209,6 @@ document.getElementById('checkUpdateBtn').addEventListener('click', async () => 
   setTimeout(() => { statusEl.textContent = ''; }, 4000);
 });
 
-/* ---------- Settings: only one section open at a time ----------
-   Opening a section closes the one opened last, and the opened one slides up to the top edge with its
-   heading – the same on phone, iPad and computer. */
-(function settingsAccordionExclusive() {
-  const root = document.getElementById('settingsView');
-  if (!root) return;
-  const all = () => [...root.querySelectorAll('details.settings-accordion')];
-  all().forEach(det => det.addEventListener('toggle', () => {
-    if (!det.open) return;
-    let closedAbove = false;
-    all().forEach(o => {
-      if (o === det || !o.open) return;
-      if (o.compareDocumentPosition(det) & Node.DOCUMENT_POSITION_FOLLOWING) closedAbove = true;
-      o.open = false;
-    });
-    // wait two frames until the previous section has finished collapsing in the layout
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      det.scrollIntoView({ block: 'start', behavior: closedAbove ? 'auto' : 'smooth' });
-    }));
-  }));
-  // Since 1.164.0: cards inside a card (Admin → Profiles, Security, System, Dashboard …) behave the same within their
-  // list – opening one closes its open neighbour. "toggle" does not bubble, so it is caught on the way down.
-  root.addEventListener('toggle', (ev) => {
-    const det = ev.target;
-    if (!det || !det.classList || !det.classList.contains('set-nest') || !det.open || !det.parentElement) return;
-    let closedAbove = false;
-    [...det.parentElement.children].forEach(o => {
-      if (o === det || !o.classList.contains('set-nest') || !o.open) return;
-      if (o.compareDocumentPosition(det) & Node.DOCUMENT_POSITION_FOLLOWING) closedAbove = true;
-      o.open = false;
-    });
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      det.scrollIntoView({ block: 'start', behavior: closedAbove ? 'auto' : 'smooth' });
-    }));
-  }, true);
-})();
 
 // Marks this file as loaded – the start check in index.html reports missing app files
 (window.PINN_PARTS = window.PINN_PARTS || []).push('fehlerprotokoll');

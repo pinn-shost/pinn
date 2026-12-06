@@ -117,7 +117,7 @@ Everything you can register:
 | `shortcuts` `[{ id, label(), c: [colour, colour], g: '<svg paths>', view, group, available(), run(), sheet(), sheetWire(root, close), badge(), open(), guests }]` | shortcuts (with an optional quick window); since pinn. 1.178.0 also `badge()` = small text under the icon, `open()` = button "Open" of the quick window, `guests: false` = not for guest accounts; a shortcut with a `group` of pinn. stands with that group |
 | `search(words, q)` → `[{ icon, title, sub, hay, run }]` | hits of the search |
 | `notices()` → `[{ key, icon, title, text, when, run }]` | entries of the bell |
-| `settings` `[{ id, icon, title(), subtitle(), admin, after, render(body) }]` | own cards in the settings |
+| `settings` `[{ id, icon, title(), subtitle(), admin, render(body), group, section, keywords }]` | own cards in the settings. Since pinn. 1.184.0 the settings page is a menu: `group` = where the card stands (one of `pinnAddon.settingsGroups`: `profil`, `aussehen`, `start`, `mitteilungen`, `familie`, `alltag`, `haus`, `verwaltung`, `hilfe`; without it: "More add-ons"), `section` = sub heading (text or function; the same text as a heading of pinn. shares it), `keywords` = `[words]` for the search of the settings page. `pinnAddon.openSettings('paSet_<id>_<card id>')` opens the page at your card (`after` is no longer needed) |
 | `lockSubs` `[[area id, label()]]` | parts of the page that can be locked (menu lock) |
 | `taskAction(task)` → `{ run }` \| `null` | "tick off with an input" for tasks the add-on created |
 | `link(params)` → `true` when handled | deep links (`client.links`) |
@@ -143,6 +143,7 @@ Places of pinn. that several add-ons may fill at the same time (pinn. asks all o
 | `view.changed(view)` | a page of pinn. was opened |
 | `lists.tabs()` → `[{ id, icon, label(), intro(), newLabel(), count(), render(el), create() }]` | own tabs on the Lists page next to Packing, Gifts … (since 1.176.0): `count` = number on the tab, `render(el)` draws the tab, `create` = button "+ New". Example: `ausleihe` |
 | `calendar.rendered()` | the calendar was drawn again (since 1.176.0) – e.g. to update a number on an own button. Example: `abstimmung` |
+| `back.depth()` → number, `back.step()` | levels inside your page for the back button of the phone and the browser (since 1.184.0): `depth` = how many levels are open (e.g. 1 while a detail of your page is shown), `step` = go one back. pinn. keeps the history itself – while `pinnAddon.backButton()` is `true`, never add own entries with `history.pushState` |
 
 ## 4. Texts in 20 languages
 
@@ -257,6 +258,12 @@ Stellen, die mehrere Add-ons zugleich füllen dürfen (seit 1.175.0, `pinnAddon.
 Inhalt direkt unter dem SOS-Knopf (z. B. Notfallnummern aus den Kontakten; `where`: `"family"` oder `"shortcut"`), `sos.data` / `sos.applied` /
 `sos.poll` = Daten der SOS-Abfrage, `view.changed(view)` = eine Seite wurde geöffnet; seit 1.176.0 `lists.tabs()` = eigene Reiter in den Listen
 (Beispiel `ausleihe`) und `calendar.rendered()` = der Kalender wurde neu gezeichnet (Beispiel `abstimmung`).
+Seit 1.184.0 (Schnittstelle 7): Die Einstellungen sind ein Menü – eigene Einstellungs-Karten (`settings`) sagen mit `group` (einer von
+`pinnAddon.settingsGroups`: `profil`, `aussehen`, `start`, `mitteilungen`, `familie`, `alltag`, `haus`, `verwaltung`, `hilfe`; ohne Angabe
+„Weitere Add-ons“), `section` (Zwischenüberschrift) und `keywords` (Suchwörter), wo sie stehen; `pinnAddon.openSettings('paSet_<id>_<karte>')` öffnet
+die Seite bei der Karte. Die Zurück-Taste des Handys und des Browsers verwaltet pinn. selbst: Ebenen der eigenen Seite meldet das Add-on mit
+`back.depth()` (Anzahl offener Ebenen) und `back.step()` (eine zurück) über `provides`; solange `pinnAddon.backButton()` wahr ist, keine eigenen
+Einträge mit `history.pushState` anlegen.
 Beispiel `kinder` (seit 1.177.0): Daten und Sicherheit bleiben in pinn., das Add-on liefert Seite und Fenster; pinn. fragt es über `paCall('kids.…')`
 und zeigt einen sicheren Ersatz, solange es aus ist oder noch lädt. Beispiel `gesundheit` (seit 1.178.0): füllt den Reiter „Gesundheit“ der
 Familienseite (`family.pane.gesundheit`) – ohne Add-on zeigt pinn. dort selbst Notrufnummern und Notfallpässe; Kurzbefehle mit kleiner Zahl unter

@@ -3,6 +3,11 @@
    language other than German. One entry per version of PINN_CHANGELOG: t = title, p = points in the same order
    (null = no translation, the German text is shown). Older versions are not translated. */
 window.PINN_CHANGELOG_EN = {
+  "1.184": {"t": "New settings and back button", "p": [
+"New: the settings have a menu \u2013 My profile, Appearance, Home screen, Notifications, Family, Calendar & everyday life, Home & technology, Administration and Help & info, each with sub headings. One tap opens exactly the right setting, the search at the top finds every setting, and dark mode can be switched right in the list. On a computer and a tablet the menu stands beside it on the left. A user of pinn. built and shared the model for this as an add-on of their own \u2013 thank you!",
+"New: the back button of the phone and of the browser first closes an open window, then the side menu, goes back one level in the settings and then to the previous page. On the overview it leaves pinn. as usual. This idea also comes from an add-on shared by the community \u2013 thank you!",
+"For add-ons: their own settings cards can say in which part of the menu they stand and under which search words they are found; add-ons can also register their own levels for the back button (interface version 7)."
+]},
   "1.183": {"t": "Tidied up", "p": [
 "Tidied up: the last styles of Chat, Vehicles, Health, Pets, Kids' page, Location and School & daycare were still part of pinn. itself and now live in the add-ons. pinn. gets a little smaller, and an add-on that is switched off no longer loads its styles. pinn. fetches the matching add-on versions (1.0.1) by itself after the update \u2013 also when \u201cKeep up to date automatically\u201d is off.",
 "Small things: the READMEs mark functions that are add-ons with \ud83d\udd0c and mention the automatic add-on updates under privacy."

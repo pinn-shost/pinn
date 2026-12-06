@@ -1,5 +1,5 @@
 /* pinn. – Add-ons: interface and loader (js/erweiterungen.js, since 1.171.0; interface version 2 since 1.172.0, 3 since 1.174.0,
-   4 since 1.175.0, 5 since 1.176.0)
+   4 since 1.175.0, 5 since 1.176.0, 6 since 1.178.0, 7 since 1.184.0)
    Classic script, no build step: shares the global scope with the other files in js/. Loaded right before js/ausblick.js.
 
    The server says which add-ons are switched on (GET /api/pinn/erweiterungen/laden, pb_hooks/pinn-erweiterungen.js). This file
@@ -16,7 +16,8 @@
        search(words, q)  -> [{ icon, title, sub, hay, run }]      search hits
        notices()  -> [{ key, icon, title, text, when, run }]      bell (removing one is remembered on the device)
        settings   [{ id, icon, title(), subtitle(), admin, after, render(body) }]   own cards in the settings (after = id of the card
-                                                                  of pinn. it follows, since 1.172.0; otherwise right before "Help")
+                                                                  of pinn. it follows, since 1.172.0; otherwise right before "Help";
+                                                                  group, section, keywords since 1.184.0, see below)
        lockSubs   [[area id, label()]]                            areas of its page that can be locked (menu lock)
        taskAction(task) -> { run } | null                         "tick off with an input"
        link(params)     -> true when handled                      deep links (?<param>= from pushes, the bell, widgets)
@@ -68,6 +69,17 @@
                         the core shows the emergency numbers and emergency passes there), "health.reset" (tab changed),
                         "health.travelMeds"() -> Promise<[{ mid, med: { name, dose }, info: { perDay, left } }]> (travel pharmacy of a
                         packing list, js/listen.js) – see addons/gesundheit/COMPATIBILITY.md
+     since 1.184.0 (interface version 7):
+       settings[].group     where the card stands in the menu of the settings page: one of pinnAddon.settingsGroups ("profil",
+                        "aussehen", "start", "mitteilungen", "familie", "alltag", "haus", "verwaltung", "hilfe"); without it the
+                        card stands in "More add-ons"
+       settings[].section   sub heading in that group (text or function returning text; a heading of pinn. with the same text
+                        is shared), otherwise the title of the card
+       settings[].keywords  [words] found by the search of the settings page
+       pinnAddon.openSettings(id)   opens the settings page at a card (id of an element of the settings, e.g. "paSet_<addon>_<card>")
+       "back.depth"() -> number, "back.step"()   levels inside the page of an add-on for the back button of the phone and the browser
+                        (js/zuruecktaste.js, asked with callAll); while pinnAddon.backButton() is true the add-on must not add
+                        own entries to the history of the browser
      Elements of the core that only make sense with an add-on carry data-addon-only="<id>" – they are hidden without it.
    Every call into an add-on is guarded: a faulty add-on can only make its own parts disappear, never break the app. */
 
@@ -451,7 +463,7 @@ function paBellLink(a, q) {
 }
 
 window.pinnAddon = {
-  version: 6,
+  version: 7,
   register: paRegister,
   isOn: (id) => !!paEntry(id),
   lang: paLang,
@@ -462,6 +474,17 @@ window.pinnAddon = {
   call: paCall,
   callAll: paCallAll,
   ready: () => paIsReady,
+  // since 1.184.0 (interface version 7)
+  settingsGroups: Object.freeze(['profil', 'aussehen', 'start', 'mitteilungen', 'familie', 'alltag', 'haus', 'verwaltung', 'hilfe']),
+  openSettings: (id) => paSafe(() => {
+    if (!/^[A-Za-z][A-Za-z0-9_-]{1,60}$/.test(String(id || ''))) return false;
+    const el = document.getElementById(id);
+    if (!el || !el.closest('#settingsView')) return false;
+    setView('einstellungen');
+    openSettingsCard(el);
+    return true;
+  }, false),
+  backButton: () => paSafe(() => !!(window.pinnBack && window.pinnBack.isOn()), false),
 };
 
 /* ---------- pages (called by setView in js/ansichten.js) ---------- */
@@ -719,10 +742,16 @@ function paRenderSettingsCards() {
       det.querySelector('.set-ico').textContent = c.icon || (v && v.icon) || '🧩';
       det.querySelector('.sa-title').textContent = paSafe(() => String(c.title()), aid);
       det.querySelector('.set-head small').textContent = paSafe(() => String(c.subtitle ? c.subtitle() : paName(aid)), '');
+      // where the card stands in the menu of the settings page (interface version 7, js/einstellungsmenue.js) - only plain text
+      det.dataset.setGroup = /^[a-z]{2,20}$/.test(String(c.group || '')) ? String(c.group) : '';
+      det.dataset.setSection = paSafe(() => String((typeof c.section === 'function' ? c.section() : c.section) || ''), '').slice(0, 60);
+      det.dataset.setKeywords = (Array.isArray(c.keywords) ? c.keywords : []).map(k => String(k)).join(' ').slice(0, 300);
+      det.dataset.setAdmin = c.admin ? '1' : '';
       if (det.open) paSafe(() => c.render(det.querySelector('.set-body')));
     });
   });
   document.querySelectorAll('details.pa-set-card').forEach(d => { if (!want[d.id]) d.remove(); });
+  if (typeof setmRefresh === 'function' && currentView === 'einstellungen') paSafe(() => setmRefresh());
 }
 
 /* ---------- start ---------- */

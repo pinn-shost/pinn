@@ -22,6 +22,14 @@
    ========================================================== */
 const PINN_CHANGELOG = [
   {
+    v: '1.184', datum: '06.12.2026', titel: 'Neue Einstellungen und Zurück-Taste',
+    punkte: [
+      ['neu', 'Neu: Die Einstellungen haben ein Menü – Mein Profil, Darstellung, Startseite, Benachrichtigungen, Familie, Kalender & Alltag, Haus & Technik, Verwaltung sowie Hilfe & Info, jeweils mit Zwischenüberschriften. Ein Tipp öffnet genau die passende Einstellung, oben findet die Suche jede Einstellung, und der Dunkelmodus lässt sich direkt in der Liste schalten. Auf dem PC und dem Tablet steht das Menü links daneben. Die Vorlage dafür hat ein pinn.-Nutzer als eigenes Add-on gebaut und geteilt – danke!'],
+      ['neu', 'Neu: Die Zurück-Taste des Handys und des Browsers schließt zuerst ein offenes Fenster, dann das Seitenmenü, geht in den Einstellungen eine Ebene zurück und danach zur vorherigen Seite. Auf der Übersicht verlässt sie pinn. wie gewohnt. Auch diese Idee stammt aus einem geteilten Add-on der Community – danke!'],
+      ['info', 'Für Add-ons: Eigene Einstellungs-Karten können angeben, in welchem Bereich des Menüs sie stehen und unter welchen Suchwörtern man sie findet; Add-ons können außerdem eigene Ebenen für die Zurück-Taste anmelden (Schnittstelle Version 7).'],
+    ],
+  },
+  {
     v: '1.183', datum: '06.12.2026', titel: 'Aufgeräumt',
     punkte: [
       ['info', 'Aufgeräumt: Die letzten Stile von Chat, Fahrzeugen, Gesundheit, Haustieren, Kinderseite, Ortung sowie Schule & Kita lagen noch in pinn. selbst und sind jetzt in den Add-ons. pinn. wird dadurch etwas kleiner, und wer ein Add-on ausschaltet, lädt seine Stile nicht mehr mit. Die passenden Add-on-Versionen (1.0.1) holt pinn. nach dem Update von selbst – auch wenn „Automatisch aktuell halten“ aus ist.'],

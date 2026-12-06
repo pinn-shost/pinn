@@ -168,6 +168,7 @@
 <link rel="stylesheet" href="css/banner.css?v={{VERSION}}">
 <link rel="stylesheet" href="css/tabpfeile.css?v={{VERSION}}">
 <link rel="stylesheet" href="css/menueleiste.css?v={{VERSION}}">
+<link rel="stylesheet" href="css/einstellungsmenue.css?v={{VERSION}}">
 <link rel="stylesheet" href="css/dunkelfarbe.css?v={{VERSION}}">
 <link rel="stylesheet" href="css/winterzeit.css?v={{VERSION}}">
 </head>
@@ -278,127 +279,6 @@ let lastIcsSync = null;
    ========================================================== */
 // Current version – comes from src/version.txt (filled in by src/build.js); pb_hooks/pinn-system.js and pinn-wartung.sh read it here
 const APP_VERSION = '{{VERSION}}';
-
-/* ==========================================================
-   Settings: two columns of equal height (landscape from tablet width)
-   ----------------------------------------------------------
-   Cards with the class "set-wide" (since 1.164.0 the "Logged in as" card) span the full width at the top; the other
-   cards are split into left/right in their order so that both columns are as high as possible in the COLLAPSED state
-   (first left from top to bottom, then right).
-   Expanding and collapsing only changes the height of the card - it stays in its column, the cards
-   below move along. It is only redistributed when the width changes, the page is opened or
-   cards are shown/hidden. A ResizeObserver instead of constant polling keeps this easy on the CPU.
-   ========================================================== */
-(function setMasonry() {
-  const GAP = 12; // 0.75rem
-  const mq = window.matchMedia ? window.matchMedia('(orientation: landscape) and (min-width: 768px)') : null;
-  const panes = Array.from(document.querySelectorAll('#settingsView .set-pane'));
-  if (!panes.length || typeof ResizeObserver === 'undefined') return;
-  const st = new Map(); // pane -> { left: Set, vis: [el], width, raf }
-  panes.forEach(p => st.set(p, { left: new Set(), vis: [], width: 0, raf: 0 }));
-  let active = false;
-
-  function items(pane) { return Array.from(pane.children); }
-  function isWide(el) { return el.classList.contains('set-wide'); }
-  function isVisible(el) { return el.getClientRects().length > 0 && el.offsetHeight > 0; }
-  // Height in the collapsed state (expanded settings only count with their heading)
-  function closedHeight(el) {
-    if (el.tagName === 'DETAILS' && el.open) {
-      const sum = el.querySelector(':scope > summary');
-      if (sum) return sum.offsetHeight + (el.offsetHeight - el.clientHeight);
-    }
-    return el.offsetHeight;
-  }
-  function assign(pane) {
-    const s = st.get(pane);
-    const vis = items(pane).filter(isVisible);
-    const cols = vis.filter(el => !isWide(el));
-    const hs = cols.map(closedHeight);
-    const total = hs.reduce((a, b) => a + b + GAP, 0);
-    let best = cols.length, bestDiff = Infinity, acc = 0;
-    for (let k = 0; k <= cols.length; k++) {
-      const left = acc, right = total - acc;
-      const diff = Math.max(left, right);
-      if (diff < bestDiff - 0.5) { bestDiff = diff; best = k; }
-      if (k < cols.length) acc += hs[k] + GAP;
-    }
-    s.left = new Set(cols.slice(0, best));
-    s.vis = vis;
-  }
-  function place(pane) {
-    const s = st.get(pane);
-    let top = 0;
-    s.vis.forEach(el => {
-      if (!el.isConnected || !isWide(el)) return;
-      el.style.left = '0px';
-      el.style.top = top + 'px';
-      top += el.offsetHeight + GAP;
-    });
-    const y = [top, top];
-    s.vis.forEach(el => {
-      if (!el.isConnected || isWide(el)) return;
-      const col = s.left.has(el) ? 0 : 1;
-      el.style.left = col ? 'calc(50% + 0.375rem)' : '0px';
-      el.style.top = y[col] + 'px';
-      y[col] += el.offsetHeight + GAP;
-    });
-    pane.style.height = Math.max(0, Math.max(y[0], y[1]) - GAP) + 'px';
-  }
-  function sameSet(a, b) { return a.length === b.length && a.every((x, i) => x === b[i]); }
-  function layout(pane, force) {
-    const s = st.get(pane);
-    if (!active) return;
-    const w = pane.clientWidth;
-    if (!w) return; // page not visible right now
-    const vis = items(pane).filter(isVisible);
-    if (force || w !== s.width || !sameSet(vis, s.vis)) {
-      s.width = w;
-      assign(pane);
-    }
-    place(pane);
-    if (!pane.classList.contains('set-masonry-ready')) requestAnimationFrame(() => pane.classList.add('set-masonry-ready'));
-  }
-  function schedule(pane, force) {
-    const s = st.get(pane);
-    if (force) s.force = true;
-    if (s.raf) return;
-    s.raf = requestAnimationFrame(() => { s.raf = 0; const f = s.force; s.force = false; layout(pane, f); });
-  }
-  const ro = new ResizeObserver(entries => {
-    entries.forEach(en => {
-      const pane = panes.find(p => p === en.target || p.contains(en.target));
-      if (pane) schedule(pane, false);
-    });
-  });
-  function observeItems() {
-    panes.forEach(p => { ro.observe(p); items(p).forEach(el => ro.observe(el)); });
-  }
-  function on() {
-    if (active) return;
-    active = true;
-    panes.forEach(p => { p.classList.add('set-masonry'); st.get(p).width = 0; st.get(p).vis = []; });
-    observeItems();
-    panes.forEach(p => schedule(p, true));
-  }
-  function off() {
-    if (!active) return;
-    active = false;
-    ro.disconnect();
-    panes.forEach(p => {
-      p.classList.remove('set-masonry', 'set-masonry-ready');
-      p.style.height = '';
-      items(p).forEach(el => { el.style.left = ''; el.style.top = ''; });
-    });
-  }
-  function check() { if (!mq || mq.matches) on(); else off(); }
-  // Also observe newly inserted cards (e.g. sections loaded later)
-  const mo = new MutationObserver(() => { if (!active) return; observeItems(); panes.forEach(p => schedule(p, false)); });
-  panes.forEach(p => mo.observe(p, { childList: true }));
-  if (mq) { if (mq.addEventListener) mq.addEventListener('change', check); else if (mq.addListener) mq.addListener(check); }
-  window.addEventListener('orientationchange', () => setTimeout(check, 250));
-  check();
-})();
-
 
 </script>
 <!-- App parts under pb_public/js/ (classic scripts without a build step, order matters).
@@ -517,6 +397,8 @@ const APP_VERSION = '{{VERSION}}';
 <script src="js/kurzbefehle.js?v={{VERSION}}"></script>
 <script src="js/kurzfenster.js?v={{VERSION}}"></script>
 <script src="js/menueleiste.js?v={{VERSION}}"></script>
+<script src="js/zuruecktaste.js?v={{VERSION}}"></script>
+<script src="js/einstellungsmenue.js?v={{VERSION}}"></script>
 <script src="js/hinweise.js?v={{VERSION}}"></script>
 <script src="js/hilfe.js?v={{VERSION}}"></script>
 <script src="js/erweiterungen.js?v={{VERSION}}"></script>

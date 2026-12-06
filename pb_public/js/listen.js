@@ -1833,18 +1833,14 @@ function gsCollect(q) {
     add('menu', { icon: '💡', typeLabel: tk('search.type.menu'), sub: tk('help.subtitle'), run: () => hlpOpen({}) }, tk('help.title'), 'hilfe help anleitung tutorial ayuda aide');
   });
 
-  // Settings: collapsible sections and the cards inside them (Admin → …, Logged in as → devices; their content is searched too)
-  if (settingsFullAccess()) safe(() => {
-    const root = document.getElementById('settingsView');
-    root.querySelectorAll('details.settings-accordion, details.set-nest').forEach(det => {
-      if (gsHiddenWithin(det, root)) return;
-      const sum = det.querySelector(':scope > summary .sa-title') || det.querySelector(':scope > summary span');
-      const label = sum ? sum.textContent.trim() : '';
-      if (!label) return;
+  // Settings: every entry of the menu of the settings page with its way, its search words and the text of its card
+  // (js/einstellungsmenue.js, since 1.184.0)
+  if (settingsFullAccess() && typeof setmSearchItems === 'function') safe(() => {
+    setmSearchItems().forEach(it => {
       add('settings', {
-        icon: '⚙️', typeLabel: tk('search.settings'), sub: tk('search.openSection'),
-        run: () => { setView('einstellungen'); openSettingsCard(det); },
-      }, label, '', det.textContent.replace(/\s+/g, ' '));
+        icon: '⚙️', typeLabel: tk('search.settings'), sub: it.path,
+        run: it.open,
+      }, it.name, it.path + ' ' + it.keywords, it.text);
     });
   });
 

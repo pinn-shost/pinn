@@ -805,6 +805,7 @@ async function googleReturnFromUrl() {
   if (isCurrentUserGuest()) return;
   if (personal) { await pinnCalGoogleReturn(result, reason, note); return; } // own Google account (Eigene Kalender)
   setView('einstellungen');
+  openSettingsCard('pinnCalSettings');
   await openCalendarModal();
   if (result === 'verbunden') {
     showGoogleMsg(note ? tk('calLink.connectedNote', { note }) : tk('calLink.googleConnected'), !note);
@@ -1710,9 +1711,7 @@ document.getElementById('pinnCalDeleteBtn').addEventListener('click', async () =
 // Return from the Google sign-in (/?google=…&privat=1)
 async function pinnCalGoogleReturn(result, reason, note) {
   setView('einstellungen');
-  const acc = document.getElementById('settingsCalendarAccordion');
-  if (acc && !acc.open) acc.open = true;
-  setTimeout(() => { try { document.getElementById('settingsCalendarAccordion').scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { /* ignore */ } }, 120);
+  openSettingsCard('pinnCalSettings'); // Settings → Calendar → calendar accounts (since 1.184.0 an entry of the settings menu)
   openPinnCalModal(null, {
     quelle: 'google',
     msg: result === 'verbunden'

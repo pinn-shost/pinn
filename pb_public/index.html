@@ -31,7 +31,7 @@
        pb_public/vendor/tesseract/tesseract.min.js + worker.min.js, core/ (tesseract-core*.wasm.js),
          lang/deu.traineddata.gz (text recognition for "Foto einlesen" in recipes, only loaded when needed) -->
 <link rel="stylesheet" href="vendor/pinn.css">
-<link rel="stylesheet" href="css/ergaenzung.css?v=1.183.0">
+<link rel="stylesheet" href="css/ergaenzung.css?v=1.184.0">
 <!-- ==========================================================
      Power saving (since 0.99)
      - Recurring requests (setInterval from 1 second) only run while pinn. is visible;
@@ -41,11 +41,11 @@
        Every touch, mouse or keyboard input wakes pinn. at once and catches up on everything.
      - Short timers (< 1 s, e.g. the SOS countdown) stay unchanged.
      ========================================================== -->
-<link rel="stylesheet" href="css/energiesparen.css?v=1.183.0">
-<script src="js/ruhemodus.js?v=1.183.0"></script>
-<script src="js/textkern.js?v=1.183.0"></script>
-<script src="js/sprachen.js?v=1.183.0"></script>
-<script src="js/region.js?v=1.183.0"></script>
+<link rel="stylesheet" href="css/energiesparen.css?v=1.184.0">
+<script src="js/ruhemodus.js?v=1.184.0"></script>
+<script src="js/textkern.js?v=1.184.0"></script>
+<script src="js/sprachen.js?v=1.184.0"></script>
+<script src="js/region.js?v=1.184.0"></script>
 <script src="vendor/pocketbase/pocketbase.umd.js"></script>
 <!-- If the file sits somewhere else on the NAS or has another name: try further places -->
 <script>if (!window.PocketBase) document.write('<script src="vendor/pocketbase.umd.js"><\/script>');</script>
@@ -58,10 +58,10 @@
   // Start check: if a self-hosted file is missing, a clear notice appears instead of an
   // empty page with buttons that do nothing.
   // Parts of the app under pb_public/js/ – every file registers itself in window.PINN_PARTS at its end
-  var PINN_APP_PARTS = ['ruhemodus', 'textkern', 'sprachen', 'region', 'wetterlogos', 'symbole', 'symbole2', 'symbole3', 'szenen', 'banner', 'bannerwahl', 'symbolwahl', 'grundlagen', 'popups', 'verbindung', 'benutzer', 'mitteilungen', 'serverzugriff', 'tastatur', 'tabpfeile', 'anmeldemaske', 'dashboard', 'dashboardhintergrund', 'profilauswahl', 'pineingabe', 'dashboardsitzung', 'dashboardkonto', 'familienverwalten', 'einrichten', 'exportieren', 'hauptadminseite', 'anmeldung', 'konto', 'profilverwaltung', 'zustand', 'bedienzustand', 'rezeptbilder', 'zusammenfuehren', 'speichern', 'design', 'sprache', 'standardnamen', 'uebersicht', 'familienkachel', 'geburtstagsfeier', 'wetterkachel', 'geburtstage', 'uebersichteinstellungen', 'familiensync', 'bereiche', 'kalenderquellen', 'icsparser', 'zeitleiste', 'termindetails', 'kalenderdatei', 'wetter', 'wohnort', 'feiertage', 'muellkalender', 'mitglieder', 'profilbild', 'mitglied', 'kinderdaten', 'kalenderansicht', 'essenplanen', 'rezeptparser', 'rezeptdialog', 'rezeptbild', 'rezeptmengen', 'einkauf', 'einkaufslisten', 'kassenbon', 'rezeptplus', 'kochmodus', 'einkaufseingabe', 'rezepte', 'rezeptaktionen', 'offline', 'aufgabenextras', 'appbadge', 'reisen', 'aufgabendaten', 'haushalt', 'reihum', 'aufgaben', 'smarthome', 'termine', 'ansichten', 'versionspruefung', 'sicherungen', 'geraete', 'entsperren', 'menuesperre', 'fehlerprotokoll', 'versionslog', 'einstellungen', 'dunkelzeit', 'winterzeit', 'kalenderkonto', 'finanzen', 'buchungsimport', 'kassen', 'vorrat', 'vorrat2', 'sparen', 'vertraege', 'formfenster', 'dokumente', 'pdflesen', 'fortsetzen', 'appstart', 'listen', 'familie', 'zeit', 'kurzbefehle', 'kurzfenster', 'menueleiste', 'hinweise', 'hilfe', 'erweiterungen', 'erweiterungskarte', 'ausblick'];
+  var PINN_APP_PARTS = ['ruhemodus', 'textkern', 'sprachen', 'region', 'wetterlogos', 'symbole', 'symbole2', 'symbole3', 'szenen', 'banner', 'bannerwahl', 'symbolwahl', 'grundlagen', 'popups', 'verbindung', 'benutzer', 'mitteilungen', 'serverzugriff', 'tastatur', 'tabpfeile', 'anmeldemaske', 'dashboard', 'dashboardhintergrund', 'profilauswahl', 'pineingabe', 'dashboardsitzung', 'dashboardkonto', 'familienverwalten', 'einrichten', 'exportieren', 'hauptadminseite', 'anmeldung', 'konto', 'profilverwaltung', 'zustand', 'bedienzustand', 'rezeptbilder', 'zusammenfuehren', 'speichern', 'design', 'sprache', 'standardnamen', 'uebersicht', 'familienkachel', 'geburtstagsfeier', 'wetterkachel', 'geburtstage', 'uebersichteinstellungen', 'familiensync', 'bereiche', 'kalenderquellen', 'icsparser', 'zeitleiste', 'termindetails', 'kalenderdatei', 'wetter', 'wohnort', 'feiertage', 'muellkalender', 'mitglieder', 'profilbild', 'mitglied', 'kinderdaten', 'kalenderansicht', 'essenplanen', 'rezeptparser', 'rezeptdialog', 'rezeptbild', 'rezeptmengen', 'einkauf', 'einkaufslisten', 'kassenbon', 'rezeptplus', 'kochmodus', 'einkaufseingabe', 'rezepte', 'rezeptaktionen', 'offline', 'aufgabenextras', 'appbadge', 'reisen', 'aufgabendaten', 'haushalt', 'reihum', 'aufgaben', 'smarthome', 'termine', 'ansichten', 'versionspruefung', 'sicherungen', 'geraete', 'entsperren', 'menuesperre', 'fehlerprotokoll', 'versionslog', 'einstellungen', 'dunkelzeit', 'winterzeit', 'kalenderkonto', 'finanzen', 'buchungsimport', 'kassen', 'vorrat', 'vorrat2', 'sparen', 'vertraege', 'formfenster', 'dokumente', 'pdflesen', 'fortsetzen', 'appstart', 'listen', 'familie', 'zeit', 'kurzbefehle', 'kurzfenster', 'menueleiste', 'zuruecktaste', 'einstellungsmenue', 'hinweise', 'hilfe', 'erweiterungen', 'erweiterungskarte', 'ausblick'];
   // Styles of the app under pb_public/css/ (since 1.96) – every file is a <link> at the place of the former
   // <style> block: almost all in the head of index.html, terminal and glocke (since 1.98) at the end of the page
-  var PINN_APP_STYLES = ['ergaenzung', 'energiesparen', 'basis', 'mobil', 'einstellungen', 'seitenleiste', 'finanzen', 'listen', 'kochen', 'vertraege', 'fahrzeuge', 'notfall', 'hinweise', 'familie', 'kurzbefehle', 'dokumente', 'sparen', 'kinderaufgaben', 'dashboard', 'uebersicht', 'wohnort', 'familienkachel', 'haustierewetter', 'wetterlogos', 'symbolfarbe', 'banner', 'tabpfeile', 'menueleiste', 'dunkelfarbe', 'winterzeit', 'terminal', 'hilfe', 'glocke'];
+  var PINN_APP_STYLES = ['ergaenzung', 'energiesparen', 'basis', 'mobil', 'einstellungen', 'seitenleiste', 'finanzen', 'listen', 'kochen', 'vertraege', 'fahrzeuge', 'notfall', 'hinweise', 'familie', 'kurzbefehle', 'dokumente', 'sparen', 'kinderaufgaben', 'dashboard', 'uebersicht', 'wohnort', 'familienkachel', 'haustierewetter', 'wetterlogos', 'symbolfarbe', 'banner', 'tabpfeile', 'menueleiste', 'einstellungsmenue', 'dunkelfarbe', 'winterzeit', 'terminal', 'hilfe', 'glocke'];
   window.addEventListener('DOMContentLoaded', function () {
     var missing = [];
     if (!window.PocketBase) missing.push('<b>vendor/pocketbase/pocketbase.umd.js</b> – the PocketBase client (nothing works without it)');
@@ -143,34 +143,35 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/basis.css?v=1.183.0">
-<link rel="stylesheet" href="css/mobil.css?v=1.183.0">
-<link rel="stylesheet" href="css/einstellungen.css?v=1.183.0">
-<link rel="stylesheet" href="css/seitenleiste.css?v=1.183.0">
-<link rel="stylesheet" href="css/finanzen.css?v=1.183.0">
-<link rel="stylesheet" href="css/listen.css?v=1.183.0">
-<link rel="stylesheet" href="css/kochen.css?v=1.183.0">
-<link rel="stylesheet" href="css/vertraege.css?v=1.183.0">
-<link rel="stylesheet" href="css/fahrzeuge.css?v=1.183.0">
-<link rel="stylesheet" href="css/notfall.css?v=1.183.0">
-<link rel="stylesheet" href="css/hinweise.css?v=1.183.0">
-<link rel="stylesheet" href="css/familie.css?v=1.183.0">
-<link rel="stylesheet" href="css/kurzbefehle.css?v=1.183.0">
-<link rel="stylesheet" href="css/dokumente.css?v=1.183.0">
-<link rel="stylesheet" href="css/sparen.css?v=1.183.0">
-<link rel="stylesheet" href="css/kinderaufgaben.css?v=1.183.0">
-<link rel="stylesheet" href="css/dashboard.css?v=1.183.0">
-<link rel="stylesheet" href="css/uebersicht.css?v=1.183.0">
-<link rel="stylesheet" href="css/wohnort.css?v=1.183.0">
-<link rel="stylesheet" href="css/familienkachel.css?v=1.183.0">
-<link rel="stylesheet" href="css/haustierewetter.css?v=1.183.0">
-<link rel="stylesheet" href="css/wetterlogos.css?v=1.183.0">
-<link rel="stylesheet" href="css/symbolfarbe.css?v=1.183.0">
-<link rel="stylesheet" href="css/banner.css?v=1.183.0">
-<link rel="stylesheet" href="css/tabpfeile.css?v=1.183.0">
-<link rel="stylesheet" href="css/menueleiste.css?v=1.183.0">
-<link rel="stylesheet" href="css/dunkelfarbe.css?v=1.183.0">
-<link rel="stylesheet" href="css/winterzeit.css?v=1.183.0">
+<link rel="stylesheet" href="css/basis.css?v=1.184.0">
+<link rel="stylesheet" href="css/mobil.css?v=1.184.0">
+<link rel="stylesheet" href="css/einstellungen.css?v=1.184.0">
+<link rel="stylesheet" href="css/seitenleiste.css?v=1.184.0">
+<link rel="stylesheet" href="css/finanzen.css?v=1.184.0">
+<link rel="stylesheet" href="css/listen.css?v=1.184.0">
+<link rel="stylesheet" href="css/kochen.css?v=1.184.0">
+<link rel="stylesheet" href="css/vertraege.css?v=1.184.0">
+<link rel="stylesheet" href="css/fahrzeuge.css?v=1.184.0">
+<link rel="stylesheet" href="css/notfall.css?v=1.184.0">
+<link rel="stylesheet" href="css/hinweise.css?v=1.184.0">
+<link rel="stylesheet" href="css/familie.css?v=1.184.0">
+<link rel="stylesheet" href="css/kurzbefehle.css?v=1.184.0">
+<link rel="stylesheet" href="css/dokumente.css?v=1.184.0">
+<link rel="stylesheet" href="css/sparen.css?v=1.184.0">
+<link rel="stylesheet" href="css/kinderaufgaben.css?v=1.184.0">
+<link rel="stylesheet" href="css/dashboard.css?v=1.184.0">
+<link rel="stylesheet" href="css/uebersicht.css?v=1.184.0">
+<link rel="stylesheet" href="css/wohnort.css?v=1.184.0">
+<link rel="stylesheet" href="css/familienkachel.css?v=1.184.0">
+<link rel="stylesheet" href="css/haustierewetter.css?v=1.184.0">
+<link rel="stylesheet" href="css/wetterlogos.css?v=1.184.0">
+<link rel="stylesheet" href="css/symbolfarbe.css?v=1.184.0">
+<link rel="stylesheet" href="css/banner.css?v=1.184.0">
+<link rel="stylesheet" href="css/tabpfeile.css?v=1.184.0">
+<link rel="stylesheet" href="css/menueleiste.css?v=1.184.0">
+<link rel="stylesheet" href="css/einstellungsmenue.css?v=1.184.0">
+<link rel="stylesheet" href="css/dunkelfarbe.css?v=1.184.0">
+<link rel="stylesheet" href="css/winterzeit.css?v=1.184.0">
 </head>
 <body class="font-sans text-ink antialiased">
 
@@ -1285,19 +1286,25 @@
     </div>
   </div>
 
-  <!-- Settings view (header + cards like the other pages) -->
+  <!-- Settings view (since 1.184.0): a menu with groups, sub headings and a search over the real cards below (js/einstellungsmenue.js,
+       css/einstellungsmenue.css). The cards stay where they are and are only shown or hidden; parts of a card carry data-set-part. -->
   <div id="settingsView" class="hidden flex-1 min-h-0 bg-white/40">
-    <div class="px-4 sm:px-6 pt-4 pb-3 border-b border-ink/10 shrink-0">
-      <div class="flex items-center justify-between gap-3">
-        <h2 data-tk="settings.title" class="font-serif text-lg">Settings</h2>
-      </div>
-      <p data-tk="settings.childLockNotice" class="child-lock-only text-xs text-ink/60 mt-2 px-3 py-2 rounded-lg bg-ink/5">🔒 Child lock: the settings can only be viewed. An adult can change them in their profile.</p>
+    <div class="setm-head px-4 sm:px-6 pt-4 pb-3 border-b border-ink/10 shrink-0">
+      <h2 data-tk="settings.title" class="font-serif text-lg">Settings</h2>
+      <div id="setmWho" class="setm-who" aria-hidden="true"></div>
+      <label class="setm-searchbox">
+        <svg class="setm-search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <input id="setmSearch" class="setm-search" type="search" maxlength="80" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Search settings" aria-label="Search settings" data-tk-attr="placeholder:setm.search;aria-label:setm.search">
+      </label>
+      <p data-tk="settings.childLockNotice" class="child-lock-only setm-lock text-xs text-ink/60 px-3 py-2 rounded-lg bg-ink/5">🔒 Child lock: the settings can only be viewed. An adult can change them in their profile.</p>
     </div>
+    <nav id="setmNav" class="setm-nav overflow-y-auto" data-tk-attr="aria-label:settings.title" aria-label="Settings"></nav>
     <div id="settingsScroll" class="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 py-4">
+      <div id="setmList" class="setm-list"></div>
       <div class="set-pane max-w-3xl mx-auto">
     <!-- Signed-in profile: always open, full width on top – the only card guests see (js/konto.js) -->
     <div id="accountCard" class="set-card set-wide">
-      <div class="acc-hero-row">
+      <div data-set-part="konto" class="acc-hero-row">
         <div id="accountAvatar" class="acc-avatar"></div>
         <div class="min-w-0 flex-1">
           <p data-tk="account.signedInAs" class="acc-hero-label">Logged in as</p>
@@ -1305,11 +1312,11 @@
           <p id="accountFamily" class="text-xs text-ink/50"></p>
         </div>
       </div>
-      <div class="acc-hero-actions">
+      <div data-set-part="konto" class="acc-hero-actions">
         <button data-tk="account.changePassword" type="button" id="openChangePasswordBtn" class="px-3 py-2 rounded-lg bg-pine text-white text-sm hover:bg-pine/90 transition">Change password</button>
         <button data-tk="common.logOut" type="button" id="logoutBtn" class="px-3 py-2 rounded-lg border border-ink/15 text-sm text-red-500 hover:border-red-500 transition">Log out</button>
       </div>
-      <p data-tk="account.guestHint" id="accountGuestHint" class="hidden text-xs text-ink/40 px-4 pb-4 -mt-1">You are using a guest account. It has no password and only opens via the family dashboard – finance, documents and settings are not available to guests.</p>
+      <p data-set-part="konto" data-tk="account.guestHint" id="accountGuestHint" class="hidden text-xs text-ink/40 px-4 pb-4 -mt-1">You are using a guest account. It has no password and only opens via the family dashboard – finance, documents and settings are not available to guests.</p>
       <!-- Signed-in devices (own profile) – pb_hooks/sitzungen.pb.js -->
       <details class="set-nest acc-nest" id="devicesSection">
         <summary class="set-nest-sum">
@@ -1334,8 +1341,8 @@
         <svg class="accordion-chevron w-3.5 h-3.5 text-ink/30 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="set-body">
-        <p data-tk="settings.display.profileOnly" class="text-xs text-ink/50 mb-4">Applies only to your profile – on all devices you are logged in on.</p>
-        <label class="flex items-center gap-3 cursor-pointer w-fit mb-5">
+        <p data-set-part="dunkel farben ansicht" data-tk="settings.display.profileOnly" class="text-xs text-ink/50 mb-4">Applies only to your profile – on all devices you are logged in on.</p>
+        <label data-set-part="dunkel" class="flex items-center gap-3 cursor-pointer w-fit mb-5">
           <span data-tk="settings.display.darkMode" class="text-sm">Dark mode</span>
           <span class="relative inline-block w-11 h-6">
             <input id="darkModeToggle" type="checkbox" class="peer sr-only" />
@@ -1345,7 +1352,7 @@
         </label>
 
         <!-- Automatic dark mode (js/dunkelzeit.js) -->
-        <div class="mb-5">
+        <div data-set-part="dunkel" class="mb-5">
           <p data-tk="settings.display.darkAuto" class="text-xs uppercase tracking-wide text-ink/40 mb-2">Automatic dark mode</p>
           <select id="darkAutoSelect" class="w-full max-w-xs rounded-lg border border-ink/15 px-3 py-2 text-sm">
             <option data-tk="settings.display.darkAutoOff" value="aus">Off – switch manually</option>
@@ -1394,8 +1401,8 @@
           </div>
         </details>
 
-        <p data-tk="settings.display.customColors" class="text-xs uppercase tracking-wide text-ink/40 mb-2">Custom colours</p>
-        <div class="flex flex-wrap items-center gap-5 mb-6">
+        <p data-set-part="farben" data-tk="settings.display.customColors" class="text-xs uppercase tracking-wide text-ink/40 mb-2">Custom colours</p>
+        <div data-set-part="farben" class="flex flex-wrap items-center gap-5 mb-6">
           <label class="flex items-center gap-2 text-sm">
             <span data-tk="settings.display.background">Background</span>
             <input id="colorPaper" type="color" class="w-9 h-9 rounded-full border border-ink/15 cursor-pointer p-0 bg-transparent" />
@@ -1411,28 +1418,28 @@
           <button data-tk="common.reset" id="resetThemeColorsBtn" class="text-xs text-ink/40 hover:text-pine transition">Reset</button>
         </div>
 
-        <div class="flex items-center gap-1.5 mb-2">
+        <div data-set-part="ansicht" class="flex items-center gap-1.5 mb-2">
           <p data-tk="settings.display.defaultView" class="text-xs uppercase tracking-wide text-ink/40">Default view for events</p>
           <button type="button" class="info-btn w-4 h-4 rounded-full border border-ink/30 text-ink/40 text-[10px] leading-none grid place-items-center hover:border-pine hover:text-pine transition shrink-0" data-info="Determines whether events are shown as a calendar (timeline) or as a list by default – set separately for iPad/desktop and for phone, as both have different amounts of space. “Applies to&quot; also determines whether the default applies only in the overview, only in the events tab, or in both." data-tk-attr="data-info:settings.display.defaultViewInfo">i</button>
         </div>
 
-        <p data-tk="settings.display.ipadDesktop" class="text-xs font-medium text-ink/70 mb-2">🖥 iPad / desktop</p>
-        <div class="flex items-center gap-1 bg-ink/5 rounded-full p-1 text-xs w-fit mb-3">
+        <p data-set-part="ansicht" data-tk="settings.display.ipadDesktop" class="text-xs font-medium text-ink/70 mb-2">🖥 iPad / desktop</p>
+        <div data-set-part="ansicht" class="flex items-center gap-1 bg-ink/5 rounded-full p-1 text-xs w-fit mb-3">
           <button data-tk="settings.display.calendar" type="button" data-default-view-mode="timeline" class="default-view-mode-btn-desktop px-3 py-1.5 rounded-full transition">🗓 Calendar</button>
           <button data-tk="settings.display.list" type="button" data-default-view-mode="list" class="default-view-mode-btn-desktop px-3 py-1.5 rounded-full transition">📋 List</button>
         </div>
-        <select id="defaultViewScopeSelectDesktop" class="w-full max-w-xs rounded-lg border border-ink/15 px-3 py-2 text-sm mb-5">
+        <select data-set-part="ansicht" id="defaultViewScopeSelectDesktop" class="w-full max-w-xs rounded-lg border border-ink/15 px-3 py-2 text-sm mb-5">
           <option data-tk="settings.display.scopeBoth" value="both">Applies to overview and events</option>
           <option data-tk="settings.display.scopeOverview" value="uebersicht">Applies only to overview</option>
           <option data-tk="settings.display.scopeEvents" value="termine">Applies only to events</option>
         </select>
 
-        <p data-tk="settings.display.phone" class="text-xs font-medium text-ink/70 mb-2">📱 Phone</p>
-        <div class="flex items-center gap-1 bg-ink/5 rounded-full p-1 text-xs w-fit mb-3">
+        <p data-set-part="ansicht" data-tk="settings.display.phone" class="text-xs font-medium text-ink/70 mb-2">📱 Phone</p>
+        <div data-set-part="ansicht" class="flex items-center gap-1 bg-ink/5 rounded-full p-1 text-xs w-fit mb-3">
           <button data-tk="settings.display.calendar" type="button" data-default-view-mode="timeline" class="default-view-mode-btn-mobile px-3 py-1.5 rounded-full transition">🗓 Calendar</button>
           <button data-tk="settings.display.list" type="button" data-default-view-mode="list" class="default-view-mode-btn-mobile px-3 py-1.5 rounded-full transition">📋 List</button>
         </div>
-        <select id="defaultViewScopeSelectMobile" class="w-full max-w-xs rounded-lg border border-ink/15 px-3 py-2 text-sm">
+        <select data-set-part="ansicht" id="defaultViewScopeSelectMobile" class="w-full max-w-xs rounded-lg border border-ink/15 px-3 py-2 text-sm">
           <option data-tk="settings.display.scopeBoth" value="both">Applies to overview and events</option>
           <option data-tk="settings.display.scopeOverview" value="uebersicht">Applies only to overview</option>
           <option data-tk="settings.display.scopeEvents" value="termine">Applies only to events</option>
@@ -1446,9 +1453,9 @@
         <svg class="accordion-chevron w-3.5 h-3.5 text-ink/30 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="set-body">
-        <p class="text-xs text-ink/50 mb-4" data-tk="settings.profileOnly">Applies only to your profile – on all devices you are logged in on.</p>
+        <p data-set-part="sprache region" class="text-xs text-ink/50 mb-4" data-tk="settings.profileOnly">Applies only to your profile – on all devices you are logged in on.</p>
         <div class="region-grid">
-          <div class="region-field">
+          <div data-set-part="sprache" class="region-field">
             <span class="region-lbl" data-tk="settings.region.language">Language</span>
             <div class="lang-dd" id="langDropdown" data-no-i18n>
               <button type="button" id="langDdBtn" class="lang-dd-btn" aria-haspopup="listbox" aria-expanded="false">
@@ -1459,36 +1466,36 @@
               <div id="langDdList" class="lang-dd-list hidden" role="listbox"></div>
             </div>
           </div>
-          <label class="region-field">
+          <label data-set-part="region" class="region-field">
             <span class="region-lbl" data-tk="settings.region.country">Country</span>
             <select id="regionCountrySelect" class="region-sel" data-no-i18n></select>
           </label>
-          <label class="region-field">
+          <label data-set-part="region" class="region-field">
             <span class="region-lbl" data-tk="settings.region.currency">Currency</span>
             <select id="regionCurrencySelect" class="region-sel" data-no-i18n></select>
           </label>
-          <label class="region-field">
+          <label data-set-part="region" class="region-field">
             <span class="region-lbl" data-tk="settings.region.numberFormat">Number format</span>
             <select id="regionFormatSelect" class="region-sel" data-no-i18n></select>
           </label>
-          <label class="region-field">
+          <label data-set-part="region" class="region-field">
             <span class="region-lbl" data-tk="settings.region.temperature">Temperature</span>
             <select id="regionTempSelect" class="region-sel" data-no-i18n></select>
           </label>
-          <label class="region-field">
+          <label data-set-part="region" class="region-field">
             <span class="region-lbl" data-tk="settings.region.lengths">Lengths</span>
             <select id="regionLenSelect" class="region-sel" data-no-i18n></select>
           </label>
-          <label class="region-field">
+          <label data-set-part="region" class="region-field">
             <span class="region-lbl" data-tk="settings.region.massSystem">Weights, liquids, areas</span>
             <select id="regionMassSelect" class="region-sel" data-no-i18n></select>
           </label>
         </div>
-        <div id="regionPreview" class="region-preview" data-no-i18n></div>
-        <div class="flex items-center gap-3 mt-4">
+        <div data-set-part="region" id="regionPreview" class="region-preview" data-no-i18n></div>
+        <div data-set-part="sprache region" class="flex items-center gap-3 mt-4">
           <button type="button" id="langSaveBtn" class="px-3 py-2 rounded-lg bg-pine text-white text-sm hover:bg-pine/90" data-tk="common.save">Save</button>
         </div>
-        <p id="langStatus" class="text-xs text-ink/50 mt-2 min-h-[1em]"></p>
+        <p data-set-part="sprache region" id="langStatus" class="text-xs text-ink/50 mt-2 min-h-[1em]"></p>
       </div>
     </details>
     <details class="settings-accordion set-card">
@@ -1515,14 +1522,14 @@
         <svg class="accordion-chevron w-3.5 h-3.5 text-ink/30 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="set-body">
-        <p data-tk="settings.shortcuts.hint" class="text-xs text-ink/50 mb-2">Choose which apps appear on the Shortcuts tile – a tap opens the function, a long press opens a quick window. You show or hide the tile itself under Overview. Applies only to your profile.</p>
-        <div class="kz-layout mb-3">
+        <p data-set-part="kzreihen kzapps" data-tk="settings.shortcuts.hint" class="text-xs text-ink/50 mb-2">Choose which apps appear on the Shortcuts tile – a tap opens the function, a long press opens a quick window. You show or hide the tile itself under Overview. Applies only to your profile.</p>
+        <div data-set-part="kzreihen" class="kz-layout mb-3">
           <p data-tk="settings.shortcuts.layout" class="text-sm font-medium mb-1">Layout</p>
           <div id="kzLayoutBox"></div>
           <p data-tk="settings.shortcuts.layoutHint" class="text-xs text-ink/40 mt-1">One row: swipe sideways to see more shortcuts. Several rows: all your shortcuts, filled downwards.</p>
         </div>
-        <p id="kzSettingsNone" data-tk="settings.shortcuts.none" class="text-xs text-ink/40 mb-2">No app chosen yet.</p>
-        <div id="kzSettingsList"></div>
+        <p data-set-part="kzapps" id="kzSettingsNone" data-tk="settings.shortcuts.none" class="text-xs text-ink/40 mb-2">No app chosen yet.</p>
+        <div data-set-part="kzapps" id="kzSettingsList"></div>
       </div>
     </details>
     <details class="settings-accordion set-card hidden" id="settingsNavBarAccordion">
@@ -1587,26 +1594,26 @@
         <svg class="accordion-chevron w-3.5 h-3.5 text-ink/30 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="set-body">
-      <p id="pushWhoText" class="text-sm text-ink/70 mb-1"></p>
-      <p id="pushStatus" class="text-xs text-ink/50 mb-3"></p>
-      <p data-tk="account.push.iosHint" id="pushIosHint" class="hidden text-xs text-mustard mb-3">On iPhone and iPad, notifications only work if pinn. was added via “Share → Add to Home Screen” and is opened from there (iOS 16.4 or later).</p>
+      <p data-set-part="geraet" id="pushWhoText" class="text-sm text-ink/70 mb-1"></p>
+      <p data-set-part="geraet" id="pushStatus" class="text-xs text-ink/50 mb-3"></p>
+      <p data-set-part="geraet" data-tk="account.push.iosHint" id="pushIosHint" class="hidden text-xs text-mustard mb-3">On iPhone and iPad, notifications only work if pinn. was added via “Share → Add to Home Screen” and is opened from there (iOS 16.4 or later).</p>
       <!-- Android: notes on browser, app installation and power saving -->
-      <p data-tk="account.push.androidBrowserHint" id="pushAndroidBrowserHint" class="hidden text-xs text-mustard mb-3">On Android phones, notifications work in Chrome, Samsung Internet, Edge or Firefox – not in the built-in browser of other apps (e.g. WhatsApp, Mail). Please open the pinn. address there.</p>
-      <div id="pushAndroidInstallBox" class="hidden mb-3">
+      <p data-set-part="geraet" data-tk="account.push.androidBrowserHint" id="pushAndroidBrowserHint" class="hidden text-xs text-mustard mb-3">On Android phones, notifications work in Chrome, Samsung Internet, Edge or Firefox – not in the built-in browser of other apps (e.g. WhatsApp, Mail). Please open the pinn. address there.</p>
+      <div data-set-part="geraet" id="pushAndroidInstallBox" class="hidden mb-3">
         <p data-tk="account.push.androidInstallTip" class="text-xs text-ink/60 mb-2">Tip for Android: add pinn. to the home screen as an app – it then opens without an address bar and notifications come with the pinn. icon.</p>
         <button data-tk="account.push.androidInstallButton" type="button" id="pushAndroidInstallBtn" class="hidden px-3 py-2 rounded-lg border border-ink/15 text-sm text-ink/70 hover:text-pine hover:border-pine transition">📲 Install pinn. as an app</button>
         <p data-tk="account.push.androidInstallManual" id="pushAndroidInstallManual" class="hidden text-xs text-ink/50">In Chrome, tap ⋮ at the top right → “Install app” or “Add to Home screen”.</p>
       </div>
-      <p data-tk="account.push.androidBatteryHint" id="pushAndroidBatteryHint" class="hidden text-xs text-ink/50 mb-3">Do notifications arrive late or not at all on Android when the phone has been idle for a while? Under Settings → Apps → Chrome (or pinn.) → Battery choose “Unrestricted” and check that everything is allowed under Notifications.</p>
-      <div class="flex flex-wrap items-center gap-2 mb-5">
+      <p data-set-part="geraet" data-tk="account.push.androidBatteryHint" id="pushAndroidBatteryHint" class="hidden text-xs text-ink/50 mb-3">Do notifications arrive late or not at all on Android when the phone has been idle for a while? Under Settings → Apps → Chrome (or pinn.) → Battery choose “Unrestricted” and check that everything is allowed under Notifications.</p>
+      <div data-set-part="geraet" class="flex flex-wrap items-center gap-2 mb-5">
         <button data-tk="account.push.enable" type="button" id="pushEnableBtn" class="hidden px-3 py-2 rounded-lg bg-pine text-white text-sm hover:bg-pine/90 transition">Activate on this device</button>
         <button data-tk="account.push.disable" type="button" id="pushDisableBtn" class="hidden px-3 py-2 rounded-lg border border-ink/15 text-sm text-ink/60 hover:text-red-500 hover:border-red-500 transition">Deactivate on this device</button>
         <button data-tk="account.push.sendTest" type="button" id="pushTestBtn" class="hidden px-3 py-2 rounded-lg border border-ink/15 text-sm text-ink/60 hover:text-pine hover:border-pine transition">Send test</button>
       </div>
 
       <div id="pushSettingsBox" class="hidden flex flex-col gap-4">
-        <p data-tk="account.push.allDevices" class="text-xs text-ink/40 -mb-1">Applies to all devices you are logged in on.</p>
-        <div class="flex flex-wrap items-center gap-3">
+        <p data-set-part="termine zuweisungen aufgaben pinnwand chat updates vorrat muell" data-tk="account.push.allDevices" class="text-xs text-ink/40 -mb-1">Applies to all devices you are logged in on.</p>
+        <div data-set-part="termine" class="flex flex-wrap items-center gap-3">
           <label class="flex items-center gap-3 cursor-pointer w-fit">
             <span class="relative inline-block w-11 h-6">
               <input id="pushOptTermine" type="checkbox" class="push-opt peer sr-only" />
@@ -1625,7 +1632,7 @@
             <option data-tk="account.push.before1440" value="1440">1 day before</option>
           </select>
         </div>
-        <div class="flex flex-wrap items-center gap-3">
+        <div data-set-part="termine" class="flex flex-wrap items-center gap-3">
           <label class="flex items-center gap-3 cursor-pointer w-fit">
             <span class="relative inline-block w-11 h-6">
               <input id="pushOptTages" type="checkbox" class="push-opt peer sr-only" />
@@ -1636,7 +1643,7 @@
           </label>
           <input id="pushOptUhrzeit" type="time" step="300" class="push-opt rounded-lg border border-ink/15 px-2 py-1.5 text-sm bg-white" />
         </div>
-        <label class="flex items-center gap-3 cursor-pointer w-fit ml-6">
+        <label data-set-part="termine" class="flex items-center gap-3 cursor-pointer w-fit ml-6">
           <span class="relative inline-block w-11 h-6 shrink-0">
             <input id="pushOptTagesHaushalt" type="checkbox" class="push-opt peer sr-only" />
             <span class="absolute inset-0 rounded-full bg-ink/20 peer-checked:bg-pine transition"></span>
@@ -1644,7 +1651,7 @@
           </span>
           <span data-tk="account.push.dailyHousehold" class="text-sm">Include household chores in the daily summary</span>
         </label>
-        <label class="flex items-center gap-3 cursor-pointer w-fit">
+        <label data-set-part="zuweisungen" class="flex items-center gap-3 cursor-pointer w-fit">
           <span class="relative inline-block w-11 h-6">
             <input id="pushOptZuweisungen" type="checkbox" class="push-opt peer sr-only" />
             <span class="absolute inset-0 rounded-full bg-ink/20 peer-checked:bg-pine transition"></span>
@@ -1652,7 +1659,7 @@
           </span>
           <span data-tk="account.push.assigned" class="text-sm">When someone assigns me an event or a task</span>
         </label>
-        <label class="flex items-center gap-3 cursor-pointer w-fit">
+        <label data-set-part="zuweisungen" class="flex items-center gap-3 cursor-pointer w-fit">
           <span class="relative inline-block w-11 h-6">
             <input id="pushOptOhneZuweisung" type="checkbox" class="push-opt peer sr-only" />
             <span class="absolute inset-0 rounded-full bg-ink/20 peer-checked:bg-pine transition"></span>
@@ -1660,8 +1667,8 @@
           </span>
           <span data-tk="account.push.unassigned" class="text-sm">Also events without assignment (for the whole family)</span>
         </label>
-        <h4 data-tk="account.push.completedTitle" class="text-xs uppercase tracking-wide text-ink/40 mt-2 -mb-1">Completed tasks</h4>
-        <label class="flex items-center gap-3 cursor-pointer w-fit">
+        <h4 data-set-part="aufgaben" data-tk="account.push.completedTitle" class="text-xs uppercase tracking-wide text-ink/40 mt-2 -mb-1">Completed tasks</h4>
+        <label data-set-part="aufgaben" class="flex items-center gap-3 cursor-pointer w-fit">
           <span class="relative inline-block w-11 h-6 shrink-0">
             <input id="pushOptAlleErledigt" type="checkbox" class="push-opt peer sr-only" />
             <span class="absolute inset-0 rounded-full bg-ink/20 peer-checked:bg-pine transition"></span>
@@ -1669,7 +1676,7 @@
           </span>
           <span data-tk="account.push.allDone" class="text-sm">When someone has done all tasks so far</span>
         </label>
-        <label id="pushKidAufgabeRow" class="flex items-center gap-3 cursor-pointer w-fit">
+        <label data-set-part="aufgaben" id="pushKidAufgabeRow" class="flex items-center gap-3 cursor-pointer w-fit">
           <span class="relative inline-block w-11 h-6 shrink-0">
             <input id="pushOptKindAufgabe" type="checkbox" class="push-opt peer sr-only" />
             <span class="absolute inset-0 rounded-full bg-ink/20 peer-checked:bg-pine transition"></span>
@@ -1677,7 +1684,7 @@
           </span>
           <span data-tk="account.push.kidTask" class="text-sm">When a child completes a task</span>
         </label>
-        <label id="pushKidAlleRow" class="flex items-center gap-3 cursor-pointer w-fit">
+        <label data-set-part="aufgaben" id="pushKidAlleRow" class="flex items-center gap-3 cursor-pointer w-fit">
           <span class="relative inline-block w-11 h-6 shrink-0">
             <input id="pushOptKindAlle" type="checkbox" class="push-opt peer sr-only" />
             <span class="absolute inset-0 rounded-full bg-ink/20 peer-checked:bg-pine transition"></span>
@@ -1685,9 +1692,9 @@
           </span>
           <span data-tk="account.push.kidAll" class="text-sm">When a child has done all tasks</span>
         </label>
-        <p data-tk="account.push.kidHint" id="pushKidHint" class="text-[11px] text-ink/40 -mt-2">Children are members with a kids' page or the role “Child”. You also get the notifications when someone else checks off a child's task.</p>
+        <p data-set-part="aufgaben" data-tk="account.push.kidHint" id="pushKidHint" class="text-[11px] text-ink/40 -mt-2">Children are members with a kids' page or the role “Child”. You also get the notifications when someone else checks off a child's task.</p>
         <!-- only with the add-on "pinnwand" (js/erweiterungen.js, since 1.172.0) -->
-        <div data-addon-only="pinnwand" class="flex flex-col gap-4">
+        <div data-set-part="pinnwand" data-addon-only="pinnwand" class="flex flex-col gap-4">
           <h4 data-tk="nav.board" class="text-xs uppercase tracking-wide text-ink/40 mt-2 -mb-1">Board</h4>
           <label class="flex items-center gap-3 cursor-pointer w-fit">
             <span class="relative inline-block w-11 h-6 shrink-0">
@@ -1724,7 +1731,7 @@
           <p data-tk="account.push.boardHint" class="text-[11px] text-ink/40 -mt-2">The message arrives about half a minute after pinning – several reactions are combined. Your own notes and replies never notify yourself.</p>
         </div>
         <!-- only with the add-on "chat" (js/erweiterungen.js, since 1.172.0) -->
-        <div data-addon-only="chat" class="flex flex-col gap-4">
+        <div data-set-part="chat" data-addon-only="chat" class="flex flex-col gap-4">
           <h4 data-tk="nav.chat" class="text-xs uppercase tracking-wide text-ink/40 mt-2 -mb-1">Chat</h4>
           <label class="flex items-center gap-3 cursor-pointer w-fit">
             <span class="relative inline-block w-11 h-6 shrink-0">
@@ -1735,7 +1742,7 @@
             <span data-tk="account.push.chat" class="text-sm">New chat messages</span>
           </label>
         </div>
-        <div id="pushUpdatesWrap" class="hidden flex flex-col gap-4">
+        <div data-set-part="updates" id="pushUpdatesWrap" class="hidden flex flex-col gap-4">
         <h4 data-tk="account.push.updatesTitle" class="text-xs uppercase tracking-wide text-ink/40 mt-2 -mb-1">Updates</h4>
         <label class="flex items-center gap-3 cursor-pointer w-fit">
           <span class="relative inline-block w-11 h-6 shrink-0">
@@ -1747,8 +1754,8 @@
         </label>
         <p data-tk="account.push.updatesHint" class="text-[11px] text-ink/40 -mt-2">Only for admins who may install updates: one message per new version. The bell shows the update every day until it is installed.</p>
         </div>
-        <h4 data-tk="nav.pantry" class="text-xs uppercase tracking-wide text-ink/40 mt-2 -mb-1">Pantry</h4>
-        <label class="flex items-center gap-3 cursor-pointer w-fit">
+        <h4 data-set-part="vorrat" data-tk="nav.pantry" class="text-xs uppercase tracking-wide text-ink/40 mt-2 -mb-1">Pantry</h4>
+        <label data-set-part="vorrat" class="flex items-center gap-3 cursor-pointer w-fit">
           <span class="relative inline-block w-11 h-6 shrink-0">
             <input id="pushOptVorrat" type="checkbox" class="push-opt peer sr-only" />
             <span class="absolute inset-0 rounded-full bg-ink/20 peer-checked:bg-pine transition"></span>
@@ -1756,9 +1763,9 @@
           </span>
           <span data-tk="account.push.pantryExpiry" class="text-sm">Pantry expiring (best-before date)</span>
         </label>
-        <p data-tk="account.push.pantryHint" class="text-[11px] text-ink/40 -mt-2">One combined message in the morning when pantry items are about to expire – how many days before is set on the pantry page (slider icon).</p>
-        <h4 data-tk="account.push.wasteTitle" class="text-xs uppercase tracking-wide text-ink/40 mt-2 -mb-1">Bin collection</h4>
-        <div class="flex flex-wrap items-center gap-3">
+        <p data-set-part="vorrat" data-tk="account.push.pantryHint" class="text-[11px] text-ink/40 -mt-2">One combined message in the morning when pantry items are about to expire – how many days before is set on the pantry page (slider icon).</p>
+        <h4 data-set-part="muell" data-tk="account.push.wasteTitle" class="text-xs uppercase tracking-wide text-ink/40 mt-2 -mb-1">Bin collection</h4>
+        <div data-set-part="muell" class="flex flex-wrap items-center gap-3">
           <label class="flex items-center gap-3 cursor-pointer w-fit">
             <span class="relative inline-block w-11 h-6 shrink-0">
               <input id="pushOptMuell" type="checkbox" class="push-opt peer sr-only" />
@@ -1769,8 +1776,8 @@
           </label>
           <input id="pushOptMuellZeit" type="time" step="300" class="push-opt rounded-lg border border-ink/15 px-2 py-1.5 text-sm bg-white" />
         </div>
-        <p data-tk="account.push.wasteHint" class="text-[11px] text-ink/40 -mt-2">Only arrives if the waste calendar (Settings → Calendar) shows a collection the next day – with the bins and whose turn it is to take them out. Children only get it when it’s their own turn.</p>
-        <p id="pushSettingsStatus" class="text-xs text-ink/40"></p>
+        <p data-set-part="muell" data-tk="account.push.wasteHint" class="text-[11px] text-ink/40 -mt-2">Only arrives if the waste calendar (Settings → Calendar) shows a collection the next day – with the bins and whose turn it is to take them out. Children only get it when it’s their own turn.</p>
+        <p data-set-part="geraet termine zuweisungen aufgaben pinnwand chat updates vorrat muell" id="pushSettingsStatus" class="text-xs text-ink/40"></p>
       </div>
       </div>
     </details>
@@ -1784,9 +1791,9 @@
         <svg class="accordion-chevron w-3.5 h-3.5 text-ink/30 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="set-body">
-        <p data-tk="lockc.intro" class="text-xs text-ink/50 mb-4">Set up your PIN and Face ID once – they open the family dashboard (PIN only), pinn. itself and locked menus.</p>
+        <p data-set-part="pin appsperre menuesperre" data-tk="lockc.intro" class="text-xs text-ink/50 mb-4">Set up your PIN and Face ID once – they open the family dashboard (PIN only), pinn. itself and locked menus.</p>
         <!-- PIN of the profile -->
-        <div id="dashPinSection">
+        <div data-set-part="pin" id="dashPinSection">
           <p data-tk="lockc.pinTitle" class="set-sub-title">PIN</p>
           <p id="dashPinStatus" class="text-sm text-ink/70 mb-1"></p>
           <p data-tk="account.pin.requiredNote" id="dashPinRequired" class="hidden text-xs font-medium text-mustard mb-1">Required as long as your family has a dashboard.</p>
@@ -1798,14 +1805,14 @@
           <p id="dashPinMsg" class="text-xs text-ink/50 mt-2"></p>
         </div>
         <!-- Face ID / Touch ID / fingerprint of this device -->
-        <div id="bioSection" class="set-sub hidden">
+        <div data-set-part="pin" id="bioSection" class="set-sub hidden">
           <p id="bioTitle" class="set-sub-title" data-no-i18n>Face ID / fingerprint</p>
           <div id="bioRow" class="flex items-center gap-2 flex-wrap"></div>
           <p data-tk="account.bio.unavailable" id="bioUnavailable" class="hidden text-xs text-mustard mt-2">Not possible on this device: it needs Face ID, Touch ID or a fingerprint sensor and an address starting with https://.</p>
           <p data-tk="account.bio.hint" class="text-[11px] text-ink/40 mt-2">Applies to this device only. The device itself checks your face or finger – pinn. never sees it. If it ever does not work, simply sign in again with your password.</p>
         </div>
         <!-- Lock pinn. when it is opened -->
-        <div id="appLockSub" class="set-sub hidden">
+        <div data-set-part="appsperre" id="appLockSub" class="set-sub hidden">
           <p data-tk="lockc.appTitle" class="set-sub-title">Lock pinn.</p>
           <label class="flex items-center gap-3 cursor-pointer w-fit">
             <span class="relative inline-block w-11 h-6 shrink-0">
@@ -1827,12 +1834,12 @@
           <p id="bioStatus" class="text-xs text-ink/50 mt-2"></p>
         </div>
         <!-- Lock single menus -->
-        <div id="settingsMenuLockAccordion" class="set-sub hidden">
+        <div data-set-part="menuesperre" id="settingsMenuLockAccordion" class="set-sub hidden">
           <p data-tk="mlock.title" class="set-sub-title">Lock menus</p>
           <div id="mlsBody"></div>
         </div>
-        <p id="lockNeedMethod" class="hidden text-xs text-mustard mt-3"></p>
-        <p data-tk="mlock.hint" id="lockHint" class="hidden text-[11px] text-ink/40 mt-3">This is a lock inside the app for this device – it does not replace the device's own screen lock.</p>
+        <p data-set-part="appsperre menuesperre" id="lockNeedMethod" class="hidden text-xs text-mustard mt-3"></p>
+        <p data-set-part="menuesperre" data-tk="mlock.hint" id="lockHint" class="hidden text-[11px] text-ink/40 mt-3">This is a lock inside the app for this device – it does not replace the device's own screen lock.</p>
       </div>
     </details>
     <details class="settings-accordion set-card">
@@ -1843,7 +1850,7 @@
       </summary>
       <div class="set-body">
         <!-- Living situation: family or flat share – adapts the terms of the whole app (the data stays the same) -->
-        <div class="mb-4" data-no-term>
+        <div data-set-part="wohnform" class="mb-4" data-no-term>
           <h4 data-tk="settings.household.householdType" class="text-sm font-medium mb-2">Household type</h4>
           <div class="flex items-center gap-1 bg-ink/5 rounded-full p-1 text-xs w-fit" role="group" aria-label="Household type" data-tk-attr="aria-label:settings.household.householdType">
             <button data-tk="settings.household.family" type="button" data-household-type="familie" class="household-type-btn px-3 py-1.5 rounded-full transition">👨‍👩‍👧 Family</button>
@@ -1851,13 +1858,13 @@
           </div>
           <p data-tk="settings.household.hint" class="text-[11px] text-ink/40 mt-2">In a flatshare, family members are called “flatmates” and the family becomes the “flatshare” – throughout the app and for all profiles. All data is kept. Only admins can switch.</p>
         </div>
-        <div class="flex items-center gap-2 mb-4">
+        <div data-set-part="wohnform" class="flex items-center gap-2 mb-4">
           <input id="settingsLastName" type="text" class="rounded-lg border border-ink/15 px-3 py-2 text-sm w-52" placeholder="Last name" data-tk-attr="placeholder:settings.members.lastName" />
           <button data-tk="common.save" id="settingsSaveLastName" class="px-3 py-2 rounded-lg bg-pine text-white text-sm hover:bg-pine/90">Save</button>
         </div>
-        <div id="settingsMemberList" class="flex flex-col gap-2 mb-3"></div>
-        <button data-tk="settings.members.addMember" id="settingsAddMember" class="px-3 py-2 rounded-lg border border-dashed border-ink/30 text-sm text-ink/60 hover:text-pine hover:border-pine transition">+ Add member</button>
-        <p data-tk="settings.members.childLockHint" id="childLockHint" class="text-[11px] text-ink/40 mt-2">👤 Adult: no restrictions. 🔒 Child: child lock – the profile cannot add, edit or delete anything (checking off works), only views everything in the settings, only sees their own tasks (incl. “All”) and has no access to finance, documents and vehicles; at the dashboard with a PIN like everyone else. ⭐ Kids' page only: the child only sees their kids' page and opens it at the dashboard with a tap – no password, no PIN. Admins cannot be restricted.</p>
+        <div data-set-part="mitglieder" id="settingsMemberList" class="flex flex-col gap-2 mb-3"></div>
+        <button data-set-part="mitglieder" data-tk="settings.members.addMember" id="settingsAddMember" class="px-3 py-2 rounded-lg border border-dashed border-ink/30 text-sm text-ink/60 hover:text-pine hover:border-pine transition">+ Add member</button>
+        <p data-set-part="mitglieder" data-tk="settings.members.childLockHint" id="childLockHint" class="text-[11px] text-ink/40 mt-2">👤 Adult: no restrictions. 🔒 Child: child lock – the profile cannot add, edit or delete anything (checking off works), only views everything in the settings, only sees their own tasks (incl. “All”) and has no access to finance, documents and vehicles; at the dashboard with a PIN like everyone else. ⭐ Kids' page only: the child only sees their kids' page and opens it at the dashboard with a tap – no password, no PIN. Admins cannot be restricted.</p>
       </div>
     </details>
     <details class="settings-accordion set-card" id="homeSettingsAccordion">
@@ -1890,10 +1897,10 @@
         <svg class="accordion-chevron w-3.5 h-3.5 text-ink/30 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="set-body">
-        <div class="flex justify-end -mt-1 mb-2">
+        <div data-set-part="kalender" class="flex justify-end -mt-1 mb-2">
           <button type="button" class="info-btn w-4 h-4 rounded-full border border-ink/30 text-ink/40 text-[10px] leading-none grid place-items-center hover:border-pine hover:text-pine transition shrink-0" data-info="Each profile signs in with its own iCloud or Google account and ticks the calendars from it: “For me” is only seen by your own profile, “Family” is seen and used by everyone in your family. The others only see which account a family calendar comes from – obscured, e.g. m**l@g***l.com. Events can be created, edited, moved and queued offline as usual and go directly to iCloud or Google (and thus to the phone). Sync every 15 minutes or with “Update now”. Without an account, a calendar on your pinn. server only also works. Reminders and daily summary by push: private events only to you." data-tk-attr="data-info:settings.calendar.info">i</button>
         </div>
-        <div id="pinnCalSettings">
+        <div data-set-part="kalender" id="pinnCalSettings">
           <div id="pinnCalAccounts" class="pinn-cal-accs"></div>
           <ul id="pinnCalList" class="pinn-cal-list"></ul>
           <div id="pinnCalFamily" class="pinn-cal-fam hidden"></div>
@@ -1913,7 +1920,7 @@
           <p data-tk="common.notLoadedYet" id="icsSyncStatus" class="home-status hidden">Not loaded yet</p>
           <p id="pinnCalStatus" class="home-status"></p>
         </div>
-        <div class="set-sub">
+        <div data-set-part="feiertage" class="set-sub">
           <p data-tk="settings.holidays.title" class="set-sub-title">Public holidays &amp; school holidays</p>
           <div id="homeCalHint" class="set-hint hidden"></div>
           <div id="homeCalOptions">
@@ -1940,7 +1947,7 @@
           </div>
           <p id="homeCalStatus" class="home-status"></p>
         </div>
-        <div class="set-sub" id="muellSettings">
+        <div data-set-part="muellkalender" class="set-sub" id="muellSettings">
           <div class="flex items-center justify-between gap-2">
             <p data-tk="settings.waste.title" class="set-sub-title">Waste calendar</p>
             <button type="button" class="info-btn w-4 h-4 rounded-full border border-ink/30 text-ink/40 text-[10px] leading-none grid place-items-center hover:border-pine hover:text-pine transition shrink-0 -mt-2" data-info="Your waste collector's collection dates (general waste, organic, paper, recycling …) appear in the calendar – exactly one waste calendar per family; a new one replaces the old one. The AI searches for the iCal file using your address, the pinn. server downloads and checks it itself. The server updates calendars with a link every week by itself. Alternatively: paste the link to the .ics file or upload the file." data-tk-attr="data-info:settings.waste.info">i</button>
@@ -1989,7 +1996,7 @@
           </div>
           <p id="muellStatus" class="home-status"></p>
         </div>
-        <div class="set-sub">
+        <div data-set-part="geburtstage" class="set-sub">
         <p data-tk="settings.birthdays.title" class="set-sub-title">Birthdays</p>
         <select id="overviewBdayDaysSelect" class="w-full max-w-xs rounded-lg border border-ink/15 px-3 py-2 text-sm mb-3">
           <option data-tk="settings.birthdays.next7" value="7">Show next 7 days</option>
@@ -2021,11 +2028,11 @@
         <svg class="accordion-chevron w-3.5 h-3.5 text-ink/30 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="set-body">
-        <div class="flex justify-end -mt-1 mb-2">
+        <div data-set-part="stammladen" class="flex justify-end -mt-1 mb-2">
           <button type="button" class="info-btn w-4 h-4 rounded-full border border-ink/30 text-ink/40 text-[10px] leading-none grid place-items-center hover:border-pine hover:text-pine transition shrink-0" data-info="Main shop: the ingredients of the meal plan go here (manual, mirrored or direct). Special lists: ingredients with certain keywords (e.g. mince, schnitzel, bacon) go to another list instead, e.g. to the butcher. Applies to all devices of the family." data-tk-attr="data-info:settings.shopping.info">i</button>
         </div>
-        <label data-tk="settings.shopping.mainShop" class="block text-xs uppercase tracking-wide text-ink/40 mb-1.5">Main shop</label>
-        <div class="flex items-center gap-3 rounded-xl border border-ink/10 bg-white px-3 py-2.5 mb-5">
+        <label data-set-part="stammladen" data-tk="settings.shopping.mainShop" class="block text-xs uppercase tracking-wide text-ink/40 mb-1.5">Main shop</label>
+        <div data-set-part="stammladen" class="flex items-center gap-3 rounded-xl border border-ink/10 bg-white px-3 py-2.5 mb-5">
           <div id="settingsStammLogo" class="shrink-0"></div>
           <div class="flex-1 min-w-0">
             <div id="settingsStammName" class="text-sm font-medium truncate"></div>
@@ -2034,20 +2041,20 @@
           <button data-tk="common.change" id="settingsStammBtn" type="button" class="shrink-0 px-3 py-1.5 rounded-lg border border-ink/15 text-xs text-ink/60 hover:text-pine hover:border-pine transition">Change</button>
         </div>
 
-        <label data-tk="settings.shopping.specialLists" class="block text-xs uppercase tracking-wide text-ink/40 mb-1">Special lists for ingredients</label>
-        <p data-tk="settings.shopping.specialListsHint" class="text-[11px] text-ink/45 mb-2.5 leading-snug">Ingredients from the meal plan that match a keyword end up on the chosen list instead of the main shop – e.g. everything from Tesco, only the mince from the butcher. They remain visible on the meal plan (with a note).</p>
-        <div id="settingsIngredientRules" class="flex flex-col gap-3 mb-3"></div>
-        <div class="flex flex-wrap gap-2">
+        <label data-set-part="sonderlisten" data-tk="settings.shopping.specialLists" class="block text-xs uppercase tracking-wide text-ink/40 mb-1">Special lists for ingredients</label>
+        <p data-set-part="sonderlisten" data-tk="settings.shopping.specialListsHint" class="text-[11px] text-ink/45 mb-2.5 leading-snug">Ingredients from the meal plan that match a keyword end up on the chosen list instead of the main shop – e.g. everything from Tesco, only the mince from the butcher. They remain visible on the meal plan (with a note).</p>
+        <div data-set-part="sonderlisten" id="settingsIngredientRules" class="flex flex-col gap-3 mb-3"></div>
+        <div data-set-part="sonderlisten" class="flex flex-wrap gap-2">
           <button data-tk="settings.shopping.addButcher" id="settingsAddMeatRuleBtn" type="button" class="px-3 py-2 rounded-lg border border-dashed border-ink/30 text-sm text-ink/60 hover:text-pine hover:border-pine transition">+ 🥩 Butcher (meat &amp; sausage)</button>
           <button data-tk="settings.shopping.addCustom" id="settingsAddCustomRuleBtn" type="button" class="px-3 py-2 rounded-lg border border-dashed border-ink/30 text-sm text-ink/60 hover:text-pine hover:border-pine transition">+ Custom special list</button>
         </div>
 
-        <div class="flex items-center justify-between gap-2 mt-6 mb-1">
+        <div data-set-part="kategorien" class="flex items-center justify-between gap-2 mt-6 mb-1">
           <label data-tk="settings.shopping.categories" class="block text-xs uppercase tracking-wide text-ink/40">Categories on the shopping lists</label>
           <button data-tk="common.reset" id="settingsShopCatReset" type="button" class="shrink-0 px-2.5 py-1 rounded-lg border border-ink/15 text-[11px] text-ink/60 hover:text-pine hover:border-pine transition">Reset</button>
         </div>
-        <p data-tk="settings.shopping.categoriesHint" class="text-[11px] text-ink/45 mb-2.5 leading-snug">Items are sorted into categories automatically. Put the categories in the order in which you walk through your shop – applies to all lists and devices of the family. To change a wrongly detected category, long-press the item.</p>
-        <div id="settingsShopCategories" class="flex flex-col gap-1.5"></div>
+        <p data-set-part="kategorien" data-tk="settings.shopping.categoriesHint" class="text-[11px] text-ink/45 mb-2.5 leading-snug">Items are sorted into categories automatically. Put the categories in the order in which you walk through your shop – applies to all lists and devices of the family. To change a wrongly detected category, long-press the item.</p>
+        <div data-set-part="kategorien" id="settingsShopCategories" class="flex flex-col gap-1.5"></div>
       </div>
     </details>
     <details class="settings-accordion set-card">
@@ -2059,7 +2066,7 @@
       <div class="set-body flex flex-col gap-5">
 
         <!-- Household tasks -->
-        <div>
+        <div data-set-part="haushalt">
           <div class="flex items-center justify-between gap-2 mb-2">
             <h4 data-tk="settings.tasks.householdTasks" class="text-sm font-medium">Household tasks</h4>
             <button type="button" class="info-btn w-4 h-4 rounded-full border border-ink/30 text-ink/40 text-[10px] leading-none grid place-items-center hover:border-pine hover:text-pine transition shrink-0" data-info="Only affects tasks created automatically by the household section (cleaning/tidying/taking out bins) – normal, self-created tasks are not affected." data-tk-attr="data-info:settings.tasks.householdInfo">i</button>
@@ -2072,7 +2079,7 @@
         </div>
 
         <!-- Delete completed tasks -->
-        <div class="pt-4 border-t border-ink/10">
+        <div data-set-part="aufraeumen" class="pt-4 border-t border-ink/10">
           <div class="flex items-center justify-between gap-2 mb-2">
             <h4 data-tk="settings.tasks.cleanup" class="text-sm font-medium">Delete completed tasks</h4>
             <button type="button" class="info-btn w-4 h-4 rounded-full border border-ink/30 text-ink/40 text-[10px] leading-none grid place-items-center hover:border-pine hover:text-pine transition shrink-0" data-info="Determines how long a checked-off task is kept before it is deleted automatically (checked once per hour). With &quot;Immediately&quot; it disappears from the list right away; completed household tasks from today are only deleted the following day - so they are not created again the same day." data-tk-attr="data-info:settings.tasks.cleanupInfo">i</button>
@@ -2085,7 +2092,7 @@
         </div>
 
         <!-- Task animation -->
-        <div class="pt-4 border-t border-ink/10">
+        <div data-set-part="animation" class="pt-4 border-t border-ink/10">
           <h4 data-tk="settings.tasks.animation" class="text-sm font-medium mb-2">Task animation</h4>
           <label class="flex items-center gap-3 cursor-pointer w-fit">
             <span class="relative inline-block w-11 h-6 shrink-0">
@@ -2183,10 +2190,10 @@
             <svg class="accordion-chevron w-3.5 h-3.5 text-ink/30 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"></polyline></svg>
           </summary>
           <div class="set-body">
-          <p data-tk="settings.system.sync" class="set-sub-title">Synchronisation</p>
-          <p class="text-sm text-ink/70"><span data-tk="settings.system.status">Status:</span> <span data-tk="settings.system.synced" id="syncStatus">synchronised</span></p>
+          <p data-set-part="sync" data-tk="settings.system.sync" class="set-sub-title">Synchronisation</p>
+          <p data-set-part="sync" class="text-sm text-ink/70"><span data-tk="settings.system.status">Status:</span> <span data-tk="settings.system.synced" id="syncStatus">synchronised</span></p>
 
-          <div class="set-sub">
+          <div data-set-part="version" class="set-sub">
             <p data-tk="settings.system.updates" class="set-sub-title">Updates</p>
             <p class="text-xs text-ink/40 mb-2"><span data-tk="settings.system.installedVersion">Installed version:</span> <span id="settingsVersionDisplay" class="font-mono text-ink/60"></span></p>
             <div id="sysUpdateHint" class="set-hint ok hidden mb-2">
@@ -2202,28 +2209,28 @@
           </div>
 
           <!-- Backups (only visible for admins) – container "wartung", pb_hooks/system.pb.js -->
-          <div id="sysBackupSub" class="set-sub hidden">
+          <div data-set-part="sicherungen" id="sysBackupSub" class="set-sub hidden">
             <p data-tk="settings.system.backups" class="set-sub-title">Backups</p>
             <p data-tk="common.loading" id="sysBackupSummary" class="text-xs text-ink/50 mb-2 leading-snug">Loading …</p>
             <button data-tk="settings.system.backupsButton" id="openSysMaintBtn" type="button" class="px-3 py-1.5 rounded-lg border border-ink/15 text-sm text-ink/60 hover:text-pine hover:border-pine transition">🛟 Backups &amp; restore</button>
           </div>
 
           <!-- Error log (only visible for admins) – pb_hooks/protokoll.pb.js -->
-          <div id="errLogSub" class="set-sub hidden">
+          <div data-set-part="protokoll" id="errLogSub" class="set-sub hidden">
             <p data-tk="settings.system.errorLog" class="set-sub-title">Error log</p>
             <p data-tk="common.loading" id="errLogSummary" class="text-xs text-ink/50 mb-2 leading-snug">Loading …</p>
             <button id="openErrLogBtn" type="button" class="px-3 py-1.5 rounded-lg border border-ink/15 text-sm text-ink/60 hover:text-pine hover:border-pine transition"><span data-tk="settings.system.errorLogButton">🧾 Error log</span><span id="errLogBadge" class="el-badge hidden" data-no-i18n></span></button>
           </div>
 
           <!-- Access from outside (only visible for admins) – pb_hooks/netz.pb.js, check in js/fehlerprotokoll.js -->
-          <div id="netCheckSub" class="set-sub hidden">
+          <div data-set-part="netz" id="netCheckSub" class="set-sub hidden">
             <p data-tk="sys.access.title" class="set-sub-title">Access from outside</p>
             <p data-tk="sys.access.hint" class="text-xs text-ink/50 mb-2 leading-snug">Checks whether pinn. recognises access from the internet. Check it once on the phone without Wi-Fi (mobile data) – there it has to say “Internet”.</p>
             <button data-tk="sys.access.check" id="netCheckBtn" type="button" class="px-3 py-1.5 rounded-lg border border-ink/15 text-sm text-ink/60 hover:text-pine hover:border-pine transition">Check now</button>
             <div id="netCheckResult" class="hidden mt-2 text-xs leading-snug"></div>
           </div>
 
-          <div class="set-sub">
+          <div data-set-part="daten" class="set-sub">
             <p data-tk="settings.system.data" class="set-sub-title">Data</p>
             <!-- Data export (only visible for admins) – pb_public/datenexport.js, pb_hooks/export.pb.js -->
             <div id="dataExportSub" class="hidden mb-4" data-no-i18n data-no-term>
@@ -5103,259 +5110,140 @@ let lastIcsSync = null;
    because such web apps often don't reload their content by themselves)
    ========================================================== */
 // Current version – comes from src/version.txt (filled in by src/build.js); pb_hooks/pinn-system.js and pinn-wartung.sh read it here
-const APP_VERSION = '1.183.0';
-
-/* ==========================================================
-   Settings: two columns of equal height (landscape from tablet width)
-   ----------------------------------------------------------
-   Cards with the class "set-wide" (since 1.164.0 the "Logged in as" card) span the full width at the top; the other
-   cards are split into left/right in their order so that both columns are as high as possible in the COLLAPSED state
-   (first left from top to bottom, then right).
-   Expanding and collapsing only changes the height of the card - it stays in its column, the cards
-   below move along. It is only redistributed when the width changes, the page is opened or
-   cards are shown/hidden. A ResizeObserver instead of constant polling keeps this easy on the CPU.
-   ========================================================== */
-(function setMasonry() {
-  const GAP = 12; // 0.75rem
-  const mq = window.matchMedia ? window.matchMedia('(orientation: landscape) and (min-width: 768px)') : null;
-  const panes = Array.from(document.querySelectorAll('#settingsView .set-pane'));
-  if (!panes.length || typeof ResizeObserver === 'undefined') return;
-  const st = new Map(); // pane -> { left: Set, vis: [el], width, raf }
-  panes.forEach(p => st.set(p, { left: new Set(), vis: [], width: 0, raf: 0 }));
-  let active = false;
-
-  function items(pane) { return Array.from(pane.children); }
-  function isWide(el) { return el.classList.contains('set-wide'); }
-  function isVisible(el) { return el.getClientRects().length > 0 && el.offsetHeight > 0; }
-  // Height in the collapsed state (expanded settings only count with their heading)
-  function closedHeight(el) {
-    if (el.tagName === 'DETAILS' && el.open) {
-      const sum = el.querySelector(':scope > summary');
-      if (sum) return sum.offsetHeight + (el.offsetHeight - el.clientHeight);
-    }
-    return el.offsetHeight;
-  }
-  function assign(pane) {
-    const s = st.get(pane);
-    const vis = items(pane).filter(isVisible);
-    const cols = vis.filter(el => !isWide(el));
-    const hs = cols.map(closedHeight);
-    const total = hs.reduce((a, b) => a + b + GAP, 0);
-    let best = cols.length, bestDiff = Infinity, acc = 0;
-    for (let k = 0; k <= cols.length; k++) {
-      const left = acc, right = total - acc;
-      const diff = Math.max(left, right);
-      if (diff < bestDiff - 0.5) { bestDiff = diff; best = k; }
-      if (k < cols.length) acc += hs[k] + GAP;
-    }
-    s.left = new Set(cols.slice(0, best));
-    s.vis = vis;
-  }
-  function place(pane) {
-    const s = st.get(pane);
-    let top = 0;
-    s.vis.forEach(el => {
-      if (!el.isConnected || !isWide(el)) return;
-      el.style.left = '0px';
-      el.style.top = top + 'px';
-      top += el.offsetHeight + GAP;
-    });
-    const y = [top, top];
-    s.vis.forEach(el => {
-      if (!el.isConnected || isWide(el)) return;
-      const col = s.left.has(el) ? 0 : 1;
-      el.style.left = col ? 'calc(50% + 0.375rem)' : '0px';
-      el.style.top = y[col] + 'px';
-      y[col] += el.offsetHeight + GAP;
-    });
-    pane.style.height = Math.max(0, Math.max(y[0], y[1]) - GAP) + 'px';
-  }
-  function sameSet(a, b) { return a.length === b.length && a.every((x, i) => x === b[i]); }
-  function layout(pane, force) {
-    const s = st.get(pane);
-    if (!active) return;
-    const w = pane.clientWidth;
-    if (!w) return; // page not visible right now
-    const vis = items(pane).filter(isVisible);
-    if (force || w !== s.width || !sameSet(vis, s.vis)) {
-      s.width = w;
-      assign(pane);
-    }
-    place(pane);
-    if (!pane.classList.contains('set-masonry-ready')) requestAnimationFrame(() => pane.classList.add('set-masonry-ready'));
-  }
-  function schedule(pane, force) {
-    const s = st.get(pane);
-    if (force) s.force = true;
-    if (s.raf) return;
-    s.raf = requestAnimationFrame(() => { s.raf = 0; const f = s.force; s.force = false; layout(pane, f); });
-  }
-  const ro = new ResizeObserver(entries => {
-    entries.forEach(en => {
-      const pane = panes.find(p => p === en.target || p.contains(en.target));
-      if (pane) schedule(pane, false);
-    });
-  });
-  function observeItems() {
-    panes.forEach(p => { ro.observe(p); items(p).forEach(el => ro.observe(el)); });
-  }
-  function on() {
-    if (active) return;
-    active = true;
-    panes.forEach(p => { p.classList.add('set-masonry'); st.get(p).width = 0; st.get(p).vis = []; });
-    observeItems();
-    panes.forEach(p => schedule(p, true));
-  }
-  function off() {
-    if (!active) return;
-    active = false;
-    ro.disconnect();
-    panes.forEach(p => {
-      p.classList.remove('set-masonry', 'set-masonry-ready');
-      p.style.height = '';
-      items(p).forEach(el => { el.style.left = ''; el.style.top = ''; });
-    });
-  }
-  function check() { if (!mq || mq.matches) on(); else off(); }
-  // Also observe newly inserted cards (e.g. sections loaded later)
-  const mo = new MutationObserver(() => { if (!active) return; observeItems(); panes.forEach(p => schedule(p, false)); });
-  panes.forEach(p => mo.observe(p, { childList: true }));
-  if (mq) { if (mq.addEventListener) mq.addEventListener('change', check); else if (mq.addListener) mq.addListener(check); }
-  window.addEventListener('orientationchange', () => setTimeout(check, 250));
-  check();
-})();
-
+const APP_VERSION = '1.184.0';
 
 </script>
 <!-- App parts under pb_public/js/ (classic scripts without a build step, order matters).
      ausblick.js must come last – it starts the app (bootApp). New file: add its line here and its name
      in pinn-setup.sh – src/build.js fills in the list of the start check (PINN_APP_PARTS) by itself. -->
-<script src="js/wetterlogos.js?v=1.183.0"></script>
-<script src="js/symbole.js?v=1.183.0"></script>
-<script src="js/symbole2.js?v=1.183.0"></script>
-<script src="js/symbole3.js?v=1.183.0"></script>
-<script src="js/szenen.js?v=1.183.0"></script>
-<script src="js/banner.js?v=1.183.0"></script>
-<script src="js/bannerwahl.js?v=1.183.0"></script>
-<script src="js/symbolwahl.js?v=1.183.0"></script>
-<script src="js/grundlagen.js?v=1.183.0"></script>
-<script src="js/popups.js?v=1.183.0"></script>
-<script src="js/verbindung.js?v=1.183.0"></script>
-<script src="js/benutzer.js?v=1.183.0"></script>
-<script src="js/mitteilungen.js?v=1.183.0"></script>
-<script src="js/serverzugriff.js?v=1.183.0"></script>
-<script src="js/tastatur.js?v=1.183.0"></script>
-<script src="js/tabpfeile.js?v=1.183.0"></script>
-<script src="js/anmeldemaske.js?v=1.183.0"></script>
-<script src="js/dashboard.js?v=1.183.0"></script>
-<script src="js/dashboardhintergrund.js?v=1.183.0"></script>
-<script src="js/profilauswahl.js?v=1.183.0"></script>
-<script src="js/pineingabe.js?v=1.183.0"></script>
-<script src="js/dashboardsitzung.js?v=1.183.0"></script>
-<script src="js/dashboardkonto.js?v=1.183.0"></script>
-<script src="js/familienverwalten.js?v=1.183.0"></script>
-<script src="js/einrichten.js?v=1.183.0"></script>
-<script src="js/exportieren.js?v=1.183.0"></script>
-<script src="js/hauptadminseite.js?v=1.183.0"></script>
-<script src="js/anmeldung.js?v=1.183.0"></script>
-<script src="js/konto.js?v=1.183.0"></script>
-<script src="js/profilverwaltung.js?v=1.183.0"></script>
-<script src="js/zustand.js?v=1.183.0"></script>
-<script src="js/bedienzustand.js?v=1.183.0"></script>
-<script src="js/rezeptbilder.js?v=1.183.0"></script>
-<script src="js/zusammenfuehren.js?v=1.183.0"></script>
-<script src="js/speichern.js?v=1.183.0"></script>
-<script src="js/design.js?v=1.183.0"></script>
-<script src="js/sprache.js?v=1.183.0"></script>
-<script src="js/standardnamen.js?v=1.183.0"></script>
-<script src="js/uebersicht.js?v=1.183.0"></script>
-<script src="js/familienkachel.js?v=1.183.0"></script>
-<script src="js/geburtstagsfeier.js?v=1.183.0"></script>
-<script src="js/wetterkachel.js?v=1.183.0"></script>
-<script src="js/geburtstage.js?v=1.183.0"></script>
-<script src="js/uebersichteinstellungen.js?v=1.183.0"></script>
-<script src="js/familiensync.js?v=1.183.0"></script>
-<script src="js/bereiche.js?v=1.183.0"></script>
-<script src="js/kalenderquellen.js?v=1.183.0"></script>
-<script src="js/icsparser.js?v=1.183.0"></script>
-<script src="js/zeitleiste.js?v=1.183.0"></script>
-<script src="js/termindetails.js?v=1.183.0"></script>
-<script src="js/kalenderdatei.js?v=1.183.0"></script>
-<script src="js/wetter.js?v=1.183.0"></script>
-<script src="js/wohnort.js?v=1.183.0"></script>
-<script src="js/feiertage.js?v=1.183.0"></script>
-<script src="js/muellkalender.js?v=1.183.0"></script>
-<script src="js/mitglieder.js?v=1.183.0"></script>
-<script src="js/profilbild.js?v=1.183.0"></script>
-<script src="js/mitglied.js?v=1.183.0"></script>
-<script src="js/kinderdaten.js?v=1.183.0"></script>
-<script src="js/kalenderansicht.js?v=1.183.0"></script>
-<script src="js/essenplanen.js?v=1.183.0"></script>
-<script src="js/rezeptparser.js?v=1.183.0"></script>
-<script src="js/rezeptdialog.js?v=1.183.0"></script>
-<script src="js/rezeptbild.js?v=1.183.0"></script>
-<script src="js/rezeptmengen.js?v=1.183.0"></script>
-<script src="js/einkauf.js?v=1.183.0"></script>
-<script src="js/einkaufslisten.js?v=1.183.0"></script>
-<script src="js/kassenbon.js?v=1.183.0"></script>
-<script src="js/rezeptplus.js?v=1.183.0"></script>
-<script src="js/kochmodus.js?v=1.183.0"></script>
-<script src="js/einkaufseingabe.js?v=1.183.0"></script>
-<script src="js/rezepte.js?v=1.183.0"></script>
-<script src="js/rezeptaktionen.js?v=1.183.0"></script>
-<script src="js/offline.js?v=1.183.0"></script>
-<script src="js/aufgabenextras.js?v=1.183.0"></script>
-<script src="js/appbadge.js?v=1.183.0"></script>
-<script src="js/reisen.js?v=1.183.0"></script>
-<script src="js/aufgabendaten.js?v=1.183.0"></script>
-<script src="js/haushalt.js?v=1.183.0"></script>
-<script src="js/reihum.js?v=1.183.0"></script>
-<script src="js/aufgaben.js?v=1.183.0"></script>
-<script src="js/smarthome.js?v=1.183.0"></script>
-<script src="js/termine.js?v=1.183.0"></script>
-<script src="js/ansichten.js?v=1.183.0"></script>
-<script src="js/versionspruefung.js?v=1.183.0"></script>
-<script src="js/sicherungen.js?v=1.183.0"></script>
-<script src="js/geraete.js?v=1.183.0"></script>
-<script src="js/entsperren.js?v=1.183.0"></script>
-<script src="js/menuesperre.js?v=1.183.0"></script>
-<script src="js/fehlerprotokoll.js?v=1.183.0"></script>
-<script src="js/versionslog.js?v=1.183.0"></script>
-<script src="js/einstellungen.js?v=1.183.0"></script>
-<script src="js/dunkelzeit.js?v=1.183.0"></script>
-<script src="js/winterzeit.js?v=1.183.0"></script>
-<script src="js/kalenderkonto.js?v=1.183.0"></script>
-<script src="js/finanzen.js?v=1.183.0"></script>
-<script src="js/buchungsimport.js?v=1.183.0"></script>
-<script src="js/kassen.js?v=1.183.0"></script>
-<script src="js/vorrat.js?v=1.183.0"></script>
-<script src="js/vorrat2.js?v=1.183.0"></script>
-<script src="js/sparen.js?v=1.183.0"></script>
-<script src="js/vertraege.js?v=1.183.0"></script>
-<script src="js/formfenster.js?v=1.183.0"></script>
-<script src="js/dokumente.js?v=1.183.0"></script>
-<script src="js/pdflesen.js?v=1.183.0"></script>
-<script src="js/fortsetzen.js?v=1.183.0"></script>
-<script src="js/appstart.js?v=1.183.0"></script>
-<script src="js/listen.js?v=1.183.0"></script>
-<script src="js/familie.js?v=1.183.0"></script>
-<script src="js/zeit.js?v=1.183.0"></script>
-<script src="js/kurzbefehle.js?v=1.183.0"></script>
-<script src="js/kurzfenster.js?v=1.183.0"></script>
-<script src="js/menueleiste.js?v=1.183.0"></script>
-<script src="js/hinweise.js?v=1.183.0"></script>
-<script src="js/hilfe.js?v=1.183.0"></script>
-<script src="js/erweiterungen.js?v=1.183.0"></script>
-<script src="js/erweiterungskarte.js?v=1.183.0"></script>
-<script src="js/ausblick.js?v=1.183.0"></script>
+<script src="js/wetterlogos.js?v=1.184.0"></script>
+<script src="js/symbole.js?v=1.184.0"></script>
+<script src="js/symbole2.js?v=1.184.0"></script>
+<script src="js/symbole3.js?v=1.184.0"></script>
+<script src="js/szenen.js?v=1.184.0"></script>
+<script src="js/banner.js?v=1.184.0"></script>
+<script src="js/bannerwahl.js?v=1.184.0"></script>
+<script src="js/symbolwahl.js?v=1.184.0"></script>
+<script src="js/grundlagen.js?v=1.184.0"></script>
+<script src="js/popups.js?v=1.184.0"></script>
+<script src="js/verbindung.js?v=1.184.0"></script>
+<script src="js/benutzer.js?v=1.184.0"></script>
+<script src="js/mitteilungen.js?v=1.184.0"></script>
+<script src="js/serverzugriff.js?v=1.184.0"></script>
+<script src="js/tastatur.js?v=1.184.0"></script>
+<script src="js/tabpfeile.js?v=1.184.0"></script>
+<script src="js/anmeldemaske.js?v=1.184.0"></script>
+<script src="js/dashboard.js?v=1.184.0"></script>
+<script src="js/dashboardhintergrund.js?v=1.184.0"></script>
+<script src="js/profilauswahl.js?v=1.184.0"></script>
+<script src="js/pineingabe.js?v=1.184.0"></script>
+<script src="js/dashboardsitzung.js?v=1.184.0"></script>
+<script src="js/dashboardkonto.js?v=1.184.0"></script>
+<script src="js/familienverwalten.js?v=1.184.0"></script>
+<script src="js/einrichten.js?v=1.184.0"></script>
+<script src="js/exportieren.js?v=1.184.0"></script>
+<script src="js/hauptadminseite.js?v=1.184.0"></script>
+<script src="js/anmeldung.js?v=1.184.0"></script>
+<script src="js/konto.js?v=1.184.0"></script>
+<script src="js/profilverwaltung.js?v=1.184.0"></script>
+<script src="js/zustand.js?v=1.184.0"></script>
+<script src="js/bedienzustand.js?v=1.184.0"></script>
+<script src="js/rezeptbilder.js?v=1.184.0"></script>
+<script src="js/zusammenfuehren.js?v=1.184.0"></script>
+<script src="js/speichern.js?v=1.184.0"></script>
+<script src="js/design.js?v=1.184.0"></script>
+<script src="js/sprache.js?v=1.184.0"></script>
+<script src="js/standardnamen.js?v=1.184.0"></script>
+<script src="js/uebersicht.js?v=1.184.0"></script>
+<script src="js/familienkachel.js?v=1.184.0"></script>
+<script src="js/geburtstagsfeier.js?v=1.184.0"></script>
+<script src="js/wetterkachel.js?v=1.184.0"></script>
+<script src="js/geburtstage.js?v=1.184.0"></script>
+<script src="js/uebersichteinstellungen.js?v=1.184.0"></script>
+<script src="js/familiensync.js?v=1.184.0"></script>
+<script src="js/bereiche.js?v=1.184.0"></script>
+<script src="js/kalenderquellen.js?v=1.184.0"></script>
+<script src="js/icsparser.js?v=1.184.0"></script>
+<script src="js/zeitleiste.js?v=1.184.0"></script>
+<script src="js/termindetails.js?v=1.184.0"></script>
+<script src="js/kalenderdatei.js?v=1.184.0"></script>
+<script src="js/wetter.js?v=1.184.0"></script>
+<script src="js/wohnort.js?v=1.184.0"></script>
+<script src="js/feiertage.js?v=1.184.0"></script>
+<script src="js/muellkalender.js?v=1.184.0"></script>
+<script src="js/mitglieder.js?v=1.184.0"></script>
+<script src="js/profilbild.js?v=1.184.0"></script>
+<script src="js/mitglied.js?v=1.184.0"></script>
+<script src="js/kinderdaten.js?v=1.184.0"></script>
+<script src="js/kalenderansicht.js?v=1.184.0"></script>
+<script src="js/essenplanen.js?v=1.184.0"></script>
+<script src="js/rezeptparser.js?v=1.184.0"></script>
+<script src="js/rezeptdialog.js?v=1.184.0"></script>
+<script src="js/rezeptbild.js?v=1.184.0"></script>
+<script src="js/rezeptmengen.js?v=1.184.0"></script>
+<script src="js/einkauf.js?v=1.184.0"></script>
+<script src="js/einkaufslisten.js?v=1.184.0"></script>
+<script src="js/kassenbon.js?v=1.184.0"></script>
+<script src="js/rezeptplus.js?v=1.184.0"></script>
+<script src="js/kochmodus.js?v=1.184.0"></script>
+<script src="js/einkaufseingabe.js?v=1.184.0"></script>
+<script src="js/rezepte.js?v=1.184.0"></script>
+<script src="js/rezeptaktionen.js?v=1.184.0"></script>
+<script src="js/offline.js?v=1.184.0"></script>
+<script src="js/aufgabenextras.js?v=1.184.0"></script>
+<script src="js/appbadge.js?v=1.184.0"></script>
+<script src="js/reisen.js?v=1.184.0"></script>
+<script src="js/aufgabendaten.js?v=1.184.0"></script>
+<script src="js/haushalt.js?v=1.184.0"></script>
+<script src="js/reihum.js?v=1.184.0"></script>
+<script src="js/aufgaben.js?v=1.184.0"></script>
+<script src="js/smarthome.js?v=1.184.0"></script>
+<script src="js/termine.js?v=1.184.0"></script>
+<script src="js/ansichten.js?v=1.184.0"></script>
+<script src="js/versionspruefung.js?v=1.184.0"></script>
+<script src="js/sicherungen.js?v=1.184.0"></script>
+<script src="js/geraete.js?v=1.184.0"></script>
+<script src="js/entsperren.js?v=1.184.0"></script>
+<script src="js/menuesperre.js?v=1.184.0"></script>
+<script src="js/fehlerprotokoll.js?v=1.184.0"></script>
+<script src="js/versionslog.js?v=1.184.0"></script>
+<script src="js/einstellungen.js?v=1.184.0"></script>
+<script src="js/dunkelzeit.js?v=1.184.0"></script>
+<script src="js/winterzeit.js?v=1.184.0"></script>
+<script src="js/kalenderkonto.js?v=1.184.0"></script>
+<script src="js/finanzen.js?v=1.184.0"></script>
+<script src="js/buchungsimport.js?v=1.184.0"></script>
+<script src="js/kassen.js?v=1.184.0"></script>
+<script src="js/vorrat.js?v=1.184.0"></script>
+<script src="js/vorrat2.js?v=1.184.0"></script>
+<script src="js/sparen.js?v=1.184.0"></script>
+<script src="js/vertraege.js?v=1.184.0"></script>
+<script src="js/formfenster.js?v=1.184.0"></script>
+<script src="js/dokumente.js?v=1.184.0"></script>
+<script src="js/pdflesen.js?v=1.184.0"></script>
+<script src="js/fortsetzen.js?v=1.184.0"></script>
+<script src="js/appstart.js?v=1.184.0"></script>
+<script src="js/listen.js?v=1.184.0"></script>
+<script src="js/familie.js?v=1.184.0"></script>
+<script src="js/zeit.js?v=1.184.0"></script>
+<script src="js/kurzbefehle.js?v=1.184.0"></script>
+<script src="js/kurzfenster.js?v=1.184.0"></script>
+<script src="js/menueleiste.js?v=1.184.0"></script>
+<script src="js/zuruecktaste.js?v=1.184.0"></script>
+<script src="js/einstellungsmenue.js?v=1.184.0"></script>
+<script src="js/hinweise.js?v=1.184.0"></script>
+<script src="js/hilfe.js?v=1.184.0"></script>
+<script src="js/erweiterungen.js?v=1.184.0"></script>
+<script src="js/erweiterungskarte.js?v=1.184.0"></script>
+<script src="js/ausblick.js?v=1.184.0"></script>
 
 <!-- ==========================================================
      Changelog as a terminal (Settings → System → Versions-Log)
      Classes "fixed inset-0": the global keyboard logic fits the overlay to the visible
      area automatically, so the input line is never hidden by the keyboard.
      ========================================================== -->
-<link rel="stylesheet" href="css/terminal.css?v=1.183.0">
-<link rel="stylesheet" href="css/hilfe.css?v=1.183.0">
+<link rel="stylesheet" href="css/terminal.css?v=1.184.0">
+<link rel="stylesheet" href="css/hilfe.css?v=1.184.0">
 
 <div id="changelogTerminal" class="hidden fixed inset-0" data-no-term data-no-i18n role="dialog" aria-modal="true" aria-label="Version log">
   <div class="term-window" id="changelogTermWindow">
@@ -5383,6 +5271,6 @@ const APP_VERSION = '1.183.0';
     </div>
   </div>
 </div>
-<link rel="stylesheet" href="css/glocke.css?v=1.183.0">
+<link rel="stylesheet" href="css/glocke.css?v=1.184.0">
 </body>
 </html>

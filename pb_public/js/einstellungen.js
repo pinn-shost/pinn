@@ -98,13 +98,16 @@ function renderSettings() {
   if (typeof mlsRenderCardAccess === 'function') mlsRenderCardAccess(); // Lock menus: not for guests / dashboard (js/menuesperre.js)
   if (typeof nbRenderSettings === 'function') nbRenderSettings(); // Menu bar at the bottom: not for guests (js/menueleiste.js, since 1.181.0)
   if (typeof paRenderCard === 'function') paRenderCard(); // Add-ons: card for admins + own cards of the add-ons (js/erweiterungskarte.js)
+  if (typeof setmRefresh === 'function') setmRefresh(); // the menu of the settings page (js/einstellungsmenue.js, since 1.184.0)
 }
 
 // Opens a settings card – also one inside another card (e.g. Admin → System) – together with every card around it and
 // scrolls to it. target: element or ID. Used by the search, deep links and "Add guest" (since 1.164.0).
+// Since 1.184.0 the menu of the settings page opens the entry that shows it (js/einstellungsmenue.js).
 function openSettingsCard(target) {
   const el = typeof target === 'string' ? document.getElementById(target) : target;
   if (!el) return;
+  try { if (typeof setmOpenTarget === 'function' && setmOpenTarget(el)) return; } catch (e) { console.warn('[settings]', e); }
   const chain = [];
   for (let d = el; d && d.id !== 'settingsView'; d = d.parentElement) if (d.tagName === 'DETAILS') chain.unshift(d);
   chain.forEach(d => { d.open = true; });
