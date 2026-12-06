@@ -383,7 +383,7 @@ function textOf(res) {
 }
 
 // One request to the CalDAV server (allow list + sign-in). opts: { url, method, headers, body, timeout }.
-// Returns the PocketBase answer with .text (body as text). Network errors -> MSG.unreachable.
+// Returns a plain copy of the PocketBase answer with .text (body as text). Network errors -> MSG.unreachable.
 function send(ctx, opts) {
     const url = String(opts.url || "");
     if (!allowed(url)) throw fail("badAddress");
@@ -406,8 +406,9 @@ function send(ctx, opts) {
             err.detail = e && e.message;
             throw err;
         }
-        res.text = textOf(res);
-        return res;
+        // The answer of $http.send is a Go object: new fields cannot be added to it (they are silently lost).
+        // Copy what we need into a plain object instead.
+        return { statusCode: res.statusCode, headers: res.headers, cookies: res.cookies, raw: res.raw, body: res.body, text: textOf(res) };
     };
     let res = once();
     if (res.statusCode !== 401) return res;

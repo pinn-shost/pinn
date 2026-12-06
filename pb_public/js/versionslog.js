@@ -26,6 +26,7 @@ const PINN_CHANGELOG = [
     punkte: [
       ['neu', 'Neu: Kalender vom eigenen CalDAV-Server – z. B. Baïkal, Radicale oder Nextcloud. Unter Einstellungen → Kalender → Kalender hinzufügen gibt es neben iCloud und Google jetzt „CalDAV“: Serveradresse, Benutzername und Passwort eintragen, dann je Kalender „Für mich“ oder „Familie“ anhaken. Termine kommen alle 15 Minuten (und bei „Jetzt aktualisieren“) in pinn. an; Anlegen, Ändern und Löschen gehen direkt an den Server. Jedes Profil kann ein eigenes CalDAV-Konto verbinden.'],
       ['info', 'Sicher von Anfang an: pinn. spricht nur Server an, die der Hauptadmin in der Einrichtung unter „Erweitert“ freigibt („Erlaubte CalDAV-Server“, oder PINN_CALDAV_HOSTS in der .env) – ohne Eintrag bleibt CalDAV aus. Nur HTTPS; ohne HTTPS nur Heimnetz-Adressen, die ausdrücklich mit http:// in der Liste stehen. Das Passwort liegt verschlüsselt nur auf eurem NAS. Anmeldung mit „Basic“ oder „Digest“ – Baïkal läuft ohne Umstellen. pinn. lädt Termine nur, wenn sich im Kalender etwas geändert hat.'],
+      ['fix', '1.182.1: CalDAV fand bei manchen Installationen keinen Server („Unter dieser Adresse wurde kein CalDAV-Server gefunden“), weil pinn. die Antworten des Servers als leer las. Behoben – danke für den Hinweis aus der Community. Baïkal, Radicale, Nextcloud & Co. werden jetzt gefunden.'],
     ],
   },
   {
