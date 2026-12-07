@@ -9,7 +9,7 @@
 /* ---------- Personal design per profile (across devices, pb_hooks/design.pb.js) ----------
    Stored in the own profile: { werte: {...}, stand: <ms> }. The server always keeps the newer
    state. Settings changed offline are remembered locally and sent later. */
-const DESIGN_VIEW_MODES = ['timeline', 'list'];
+const DESIGN_VIEW_MODES = ['timeline', 'list', 'rows', 'split']; // calendar, list, timeline, split view (since 1.185.0)
 const DESIGN_VIEW_SCOPES = ['both', 'uebersicht', 'termine'];
 let familyDesign = null;
 let personalDesign = { werte: {}, stand: 0 };

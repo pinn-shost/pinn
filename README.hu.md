@@ -107,7 +107,7 @@ Koppints a képre a teljes méretű megnyitáshoz.
 
 ## Mit tud a pinn.
 
-- 📅 **Naptár** – közös családi naptár, iCloud-, Google- és saját CalDAV-kapcsolat (Baïkal, Nextcloud …), munkaszüneti napok és iskolai szünetek. Időpont-szavazások: javasolj több időpontot, minden profil Igen / Nem / Talán választ ad, a nyertes időpont pedig naptárbejegyzés lesz.
+- 📅 **Naptár** – közös családi naptár, iCloud-, Google- és saját CalDAV-kapcsolat (Baïkal, Nextcloud …), munkaszüneti napok és iskolai szünetek. Időpont-szavazások: javasolj több időpontot, minden profil Igen / Nem / Talán választ ad, a nyertes időpont pedig naptárbejegyzés lesz. Nézetek: naptár, lista, idővonal (személyenként egy sor) és osztott nézet (személyenként egy oszlop) – az aktuális idő vonalával és a „Következik” résszel.
 - ✅ **Feladatok és házimunka** – feladatok, váltakozás, hulladék, takarítás, „Ki mennyit csinál?”. A kölcsönzési lista rögzíti, ki mit kapott kitől (lakótársak vagy kívülállók), és push-értesítéssel emlékeztet, amíg vissza nem kerül.
 - 🍽️ **Étkezések** – heti étlap, receptimport, kamra olvasóval, bevásárlólista. Az e-blokkok (PDF) kipipálják a listát, feltöltik a készletet és bekerülnek a pénzügyekbe. Főzőmód időzítőkkel és hangvezérléssel, értékelések, jegyzetek, allergiafigyelmeztetés, adagár, gyűjtemények, nyomtatás.
 - 💶 **Pénzügyek** – kiadások, költségvetés, alapok elszámolással, szerződések felmondási idővel, zsebpénz. A bankszámlakivonatok CSV-ként importálhatók: a bevételeket és kiadásokat a rendszer felismeri és kategorizálja; a már rögzített hasonló tételeket (azonos összeg 7 napon belül) megmutatja, hogy importálhasd vagy kihagyhasd, és a fájl egy időszaka is kiválasztható.

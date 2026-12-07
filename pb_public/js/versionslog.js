@@ -22,6 +22,14 @@
    ========================================================== */
 const PINN_CHANGELOG = [
   {
+    v: '1.185', datum: '06.12.2026', titel: 'Timeline und Split View im Kalender',
+    punkte: [
+      ['neu', 'Neu: Der Kalender hat zwei weitere Ansichten. Die Timeline zeigt jede Person in einer eigenen Zeile, die Zeit läuft von links nach rechts. Die Split View zeigt jede Person in einer eigenen Spalte. Termine ohne Person und Termine für alle stehen bei „Alle“. Eine rote Linie zeigt die aktuelle Uhrzeit und läuft mit.'],
+      ['neu', 'Neu: Über der Timeline steht ein Feld „Jetzt“ und „Als Nächstes“ mit den laufenden und den nächsten Terminen – auf dem Handy höchstens zwei, auf Tablet und PC höchstens drei, der Rest als „+ weitere“.'],
+      ['info', 'Der Knopf oben rechts im Kalender schaltet jetzt durch Kalender, Liste, Timeline und Split View – jede Ansicht mit eigenem Symbol und eigener Farbe. Auf Tablet und PC gibt es beide Ansichten auch für die Woche (Personen × Tage), auf dem Handy für den Tag. Unter Einstellungen → Darstellung lassen sich alle vier als Standard wählen.'],
+    ],
+  },
+  {
     v: '1.184', datum: '06.12.2026', titel: 'Neue Einstellungen und Zurück-Taste',
     punkte: [
       ['neu', 'Neu: Die Einstellungen haben ein Menü – Mein Profil, Darstellung, Startseite, Benachrichtigungen, Familie, Kalender & Alltag, Haus & Technik, Verwaltung sowie Hilfe & Info, jeweils mit Zwischenüberschriften. Ein Tipp öffnet genau die passende Einstellung, oben findet die Suche jede Einstellung, und der Dunkelmodus lässt sich direkt in der Liste schalten. Auf dem PC und dem Tablet steht das Menü links daneben. Die Vorlage dafür hat ein pinn.-Nutzer als eigenes Add-on gebaut und geteilt – danke!'],

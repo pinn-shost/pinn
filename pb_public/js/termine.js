@@ -168,11 +168,8 @@ function openAddEventModal() {
   armModalSnapshot('addEventModal');
 }
 document.getElementById('openAddEventModalBtn').addEventListener('click', () => openAddEventModal());
-document.getElementById('dayListToggleBtn').addEventListener('click', () => {
-  dayViewDisplayMode = dayViewDisplayMode === 'timeline' ? 'list' : 'timeline';
-  document.getElementById('dayListToggleBtn').textContent = dayViewDisplayMode === 'timeline' ? '📋' : '🗓';
-  renderCalendar();
-});
+// calendar → list → timeline → split view (since 1.185.0, js/kalenderbahnen.js)
+document.getElementById('dayListToggleBtn').addEventListener('click', () => clnCycleMode());
 function closeAddEventModal() { document.getElementById('addEventModal').classList.add('hidden'); }
 document.getElementById('cancelAddEvent').addEventListener('click', () => attemptCloseModal('addEventModal', closeAddEventModal));
 wireModalOutsideClick('addEventModal', closeAddEventModal);

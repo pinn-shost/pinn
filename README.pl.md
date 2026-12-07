@@ -106,7 +106,7 @@ Dotknij obrazu, aby otworzyć go w pełnym rozmiarze.
 
 ## Co potrafi pinn.
 
-- 📅 **Kalendarz** – wspólny kalendarz rodzinny, połączenie z iCloud, Google i własnym serwerem CalDAV (Baïkal, Nextcloud …), święta państwowe i ferie szkolne. Głosowanie nad terminem: zaproponuj kilka terminów, każdy profil odpowiada Tak / Nie / Może, a wybrany termin trafia do kalendarza.
+- 📅 **Kalendarz** – wspólny kalendarz rodzinny, połączenie z iCloud, Google i własnym serwerem CalDAV (Baïkal, Nextcloud …), święta państwowe i ferie szkolne. Głosowanie nad terminem: zaproponuj kilka terminów, każdy profil odpowiada Tak / Nie / Może, a wybrany termin trafia do kalendarza. Widoki: kalendarz, lista, oś czasu (wiersz na osobę) i widok dzielony (kolumna na osobę) – z linią bieżącej godziny i „Następnie”.
 - ✅ **Zadania i obowiązki domowe** – zadania, kolejność dyżurów, odpady, sprzątanie, „Kto ile robi?”. Lista pożyczek notuje, kto co od kogo ma (współlokatorzy lub osoby trzecie), z powiadomieniami push, dopóki rzecz nie wróci.
 - 🍽️ **Posiłki** – tygodniowy plan posiłków, import przepisów, spiżarnia ze skanerem, lista zakupów. E-paragony (PDF) odhaczają listę, uzupełniają zapasy i trafiają do finansów. Tryb gotowania z minutnikami i głosem, oceny, notatki, ostrzeżenia o alergiach, cena za porcję, kolekcje, druk.
 - 💶 **Finanse** – wydatki, budżet, kasy z rozliczeniami, umowy z terminami wypowiedzenia, kieszonkowe. Wyciągi bankowe można importować jako CSV: przychody i wydatki są rozpoznawane i kategoryzowane automatycznie; podobne, już wpisane operacje (ta sama kwota w ciągu 7 dni) są pokazywane do zaimportowania lub pominięcia, a można też wybrać okres z pliku.

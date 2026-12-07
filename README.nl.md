@@ -106,7 +106,7 @@ Tik op een plaatje om het op volledige grootte te openen.
 
 ## Wat pinn. kan
 
-- 📅 **Agenda** – gedeelde gezinsagenda, iCloud, Google en een eigen CalDAV-server (Baïkal, Nextcloud …) koppelen, feestdagen en schoolvakanties. Datumstemmingen: stel meerdere data voor, elk profiel antwoordt Ja / Nee / Misschien en de winnende datum wordt een agenda-item.
+- 📅 **Agenda** – gedeelde gezinsagenda, iCloud, Google en een eigen CalDAV-server (Baïkal, Nextcloud …) koppelen, feestdagen en schoolvakanties. Datumstemmingen: stel meerdere data voor, elk profiel antwoordt Ja / Nee / Misschien en de winnende datum wordt een agenda-item. Weergaven: agenda, lijst, tijdlijn (een rij per persoon) en gesplitste weergave (een kolom per persoon) – met een lijn voor de huidige tijd en “Hierna”.
 - ✅ **Taken & huishouden** – taken, beurtenrooster, afval, schoonmaak, “Wie doet hoeveel?”. Een uitleenlijst houdt bij wie wat van wie heeft (huisgenoten of derden), met pushmeldingen tot het terug is.
 - 🍽️ **Maaltijden** – weekmenu, recepten importeren, voorraadkast met scanner, boodschappenlijst. E-bonnen (pdf) vinken de lijst af, vullen de voorraad aan en komen in Financiën. Kookmodus met timers en spraak, beoordelingen, notities, allergiehints, prijs per portie, collecties, afdrukken.
 - 💶 **Financiën** – uitgaven, budget, kassen met verrekening, contracten met opzegtermijnen, zakgeld. Bankafschriften kunnen als CSV worden geïmporteerd: inkomsten en uitgaven worden herkend en gecategoriseerd; vergelijkbare bestaande boekingen (zelfde bedrag binnen 7 dagen) worden getoond om te importeren of te negeren, en je kunt een periode uit het bestand kiezen.

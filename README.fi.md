@@ -106,7 +106,7 @@ Napauta kuvaa avataksesi sen täysikokoisena.
 
 ## Mitä pinn. osaa
 
-- 📅 **Kalenteri** – yhteinen perhekalenteri, iCloud-, Google- ja oma CalDAV-yhteys (Baïkal, Nextcloud …), pyhäpäivät ja koululomat. Päivämääräkyselyt: ehdota useita päiviä, jokainen profiili vastaa Kyllä / Ei / Ehkä, ja voittanut päivä tulee kalenterimerkinnäksi.
+- 📅 **Kalenteri** – yhteinen perhekalenteri, iCloud-, Google- ja oma CalDAV-yhteys (Baïkal, Nextcloud …), pyhäpäivät ja koululomat. Päivämääräkyselyt: ehdota useita päiviä, jokainen profiili vastaa Kyllä / Ei / Ehkä, ja voittanut päivä tulee kalenterimerkinnäksi. Näkymät: kalenteri, lista, aikajana (rivi henkilöä kohden) ja jaettu näkymä (sarake henkilöä kohden) – nykyisen ajan viivalla ja ”Seuraavaksi”.
 - ✅ **Tehtävät ja kotityöt** – tehtävät, vuorottelu, jäte, siivous, ”Kuka tekee paljonko?”. Lainalista kirjaa, kuka on lainannut mitä keneltä (kämppikset tai ulkopuoliset), ja muistuttaa push-ilmoituksin, kunnes tavara on palautettu.
 - 🍽️ **Ateriat** – viikon ruokalista, reseptien tuonti, ruokakomero skannerilla, ostoslista. Sähköiset kuitit (PDF) merkitsevät ostokset, täydentävät varaston ja kirjautuvat raha-asioihin. Kokkaustila ajastimilla ja puheella, arviot, muistiinpanot, allergiavaroitukset, annoshinta, kokoelmat, tulostus.
 - 💶 **Talous** – menot, budjetti, kassat tilityksineen, sopimukset irtisanomisaikoineen, viikkorahat. Tiliotteet voi tuoda CSV-tiedostona: tulot ja menot tunnistetaan ja luokitellaan automaattisesti; jo kirjatut samankaltaiset tapahtumat (sama summa 7 päivän sisällä) näytetään, jotta voit tuoda tai ohittaa ne, ja tiedostosta voi valita ajanjakson.

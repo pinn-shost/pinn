@@ -106,7 +106,7 @@ Tryk på et billede for at åbne det i fuld størrelse.
 
 ## Hvad pinn. kan
 
-- 📅 **Kalender** – fælles familiekalender, forbindelse til iCloud, Google og egen CalDAV-server (Baïkal, Nextcloud …), helligdage og skoleferier. Datoafstemninger: foreslå flere datoer, hver profil svarer Ja / Nej / Måske, og vinderdatoen bliver en kalenderaftale.
+- 📅 **Kalender** – fælles familiekalender, forbindelse til iCloud, Google og egen CalDAV-server (Baïkal, Nextcloud …), helligdage og skoleferier. Datoafstemninger: foreslå flere datoer, hver profil svarer Ja / Nej / Måske, og vinderdatoen bliver en kalenderaftale. Visninger: kalender, liste, tidslinje (en række pr. person) og delt visning (en kolonne pr. person) – med en linje for det aktuelle klokkeslæt og »Næste«.
 - ✅ **Opgaver og husholdning** – opgaver, rotation, skrald, rengøring, »Hvem gør hvor meget?«. En udlånsliste noterer, hvem der har hvad af hvem (bofæller eller andre), med push-påmindelser, indtil det er tilbage.
 - 🍽️ **Måltider** – ugemenu, opskriftsimport, spisekammer med scanner, indkøbsliste. E-boner (PDF) krydser listen af, fylder forrådet op og bogføres i økonomien. Madlavningstilstand med timere og stemme, bedømmelser, noter, allergihints, pris pr. portion, samlinger, udskrift.
 - 💶 **Økonomi** – udgifter, budget, kasser med udligning, kontrakter med opsigelsesfrister, lommepenge. Kontoudtog kan importeres som CSV: indtægter og udgifter genkendes og kategoriseres automatisk; lignende eksisterende posteringer (samme beløb inden for 7 dage) vises, så du kan importere eller ignorere dem, og du kan vælge en periode fra filen.

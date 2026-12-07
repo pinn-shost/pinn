@@ -106,7 +106,7 @@ Tam boyutta açmak için bir resme dokun.
 
 ## pinn. neler yapar
 
-- 📅 **Takvim** – ortak aile takvimi, iCloud, Google ve kendi CalDAV sunucusu (Baïkal, Nextcloud …) bağlantısı, resmî tatiller ve okul tatilleri. Tarih oylamaları: birkaç tarih öner, her profil Evet / Hayır / Belki ile yanıtlar ve kazanan tarih takvim kaydı olur.
+- 📅 **Takvim** – ortak aile takvimi, iCloud, Google ve kendi CalDAV sunucusu (Baïkal, Nextcloud …) bağlantısı, resmî tatiller ve okul tatilleri. Tarih oylamaları: birkaç tarih öner, her profil Evet / Hayır / Belki ile yanıtlar ve kazanan tarih takvim kaydı olur. Görünümler: takvim, liste, zaman şeridi (kişi başına bir satır) ve bölünmüş görünüm (kişi başına bir sütun) – şimdiki zaman çizgisi ve “Sıradaki” ile.
 - ✅ **Görevler ve ev işleri** – görevler, nöbet sırası, atık, temizlik, “Kim ne kadar yapıyor?”. Bir ödünç listesi kimin kimden ne aldığını (ev arkadaşları veya üçüncü kişiler) tutar ve geri gelene kadar anlık bildirimle hatırlatır.
 - 🍽️ **Yemekler** – haftalık yemek planı, tarif içe aktarma, tarayıcılı kiler, alışveriş listesi. E-fişler (PDF) listeyi işaretler, kileri doldurur ve finansa kaydedilir. Zamanlayıcılı ve sesli pişirme modu, puanlar, notlar, alerji uyarıları, porsiyon başı fiyat, koleksiyonlar, yazdırma.
 - 💶 **Finans** – giderler, bütçe, hesaplaşmalı kasalar, fesih sürelerine sahip sözleşmeler, harçlık. Banka ekstreleri CSV olarak içe aktarılabilir: gelir ve giderler otomatik tanınır ve kategorilere ayrılır; zaten girilmiş benzer kayıtlar (7 gün içinde aynı tutar) içe aktarmak veya yok saymak için gösterilir, dosyanın bir dönemi de seçilebilir.

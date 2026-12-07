@@ -217,7 +217,7 @@ function defaultFamilyData() {
     dashboardCounts: true, // admin switch: open tasks and unread chats under the picture on the dashboard profile selection (since 1.144.0, on by default)
     finance: defaultFinance(), // budget, categories, recurring expenses (the expenses themselves live in the "ausgaben" collection)
     doneTaskCleanupDays: 2, // 2 | 1 | 0 (immediately) - how long completed tasks stay visible
-    defaultViewModeDesktop: 'timeline', // 'timeline' | 'list' - default view for events on iPad/desktop
+    defaultViewModeDesktop: 'timeline', // 'timeline' | 'list' | 'rows' | 'split' - default view for events on iPad/desktop
     defaultViewScopeDesktop: 'both', // 'both' | 'uebersicht' | 'termine'
     defaultViewModeMobile: 'timeline', // the same two settings, separately for the phone
     defaultViewScopeMobile: 'both',

@@ -27,6 +27,9 @@ function applyOverviewCalendarHeight() {
 
 function renderCalendar() {
   try {
+    // timeline / split view (since 1.185.0, js/kalenderbahnen.js): mode button and the scroll position of the lanes
+    if (typeof clnSyncModeBtn === 'function') clnSyncModeBtn();
+    if (typeof clnSaveScroll === 'function') clnSaveScroll(document.getElementById('calendarBody'));
     applyOverviewCalendarHeight();
     if (currentView === 'uebersicht' && calendarMode === 'day') { renderDayView(); return; }
     if (currentView === 'termine') {
@@ -114,6 +117,8 @@ function renderWeekGrid() {
 
   if (isMobile()) { renderWeekAgenda(days, todayISO); return; }
   if (dayViewDisplayMode === 'list') { renderWeekListGrid(days, todayISO); return; }
+  // timeline / split view on tablet and PC: people × days (js/kalenderbahnen.js); the phone keeps the day-by-day list above
+  if (dayViewDisplayMode === 'rows' || dayViewDisplayMode === 'split') { clnRenderWeek(days, todayISO); return; }
 
   // Common time window over ALL appointments of the week, so all days are scaled the same and
   // comparable (as requested: relative to all appointments in the week).
@@ -462,7 +467,17 @@ function renderDayView() {
 
   const body = document.getElementById('calendarBody');
 
-  if (dayViewDisplayMode === 'list') {
+  const mealsBlockHtml = showInlineMeals ? `<div class="shrink-0 border-t border-ink/10 px-4 py-3">
+          <h3 class="text-xs uppercase tracking-wide text-ink/40 mb-2">${tk('cal.meals')}</h3>
+          <div id="dayMealsWrap" class="flex flex-row gap-2 mb-2"></div>
+          <button id="dayAddMealBtn" class="w-full py-2 rounded-lg border border-dashed border-ink/20 text-ink/40 text-xs hover:text-mustard hover:border-mustard transition">${tk('cal.addMeal')}</button>
+        </div>` : '';
+
+  if (dayViewDisplayMode === 'rows' || dayViewDisplayMode === 'split') {
+    // timeline (one row per person) or split view (one column per person), since 1.185.0 – js/kalenderbahnen.js
+    body.innerHTML = `<div class="flex flex-col h-full w-full"><div id="dayLanesWrap" class="flex-1 min-h-0 flex flex-col"></div>${mealsBlockHtml}</div>`;
+    clnRenderDay(document.getElementById('dayLanesWrap'), dISO, dayEventsRaw);
+  } else if (dayViewDisplayMode === 'list') {
     const compactList = isCompactOverviewCalendarList();
     body.innerHTML = `
       <div class="flex flex-col w-full${compactList ? '' : ' h-full'}">

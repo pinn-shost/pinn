@@ -132,13 +132,15 @@
 
         <div data-set-part="ansicht" class="flex items-center gap-1.5 mb-2">
           <p data-tk="settings.display.defaultView" class="text-xs uppercase tracking-wide text-ink/40">Default view for events</p>
-          <button type="button" class="info-btn w-4 h-4 rounded-full border border-ink/30 text-ink/40 text-[10px] leading-none grid place-items-center hover:border-pine hover:text-pine transition shrink-0" data-info="Determines whether events are shown as a calendar (timeline) or as a list by default – set separately for iPad/desktop and for phone, as both have different amounts of space. “Applies to&quot; also determines whether the default applies only in the overview, only in the events tab, or in both." data-tk-attr="data-info:settings.display.defaultViewInfo">i</button>
+          <button type="button" class="info-btn w-4 h-4 rounded-full border border-ink/30 text-ink/40 text-[10px] leading-none grid place-items-center hover:border-pine hover:text-pine transition shrink-0" data-info="Determines whether events are shown as a calendar, a list, a timeline (one row per person) or a split view (one column per person) by default – set separately for iPad/desktop and for phone, as both have different amounts of space. “Applies to&quot; also determines whether the default applies only in the overview, only in the events tab, or in both." data-tk-attr="data-info:settings.display.defaultViewInfo">i</button>
         </div>
 
         <p data-set-part="ansicht" data-tk="settings.display.ipadDesktop" class="text-xs font-medium text-ink/70 mb-2">🖥 iPad / desktop</p>
-        <div data-set-part="ansicht" class="flex items-center gap-1 bg-ink/5 rounded-full p-1 text-xs w-fit mb-3">
+        <div data-set-part="ansicht" class="flex flex-wrap items-center gap-1 bg-ink/5 rounded-2xl p-1 text-xs w-fit mb-3">
           <button data-tk="settings.display.calendar" type="button" data-default-view-mode="timeline" class="default-view-mode-btn-desktop px-3 py-1.5 rounded-full transition">🗓 Calendar</button>
           <button data-tk="settings.display.list" type="button" data-default-view-mode="list" class="default-view-mode-btn-desktop px-3 py-1.5 rounded-full transition">📋 List</button>
+          <button data-tk="settings.display.rows" type="button" data-default-view-mode="rows" class="default-view-mode-btn-desktop px-3 py-1.5 rounded-full transition">🛤 Timeline</button>
+          <button data-tk="settings.display.split" type="button" data-default-view-mode="split" class="default-view-mode-btn-desktop px-3 py-1.5 rounded-full transition">🎛 Split view</button>
         </div>
         <select data-set-part="ansicht" id="defaultViewScopeSelectDesktop" class="w-full max-w-xs rounded-lg border border-ink/15 px-3 py-2 text-sm mb-5">
           <option data-tk="settings.display.scopeBoth" value="both">Applies to overview and events</option>
@@ -147,9 +149,11 @@
         </select>
 
         <p data-set-part="ansicht" data-tk="settings.display.phone" class="text-xs font-medium text-ink/70 mb-2">📱 Phone</p>
-        <div data-set-part="ansicht" class="flex items-center gap-1 bg-ink/5 rounded-full p-1 text-xs w-fit mb-3">
+        <div data-set-part="ansicht" class="flex flex-wrap items-center gap-1 bg-ink/5 rounded-2xl p-1 text-xs w-fit mb-3">
           <button data-tk="settings.display.calendar" type="button" data-default-view-mode="timeline" class="default-view-mode-btn-mobile px-3 py-1.5 rounded-full transition">🗓 Calendar</button>
           <button data-tk="settings.display.list" type="button" data-default-view-mode="list" class="default-view-mode-btn-mobile px-3 py-1.5 rounded-full transition">📋 List</button>
+          <button data-tk="settings.display.rows" type="button" data-default-view-mode="rows" class="default-view-mode-btn-mobile px-3 py-1.5 rounded-full transition">🛤 Timeline</button>
+          <button data-tk="settings.display.split" type="button" data-default-view-mode="split" class="default-view-mode-btn-mobile px-3 py-1.5 rounded-full transition">🎛 Split view</button>
         </div>
         <select data-set-part="ansicht" id="defaultViewScopeSelectMobile" class="w-full max-w-xs rounded-lg border border-ink/15 px-3 py-2 text-sm">
           <option data-tk="settings.display.scopeBoth" value="both">Applies to overview and events</option>

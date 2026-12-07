@@ -344,8 +344,7 @@ function setView(view) {
   if ((view === 'uebersicht' && (defaultViewScope === 'both' || defaultViewScope === 'uebersicht')) ||
       (view === 'termine' && (defaultViewScope === 'both' || defaultViewScope === 'termine'))) {
     dayViewDisplayMode = defaultViewMode;
-    const toggleBtn = document.getElementById('dayListToggleBtn');
-    if (toggleBtn) toggleBtn.textContent = dayViewDisplayMode === 'timeline' ? '📋' : '🗓';
+    if (typeof clnSyncModeBtn === 'function') clnSyncModeBtn();
   }
 
   renderCalendar();

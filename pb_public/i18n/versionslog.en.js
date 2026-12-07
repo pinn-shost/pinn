@@ -3,6 +3,11 @@
    language other than German. One entry per version of PINN_CHANGELOG: t = title, p = points in the same order
    (null = no translation, the German text is shown). Older versions are not translated. */
 window.PINN_CHANGELOG_EN = {
+  "1.185": {"t": "Timeline and split view in the calendar", "p": [
+    "New: the calendar has two more views. The timeline shows every person in a row of their own, time runs from left to right. The split view shows every person in a column of their own. Events without a person and events for everyone are under “Everyone”. A red line shows the current time and moves along.",
+    "New: above the timeline a box shows “Now” and “Up next” with the running and the next events – at most two on the phone, three on tablet and PC, the rest as “+ more”.",
+    "The button at the top right of the calendar now cycles through calendar, list, timeline and split view – each view with its own icon and colour. On tablet and PC both views also work for the week (people × days), on the phone for the day. Settings → Appearance offers all four as the default."
+  ]},
   "1.184": {"t": "New settings and back button", "p": [
 "New: the settings have a menu \u2013 My profile, Appearance, Home screen, Notifications, Family, Calendar & everyday life, Home & technology, Administration and Help & info, each with sub headings. One tap opens exactly the right setting, the search at the top finds every setting, and dark mode can be switched right in the list. On a computer and a tablet the menu stands beside it on the left. A user of pinn. built and shared the model for this as an add-on of their own \u2013 thank you!",
 "New: the back button of the phone and of the browser first closes an open window, then the side menu, goes back one level in the settings and then to the previous page. On the overview it leaves pinn. as usual. This idea also comes from an add-on shared by the community \u2013 thank you!",
