@@ -63,7 +63,7 @@
 html.dark .dash-cnt { box-shadow: 0 2px 8px rgba(0,0,0,.35); }
 /* the main colour is very dark - a lighter shade keeps the task chip visible on dark tiles */
 html.dark .dash-cnt.task { background: color-mix(in srgb, var(--c-pine) 72%, white); }
-.dash-name { font-family: 'Fraunces', Georgia, serif; font-size: 1.3rem; line-height: 1.2; text-align: center; word-break: break-word; }
+.dash-name { font-family: var(--font-head); font-weight: 600; font-size: 1.3rem; line-height: 1.2; text-align: center; word-break: break-word; }
 .dash-badge { font-size: 11px; font-weight: 600; letter-spacing: .02em; padding: .2rem .6rem; border-radius: 999px; background: rgba(37,35,31,.07); color: rgba(37,35,31,.6); }
 .dash-tile.kid .dash-badge { background: rgba(255,255,255,.75); color: #8A5A00; }
 .dash-lock { position: absolute; top: .8rem; right: .95rem; font-size: 15px; opacity: .45; }
@@ -87,7 +87,7 @@ html.dark .dash-cnt.task { background: color-mix(in srgb, var(--c-pine) 72%, whi
   border: 1px solid rgba(37,35,31,.1); background: var(--c-paper);
 }
 .dash-bg-preview-content { position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column; padding: .9rem 1rem; box-sizing: border-box; }
-.dash-bg-preview-title { font-family: 'Fraunces', Georgia, serif; font-size: 1rem; line-height: 1.2; }
+.dash-bg-preview-title { font-family: var(--font-head); font-weight: 600; font-size: 1rem; line-height: 1.2; }
 .dash-bg-preview-tiles { flex: 1; display: flex; align-items: center; justify-content: center; gap: .6rem; }
 .dash-bg-preview-tile { width: 54px; height: 64px; border-radius: .7rem; background: #fff; box-shadow: 0 4px 12px rgba(0,0,0,.12); display: grid; place-items: center; }
 .dash-bg-preview-tile span { width: 28px; height: 28px; border-radius: 50%; background: #E6E1D6; }
@@ -140,7 +140,7 @@ html.dark .dash-busy { background: rgba(27,27,24,.85); }
 .dash-key { position: absolute; top: .8rem; right: .95rem; font-size: 14px; opacity: .5; }
 .pin-box { width: 100%; max-width: 340px; text-align: center; }
 .pin-box .dash-avatar { margin: 0 auto .75rem; border-color: rgba(255,255,255,.85); }
-.pin-title { font-family: 'Fraunces', Georgia, serif; font-size: 1.45rem; }
+.pin-title { font-family: var(--font-head); font-weight: 600; font-size: 1.45rem; }
 .pin-sub { font-size: .95rem; opacity: .85; margin-top: .25rem; min-height: 1.3em; }
 .pin-dots { display: flex; justify-content: center; gap: 18px; margin: 1.4rem 0 .6rem; height: 16px; }
 .pin-dot { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid #fff; transition: background .12s; }
@@ -165,3 +165,17 @@ html.dark .dash-busy { background: rgba(27,27,24,.85); }
 .pin-box.busy { opacity: .6; pointer-events: none; }
 @keyframes pinShake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-14px); } 40% { transform: translateX(12px); } 60% { transform: translateX(-8px); } 80% { transform: translateX(5px); } }
 @media (max-height: 640px) { .pin-keys { grid-template-columns: repeat(3, 66px); gap: 10px 22px; } .pin-key { width: 66px; height: 66px; } .pin-box .dash-avatar { display: none; } }
+
+/* ---------- Waste collection today / tomorrow on the profile selection (since 1.186.0) ---------- */
+.dash-waste { display: flex; align-items: center; gap: 0.8rem; margin: -1rem auto 1.6rem; padding: 0.7rem 1rem; max-width: 40rem;
+  border-radius: 16px; background: rgba(255,255,255,.82); border: 1px solid rgba(37,35,31,.08); box-shadow: 0 2px 10px rgba(0,0,0,.05);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.dash-waste.hidden { display: none; }
+.dash-waste-ico { font-size: 1.6rem; flex-shrink: 0; }
+.dash-waste-rows { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
+.dash-waste-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; font-size: 0.9rem; }
+.dash-waste-when { font-weight: 700; min-width: 4.5rem; }
+.dash-waste-row:not(.is-today) { opacity: .7; }
+.dash-waste-chip { display: inline-flex; align-items: center; gap: 0.35rem; }
+.dash-waste-chip i { width: 0.7rem; height: 0.7rem; border-radius: 50%; display: inline-block; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
+html.dark .dash-waste { background: rgba(46,44,40,.85); border-color: rgba(255,255,255,.1); }

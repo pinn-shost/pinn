@@ -110,7 +110,7 @@ function hhFairRender(d) {
   const chips = HH_FAIR_DAYS.map(([n, label]) => `<button type="button" class="hh-fair-chip${n === hhFairDays ? ' active' : ''}" data-days="${n}">${escapeHtml(tk(label))}</button>`).join('');
   el.innerHTML = `<div class="hh-fair rounded-xl border border-ink/10 p-3">
     <div class="flex items-center justify-between gap-2 flex-wrap mb-2">
-      <span class="font-serif text-base">${escapeHtml(tk('rotation.title'))}</span>
+      <span class="font-head text-base">${escapeHtml(tk('rotation.title'))}</span>
       <span class="flex gap-1">${chips}</span>
     </div>
     ${total || rows.some(r => r.s.verpasst) ? rowsHtml : '<p class="text-xs text-ink/40 italic">' + escapeHtml(tk('rotation.none')) + '</p>'}

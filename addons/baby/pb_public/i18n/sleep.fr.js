@@ -1,5 +1,7 @@
 /* pinn. – Baby add-on, French texts (i18n/sleep.fr.js). Keys like in pinn.; English (sleep.en.js) is the fallback. */
 SL_I18N.keys('fr', {
+  "quick.last": "Dernier il y a {d} : {what}",
+  "quick.none": "Aucune entrée pour l’instant",
   "nav": "Bébé",
   "title": "Bébé",
   "tab.today": "Aujourd’hui",

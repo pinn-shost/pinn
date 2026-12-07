@@ -49,6 +49,7 @@ const SETM_GROUPS = [
       ['settings.display.customColors', SETM_DISPLAY, { part: 'farben' }],
       ['setm.e.seasons', '#seasonDetails'],
       ['settings.tasks.animation', SETM_TASKS, { part: 'animation' }],
+      ['sr.title', '#settingsStreakAccordion'],
     ]],
     ['setm.s.view', [
       ['settings.display.defaultView', SETM_DISPLAY, { part: 'ansicht' }],
@@ -131,6 +132,7 @@ const SETM_GROUPS = [
       ['account.dashDevices.title', '#dashDevicesNest', { admin: true }],
       ['account.dashBg.title', '#dashBgWrap', { admin: true }],
       ['account.dashCount.title', '#dashCountWrap', { admin: true }],
+      ['dashw.title', '#dashWasteWrap', { admin: true }],
     ]],
     ['setm.s.extensions', [
       ['addon.card.title', '#settingsAddonsAccordion', { admin: true }],
@@ -539,6 +541,7 @@ function setmOnView(view) {
 }
 // renderSettings (js/einstellungen.js) and the cards of the add-ons: draw anew, but not while a field of an own row is in use
 function setmRefresh() {
+  setmDrawnOnce = true;
   try {
     const a = document.activeElement;
     if (a && a.closest && a.closest('#settingsView .setm-own')) return;
@@ -564,8 +567,12 @@ function setmOpenTarget(el) {
   return true;
 }
 // For the global search (js/listen.js): every entry with its way and the text of its card
+// The global search also finds the cards that pinn. only shows once the settings were drawn (cards for admins: profiles, add-ons,
+// system …, since 1.186.0): the first search of a session draws them once in the background.
+let setmDrawnOnce = false;
 function setmSearchItems() {
   if (!setmFull()) return [];
+  if (!setmDrawnOnce && typeof renderSettings === 'function') { try { renderSettings(); } catch (e) { /* search what is there */ } }
   return setmAll(setmBuildMenu()).map(a => ({
     name: a.e.name, path: a.path, keywords: a.e.keywords || '', text: setmTextOf(a.e.target),
     open: () => {

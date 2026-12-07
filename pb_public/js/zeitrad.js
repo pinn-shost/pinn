@@ -8,7 +8,10 @@
    "change", so the code of the field works as before; min/max of the field are kept, "Clear" only appears on fields that are not
    required. A field opts out with data-no-wheel (on the field or a parent). The fields are made read-only, so the browser does not
    open its own picker; a tap, a click, Enter, Space or Arrow down opens the wheel.
-   For add-ons: window.pinnTimeWheel.open(input) opens the wheel for a field, pinnTimeWheel.isOn() tells whether the wheel is active. */
+   For add-ons: window.pinnTimeWheel.open(input) opens the wheel for a field, pinnTimeWheel.isOn() tells whether the wheel is active,
+   pinnTimeWheel.duration({ title, secs, onDone(secs) }) asks for a duration (hours, minutes, seconds – e.g. the timers of the cooking mode).
+   Since 1.186.0 a tap on a phone never reaches the field itself (touchend is caught), so the picker of the device cannot open after the
+   wheel; the wheel always starts with the value of the field (local time of the device), only an empty field starts with now. */
 
 const ZR_ITEM = 44;      // height of one line (px)
 const ZR_COPIES = 5;     // looping columns repeat their values, so they turn round like a clock
@@ -66,6 +69,16 @@ function zrFromValue(kind, v) {
   const tm = String(v || '').match(/(?:^|T)(\d{2}):(\d{2})/);
   if (tm && kind !== 'date') { out.h = Number(tm[1]); out.min = Number(tm[2]); }
   return out;
+}
+function zrFmtDur(o) { return o.h + ':' + zrPad(o.min) + ':' + zrPad(o.s); }
+// "10" = 10 minutes, "1:30" = 1 h 30 min, "0:10:30" = 10 min 30 s
+function zrParseDur(text) {
+  const nums = String(text || '').trim().match(/\d+/g);
+  if (!nums || nums.length > 3) return null;
+  const n = nums.map(Number);
+  const o = n.length === 1 ? { h: Math.floor(n[0] / 60), min: n[0] % 60, s: 0 } : (n.length === 2 ? { h: n[0], min: n[1], s: 0 } : { h: n[0], min: n[1], s: n[2] });
+  if (o.h > 23 || o.min > 59 || o.s > 59 || (o.h + o.min + o.s) === 0) return null;
+  return o;
 }
 function zrToValue(kind, o) {
   const date = o.y + '-' + zrPad(o.m) + '-' + zrPad(o.d);
@@ -154,6 +167,7 @@ function zrEnsureModal() {
 function zrReadText() {
   if (!zrState) return null;
   const t = document.getElementById('zrText').value;
+  if (zrState.kind === 'duration') return zrParseDur(t);
   const cur = zrCurrent();
   if (zrState.kind === 'time') { const x = zrParseTime(t); return x ? Object.assign(cur, x) : null; }
   if (zrState.kind === 'date') { const x = zrParseDate(t, zrState.fmt); return x ? Object.assign(cur, x) : null; }
@@ -164,6 +178,7 @@ function zrReadText() {
 }
 function zrCurrent() {
   const c = zrState.cols;
+  if (zrState.kind === 'duration') return { h: zrColIndex(c.h), min: zrColIndex(c.min), s: zrColIndex(c.s) };
   const o = zrFromValue(zrState.kind, '');
   if (c.d) { o.d = zrColIndex(c.d) + 1; o.m = zrColIndex(c.m) + 1; o.y = zrState.years[zrColIndex(c.y)]; }
   if (c.h) { o.h = zrColIndex(c.h); o.min = zrColIndex(c.min); }
@@ -172,6 +187,7 @@ function zrCurrent() {
 }
 function zrSetParts(o, smooth) {
   const c = zrState.cols;
+  if (c.s) zrColSet(c.s, o.s || 0, smooth);
   if (c.d) {
     const yi = zrState.years.indexOf(o.y);
     zrColSet(c.d, o.d - 1, smooth); zrColSet(c.m, o.m - 1, smooth); zrColSet(c.y, yi < 0 ? 0 : yi, smooth);
@@ -180,6 +196,7 @@ function zrSetParts(o, smooth) {
   if (!smooth) Object.values(c).forEach(zrPaint);
 }
 function zrText(o) {
+  if (zrState.kind === 'duration') return zrFmtDur(o);
   if (zrState.kind === 'time') return zrFmtTime(o);
   if (zrState.kind === 'date') return zrFmtDate(o, zrState.fmt);
   return zrFmtDate(o, zrState.fmt) + ' ' + zrFmtTime(o);
@@ -239,15 +256,16 @@ function zrOpen(input) {
   const clear = document.getElementById('zrClear');
   clear.textContent = tk('zr.clear');
   clear.classList.toggle('hidden', !!input.required);
-  document.getElementById('zrNow').textContent = tk(kind === 'date' ? 'common.today' : 'zr.now');
+  const nowBtn = document.getElementById('zrNow');
+  nowBtn.textContent = tk(kind === 'date' ? 'common.today' : 'zr.now');
+  nowBtn.classList.remove('hidden');
   document.getElementById('zrCancel').textContent = tk('common.cancel');
   document.getElementById('zrOk').textContent = tk('zr.ok');
   m.classList.remove('hidden');
   zrSetParts(o, false);
   text.value = zrText(o);
   // a mouse/keyboard device can type at once; on touch devices the keyboard only comes when the field is tapped
-  const fine = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
-  if (fine) { text.focus(); text.select(); } else (document.getElementById('zrOk')).focus({ preventScroll: true });
+  if (zrFinePointer()) { text.focus(); text.select(); } else (document.getElementById('zrOk')).focus({ preventScroll: true });
 }
 function zrWireCol(col) {
   let frame = 0, settle = 0;
@@ -289,7 +307,41 @@ function zrClose() {
   if (m) m.classList.add('hidden');
   const input = zrState && zrState.input;
   zrState = null;
-  if (input && document.contains(input)) { try { input.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+  // back to the field only with mouse/keyboard – on a phone the focus would open the picker of the device after the wheel
+  if (input && document.contains(input) && zrFinePointer()) { try { input.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+}
+function zrFinePointer() { return !!(window.matchMedia && window.matchMedia('(pointer: fine)').matches); }
+
+// A duration: hours, minutes, seconds (since 1.186.0, e.g. own timers of the cooking mode)
+function zrOpenDuration(opts) {
+  opts = opts || {};
+  zrEnsureModal();
+  const m = document.getElementById('zrModal');
+  const secs = Math.max(0, Math.round(Number(opts.secs) || 600));
+  const o = { h: Math.min(23, Math.floor(secs / 3600)), min: Math.floor(secs / 60) % 60, s: secs % 60 };
+  zrState = { input: null, kind: 'duration', cols: {}, onDone: typeof opts.onDone === 'function' ? opts.onDone : null };
+  const hours = [], sixty = [];
+  for (let i = 0; i < 24; i++) hours.push(String(i));
+  for (let i = 0; i < 60; i++) sixty.push(zrPad(i));
+  const wheels = document.getElementById('zrWheels');
+  wheels.innerHTML = '<div class="zr-band" aria-hidden="true"></div><div class="zr-group">' + zrColHtml('h', hours, true, tk('zr.hour'))
+    + '<span class="zr-sep" aria-hidden="true">:</span>' + zrColHtml('min', sixty, true, tk('zr.minute'))
+    + '<span class="zr-sep" aria-hidden="true">:</span>' + zrColHtml('s', sixty, true, tk('zr.second')) + '</div>';
+  wheels.className = 'zr-wheels is-duration';
+  wheels.querySelectorAll('.zr-col').forEach(col => { zrState.cols[col.dataset.key] = col; zrWireCol(col); });
+  document.getElementById('zrTitle').textContent = String(opts.title || tk('zr.duration')).slice(0, 60);
+  const text = document.getElementById('zrText');
+  text.placeholder = '0:10:00';
+  text.setAttribute('aria-label', tk('zr.typeHint'));
+  document.getElementById('zrErr').textContent = '';
+  document.getElementById('zrClear').classList.add('hidden');
+  document.getElementById('zrNow').classList.add('hidden');
+  document.getElementById('zrCancel').textContent = tk('common.cancel');
+  document.getElementById('zrOk').textContent = tk('zr.ok');
+  m.classList.remove('hidden');
+  zrSetParts(o, false);
+  text.value = zrText(o);
+  if (zrFinePointer()) { text.focus(); text.select(); } else document.getElementById('zrOk').focus({ preventScroll: true });
 }
 function zrConfirm() {
   if (!zrState) return;
@@ -303,6 +355,14 @@ function zrConfirm() {
       return;
     }
     o = t;
+  }
+  if (zrState.kind === 'duration') {
+    const done = zrState.onDone;
+    const secs = o.h * 3600 + o.min * 60 + o.s;
+    if (!secs) { document.getElementById('zrErr').textContent = tk('zr.invalid', { example: text.placeholder }); return; }
+    zrClose();
+    if (done) done(secs);
+    return;
   }
   let v = zrToValue(zrState.kind, o);
   const input = zrState.input;
@@ -343,6 +403,27 @@ document.addEventListener('click', (e) => {
   e.preventDefault();
   zrOpen(el);
 }, true);
+// Phones: the tap is caught at touchend, so the field never gets the focus (no picker of the device after the wheel)
+let zrTouch = null;
+document.addEventListener('touchstart', (e) => {
+  const el = zrFromEvent(e);
+  const t = e.touches && e.touches[0];
+  zrTouch = el && t ? { el, x: t.clientX, y: t.clientY } : null;
+}, { capture: true, passive: true });
+document.addEventListener('touchend', (e) => {
+  if (!zrTouch) return;
+  const start = zrTouch;
+  zrTouch = null;
+  const t = e.changedTouches && e.changedTouches[0];
+  if (!t || zrFromEvent(e) !== start.el || Math.abs(t.clientX - start.x) > 10 || Math.abs(t.clientY - start.y) > 10) return;
+  e.preventDefault();
+  zrOpen(start.el);
+}, { capture: true, passive: false });
+// safety net: a field that still gets the focus on a touch device (label, assistive tools) gives it away at once
+document.addEventListener('focusin', (e) => {
+  const el = zrFromEvent(e);
+  if (el && !zrFinePointer()) el.blur();
+}, true);
 document.addEventListener('keydown', (e) => {
   const el = zrFromEvent(e);
   if (!el || !['Enter', ' ', 'ArrowDown'].includes(e.key)) return;
@@ -362,6 +443,7 @@ if (document.body) {
 window.pinnTimeWheel = {
   isOn: () => true,
   open: (input) => zrOpen(input),
+  duration: (opts) => zrOpenDuration(opts),
 };
 
 // Marks this file as loaded – the start check in index.html reports missing app files

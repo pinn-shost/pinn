@@ -1,5 +1,7 @@
 /* pinn. – Baby add-on, Finnish texts (i18n/sleep.fi.js). Keys like in pinn.; English (sleep.en.js) is the fallback. */
 SL_I18N.keys('fi', {
+  "quick.last": "Viimeksi {d} sitten: {what}",
+  "quick.none": "Ei vielä merkintöjä",
   "nav": "Vauva",
   "title": "Vauva",
   "tab.today": "Tänään",

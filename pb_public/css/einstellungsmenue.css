@@ -36,7 +36,16 @@ html.dark .setm-search { background: #2E2C28; border-color: rgba(255,255,255,0.1
 #settingsView.setm-on .set-pane .setm-path > .set-body { padding: 0; border: 0; }
 
 /* the menu */
-#settingsView.setm-on .setm-row { display: flex; align-items: center; gap: 0.7rem; width: 100%; padding: 0.75rem 0.9rem; text-align: left; }
+/* rows and groups look like the tiles of the tasks (since 1.186.0): rounded-xl, a thin border, the chosen one with a blue bar inside
+   on the left edge (straight, like the coloured bar of a task) */
+#settingsView.setm-on .setm-row { position: relative; display: flex; align-items: center; gap: 0.7rem; width: 100%; padding: 0.75rem 0.9rem 0.75rem 1.1rem; text-align: left;
+  border-radius: 0.75rem; overflow: hidden; transition: background-color 0.15s; }
+#settingsView.setm-on .setm-row:hover { background-color: color-mix(in srgb, var(--c-pine) 4%, #fff); }
+#settingsView.setm-on .setm-row::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 0.375rem; background: transparent; transition: background-color 0.15s; }
+#settingsView.setm-on .setm-row.setm-active::before { background: var(--c-pine); }
+#settingsView.setm-on .setm-row.setm-active { background-color: color-mix(in srgb, var(--c-pine) 5%, #fff); }
+html.dark #settingsView.setm-on .setm-row:hover, html.dark #settingsView.setm-on .setm-row.setm-active { background-color: #34322D; }
+html.dark #settingsView.setm-on .setm-row.setm-active::before { background: #6FA8BF; }
 #settingsView.setm-on .setm-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 #settingsView.setm-on .setm-name { font-size: 0.9rem; font-weight: 600; }
 #settingsView.setm-on .setm-text small { font-size: 0.72rem; opacity: 0.55; }
@@ -54,7 +63,6 @@ html.dark .setm-search { background: #2E2C28; border-color: rgba(255,255,255,0.1
   #settingsView.setm-on .setm-nav, #settingsView.setm-on.setm-open .setm-nav { display: flex; grid-column: 1; }
   #settingsView.setm-on #settingsScroll { display: block; grid-column: 2; }
   #settingsView.setm-on .setm-back:not(.setm-always) { display: none; }
-  #settingsView.setm-on .setm-active { box-shadow: inset 4px 0 0 var(--c-mustard); }
 }
 
 /* own rows in the list (dark mode) */

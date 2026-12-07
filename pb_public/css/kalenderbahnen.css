@@ -41,7 +41,7 @@ body.mobile-mode .cln-root { --cln-name: 5.6rem; --cln-gutter: 2.6rem; }
 .cln-next-badge { flex: 0 0 auto; font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 0.15rem 0.45rem; border-radius: 9999px; background: rgba(0, 55, 74, 0.12); color: var(--c-pine); }
 .cln-next-badge.is-now { background: var(--cln-now); color: #fff; }
 .cln-next-main { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; }
-.cln-next-title { font-family: Fraunces, Georgia, serif; font-size: 1.02rem; line-height: 1.2; color: var(--c-ink, #25231F); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cln-next-title { font-family: var(--font-head); font-weight: 600; font-size: 1.02rem; line-height: 1.2; color: var(--c-ink, #25231F); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cln-next-meta { font-size: 0.72rem; color: rgba(37, 35, 31, 0.6); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cln-next-people { display: inline-flex; flex: 0 0 auto; }
 body.mobile-mode .cln-next-wrap { padding: 0.5rem 0.75rem 0.3rem; }
@@ -103,7 +103,7 @@ body.mobile-mode .cln-rows .cln-name { padding-left: 0.6rem; }
 .cln-week-split .cln-dayhead { position: sticky; left: 0; top: auto; z-index: 7; flex-direction: column; align-items: center; justify-content: flex-start; border-left: 0; border-right: 1px solid rgba(37, 35, 31, 0.08); }
 .cln-dayhead:hover { color: var(--c-pine); }
 .cln-dayhead-wd { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; }
-.cln-dayhead-n { font-family: Fraunces, Georgia, serif; font-size: 1.1rem; }
+.cln-dayhead-n { font-family: var(--font-head); font-weight: 600; font-size: 1.1rem; }
 .cln-dayhead.is-today .cln-dayhead-n { color: #fff; background: var(--c-pine); border-radius: 9999px; min-width: 1.8rem; text-align: center; }
 .cln-wname { position: sticky; left: 0; z-index: 6; display: flex; align-items: center; gap: 0.4rem; padding: 0.4rem 0.5rem 0.4rem 1rem; background: var(--c-paper); border-bottom: 1px solid rgba(37, 35, 31, 0.07); border-right: 1px solid rgba(37, 35, 31, 0.08); min-width: 0; }
 .cln-week-split .cln-wname { position: sticky; top: 0; z-index: 8; justify-content: center; padding: 0.45rem 0.3rem; border-right: 0; border-left: 1px solid rgba(37, 35, 31, 0.06); border-bottom-color: rgba(37, 35, 31, 0.08); }
@@ -139,17 +139,22 @@ html.dark .cln-row, html.dark .cln-wcell, html.dark .cln-wname, html.dark .cln-d
 html.dark .cln-allday, html.dark .cln-col, html.dark .cln-colhead, html.dark .cln-colday, html.dark .cln-rows .cln-name, html.dark .cln-wcorner { border-color: rgba(255, 255, 255, 0.08); }
 
 /* ---------- Meals of the calendar (since 1.185.1, js/kalenderansicht.js calMeal…): blue bars docked at the bottom ----------
-   The block of the day view sits at the bottom of the calendar and grows upwards up to two bars; more scroll. */
-.cal-meals { flex: 0 0 auto; margin-top: auto; border-top: 1px solid rgba(37, 35, 31, 0.1); padding: 0.55rem 1rem 0.7rem; --cal-meal-h: 2.75rem; }
+   Day view (since 1.186.0): the bars stand side by side at the bottom edge and share the width; more scroll sideways, the next one peeks in.
+   Week cells: one below the other, two visible, the neighbours above and below peek in. */
+.cal-meals { flex: 0 0 auto; margin-top: auto; position: sticky; bottom: 0; z-index: 9; background: var(--c-paper, #FBF8F1); border-top: 1px solid rgba(37, 35, 31, 0.1); padding: 0.55rem 1rem 0.7rem; --cal-meal-h: 2.75rem; }
 .cal-meals-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.4rem; }
 .cal-meals-head h3 { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; color: rgba(37, 35, 31, 0.4); }
 .cal-meals-add { font-size: 0.72rem; color: rgba(37, 35, 31, 0.45); border: 1px dashed rgba(37, 35, 31, 0.22); border-radius: 9999px; padding: 0.15rem 0.65rem; transition: color 0.15s, border-color 0.15s; }
 .cal-meals-add:hover { color: var(--c-pine); border-color: var(--c-pine); }
 .cal-meals-list { display: flex; flex-direction: column; gap: 0.35rem; overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y proximity;
   max-height: calc(var(--cal-meal-h) * 2 + 0.35rem); }
-/* more than two meals: room below the last one, so that also the last meal of the day can stand on top */
-.cal-meals-list.is-long { padding-bottom: calc(var(--cal-meal-h) + 0.35rem); }
-.cal-meals-list.is-cell.is-long { padding-bottom: calc(var(--cal-meal-h) + 0.3rem); }
+/* day: side by side */
+.cal-meals-list.is-row { flex-direction: row; max-height: none; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; overscroll-behavior-x: contain; scrollbar-width: none; padding-bottom: 1px; }
+.cal-meals-list.is-row::-webkit-scrollbar { display: none; }
+.cal-meals-list.is-row .cal-meal { flex: 1 1 0; min-width: 10.5rem; }
+body.mobile-mode .cal-meals-list.is-row .cal-meal { min-width: 8.5rem; flex-basis: 44%; }
+/* week cells: two bars plus a part of the neighbours above and below; room below the last one, so that it can come first */
+.cal-meals-list.is-cell.is-long { padding-bottom: calc(var(--cal-meal-h) * 0.7); }
 .cal-meals-empty { font-size: 0.85rem; font-style: italic; color: rgba(37, 35, 31, 0.3); }
 .cal-meal { position: relative; flex: 0 0 var(--cal-meal-h); height: var(--cal-meal-h); display: flex; align-items: center; gap: 0.55rem; padding: 0 2rem 0 0.45rem; border-radius: 0.7rem;
   background: var(--c-pine); color: #fff; scroll-snap-align: start; cursor: grab; user-select: none; -webkit-user-select: none; }
@@ -165,7 +170,7 @@ html.dark .cln-allday, html.dark .cln-col, html.dark .cln-colhead, html.dark .cl
 @media (hover: none) { .cal-meal-del { opacity: 0.85; } }
 /* cells of the week grids: smaller bars, two visible */
 .cal-meals-cell { --cal-meal-h: 1.9rem; display: flex; flex-direction: column; gap: 0.35rem; padding: 0.4rem 0.5rem; min-width: 0; }
-.cal-meals-list.is-cell { gap: 0.3rem; max-height: calc(var(--cal-meal-h) * 2 + 0.3rem); }
+.cal-meals-list.is-cell { gap: 0.3rem; max-height: calc(var(--cal-meal-h) * 2.7 + 0.6rem); }
 .cal-meal.is-small { gap: 0.35rem; padding: 0 1.5rem 0 0.25rem; border-radius: 0.55rem; }
 .cal-meal.is-small .cal-meal-ico { width: 1.4rem; height: 1.4rem; font-size: 0.75rem; }
 .cal-meal.is-small .cal-meal-txt b { font-size: 0.72rem; }
@@ -174,7 +179,7 @@ html.dark .cln-allday, html.dark .cln-col, html.dark .cln-colhead, html.dark .cl
 .cln-wmeal { padding: 0.4rem; }
 .cln-wmeal-head .cln-ava { font-size: 0.8rem; }
 .cln-wmeal-head .cln-name-t { font-size: 0.72rem; }
-html.dark .cal-meals { border-color: rgba(255, 255, 255, 0.08); }
+html.dark .cal-meals { border-color: rgba(255, 255, 255, 0.08); background: #242320; }
 html.dark .cal-meals-head h3, html.dark .cal-meals-empty { color: rgba(237, 234, 226, 0.45); }
 html.dark .cal-meals-add { color: rgba(237, 234, 226, 0.55); border-color: rgba(255, 255, 255, 0.18); }
 html.dark .cal-meals-add:hover { color: var(--dk-gold, #E9C46A); border-color: var(--dk-gold, #E9C46A); }

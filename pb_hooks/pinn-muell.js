@@ -400,6 +400,24 @@ function termineAm(familyId, iso) {
     d.termine.forEach(x => { if (x && x.d === iso && x.t && hidden.indexOf(x.t) === -1 && out.indexOf(x.t) === -1) out.push(x.t); });
     return out;
 }
+// Collections from yesterday to the day after tomorrow (server dates) with their colour – the dashboard picks today and
+// tomorrow by the local date of the device (since 1.186.0)
+function naechsteTage(familyId) {
+    const d = readData(loadRec(familyId));
+    if (!d || !Array.isArray(d.termine) || d.anzeigen === false) return [];
+    const hidden = Array.isArray(d.ausgeblendet) ? d.ausgeblendet : [];
+    const arten = Array.isArray(d.arten) ? d.arten : [];
+    const heute = todayIso();
+    const von = addDays(heute, -1), bis = addDays(heute, 2);
+    const out = [];
+    d.termine.forEach(x => {
+        if (!x || !x.d || !x.t || x.d < von || x.d > bis || hidden.indexOf(x.t) !== -1) return;
+        if (out.some(o => o.d === x.d && o.t === x.t)) return;
+        const art = arten.find(a => a && a.name === x.t);
+        out.push({ d: x.d, t: String(x.t).slice(0, 60), farbe: art && /^#[0-9a-fA-F]{6}$/.test(art.farbe || "") ? art.farbe : "" });
+    });
+    return out.slice(0, 20);
+}
 // After a change, check the household tasks immediately (otherwise only at the next hourly run)
 function aufgabenAnstossen(familyId) {
     try { require(`${__hooks}/pinn-aufgaben.js`).runHouseholdNow(familyId); } catch (e) { /* ignore */ }
@@ -761,5 +779,5 @@ function status() {
 }
 
 module.exports = {
-    COL, ensureSchema, forFamily, uebernehmen, datei, optionen, entfernen, aktualisieren, runCron, suche, status, parseIcs, termineAm,
+    COL, ensureSchema, forFamily, uebernehmen, datei, optionen, entfernen, aktualisieren, runCron, suche, status, parseIcs, termineAm, naechsteTage,
 };

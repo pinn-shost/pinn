@@ -1,5 +1,7 @@
 /* pinn. – Baby add-on, Chinese (simplified) texts (i18n/sleep.zh.js). Keys like in pinn.; English (sleep.en.js) is the fallback. */
 SL_I18N.keys('zh', {
+  "quick.last": "上次 {d} 前：{what}",
+  "quick.none": "还没有记录",
   "nav": "宝宝",
   "title": "宝宝",
   "tab.today": "今天",

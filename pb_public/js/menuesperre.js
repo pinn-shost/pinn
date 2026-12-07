@@ -166,7 +166,7 @@ function mlsLockedPaneHtml(view, sub) {
   var second = 'px-4 py-2.5 rounded-xl border border-ink/15 text-sm hover:border-pine transition w-full max-w-xs';
   return '<div class="mls-sub-lock max-w-md mx-auto my-6 rounded-2xl border border-ink/10 bg-white px-6 py-8 text-center flex flex-col items-center gap-3" data-mls-sub="' + escapeHtml(view + ':' + sub) + '">' +
     '<div class="text-4xl leading-none">🔒</div>' +
-    '<div class="font-serif text-lg font-semibold">' + escapeHtml(tk('mlock.subTitle', { area: name })) + '</div>' +
+    '<div class="font-head text-lg font-semibold">' + escapeHtml(tk('mlock.subTitle', { area: name })) + '</div>' +
     '<p class="text-sm text-ink/55 max-w-xs" data-mls-sub-msg>' + escapeHtml(tk('mlock.subMsg', { method: bioMethodName() })) + '</p>' +
     (bioOk ? '<button type="button" data-mls-sub-act="bio" class="' + main + '">' + escapeHtml(tk('lock.unlock', { method: bioMethodName() })) + '</button>' : '') +
     (pinOk ? '<button type="button" data-mls-sub-act="pin" class="' + (bioOk ? second : main) + '">' + escapeHtml(tk('mlock.enterPin')) + '</button>' : '') +
@@ -223,7 +223,7 @@ function mlsShowGate(view) {
   el.innerHTML =
     '<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px">' +
       '<div style="font-size:48px;line-height:1">🔒</div>' +
-      '<div data-mls="title" class="font-serif" style="font-size:24px;font-weight:600"></div>' +
+      '<div data-mls="title" class="font-head" style="font-size:24px;font-weight:600"></div>' +
       '<div data-mls="msg" style="font-size:14px;opacity:.65;min-height:20px;max-width:320px"></div>' +
     '</div>' +
     '<div style="width:100%;display:flex;flex-direction:column;align-items:center;gap:10px">' +

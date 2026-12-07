@@ -241,7 +241,7 @@ function seasonScheduleSanta() {
 }
 
 // ---------- Snow lying on text and tiles ----------
-var SEASON_TEXT_SNOW = '#mainGrid h2.font-serif:not(.truncate), #mainGrid h3.font-serif:not(.truncate), .nt-famname, '
+var SEASON_TEXT_SNOW = '#mainGrid h2.font-head:not(.truncate), #mainGrid h3.font-head:not(.truncate), .nt-famname, '
   + '#dashboardScreen .dash-head h1, #dashClock';
 var SEASON_TILE_SNOW = '#dashTiles .dash-tile';
 var SEASON_NO_HOLLY = '.nt-famname, #dashClock';   // small or changing every minute: snow only

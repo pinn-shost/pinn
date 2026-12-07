@@ -1,5 +1,7 @@
 /* pinn. – Baby add-on, Turkish texts (i18n/sleep.tr.js). Keys like in pinn.; English (sleep.en.js) is the fallback. */
 SL_I18N.keys('tr', {
+  "quick.last": "Son kayıt {d} önce: {what}",
+  "quick.none": "Henüz kayıt yok",
   "nav": "Bebek",
   "title": "Bebek",
   "tab.today": "Bugün",

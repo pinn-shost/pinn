@@ -520,7 +520,7 @@ function famDetailHtml(m) {
       <div class="fam-hero-ava"><span class="fam-ava big" style="--fam:${famAttr(color)}">${famAvatarInner(m)}<span id="famDetailPing" class="fam-ping${famMemberLive(m.id) ? '' : ' hidden'}"></span></span></div>
       <div class="fam-hero-body">
         <div class="flex items-center gap-2 flex-wrap">
-          <div class="font-serif text-xl">${escapeHtml(memberLabelRaw(m))}</div>
+          <div class="font-head text-xl">${escapeHtml(memberLabelRaw(m))}</div>
           ${!pet && p.blood ? `<span class="fam-blood">🩸 ${escapeHtml(p.blood)}</span>` : ''}
         </div>
         <div class="text-xs text-ink/50 mt-0.5">${escapeHtml(sub || (pet ? tk('search.type.pet') : tk('family.emergencyCard2')))}</div>
@@ -530,7 +530,7 @@ function famDetailHtml(m) {
     <div id="famDetailLoc">${famDetailLocHtml(m)}</div>
     ${!hasAny ? `<div class="fam-card text-center py-6">
         <div class="text-4xl mb-2">🩺</div>
-        <div class="font-serif text-lg mb-1">${tk('family.noEmergencyCardYet')}</div>
+        <div class="font-head text-lg mb-1">${tk('family.noEmergencyCardYet')}</div>
         <p class="text-sm text-ink/50 mb-3">${pet ? tk('family.chipNumberVetMedication') : tk('family.bloodTypeAllergiesMedication')}</p>
         ${famCanEdit() ? ('<button type="button" class="px-4 py-2 rounded-lg bg-pine text-white text-sm font-medium" data-famact="edit">' + tk('family.fillNow') + '</button>') : ''}
       </div>` : `
@@ -621,7 +621,7 @@ function famOpenEdit(memberId) {
   if (!famModalState.contacts.length) famModalState.contacts.push({ name: '', relation: '', phone: '' });
   const r = famListRowsHtml();
   const html = `
-    <h3 class="font-serif text-lg mb-1">${tk('family.emergencyCard3', { memberLabel: escapeHtml(memberLabelRaw(m)) })}</h3>
+    <h3 class="font-head text-lg mb-1">${tk('family.emergencyCard3', { memberLabel: escapeHtml(memberLabelRaw(m)) })}</h3>
     <p class="text-xs text-ink/50 mb-4">${tk('family.onlyFillWhatCan')}</p>
     <div class="fz-h">${tk('family.emergencyContacts')}</div>
     ${famIn('famF_phone', pet ? tk('family.phoneNumberTrackerSim') : tk('family.ownMobileNumber'), p.phone, ('type="tel" inputmode="tel" autocomplete="off" maxlength="40" placeholder="' + escapeHtml(tk('family.callingFromSosPopup')) + '"'))}
@@ -1272,7 +1272,7 @@ function famPassFilled(p) {
 function famHomeHtml() {
   const grid = members.length
     ? `<div id="famGrid" class="fam-grid"></div>`
-    : `<div class="fam-card text-center py-6"><div class="text-4xl mb-2">${PINN_I18N.famIcon()}</div><div class="font-serif text-lg mb-1">${tk('family.noFamilyMembersYet')}</div><p class="text-sm text-ink/50">${tk('family.adminCreatesMembersUnder')}</p></div>`;
+    : `<div class="fam-card text-center py-6"><div class="text-4xl mb-2">${PINN_I18N.famIcon()}</div><div class="font-head text-lg mb-1">${tk('family.noFamilyMembersYet')}</div><p class="text-sm text-ink/50">${tk('family.adminCreatesMembersUnder')}</p></div>`;
   return `${grid}
     ${(typeof mlsSubLocked === 'function' && mlsSubLocked('familie', 'schule', true)) || !paHas('school.todayCard') ? '' : (paCall('school.todayCard') || '')}
     ${famQuickCardsHtml()}
@@ -1325,7 +1325,7 @@ function famProfileHtml(m) {
       <div class="fam-hero-ava"><span class="fam-ava big" style="--fam:${famAttr(color)}">${famAvatarInner(m)}<span id="famDetailPing" class="fam-ping${famMemberLive(m.id) ? '' : ' hidden'}"></span></span></div>
       <div class="fam-hero-body">
         <div class="flex items-center gap-2 flex-wrap">
-          <div class="font-serif text-xl">${escapeHtml(memberLabel(m))}</div>
+          <div class="font-head text-xl">${escapeHtml(memberLabel(m))}</div>
           ${!pet && p.blood ? `<span class="fam-blood">🩸 ${escapeHtml(p.blood)}</span>` : ''}
         </div>
         ${sub ? `<div class="text-xs text-ink/50 mt-0.5">${escapeHtml(sub)}</div>` : ''}

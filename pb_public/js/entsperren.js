@@ -302,7 +302,7 @@ function bioBuildOverlay() {
   el.innerHTML =
     '<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px">' +
       '<div style="font-size:52px;line-height:1">🔒</div>' +
-      '<div data-bio="title" class="font-serif" style="font-size:24px;font-weight:600"></div>' +
+      '<div data-bio="title" class="font-head" style="font-size:24px;font-weight:600"></div>' +
       '<div data-bio="msg" style="font-size:14px;opacity:.65;min-height:20px;max-width:320px"></div>' +
     '</div>' +
     '<div style="width:100%;display:flex;flex-direction:column;align-items:center;gap:10px">' +

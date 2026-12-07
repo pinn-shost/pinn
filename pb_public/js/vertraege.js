@@ -824,12 +824,12 @@ function renderContracts() {
       <div class="flex items-start justify-between gap-3">
         <div class="min-w-0">
           <div class="text-[11px] uppercase tracking-wide text-ink/40">${escapeHtml(tk('contract.fixedFromContracts'))}</div>
-          <div class="font-serif text-2xl">${fmtEur(monthly)} <span class="text-sm text-ink/45 font-sans">${escapeHtml(tk('contract.perMonthSlash'))}</span></div>
+          <div class="font-head text-2xl">${fmtEur(monthly)} <span class="text-sm text-ink/45 font-sans">${escapeHtml(tk('contract.perMonthSlash'))}</span></div>
           <div class="text-xs text-ink/50">${escapeHtml(tk('contract.perYearConverted', { amount: fmtEur(monthly * 12) }))}</div>
         </div>
         <div class="text-right shrink-0">
           <div class="text-[11px] uppercase tracking-wide text-ink/40">${escapeHtml(tk('contract.contracts'))}</div>
-          <div class="font-serif text-2xl">${activeCount}</div>
+          <div class="font-head text-2xl">${activeCount}</div>
           <div class="text-xs text-ink/50">${escapeHtml(cancelledCount ? tk('contract.cancelledN', { n: cancelledCount }) : tk('contract.running'))}</div>
         </div>
       </div>
@@ -919,7 +919,7 @@ function renderContracts() {
       ? `<p class="text-sm text-ink/40 italic text-center py-6">${filtered ? tk('contract.noContractsSelection') : tk('contract.noRunningContracts')}</p>`
       : `<div class="rounded-2xl bg-white border border-dashed border-ink/20 p-6 text-center">
           <div class="text-3xl mb-2">📄</div>
-          <div class="font-serif text-lg mb-1">${escapeHtml(tk('contract.noContractsYet'))}</div>
+          <div class="font-head text-lg mb-1">${escapeHtml(tk('contract.noContractsYet'))}</div>
           <p class="text-xs text-ink/50 mb-4">${escapeHtml(tk('contract.insuranceElectricityPhoneStreaming'))}</p>
           <button type="button" id="vtEmptyAddBtn" class="px-4 py-2 rounded-lg bg-pine text-white text-sm font-medium hover:bg-pine/90 transition">${escapeHtml(tk('contract.createFirstContract'))}</button>
         </div>`;
@@ -1047,7 +1047,7 @@ function renderContractDetail() {
     <div class="flex items-start gap-3 mb-3 pr-6">
       <span class="shrink-0 w-12 h-12 rounded-full grid place-items-center text-2xl" style="background:${vtCatColor(cat)}22">${escapeHtml(cat.icon || '📄')}</span>
       <div class="flex-1 min-w-0">
-        <h3 class="font-serif text-lg leading-tight">${escapeHtml(c.name || tk('contract.docType.doc'))}</h3>
+        <h3 class="font-head text-lg leading-tight">${escapeHtml(c.name || tk('contract.docType.doc'))}</h3>
         <div class="text-xs text-ink/50 truncate">${escapeHtml([c.provider, i18nT(cat.label)].filter(Boolean).join(' · '))}</div>
       </div>
     </div>
@@ -1769,7 +1769,7 @@ function vtOpenDeadlineQuick(id, key) {
   if (!d) return;
   const btn = 'w-full px-4 py-2.5 rounded-xl text-sm font-medium transition';
   fzOpenModal2(`
-    <h3 class="font-serif text-lg mb-1 pr-6">📄 ${escapeHtml(d.c.name)}</h3>
+    <h3 class="font-head text-lg mb-1 pr-6">📄 ${escapeHtml(d.c.name)}</h3>
     <div class="text-xs text-ink/50 mb-2">${escapeHtml(d.sub)} · ${escapeHtml(d.when)}</div>
     <p class="text-sm text-ink/70 mb-4">${escapeHtml(tk('qdone.vtIntro'))}</p>
     <div class="flex flex-col gap-2">

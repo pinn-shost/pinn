@@ -1,5 +1,7 @@
 /* pinn. – Baby add-on, Russian texts (i18n/sleep.ru.js). Keys like in pinn.; English (sleep.en.js) is the fallback. */
 SL_I18N.keys('ru', {
+  "quick.last": "Последний {d} назад: {what}",
+  "quick.none": "Записей пока нет",
   "nav": "Малыш",
   "title": "Малыш",
   "tab.today": "Сегодня",

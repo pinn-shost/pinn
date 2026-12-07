@@ -22,6 +22,18 @@
    ========================================================== */
 const PINN_CHANGELOG = [
   {
+    v: '1.186', datum: '07.12.2026', titel: 'Medaillen, Müll-Hinweis und Baby-Kurzbefehle',
+    punkte: [
+      ['neu', 'Neu: Serien & Medaillen. Wer mehrere Tage am Stück alle Aufgaben des Tages erledigt, bekommt eine Medaille – nach 3, 7, 30, 100, 200 und 300 Tagen, nach einem Jahr und dann alle 100 Tage, mit Animation, dem Symbol des Bereichs und der Zahl der Tage. Mit den Add-ons zählen auch Trinkziel, Medikamente und die Routinen der Kinder. Ein- und ausschalten pro Profil unter Einstellungen → Darstellung → Serien & Medaillen.'],
+      ['neu', 'Neu: Das Familien-Dashboard zeigt auf der Profilauswahl, welche Tonnen heute und morgen abgeholt werden (Einstellungen → Verwaltung → Dashboard, abschaltbar).'],
+      ['neu', 'Neu: Wecker im Kochmodus stellt man mit dem Rädchen ein (Stunden, Minuten, Sekunden – auch eintippen). Klingelt einer, erscheint oben ein Banner mit ×; der Wecker vibriert, wo das Gerät es kann, und klingelt auf dem iPhone auch im Stumm-Modus (Safari 16.4 oder neuer).'],
+      ['neu', 'Neu: Baby-Add-on – ein Kurzbefehl je Bereich (Schlaf, Füttern, Windeln, Wachstum, Bauchlage, Temperatur, Notiz) mit kleinem Schnellfenster.'],
+      ['info', 'Hilfe und Tutorial überarbeitet, mit neuem Kapitel „Add-ons“. Die Einstellungs-Menüs sehen aus wie die Kacheln der Aufgaben, der gewählte Bereich hat links innen einen blauen Balken. Admins finden ihre geschützten Einstellungen jetzt auch über die globale Suche.'],
+      ['info', 'Überall die neue Schrift: Die alte Serifenschrift ist aus pinn. verschwunden (Kalenderzahlen, Überschriften).'],
+      ['fix', 'Kleinigkeiten: Das geplante Essen steht am Tag nebeneinander und rutscht ganz an den unteren Rand, oben und unten blitzt das nächste Feld hervor; das Rädchen öffnet auf dem Handy nicht mehr zusätzlich die Eingabe des Geräts; eine halb ausgefüllte Terminabstimmung fragt auch beim Tippen daneben, bevor sie verworfen wird.'],
+    ],
+  },
+  {
     v: '1.185', datum: '06.12.2026', titel: 'Timeline und Split View im Kalender',
     punkte: [
       ['neu', 'Neu: Der Kalender hat zwei weitere Ansichten. Die Timeline zeigt jede Person in einer eigenen Zeile, die Zeit läuft von links nach rechts. Die Split View zeigt jede Person in einer eigenen Spalte. Termine ohne Person und Termine für alle stehen bei „Alle“. Eine rote Linie zeigt die aktuelle Uhrzeit und läuft mit.'],

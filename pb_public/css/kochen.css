@@ -44,7 +44,18 @@ html.km-open, html.km-open body { overflow: hidden; }
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
 .km-pill.is-done { background: #C0392B; animation: km-blink 1s ease-in-out infinite; }
 @keyframes km-blink { 50% { opacity: .72; } }
-@media (prefers-reduced-motion: reduce) { .km-trow.is-done, .km-pill.is-done { animation: none; } }
+/* banner while a timer rings (since 1.186.0) */
+.km-ring { position: fixed; z-index: 470; left: 50%; transform: translateX(-50%); top: calc(10px + env(safe-area-inset-top)); width: min(30rem, 94vw); display: flex; align-items: center; gap: 12px;
+  padding: 10px 10px 10px 14px; border-radius: 16px; background: #C0392B; color: #fff; box-shadow: 0 10px 30px rgba(0,0,0,.3); animation: km-ring-in .25s ease-out; }
+.km-ring-ico { font-size: 24px; animation: km-shake .6s ease-in-out infinite; }
+.km-ring-txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; cursor: pointer; }
+.km-ring-txt b { font-size: 15px; }
+.km-ring-txt small { font-size: 12px; opacity: .85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.km-ring-x { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 999px; background: rgba(255,255,255,.2); color: #fff; font-size: 24px; line-height: 1; }
+@keyframes km-ring-in { from { transform: translate(-50%, -20px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+@keyframes km-shake { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-14deg); } 75% { transform: rotate(14deg); } }
+.km-thint { flex-basis: 100%; font-size: 12px; opacity: .6; margin-top: 2px; }
+@media (prefers-reduced-motion: reduce) { .km-trow.is-done, .km-pill.is-done, .km-ring-ico { animation: none; } }
 html.dark .km-root { background: #141B19; color: #ECE7DC; }
 html.dark .km-icon { color: rgba(236,231,220,.7); }
 html.dark .km-icon.is-on, html.dark .km-nav-main, html.dark .km-progress span { background: #E9C46A; border-color: #E9C46A; color: #141B19; }
@@ -99,7 +110,7 @@ html.dark .rp-rate:hover, html.dark .rp-opt:hover { border-color: #E9C46A; }
   body.rp-printing #rpPrintRoot { display: block !important; }
   body.rp-printing { background: #fff !important; }
 }
-.rp-print { font-family: Georgia, 'Times New Roman', serif; color: #000; font-size: 11pt; line-height: 1.4; }
+.rp-print { font-family: 'Inter', system-ui, Arial, sans-serif; color: #000; font-size: 11pt; line-height: 1.4; }
 .rp-print h1 { font-size: 20pt; margin: 0 0 2pt; }
 .rp-print h2 { font-size: 10pt; text-transform: uppercase; letter-spacing: .06em; margin: 10pt 0 4pt; font-family: Helvetica, Arial, sans-serif; color: #444; }
 .rp-p-meta { font-size: 9.5pt; color: #555; font-family: Helvetica, Arial, sans-serif; }

@@ -152,7 +152,7 @@ function renderShoppingOverview() {
           </span>
         </div>
         <div class="min-w-0">
-          <div class="font-serif text-base leading-tight truncate">${escapeHtml(list.name || '')}</div>
+          <div class="font-head text-base leading-tight truncate">${escapeHtml(list.name || '')}</div>
           ${subtitle ? `<div class="text-[11px] ${isStamm ? 'text-mustard' : 'text-ink/40'} truncate">${subtitle}</div>` : ''}
         </div>
         <div class="text-xs text-ink/55 leading-snug min-w-0 mt-auto">${previewHtml}</div>
@@ -686,7 +686,7 @@ function renderShoppingCombinedDetail() {
         <div class="shopping-combined-head">
           ${shoppingListLogoHtml(list, 30)}
           <div class="flex-1 min-w-0">
-            <div class="font-serif text-base leading-tight truncate">${escapeHtml(list.name || '')}</div>
+            <div class="font-head text-base leading-tight truncate">${escapeHtml(list.name || '')}</div>
             <div class="text-[11px] text-ink/50 leading-tight">${count ? escapeHtml(tk('shop.nOpen', { n: count })) : escapeHtml(tk('shop.nothingOpen'))}</div>
           </div>
           ${manual.length ? `<button type="button" class="shopping-section-all shrink-0 px-2.5 py-1 rounded-lg border border-ink/15 bg-white text-[11px] text-ink/60 hover:text-pine hover:border-pine transition" data-list-id="${escapeHtml(list.id)}"${filter ? ` data-ids="${escapeHtml(manual.map(it => it.id).join(','))}"` : ''}>${allDone ? tk('shop.selectNone') : tk('shop.selectAll')}</button>` : ''}

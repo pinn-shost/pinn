@@ -242,7 +242,7 @@ function ofsSheetHtml(m) {
   out.push(`<div class="ofs-head">
     <span class="fam-ava big" style="--fam:${famAttr(color)}">${famAvatarInner(m)}${st.live ? '<span class="fam-ping"></span>' : ''}</span>
     <div class="min-w-0">
-      <div class="font-serif text-xl truncate">${escapeHtml(memberLabel(m))}</div>
+      <div class="font-head text-xl truncate">${escapeHtml(memberLabel(m))}</div>
       ${sub ? `<div class="text-xs text-ink/50 mt-0.5">${escapeHtml(sub)}</div>` : ''}
     </div>
   </div>`);

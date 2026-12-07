@@ -1073,7 +1073,7 @@ function renderRecipeCookSlider() {
     return `
       <button type="button" class="fav-slider-card shrink-0 w-32 text-left rounded-xl border border-ink/10 bg-white p-2 fade-in" data-index="${i}" style="scroll-snap-align: start;">
         <div class="recipe-thumb w-full aspect-square rounded-lg overflow-hidden bg-ink/5">${r.image ? `<img src="${recipeImageSrc(r.image, true, r.imageFrame)}" loading="lazy" class="w-full h-full object-cover" alt="" onerror="this.remove()"${recipeImgStyleAttr(r)} />` : '<div class="w-full h-full grid place-items-center text-2xl opacity-30">🍽️</div>'}</div>
-        <div class="font-serif text-sm font-bold mt-1.5 line-clamp-2 leading-tight min-h-[2.25rem]">${escapeHtml(r.title)}</div>
+        <div class="font-head text-sm font-bold mt-1.5 line-clamp-2 leading-tight min-h-[2.25rem]">${escapeHtml(r.title)}</div>
         <div class="text-[11px] mt-0.5 min-h-[1rem]">${status}</div>
         ${x.expiring.length ? `<div class="pcook-exp mt-0.5">⏳ ${escapeHtml(tk('pantry.cook.usesUp'))}</div>` : ''}
       </button>`;
@@ -1435,7 +1435,7 @@ function renderPlanDoneRows() {
         <div class="flex items-center gap-2.5 mb-2.5">
           ${shoppingListLogoHtml(list, 36)}
           <div class="min-w-0 flex-1">
-            <div class="font-serif text-base leading-tight truncate">${escapeHtml(list ? list.name || '' : '')}</div>
+            <div class="font-head text-base leading-tight truncate">${escapeHtml(list ? list.name || '' : '')}</div>
           </div>
           <div class="fin-amount-field flex items-baseline gap-1 rounded-xl border border-ink/15 px-3 py-2 w-32 shrink-0">
             <input type="text" inputmode="decimal" autocomplete="off" placeholder="${curZero()}" class="plan-amount w-full min-w-0 bg-transparent border-0 p-0 text-xl font-semibold tracking-tight text-right" value="${escapeHtml(k.amount || '')}" />

@@ -660,7 +660,7 @@ function finEmptyStateHtml(kind) {
   return `
     <div class="fin-empty">
       <div class="fin-empty-icon">${t[0]}</div>
-      <h3 class="fin-empty-title font-serif">${escapeHtml(t[1])}</h3>
+      <h3 class="fin-empty-title font-head">${escapeHtml(t[1])}</h3>
       <p class="fin-empty-text">${escapeHtml(t[2])}</p>
       ${t[3].length ? `<div class="fin-empty-actions">${t[3].map(a => `<button type="button" class="fin-empty-btn" data-fin-empty="${a[0]}">${escapeHtml(a[1])}</button>`).join('')}</div>` : ''}
       ${t[4] ? `<p class="fin-empty-hint">${escapeHtml(t[4])}</p>` : ''}
@@ -829,11 +829,11 @@ function renderFinanceBudgetCard(range, stats) {
     if (rest >= 0) {
       const redPct = total > 0 ? Math.max(total / budget * 100, 1.5) : 0;
       barHtml = `<div class="fin-bar">${finBarSegment(redPct, FIN_RED, fmtEur0(total))}${finBarSegment(100 - redPct, FIN_GREEN, fmtEur0(rest))}</div>`;
-      headRight = `<div class="text-right"><div class="text-[11px] uppercase tracking-wide text-ink/40">${escapeHtml(tk('fin.budget.available'))}</div><div class="font-serif text-2xl" style="color:${FIN_GREEN}">${fmtEur(rest)}</div></div>`;
+      headRight = `<div class="text-right"><div class="text-[11px] uppercase tracking-wide text-ink/40">${escapeHtml(tk('fin.budget.available'))}</div><div class="font-head text-2xl" style="color:${FIN_GREEN}">${fmtEur(rest)}</div></div>`;
     } else {
       const budgetPct = budget / total * 100;
       barHtml = `<div class="fin-bar">${finBarSegment(budgetPct, FIN_RED, fmtEur0(budget))}${finBarSegment(100 - budgetPct, '', '+' + fmtEur0(-rest), 'fin-over')}<span class="fin-bar-marker" style="left:${budgetPct}%"></span></div>`;
-      headRight = `<div class="text-right"><div class="text-[11px] uppercase tracking-wide text-ink/40">${escapeHtml(tk('fin.budget.overTitle'))}</div><div class="font-serif text-2xl" style="color:${FIN_RED}">${fmtEur(-rest)}</div></div>`;
+      headRight = `<div class="text-right"><div class="text-[11px] uppercase tracking-wide text-ink/40">${escapeHtml(tk('fin.budget.overTitle'))}</div><div class="font-head text-2xl" style="color:${FIN_RED}">${fmtEur(-rest)}</div></div>`;
     }
     const pctUsed = Math.round(total / budget * 100);
     const bText = escapeHtml(tk('fin.budget.label', { amount: fmtEur(budget), formula: bForm }));
@@ -866,7 +866,7 @@ function renderFinanceBudgetCard(range, stats) {
       <div class="flex items-start justify-between gap-3 mb-3">
         <div>
           <div class="text-[11px] uppercase tracking-wide text-ink/40">${escapeHtml(stats.future ? tk('fin.stat.planned') : tk('fin.stat.spent'))}</div>
-          <div class="font-serif text-2xl" style="color:${total > 0 ? FIN_RED : 'inherit'}">${fmtEur(total)}</div>
+          <div class="font-head text-2xl" style="color:${total > 0 ? FIN_RED : 'inherit'}">${fmtEur(total)}</div>
           ${!stats.future && stats.plannedOut > 0 ? `<div class="text-xs mt-0.5 text-ink/50">${escapeHtml(tk('fin.stat.stillPlanned', { amount: fmtEur(stats.plannedOut) }))}</div>` : ''}
           ${stats.income > 0 ? `<div class="text-xs mt-0.5"><span style="color:${FIN_GREEN}">${escapeHtml(tk('fin.stat.incomePlus', { amount: fmtEur(stats.income) }))}</span> <span class="text-ink/45">· ${escapeHtml(tk('fin.stat.balance'))} <b style="color:${stats.balance >= 0 ? FIN_GREEN : FIN_RED}">${stats.balance >= 0 ? '+' : '−'} ${fmtEur(Math.abs(stats.balance))}</b></span></div>` : ''}
         </div>
@@ -1046,7 +1046,7 @@ function renderFinanceTrend() {
   el.innerHTML = `
     <div class="rounded-2xl bg-white border border-ink/10 shadow-sm p-4 sm:p-5">
       <div class="flex items-baseline justify-between gap-3 mb-3">
-        <h3 class="font-serif text-base">${escapeHtml(tk('fin.trend.title'))}</h3>
+        <h3 class="font-head text-base">${escapeHtml(tk('fin.trend.title'))}</h3>
         <span class="text-xs text-ink/45">${avg ? escapeHtml(finPeriod === 'week' ? tk('fin.trend.avgWeek', { amount: fmtEur0(avg) }) : finPeriod === 'year' ? tk('fin.trend.avgYear', { amount: fmtEur0(avg) }) : tk('fin.trend.avgMonth', { amount: fmtEur0(avg) })) : ''}</span>
       </div>
       <div class="flex items-start gap-1 sm:gap-2">${bars}</div>
@@ -1129,7 +1129,7 @@ function renderFinanceList(range, stats) {
   el.innerHTML = `
     <div class="rounded-2xl bg-white border border-ink/10 shadow-sm p-4 sm:p-5">
       <div class="flex items-center justify-between gap-3 mb-3">
-        <h3 class="font-serif text-base">${escapeHtml(tk('fin.entries'))} <span class="text-xs text-ink/40 font-sans">${entries.length || ''}</span></h3>
+        <h3 class="font-head text-base">${escapeHtml(tk('fin.entries'))} <span class="text-xs text-ink/40 font-sans">${entries.length || ''}</span></h3>
         ${filterCat ? `<button type="button" id="finClearFilterBtn" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-pine/10 text-pine">${escapeHtml(filterCat.icon + ' ' + i18nT(filterCat.label))} <span class="text-sm leading-none">×</span></button>` : ''}
       </div>
       ${pendingCount ? `<p class="text-xs text-mustard mb-2">⏳ ${escapeHtml(tk('fin.pendingN', { n: pendingCount }))}</p>` : ''}

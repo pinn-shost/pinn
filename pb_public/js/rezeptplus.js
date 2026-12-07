@@ -60,7 +60,7 @@ function rpOpenRate(id, memberId) {
   if (!m) return;
   const cur = Number(rpRatings(id)[memberId]) || 0;
   fzOpenModal2(`
-    <h3 class="font-serif text-lg mb-1 pr-6">${escapeHtml(tk('rp.rate.title', { name: memberLabel(m) }))}</h3>
+    <h3 class="font-head text-lg mb-1 pr-6">${escapeHtml(tk('rp.rate.title', { name: memberLabel(m) }))}</h3>
     <p class="text-xs text-ink/50 mb-3">${escapeHtml((rpRecipe(id) || {}).title || '')}</p>
     <div class="flex justify-center gap-1 mb-4">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-rpstar="${n}" class="rp-star-btn ${n <= cur ? 'rp-star-on' : 'rp-star-off'}" aria-label="${n}">★</button>`).join('')}</div>
     <div class="flex items-center gap-2">
@@ -230,7 +230,7 @@ function rpOpenDiet(id) {
   if (!r) return;
   const cur = rpDiet(r).tags;
   fzOpenModal2(`
-    <h3 class="font-serif text-lg mb-1 pr-6">${escapeHtml(tk('rp.diet.title'))}</h3>
+    <h3 class="font-head text-lg mb-1 pr-6">${escapeHtml(tk('rp.diet.title'))}</h3>
     <p class="text-xs text-ink/50 mb-3">${escapeHtml(tk('rp.diet.hint'))}</p>
     <div class="flex flex-col gap-1 mb-4">${RP_DIETS.map(d => `<label class="rp-check"><input type="checkbox" data-rpdiet="${d.id}" ${cur.includes(d.id) ? 'checked' : ''}/> <span>${d.icon} ${escapeHtml(rpDietLabel(d.id))}</span></label>`).join('')}</div>
     <div class="flex items-center gap-2">
@@ -282,7 +282,7 @@ function rpPlanLeftovers(id, fromDate, mealType) {
   base.setDate(base.getDate() + 1);
   const day = isoDate(base);
   fzOpenModal2(`
-    <h3 class="font-serif text-lg mb-1 pr-6">🍲 ${escapeHtml(tk('rp.leftovers.plan'))}</h3>
+    <h3 class="font-head text-lg mb-1 pr-6">🍲 ${escapeHtml(tk('rp.leftovers.plan'))}</h3>
     <p class="text-xs text-ink/50 mb-3">${escapeHtml(tk('rp.leftovers.hint', { name: r.title }))}</p>
     <div class="grid grid-cols-2 gap-2 mb-4">
       ${fzIn('rpLoDate', tk('rp.leftovers.day'), day, { type: 'date' })}
@@ -401,7 +401,7 @@ function rpOpenCost(id, servings) {
   if (!r) return;
   const c = rpCost(r, servings);
   fzOpenModal2(`
-    <h3 class="font-serif text-lg mb-1 pr-6">${escapeHtml(tk('rp.price.title'))}</h3>
+    <h3 class="font-head text-lg mb-1 pr-6">${escapeHtml(tk('rp.price.title'))}</h3>
     <p class="text-xs text-ink/50 mb-3">${escapeHtml(tk('rp.price.hint'))}</p>
     <div class="flex flex-col gap-1 mb-3">${c.rows.map(x => `<div class="flex items-baseline gap-2 text-sm">
       <span class="flex-1 min-w-0">${escapeHtml(x.line)}${x.price ? `<span class="block text-[11px] text-ink/40">${escapeHtml(x.price.n + (x.price.s ? ' · ' + x.price.s : ''))}</span>` : ''}</span>
@@ -419,7 +419,7 @@ function rpOpenCollections(id) {
   const draw = () => {
     const cols = recipeCollections || [];
     fzOpenModal2(`
-      <h3 class="font-serif text-lg mb-1 pr-6">${escapeHtml(tk('rp.col.title'))}</h3>
+      <h3 class="font-head text-lg mb-1 pr-6">${escapeHtml(tk('rp.col.title'))}</h3>
       <p class="text-xs text-ink/50 mb-3">${escapeHtml(tk('rp.col.hint'))}</p>
       <div class="flex flex-col gap-1 mb-3">${cols.length ? cols.map(c => `<div class="flex items-center gap-2">
         <label class="rp-check flex-1 min-w-0"><input type="checkbox" data-rpcol="${escapeHtml(c.id)}" ${c.ids.includes(id) ? 'checked' : ''}/> <span class="truncate">${escapeHtml(c.name)}</span> <span class="text-[11px] text-ink/35">${c.ids.length}</span></label>
@@ -592,7 +592,7 @@ function rpDetailExtras(r, pub) {
 function rpOpenHistory(id) {
   const d = rpCookedDates(id).slice().reverse();
   fzOpenModal2(`
-    <h3 class="font-serif text-lg mb-1 pr-6">${escapeHtml(tk('rp.hist.title'))}</h3>
+    <h3 class="font-head text-lg mb-1 pr-6">${escapeHtml(tk('rp.hist.title'))}</h3>
     <p class="text-xs text-ink/50 mb-3">${escapeHtml(rpHistoryText(id))}</p>
     <div class="flex flex-col gap-1 mb-4 max-h-[50vh] overflow-y-auto">${d.length ? d.map(x => `<div class="text-sm">${escapeHtml(new Date(x + 'T12:00:00').toLocaleDateString(sysLocale(), { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }))}</div>`).join('') : `<p class="text-sm text-ink/40 italic">${escapeHtml(tk('rp.hist.never'))}</p>`}</div>
     <div class="flex items-center gap-2">
@@ -687,7 +687,7 @@ function rpOpenShare(r) {
   const sv = typeof recipeDetailCurrentServings !== 'undefined' ? recipeDetailCurrentServings : r.servings;
   const opt = (id, ico, title, sub) => `<button type="button" class="rp-opt" data-rpshare="${id}"><span class="text-xl">${ico}</span><span class="flex-1 min-w-0 text-left"><span class="block text-sm font-medium">${escapeHtml(title)}</span><span class="block text-[11px] text-ink/50">${escapeHtml(sub)}</span></span></button>`;
   fzOpenModal2(`
-    <h3 class="font-serif text-lg mb-3 pr-6">${escapeHtml(tk('rp.share'))}</h3>
+    <h3 class="font-head text-lg mb-3 pr-6">${escapeHtml(tk('rp.share'))}</h3>
     <div class="flex flex-col gap-2 mb-4">
       ${opt('page', '🖨', tk('rp.print.page'), tk('rp.print.pageSub', { n: sv }))}
       ${opt('card', '🗂', tk('rp.print.card'), tk('rp.print.cardSub'))}

@@ -26,6 +26,8 @@
 .zr-col-y { width: 4.4rem; }
 .zr-wheels.is-time .zr-col { width: 4.6rem; }
 .zr-wheels.is-datetime { gap: 0.35rem; }
+.zr-wheels.is-duration .zr-col { width: 3.8rem; }
+.zr-wheels.is-duration .zr-item { font-size: 24px; }
 .zr-wheels.is-datetime .zr-col { width: 2.7rem; }
 .zr-wheels.is-datetime .zr-col-m { width: 3.3rem; }
 .zr-wheels.is-datetime .zr-col-y { width: 3.6rem; }

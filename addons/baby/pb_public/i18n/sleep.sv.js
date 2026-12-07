@@ -1,5 +1,7 @@
 /* pinn. – Baby add-on, Swedish texts (i18n/sleep.sv.js). Keys like in pinn.; English (sleep.en.js) is the fallback. */
 SL_I18N.keys('sv', {
+  "quick.last": "Senast för {d} sedan: {what}",
+  "quick.none": "Inga poster ännu",
   "nav": "Bebis",
   "title": "Bebis",
   "tab.today": "Idag",

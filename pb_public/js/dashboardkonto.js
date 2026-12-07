@@ -316,6 +316,20 @@ function renderDashCountSetting() {
     document.getElementById('dashCountStatus').textContent = tk('common.saved');
   };
 }
+// admins: waste collection today/tomorrow on the dashboard profile selection (family-wide, since 1.186.0, on by default)
+function renderDashWasteSetting() {
+  const wrap = document.getElementById('dashWasteWrap');
+  const check = document.getElementById('dashWasteCheck');
+  if (!wrap || !check) return;
+  wrap.classList.toggle('hidden', !isCurrentUserAdmin());
+  if (!isCurrentUserAdmin()) return;
+  check.checked = dashboardWaste !== false;
+  check.onchange = () => {
+    dashboardWaste = check.checked;
+    persistState();
+    document.getElementById('dashWasteStatus').textContent = tk('common.saved');
+  };
+}
 async function renderDashBgSettings() {
   const wrap = document.getElementById('dashBgWrap');
   if (!wrap) return;

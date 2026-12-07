@@ -6,8 +6,9 @@
    - Page 0: all ingredients for the chosen number of servings to tick off, plus the family's notes (js/rezeptplus.js).
    - Every step shows the ingredients it mentions (compared like the e-receipt names, kbScore in js/kassenbon.js).
    - Times in the text ("20 Min.", "1 Std.", "30 s", "20分" … in all app languages) become timer buttons; several timers
-     run at once, also after leaving the cooking mode (small bar at the bottom). When one is done: tone, vibration,
-     notification if the app is in the background and notifications are allowed.
+     run at once, also after leaving the cooking mode (small bar at the bottom). When one is done: tone (on the iPhone also while it is
+     switched to silent, Safari 16.4+), vibration (Android) until it is silenced, a banner on top with × (since 1.186.0), notification if
+     the app is in the background and notifications are allowed. Own timers are set with the time wheel (js/zeitrad.js).
    - Hands-free: with speech recognition (if the browser offers it) "next", "back", "repeat", "ingredients",
      "timer 10 minutes" in the app language; the step is read aloud.
    - "Done cooking" ticks the planned meal (or notes it in the cooking history) and offers to plan leftovers. */
@@ -163,7 +164,7 @@ function kmRender() {
     <div class="km-head">
       <button type="button" class="km-icon" data-km="close" aria-label="${escapeHtml(tk('common.close'))}">×</button>
       <div class="flex-1 min-w-0 text-center">
-        <div class="km-title font-serif">${escapeHtml(r.title)}</div>
+        <div class="km-title font-head">${escapeHtml(r.title)}</div>
         <div class="km-sub">${page === 0 ? escapeHtml(tk('recipe.ingredients')) : escapeHtml(tk('cook.stepOf', { n: page, total: n }))}</div>
       </div>
       ${voiceOk ? `<button type="button" class="km-icon${kmVoice.on ? ' is-on' : ''}" data-km="voice" aria-pressed="${kmVoice.on}" aria-label="${escapeHtml(tk('cook.voice'))}" title="${escapeHtml(tk('cook.voice'))}">🎙</button>` : '<span class="km-icon"></span>'}
@@ -187,7 +188,8 @@ function kmTimersHtml() {
       <button type="button" class="km-tx" data-kmstop="${t.id}" aria-label="${escapeHtml(tk('cook.timerStop'))}">${t.done ? '✓' : '×'}</button>
     </div>`;
   }).join('');
-  return rows + `<button type="button" class="km-tadd" data-km="addtimer">＋ ${escapeHtml(tk('cook.timerOwn'))}</button>`;
+  return rows + `<button type="button" class="km-tadd" data-km="addtimer">＋ ${escapeHtml(tk('cook.timerOwn'))}</button>`
+    + (kmTimers.length ? `<p class="km-thint">${escapeHtml(tk(kmSilentOk() ? 'cook.timerSoundHint' : 'cook.timerMuteHint'))}</p>` : '');
 }
 function kmOnClick(e) {
   const a = e.target.closest('[data-km]');
@@ -199,6 +201,11 @@ function kmOnClick(e) {
     else if (k === 'finish') kmFinish();
     else if (k === 'voice') kmVoiceToggle();
     else if (k === 'sv-' || k === 'sv+') { kmState.servings = Math.max(1, kmState.servings + (k === 'sv+' ? 1 : -1)); kmRender(); }
+    else if (k === 'addtimer' && window.pinnTimeWheel && window.pinnTimeWheel.duration) {
+      // own timer with the time wheel (hours, minutes, seconds – can also be typed; since 1.186.0)
+      kmUnlockAudio();
+      window.pinnTimeWheel.duration({ title: tk('cook.timerOwn'), secs: 600, onDone: (secs) => kmStartTimer(secs, kmFmt(secs)) });
+    }
     else if (k === 'addtimer') {
       const v = prompt(tk('cook.timerAsk'), '10');
       const min = v ? Number(String(v).replace(',', '.')) : 0;
@@ -228,7 +235,7 @@ function kmFinish() {
   if (!own) { finShowToast(tk('cook.enjoy')); return; }
   if (typeof rpLogCooked === 'function') rpLogCooked(r.id, mealId);
   fzOpenModal2(`
-    <h3 class="font-serif text-lg mb-1 pr-6">${escapeHtml(tk('cook.enjoy'))}</h3>
+    <h3 class="font-head text-lg mb-1 pr-6">${escapeHtml(tk('cook.enjoy'))}</h3>
     <p class="text-sm text-ink/60 mb-4">${escapeHtml(tk('cook.leftoversAsk'))}</p>
     <div class="flex items-center gap-2 flex-wrap">
       <div class="flex-1"></div>
@@ -262,19 +269,46 @@ function kmOnTick() {
     if (!t.done && t.end <= now) {
       t.done = true;
       kmAlarmStart();
-      try { if (navigator.vibrate) navigator.vibrate([400, 200, 400, 200, 400]); } catch (e) { /* no vibration */ }
+      kmVibrate();
       if (document.hidden && 'Notification' in window && Notification.permission === 'granted') {
         try { new Notification(tk('cook.timerDone'), { body: t.label, tag: 'pinn-' + t.id }); } catch (e) { /* not allowed here */ }
       }
-      if (!kmState) finShowToast('⏱ ' + tk('cook.timerDone') + ' – ' + t.label);
+
     }
   });
   if (!kmTimers.length && kmTick) { clearInterval(kmTick); kmTick = null; }
   const box = document.getElementById('kmTimerBox');
   if (box && kmState) box.innerHTML = kmTimersHtml();
   kmRenderPill();
+  kmRenderRing();
+}
+// The alarm also sounds while the iPhone is switched to silent (Safari 16.4+: audio session "playback"); the volume must be above 0.
+// Elsewhere this is not possible – then the cooking mode shows a hint.
+function kmSilentOk() { return !!(navigator.audioSession && 'type' in navigator.audioSession); }
+function kmVibrate() { try { if (navigator.vibrate) navigator.vibrate([400, 200, 400, 200, 400]); } catch (e) { /* no vibration (iPhone) */ } }
+// Banner on top while a timer rings: label + × to silence it (since 1.186.0)
+function kmRenderRing() {
+  const done = kmTimers.filter(t => t.done);
+  let el = document.getElementById('kmRing');
+  if (!done.length) { if (el) el.remove(); return; }
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'kmRing';
+    el.className = 'km-ring';
+    el.setAttribute('role', 'alert');
+    el.innerHTML = '<span class="km-ring-ico" aria-hidden="true">⏱</span><span class="km-ring-txt"><b></b><small></small></span><button type="button" class="km-ring-x"></button>';
+    el.querySelector('.km-ring-x').addEventListener('click', () => { kmTimers = kmTimers.filter(t => !t.done); kmAlarmStop(); kmOnTick(); });
+    el.querySelector('.km-ring-txt').addEventListener('click', () => { if (!kmState && kmLast) kmOpen(kmLast.r, kmLast); });
+    document.body.appendChild(el);
+  }
+  el.querySelector('b').textContent = tk('cook.timerDone');
+  el.querySelector('small').textContent = done.map(t => t.label).join(' · ');
+  const x = el.querySelector('.km-ring-x');
+  x.textContent = '×';
+  x.setAttribute('aria-label', tk('cook.timerStop'));
 }
 function kmUnlockAudio() {
+  try { if (kmSilentOk()) navigator.audioSession.type = 'playback'; } catch (e) { /* not available */ }
   try {
     if (!kmAudio) { const A = window.AudioContext || window.webkitAudioContext; if (A) kmAudio = new A(); }
     if (kmAudio && kmAudio.state === 'suspended') kmAudio.resume();
@@ -292,7 +326,11 @@ function kmBeep() {
     });
   } catch (e) { /* audio blocked */ }
 }
-function kmAlarmStart() { if (kmAlarmLoop) return; kmBeep(); kmAlarmLoop = setInterval(() => { if (kmTimers.some(t => t.done)) kmBeep(); else kmAlarmStop(); }, 1600); }
+function kmAlarmStart() {
+  if (kmAlarmLoop) return;
+  kmBeep();
+  kmAlarmLoop = setInterval(() => { if (kmTimers.some(t => t.done)) { kmBeep(); kmVibrate(); } else kmAlarmStop(); }, 1600);
+}
 function kmAlarmStop() { if (kmAlarmLoop) { clearInterval(kmAlarmLoop); kmAlarmLoop = null; } }
 // Small bar while timers run and the cooking mode is closed
 function kmRenderPill() {

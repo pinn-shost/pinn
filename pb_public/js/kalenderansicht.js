@@ -130,15 +130,20 @@ function calMealSlotNow() {
   const m = n.getHours() * 60 + n.getMinutes();
   return m < 630 ? 0 : (m < 870 ? 1 : 2);
 }
-// Scrolls a meal list of today so that the meal of the current time of day is on top
+// Scrolls a meal list of today so that the meal of the current time of day comes first (left in the row of a day, on top in the
+// cells of a week); a part of the meal before it stays visible, so one can see that there is more (since 1.186.0)
 function calMealsScroll(list) {
-  if (!list || list.dataset.today !== '1') return;
+  if (!list) return;
   const bars = Array.from(list.querySelectorAll('.cal-meal'));
   list.dataset.slot = String(calMealSlotNow());
-  if (!bars.length) return;
+  if (!bars.length || list.dataset.today !== '1') return;
   const slot = calMealSlotNow();
+  const i = Math.max(0, bars.findIndex(b => mealTypeRank(b.dataset.mealType) >= slot));
   const target = bars.find(b => mealTypeRank(b.dataset.mealType) >= slot) || bars[bars.length - 1];
-  list.scrollTop = Math.max(0, target.offsetTop - bars[0].offsetTop);
+  const row = list.classList.contains('is-row');
+  const peek = i > 0 ? (row ? 28 : Math.round(target.offsetHeight * 0.35)) : 0;
+  if (row) list.scrollLeft = Math.max(0, target.offsetLeft - bars[0].offsetLeft - peek);
+  else list.scrollTop = Math.max(0, target.offsetTop - bars[0].offsetTop - peek);
 }
 let calMealsTimer = 0;
 function calMealsWatch() {
@@ -149,16 +154,16 @@ function calMealsWatch() {
     document.querySelectorAll('#calendarBody .cal-meals-list[data-today="1"]').forEach(l => { if (l.dataset.slot !== slot) calMealsScroll(l); });
   }, 60000);
 }
-// Block of the day view: heading with "+ Meal", the bars below
+// Block of the day view: heading with "+ Meal", the bars below side by side (they share the width; more scroll sideways)
 function calMealsBlockHtml(dISO) {
   const meals = calMealsOfDay(dISO);
   const today = dISO === isoDate(new Date());
   return `<div class="cal-meals" data-day="${dISO}">
     <div class="cal-meals-head"><h3>${tk('cal.meals')}</h3><button type="button" id="dayAddMealBtn" class="cal-meals-add">${tk('cal.addMeal')}</button></div>
-    <div id="dayMealsWrap" class="cal-meals-list${meals.length > 2 ? ' is-long' : ''}" data-today="${today ? 1 : 0}">${meals.length ? meals.map(p => calMealBarHtml(p, false)).join('') : `<p class="cal-meals-empty">${tk('cal.noMealsPlanned')}</p>`}</div>
+    <div id="dayMealsWrap" class="cal-meals-list is-row" data-today="${today ? 1 : 0}">${meals.length ? meals.map(p => calMealBarHtml(p, false)).join('') : `<p class="cal-meals-empty">${tk('cal.noMealsPlanned')}</p>`}</div>
   </div>`;
 }
-// Cell of a week grid: bars (scrolling after two) + "+ Meal"
+// Cell of a week grid: bars one below the other (two visible, the neighbours peek in) + "+ Meal"
 function calMealsCellHtml(dISO, todayISO) {
   const meals = calMealsOfDay(dISO);
   return `<div class="cal-meals-list is-cell${meals.length > 2 ? ' is-long' : ''}" data-today="${dISO === todayISO ? 1 : 0}">${meals.map(p => calMealBarHtml(p, true)).join('')}</div>
@@ -394,7 +399,7 @@ function renderWeekListGrid(days, todayISO) {
       card.style.borderColor = hexToRgba(calColor, 0.55);
       card.innerHTML = `
         <div class="text-[9px] text-ink/50 font-medium">${timeLabel}</div>
-        <div class="text-[11px] font-serif truncate text-ink leading-tight">${escapeHtml(ev.title)}</div>
+        <div class="text-[11px] font-head truncate text-ink leading-tight">${escapeHtml(ev.title)}</div>
       `;
       attachLongPress(card, () => ev);
       listCell.appendChild(card);
@@ -490,12 +495,12 @@ function renderDayView() {
 
   if (dayViewDisplayMode === 'rows' || dayViewDisplayMode === 'split') {
     // timeline (one row per person) or split view (one column per person), since 1.185.0 – js/kalenderbahnen.js
-    body.innerHTML = `<div class="flex flex-col h-full w-full"><div id="dayLanesWrap" class="flex-1 min-h-0 flex flex-col"></div>${mealsBlockHtml}</div>`;
+    body.innerHTML = `<div class="flex flex-col flex-1 min-h-0 w-full"><div id="dayLanesWrap" class="flex-1 min-h-0 flex flex-col"></div>${mealsBlockHtml}</div>`;
     clnRenderDay(document.getElementById('dayLanesWrap'), dISO, dayEventsRaw);
   } else if (dayViewDisplayMode === 'list') {
     const compactList = isCompactOverviewCalendarList();
     body.innerHTML = `
-      <div class="flex flex-col w-full${compactList ? '' : ' h-full'}">
+      <div class="flex flex-col w-full${compactList ? '' : ' flex-1 min-h-0'}">
         <div id="dayListWrap" class="${compactList ? '' : 'flex-1 min-h-0 overflow-y-auto '}px-4 py-3 flex flex-col gap-2"></div>
         ${mealsBlockHtml}
       </div>
@@ -518,7 +523,7 @@ function renderDayView() {
         ${assignedBar}
         <div class="flex-1 min-w-0 px-3 py-2.5" style="${assignedBar ? 'padding-left:0.75rem' : ''}">
           <div class="text-[11px] text-ink/50 font-medium">${timeLabel}</div>
-          <div class="font-serif text-base truncate text-ink">${escapeHtml(ev.title)}</div>
+          <div class="font-head text-base truncate text-ink">${escapeHtml(ev.title)}</div>
           ${ev.location ? `<div class="text-xs text-ink/60 mt-0.5">📍 ${escapeHtml(ev.location)}</div>` : ''}
         </div>
       `;
@@ -527,7 +532,7 @@ function renderDayView() {
     });
   } else {
   body.innerHTML = `
-    <div class="flex flex-col h-full w-full">
+    <div class="flex flex-col flex-1 min-h-0 w-full">
       <div class="flex px-4 pt-3">
         <div class="w-10 shrink-0 pt-0.5"><div class="cal-allday-label text-ink/40">${tk('cal.allDay')}</div></div>
         <div id="dayAllDayWrap" class="flex-1 min-w-0 flex flex-col gap-1.5"></div>
@@ -651,7 +656,7 @@ function renderYearGrid() {
       const monthLabel = new Date(year, monthIndex, 1).toLocaleDateString(sysLocale(), { month: 'long' });
       return `
         <div class="rounded-xl border border-ink/10 bg-white p-3">
-          <button class="year-month-label font-serif text-sm mb-2 hover:text-pine transition" data-month="${monthIndex}">${monthLabel}</button>
+          <button class="year-month-label font-head text-sm mb-2 hover:text-pine transition" data-month="${monthIndex}">${monthLabel}</button>
           <div class="grid grid-cols-7 gap-[2px] text-center text-[9px] text-ink/30 mb-1">
             ${weekdayLabels.map(l => `<div>${l}</div>`).join('')}
           </div>

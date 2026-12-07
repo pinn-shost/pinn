@@ -722,7 +722,7 @@ function renderDocuments() {
       ? ('<p class="text-sm text-ink/40 italic text-center py-6">' + tk('doc.noDocumentsSelection') + '</p>')
       : `<div class="rounded-2xl bg-white border border-dashed border-ink/20 p-6 text-center">
           <div class="text-3xl mb-2">🗂️</div>
-          <div class="font-serif text-lg mb-1">${tk('doc.noDocumentsYet')}</div>
+          <div class="font-head text-lg mb-1">${tk('doc.noDocumentsYet')}</div>
           <p class="text-xs text-ink/50 mb-4">${tk('doc.doctorsLettersReceiptsWarranty')}</p>
           <button type="button" id="docEmptyAddBtn" class="px-4 py-2 rounded-lg bg-pine text-white text-sm font-medium hover:bg-pine/90 transition">${tk('doc.addFirstDocument')}</button>
         </div>`;
@@ -778,7 +778,7 @@ function docOpenRenew(id) {
   if (!d || typeof fzOpenModal2 !== 'function') { if (d) openDocEditModal(id); return; }
   const cat = docCategory(d.kategorie);
   fzOpenModal2(`
-    <h3 class="font-serif text-lg mb-1 pr-6">🔄 ${escapeHtml(d.titel || tk('search.type.doc'))}</h3>
+    <h3 class="font-head text-lg mb-1 pr-6">🔄 ${escapeHtml(d.titel || tk('search.type.doc'))}</h3>
     <div class="text-xs text-ink/50 mb-3">${escapeHtml(i18nT(cat.label))}${d.gueltig_bis ? ' · ' + escapeHtml(tk('qdone.docOld', { date: vtFmt(d.gueltig_bis) })) : ''}</div>
     ${fzIn('docqDate', tk('qdone.docNewDate'), '', { type: 'date' })}
     ${fzIn('docqNote', tk('fin.csv.note'), '', { ph: tk('qdone.docNotePh'), max: 200 })}
@@ -860,7 +860,7 @@ function renderDocDetail() {
     <div class="flex items-start gap-3 mb-3 pr-6">
       <span class="shrink-0 w-12 h-12 rounded-full grid place-items-center text-2xl bg-pine/10">${escapeHtml(cat.icon || '📄')}</span>
       <div class="flex-1 min-w-0">
-        <h3 class="font-serif text-lg leading-tight">${escapeHtml(d.titel || tk('search.type.doc'))}</h3>
+        <h3 class="font-head text-lg leading-tight">${escapeHtml(d.titel || tk('search.type.doc'))}</h3>
         <div class="text-xs text-ink/50 truncate">${escapeHtml(sub)}</div>
         ${d.sichtbar ? `<div class="text-[11px] text-ink/50 mt-0.5">🔒 ${escapeHtml(docVisLabel(d.sichtbar))}</div>` : ''}
         ${d.kasse ? `<div class="text-[11px] text-ink/50 mt-0.5">${tk('doc.fund', { docKasseName: escapeHtml(docKasseName(d.kasse)) })}</div>` : ''}

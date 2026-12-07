@@ -81,7 +81,7 @@ function renderRoomList() {
         <div class="flex items-center justify-between gap-2 mb-2">
           <div class="flex items-center gap-2 min-w-0">
             <span class="text-xl shrink-0">${room.icon}</span>
-            <span class="font-serif text-base truncate">${escapeHtml(room.name)}</span>
+            <span class="font-head text-base truncate">${escapeHtml(room.name)}</span>
           </div>
           <button class="edit-room-btn text-xs text-ink/40 hover:text-pine shrink-0">${escapeHtml(tk('common.edit'))}</button>
         </div>

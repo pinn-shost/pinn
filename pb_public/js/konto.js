@@ -84,6 +84,7 @@ async function renderAccountSettings() {
   renderProfileDeviceInfo();
   renderGuestMenuSettings();
   renderDashCountSetting();
+  renderDashWasteSetting();
   renderDashBgSettings();
   renderDashDeviceList();
 }

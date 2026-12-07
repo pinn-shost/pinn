@@ -986,7 +986,7 @@ function ntRenderPanel() {
   const adds = typeof paNotices === 'function' ? paNotices() : []; // notices of add-ons (js/erweiterungen.js)
   const any = buys.length || news.length || hws || acts.length || adds.length;
   let html = `<div class="nt-head">
-      <span class="font-serif text-lg">${escapeHtml(tk('app.notifications'))}</span>
+      <span class="font-head text-lg">${escapeHtml(tk('app.notifications'))}</span>
       <span class="flex items-center gap-1">
         ${any ? '<button type="button" class="nt-clear" data-ntact="clear">' + escapeHtml(tk('bell.deleteAll')) + '</button>' : ''}
         <button type="button" class="nt-x" data-ntact="close" aria-label="${escapeHtml(tk('common.close'))}">×</button>

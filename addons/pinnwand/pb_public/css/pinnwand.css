@@ -136,9 +136,9 @@ html.dark .pw-tape { background: rgba(255,255,255,0.22); }
 .pw-to-chip.me { background: var(--c-pine); color: #fff; }
 .pw-to-chip.done { text-decoration: line-through; opacity: 0.65; }
 
-.pw-title { font-family: ui-serif, Georgia, Cambria, "Times New Roman", serif; font-size: 1.02rem; font-weight: 600; line-height: 1.25; margin-bottom: 0.3rem; word-break: break-word; }
+.pw-title { font-family: var(--font-head, Inter, system-ui, sans-serif); font-size: 1.02rem; font-weight: 600; line-height: 1.25; margin-bottom: 0.3rem; word-break: break-word; }
 .pw-text { font-size: 0.88rem; line-height: 1.42; white-space: pre-wrap; word-break: break-word; }
-.pw-text.big { font-family: ui-serif, Georgia, Cambria, "Times New Roman", serif; font-size: 1.25rem; line-height: 1.25; }
+.pw-text.big { font-family: var(--font-head, Inter, system-ui, sans-serif); font-size: 1.25rem; line-height: 1.25; }
 @media (max-width: 640px) { .pw-text { font-size: 0.82rem; } .pw-text.big { font-size: 1.08rem; } }
 .pw-text a, .pw-detail-body a { text-decoration: underline; text-underline-offset: 2px; word-break: break-all; }
 .pw-clamp { display: -webkit-box; -webkit-line-clamp: 9; -webkit-box-orient: vertical; overflow: hidden; }
@@ -167,7 +167,7 @@ html.dark .pw-photo { background: #F4F1EA; }
 .pw-photo-frame.is-loaded { aspect-ratio: auto; }
 .pw-photo-frame.is-loaded img { height: auto; }
 .pw-photo-wait { font-size: 0.7rem; color: rgba(37,35,31,0.5); text-align: center; padding: 1rem; }
-.pw-photo-cap { font-family: ui-serif, Georgia, Cambria, "Times New Roman", serif; font-size: 0.85rem; color: #3A3526; padding: 0.35rem 0.1rem 0.4rem; text-align: center; white-space: pre-wrap; word-break: break-word; }
+.pw-photo-cap { font-family: var(--font-head, Inter, system-ui, sans-serif); font-size: 0.85rem; color: #3A3526; padding: 0.35rem 0.1rem 0.4rem; text-align: center; white-space: pre-wrap; word-break: break-word; }
 
 /* Poll */
 .pw-poll { display: flex; flex-direction: column; gap: 0.35rem; margin-top: 0.3rem; }
@@ -190,15 +190,15 @@ html.dark .pw-opt { background: rgba(0,0,0,0.18); border-color: rgba(255,255,255
 .pw-kudos-hero { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; margin: 0.15rem 0 0.35rem; }
 .pw-kudos-heart { font-size: 1.7rem; line-height: 1; animation: pwBeat 2.4s ease-in-out infinite; }
 @keyframes pwBeat { 0%, 100% { transform: scale(1); } 12% { transform: scale(1.18); } 24% { transform: scale(1); } 36% { transform: scale(1.12); } 48% { transform: scale(1); } }
-.pw-kudos-to { font-family: ui-serif, Georgia, Cambria, "Times New Roman", serif; font-size: 1.15rem; font-weight: 700; }
+.pw-kudos-to { font-family: var(--font-head, Inter, system-ui, sans-serif); font-size: 1.15rem; font-weight: 700; }
 .pw-kudos-avas { display: flex; justify-content: center; }
 .pw-kudos-avas .pw-ava { margin: 0 -0.25rem; }
 
 /* Countdown */
 .pw-count { text-align: center; padding: 0.2rem 0 0.1rem; }
-.pw-count-n { font-family: ui-serif, Georgia, Cambria, "Times New Roman", serif; font-size: 2.6rem; font-weight: 700; line-height: 1; letter-spacing: -0.02em; }
+.pw-count-n { font-family: var(--font-head, Inter, system-ui, sans-serif); font-size: 2.6rem; font-weight: 700; line-height: 1; letter-spacing: -0.02em; }
 .pw-count-u { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; opacity: 0.6; margin-top: 0.15rem; }
-.pw-count-t { font-family: ui-serif, Georgia, Cambria, "Times New Roman", serif; font-size: 1rem; font-weight: 600; margin-top: 0.45rem; word-break: break-word; }
+.pw-count-t { font-family: var(--font-head, Inter, system-ui, sans-serif); font-size: 1rem; font-weight: 600; margin-top: 0.45rem; word-break: break-word; }
 .pw-count-d { font-size: 0.7rem; opacity: 0.6; margin-top: 0.1rem; }
 .pw-count.today .pw-count-n { font-size: 1.9rem; }
 

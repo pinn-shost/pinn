@@ -1,4 +1,4 @@
-/* pinn. add-on "Date polls" (js/terminabstimmung.js, add-on 1.0.1 – since pinn. 1.176.0; from 1.163.0 to 1.175 part of the core)
+/* pinn. add-on "Date polls" (js/terminabstimmung.js, add-on 1.0.2 – since pinn. 1.176.0; from 1.163.0 to 1.175 part of the core)
    Classic script, loaded by pinn. after the start (js/erweiterungen.js) – after its texts i18n/abstimmung.<language>.js.
    Shares the global scope with pinn. Since 1.0.1 (pinn. 1.185.1) the polls live in the window "+ Event" of pinn.: its switch
    "New event | Date poll" (#addEventSeg, marked data-addon-only="abstimmung") shows the pane #addEventPollPane, which this add-on fills
@@ -111,6 +111,8 @@ function pollShowPane(pane) {
   if (!pane.dataset.pollWired) {
     pane.dataset.pollWired = '1';
     pane.addEventListener('click', pollPaneClick);
+    // asked by pinn. (1.186.0+) before the window closes – also on a tap beside it or with the back button
+    pane.pinnIsDirty = () => pollView === 'edit' && pollEditorState() !== pollEditSnap;
   }
   pollView = 'list';
   pollRenderPane();
@@ -155,7 +157,8 @@ function pollOpenList() {
   evSegSet('poll');
 }
 function pollCloseList() {
-  if (typeof closeAddEventModal === 'function') closeAddEventModal();
+  if (typeof attemptCloseModal === 'function' && typeof closeAddEventModal === 'function') attemptCloseModal('addEventModal', closeAddEventModal);
+  else if (typeof closeAddEventModal === 'function') closeAddEventModal();
   pollView = 'list';
 }
 
@@ -288,7 +291,7 @@ function pollOpenEditor() {
   if (!pane) return;
   pollEditing = '';
   pollView = 'edit';
-  pane.innerHTML = `<h4 class="font-serif text-base mb-3">${escapeHtml(tk('poll.new'))}</h4>
+  pane.innerHTML = `<h4 class="font-head text-base mb-3">${escapeHtml(tk('poll.new'))}</h4>
     <label class="block text-xs uppercase tracking-wide text-ink/40 mb-1" for="pollTitleInput">${escapeHtml(tk('poll.what'))}</label>
     <input id="pollTitleInput" type="text" maxlength="120" autocomplete="off" placeholder="${escapeHtml(tk('poll.whatPh'))}" class="w-full rounded-lg border border-ink/15 px-2.5 py-2 text-sm mb-3" />
     <label class="block text-xs uppercase tracking-wide text-ink/40 mb-1" for="pollPlaceInput">${escapeHtml(tk('event.location'))}</label>

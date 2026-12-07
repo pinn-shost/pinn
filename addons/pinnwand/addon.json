@@ -1,6 +1,6 @@
 {
   "id": "pinnwand",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "minCore": "1.172.0",
   "icon": "📌",
   "name": {
@@ -95,7 +95,7 @@
     },
     {
       "path": "pb_public/css/pinnwand.css",
-      "sha256": "a7ba479f262f6d54b5999c78d9c970e60e72fcc13f9507eba3d2a4ac637ba6db"
+      "sha256": "417326d7e202b3c6015348a74b038cebdfa5239eece8bc5e9740da5f04acdbf2"
     },
     {
       "path": "pb_public/i18n/pinnwand.cs.js",
@@ -179,11 +179,11 @@
     },
     {
       "path": "pb_public/js/pinnwand.js",
-      "sha256": "b85ccf91ee09ec7ca4c87f330ea56522304b3b389bd8e1ade849012b0ff52bdf"
+      "sha256": "75285b048a60a95846050b1d113f9099e4f96c36bd47448fca5d04804c66c7f9"
     },
     {
       "path": "pb_public/js/pinnwandseite.js",
-      "sha256": "d52f794f3739c95fa43adbea765667d3f769a0bf7332aaece81d58896ee5297e"
+      "sha256": "6ec3b8987ec108f3e7760d847176ce46d1b83a56dd0ca5b8f04c7dd78729238d"
     }
   ]
 }

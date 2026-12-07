@@ -501,6 +501,21 @@ function kidAfterStart() {
   try { openDashboardKidPageIfNeeded(); } catch (e) { /* not signed in yet */ }
   try { if (currentView === 'finanzen' && typeof renderFinance === 'function') renderFinance(); } catch (e) { /* ignore */ }
 }
+/* ---------- Streaks & medals (pinn. 1.186.0+, js/serien.js) ----------
+   The routine of a child counts when every task of the day is ticked off. The ticks are only kept for today, so pinn.
+   counts the run itself on the device; medals are shown while the kids' page of that child is open. */
+function kidStreakSources() {
+  const me = typeof currentMember === 'function' ? currentMember() : null;
+  return (typeof members !== 'undefined' ? members : []).filter(m => m && m.id && (m.id === kidPageMemberId || (me && me.id === m.id))).map(m => {
+    const cfg = normalizeKidConfig(m.kid);
+    if (!cfg.enabled || !cfg.tasks.length) return null;
+    return {
+      id: 'routine:' + m.id, area: 'routine', icon: '⭐', lookback: 0, mine: m.id === kidPageMemberId || !!(me && me.id === m.id),
+      label: tk('sr.a.routine', { name: m.name || '' }), areaLabel: tk('sr.a.routines'),
+      met: (day) => day === isoDate(new Date()) ? cfg.tasks.every(t => kidIsDone(m, t.id, day)) : null,
+    };
+  }).filter(Boolean);
+}
 (function kidRegister() {
   if (!window.pinnAddon || typeof window.pinnAddon.register !== 'function') return;
   window.pinnAddon.register({
@@ -514,6 +529,7 @@ function kidAfterStart() {
       'kids.memberSection': (existing) => kidMemberSectionInit(existing),
       'kids.finHtml': (m) => kidStarsFinHtml(m),
       'kids.finAction': (kidId, act, id) => kidStarFinAction(kidId, act, id),
+      'streak.sources': () => kidStreakSources(),
     },
   });
 })();

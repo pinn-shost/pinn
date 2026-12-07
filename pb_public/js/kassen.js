@@ -1025,7 +1025,7 @@ function renderKasseSplitCard() {
   el.innerHTML = `
     <div class="rounded-2xl bg-white border border-ink/10 shadow-sm p-4 sm:p-5">
       <div class="flex items-center justify-between gap-3 mb-1">
-        <h3 class="font-serif text-base">${escapeHtml(tk('fund.whoOwesWhom'))}</h3>
+        <h3 class="font-head text-base">${escapeHtml(tk('fund.whoOwesWhom'))}</h3>
         <button type="button" id="kasseSettleNewBtn" class="px-2.5 py-1 rounded-lg border border-ink/15 text-xs text-ink/60 hover:text-pine hover:border-pine transition">${escapeHtml(tk('fund.settlement'))}</button>
       </div>
       <p class="text-[11px] text-ink/45 mb-2">${escapeHtml(tk('fund.plusGetsMoneyBack'))}</p>

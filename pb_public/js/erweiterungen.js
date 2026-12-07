@@ -547,7 +547,7 @@ function paRegisterTiles(def) {
       const sec = document.createElement('section');
       sec.id = secId;
       sec.className = 'hidden min-h-0 flex flex-col bg-white/40 border-ink/10 pa-tile';
-      sec.innerHTML = '<div class="px-6 pt-4 pb-4 min-h-0 overflow-y-auto"><div class="flex items-center justify-between gap-3 mb-2"><h2 class="font-serif text-lg pa-tile-title"></h2>'
+      sec.innerHTML = '<div class="px-6 pt-4 pb-4 min-h-0 overflow-y-auto"><div class="flex items-center justify-between gap-3 mb-2"><h2 class="font-head text-lg pa-tile-title"></h2>'
         + '<button type="button" class="pa-tile-open text-xs text-ink/50 hover:text-pine transition whitespace-nowrap hidden"></button></div><div class="pa-tile-body"></div></div>';
       grid.appendChild(sec);
       const open = sec.querySelector('.pa-tile-open');

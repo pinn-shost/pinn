@@ -157,7 +157,7 @@ function renderRecipeTrashList() {
     return `<div class="recipe-trash-row" data-id="${escapeHtml(String(x.id))}">
       <div class="w-12 h-12 rounded-lg overflow-hidden shrink-0 bg-ink/5" style="position: relative;">${thumb}</div>
       <div class="flex-1 min-w-0">
-        <div class="font-serif text-sm font-bold truncate">${escapeHtml(r.title || tk('meal.noTitle'))}</div>
+        <div class="font-head text-sm font-bold truncate">${escapeHtml(r.title || tk('meal.noTitle'))}</div>
         <div class="text-[11px] text-ink/40">${escapeHtml(when)} · ${escapeHtml(tk('recipe.trash.daysLeft', { n: daysLeft }))}</div>
       </div>
       ${locked ? '' : `<div class="flex flex-col items-end gap-1 shrink-0">

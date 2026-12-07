@@ -465,7 +465,7 @@ function renderPinboard() {
       : pwFilter !== 'alle'
         ? { art: '🔍', h: tk('board.nothingPinnedHereRight'), p: tk('board.noNotesFilter') }
         : { art: '📌', h: tk('board.boardStillEmpty'), p: tk('board.pinMessageShoppingPacking') };
-    board.innerHTML = `<div class="pw-empty"><div class="pw-empty-art">${text.art}</div><h3 class="font-serif text-lg mb-1">${text.h}</h3><p class="text-sm text-ink/50">${text.p}</p></div>`;
+    board.innerHTML = `<div class="pw-empty"><div class="pw-empty-art">${text.art}</div><h3 class="font-head text-lg mb-1">${text.h}</h3><p class="text-sm text-ink/50">${text.p}</p></div>`;
     pwBoardRenderedOnce = true;
     pwArr.on = false;
     pwRenderArrangeUi();

@@ -85,7 +85,7 @@ function avatarCropUi(srcCanvas, resolve, reject) {
   wrap.innerHTML = `
     <div class="bg-white rounded-2xl p-5 w-full max-w-sm max-h-[90vh] overflow-y-auto fade-in">
       <div class="flex items-center justify-between gap-2 mb-3">
-        <h3 class="font-serif text-lg">${tk('recipe.edit.crop')}</h3>
+        <h3 class="font-head text-lg">${tk('recipe.edit.crop')}</h3>
         <button type="button" data-avc="reset" class="text-xs text-ink/40 hover:text-pine transition">${tk('common.reset')}</button>
       </div>
       <div class="avc-stage" tabindex="0" aria-label="${escapeHtml(tk('recipe.edit.cropLabel'))}"><div class="avc-ring" aria-hidden="true"></div></div>

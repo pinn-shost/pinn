@@ -1,5 +1,7 @@
 /* pinn. – Baby add-on, Hungarian texts (i18n/sleep.hu.js). Keys like in pinn.; English (sleep.en.js) is the fallback. */
 SL_I18N.keys('hu', {
+  "quick.last": "Legutóbb {d} ezelőtt: {what}",
+  "quick.none": "Még nincs bejegyzés",
   "nav": "Baba",
   "title": "Baba",
   "tab.today": "Ma",

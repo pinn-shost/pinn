@@ -1,5 +1,7 @@
 /* pinn. – Baby add-on, Norwegian (Bokmål) texts (i18n/sleep.nb.js). Keys like in pinn.; English (sleep.en.js) is the fallback. */
 SL_I18N.keys('nb', {
+  "quick.last": "Sist for {d} siden: {what}",
+  "quick.none": "Ingen registreringer ennå",
   "nav": "Baby",
   "title": "Baby",
   "tab.today": "I dag",

@@ -214,6 +214,7 @@ function defaultFamilyData() {
       { id: 'grill', label: 'Grill', active: true },
     ],
     guestHiddenViews: [],
+    dashboardWaste: true, // admin switch: waste collection today/tomorrow on the dashboard profile selection (since 1.186.0, on by default)
     dashboardCounts: true, // admin switch: open tasks and unread chats under the picture on the dashboard profile selection (since 1.144.0, on by default)
     finance: defaultFinance(), // budget, categories, recurring expenses (the expenses themselves live in the "ausgaben" collection)
     doneTaskCleanupDays: 2, // 2 | 1 | 0 (immediately) - how long completed tasks stay visible
@@ -297,6 +298,7 @@ let smartDevices = []; // smart home devices with actions (Apple Shortcuts)
 let cleaningCategories = [];
 let kitchenTools = [];
 let guestHiddenViews = []; // menus an admin has additionally hidden for guest accounts
+let dashboardWaste = true; // waste collection today/tomorrow on the dashboard profile selection (since 1.186.0)
 let dashboardCounts = true; // open tasks and unread chats under the picture on the dashboard (since 1.144.0)
 let finance = null; // set in applyFamilyData() (normalizeFinance)
 let doneTaskCleanupDays = 2;

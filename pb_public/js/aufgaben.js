@@ -80,7 +80,7 @@ function renderTasks() {
         <div class="flex items-start justify-between gap-2">
           <button class="task-toggle-done shrink-0 w-5 h-5 rounded-full border-2 mt-0.5 ${task.done ? 'bg-pine border-pine' : 'border-ink/25'}" data-id="${task.id}" aria-label="${escapeHtml(tk('tasks.markDone'))}"></button>
           <div class="flex-1 min-w-0">
-            <div class="font-serif text-base truncate ${task.done ? 'line-through' : ''}">${escapeHtml(displayTitle)}</div>
+            <div class="font-head text-base truncate ${task.done ? 'line-through' : ''}">${escapeHtml(displayTitle)}</div>
             ${notesDisplay ? `<div class="text-xs text-ink/60 mt-0.5 whitespace-pre-line">${escapeHtml(localizeNotes(notesDisplay))}</div>` : ''}
             ${shoppingPlanBadgeHtml(task)}
             ${smartAuto ? `<div class="text-[11px] text-ink/50 mt-1.5">${escapeHtml(tk('tasks.autoStarts', { icon: smartAuto.device.icon, action: smartAuto.action.label, time: smartAuto.time }))}</div>` : ''}
@@ -180,7 +180,7 @@ function showAllTasksDoneCelebration() {
   box.className = 'done-celebrate';
   box.innerHTML = `<div class="done-celebrate-box">
     <div class="done-celebrate-icon">🎉</div>
-    <div class="font-serif text-2xl mt-2">${escapeHtml(me ? tk('tasks.allDoneName', { name: me.name }) : tk('tasks.allDone'))}</div>
+    <div class="font-head text-2xl mt-2">${escapeHtml(me ? tk('tasks.allDoneName', { name: me.name }) : tk('tasks.allDone'))}</div>
     <div class="text-sm text-ink/60 mt-1">${escapeHtml(tk('tasks.allDoneSub'))}</div>
   </div>`;
   const dismiss = () => {
@@ -218,6 +218,7 @@ async function toggleTaskDone(task, opts = {}) {
   const openPlan = !!(plan && !plan.bookedAt && !isCurrentUserGuest() && plan.listIds.some(id => getShoppingList(id)));
   // Last open task so far checked off? -> celebration animation (the server sends the notification 10 s later)
   if (newDone && !openPlan && allMyTasksDoneUntilNow(task.id)) showAllTasksDoneCelebration();
+  if (newDone && window.pinnStreak) pinnStreak.check(); // streak of the own tasks (js/serien.js, since 1.186.0)
   if (openPlan) openShoppingPlanDone(task.id, task.title);
   if (plan || shoppingPlanForTask(task.id)) paCall('shops.sync', false); // add-on "Location": planned shopping trips
   // Smart home: action "On check-off" (e.g. reminder LED off) - let it save briefly first, then start

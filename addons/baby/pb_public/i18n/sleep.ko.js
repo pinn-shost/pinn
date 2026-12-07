@@ -1,5 +1,7 @@
 /* pinn. – Baby add-on, Korean texts (i18n/sleep.ko.js). Keys like in pinn.; English (sleep.en.js) is the fallback. */
 SL_I18N.keys('ko', {
+  "quick.last": "마지막 {d} 전: {what}",
+  "quick.none": "아직 기록이 없어요",
   "nav": "아기",
   "title": "아기",
   "tab.today": "오늘",

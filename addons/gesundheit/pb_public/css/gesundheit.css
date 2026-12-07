@@ -17,7 +17,7 @@
 .hp-tick input { width: 20px; height: 20px; flex-shrink: 0; accent-color: var(--c-pine); }
 .hp-time { flex-shrink: 0; min-width: 3.4em; font-size: 12px; color: rgba(37,35,31,0.55); font-variant-numeric: tabular-nums; }
 .hp-edit { flex-shrink: 0; font-size: 13px; opacity: 0.6; padding: 2px 4px; }
-.hp-count { font-family: var(--font-serif, Georgia, serif); font-size: 28px; line-height: 1; min-width: 2.2em; }
+.hp-count { font-family: var(--font-head, Inter, system-ui, sans-serif); font-weight: 600; font-size: 28px; line-height: 1; min-width: 2.2em; }
 .hp-lbl { display: block; font-size: 12px; color: rgba(37,35,31,0.6); margin-bottom: 10px; }
 .hp-in { display: block; width: 100%; margin-top: 4px; border: 1px solid rgba(37,35,31,0.15); border-radius: 10px; padding: 8px 10px; font-size: 16px; background: #fff; color: #25231F; }
 .hp-block { padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(37,35,31,0.15); font-size: 13px; background: #fff; }
@@ -72,7 +72,7 @@ html.dark .hp-fold-meta, html.dark .hp-fold-l, html.dark .hp-fold-arrow { color:
 .hp-done { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 10px 12px; border-radius: 14px; border: 1px solid rgba(37,35,31,0.12); font-size: 14px; cursor: pointer; }
 .hp-done input { width: 20px; height: 20px; accent-color: #2E9D6A; }
 .hp-done.on { background: rgba(46,157,106,0.10); border-color: rgba(46,157,106,0.35); }
-.hp-uv { font-family: var(--font-serif, Georgia, serif); font-size: 20px; line-height: 1; padding: 8px 10px; border-radius: 12px; white-space: nowrap; background: rgba(46,157,106,0.12); color: #2E7D58; }
+.hp-uv { font-family: var(--font-head, Inter, system-ui, sans-serif); font-weight: 600; font-size: 20px; line-height: 1; padding: 8px 10px; border-radius: 12px; white-space: nowrap; background: rgba(46,157,106,0.12); color: #2E7D58; }
 .hp-uv.lvl-mid { background: rgba(233,196,106,0.25); color: #9A6B00; }
 .hp-uv.lvl-high { background: rgba(231,111,81,0.18); color: #C2502F; }
 .hp-uv.lvl-very { background: rgba(214,69,69,0.18); color: #B3261E; }

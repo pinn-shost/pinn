@@ -97,6 +97,7 @@ function renderSettings() {
   paCall('security.settingsAccess'); // Security: family admins only (add-on "sicherheit" since 1.180.0; the card stays hidden without it)
   if (typeof mlsRenderCardAccess === 'function') mlsRenderCardAccess(); // Lock menus: not for guests / dashboard (js/menuesperre.js)
   if (typeof nbRenderSettings === 'function') nbRenderSettings(); // Menu bar at the bottom: not for guests (js/menueleiste.js, since 1.181.0)
+  if (typeof srRenderSettings === 'function') srRenderSettings(); // Streaks & medals (js/serien.js, since 1.186.0)
   if (typeof paRenderCard === 'function') paRenderCard(); // Add-ons: card for admins + own cards of the add-ons (js/erweiterungskarte.js)
   if (typeof setmRefresh === 'function') setmRefresh(); // the menu of the settings page (js/einstellungsmenue.js, since 1.184.0)
 }

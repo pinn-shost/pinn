@@ -377,7 +377,7 @@ function lsQuickSheet(title, important, onImportant, onEdit) {
   if (typeof fzOpenModal2 !== 'function') { onEdit(); return; }
   const btn = 'w-full px-4 py-2.5 rounded-xl text-sm font-medium transition flex items-center justify-center gap-2';
   fzOpenModal2(`
-    <h3 class="font-serif text-lg mb-3 pr-6 truncate">${escapeHtml(title)}</h3>
+    <h3 class="font-head text-lg mb-3 pr-6 truncate">${escapeHtml(title)}</h3>
     <div class="flex flex-col gap-2">
       <button type="button" id="lsqImp" class="${btn} ${important ? 'border border-ink/15 hover:border-pine' : 'shop-imp-sheet-btn'}">${wxIcon('alert')}<span>${escapeHtml(tk(important ? 'lists.quick.notImportant' : 'lists.quick.important'))}</span></button>
       <button type="button" id="lsqEdit" class="${btn} border border-ink/15 hover:border-pine">✏️ <span>${escapeHtml(tk('home.edit'))}</span></button>
@@ -595,7 +595,7 @@ function lsRenderOverview() {
           </span>
         </div>
         <div class="min-w-0">
-          <div class="font-serif text-base leading-tight truncate">${escapeHtml(l.name || t.one)}</div>
+          <div class="font-head text-base leading-tight truncate">${escapeHtml(l.name || t.one)}</div>
           ${sub.length ? `<div class="text-[11px] text-ink/45 truncate">${escapeHtml(sub.join(' · '))}</div>` : ''}
         </div>
         ${preview ? `<div class="text-xs text-ink/55 leading-snug min-w-0">${preview}</div>` : (!extra ? '<div class="text-xs italic text-ink/35 mt-auto">' + escapeHtml(tk('shop.empty')) + '</div>' : '')}
@@ -923,7 +923,7 @@ async function lsOpenTravelPharmacy(listId) {
     }).join('') : `<p class="text-xs text-ink/45 italic py-1">${escapeHtml(tk('qdone.tpNoMeds'))}</p>`;
   };
   fzOpenModal2(`
-    <h3 class="font-serif text-lg mb-1 pr-6">💊 ${escapeHtml(tk('qdone.tpTitle'))}</h3>
+    <h3 class="font-head text-lg mb-1 pr-6">💊 ${escapeHtml(tk('qdone.tpTitle'))}</h3>
     <p class="text-[11px] text-ink/45 mb-3">${escapeHtml(tk('qdone.tpIntro'))}</p>
     ${fzIn('tpDays', tk('qdone.tpDays'), '7', { mode: 'numeric', max: 2 })}
     <div class="text-[11px] uppercase tracking-wide text-ink/40 mt-1">${escapeHtml(tk('qdone.tpMedsHead'))}</div>

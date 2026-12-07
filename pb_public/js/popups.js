@@ -27,7 +27,13 @@ function armModalSnapshot(modalId) {
   modalOpenSnapshots[modalId] = snapshotModalFields(modalId);
 }
 function isModalDirty(modalId) {
-  return snapshotModalFields(modalId) !== modalOpenSnapshots[modalId];
+  if (snapshotModalFields(modalId) !== modalOpenSnapshots[modalId]) return true;
+  // parts with their own state (data-snap-skip) may tell whether they hold unsaved entries: el.pinnIsDirty() (since 1.186.0,
+  // e.g. a half filled date poll inside the event window)
+  const modal = document.getElementById(modalId);
+  return !!modal && Array.from(modal.querySelectorAll('[data-snap-skip]')).some(el => {
+    try { return typeof el.pinnIsDirty === 'function' && !el.classList.contains('hidden') && !!el.pinnIsDirty(); } catch (e) { return false; }
+  });
 }
 // Tries to close a modal - asks first if something has changed since it was opened.
 function attemptCloseModal(modalId, closeFn) {

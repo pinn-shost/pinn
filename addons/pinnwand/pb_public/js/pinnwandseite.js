@@ -8,7 +8,7 @@
   const PAGE = `
       <div class="px-4 sm:px-6 pt-4 pb-3 border-b border-ink/10 shrink-0">
         <div class="flex items-center justify-between gap-3">
-          <h2 data-tk="nav.board" class="font-serif text-lg">Board</h2>
+          <h2 data-tk="nav.board" class="font-head text-lg">Board</h2>
           <div class="flex items-center gap-2 shrink-0">
             <button data-tk="board.arrange" data-tk-attr="title:board.moveNotesLongPress" id="pinboardArrangeBtn" type="button" class="px-3 py-1.5 rounded-lg border border-ink/15 text-xs font-medium hover:bg-ink/5 transition whitespace-nowrap" title="Move notes – or long-press a note">↕︎ Arrange</button>
             <button data-tk="board.note" id="openPinboardEditorBtn" type="button" class="px-3 py-1.5 rounded-lg bg-pine text-white text-xs font-medium hover:bg-pine/90 transition whitespace-nowrap">+ Note</button>
@@ -31,7 +31,7 @@
 <div id="pinboardEditModal" class="hidden fixed inset-0 bg-ink/30 backdrop-blur-sm z-[300] grid place-items-center p-4 sm:p-6">
   <div class="relative bg-white rounded-2xl shadow-xl max-w-md w-full p-5 max-h-[90vh] overflow-y-auto fade-in">
     <button data-tk-attr="aria-label:common.close" id="closePinboardEditBtn" type="button" class="absolute top-3 right-3 w-7 h-7 rounded-full text-ink/40 hover:text-ink hover:bg-ink/5 transition grid place-items-center text-lg leading-none select-none" aria-label="Close">×</button>
-    <h3 data-tk="board.newNote" id="pinboardEditTitle" class="font-serif text-lg mb-4 pr-6">New note</h3>
+    <h3 data-tk="board.newNote" id="pinboardEditTitle" class="font-head text-lg mb-4 pr-6">New note</h3>
 
     <div id="pwTypePicker" class="pw-types mb-4"></div>
 

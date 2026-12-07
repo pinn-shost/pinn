@@ -1,5 +1,7 @@
 /* pinn. – Baby add-on, Japanese texts (i18n/sleep.ja.js). Keys like in pinn.; English (sleep.en.js) is the fallback. */
 SL_I18N.keys('ja', {
+  "quick.last": "前回 {d} 前：{what}",
+  "quick.none": "まだ記録がありません",
   "nav": "ベビー",
   "title": "ベビー",
   "tab.today": "今日",

@@ -1,6 +1,6 @@
 {
   "id": "kinder",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "minCore": "1.177.0",
   "icon": "⭐",
   "name": {
@@ -159,11 +159,11 @@
     },
     {
       "path": "pb_public/js/kinderseite.js",
-      "sha256": "a9b197fcc67ddde1cb520320af07f51fd2b1e84dab99598f5006bcb374644f50"
+      "sha256": "2299d0d70f7c1a3ce641d7935e2bc78cb47505c434ff1a9cfa730be69795a406"
     },
     {
       "path": "pb_public/js/sterne.js",
-      "sha256": "1d9b4122a4d09221fe6a9baeaa1dac41f488294820500e134bdce6fff651cfd8"
+      "sha256": "dd679a7e05f70a32515bbd7bd1c8d6b172e74efee97bfe4f73407c13b7eabe49"
     }
   ]
 }

@@ -584,7 +584,7 @@ function finEtfDepotHtml(ov) {
       <div class="flex items-start justify-between gap-3">
         <div class="min-w-0">
           <div class="text-[11px] uppercase tracking-wide text-ink/40">${escapeHtml(tk('depot.securities'))}</div>
-          <div class="font-serif text-3xl">${fmtEur(tot.value)}</div>
+          <div class="font-head text-3xl">${fmtEur(tot.value)}</div>
           <div class="text-xs text-ink/50 mt-0.5">${escapeHtml(tk('depot.paidIn', { amount: fmtEur(tot.invested) }))} · <b style="color:${gColor}">${finSignedEur(gain)}${tot.invested > 0 ? ' (' + finFmtPct(gainPct) + ')' : ''}</b></div>
         </div>
         <div class="shrink-0 flex items-center gap-2">
@@ -1310,7 +1310,7 @@ function finSavingsBarsCard(bars) {
   return `
     <div class="rounded-2xl bg-white border border-ink/10 shadow-sm p-4 sm:p-5">
       <div class="flex items-baseline justify-between gap-3 mb-3">
-        <h3 class="font-serif text-base">${escapeHtml(tk('fin.trend.title'))}</h3>
+        <h3 class="font-head text-base">${escapeHtml(tk('fin.trend.title'))}</h3>
         <span class="text-xs text-ink/45">${escapeHtml(tk('depot.netPerMonth'))}</span>
       </div>
       <div class="flex items-start gap-1 sm:gap-2">${bars.html}</div>
@@ -1356,7 +1356,7 @@ function finSavingsRecentCard(ov, showDepot) {
   return `
     <div class="rounded-2xl bg-white border border-ink/10 shadow-sm p-4 sm:p-5">
       <div class="flex items-center justify-between gap-3 mb-2">
-        <h3 class="font-serif text-base">${escapeHtml(tk('depot.savingsTransactions'))}</h3>
+        <h3 class="font-head text-base">${escapeHtml(tk('depot.savingsTransactions'))}</h3>
         <button type="button" id="finSaveAllBtn" class="text-xs text-pine">${escapeHtml(tk('depot.expenses'))}</button>
       </div>
       ${recent.length ? html : ('<p class="text-sm text-ink/40 italic">' + escapeHtml(tk('depot.noTransactionsUnderSavings')) + '</p>')}
@@ -1458,7 +1458,7 @@ function renderSavingsOverview(pane, allEntries) {
       <div class="flex items-start justify-between gap-3">
         <div class="min-w-0">
           <div class="text-[11px] uppercase tracking-wide text-ink/40">${escapeHtml(tk('depot.savedTotalTitle'))}${depots.length > 1 ? ' · ' + escapeHtml(tk('depot.ofDepotsN', { k: inc.length, n: depots.length })) : ''}</div>
-          <div class="font-serif text-3xl" style="color:${ov.total >= 0 ? FIN_GREEN : FIN_RED}">${fmtEur(ov.total)}</div>
+          <div class="font-head text-3xl" style="color:${ov.total >= 0 ? FIN_GREEN : FIN_RED}">${fmtEur(ov.total)}</div>
           ${gainLine ? `<div class="text-xs text-ink/50 mt-0.5">${gainLine}</div>` : ''}
           <div class="text-xs text-ink/50 mt-0.5">${finSavingsMonthLine(ms)}</div>
         </div>
@@ -1477,7 +1477,7 @@ function renderSavingsOverview(pane, allEntries) {
 
     <div class="rounded-2xl bg-white border border-ink/10 shadow-sm p-4 sm:p-5">
       <div class="flex items-center justify-between gap-3 mb-3">
-        <h3 class="font-serif text-base">${escapeHtml(tk('depot.depots'))}</h3>
+        <h3 class="font-head text-base">${escapeHtml(tk('depot.depots'))}</h3>
         <div class="flex items-center gap-2">
           ${depots.length > 1 ? `<button type="button" id="finDepotPickBtn" class="px-2.5 py-1 rounded-lg border border-ink/15 text-xs text-ink/60 hover:text-pine hover:border-pine transition">${finDepotPickerOpen ? tk('common.done') : tk('depot.selection')}</button>` : ''}
           <button type="button" id="finAddDepotBtn" class="px-2.5 py-1 rounded-lg border border-ink/15 text-xs text-ink/60 hover:text-pine hover:border-pine transition">${escapeHtml(tk('depot.depot'))}</button>
@@ -1562,8 +1562,8 @@ function renderSavingsDepot(pane, d, allEntries) {
       <div class="flex items-start justify-between gap-3">
         <div class="min-w-0">
           <div class="text-[11px] uppercase tracking-wide text-ink/40 truncate">${escapeHtml(finDepotSub(d))}</div>
-          <div class="font-serif text-lg truncate">${escapeHtml(d.name || tk('depot.mainName'))}</div>
-          <div class="font-serif text-3xl" style="color:${ov.total >= 0 ? FIN_GREEN : FIN_RED}">${fmtEur(ov.total)}</div>
+          <div class="font-head text-lg truncate">${escapeHtml(d.name || tk('depot.mainName'))}</div>
+          <div class="font-head text-3xl" style="color:${ov.total >= 0 ? FIN_GREEN : FIN_RED}">${fmtEur(ov.total)}</div>
           ${gainLine ? `<div class="text-xs text-ink/50 mt-0.5">${gainLine}</div>` : ''}
           <div class="text-xs text-ink/50 mt-0.5">${finSavingsMonthLine(ms)}</div>
           ${incl ? '' : ('<div class="mt-1.5"><span class="fin-depot-tag out">' + escapeHtml(tk('depot.notYourTotalOverview')) + '</span></div>')}
@@ -1583,7 +1583,7 @@ function renderSavingsDepot(pane, d, allEntries) {
 
     <div class="rounded-2xl bg-white border border-ink/10 shadow-sm p-4 sm:p-5">
       <div class="flex items-center justify-between gap-3 mb-3">
-        <h3 class="font-serif text-base">${escapeHtml(tk('depot.positions'))}</h3>
+        <h3 class="font-head text-base">${escapeHtml(tk('depot.positions'))}</h3>
         <div class="flex items-center gap-2">
           <button type="button" id="finImportBtn" class="px-2.5 py-1 rounded-lg border border-ink/15 text-xs text-ink/60 hover:text-pine hover:border-pine transition" title="${escapeHtml(tk('depot.importDepotTransactionsFrom'))}">${escapeHtml(tk('depot.import2'))}</button>
           <button type="button" id="finAddGoalBtn" class="px-2.5 py-1 rounded-lg border border-ink/15 text-xs text-ink/60 hover:text-pine hover:border-pine transition">${escapeHtml(tk('depot.position2'))}</button>
@@ -2078,12 +2078,12 @@ function renderAllowances() {
       <div class="flex items-start justify-between gap-3">
         <div class="min-w-0">
           <div class="text-[11px] uppercase tracking-wide text-ink/40">${escapeHtml(tk('depot.pocketMoneyPerMonth'))}</div>
-          <div class="font-serif text-2xl">${fmtEur(perMonth)}</div>
+          <div class="font-head text-2xl">${fmtEur(perMonth)}</div>
           <div class="text-xs text-ink/50">${escapeHtml(tk('depot.convertedAllChildren'))}</div>
         </div>
         <div class="text-right min-w-0">
           <div class="text-[11px] uppercase tracking-wide text-ink/40">${escapeHtml(tk('pocket.catKids'))} · ${escapeHtml(monthRange.longShort)}</div>
-          <div class="font-serif text-2xl" style="color:${kidsMonth > 0 ? FIN_RED : 'inherit'}">${fmtEur(kidsMonth)}</div>
+          <div class="font-head text-2xl" style="color:${kidsMonth > 0 ? FIN_RED : 'inherit'}">${fmtEur(kidsMonth)}</div>
           <div class="text-xs text-ink/50">${escapeHtml(tk('pocket.ofWhich', { amount: fmtEur(allowanceMonth) }))}</div>
         </div>
       </div>
@@ -2141,7 +2141,7 @@ function renderAllowances() {
         <div class="flex items-center gap-3">
           <span class="w-12 h-12 rounded-full overflow-hidden border-2 shrink-0" style="border-color:${memberBorderColor(m)}">${memberAvatarInnerHTML(m)}</span>
           <div class="flex-1 min-w-0">
-            <div class="font-serif text-lg leading-tight truncate">${name}</div>
+            <div class="font-head text-lg leading-tight truncate">${name}</div>
             <div class="text-xs text-ink/50 truncate">${plan ? `${fmtEur(finRecurringAmountFor(plan, todayIso))} · ${escapeHtml(finRecDescribe(plan))}` : tk('depot.noPocketMoneySet')}</div>
           </div>
           <button type="button" data-act="edit" class="shrink-0 px-3 py-1.5 rounded-lg ${plan ? 'border border-ink/15 text-ink/60' : 'bg-pine text-white'} text-xs hover:opacity-90 transition">${plan ? tk('common.edit') : tk('depot.set')}</button>

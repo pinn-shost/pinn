@@ -4,8 +4,8 @@
   "addons": [
     {
       "id": "abstimmung",
-      "version": "1.0.1",
-      "tag": "addon-abstimmung-1.0.1",
+      "version": "1.0.2",
+      "tag": "addon-abstimmung-1.0.2",
       "minCore": "1.185.1",
       "icon": "📊",
       "name": {
@@ -52,7 +52,7 @@
         "fi": "Ehdota päiviä, jokainen profiili vastaa Kyllä, Ei tai Ehkä – paras päivä kalenteriin yhdellä napautuksella. Ikkunassa ”+ Tapahtuma” valitsimella ”Päivämääräkysely”, push uudesta kyselystä.",
         "hu": "Javasolj időpontokat, minden profil Igen, Nem vagy Talán választ ad – a legjobb időpont egy koppintással a naptárba kerül. A „+ Esemény” ablakban az „Időpont-szavazás” kapcsolóval, push új szavazásnál."
       },
-      "sha256": "023bbcf113f735d9df77984288f27cf56e8cde54c8911c34703138cd0c831f1d"
+      "sha256": "a6eb944af27bf0282d23eff9e18536c11fe0f2b84b1375f946a91eff7d0f7b71"
     },
     {
       "id": "ausleihe",
@@ -108,9 +108,9 @@
     },
     {
       "id": "baby",
-      "version": "1.0.1",
-      "tag": "addon-baby-1.0.1",
-      "minCore": "1.171.0",
+      "version": "1.0.2",
+      "tag": "addon-baby-1.0.2",
+      "minCore": "1.172.0",
       "icon": "👶",
       "name": {
         "de": "Baby",
@@ -156,7 +156,7 @@
         "fi": "Uni ennustetuilla päiväuni-ikkunoilla, imetys ja pullo, vaipat, kasvu (WHO) – vauvoille ja taaperoille.",
         "hu": "Alvás előre jelzett szunyókálási ablakokkal, szoptatás és cumisüveg, pelenkák, növekedés (WHO) – babáknak és kisgyerekeknek."
       },
-      "sha256": "7f39dce84c14b5ccb1c02ad98d66234556d705d8a8590c5f9b6800bd224017fd"
+      "sha256": "7a44785763c122298b25e5fda26f3b7657ca34a67a883da3093a265c6790347a"
     },
     {
       "id": "chat",
@@ -264,8 +264,8 @@
     },
     {
       "id": "gesundheit",
-      "version": "1.0.1",
-      "tag": "addon-gesundheit-1.0.1",
+      "version": "1.0.2",
+      "tag": "addon-gesundheit-1.0.2",
       "minCore": "1.178.0",
       "icon": "❤️",
       "name": {
@@ -312,7 +312,7 @@
         "fi": "Terveyssivu jokaiselle: juominen, lääkkeet varastoineen, rokotukset, lääkäriajat, tarkastukset ja muuta – pikakuvakkeilla ja push-muistutuksilla. Hätäkortti säilyy aina.",
         "hu": "Egészségoldal mindenkinek: folyadékbevitel, gyógyszerek készlettel, oltások, orvosi időpontok, szűrések és még több – gyorsgombokkal és push-emlékeztetőkkel. A segélykártya mindig megmarad."
       },
-      "sha256": "f8b112df69d4f17f9b14346818e425245186817554ef704418e7fd2422691338"
+      "sha256": "0968db1903f5ad3ca1c85cc9e23695a421fb25abea2c3b0c6cac9ab81a09a6bc"
     },
     {
       "id": "haustiere",
@@ -368,8 +368,8 @@
     },
     {
       "id": "kinder",
-      "version": "1.0.1",
-      "tag": "addon-kinder-1.0.1",
+      "version": "1.0.2",
+      "tag": "addon-kinder-1.0.2",
       "minCore": "1.177.0",
       "icon": "⭐",
       "name": {
@@ -416,7 +416,7 @@
         "fi": "Värikäs tehtäväsivu lapsille – vuorokaudenajan mukaan, äänillä ja konfeteilla. Lisäksi tähtiä kerättäväksi ja vaihdettavaksi palkintoihin. Taskuraha pysyy Taloudessa.",
         "hu": "Színes feladatoldal gyerekeknek – napszak szerint, hanggal és konfettivel. Emellett gyűjthető csillagok, amelyeket jutalmakra lehet beváltani. A zsebpénz a Pénzügyekben marad."
       },
-      "sha256": "5a3e501ed1a51a722c7c92aca3652866b17223602e8dfd42cd46e3f9d88aad75"
+      "sha256": "4dd38e5a86f7af4d665775dfa37cb3806f6b244b96565f4dd362559393f09951"
     },
     {
       "id": "ortung",
@@ -472,8 +472,8 @@
     },
     {
       "id": "pinnwand",
-      "version": "1.0.0",
-      "tag": "addon-pinnwand-1.0.0",
+      "version": "1.0.1",
+      "tag": "addon-pinnwand-1.0.1",
       "minCore": "1.172.0",
       "icon": "📌",
       "name": {
@@ -520,7 +520,7 @@
         "fi": "Lappuja, listoja, kuvia, kyselyjä, kiitoslappuja ja laskureita koko perheelle – muistutuksin, arkistolla ja yleiskatsauksen ruudulla.",
         "hu": "Cetlik, listák, fotók, szavazások, köszönőcetlik és visszaszámlálók az egész családnak – emlékeztetőkkel, archívummal és csempével az áttekintésben."
       },
-      "sha256": "f56c75fd6aafaa7c5095d4682476525743ba967d08d49916c68a7c0d6178b6f6"
+      "sha256": "4ba3d7169a053543ab15283bd24675ffbffc1bfb36ca8ea0d5efb7c4375c8383"
     },
     {
       "id": "rueckblick",

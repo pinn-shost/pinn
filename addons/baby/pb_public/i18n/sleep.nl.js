@@ -1,5 +1,7 @@
 /* pinn. – Baby add-on, Dutch texts (i18n/sleep.nl.js). Keys like in pinn.; English (sleep.en.js) is the fallback. */
 SL_I18N.keys('nl', {
+  "quick.last": "Laatste {d} geleden: {what}",
+  "quick.none": "Nog geen invoer",
   "nav": "Baby",
   "title": "Baby",
   "tab.today": "Vandaag",

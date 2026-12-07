@@ -13,7 +13,7 @@
 const KID_HTML = `<!-- Kids page: edit tasks and times of day -->
 <div id="kidRoutineModal" class="hidden fixed inset-0 bg-ink/30 backdrop-blur-sm z-[210] grid place-items-center p-6">
   <div class="bg-white rounded-2xl p-6 w-full max-w-md max-h-[90vh] overflow-y-auto fade-in">
-    <h3 data-tk="famTile.kidsPage" id="kidRoutineTitle" class="font-serif text-lg mb-1">Kids' page</h3>
+    <h3 data-tk="famTile.kidsPage" id="kidRoutineTitle" class="font-head text-lg mb-1">Kids' page</h3>
     <p data-tk="kid.eachTaskOnlyAppears" class="text-xs text-ink/50 mb-4">Each task only appears at its time of day – e.g. no pyjamas in the morning, no breakfast in the evening. “All day” always appears. At midnight the day starts over.</p>
 
     <p data-tk="kid.timesDay" class="text-xs uppercase tracking-wide text-ink/40 mb-2">Times of day</p>
@@ -37,7 +37,7 @@ const KID_HTML = `<!-- Kids page: edit tasks and times of day -->
 <!-- Kids page: edit rewards for stars -->
 <div id="kidRewardsModal" class="hidden fixed inset-0 bg-ink/30 backdrop-blur-sm z-[210] grid place-items-center p-6">
   <div class="bg-white rounded-2xl p-6 w-full max-w-md max-h-[90vh] overflow-y-auto fade-in">
-    <h3 data-tk="stars.rewards3" id="kidRewardsTitle" class="font-serif text-lg mb-1">Rewards</h3>
+    <h3 data-tk="stars.rewards3" id="kidRewardsTitle" class="font-head text-lg mb-1">Rewards</h3>
     <p data-tk="kid.decideWhatCanHad" class="text-xs text-ink/50 mb-4">Decide what can be had for how many stars. When your child asks for something, you get a notification and confirm on the kids' page or under Finance → Pocket money. Pocket money rewards then go to the balance and are booked as an expense under “Kids”.</p>
     <label data-tk="kid.bonusStarsAllDone" class="block text-xs uppercase tracking-wide text-ink/40 mb-1" for="kidRewardsBonus">Bonus stars for “All done”</label>
     <select id="kidRewardsBonus" class="w-full rounded-lg border border-ink/15 px-3 py-2 text-sm bg-white mb-4">
@@ -269,6 +269,7 @@ function kidToggleTask(taskId, card) {
     kidConfettiBurst(r.left + r.width / 2, r.top + r.height / 2, 16);
     if (navigator.vibrate) { try { navigator.vibrate(30); } catch (e) { /* ignore */ } }
     if (allDone) setTimeout(() => kidShowCelebration(m), 450);
+    if (window.pinnStreak) window.pinnStreak.check(); // streaks & medals of pinn. 1.186.0+ (waits for the celebration)
     else kidPlaySound('done');
   } else {
     kidPlaySound('undo');

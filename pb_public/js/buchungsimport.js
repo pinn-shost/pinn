@@ -321,7 +321,7 @@ function bimpInit() {
   wrap.innerHTML = `<div id="bimpModal" class="hidden fixed inset-0 bg-ink/30 backdrop-blur-sm z-[320] grid place-items-center p-4 sm:p-6">
     <div class="relative bg-white rounded-2xl shadow-xl max-w-2xl w-full p-5 max-h-[90vh] overflow-y-auto fade-in">
       <button id="bimpCloseBtn" type="button" class="absolute top-3 right-3 w-7 h-7 rounded-full text-ink/40 hover:text-ink hover:bg-ink/5 transition grid place-items-center text-lg leading-none select-none" aria-label="${escapeHtml(tk('common.close'))}">×</button>
-      <h3 class="font-serif text-lg mb-1 pr-6">${escapeHtml(tk('bimp.title'))}</h3>
+      <h3 class="font-head text-lg mb-1 pr-6">${escapeHtml(tk('bimp.title'))}</h3>
       <p class="text-xs text-ink/50 mb-4">${escapeHtml(tk('bimp.intro'))}</p>
       <label class="flex items-center justify-center gap-2 w-full rounded-xl border-2 border-dashed border-ink/20 px-4 py-5 text-sm text-ink/60 hover:border-pine hover:text-pine transition cursor-pointer">
         <input id="bimpFile" type="file" accept=".csv,.txt,.tsv,text/csv,text/plain,text/comma-separated-values" class="hidden" />

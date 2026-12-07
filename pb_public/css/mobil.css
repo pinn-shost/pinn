@@ -212,7 +212,7 @@ body.child-lock #settingsGithubAccordion { display: none; }
 /* Finances without a cash box / without a depot: large notice box */
 .fin-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 56px 24px; border-radius: 22px; border: 2px dashed rgba(37,35,31,0.15); background: rgba(255,255,255,0.75); min-height: 52vh; justify-content: center; }
 .fin-empty-icon { font-size: 52px; line-height: 1; margin-bottom: 4px; }
-.fin-empty-title { font-family: var(--font-serif, Georgia, serif); font-size: 22px; line-height: 1.25; }
+.fin-empty-title { font-family: var(--font-head); font-weight: 600; font-size: 22px; line-height: 1.25; }
 .fin-empty-text { max-width: 26rem; font-size: 14px; line-height: 1.5; color: rgba(37,35,31,0.58); }
 .fin-empty-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 10px; }
 .fin-empty-btn { padding: 11px 20px; border-radius: 14px; background: var(--c-pine); color: #fff; font-size: 14px; font-weight: 500; transition: opacity .15s; }

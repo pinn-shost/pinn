@@ -1,5 +1,7 @@
 /* pinn. – Baby add-on, Czech texts (i18n/sleep.cs.js). Keys like in pinn.; English (sleep.en.js) is the fallback. */
 SL_I18N.keys('cs', {
+  "quick.last": "Naposledy před {d}: {what}",
+  "quick.none": "Zatím žádný záznam",
   "nav": "Miminko",
   "title": "Miminko",
   "tab.today": "Dnes",

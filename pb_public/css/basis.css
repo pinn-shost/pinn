@@ -13,7 +13,13 @@
   --c-paper: #FFFBFB;
   --c-pine: #00374A;
   --c-mustard: #A67B01;
+  /* Since 1.186.0 the app has no serif font any more: headings and numbers use Inter (semibold). Old rules of add-ons that ask for
+     var(--font-serif) get Inter as well. Do not bring a serif font back unless it is asked for explicitly. */
+  --font-serif: 'Inter', system-ui, sans-serif;
+  --font-head: 'Inter', system-ui, sans-serif;
 }
+/* Headings (class font-head; the old class font-serif of add-ons and of private add-ons looks the same) */
+.font-head, .font-serif { font-family: var(--font-head) !important; font-weight: 600; letter-spacing: -0.011em; }
 /* overflow: hidden + overscroll-behavior: the document itself must never scroll. Otherwise a quick
    double tap on empty areas makes iOS shift the layout viewport, #appRoot (fixed) jumps briefly
    and afterwards every hit area is off by that offset. Inner areas still scroll. */

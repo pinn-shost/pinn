@@ -202,7 +202,7 @@ function openPantryWeekSuggest() {
     }).join('');
   };
   fzOpenModal2(`
-    <h3 class="font-serif text-lg mb-1 pr-6">🥫 ${escapeHtml(tk('qdone.ppTitle'))}</h3>
+    <h3 class="font-head text-lg mb-1 pr-6">🥫 ${escapeHtml(tk('qdone.ppTitle'))}</h3>
     <p class="text-[11px] text-ink/45 mb-3">${escapeHtml(tk('qdone.ppIntro'))}</p>
     <div class="flex items-center gap-1 bg-ink/5 rounded-full p-1 text-xs w-fit mb-3" id="ppType">
       ${MEAL_TYPES.filter(t => t.id !== 'fruehstueck').map(t => `<button type="button" data-pptype="${t.id}" class="meal-type-btn px-3 py-1.5 rounded-full transition${t.id === st.type ? ' active' : ''}">${t.icon} ${escapeHtml(t.label)}</button>`).join('')}

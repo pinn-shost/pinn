@@ -32,7 +32,7 @@
    child, shared by the whole family); tummy time, temperature and notes are tabs of their own; on the sleep page the times of the
    current / last sleep stand above the ring and open a time wheel (like an alarm clock) to log, add or correct them. */
 
-const SL_VERSION = '1.0.0';
+const SL_VERSION = '1.0.2';
 const SL_ADDON = 'baby';
 const SL_VIEW = 'sleep';
 const SL_KIDS = 'sleep_children';
@@ -76,7 +76,7 @@ const slTextsReady = new Promise(resolve => {
   const codes = ['en'];
   const own = slLang();
   if (own !== 'en' && SL_TEXT_LANGS.includes(own)) codes.push(own);
-  const files = ['js/sleep-who.js', 'js/sleep-baby.js'].concat(codes.map(code => 'i18n/sleep.' + code + '.js'));
+  const files = ['js/sleep-who.js', 'js/sleep-baby.js', 'js/sleep-quick.js'].concat(codes.map(code => 'i18n/sleep.' + code + '.js'));
   let left = files.length;
   files.forEach(file => {
     const s = document.createElement('script');
@@ -1396,7 +1396,7 @@ function slSearch() {
 function slWarmCache() {
   try {
     if (!window.caches || !caches.keys) return;
-    const urls = ['css/sleep.css', 'js/sleep.js', 'js/sleep-who.js', 'js/sleep-baby.js', 'i18n/sleep.en.js'].map(u => u + '?v=' + SL_VERSION);
+    const urls = ['css/sleep.css', 'js/sleep.js', 'js/sleep-who.js', 'js/sleep-baby.js', 'js/sleep-quick.js', 'i18n/sleep.en.js'].map(u => u + '?v=' + SL_VERSION);
     if (slLang() !== 'en' && SL_TEXT_LANGS.includes(slLang())) urls.push('i18n/sleep.' + slLang() + '.js?v=' + SL_VERSION);
     caches.keys().then(names => names.filter(n => /pinn/i.test(n)).forEach(n => caches.open(n).then(c => c.addAll(urls)).catch(() => { /* ignore */ }))).catch(() => { /* ignore */ });
   } catch (e) { /* ignore */ }
@@ -1410,7 +1410,9 @@ function slRegister() {
     search: slSearch,
     shortcuts: [{ id: 'open', label: () => slT('shortcut.open'), c: ['#A9B8F0', '#5B6CC4'],
       g: '<path d="M12 4.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7z"/><path d="M6 20c.4-3.6 2.9-6 6-6s5.6 2.4 6 6"/><path d="M10.6 7.6h.01M13.4 7.6h.01"/>',
-      run: () => { try { setView(SL_VIEW); } catch (e) { /* ignore */ } } }],
+      run: () => { try { setView(SL_VIEW); } catch (e) { /* ignore */ } } }]
+      // one shortcut per area with a small quick window (js/sleep-quick.js, add-on 1.0.2)
+      .concat(typeof window.SL_QUICK_SHORTCUTS === 'function' ? window.SL_QUICK_SHORTCUTS() : []),
     help: { icon: '👶', title: () => slT('help.title'), quick: () => slT('help.quick'), detail: () => slT('help.detail') },
     exportLabels: { sleep_children: () => slT('export.kids'), sleep_logs: () => slT('export.logs'), baby_entries: () => slT('export.entries') },
   });

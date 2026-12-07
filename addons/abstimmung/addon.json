@@ -1,6 +1,6 @@
 {
   "id": "abstimmung",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "minCore": "1.185.1",
   "icon": "📊",
   "name": {
@@ -156,7 +156,7 @@
     },
     {
       "path": "pb_public/js/terminabstimmung.js",
-      "sha256": "5dcf7cfd3b24987ab2bb3d99fd5a0109a444a3e2d637ebbaaeddfba2404d89fe"
+      "sha256": "8d36da5ff90506d3a082ed5bdea9441b7c5d942d912c9448e79a175deeb8fc09"
     }
   ]
 }

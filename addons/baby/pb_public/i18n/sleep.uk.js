@@ -1,5 +1,7 @@
 /* pinn. – Baby add-on, Ukrainian texts (i18n/sleep.uk.js). Keys like in pinn.; English (sleep.en.js) is the fallback. */
 SL_I18N.keys('uk', {
+  "quick.last": "Останній {d} тому: {what}",
+  "quick.none": "Записів поки немає",
   "nav": "Малюк",
   "title": "Малюк",
   "tab.today": "Сьогодні",

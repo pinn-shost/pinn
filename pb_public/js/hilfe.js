@@ -24,6 +24,8 @@ const HLP_CHAPTERS = [
   { id: 'finanzen', view: 'finanzen', icon: '💶', title: 'nav.finance', quick: 'help.ch.finanzen.quick', detail: 'help.ch.finanzen.detail' },
   { id: 'dokumente', view: 'dokumente', icon: '🗂️', title: 'nav.documents', quick: 'help.ch.dokumente.quick', detail: 'help.ch.dokumente.detail' },
   { id: 'suche', view: null, icon: '🔍', title: 'help.ch.suche.title', quick: 'help.ch.suche.quick', detail: 'help.ch.suche.detail' },
+  // since 1.186.0: what add-ons are and where to switch them on
+  { id: 'addons', view: null, icon: '🧩', title: 'help.ch.addons.title', quick: 'help.ch.addons.quick', detail: 'help.ch.addons.detail' },
   { id: 'einstellungen', view: 'einstellungen', icon: '⚙️', title: 'nav.settings', quick: 'help.ch.einstellungen.quick', detail: 'help.ch.einstellungen.detail' },
 ];
 
@@ -36,6 +38,7 @@ const HLP_TOUR_STEPS = [
   { icon: '📅', view: 'termine', title: 'help.tour.s4.title', text: 'help.tour.s4.text' },
   { icon: '🍽', view: 'rezepte', title: 'help.tour.s5.title', text: 'help.tour.s5.text' },
   { icon: '🔍', view: null, title: 'help.tour.s6.title', text: 'help.tour.s6.text' },
+  { icon: '🧩', view: null, title: 'help.tour.s8.title', text: 'help.tour.s8.text' },
   { icon: '⚙️', view: 'einstellungen', title: 'help.tour.s7.title', text: 'help.tour.s7.text' },
 ];
 

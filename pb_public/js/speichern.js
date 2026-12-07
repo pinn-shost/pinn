@@ -134,6 +134,7 @@ function applyFamilyData(data) {
     ? data.guestHiddenViews.filter(id => GUEST_SELECTABLE_VIEWS.includes(id))
     : [];
   dashboardCounts = data.dashboardCounts !== false;
+  dashboardWaste = data.dashboardWaste !== false;
   kassenOnFamilyData(data); // Finance data comes from the fund shown (section „Kassen“)
   // The old device-independent keys (defaultViewMode / defaultViewScope) were moved into these keys by the server (1.122.0)
   defaultViewModeDesktop = data.defaultViewModeDesktop || 'timeline';

@@ -599,7 +599,7 @@ function kbRenderReview() {
   const canBook = kbCanBook() && !r.booked;
   const hoursLeft = Math.max(1, Math.ceil((r.at + KB_HOURS * 3600000 - Date.now()) / 3600000));
   const html = `
-    <h3 class="font-serif text-lg mb-0.5 pr-6">🧾 ${escapeHtml(r.store || tk('kb.receipt'))}</h3>
+    <h3 class="font-head text-lg mb-0.5 pr-6">🧾 ${escapeHtml(r.store || tk('kb.receipt'))}</h3>
     <div class="text-xs text-ink/50 mb-2">${escapeHtml([r.date ? new Date(r.date + 'T12:00:00').toLocaleDateString(sysLocale()) : '', r.time].filter(Boolean).join(' · '))} · <b class="text-ink/80">${escapeHtml(fmtEur(r.total))}</b>${r.sumOk ? ' ✓' : ` <span class="text-amber-700">(${escapeHtml(tk('kb.sumDiffers', { calc: fmtEur(kbCalc(r)) }))})</span>`}</div>
     ${r.note ? `<div class="kb-bonus mb-2">🎁 ${escapeHtml(r.note)}<span class="block text-[10px] opacity-70">${escapeHtml(tk('kb.bonusNotDeducted'))}</span></div>` : ''}
     ${r.applied ? `<p class="text-[11px] text-ink/50 mb-2">${escapeHtml(tk('kb.appliedChange', { h: hoursLeft }))}</p>` : ''}

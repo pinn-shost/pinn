@@ -1,5 +1,7 @@
 /* pinn. – Baby add-on, Danish texts (i18n/sleep.da.js). Keys like in pinn.; English (sleep.en.js) is the fallback. */
 SL_I18N.keys('da', {
+  "quick.last": "Sidst for {d} siden: {what}",
+  "quick.none": "Ingen registreringer endnu",
   "nav": "Baby",
   "title": "Baby",
   "tab.today": "I dag",

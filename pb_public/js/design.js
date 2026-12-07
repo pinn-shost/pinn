@@ -67,6 +67,7 @@ function applyPersonalDesign() {
   if (typeof seasonLoad === 'function') seasonLoad(w);
   applyOverviewPrefs(w);
   if (typeof nbApplyPrefs === 'function') nbApplyPrefs(w); // menu bar at the bottom (js/menueleiste.js, since 1.181.0)
+  if (typeof srApplyPrefs === 'function') srApplyPrefs(w); // streaks & medals (js/serien.js, since 1.186.0)
   finDepotsOut = Array.isArray(w.finDepotsOut) ? w.finDepotsOut.filter(x => typeof x === 'string' && x).slice(0, 30) : [];
   try { if (currentView === 'finanzen' && finTab === 'sparen' && finance) renderSavings(); } catch (e) { /* finance not ready yet */ }
   updateThemeColorMeta();
@@ -129,6 +130,8 @@ function currentDesignValues() {
     finDepotsOut: finDepotsOut.slice(0, 30),
     // Menu bar at the bottom (js/menueleiste.js, since 1.181.0): on/off, devices, add/replace, chosen menus
     ...(typeof nbDesignValues === 'function' ? nbDesignValues() : {}),
+    // Streaks & medals (js/serien.js, since 1.186.0): state per source and areas switched off
+    ...(typeof srDesignValues === 'function' ? srDesignValues() : {}),
     // Language of the app (pinnLangCode: stored on the device or currently active)
     sprache: pinnLangCode(),
     // Country, currency, number format and emergency numbers (Settings → Language & region)
