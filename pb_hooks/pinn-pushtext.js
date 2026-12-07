@@ -33,6 +33,24 @@ function langOfUser(userRec) {
     } catch (e) { return "de"; }
 }
 
+// Language of a family = language of its first admin (texts the server writes for the whole family, e.g. the assignment
+// line of household tasks, since 1.185.1). Kept 10 minutes in the store.
+const FL_KEY = "pinnFamLang:";
+function langOfFamily(familyId) {
+    if (!familyId) return "de";
+    try {
+        const raw = $app.store().get(FL_KEY + familyId);
+        if (raw) { const c = JSON.parse(String(raw)); if (c && Date.now() - c.t < 600000) return c.l; }
+    } catch (e) { /* read again */ }
+    let lang = "de";
+    try {
+        const recs = $app.findRecordsByFilter("benutzer", "familie = {:f} && rolle = 'admin'", "created", 1, 0, { f: String(familyId) });
+        if (recs && recs.length) lang = langOfUser(recs[0]);
+    } catch (e) { lang = "de"; }
+    try { $app.store().set(FL_KEY + familyId, JSON.stringify({ l: lang, t: Date.now() })); } catch (e) { /* no cache */ }
+    return lang;
+}
+
 const WF_KEY = "pinnWohnform:";
 function wohnformOf(familyId) {
     if (!familyId) return "familie";
@@ -812,4 +830,4 @@ function fallbackForEndpoint(endpoint) {
     } catch (e) { return null; }
 }
 
-module.exports = { localize, translateFor, fallbackForEndpoint, wohnformOf, langOfUser, applyTerms, tk, resetTexts, GROUPS, SHARED, EXACT };
+module.exports = { localize, translateFor, fallbackForEndpoint, wohnformOf, langOfUser, langOfFamily, applyTerms, tk, resetTexts, GROUPS, SHARED, EXACT };

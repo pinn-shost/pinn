@@ -28,5 +28,8 @@ window.PINN_I18N && window.PINN_I18N.addKeys("uk", {
   "poll.what": "Про що мова?",
   "poll.whatPh": "напр. вечір барбекю",
   "poll.who": "Хто голосує?",
-  "poll.yes": "Так"
+  "poll.yes": "Так",
+  "poll.err.dates": "Вкажіть щонайменше дві дати.",
+  "poll.err.title": "Вкажіть, про що йдеться.",
+  "poll.err.who": "Виберіть щонайменше двох людей."
 });

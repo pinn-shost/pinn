@@ -5681,5 +5681,18 @@ window.PINN_I18N && window.PINN_I18N.keys("it", {
   "wx.whatWearToday": "Cosa indossare oggi",
   "wx.wind": "Vento",
   "wx.winterJacket": "Giacca invernale",
-  "wx.yearsN": {"one":"{n} anno","other":"{n} anni"}
+  "wx.yearsN": {"one":"{n} anno","other":"{n} anni"},
+  "zr.clear": "Cancella",
+  "zr.date": "Data",
+  "zr.dateTime": "Data e ora",
+  "zr.day": "Giorno",
+  "zr.hour": "Ora",
+  "zr.invalid": "Scrivilo così: {example}",
+  "zr.minute": "Minuto",
+  "zr.month": "Mese",
+  "zr.now": "Adesso",
+  "zr.ok": "OK",
+  "zr.time": "Ora",
+  "zr.typeHint": "Digita il valore",
+  "zr.year": "Anno"
 });

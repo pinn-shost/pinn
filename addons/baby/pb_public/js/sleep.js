@@ -920,7 +920,10 @@ function slOpenWheel(field) {
   const log = ref.run || ref.last;
   if (field === 'end' && !log) field = 'start';   // nothing to end yet: start with falling asleep
   const init = field === 'end' ? (log.end ? slDate(log.end) : now) : (log ? slDate(log.start) : now);
-  const m = slModal('slWheelModal', '<h3>' + slEsc(slT(field === 'start' ? 'log.start' : 'log.end')) + '</h3>'
+  const title = slT(field === 'start' ? 'log.start' : 'log.end');
+  // above the wheel the time as text – it can also be typed (18:30 or 1830; since add-on 1.0.1, like the time wheel of pinn. 1.185.1)
+  const m = slModal('slWheelModal', '<h3>' + slEsc(title) + '</h3>'
+    + '<input type="text" class="sl-wtext" id="slWText" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="18:30" aria-label="' + slEsc(title) + '">'
     + '<div class="sl-wheel"><div class="sl-wband" aria-hidden="true"></div>' + slWheelColHtml('h', 24, slT('wheel.hour')) + '<span class="sl-wsep" aria-hidden="true">:</span>' + slWheelColHtml('m', 60, slT('wheel.minute')) + '</div>'
     + '<p class="sl-hint sl-whint" id="slWHint" aria-live="polite"></p><p class="sl-error" id="slWErr"></p>'
     + '<div class="sl-foot"><button type="button" class="sl-btn" data-sl-close>' + slEsc(slT('btn.cancel')) + '</button><span class="sl-fill"></span>'
@@ -928,7 +931,22 @@ function slOpenWheel(field) {
   m.querySelector('.sl-dialog').classList.add('sl-wdialog');
   const cols = Array.from(m.querySelectorAll('.sl-wcol'));
   const current = () => slResolveTime(kid, field, slWheelValue(cols[0]) * 60 + slWheelValue(cols[1]), new Date());
-  const hint = () => { const el = m.querySelector('#slWHint'); if (el) el.textContent = slWheelHint(current()); m.querySelector('#slWErr').textContent = ''; };
+  const text = m.querySelector('#slWText');
+  let typing = false;
+  const hint = () => {
+    const el = m.querySelector('#slWHint'); if (el) el.textContent = slWheelHint(current()); m.querySelector('#slWErr').textContent = '';
+    if (!typing) text.value = slPad(slWheelValue(cols[0])) + ':' + slPad(slWheelValue(cols[1]));
+  };
+  const typed = () => {
+    const t = text.value.trim();
+    const a = t.match(/^(\d{1,2})\s*[:.h]\s*(\d{1,2})$/), b = t.match(/^(\d{3,4})$/);
+    const h = a ? Number(a[1]) : (b ? Number(b[1].slice(0, -2)) : NaN), mi = a ? Number(a[2]) : (b ? Number(b[1].slice(-2)) : NaN);
+    return h >= 0 && h <= 23 && mi >= 0 && mi <= 59 ? { h: h, m: mi } : null;
+  };
+  text.addEventListener('focus', () => { typing = true; });
+  text.addEventListener('blur', () => { typing = false; hint(); });
+  text.addEventListener('input', () => { const v = typed(); if (v) { slWheelSet(cols[0], v.h, true); slWheelSet(cols[1], v.m, true); } });
+  text.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); m.querySelector('#slWSave').click(); } });
   cols.forEach(col => {
     let frame = 0, settle = 0;
     col.addEventListener('scroll', () => {
@@ -950,6 +968,8 @@ function slOpenWheel(field) {
   cols.forEach(slWheelPaint);
   hint();
   m.querySelector('#slWSave').onclick = () => {
+    const v = typing ? typed() : null;
+    if (v) { slWheelSet(cols[0], v.h, false); slWheelSet(cols[1], v.m, false); }
     const r = current();
     const err = r ? slApplyTime(kid, r) : slT('err.start');
     if (err) { m.querySelector('#slWErr').textContent = err; return; }

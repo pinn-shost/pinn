@@ -556,12 +556,17 @@ function isScheduleDue(sched, todayIso, todayWeekday) {
 }
 
 function memberLabel(m) { return (m.displayMode === "role" && m.role) ? m.role : m.name; }
-function buildAssignedNotes(ids, members) {
+// Assignment line in the language of the family (its first admin, since 1.185.1) – read in every language
+function buildAssignedNotes(ids, members, familyId) {
     const labels = (ids || []).map(id => {
         const m = (members || []).find(x => x.id === id);
         return m ? memberLabel(m) : null;
     }).filter(Boolean);
-    return "Zugewiesen: " + (labels.length ? labels.join(", ") : "Alle");
+    return require(`${__hooks}/pinn-textkern.js`).assign.line(familyLang(familyId), labels);
+}
+function familyLang(familyId) {
+    if (!familyId) return "de";
+    try { return require(`${__hooks}/pinn-pushtext.js`).langOfFamily(familyId); } catch (e) { return "de"; }
 }
 function roomName(rooms, id) { const r = (rooms || []).find(x => x.id === id); return r ? r.name : "Unbekannt"; }
 function binTitle(bin, rooms) {
@@ -689,7 +694,7 @@ function processRule(byKey, rule, todayIso, nowWall, col, familyId, members) {
     let notes = rule.notes;
     if (isRotating(rule)) {
         zust = (stay && rule.ids.indexOf(stay) !== -1) ? stay : pickNext(familyId, rule, members);
-        if (zust) notes = buildAssignedNotes([zust], members);
+        if (zust) notes = buildAssignedNotes([zust], members, familyId);
     } else if ((rule.ids || []).length === 1) {
         zust = rule.ids[0];
     }
@@ -725,7 +730,7 @@ function runHousehold(familyId, data) {
     const add = (key, ids, src) => {
         if (seen[key]) return;
         seen[key] = true;
-        rules.push({ key: key, notes: buildAssignedNotes(ids, data.members), ids: (ids || []).slice(), id: String((src && src.id) || ""), rotate: (src && src.rotate) || "", remindAt: remindOf(src && src.remindAt) });
+        rules.push({ key: key, notes: buildAssignedNotes(ids, data.members, familyId), ids: (ids || []).slice(), id: String((src && src.id) || ""), rotate: (src && src.rotate) || "", remindAt: remindOf(src && src.remindAt) });
     };
     (data.roomSchedules || []).forEach(s => {
         if (isScheduleDue(s, todayIso, weekday)) add(cleaningTitle(s, data.rooms, data.cleaningCategories), s.assignedMemberIds, s);
@@ -909,10 +914,10 @@ function processMaintenance(byKey, item, todayIso, col, familyId, members) {
     if (list.some(r => r.getString("faellig") === due)) return 0;
     const rule = { id: "w:" + item.id, ids: Array.isArray(item.assignedMemberIds) ? item.assignedMemberIds.slice() : [], rotate: item.rotate || "" };
     let zust = "";
-    let notes = buildAssignedNotes(rule.ids, members);
+    let notes = buildAssignedNotes(rule.ids, members, familyId);
     if (isRotating(rule)) {
         zust = pickNext(familyId, rule, members);
-        if (zust) notes = buildAssignedNotes([zust], members);
+        if (zust) notes = buildAssignedNotes([zust], members, familyId);
     } else if (rule.ids.length === 1) {
         zust = rule.ids[0];
     }

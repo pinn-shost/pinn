@@ -28,5 +28,8 @@ window.PINN_I18N && window.PINN_I18N.addKeys("ru", {
   "poll.what": "О чём речь?",
   "poll.whatPh": "напр. вечер барбекю",
   "poll.who": "Кто голосует?",
-  "poll.yes": "Да"
+  "poll.yes": "Да",
+  "poll.err.dates": "Укажите не меньше двух дат.",
+  "poll.err.title": "Укажите, о чём речь.",
+  "poll.err.who": "Выберите не меньше двух человек."
 });

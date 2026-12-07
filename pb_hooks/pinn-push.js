@@ -908,12 +908,13 @@ function loadPeople(familyId) {
     return { familyId: familyId || "", data: data, config: config, members: members, people: people };
 }
 
-// Reads the "Zugewiesen: ..." line. Result: { line: bool, all: bool, memberIds: [] }
+// Reads the assignment line ("Zugewiesen: ..." in any language, table in pinn-textkern.js since 1.185.1).
+// Result: { line: bool, all: bool, memberIds: [] }
 function assigneesFromText(text, members) {
-    const match = String(text || "").match(/Zugewiesen:\s*(.+)/);
-    if (!match) return { line: false, all: false, memberIds: [] };
-    const names = match[1].split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
-    if (names.indexOf("alle") !== -1) return { line: true, all: true, memberIds: members.map(m => m.id) };
+    const a = require(`${__hooks}/pinn-textkern.js`).assign.parse(text);
+    if (!a.found) return { line: false, all: false, memberIds: [] };
+    const names = a.names;
+    if (a.all) return { line: true, all: true, memberIds: members.map(m => m.id) };
     const ids = members.filter(m => names.indexOf(String(memberLabelServer(m) || "").toLowerCase()) !== -1 || names.indexOf(String(m.name || "").toLowerCase()) !== -1).map(m => m.id);
     return { line: true, all: false, memberIds: ids };
 }

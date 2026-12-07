@@ -5678,5 +5678,18 @@ window.PINN_I18N && window.PINN_I18N.keys("es", {
   "wx.whatWearToday": "Qué ponerse hoy",
   "wx.wind": "Viento",
   "wx.winterJacket": "Abrigo de invierno",
-  "wx.yearsN": {"one":"{n} año","other":"{n} años"}
+  "wx.yearsN": {"one":"{n} año","other":"{n} años"},
+  "zr.clear": "Borrar",
+  "zr.date": "Fecha",
+  "zr.dateTime": "Fecha y hora",
+  "zr.day": "Día",
+  "zr.hour": "Hora",
+  "zr.invalid": "Escríbelo así: {example}",
+  "zr.minute": "Minuto",
+  "zr.month": "Mes",
+  "zr.now": "Ahora",
+  "zr.ok": "OK",
+  "zr.time": "Hora",
+  "zr.typeHint": "Escribe el valor",
+  "zr.year": "Año"
 });

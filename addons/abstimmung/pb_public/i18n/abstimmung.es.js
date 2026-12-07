@@ -28,5 +28,8 @@ window.PINN_I18N && window.PINN_I18N.addKeys("es", {
   "poll.what": "¿De qué se trata?",
   "poll.whatPh": "p. ej. barbacoa",
   "poll.who": "¿Quién debe votar?",
-  "poll.yes": "Sí"
+  "poll.yes": "Sí",
+  "poll.err.dates": "Indica al menos dos fechas.",
+  "poll.err.title": "Indica de qué se trata.",
+  "poll.err.who": "Elige al menos dos personas."
 });

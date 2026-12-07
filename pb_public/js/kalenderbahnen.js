@@ -232,20 +232,28 @@ function clnRenderDay(wrap, dISO, dayEvents) {
 
   if (mode === 'rows') {
     const pxPerMin = isMobile() ? 1.6 : 1.2;
+    // Every appointment of the timeline shows its whole title (since 1.185.1): the filled bar ends where the appointment
+    // ends, a frame in the same colour runs on around the rest of the text. Rows inside a lane are laid out after drawing
+    // (clnLayoutRows), when the real width of every text is known.
     const rowsHtml = lanes.map(lane => {
-      const { timed, lanesUsed } = clnTimedLayout(lane.items);
-      const laneH = 26;
-      const h = Math.max(48, lanesUsed * laneH + 10);
-      const blocks = timed.map(ev => {
-        const l = Math.max(0, (ev.startMin - start) / span * 100);
-        const r = Math.min(100, (ev.endMin - start) / span * 100);
-        return `<div class="cln-ev" data-cln-ev="${escapeHtml(ev.id)}" title="${escapeHtml(ev.title + ' · ' + clnTimeLabel(ev))}"
-          style="left:${l}%;width:calc(${Math.max(r - l, 0.8)}% - 2px);top:${5 + (ev._col || 0) * laneH}px;height:${laneH - 3}px;${clnEventStyle(ev, (ev._col || 0) % 2 === 0)}">
-          <span class="cln-ev-t">${escapeHtml(ev.title)}</span><span class="cln-ev-time">${ev.time}</span></div>`;
+      const timed = lane.items.filter(e => !clnIsAllDay(e)).map(ev => {
+        const st = toMinutes(ev.time);
+        const en = ev.endTime ? toMinutes(ev.endTime) : st + 60;
+        return { ev, st, en: en > st ? en : st + 30 };
+      }).sort((a, b) => a.st - b.st || b.en - a.en);
+      const blocks = timed.map(({ ev, st, en }) => {
+        const c = colorForCalendarEvent(ev);
+        const l = Math.max(0, (st - start) / span * 100);
+        const r = Math.min(100, (en - start) / span * 100);
+        const w = Math.max(r - l, 0.8);
+        return `<div class="cln-ev-bar" data-bar="${escapeHtml(ev.id)}" style="left:${l}%;width:calc(${w}% - 2px);background:${hexToRgba(c, 0.3)}"></div>
+          <div class="cln-ev" data-cln-ev="${escapeHtml(ev.id)}" title="${escapeHtml(ev.title + ' · ' + clnTimeLabel(ev))}"
+          style="left:${l}%;min-width:calc(${w}% - 2px);border-color:${hexToRgba(c, 0.65)}">
+          <span class="cln-ev-time">${ev.time}</span><span class="cln-ev-t">${escapeHtml(ev.title)}</span></div>`;
       }).join('');
       return `<div class="cln-row" data-lane="${escapeHtml(lane.id)}">
         <div class="cln-name">${clnAvatarHtml(lane)}<span class="cln-name-t">${escapeHtml(lane.label)}</span></div>
-        <div class="cln-track" style="height:${h}px">${blocks}</div></div>`;
+        <div class="cln-track" style="height:48px">${blocks}</div></div>`;
     }).join('');
     // labels and lines only between the edges (a label on an edge would stick out of the axis)
     const inner = hours.filter(h => h * 60 > start && h * 60 < end);
@@ -305,6 +313,7 @@ function clnRenderDay(wrap, dISO, dayEvents) {
 
   wrap.innerHTML = html;
   const root = wrap.querySelector('.cln-root');
+  if (mode === 'rows') clnLayoutRows(root);
   clnWireNext(root);
   attachDayDropTarget(root.querySelector('.cln-scroll'), dISO);
   if (!list.length) {
@@ -324,6 +333,39 @@ function clnRenderDay(wrap, dISO, dayEvents) {
   clnStartTimer();
 }
 
+// Lays out the appointments of every timeline row by their VISIBLE width (bar or text, whichever is longer): a text that
+// runs past its end time pushes a following appointment into the next line, so nothing covers anything. Runs again when
+// the width of the timeline changes.
+const CLN_LINE = 26;
+function clnLayoutRows(root) {
+  if (!root) return;
+  root.querySelectorAll('.cln-track').forEach(track => {
+    const labels = Array.from(track.querySelectorAll('.cln-ev'));
+    const ends = [];
+    labels.sort((a, b) => a.offsetLeft - b.offsetLeft).forEach(el => {
+      const left = el.offsetLeft;
+      const right = left + el.offsetWidth + 4;
+      let line = ends.findIndex(e => e <= left);
+      if (line < 0) { line = ends.length; ends.push(right); } else ends[line] = right;
+      const top = 5 + line * CLN_LINE;
+      el.style.top = top + 'px';
+      const bar = track.querySelector('[data-bar="' + CSS.escape(el.dataset.clnEv) + '"]');
+      if (bar) bar.style.top = top + 'px';
+    });
+    track.style.height = Math.max(48, ends.length * CLN_LINE + 10) + 'px';
+  });
+  if (!root.__clnRo && typeof ResizeObserver === 'function') {
+    let w = 0;
+    root.__clnRo = new ResizeObserver(entries => {
+      const nw = Math.round(entries[0].contentRect.width);
+      if (w && nw !== w) clnLayoutRows(root);
+      w = nw;
+    });
+    const grid = root.querySelector('.cln-grid');
+    if (grid) root.__clnRo.observe(grid);
+  }
+}
+
 // ---------- Week (tablet/PC): people × days, the appointments of a cell as a short list ----------
 function clnCellHtml(items) {
   if (!items.length) return '';
@@ -338,19 +380,23 @@ function clnRenderWeek(days, todayISO) {
   const lanes = clnBuildLanes(list);
   const dayHead = (d, iso) => `<button type="button" class="cln-dayhead${iso === todayISO ? ' is-today' : ''}" data-open-day="${iso}" title="${escapeHtml(tk('cal.openDayView'))}">
     <span class="cln-dayhead-wd">${d.toLocaleDateString(sysLocale(), { weekday: 'short' }).replace(/\.$/, '')}</span><span class="cln-dayhead-n">${d.getDate()}</span></button>`;
+  // meals (since 1.185.1): last row (timeline) or last column (split view), the same blue bars as the other views
+  const mealHead = `<div class="cln-wname cln-wmeal-head"><span class="cln-ava cln-ava-all">🍽</span><span class="cln-name-t">${escapeHtml(tk('cal.meals'))}</span></div>`;
   const laneHead = lane => `<div class="cln-wname">${clnAvatarHtml(lane)}<span class="cln-name-t">${escapeHtml(lane.label)}</span></div>`;
   let html;
   if (dayViewDisplayMode === 'rows') {
     // rows = people, columns = days
-    html = `<div class="cln-week cln-week-rows" style="grid-template-columns:var(--cln-name) repeat(7, minmax(7.5rem, 1fr))">
+    html = `<div class="cln-week cln-week-rows" style="grid-template-columns:var(--cln-name) repeat(7, minmax(7.5rem, 1fr));grid-template-rows:auto repeat(${lanes.length}, minmax(3.2rem, 1fr)) auto">
       <div class="cln-wcorner"></div>${days.map((d, i) => dayHead(d, isos[i])).join('')}
       ${lanes.map(lane => laneHead(lane) + isos.map(iso => `<div class="cln-wcell${iso === todayISO ? ' is-today' : ''}">${clnCellHtml(lane.items.filter(e => e.date === iso))}</div>`).join('')).join('')}
+      ${mealHead}${isos.map(iso => `<div class="cln-wcell cln-wmeal cal-meals-cell${iso === todayISO ? ' is-today' : ''}" data-meal-day="${iso}">${calMealsCellHtml(iso, todayISO)}</div>`).join('')}
     </div>`;
   } else {
     // split = people as columns, days as rows
-    html = `<div class="cln-week cln-week-split" style="grid-template-columns:4.5rem repeat(${lanes.length}, minmax(9rem, 1fr))">
-      <div class="cln-wcorner"></div>${lanes.map(laneHead).join('')}
-      ${days.map((d, i) => dayHead(d, isos[i]) + lanes.map(lane => `<div class="cln-wcell${isos[i] === todayISO ? ' is-today' : ''}">${clnCellHtml(lane.items.filter(e => e.date === isos[i]))}</div>`).join('')).join('')}
+    html = `<div class="cln-week cln-week-split" style="grid-template-columns:4.5rem repeat(${lanes.length}, minmax(9rem, 1fr)) minmax(9rem, 1fr);grid-template-rows:auto repeat(7, minmax(3.2rem, 1fr))">
+      <div class="cln-wcorner"></div>${lanes.map(laneHead).join('')}${mealHead}
+      ${days.map((d, i) => dayHead(d, isos[i]) + lanes.map(lane => `<div class="cln-wcell${isos[i] === todayISO ? ' is-today' : ''}">${clnCellHtml(lane.items.filter(e => e.date === isos[i]))}</div>`).join('')
+        + `<div class="cln-wcell cln-wmeal cal-meals-cell${isos[i] === todayISO ? ' is-today' : ''}" data-meal-day="${isos[i]}">${calMealsCellHtml(isos[i], todayISO)}</div>`).join('')}
     </div>`;
   }
   body.innerHTML = `<div class="cln-root cln-weekwrap"><div class="cln-scroll">${html}</div></div>`;
@@ -362,6 +408,8 @@ function clnRenderWeek(days, todayISO) {
   }));
   clnWireNext(body);
   body.querySelectorAll('.cln-dayhead').forEach(el => attachDayDropTarget(el, el.dataset.openDay));
+  body.querySelectorAll('[data-meal-day]').forEach(el => attachDayDropTarget(el, el.dataset.mealDay));
+  calWireMeals(body);
 }
 
 // ---------- The line of the current time moves along; the box "Now / Up next" follows ----------

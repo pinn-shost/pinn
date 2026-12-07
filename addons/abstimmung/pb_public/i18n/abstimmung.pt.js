@@ -28,5 +28,8 @@ window.PINN_I18N && window.PINN_I18N.addKeys("pt", {
   "poll.what": "Do que se trata?",
   "poll.whatPh": "ex.: churrasco",
   "poll.who": "Quem deve votar?",
-  "poll.yes": "Sim"
+  "poll.yes": "Sim",
+  "poll.err.dates": "Informe pelo menos duas datas.",
+  "poll.err.title": "Diga do que se trata.",
+  "poll.err.who": "Escolha pelo menos duas pessoas."
 });

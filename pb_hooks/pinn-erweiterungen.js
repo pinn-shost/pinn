@@ -64,7 +64,7 @@ const CARVED = [
         "pb_hooks/wobistdu.pb.js", "pb_hooks/pinn-wobistdu.js"], collections: ["ortung"] },
     // since 1.176.0: Lending and Date polls (one script and two hooks each; the data stays in the family data of pinn.)
     { id: "ausleihe", since: "1.176.0", files: ["pb_public/js/ausleihe.js", "pb_hooks/ausleihe.pb.js", "pb_hooks/pinn-ausleihe.js"], collections: [] },
-    { id: "abstimmung", since: "1.176.0", files: ["pb_public/js/terminabstimmung.js", "pb_hooks/abstimmung.pb.js", "pb_hooks/pinn-abstimmung.js"],
+    { id: "abstimmung", since: "1.176.0", minVersion: "1.0.1", files: ["pb_public/js/terminabstimmung.js", "pb_hooks/abstimmung.pb.js", "pb_hooks/pinn-abstimmung.js"],
         collections: [] },
     // since 1.177.0: the kids' page with stars & rewards (three scripts; the data of the members, pocket money and the
     // protection of "kids' page only" profiles stay in pinn.)

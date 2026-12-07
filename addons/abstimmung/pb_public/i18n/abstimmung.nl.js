@@ -28,5 +28,8 @@ window.PINN_I18N && window.PINN_I18N.addKeys("nl", {
   "poll.what": "Waar gaat het over?",
   "poll.whatPh": "bijv. barbecue",
   "poll.who": "Wie moet stemmen?",
-  "poll.yes": "Ja"
+  "poll.yes": "Ja",
+  "poll.err.dates": "Geef minstens twee data op.",
+  "poll.err.title": "Geef aan waar het over gaat.",
+  "poll.err.who": "Kies minstens twee personen."
 });

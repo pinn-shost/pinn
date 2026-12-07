@@ -28,5 +28,8 @@ window.PINN_I18N && window.PINN_I18N.addKeys("zh", {
   "poll.what": "是什么活动？",
   "poll.whatPh": "例如：烧烤之夜",
   "poll.who": "谁来投票？",
-  "poll.yes": "可以"
+  "poll.yes": "可以",
+  "poll.err.dates": "请至少填写两个日期。",
+  "poll.err.title": "请填写主题。",
+  "poll.err.who": "请至少选择两个人。"
 });

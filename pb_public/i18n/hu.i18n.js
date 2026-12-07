@@ -5679,5 +5679,18 @@ window.PINN_I18N && window.PINN_I18N.keys("hu", {
   "wx.whatWearToday": "Mit vegyél fel ma",
   "wx.wind": "Szél",
   "wx.winterJacket": "Télikabát",
-  "wx.yearsN": {"one":"{n} év","other":"{n} év"}
+  "wx.yearsN": {"one":"{n} év","other":"{n} év"},
+  "zr.clear": "Törlés",
+  "zr.date": "Dátum",
+  "zr.dateTime": "Dátum és idő",
+  "zr.day": "Nap",
+  "zr.hour": "Óra",
+  "zr.invalid": "Így írd be: {example}",
+  "zr.minute": "Perc",
+  "zr.month": "Hónap",
+  "zr.now": "Most",
+  "zr.ok": "OK",
+  "zr.time": "Időpont",
+  "zr.typeHint": "Érték beírása",
+  "zr.year": "Év"
 });

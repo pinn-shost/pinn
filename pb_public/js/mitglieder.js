@@ -3,7 +3,7 @@
    it is loaded right after the inline script of index.html and before the other files in js/
    (the load order is listed at the bottom of index.html and in pinn-setup.sh).
    Contents: member lookup and labels (memberById, memberLabel = "Me" for the own profile, memberLabelRaw, memberSelfTk, memberAvatarInnerHTML, memberBorderColor), people assigned to
-   appointments ("Zugewiesen:" line, colour bar), the member chips and the member filter (passesMemberFilter,
+   appointments (assignment line "Zugewiesen:" in every language, colour bar), the member chips and the member filter (passesMemberFilter,
    matchesActiveMemberFilter, memberFilterSortWeight, isEventVisibleAsCalendarEntry) and the emoji/avatar grids of the member
    popup. Profile pictures are in js/profilbild.js, the member popup in js/mitglied.js. */
 
@@ -12,35 +12,50 @@
    ========================================================== */
 function memberById(id) { return members.find(m => m.id === id); }
 
-// Reads the "Zugewiesen: Name, Name" line from the appointment description (if present) and
-// returns the matching family members - this way appointments created via
-// "+ Termin hinzufügen" with people assigned can be marked in colour (see eventDetailModal).
+// The assignment line of appointments and tasks ("Zugewiesen: Name, Name" – since 1.185.1 written in the language of
+// the person who saves it and read in every language, table in js/textkern.js → PINN_TEXTKERN.assign).
+function assignLang() { try { return (PINN_I18N.language && PINN_I18N.language.code) || 'de'; } catch (e) { return 'de'; } }
+function parseAssignLine(text) { return PINN_TEXTKERN.assign.parse(text); }
+// "<label>: names" in the app language; names = labels, null/empty = everyone
+function buildAssignLine(names) { return PINN_TEXTKERN.assign.line(assignLang(), names); }
+// Members named in the line (all members for "everyone")
+function membersOfAssignLine(text) {
+  const a = parseAssignLine(text);
+  if (!a.found) return [];
+  if (a.all) return members;
+  return members.filter(m => a.names.includes(String(memberLabelRaw(m) || '').toLowerCase()) || a.names.includes(String(m.name || '').toLowerCase()));
+}
+// Reads the assignment line from the appointment description (if present) and returns the matching family members -
+// this way appointments created via "+ Termin hinzufügen" with people assigned can be marked in colour (see eventDetailModal).
 function getAssignedMembersForEvent(ev) {
   if (!ev || !ev.description) return [];
-  const match = ev.description.match(/Zugewiesen:\s*(.+)/);
-  if (!match) return [];
-  const names = match[1].split(',').map(n => n.trim().toLowerCase()).filter(Boolean);
-  if (names.includes('alle')) return members;
-  return members.filter(m => names.includes(memberLabelRaw(m).toLowerCase()) || names.includes(m.name.toLowerCase()));
+  return membersOfAssignLine(ev.description);
 }
-// Notes for display in the app language (since 1.118): the "Zugewiesen: ..." line stays German in the
-// stored data (server, iCloud and older devices read it) and is only translated here; the same for the
-// "Aus pinn. → Fahrzeuge → ..." stamp of older vehicle tasks.
+// Notes for display in the app language (since 1.118): the assignment line is shown in the app language whatever
+// language it was stored in; the same for the "Aus pinn. → Fahrzeuge → ..." stamp of older vehicle tasks.
 function localizeNotes(text) {
-  return String(text || '')
-    .replace(/^Zugewiesen:\s*(.+)$/m, (m, names) => tk('event.assignedLine', { names: names.split(',').map(n => n.trim()).map(n => n.toLowerCase() === 'alle' ? tk('tasks.everyone') : (localizeOwnName(n))).join(', ') }))
+  const raw = String(text || '');
+  const a = parseAssignLine(raw);
+  let out = raw;
+  if (a.found) {
+    const shown = a.raw.split(/[,\uFF0C\u3001]/).map(n => n.trim()).filter(Boolean)
+      .map(n => PINN_TEXTKERN.assign.isAllWord(n) ? tk('tasks.everyone') : localizeOwnName(n)).join(', ');
+    const rest = PINN_TEXTKERN.assign.strip(raw);
+    out = (rest ? rest + '\n\n' : '') + tk('event.assignedLine', { names: shown });
+  }
+  return out
     .replace(/^Aus pinn\. → Fahrzeuge → (.+)$/m, (m, name) => tk('vehicle.task.fromStamp', { name }))
     .replace(/^Eingelagert:\s*(.+)$/m, (m, place) => tk('vehicle.task.storedAt', { place }));
 }
-// The own name in a stored "Zugewiesen:" line reads "Me" on the screen (since 1.153.1)
+// The own name in a stored assignment line reads "Me" on the screen (since 1.153.1)
 function localizeOwnName(n) {
   let me = null;
   try { me = currentMember(); } catch (e) { me = null; }
   return me && n.toLowerCase() === String(memberLabelRaw(me) || '').toLowerCase() ? tk('member.me') : n;
 }
-// Removes the "Zugewiesen: ..." line from a text again (for display/the edit form).
+// Removes the assignment line (any language) from a text again (for display/the edit form).
 function stripAssignedLine(text) {
-  return (text || '').replace(/\n*Zugewiesen:\s*.+/, '').trim();
+  return PINN_TEXTKERN.assign.strip(text);
 }
 
 // Builds a small colour bar pinned to the left (like for tasks) for an appointment -

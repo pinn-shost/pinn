@@ -140,12 +140,13 @@ function renderTasks() {
   });
 }
 
-// Builds the "Zugewiesen:" note line from the chosen people (as for events).
+// Builds the assignment line from the chosen people (as for events; language of the app since 1.185.1).
 function buildAssignedNotes(baseNotes, assigneeIds) {
   if (!assigneeIds || !assigneeIds.length) return baseNotes;
-  const label = assigneeIds.includes(TASK_ALL) ? 'Alle' : assigneeIds.map(id => memberLabelRaw(memberById(id))).filter(Boolean).join(', ');
-  if (!label) return baseNotes;
-  return (baseNotes ? baseNotes + '\n\n' : '') + 'Zugewiesen: ' + label;
+  const all = assigneeIds.includes(TASK_ALL);
+  const names = all ? null : assigneeIds.map(id => memberLabelRaw(memberById(id))).filter(Boolean);
+  if (!all && !names.length) return baseNotes;
+  return (baseNotes ? baseNotes + '\n\n' : '') + buildAssignLine(names);
 }
 
 /* ---------- "All tasks done" ----------
@@ -360,13 +361,12 @@ document.getElementById('taskTimeWindowCheckbox').addEventListener('change', (e)
   document.getElementById('taskTimeWindowFields').classList.toggle('hidden', !e.target.checked);
 });
 
-// Reads the assignment from the "Zugewiesen: ..." line ("Alle" stays "Alle").
+// Reads the assignment from the assignment line (any language; "everyone" stays "everyone").
 function assigneeIdsFromNotes(notes) {
-  const match = (notes || '').match(/Zugewiesen:\s*(.+)/);
-  if (!match) return [];
-  const names = match[1].split(',').map(n => n.trim().toLowerCase()).filter(Boolean);
-  if (names.includes('alle')) return [TASK_ALL];
-  return members.filter(m => names.includes(memberLabelRaw(m).toLowerCase()) || names.includes(m.name.toLowerCase())).map(m => m.id);
+  const a = parseAssignLine(notes);
+  if (!a.found) return [];
+  if (a.all) return [TASK_ALL];
+  return membersOfAssignLine(notes).map(m => m.id);
 }
 
 function openEditTaskModal(task) {

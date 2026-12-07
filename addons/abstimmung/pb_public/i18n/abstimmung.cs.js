@@ -28,5 +28,8 @@ window.PINN_I18N && window.PINN_I18N.addKeys("cs", {
   "poll.what": "O co jde?",
   "poll.whatPh": "např. grilování",
   "poll.who": "Kdo má hlasovat?",
-  "poll.yes": "Ano"
+  "poll.yes": "Ano",
+  "poll.err.dates": "Zadejte alespoň dva termíny.",
+  "poll.err.title": "Uveďte, o co jde.",
+  "poll.err.who": "Vyberte alespoň dvě osoby."
 });

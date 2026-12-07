@@ -5682,5 +5682,18 @@ window.PINN_I18N && window.PINN_I18N.keys("zh", {
   "wx.whatWearToday": "今天穿什么",
   "wx.wind": "风",
   "wx.winterJacket": "冬季外套",
-  "wx.yearsN": {"other":"{n} 年"}
+  "wx.yearsN": {"other":"{n} 年"},
+  "zr.clear": "清除",
+  "zr.date": "日期",
+  "zr.dateTime": "日期和时间",
+  "zr.day": "日",
+  "zr.hour": "小时",
+  "zr.invalid": "请按此格式输入：{example}",
+  "zr.minute": "分钟",
+  "zr.month": "月",
+  "zr.now": "现在",
+  "zr.ok": "确定",
+  "zr.time": "时间",
+  "zr.typeHint": "输入数值",
+  "zr.year": "年"
 });

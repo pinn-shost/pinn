@@ -28,5 +28,8 @@ window.PINN_I18N && window.PINN_I18N.addKeys("de", {
   "poll.what": "Worum geht es?",
   "poll.whatPh": "z. B. Grillabend",
   "poll.who": "Wer soll abstimmen?",
-  "poll.yes": "Ja"
+  "poll.yes": "Ja",
+  "poll.err.dates": "Bitte gib mindestens zwei Termine mit Datum an.",
+  "poll.err.title": "Bitte gib an, worum es geht.",
+  "poll.err.who": "Bitte wähle mindestens zwei Personen aus."
 });

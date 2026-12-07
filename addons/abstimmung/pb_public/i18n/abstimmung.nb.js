@@ -28,5 +28,8 @@ window.PINN_I18N && window.PINN_I18N.addKeys("nb", {
   "poll.what": "Hva gjelder det?",
   "poll.whatPh": "f.eks. grillkveld",
   "poll.who": "Hvem skal stemme?",
-  "poll.yes": "Ja"
+  "poll.yes": "Ja",
+  "poll.err.dates": "Oppgi minst to datoer.",
+  "poll.err.title": "Skriv hva det gjelder.",
+  "poll.err.who": "Velg minst to personer."
 });

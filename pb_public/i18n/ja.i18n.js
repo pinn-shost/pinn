@@ -5670,5 +5670,18 @@ window.PINN_I18N && window.PINN_I18N.keys("ja", {
   "wx.whatWearToday": "今日の服装",
   "wx.wind": "風",
   "wx.winterJacket": "冬用ジャケット",
-  "wx.yearsN": {"other":"{n} 年"}
+  "wx.yearsN": {"other":"{n} 年"},
+  "zr.clear": "クリア",
+  "zr.date": "日付",
+  "zr.dateTime": "日付と時刻",
+  "zr.day": "日",
+  "zr.hour": "時",
+  "zr.invalid": "次の形式で入力してください：{example}",
+  "zr.minute": "分",
+  "zr.month": "月",
+  "zr.now": "今",
+  "zr.ok": "OK",
+  "zr.time": "時刻",
+  "zr.typeHint": "値を入力",
+  "zr.year": "年"
 });

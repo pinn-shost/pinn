@@ -28,5 +28,8 @@ window.PINN_I18N && window.PINN_I18N.addKeys("da", {
   "poll.what": "Hvad drejer det sig om?",
   "poll.whatPh": "fx grillaften",
   "poll.who": "Hvem skal stemme?",
-  "poll.yes": "Ja"
+  "poll.yes": "Ja",
+  "poll.err.dates": "Angiv mindst to datoer.",
+  "poll.err.title": "Angiv, hvad det drejer sig om.",
+  "poll.err.who": "Vælg mindst to personer."
 });

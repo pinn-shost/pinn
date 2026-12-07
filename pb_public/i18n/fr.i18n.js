@@ -5678,5 +5678,18 @@ window.PINN_I18N && window.PINN_I18N.keys("fr", {
   "wx.whatWearToday": "Tenue du jour",
   "wx.wind": "Vent",
   "wx.winterJacket": "Veste d'hiver",
-  "wx.yearsN": {"one":"{n} an","other":"{n} ans"}
+  "wx.yearsN": {"one":"{n} an","other":"{n} ans"},
+  "zr.clear": "Effacer",
+  "zr.date": "Date",
+  "zr.dateTime": "Date et heure",
+  "zr.day": "Jour",
+  "zr.hour": "Heure",
+  "zr.invalid": "Saisissez-le ainsi : {example}",
+  "zr.minute": "Minute",
+  "zr.month": "Mois",
+  "zr.now": "Maintenant",
+  "zr.ok": "OK",
+  "zr.time": "Heure",
+  "zr.typeHint": "Saisir la valeur",
+  "zr.year": "Année"
 });

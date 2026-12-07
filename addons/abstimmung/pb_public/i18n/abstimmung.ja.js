@@ -28,5 +28,8 @@ window.PINN_I18N && window.PINN_I18N.addKeys("ja", {
   "poll.what": "何の予定ですか？",
   "poll.whatPh": "例：バーベキュー",
   "poll.who": "誰が投票する？",
-  "poll.yes": "はい"
+  "poll.yes": "はい",
+  "poll.err.dates": "候補日を2つ以上入力してください。",
+  "poll.err.title": "内容を入力してください。",
+  "poll.err.who": "2人以上選んでください。"
 });

@@ -304,6 +304,9 @@ html.dark .sl-htime-ico { color: var(--dk-gold, #E9C46A); }
 
 /* Time wheel (hours : minutes, like an alarm clock) */
 .sl-wdialog { max-width: 340px; }
+.sl-wtext { display: block; width: 100%; text-align: center; font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; border: 1px solid rgba(37,35,31,0.12); border-radius: 12px; padding: 4px 8px; margin: 2px 0 4px; background: rgba(37,35,31,0.03); color: inherit; outline: none; }
+.sl-wtext:focus { border-color: var(--sl-c); }
+html.dark .sl-wtext { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.12); }
 .sl-wheel { position: relative; display: flex; justify-content: center; align-items: center; gap: 4px; height: 220px; margin: 4px 0 6px; perspective: 600px;
   -webkit-mask-image: linear-gradient(to bottom, transparent, #000 28%, #000 72%, transparent); mask-image: linear-gradient(to bottom, transparent, #000 28%, #000 72%, transparent); }
 .sl-wband { position: absolute; left: 8px; right: 8px; top: 50%; height: 44px; margin-top: -22px; border-radius: 12px; background: rgba(37,35,31,0.06); pointer-events: none; }

@@ -5681,5 +5681,18 @@ window.PINN_I18N && window.PINN_I18N.keys("nl", {
   "wx.whatWearToday": "Wat trek je vandaag aan",
   "wx.wind": "Wind",
   "wx.winterJacket": "Winterjas",
-  "wx.yearsN": {"one":"{n} jaar","other":"{n} jaar"}
+  "wx.yearsN": {"one":"{n} jaar","other":"{n} jaar"},
+  "zr.clear": "Wissen",
+  "zr.date": "Datum",
+  "zr.dateTime": "Datum en tijd",
+  "zr.day": "Dag",
+  "zr.hour": "Uur",
+  "zr.invalid": "Typ het zo: {example}",
+  "zr.minute": "Minuut",
+  "zr.month": "Maand",
+  "zr.now": "Nu",
+  "zr.ok": "OK",
+  "zr.time": "Tijd",
+  "zr.typeHint": "Waarde typen",
+  "zr.year": "Jaar"
 });

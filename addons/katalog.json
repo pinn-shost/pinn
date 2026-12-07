@@ -4,9 +4,9 @@
   "addons": [
     {
       "id": "abstimmung",
-      "version": "1.0.0",
-      "tag": "addon-abstimmung-1.0.0",
-      "minCore": "1.176.0",
+      "version": "1.0.1",
+      "tag": "addon-abstimmung-1.0.1",
+      "minCore": "1.185.1",
       "icon": "📊",
       "name": {
         "de": "Terminabstimmung",
@@ -31,28 +31,28 @@
         "hu": "Időpont-szavazás"
       },
       "text": {
-        "de": "Termine vorschlagen, jedes Profil antwortet mit Ja, Nein oder Vielleicht – der beste Termin kommt mit einem Tipp in den Kalender. Knopf 📊 im Kalender, Push bei neuen Abstimmungen.",
-        "en": "Suggest dates, every profile answers Yes, No or Maybe – the best date goes into the calendar with one tap. Button 📊 in the calendar, push for new polls.",
-        "fr": "Proposez des dates, chaque profil répond Oui, Non ou Peut-être – la meilleure date rejoint l’agenda d’un geste. Bouton 📊 dans l’agenda, notification pour chaque nouveau sondage.",
-        "es": "Propón fechas, cada perfil responde Sí, No o Quizá: la mejor fecha pasa al calendario con un toque. Botón 📊 en el calendario, aviso push con cada votación nueva.",
-        "it": "Proponi delle date, ogni profilo risponde Sì, No o Forse – la data migliore entra nel calendario con un tocco. Pulsante 📊 nel calendario, notifica push per ogni nuovo sondaggio.",
-        "pt": "Proponha datas, cada perfil responde Sim, Não ou Talvez – a melhor data vai para o calendário com um toque. Botão 📊 no calendário, aviso push para cada nova votação.",
-        "zh": "提出候选日期，每个成员回答“可以”、“不行”或“也许”——一键把最佳日期放进日历。日历中的 📊 按钮，新投票时推送提醒。",
-        "ja": "候補日を出して、各プロフィールが「はい」「いいえ」「たぶん」で回答 ― 一番良い日をワンタップでカレンダーへ。カレンダーの 📊 ボタン、新しい投票はプッシュ通知。",
-        "ko": "날짜를 제안하면 각 프로필이 예, 아니요, 어쩌면으로 답하고 – 가장 좋은 날짜는 한 번에 캘린더로. 캘린더의 📊 버튼, 새 투표는 푸시 알림.",
-        "ru": "Предлагайте даты, каждый профиль отвечает «Да», «Нет» или «Может быть» – лучшая дата одним нажатием попадает в календарь. Кнопка 📊 в календаре, push о новом голосовании.",
-        "nl": "Stel data voor, elk profiel antwoordt Ja, Nee of Misschien – de beste datum gaat met één tik in de agenda. Knop 📊 in de agenda, push bij een nieuwe stemming.",
-        "tr": "Tarih öner, her profil Evet, Hayır veya Belki ile yanıtlar – en iyi tarih tek dokunuşla takvime girer. Takvimde 📊 düğmesi, yeni oylamada anlık bildirim.",
-        "pl": "Proponuj terminy, każdy profil odpowiada Tak, Nie lub Może – najlepszy termin jednym dotknięciem trafia do kalendarza. Przycisk 📊 w kalendarzu, push przy nowym głosowaniu.",
-        "uk": "Пропонуйте дати, кожен профіль відповідає «Так», «Ні» або «Можливо» – найкраща дата одним дотиком потрапляє в календар. Кнопка 📊 у календарі, push про нове голосування.",
-        "cs": "Navrhněte termíny, každý profil odpoví Ano, Ne nebo Možná – nejlepší termín jedním klepnutím do kalendáře. Tlačítko 📊 v kalendáři, push při novém hlasování.",
-        "sv": "Föreslå datum, varje profil svarar Ja, Nej eller Kanske – det bästa datumet hamnar i kalendern med ett tryck. Knapp 📊 i kalendern, push vid ny omröstning.",
-        "da": "Foreslå datoer, hver profil svarer Ja, Nej eller Måske – den bedste dato kommer i kalenderen med ét tryk. Knap 📊 i kalenderen, push ved ny afstemning.",
-        "nb": "Foreslå datoer, hver profil svarer Ja, Nei eller Kanskje – den beste datoen havner i kalenderen med ett trykk. Knapp 📊 i kalenderen, push ved ny avstemning.",
-        "fi": "Ehdota päiviä, jokainen profiili vastaa Kyllä, Ei tai Ehkä – paras päivä kalenteriin yhdellä napautuksella. Painike 📊 kalenterissa, push uudesta kyselystä.",
-        "hu": "Javasolj időpontokat, minden profil Igen, Nem vagy Talán választ ad – a legjobb időpont egy koppintással a naptárba kerül. 📊 gomb a naptárban, push új szavazásnál."
+        "de": "Termine vorschlagen, jedes Profil antwortet mit Ja, Nein oder Vielleicht – der beste Termin kommt mit einem Tipp in den Kalender. Im Fenster „+ Termin“ über den Regler „Terminabstimmung“, Push bei neuen Abstimmungen.",
+        "en": "Suggest dates, every profile answers Yes, No or Maybe – the best date goes into the calendar with one tap. In the window \"+ Event\" via the switch \"Date poll\", push for new polls.",
+        "fr": "Proposez des dates, chaque profil répond Oui, Non ou Peut-être – la meilleure date rejoint l’agenda d’un geste. Dans la fenêtre « + Rendez-vous » via le sélecteur « Sondage de date », notification pour chaque nouveau sondage.",
+        "es": "Propón fechas, cada perfil responde Sí, No o Quizá: la mejor fecha pasa al calendario con un toque. En la ventana «+ Evento» con el selector «Votación de fecha», aviso push con cada votación nueva.",
+        "it": "Proponi delle date, ogni profilo risponde Sì, No o Forse – la data migliore entra nel calendario con un tocco. Nella finestra «+ Evento» con il selettore «Sondaggio data», notifica push per ogni nuovo sondaggio.",
+        "pt": "Proponha datas, cada perfil responde Sim, Não ou Talvez – a melhor data vai para o calendário com um toque. Na janela “+ Compromisso” pelo seletor “Votação de data”, aviso push para cada nova votação.",
+        "zh": "提出候选日期，每个成员回答“可以”、“不行”或“也许”——一键把最佳日期放进日历。在“+ 日程”窗口中通过“日期投票”切换，新投票时推送提醒。",
+        "ja": "候補日を出して、各プロフィールが「はい」「いいえ」「たぶん」で回答 ― 一番良い日をワンタップでカレンダーへ。「+ 予定」ウィンドウの「日程の投票」切り替えから、新しい投票はプッシュ通知。",
+        "ko": "날짜를 제안하면 각 프로필이 예, 아니요, 어쩌면으로 답하고 – 가장 좋은 날짜는 한 번에 캘린더로. ‘+ 일정’ 창의 ‘날짜 투표’ 전환에서, 새 투표는 푸시 알림.",
+        "ru": "Предлагайте даты, каждый профиль отвечает «Да», «Нет» или «Может быть» – лучшая дата одним нажатием попадает в календарь. В окне «+ Событие» через переключатель «Голосование за дату», push о новом голосовании.",
+        "nl": "Stel data voor, elk profiel antwoordt Ja, Nee of Misschien – de beste datum gaat met één tik in de agenda. In het venster “+ Afspraak” via de schakelaar “Datumstemming”, push bij een nieuwe stemming.",
+        "tr": "Tarih öner, her profil Evet, Hayır veya Belki ile yanıtlar – en iyi tarih tek dokunuşla takvime girer. “+ Etkinlik” penceresinde “Tarih oylaması” anahtarıyla, yeni oylamada anlık bildirim.",
+        "pl": "Proponuj terminy, każdy profil odpowiada Tak, Nie lub Może – najlepszy termin jednym dotknięciem trafia do kalendarza. W oknie „+ Wydarzenie” przełącznikiem „Głosowanie nad terminem”, push przy nowym głosowaniu.",
+        "uk": "Пропонуйте дати, кожен профіль відповідає «Так», «Ні» або «Можливо» – найкраща дата одним дотиком потрапляє в календар. У вікні «+ Подія» через перемикач «Голосування за дату», push про нове голосування.",
+        "cs": "Navrhněte termíny, každý profil odpoví Ano, Ne nebo Možná – nejlepší termín jedním klepnutím do kalendáře. V okně „+ Událost“ přepínačem „Hlasování o termínu“, push při novém hlasování.",
+        "sv": "Föreslå datum, varje profil svarar Ja, Nej eller Kanske – det bästa datumet hamnar i kalendern med ett tryck. I fönstret ”+ Händelse” via reglaget ”Datumomröstning”, push vid ny omröstning.",
+        "da": "Foreslå datoer, hver profil svarer Ja, Nej eller Måske – den bedste dato kommer i kalenderen med ét tryk. I vinduet »+ Begivenhed« via vælgeren »Datoafstemning«, push ved ny afstemning.",
+        "nb": "Foreslå datoer, hver profil svarer Ja, Nei eller Kanskje – den beste datoen havner i kalenderen med ett trykk. I vinduet «+ Avtale» via bryteren «Datoavstemning», push ved ny avstemning.",
+        "fi": "Ehdota päiviä, jokainen profiili vastaa Kyllä, Ei tai Ehkä – paras päivä kalenteriin yhdellä napautuksella. Ikkunassa ”+ Tapahtuma” valitsimella ”Päivämääräkysely”, push uudesta kyselystä.",
+        "hu": "Javasolj időpontokat, minden profil Igen, Nem vagy Talán választ ad – a legjobb időpont egy koppintással a naptárba kerül. A „+ Esemény” ablakban az „Időpont-szavazás” kapcsolóval, push új szavazásnál."
       },
-      "sha256": "0ab745661e71611c7a4559ce2a2f4e8f5bc2ed0adef39f7b95a7b6280a7699b4"
+      "sha256": "023bbcf113f735d9df77984288f27cf56e8cde54c8911c34703138cd0c831f1d"
     },
     {
       "id": "ausleihe",
@@ -108,8 +108,8 @@
     },
     {
       "id": "baby",
-      "version": "1.0.0",
-      "tag": "addon-baby-1.0.0",
+      "version": "1.0.1",
+      "tag": "addon-baby-1.0.1",
       "minCore": "1.171.0",
       "icon": "👶",
       "name": {
@@ -156,7 +156,7 @@
         "fi": "Uni ennustetuilla päiväuni-ikkunoilla, imetys ja pullo, vaipat, kasvu (WHO) – vauvoille ja taaperoille.",
         "hu": "Alvás előre jelzett szunyókálási ablakokkal, szoptatás és cumisüveg, pelenkák, növekedés (WHO) – babáknak és kisgyerekeknek."
       },
-      "sha256": "f5038020503265f39e8c187b5efe7e06be6b105690cdc907832f71b7b640f033"
+      "sha256": "7f39dce84c14b5ccb1c02ad98d66234556d705d8a8590c5f9b6800bd224017fd"
     },
     {
       "id": "chat",

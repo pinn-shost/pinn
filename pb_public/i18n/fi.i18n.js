@@ -5698,5 +5698,18 @@ window.PINN_I18N && window.PINN_I18N.keys("fi", {
   "wx.whatWearToday": "Mitä pukea tänään",
   "wx.wind": "Tuuli",
   "wx.winterJacket": "Talvitakki",
-  "wx.yearsN": {"one":"{n} vuosi","other":"{n} vuotta"}
+  "wx.yearsN": {"one":"{n} vuosi","other":"{n} vuotta"},
+  "zr.clear": "Tyhjennä",
+  "zr.date": "Päivämäärä",
+  "zr.dateTime": "Päivämäärä ja aika",
+  "zr.day": "Päivä",
+  "zr.hour": "Tunti",
+  "zr.invalid": "Kirjoita näin: {example}",
+  "zr.minute": "Minuutti",
+  "zr.month": "Kuukausi",
+  "zr.now": "Nyt",
+  "zr.ok": "OK",
+  "zr.time": "Kellonaika",
+  "zr.typeHint": "Kirjoita arvo",
+  "zr.year": "Vuosi"
 });

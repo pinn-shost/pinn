@@ -19,12 +19,15 @@ body.mobile-mode .cln-root { --cln-name: 5.6rem; --cln-gutter: 2.6rem; }
 .cln-ava-s { width: 1.25rem; height: 1.25rem; border-width: 1.5px; margin-left: -0.3rem; background: var(--c-paper); }
 .cln-ava-s:first-child { margin-left: 0; }
 .cln-name-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.78rem; font-weight: 600; color: rgba(37, 35, 31, 0.8); }
-.cln-ev { container-type: inline-size; position: absolute; border: 1px solid transparent; border-radius: 0.45rem; padding: 0 0.4rem; display: flex; align-items: center; gap: 0.35rem; overflow: hidden; font-size: 0.72rem; line-height: 1.15; color: var(--c-ink, #25231F); cursor: default; user-select: none; -webkit-user-select: none; }
+.cln-ev { position: absolute; border: 1px solid transparent; border-radius: 0.45rem; padding: 0 0.4rem; display: flex; align-items: center; gap: 0.35rem; overflow: hidden; font-size: 0.72rem; line-height: 1.15; color: var(--c-ink, #25231F); cursor: default; user-select: none; -webkit-user-select: none; }
 .cln-ev-t { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cln-ev-time { flex: 0 0 auto; font-size: 0.66rem; opacity: 0.6; }
 /* narrow blocks: the title gets the room, the time stays in the tooltip */
-@container (max-width: 110px) { .cln-rows .cln-ev-time { display: none; } }
 @container (max-width: 60px) { .cln-ev-v .cln-ev-time { display: none; } }
+/* timeline (since 1.185.1): filled bar = duration, frame around the whole text (may be longer than the bar) */
+.cln-rows .cln-ev { width: max-content; height: 23px; background: transparent; border-width: 1.5px; z-index: 2; }
+.cln-rows .cln-ev-t { overflow: visible; text-overflow: clip; }
+.cln-ev-bar { position: absolute; height: 23px; border-radius: 0.45rem; pointer-events: none; z-index: 1; }
 .cln-lines { position: absolute; inset: 0; pointer-events: none; }
 .cln-lines i { position: absolute; display: block; background: rgba(37, 35, 31, 0.08); }
 .cln-now { position: absolute; z-index: 6; pointer-events: none; background: var(--cln-now); }
@@ -87,14 +90,14 @@ body.mobile-mode .cln-rows .cln-name { padding-left: 0.6rem; }
 .cln-cols { position: relative; flex: 1 1 auto; display: grid; grid-template-columns: repeat(var(--cln-cols), minmax(0, 1fr)); margin: 0.5rem 0; }
 .cln-split .cln-lines i { left: 0; right: 0; height: 1px; }
 .cln-col { position: relative; border-left: 1px solid rgba(37, 35, 31, 0.06); margin-right: 3px; }
-.cln-ev-v { flex-direction: column; align-items: flex-start; justify-content: flex-start; padding: 0.2rem 0.35rem; gap: 0; }
+.cln-ev-v { container-type: inline-size; flex-direction: column; align-items: flex-start; justify-content: flex-start; padding: 0.2rem 0.35rem; gap: 0; }
 .cln-ev-v .cln-ev-t { max-width: 100%; }
 .cln-split .cln-now { left: 0; right: 0; height: 2px; margin-top: -1px; }
 .cln-split .cln-now::before { content: ''; position: absolute; left: -4px; top: -3px; width: 8px; height: 8px; border-radius: 9999px; background: var(--cln-now); }
 
 /* ---------- Week on tablet/PC: people × days ---------- */
-.cln-week { display: grid; min-width: max-content; width: 100%; }
-.cln-week-split { min-width: 0; }
+.cln-week { display: grid; width: 100%; flex: 1 0 auto; } /* fills the calendar down to the bottom (since 1.185.1) */
+.cln-weekwrap .cln-scroll { display: flex; flex-direction: column; }
 .cln-wcorner { position: sticky; top: 0; left: 0; z-index: 9; background: var(--c-paper); border-bottom: 1px solid rgba(37, 35, 31, 0.08); }
 .cln-dayhead { position: sticky; top: 0; z-index: 8; display: flex; align-items: baseline; justify-content: center; gap: 0.3rem; padding: 0.45rem 0.3rem; background: var(--c-paper); border-bottom: 1px solid rgba(37, 35, 31, 0.08); border-left: 1px solid rgba(37, 35, 31, 0.06); color: rgba(37, 35, 31, 0.7); }
 .cln-week-split .cln-dayhead { position: sticky; left: 0; top: auto; z-index: 7; flex-direction: column; align-items: center; justify-content: flex-start; border-left: 0; border-right: 1px solid rgba(37, 35, 31, 0.08); }
@@ -134,3 +137,58 @@ html.dark .cln-dayhead.is-today .cln-dayhead-n { background: var(--dk-gold, #E9C
 html.dark .cln-wcell.is-today { background: rgba(233, 196, 106, 0.05); }
 html.dark .cln-row, html.dark .cln-wcell, html.dark .cln-wname, html.dark .cln-dayhead, html.dark .cln-axis, html.dark .cln-shead, html.dark .cln-sday,
 html.dark .cln-allday, html.dark .cln-col, html.dark .cln-colhead, html.dark .cln-colday, html.dark .cln-rows .cln-name, html.dark .cln-wcorner { border-color: rgba(255, 255, 255, 0.08); }
+
+/* ---------- Meals of the calendar (since 1.185.1, js/kalenderansicht.js calMeal…): blue bars docked at the bottom ----------
+   The block of the day view sits at the bottom of the calendar and grows upwards up to two bars; more scroll. */
+.cal-meals { flex: 0 0 auto; margin-top: auto; border-top: 1px solid rgba(37, 35, 31, 0.1); padding: 0.55rem 1rem 0.7rem; --cal-meal-h: 2.75rem; }
+.cal-meals-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.4rem; }
+.cal-meals-head h3 { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; color: rgba(37, 35, 31, 0.4); }
+.cal-meals-add { font-size: 0.72rem; color: rgba(37, 35, 31, 0.45); border: 1px dashed rgba(37, 35, 31, 0.22); border-radius: 9999px; padding: 0.15rem 0.65rem; transition: color 0.15s, border-color 0.15s; }
+.cal-meals-add:hover { color: var(--c-pine); border-color: var(--c-pine); }
+.cal-meals-list { display: flex; flex-direction: column; gap: 0.35rem; overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y proximity;
+  max-height: calc(var(--cal-meal-h) * 2 + 0.35rem); }
+/* more than two meals: room below the last one, so that also the last meal of the day can stand on top */
+.cal-meals-list.is-long { padding-bottom: calc(var(--cal-meal-h) + 0.35rem); }
+.cal-meals-list.is-cell.is-long { padding-bottom: calc(var(--cal-meal-h) + 0.3rem); }
+.cal-meals-empty { font-size: 0.85rem; font-style: italic; color: rgba(37, 35, 31, 0.3); }
+.cal-meal { position: relative; flex: 0 0 var(--cal-meal-h); height: var(--cal-meal-h); display: flex; align-items: center; gap: 0.55rem; padding: 0 2rem 0 0.45rem; border-radius: 0.7rem;
+  background: var(--c-pine); color: #fff; scroll-snap-align: start; cursor: grab; user-select: none; -webkit-user-select: none; }
+.cal-meal:active { cursor: grabbing; }
+/* the icon on a light round badge: readable whatever colour the emoji has */
+.cal-meal-ico { flex: 0 0 auto; width: 1.9rem; height: 1.9rem; border-radius: 9999px; background: rgba(255, 255, 255, 0.92); color: var(--c-pine); display: grid; place-items: center; font-size: 1rem; line-height: 1; }
+.cal-meal-txt { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
+.cal-meal-txt small { font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.7; }
+.cal-meal-txt b { font-weight: 600; font-size: 0.88rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cal-meal-del { position: absolute; top: 50%; right: 0.4rem; transform: translateY(-50%); width: 1.25rem; height: 1.25rem; border-radius: 9999px; background: rgba(255, 255, 255, 0.9); color: rgba(37, 35, 31, 0.7);
+  font-size: 0.8rem; line-height: 1; display: grid; place-items: center; opacity: 0; transition: opacity 0.15s; }
+.cal-meal:hover .cal-meal-del, .cal-meal:focus-within .cal-meal-del { opacity: 1; }
+@media (hover: none) { .cal-meal-del { opacity: 0.85; } }
+/* cells of the week grids: smaller bars, two visible */
+.cal-meals-cell { --cal-meal-h: 1.9rem; display: flex; flex-direction: column; gap: 0.35rem; padding: 0.4rem 0.5rem; min-width: 0; }
+.cal-meals-list.is-cell { gap: 0.3rem; max-height: calc(var(--cal-meal-h) * 2 + 0.3rem); }
+.cal-meal.is-small { gap: 0.35rem; padding: 0 1.5rem 0 0.25rem; border-radius: 0.55rem; }
+.cal-meal.is-small .cal-meal-ico { width: 1.4rem; height: 1.4rem; font-size: 0.75rem; }
+.cal-meal.is-small .cal-meal-txt b { font-size: 0.72rem; }
+.cal-meal.is-small .cal-meal-del { width: 1rem; height: 1rem; font-size: 0.7rem; right: 0.25rem; }
+.cal-meals-add.is-cell { border-radius: 0.55rem; padding: 0.3rem 0; text-align: center; font-size: 0.66rem; }
+.cln-wmeal { padding: 0.4rem; }
+.cln-wmeal-head .cln-ava { font-size: 0.8rem; }
+.cln-wmeal-head .cln-name-t { font-size: 0.72rem; }
+html.dark .cal-meals { border-color: rgba(255, 255, 255, 0.08); }
+html.dark .cal-meals-head h3, html.dark .cal-meals-empty { color: rgba(237, 234, 226, 0.45); }
+html.dark .cal-meals-add { color: rgba(237, 234, 226, 0.55); border-color: rgba(255, 255, 255, 0.18); }
+html.dark .cal-meals-add:hover { color: var(--dk-gold, #E9C46A); border-color: var(--dk-gold, #E9C46A); }
+html.dark .cal-meal { background: #2C5566; }
+html.dark .cal-meal-ico { background: rgba(255, 255, 255, 0.88); color: #1F3F4C; }
+
+/* ---------- Event window: switch "New event | Date poll" and the number on "+" (since 1.185.1) ---------- */
+.ev-seg { display: flex; gap: 0.25rem; padding: 0.25rem; border-radius: 9999px; background: rgba(37, 35, 31, 0.05); }
+.ev-seg.hidden, .ev-seg.pa-off { display: none; }
+.ev-seg-btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; padding: 0.45rem 0.6rem; border-radius: 9999px; font-size: 0.82rem; color: rgba(37, 35, 31, 0.6); transition: background 0.15s, color 0.15s; }
+.ev-seg-btn.is-on { background: var(--c-pine); color: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+.ev-seg-badge, .cal-add-badge { min-width: 16px; height: 16px; border-radius: 8px; background: #B5543C; color: #fff; font-size: 10px; line-height: 16px; text-align: center; padding: 0 3px; }
+.cal-add-badge { position: absolute; top: -4px; right: -4px; }
+.ev-seg-badge.hidden, .cal-add-badge.hidden, .cal-add-badge.pa-off { display: none; }
+html.dark .ev-seg { background: rgba(255, 255, 255, 0.06); }
+html.dark .ev-seg-btn { color: rgba(237, 234, 226, 0.65); }
+html.dark .ev-seg-btn.is-on { background: var(--dk-gold, #E9C46A); color: #242320; }

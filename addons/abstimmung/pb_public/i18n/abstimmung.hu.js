@@ -28,5 +28,8 @@ window.PINN_I18N && window.PINN_I18N.addKeys("hu", {
   "poll.what": "Miről van szó?",
   "poll.whatPh": "pl. grillest",
   "poll.who": "Ki szavazzon?",
-  "poll.yes": "Igen"
+  "poll.yes": "Igen",
+  "poll.err.dates": "Adj meg legalább két időpontot.",
+  "poll.err.title": "Add meg, miről van szó.",
+  "poll.err.who": "Válassz legalább két személyt."
 });

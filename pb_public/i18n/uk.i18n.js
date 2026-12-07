@@ -5664,5 +5664,18 @@ window.PINN_I18N && window.PINN_I18N.keys("uk", {
   "wx.whatWearToday": "Що вдягти сьогодні",
   "wx.wind": "Вітер",
   "wx.winterJacket": "Зимова куртка",
-  "wx.yearsN": {"one":"{n} рік","few":"{n} роки","many":"{n} років"}
+  "wx.yearsN": {"one":"{n} рік","few":"{n} роки","many":"{n} років"},
+  "zr.clear": "Очистити",
+  "zr.date": "Дата",
+  "zr.dateTime": "Дата і час",
+  "zr.day": "День",
+  "zr.hour": "Година",
+  "zr.invalid": "Введіть так: {example}",
+  "zr.minute": "Хвилина",
+  "zr.month": "Місяць",
+  "zr.now": "Зараз",
+  "zr.ok": "ОК",
+  "zr.time": "Час",
+  "zr.typeHint": "Введіть значення",
+  "zr.year": "Рік"
 });

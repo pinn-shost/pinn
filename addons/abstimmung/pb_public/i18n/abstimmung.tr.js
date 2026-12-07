@@ -28,5 +28,8 @@ window.PINN_I18N && window.PINN_I18N.addKeys("tr", {
   "poll.what": "Konu nedir?",
   "poll.whatPh": "örn. mangal akşamı",
   "poll.who": "Kim oy versin?",
-  "poll.yes": "Evet"
+  "poll.yes": "Evet",
+  "poll.err.dates": "Lütfen en az iki tarih girin.",
+  "poll.err.title": "Lütfen konuyu yazın.",
+  "poll.err.who": "Lütfen en az iki kişi seçin."
 });

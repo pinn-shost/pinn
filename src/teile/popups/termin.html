@@ -2,6 +2,13 @@
 <div id="addEventModal" class="hidden fixed inset-0 bg-ink/30 backdrop-blur-sm z-[200] grid place-items-center p-6">
   <div class="bg-white rounded-2xl p-6 w-full max-w-md max-h-[90vh] overflow-y-auto fade-in">
     <h3 id="addEventModalTitle" class="font-serif text-lg mb-4">New event</h3>
+    <!-- since 1.185.1: switch "New event | Date poll" – the date polls of the add-on "abstimmung" live in this window -->
+    <div id="addEventSeg" data-addon-only="abstimmung" class="ev-seg mb-4" role="tablist">
+      <button type="button" data-evseg="event" data-tk="event.new" class="ev-seg-btn is-on" role="tab">New event</button>
+      <button type="button" data-evseg="poll" class="ev-seg-btn" role="tab"><span data-tk="poll.title">Date poll</span><span id="addEventSegBadge" class="ev-seg-badge hidden"></span></button>
+    </div>
+    <div id="addEventPollPane" data-addon-only="abstimmung" data-snap-skip class="hidden"></div>
+    <div id="addEventFormPane">
 
     <label data-tk="common.title" class="block text-xs uppercase tracking-wide text-ink/40 mb-1">Title</label>
     <input id="eventTitleInput" class="w-full rounded-lg border border-ink/15 px-3 py-2 text-sm mb-3" data-tk-attr="placeholder:event.titlePlaceholder" placeholder="e.g. dentist" />
@@ -90,6 +97,7 @@
     <div class="flex justify-end gap-2">
       <button data-tk="common.cancel" id="cancelAddEvent" class="px-3 py-2 rounded-lg text-sm text-ink/60 hover:text-ink">Cancel</button>
       <button id="saveAddEvent" class="px-4 py-2 rounded-lg bg-pine text-white text-sm font-medium hover:bg-pine/90">Create in calendar</button>
+    </div>
     </div>
   </div>
 </div>

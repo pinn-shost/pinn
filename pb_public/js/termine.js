@@ -157,9 +157,30 @@ function fillEventForm(data) {
   document.getElementById('addEventStatus').textContent = '';
 }
 
+// Switch at the top of the event window (since 1.185.1): "New event" or "Date poll". The poll side is filled by the add-on
+// "abstimmung" (service calendar.pollPane); without the add-on the switch is hidden (data-addon-only).
+function evSegSet(mode) {
+  const poll = mode === 'poll' && !document.getElementById('addEventSeg').classList.contains('pa-off');
+  document.querySelectorAll('#addEventSeg [data-evseg]').forEach(b => {
+    const on = b.dataset.evseg === (poll ? 'poll' : 'event');
+    b.classList.toggle('is-on', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  document.getElementById('addEventFormPane').classList.toggle('hidden', poll);
+  const pane = document.getElementById('addEventPollPane');
+  pane.classList.toggle('hidden', !poll);
+  document.getElementById('addEventModalTitle').textContent = tk(poll ? 'poll.title' : (editingEventHref ? 'event.edit' : 'event.new'));
+  if (poll && typeof paCall === 'function') paCall('calendar.pollPane', pane);
+}
+document.getElementById('addEventSeg').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-evseg]');
+  if (b) evSegSet(b.dataset.evseg);
+});
 function openAddEventModal() {
   editingEventHref = null;
   editingEventUid = null;
+  document.getElementById('addEventSeg').classList.remove('hidden');
+  evSegSet('event');
   document.getElementById('addEventModalTitle').textContent = tk('event.new');
   document.getElementById('saveAddEvent').textContent = tk('event.createInCalendar');
   const d = new Date(); d.setDate(d.getDate() + dayOffset);
@@ -233,11 +254,9 @@ function parseRawEventForEdit(icsText) {
       result.endDate = `${dEnd.getFullYear()}-${pad(dEnd.getMonth() + 1)}-${pad(dEnd.getDate())}`;
     }
   }
-  const assignMatch = result.notes.match(/Zugewiesen:\s*(.+)/);
-  if (assignMatch) {
-    const names = assignMatch[1].split(',').map(n => n.trim().toLowerCase()).filter(Boolean);
-    result.assigneeIds = members.filter(m => names.includes(memberLabelRaw(m).toLowerCase()) || names.includes(m.name.toLowerCase())).map(m => m.id);
-    result.notes = result.notes.replace(/\n*Zugewiesen:\s*.+/, '').trim();
+  if (parseAssignLine(result.notes).found) {
+    result.assigneeIds = membersOfAssignLine(result.notes).map(m => m.id);
+    result.notes = stripAssignedLine(result.notes);
   }
   return result;
 }
@@ -250,6 +269,8 @@ async function openEditEventModal(ev) {
     return;
   }
   closeEventDetail();
+  evSegSet('event');
+  document.getElementById('addEventSeg').classList.add('hidden'); // no date poll while an event is edited
   document.getElementById('addEventModalTitle').textContent = tk('event.loading');
   document.getElementById('saveAddEvent').disabled = true;
   document.getElementById('addEventModal').classList.remove('hidden');
@@ -291,7 +312,7 @@ document.getElementById('saveAddEvent').addEventListener('click', async () => {
   let notes = document.getElementById('eventNotesInput').value.trim();
   if (pendingEventAssignees.length) {
     const names = pendingEventAssignees.map(id => memberLabelRaw(memberById(id))).filter(Boolean);
-    if (names.length) notes = (notes ? notes + '\n\n' : '') + 'Zugewiesen: ' + names.join(', ');
+    if (names.length) notes = (notes ? notes + '\n\n' : '') + buildAssignLine(names);
   }
 
   const payload = {

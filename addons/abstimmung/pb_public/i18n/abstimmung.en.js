@@ -28,5 +28,8 @@ window.PINN_I18N && window.PINN_I18N.addKeys("en", {
   "poll.what": "What is it about?",
   "poll.whatPh": "e.g. barbecue night",
   "poll.who": "Who should vote?",
-  "poll.yes": "Yes"
+  "poll.yes": "Yes",
+  "poll.err.dates": "Please enter at least two dates.",
+  "poll.err.title": "Please say what it is about.",
+  "poll.err.who": "Please choose at least two people."
 });

@@ -14,8 +14,9 @@ const modalOpenSnapshots = {};
 function snapshotModalFields(modalId) {
   const modal = document.getElementById(modalId);
   if (!modal) return '';
-  const els = modal.querySelectorAll('input, textarea, select');
-  return Array.from(els).map(el => {
+  // parts marked data-snap-skip keep their own state (e.g. the date polls inside the event window, since 1.185.1)
+  const els = Array.from(modal.querySelectorAll('input, textarea, select')).filter(el => !el.closest('[data-snap-skip]'));
+  return els.map(el => {
     if (el.type === 'checkbox' || el.type === 'radio') return el.checked ? '1' : '0';
     return el.value;
   }).join('§');
@@ -54,6 +55,7 @@ function isPopupOverlay(el) {
     && el.id !== 'appRoot' && !el.classList.contains('hidden');
 }
 function resetPopupScroll(overlay) {
+  if (overlay.hasAttribute('data-keep-scroll')) return; // e.g. the time wheel (js/zeitrad.js) keeps its own positions
   if (overlay.scrollTop) overlay.scrollTop = 0;
   overlay.querySelectorAll('*').forEach(el => { if (el.scrollTop) el.scrollTop = 0; });
 }

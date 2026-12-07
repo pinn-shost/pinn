@@ -5680,5 +5680,18 @@ window.PINN_I18N && window.PINN_I18N.keys("sv", {
   "wx.whatWearToday": "Vad du ska ha på dig i dag",
   "wx.wind": "Vind",
   "wx.winterJacket": "Vinterjacka",
-  "wx.yearsN": {"one":"{n} år","other":"{n} år"}
+  "wx.yearsN": {"one":"{n} år","other":"{n} år"},
+  "zr.clear": "Rensa",
+  "zr.date": "Datum",
+  "zr.dateTime": "Datum och tid",
+  "zr.day": "Dag",
+  "zr.hour": "Timme",
+  "zr.invalid": "Skriv så här: {example}",
+  "zr.minute": "Minut",
+  "zr.month": "Månad",
+  "zr.now": "Nu",
+  "zr.ok": "OK",
+  "zr.time": "Tid",
+  "zr.typeHint": "Skriv värdet",
+  "zr.year": "År"
 });

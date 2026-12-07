@@ -5682,5 +5682,18 @@ window.PINN_I18N && window.PINN_I18N.keys("en", {
   "wx.whatWearToday": "What to wear today",
   "wx.wind": "Wind",
   "wx.winterJacket": "Winter jacket",
-  "wx.yearsN": {"one":"{n} year","other":"{n} years"}
+  "wx.yearsN": {"one":"{n} year","other":"{n} years"},
+  "zr.clear": "Clear",
+  "zr.date": "Date",
+  "zr.dateTime": "Date and time",
+  "zr.day": "Day",
+  "zr.hour": "Hour",
+  "zr.invalid": "Please type it like this: {example}",
+  "zr.minute": "Minute",
+  "zr.month": "Month",
+  "zr.now": "Now",
+  "zr.ok": "OK",
+  "zr.time": "Time",
+  "zr.typeHint": "Type the value",
+  "zr.year": "Year"
 });

@@ -5682,5 +5682,18 @@ window.PINN_I18N && window.PINN_I18N.keys("de", {
   "wx.whatWearToday": "Heute anziehen",
   "wx.wind": "Wind",
   "wx.winterJacket": "Winterjacke",
-  "wx.yearsN": {"one":"{n} Jahr","other":"{n} Jahre"}
+  "wx.yearsN": {"one":"{n} Jahr","other":"{n} Jahre"},
+  "zr.clear": "Leeren",
+  "zr.date": "Datum",
+  "zr.dateTime": "Datum und Uhrzeit",
+  "zr.day": "Tag",
+  "zr.hour": "Stunde",
+  "zr.invalid": "Bitte so eingeben: {example}",
+  "zr.minute": "Minute",
+  "zr.month": "Monat",
+  "zr.now": "Jetzt",
+  "zr.ok": "OK",
+  "zr.time": "Uhrzeit",
+  "zr.typeHint": "Wert eintippen",
+  "zr.year": "Jahr"
 });

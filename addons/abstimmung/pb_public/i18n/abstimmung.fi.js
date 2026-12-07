@@ -28,5 +28,8 @@ window.PINN_I18N && window.PINN_I18N.addKeys("fi", {
   "poll.what": "Mistä on kyse?",
   "poll.whatPh": "esim. grilli-ilta",
   "poll.who": "Kenen pitää äänestää?",
-  "poll.yes": "Kyllä"
+  "poll.yes": "Kyllä",
+  "poll.err.dates": "Anna vähintään kaksi päivämäärää.",
+  "poll.err.title": "Kerro, mistä on kyse.",
+  "poll.err.who": "Valitse vähintään kaksi henkilöä."
 });

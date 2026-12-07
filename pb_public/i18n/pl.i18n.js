@@ -5684,5 +5684,18 @@ window.PINN_I18N && window.PINN_I18N.keys("pl", {
   "wx.whatWearToday": "Co dziś ubrać",
   "wx.wind": "Wiatr",
   "wx.winterJacket": "Kurtka zimowa",
-  "wx.yearsN": {"one":"{n} rok","few":"{n} lata","many":"{n} lat"}
+  "wx.yearsN": {"one":"{n} rok","few":"{n} lata","many":"{n} lat"},
+  "zr.clear": "Wyczyść",
+  "zr.date": "Data",
+  "zr.dateTime": "Data i godzina",
+  "zr.day": "Dzień",
+  "zr.hour": "Godzina",
+  "zr.invalid": "Wpisz tak: {example}",
+  "zr.minute": "Minuta",
+  "zr.month": "Miesiąc",
+  "zr.now": "Teraz",
+  "zr.ok": "OK",
+  "zr.time": "Godzina",
+  "zr.typeHint": "Wpisz wartość",
+  "zr.year": "Rok"
 });

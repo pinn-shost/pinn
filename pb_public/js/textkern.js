@@ -134,8 +134,51 @@
     });
   }
 
+  // The line that tells whom an appointment or a task belongs to ("Zugewiesen: Mia, Lena" – since 1.185.1 in the
+  // language of the person who saves it; it is also visible in iCloud/Google). Every language is read, the old German
+  // line too. [label, word for "everyone"] per language.
+  var ASSIGN = {
+    de: ['Zugewiesen', 'Alle'], en: ['Assigned', 'Everyone'], es: ['Asignado', 'Todos'], fr: ['Attribué', 'Tous'],
+    it: ['Assegnato', 'Tutti'], pt: ['Atribuído', 'Todos'], zh: ['分配给', '所有人'], ja: ['担当', '全員'],
+    ko: ['담당', '모두'], ru: ['Назначено', 'Все'], nl: ['Toegewezen', 'Iedereen'], tr: ['Atanan', 'Herkes'],
+    pl: ['Przypisano', 'Wszyscy'], uk: ['Призначено', 'Усі'], cs: ['Přiřazeno', 'Všichni'], sv: ['Tilldelad', 'Alla'],
+    da: ['Tildelt', 'Alle'], nb: ['Tildelt', 'Alle'], fi: ['Vastuussa', 'Kaikki'], hu: ['Felelős', 'Mindenki']
+  };
+  var ASSIGN_LABELS = [], ASSIGN_ALL = [];
+  for (var al in ASSIGN) {
+    if (!Object.prototype.hasOwnProperty.call(ASSIGN, al)) continue;
+    if (ASSIGN_LABELS.indexOf(ASSIGN[al][0]) < 0) ASSIGN_LABELS.push(ASSIGN[al][0]);
+    if (ASSIGN_ALL.indexOf(ASSIGN[al][1].toLowerCase()) < 0) ASSIGN_ALL.push(ASSIGN[al][1].toLowerCase());
+  }
+  // one line, at the start of a line: "<label>: names" (also with the full-width colon)
+  var ASSIGN_RE = new RegExp('(?:^|\\n)[ \\t]*(?:' + ASSIGN_LABELS.join('|') + ')[ \\t]*[:\\uFF1A][ \\t]*([^\\n]+)', 'i');
+  var ASSIGN_STRIP = new RegExp('\\n*[ \\t]*(?:' + ASSIGN_LABELS.join('|') + ')[ \\t]*[:\\uFF1A][^\\n]*', 'i');
+  var assign = {
+    WORDS: ASSIGN,
+    // "<label>: names" in a language; names = list of labels, null/empty = everyone
+    line: function (lang, names) {
+      var w = ASSIGN[base(lang)] || ASSIGN.de;
+      return w[0] + ': ' + (names && names.length ? names.join(', ') : w[1]);
+    },
+    // { found, all, names (lower case) } of a text
+    parse: function (text) {
+      var m = String(text || '').match(ASSIGN_RE);
+      if (!m) return { found: false, all: false, names: [] };
+      var names = [];
+      var parts = m[1].split(/[,\uFF0C\u3001]/);
+      for (var i = 0; i < parts.length; i++) { var n = parts[i].replace(/^\s+|\s+$/g, '').toLowerCase(); if (n) names.push(n); }
+      var all = false;
+      for (var j = 0; j < names.length; j++) if (ASSIGN_ALL.indexOf(names[j]) >= 0) all = true;
+      return { found: true, all: all, names: names, raw: m[1] };
+    },
+    isAllWord: function (name) { return ASSIGN_ALL.indexOf(String(name || '').replace(/^\s+|\s+$/g, '').toLowerCase()) >= 0; },
+    // the text without the line
+    strip: function (text) { return String(text || '').replace(ASSIGN_STRIP, '').replace(/^\s+|\s+$/g, ''); }
+  };
+
   var api = {
     RULES: RULES,
+    assign: assign,
     FORMS: FORMS,
     forms: function (lang) { return (FORMS[base(lang)] || ['other']).slice(); },
     plural: plural,

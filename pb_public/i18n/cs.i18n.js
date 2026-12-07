@@ -5687,5 +5687,18 @@ window.PINN_I18N && window.PINN_I18N.keys("cs", {
   "wx.whatWearToday": "Co si dnes obléct",
   "wx.wind": "Vítr",
   "wx.winterJacket": "Zimní bunda",
-  "wx.yearsN": {"one":"{n} rok","few":"{n} roky","other":"{n} let"}
+  "wx.yearsN": {"one":"{n} rok","few":"{n} roky","other":"{n} let"},
+  "zr.clear": "Vymazat",
+  "zr.date": "Datum",
+  "zr.dateTime": "Datum a čas",
+  "zr.day": "Den",
+  "zr.hour": "Hodina",
+  "zr.invalid": "Zadejte takto: {example}",
+  "zr.minute": "Minuta",
+  "zr.month": "Měsíc",
+  "zr.now": "Teď",
+  "zr.ok": "OK",
+  "zr.time": "Čas",
+  "zr.typeHint": "Zadejte hodnotu",
+  "zr.year": "Rok"
 });

@@ -5702,5 +5702,18 @@ window.PINN_I18N && window.PINN_I18N.keys("ru", {
   "wx.whatWearToday": "Что надеть сегодня",
   "wx.wind": "Ветер",
   "wx.winterJacket": "Зимняя куртка",
-  "wx.yearsN": {"one":"{n} год","few":"{n} года","many":"{n} лет","other":"{n} года"}
+  "wx.yearsN": {"one":"{n} год","few":"{n} года","many":"{n} лет","other":"{n} года"},
+  "zr.clear": "Очистить",
+  "zr.date": "Дата",
+  "zr.dateTime": "Дата и время",
+  "zr.day": "День",
+  "zr.hour": "Час",
+  "zr.invalid": "Введите так: {example}",
+  "zr.minute": "Минута",
+  "zr.month": "Месяц",
+  "zr.now": "Сейчас",
+  "zr.ok": "ОК",
+  "zr.time": "Время",
+  "zr.typeHint": "Введите значение",
+  "zr.year": "Год"
 });

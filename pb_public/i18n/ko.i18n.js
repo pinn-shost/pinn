@@ -5681,5 +5681,18 @@ window.PINN_I18N && window.PINN_I18N.keys("ko", {
   "wx.whatWearToday": "오늘 입을 옷",
   "wx.wind": "바람",
   "wx.winterJacket": "겨울 재킷",
-  "wx.yearsN": {"other":"{n}년"}
+  "wx.yearsN": {"other":"{n}년"},
+  "zr.clear": "지우기",
+  "zr.date": "날짜",
+  "zr.dateTime": "날짜와 시간",
+  "zr.day": "일",
+  "zr.hour": "시",
+  "zr.invalid": "이렇게 입력해 주세요: {example}",
+  "zr.minute": "분",
+  "zr.month": "월",
+  "zr.now": "지금",
+  "zr.ok": "확인",
+  "zr.time": "시간",
+  "zr.typeHint": "값 입력",
+  "zr.year": "년"
 });

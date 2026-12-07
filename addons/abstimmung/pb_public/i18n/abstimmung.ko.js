@@ -28,5 +28,8 @@ window.PINN_I18N && window.PINN_I18N.addKeys("ko", {
   "poll.what": "무슨 일정인가요?",
   "poll.whatPh": "예: 바비큐 모임",
   "poll.who": "누가 투표할까요?",
-  "poll.yes": "예"
+  "poll.yes": "예",
+  "poll.err.dates": "날짜를 두 개 이상 입력해 주세요.",
+  "poll.err.title": "무엇에 관한 것인지 입력해 주세요.",
+  "poll.err.who": "두 명 이상 선택해 주세요."
 });

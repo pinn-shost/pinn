@@ -5682,5 +5682,18 @@ window.PINN_I18N && window.PINN_I18N.keys("tr", {
   "wx.whatWearToday": "Bugün ne giymeli",
   "wx.wind": "Rüzgâr",
   "wx.winterJacket": "Kışlık mont",
-  "wx.yearsN": {"one":"{n} yıl","other":"{n} yıl"}
+  "wx.yearsN": {"one":"{n} yıl","other":"{n} yıl"},
+  "zr.clear": "Temizle",
+  "zr.date": "Tarih",
+  "zr.dateTime": "Tarih ve saat",
+  "zr.day": "Gün",
+  "zr.hour": "Saat",
+  "zr.invalid": "Lütfen şöyle yazın: {example}",
+  "zr.minute": "Dakika",
+  "zr.month": "Ay",
+  "zr.now": "Şimdi",
+  "zr.ok": "Tamam",
+  "zr.time": "Saat",
+  "zr.typeHint": "Değeri yazın",
+  "zr.year": "Yıl"
 });

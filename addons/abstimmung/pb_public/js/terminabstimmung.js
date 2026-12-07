@@ -1,7 +1,8 @@
-/* pinn. add-on "Date polls" (js/terminabstimmung.js, add-on 1.0.0 – since pinn. 1.176.0; from 1.163.0 to 1.175 part of the core)
+/* pinn. add-on "Date polls" (js/terminabstimmung.js, add-on 1.0.1 – since pinn. 1.176.0; from 1.163.0 to 1.175 part of the core)
    Classic script, loaded by pinn. after the start (js/erweiterungen.js) – after its texts i18n/abstimmung.<language>.js.
-   Shares the global scope with pinn. The button 📊 next to "+ Event" in the calendar (src/teile/seiten/kalender.html of pinn., marked
-   data-addon-only="abstimmung") opens the list of polls. Somebody suggests several dates, everybody answers per date with
+   Shares the global scope with pinn. Since 1.0.1 (pinn. 1.185.1) the polls live in the window "+ Event" of pinn.: its switch
+   "New event | Date poll" (#addEventSeg, marked data-addon-only="abstimmung") shows the pane #addEventPollPane, which this add-on fills
+   (service "calendar.pollPane") with the list of polls or the editor of a new one; there is no button and no popup of its own any more. Somebody suggests several dates, everybody answers per date with
    yes / maybe / no, the creator picks the winner and puts it into the calendar with one tap (the event form opens already filled in).
    Data: the family data key "eventPolls" (area "abstimmung", pb_hooks/pinn-bereiche.js) – declared, loaded and saved by pinn. itself
    (js/zustand.js), so switching the add-on off only hides it. One poll:
@@ -10,12 +11,13 @@
        calendar: true once it was put into the calendar, by (user ID), byMember (member ID), created }
    Push messages (new poll, everybody answered, date decided) are sent by the server (pb_hooks/abstimmung.pb.js + pinn-abstimmung.js of
    the add-on) when the app calls /api/pinn/abstimmung/push after saving – the server reads the poll from the saved family data.
-   The number on the button follows every redraw of the calendar (service "calendar.rendered", asked by pinn. with
-   pinnAddon.callAll). What pinn. provides for it: see COMPATIBILITY.md. */
+   The number of polls waiting for an answer stands on "+" (#calAddBadge) and on the switch (#addEventSegBadge) and follows every
+   redraw of the calendar (service "calendar.rendered", asked by pinn. with pinnAddon.callAll). What pinn. provides for it: see COMPATIBILITY.md. */
 
 var POLL_MAX_OPTIONS = 8;
 var POLL_KEEP_DAYS = 21;     // decided polls stay in the list this long after their date
 var pollEditing = '';
+var pollView = 'list';      // what the pane shows: 'list' or 'edit'
 
 function pollMeId() { const m = currentMember(); return m ? m.id : ''; }
 function pollById(id) { return eventPolls.find(p => p.id === id) || null; }
@@ -72,8 +74,7 @@ function pollSave(list) {
   eventPolls = list;
   persistState();
   pollUpdateBadge();
-  const m = document.getElementById('pollModal');
-  if (m && !m.classList.contains('hidden')) pollRenderList();
+  if (pollPaneOpen() && pollView === 'list') pollRenderList();
 }
 // Ask the server for the push message after the poll was saved (the server reads the saved poll itself)
 async function pollPush(pollId, kind) {
@@ -86,82 +87,77 @@ async function pollPush(pollId, kind) {
   } catch (e) { /* no push – the poll itself is saved anyway */ }
 }
 
-/* ---------- Button with badge ---------- */
+/* ---------- Number of open polls on "+" and on the switch of the event window ---------- */
 function pollUpdateBadge() {
-  const b = document.getElementById('pollOpenBadge');
-  if (!b) return;
   const n = pollWaitingForMe().length;
-  b.textContent = n > 9 ? '9+' : String(n);
-  b.classList.toggle('hidden', !n);
+  ['calAddBadge', 'addEventSegBadge'].forEach(id => {
+    const b = document.getElementById(id);
+    if (!b) return;
+    b.textContent = n > 9 ? '9+' : String(n);
+    b.classList.toggle('hidden', !n);
+  });
 }
 
-/* ---------- List popup ---------- */
-function pollEnsureModal() {
-  if (document.getElementById('pollModal')) return;
-  const wrap = document.createElement('div');
-  wrap.innerHTML = `<div id="pollModal" class="hidden fixed inset-0 bg-ink/30 backdrop-blur-sm z-[320] grid place-items-center p-4 sm:p-6">
-    <div class="relative bg-white rounded-2xl shadow-xl max-w-lg w-full p-5 max-h-[90vh] overflow-y-auto fade-in">
-      <button id="pollCloseBtn" type="button" class="absolute top-3 right-3 w-7 h-7 rounded-full text-ink/40 hover:text-ink hover:bg-ink/5 transition grid place-items-center text-lg leading-none select-none" aria-label="${escapeHtml(tk('common.close'))}">×</button>
-      <div class="flex items-center justify-between gap-3 mb-1 pr-6">
-        <h3 class="font-serif text-lg">${escapeHtml(tk('poll.title'))}</h3>
-        <button id="pollNewBtn" type="button" class="px-3 py-1.5 rounded-lg bg-pine text-white text-xs font-medium transition whitespace-nowrap">${escapeHtml(tk('poll.new'))}</button>
-      </div>
-      <p class="text-xs text-ink/50 mb-4">${escapeHtml(tk('poll.intro'))}</p>
-      <div id="pollList"></div>
-    </div></div>
-    <div id="pollEditModal" class="hidden fixed inset-0 bg-ink/30 backdrop-blur-sm z-[330] grid place-items-center p-4 sm:p-6">
-    <div class="relative bg-white rounded-2xl shadow-xl max-w-md w-full p-5 max-h-[90vh] overflow-y-auto fade-in">
-      <button id="pollEditCloseBtn" type="button" class="absolute top-3 right-3 w-7 h-7 rounded-full text-ink/40 hover:text-ink hover:bg-ink/5 transition grid place-items-center text-lg leading-none select-none" aria-label="${escapeHtml(tk('common.close'))}">×</button>
-      <h3 id="pollEditTitle" class="font-serif text-lg mb-4 pr-6"></h3>
-      <label class="block text-xs uppercase tracking-wide text-ink/40 mb-1" for="pollTitleInput">${escapeHtml(tk('poll.what'))}</label>
-      <input id="pollTitleInput" type="text" maxlength="120" autocomplete="off" placeholder="${escapeHtml(tk('poll.whatPh'))}" class="w-full rounded-lg border border-ink/15 px-2.5 py-2 text-sm mb-3" />
-      <label class="block text-xs uppercase tracking-wide text-ink/40 mb-1" for="pollPlaceInput">${escapeHtml(tk('event.location'))}</label>
-      <input id="pollPlaceInput" type="text" maxlength="120" autocomplete="off" class="w-full rounded-lg border border-ink/15 px-2.5 py-2 text-sm mb-3" />
-      <div class="text-xs uppercase tracking-wide text-ink/40 mb-1">${escapeHtml(tk('poll.dates'))}</div>
-      <div id="pollOptRows" class="flex flex-col gap-2 mb-2"></div>
-      <button id="pollAddOptBtn" type="button" class="text-xs text-pine hover:underline mb-3">${escapeHtml(tk('poll.addDate'))}</button>
-      <label class="block text-xs uppercase tracking-wide text-ink/40 mb-1" for="pollNoteInput">${escapeHtml(tk('event.notes'))}</label>
-      <textarea id="pollNoteInput" rows="2" maxlength="400" class="w-full rounded-lg border border-ink/15 px-2.5 py-2 text-sm mb-3"></textarea>
-      <div class="text-xs uppercase tracking-wide text-ink/40 mb-1">${escapeHtml(tk('poll.who'))}</div>
-      <div id="pollWho" class="flex flex-wrap gap-1.5 mb-3"></div>
-      <p id="pollEditError" class="hidden text-xs text-red-500 mb-2"></p>
-      <div class="flex items-center justify-end gap-2 mt-4 pt-4 border-t border-ink/10">
-        <button id="pollEditCancelBtn" type="button" class="px-3 py-2 rounded-lg border border-ink/15 text-sm text-ink/60 hover:bg-ink/5 transition">${escapeHtml(tk('common.cancel'))}</button>
-        <button id="pollEditSaveBtn" type="button" class="px-4 py-2 rounded-lg bg-pine text-white text-sm font-medium transition">${escapeHtml(tk('poll.send'))}</button>
-      </div>
-    </div></div>`;
-  while (wrap.firstElementChild) document.body.appendChild(wrap.firstElementChild);
-  const byId = (id) => document.getElementById(id);
-  byId('pollCloseBtn').addEventListener('click', pollCloseList);
-  byId('pollModal').addEventListener('click', (e) => { if (e.target.id === 'pollModal') pollCloseList(); });
-  byId('pollNewBtn').addEventListener('click', () => pollOpenEditor());
-  byId('pollAddOptBtn').addEventListener('click', () => pollAddOptRow());
-  byId('pollEditCloseBtn').addEventListener('click', () => attemptCloseModal('pollEditModal', pollCloseEditor));
-  byId('pollEditCancelBtn').addEventListener('click', () => attemptCloseModal('pollEditModal', pollCloseEditor));
-  wireModalOutsideClick('pollEditModal', pollCloseEditor);
-  byId('pollEditSaveBtn').addEventListener('click', pollSaveEditor);
-  byId('pollWho').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-pollwho]');
-    if (b) b.classList.toggle('active');
-    if (b) pollStyleWho(b);
-  });
-  byId('pollOptRows').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-pollrm]');
-    if (b && byId('pollOptRows').children.length > 1) b.closest('[data-pollrow]').remove();
-  });
-  byId('pollList').addEventListener('click', pollListClick);
+/* ---------- Pane in the event window of pinn. ---------- */
+function pollPane() { return document.getElementById('addEventPollPane'); }
+function pollPaneOpen() {
+  const p = pollPane();
+  const m = document.getElementById('addEventModal');
+  return !!(p && m && !p.classList.contains('hidden') && !m.classList.contains('hidden'));
+}
+// Called by pinn. (service calendar.pollPane) whenever the switch shows "Date poll"
+function pollShowPane(pane) {
+  if (!pane) return;
+  if (!pane.dataset.pollWired) {
+    pane.dataset.pollWired = '1';
+    pane.addEventListener('click', pollPaneClick);
+  }
+  pollView = 'list';
+  pollRenderPane();
+}
+function pollRenderPane() {
+  const pane = pollPane();
+  if (!pane) return;
+  if (pollView === 'edit') return;
+  pane.innerHTML = `<div class="flex items-start justify-between gap-3 mb-3">
+      <p class="text-xs text-ink/50">${escapeHtml(tk('poll.intro'))}</p>
+      <button id="pollNewBtn" type="button" class="shrink-0 px-3 py-1.5 rounded-lg bg-pine text-white text-xs font-medium transition whitespace-nowrap">${escapeHtml(tk('poll.new'))}</button>
+    </div>
+    <div id="pollList"></div>
+    <div class="flex justify-end mt-2"><button type="button" data-poll-close class="px-3 py-2 rounded-lg text-sm text-ink/60 hover:text-ink">${escapeHtml(tk('common.close'))}</button></div>`;
+  pollRenderList();
+}
+function pollPaneClick(e) {
+  const t = e.target.closest('button, [data-pollwho]');
+  if (!t) return;
+  if (t.id === 'pollNewBtn') return pollOpenEditor();
+  if (t.id === 'pollAddOptBtn') return pollAddOptRow();
+  if (t.id === 'pollEditSaveBtn') return pollSaveEditor();
+  if (t.id === 'pollEditCancelBtn') return pollCancelEditor();
+  if (t.hasAttribute('data-poll-close')) return pollCloseList();
+  if (t.hasAttribute('data-pollwho')) { t.classList.toggle('active'); pollStyleWho(t); return; }
+  if (t.hasAttribute('data-pollrm')) {
+    const rows = document.getElementById('pollOptRows');
+    if (rows && rows.children.length > 1) t.closest('[data-pollrow]').remove();
+    return;
+  }
+  if (t.closest('#pollList')) pollListClick(e);
 }
 function pollStyleWho(b) {
   const on = b.classList.contains('active');
   b.style.background = on ? 'var(--c-pine)' : 'transparent';
   b.style.color = on ? '#fff' : '';
 }
+// Opens the event window of pinn. on the side "Date poll" (links, search, push messages)
 function pollOpenList() {
-  pollEnsureModal();
-  pollRenderList();
-  document.getElementById('pollModal').classList.remove('hidden');
+  if (typeof openAddEventModal !== 'function' || typeof evSegSet !== 'function') return;
+  openAddEventModal();
+  evSegSet('poll');
 }
-function pollCloseList() { document.getElementById('pollModal').classList.add('hidden'); }
+function pollCloseList() {
+  if (typeof closeAddEventModal === 'function') closeAddEventModal();
+  pollView = 'list';
+}
 
 function pollRenderList() {
   const el = document.getElementById('pollList');
@@ -217,7 +213,7 @@ function pollRenderList() {
 }
 function pollListClick(e) {
   const t = e.target.closest('button');
-  if (!t) return;
+  if (!t || !t.closest('#pollList')) return;
   const g = (k) => t.getAttribute(k);
   if (t.hasAttribute('data-poll-vote')) {
     const el = document.getElementById('pollList');
@@ -231,7 +227,7 @@ function pollListClick(e) {
 }
 document.addEventListener('change', (e) => {
   const s = e.target.closest && e.target.closest('[data-poll-as]');
-  if (!s) return;
+  if (!s || !document.getElementById('pollList')) return;
   document.getElementById('pollList').dataset['as' + s.dataset.pollAs] = s.value;
   pollRenderList();
 });
@@ -259,9 +255,10 @@ function pollToCalendar(pollId) {
   const p = pollById(pollId);
   const o = p && p.options.find(x => x.id === p.win);
   if (!o) return;
-  pollCloseList();
-  if (typeof setView === 'function') setView('termine');
-  openAddEventModal();
+  if (typeof setView === 'function' && currentView !== 'termine' && currentView !== 'uebersicht') setView('termine');
+  // the same window: switch to "New event" and fill in the form
+  if (document.getElementById('addEventModal').classList.contains('hidden')) openAddEventModal();
+  evSegSet('event');
   const addHour = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return String((h + 1) % 24).padStart(2, '0') + ':' + String(m).padStart(2, '0'); };
   fillEventForm({
     title: p.title, location: p.place || '', notes: p.note || '', allDay: !o.start,
@@ -287,22 +284,46 @@ function pollAddOptRow(o) {
   rows.appendChild(row);
 }
 function pollOpenEditor() {
-  pollEnsureModal();
-  const byId = (id) => document.getElementById(id);
+  const pane = pollPane();
+  if (!pane) return;
   pollEditing = '';
-  byId('pollEditTitle').textContent = tk('poll.new');
-  byId('pollTitleInput').value = '';
-  byId('pollPlaceInput').value = '';
-  byId('pollNoteInput').value = '';
-  byId('pollOptRows').innerHTML = '';
+  pollView = 'edit';
+  pane.innerHTML = `<h4 class="font-serif text-base mb-3">${escapeHtml(tk('poll.new'))}</h4>
+    <label class="block text-xs uppercase tracking-wide text-ink/40 mb-1" for="pollTitleInput">${escapeHtml(tk('poll.what'))}</label>
+    <input id="pollTitleInput" type="text" maxlength="120" autocomplete="off" placeholder="${escapeHtml(tk('poll.whatPh'))}" class="w-full rounded-lg border border-ink/15 px-2.5 py-2 text-sm mb-3" />
+    <label class="block text-xs uppercase tracking-wide text-ink/40 mb-1" for="pollPlaceInput">${escapeHtml(tk('event.location'))}</label>
+    <input id="pollPlaceInput" type="text" maxlength="120" autocomplete="off" class="w-full rounded-lg border border-ink/15 px-2.5 py-2 text-sm mb-3" />
+    <div class="text-xs uppercase tracking-wide text-ink/40 mb-1">${escapeHtml(tk('poll.dates'))}</div>
+    <div id="pollOptRows" class="flex flex-col gap-2 mb-2"></div>
+    <button id="pollAddOptBtn" type="button" class="text-xs text-pine hover:underline mb-3">${escapeHtml(tk('poll.addDate'))}</button>
+    <label class="block text-xs uppercase tracking-wide text-ink/40 mb-1" for="pollNoteInput">${escapeHtml(tk('event.notes'))}</label>
+    <textarea id="pollNoteInput" rows="2" maxlength="400" class="w-full rounded-lg border border-ink/15 px-2.5 py-2 text-sm mb-3"></textarea>
+    <div class="text-xs uppercase tracking-wide text-ink/40 mb-1">${escapeHtml(tk('poll.who'))}</div>
+    <div id="pollWho" class="flex flex-wrap gap-1.5 mb-3">${members.map(m => `<button type="button" data-pollwho="${escapeHtml(m.id)}" class="active px-2.5 py-1 rounded-full border border-ink/15 text-xs transition" style="background:var(--c-pine);color:#fff">${escapeHtml(memberLabel(m))}</button>`).join('')}</div>
+    <p id="pollEditError" class="hidden text-xs text-red-600 bg-red-50 rounded-lg px-3 py-2 mb-2" role="alert"></p>
+    <div class="flex items-center justify-end gap-2 mt-4 pt-4 border-t border-ink/10">
+      <button id="pollEditCancelBtn" type="button" class="px-3 py-2 rounded-lg border border-ink/15 text-sm text-ink/60 hover:bg-ink/5 transition">${escapeHtml(tk('common.cancel'))}</button>
+      <button id="pollEditSaveBtn" type="button" class="px-4 py-2 rounded-lg bg-pine text-white text-sm font-medium transition">${escapeHtml(tk('poll.send'))}</button>
+    </div>`;
   pollAddOptRow(); pollAddOptRow();
-  const me = pollMeId();
-  byId('pollWho').innerHTML = members.map(m => `<button type="button" data-pollwho="${escapeHtml(m.id)}" class="active px-2.5 py-1 rounded-full border border-ink/15 text-xs transition" style="background:var(--c-pine);color:#fff">${escapeHtml(memberLabel(m))}${m.id === me ? '' : ''}</button>`).join('');
-  byId('pollEditError').classList.add('hidden');
-  byId('pollEditModal').classList.remove('hidden');
-  armModalSnapshot('pollEditModal');
+  pollEditSnap = pollEditorState();
+  const first = document.getElementById('pollTitleInput');
+  if (first) first.focus();
 }
-function pollCloseEditor() { document.getElementById('pollEditModal').classList.add('hidden'); }
+// Unsaved entries in the editor? (asked before they are thrown away)
+var pollEditSnap = '';
+function pollEditorState() {
+  const pane = pollPane();
+  return pane ? Array.from(pane.querySelectorAll('input, textarea')).map(el => el.value).join('§') : '';
+}
+function pollCancelEditor() {
+  if (pollEditorState() !== pollEditSnap && !confirm(tk('doc.reallyCancelEntriesWill'))) return;
+  pollCloseEditor();
+}
+function pollCloseEditor() {
+  pollView = 'list';
+  pollRenderPane();
+}
 function pollSaveEditor() {
   const byId = (id) => document.getElementById(id);
   const err = (key) => { const e = byId('pollEditError'); e.textContent = tk(key); e.classList.remove('hidden'); };
@@ -330,13 +351,12 @@ function pollSaveEditor() {
   // The creator's own answer is not assumed – everybody answers per date
   pollSave(eventPolls.concat(rec));
   pollCloseEditor();
+  pollUpdateBadge();
   pollPush(rec.id, 'neu');
 }
 
 /* ---------- Wiring and registration (add-on interface of pinn.) ---------- */
 (function pollRegister() {
-  const btn = document.getElementById('pollOpenBtn');
-  if (btn) btn.addEventListener('click', pollOpenList);
   if (!window.pinnAddon || typeof window.pinnAddon.register !== 'function') return;
   const badge = () => { try { pollUpdateBadge(); } catch (e) { /* ignore */ } };
   window.pinnAddon.register({
@@ -344,8 +364,7 @@ function pollSaveEditor() {
     ready: badge,
     sync: () => {
       badge();
-      const m = document.getElementById('pollModal');
-      if (m && !m.classList.contains('hidden')) { try { pollRenderList(); } catch (e) { /* ignore */ } }
+      if (pollPaneOpen() && pollView === 'list') { try { pollRenderList(); } catch (e) { /* ignore */ } }
     },
     search: pollSearch,
     // ?abstimmung=… (push message of the server)
@@ -358,6 +377,8 @@ function pollSaveEditor() {
     },
     provides: {
       'calendar.rendered': badge,
+      // the side "Date poll" of the event window of pinn. (since pinn. 1.185.1)
+      'calendar.pollPane': (pane) => { pollShowPane(pane); badge(); return true; },
     },
   });
 })();
