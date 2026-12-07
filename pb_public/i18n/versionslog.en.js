@@ -3,6 +3,15 @@
    language other than German. One entry per version of PINN_CHANGELOG: t = title, p = points in the same order
    (null = no translation, the German text is shown). Older versions are not translated. */
 window.PINN_CHANGELOG_EN = {
+  "1.186": {"t": "Medals, waste hint and baby shortcuts", "p": [
+    "New: streaks & medals. Finish all tasks of the day several days in a row and you get a medal – after 3, 7, 30, 100, 200 and 300 days, after one year and then every 100 days, with an animation, the icon of the area and the number of days. With the add-ons the drinking goal, medicines and the kids’ routines count too. Switch on and off per profile under Settings → Appearance → Streaks & medals.",
+    "New: the family dashboard shows on the profile selection which bins are collected today and tomorrow (Settings → Administration → Dashboard, can be switched off).",
+    "New: timers in cooking mode are set with the wheel (hours, minutes, seconds – typing works too). When one rings, a banner with × appears at the top; the timer vibrates where the device can, and on the iPhone it also rings in silent mode (Safari 16.4 or newer).",
+    "New: baby add-on – one shortcut per area (sleep, feeding, diaper, growth, tummy time, temperature, note) with a small quick window.",
+    "Help and tutorial reworked, with a new chapter “Add-ons”. The menus of the settings look like the tiles of the tasks, the chosen area has a blue bar on the inside left. Admins now also find their protected settings with the global search.",
+    "The new font everywhere: the old serif font is gone from pinn. (calendar numbers, headings).",
+    "Small things: in the day view planned meals sit side by side right at the bottom edge, and the next field peeks out above and below; on the phone the wheel no longer opens the device’s own input as well; a half-filled date poll also asks before it is discarded when you tap beside it."
+  ]},
   "1.185": {"t": "Timeline and split view in the calendar", "p": [
     "New: the calendar has two more views. The timeline shows every person in a row of their own, time runs from left to right. The split view shows every person in a column of their own. Events without a person and events for everyone are under “Everyone”. A red line shows the current time and moves along.",
     "New: above the timeline a box shows “Now” and “Up next” with the running and the next events – at most two on the phone, three on tablet and PC, the rest as “+ more”.",
