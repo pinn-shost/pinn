@@ -2,7 +2,7 @@
        css/einstellungsmenue.css). The cards stay where they are and are only shown or hidden; parts of a card carry data-set-part. -->
   <div id="settingsView" class="hidden flex-1 min-h-0 bg-white/40">
     <div class="setm-head px-4 sm:px-6 pt-4 pb-3 border-b border-ink/10 shrink-0">
-      <h2 data-tk="settings.title" class="font-serif text-lg">Settings</h2>
+      <h2 data-tk="settings.title" class="font-head text-lg">Settings</h2>
       <div id="setmWho" class="setm-who" aria-hidden="true"></div>
       <label class="setm-searchbox">
         <svg class="setm-search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
@@ -256,6 +256,15 @@
       </summary>
       <!-- Drawn by js/menueleiste.js (nbRenderSettings, since 1.181.0); only for profiles with full settings, not for guests -->
       <div class="set-body"><div id="nbSettingsBox"></div></div>
+    </details>
+    <details class="settings-accordion set-card hidden" id="settingsStreakAccordion">
+      <summary class="set-sum">
+        <span class="set-ico">🏅</span>
+        <span class="set-head"><span data-tk="sr.title" class="sa-title">Streaks &amp; medals</span><small data-tk="sr.subtitle">Medals for days in a row</small></span>
+        <svg class="accordion-chevron w-3.5 h-3.5 text-ink/30 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </summary>
+      <!-- Drawn by js/serien.js (srRenderSettings, since 1.186.0); only for signed-in profiles, not for guests -->
+      <div class="set-body"><div id="srSettingsBox"></div></div>
     </details>
     <details class="settings-accordion set-card" id="settingsAusblickAccordion">
       <summary class="set-sum">
@@ -1081,6 +1090,21 @@
                 <span data-tk="account.dashCount.label">Show open tasks and unread chats</span>
               </label>
               <p id="dashCountStatus" class="text-xs text-ink/50 mt-2"></p>
+              </div>
+            </details>
+            <details class="set-nest" id="dashWasteWrap">
+              <summary class="set-nest-sum">
+                <span class="set-ico">🗑️</span>
+                <span class="set-head"><span data-tk="dashw.title" class="sa-title">Waste collection on the dashboard</span><small data-tk="dashw.subtitle">Hint for today and tomorrow</small></span>
+                <svg class="accordion-chevron w-3.5 h-3.5 text-ink/30 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"></polyline></svg>
+              </summary>
+              <div class="set-body">
+              <p data-tk="dashw.hint" class="text-xs text-ink/40 mb-2">Shows on the profile selection which bins are collected today and tomorrow – from the waste calendar (Settings → Calendar &amp; everyday life). Applies to all family dashboards of this family.</p>
+              <label class="flex items-center gap-2 px-3 py-2 rounded-lg border border-ink/10 bg-white text-sm cursor-pointer select-none">
+                <input type="checkbox" id="dashWasteCheck" class="w-4 h-4" />
+                <span data-tk="dashw.label">Show today’s and tomorrow’s waste collection</span>
+              </label>
+              <p id="dashWasteStatus" class="text-xs text-ink/50 mt-2"></p>
               </div>
             </details>
             <details class="set-nest" id="guestMenuWrap">

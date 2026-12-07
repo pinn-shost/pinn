@@ -4,11 +4,13 @@
   <div class="dash-inner">
     <div class="dash-head">
       <div class="min-w-0">
-        <h1 class="font-serif text-3xl leading-tight"><span data-tk="dashboard.family">Family</span> <span id="dashFamilyName"></span></h1>
+        <h1 class="font-head text-3xl leading-tight"><span data-tk="dashboard.family">Family</span> <span id="dashFamilyName"></span></h1>
         <p id="dashDate" class="text-sm text-ink/50 mt-1"></p>
       </div>
       <div id="dashClock" class="dash-clock"></div>
     </div>
+    <!-- Waste collection today / tomorrow (js/profilauswahl.js renderDashWaste, since 1.186.0) -->
+    <div id="dashWaste" class="dash-waste hidden" aria-live="polite"></div>
     <div class="dash-main">
       <p data-tk="dashboard.whoIsStarting" id="dashQuestion" class="text-sm text-ink/50 mb-5 text-center">Who wants to get started? Tap your picture.</p>
       <div id="dashTiles" class="dash-grid"></div>

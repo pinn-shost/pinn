@@ -1,7 +1,7 @@
   <div id="shoppingItemModal" class="hidden fixed inset-0 bg-ink/30 backdrop-blur-sm z-[300] grid place-items-center p-6">
     <div class="relative bg-white rounded-2xl shadow-xl max-w-sm w-full p-5 fade-in">
       <button data-tk-attr="aria-label:common.close" id="closeShoppingItemModalBtn" type="button" class="absolute top-3 right-3 w-7 h-7 rounded-full text-ink/40 hover:text-ink hover:bg-ink/5 transition grid place-items-center text-lg leading-none select-none" aria-label="Close">×</button>
-      <h3 data-tk="shop.entry.onList" id="shoppingItemModalTitle" class="font-serif text-lg mb-1 pr-6">To the list</h3>
+      <h3 data-tk="shop.entry.onList" id="shoppingItemModalTitle" class="font-head text-lg mb-1 pr-6">To the list</h3>
       <p data-tk="shop.entry.alreadyOnList" id="shoppingItemModalHint" class="hidden text-xs text-mustard mb-2">Already on the list – quantity and note are updated.</p>
 
       <label data-tk="shop.entry.item" class="block text-xs uppercase tracking-wide text-ink/40 mb-1 mt-3">Items</label>
@@ -50,7 +50,7 @@
   <div id="shoppingListModal" class="hidden fixed inset-0 bg-ink/30 backdrop-blur-sm z-[300] grid place-items-center p-6">
     <div class="relative bg-white rounded-2xl shadow-xl max-w-md w-full p-5 max-h-[90vh] overflow-y-auto fade-in">
       <button data-tk-attr="aria-label:common.close" id="closeShoppingListModalBtn" type="button" class="absolute top-3 right-3 w-7 h-7 rounded-full text-ink/40 hover:text-ink hover:bg-ink/5 transition grid place-items-center text-lg leading-none select-none" aria-label="Close">×</button>
-      <h3 data-tk="shop.list.newTitle" id="shoppingListModalTitle" class="font-serif text-lg mb-3 pr-6">New shopping list</h3>
+      <h3 data-tk="shop.list.newTitle" id="shoppingListModalTitle" class="font-head text-lg mb-3 pr-6">New shopping list</h3>
 
       <label data-tk="shop.list.shop" class="block text-xs uppercase tracking-wide text-ink/40 mb-2">Shop</label>
       <div id="shoppingStorePicker" class="grid grid-cols-4 sm:grid-cols-5 gap-2 mb-4"></div>
@@ -142,7 +142,7 @@
   <div id="shoppingStammModal" class="hidden fixed inset-0 bg-ink/30 backdrop-blur-sm z-[300] grid place-items-center p-6">
     <div class="relative bg-white rounded-2xl shadow-xl max-w-md w-full p-5 max-h-[90vh] overflow-y-auto fade-in">
       <button data-tk-attr="aria-label:common.close" id="closeShoppingStammModalBtn" type="button" class="absolute top-3 right-3 w-7 h-7 rounded-full text-ink/40 hover:text-ink hover:bg-ink/5 transition grid place-items-center text-lg leading-none select-none" aria-label="Close">×</button>
-      <h3 data-tk="shop.main.title" class="font-serif text-lg mb-1 pr-6">⭐ Main shop</h3>
+      <h3 data-tk="shop.main.title" class="font-head text-lg mb-1 pr-6">⭐ Main shop</h3>
       <p data-tk="shop.main.hint" class="text-xs text-ink/50 mb-4">The shop where you normally shop for the meal plan. The ingredients of the planned recipes can then automatically end up on its list.</p>
 
       <label data-tk="shop.list.shop" class="block text-xs uppercase tracking-wide text-ink/40 mb-2">Shop</label>
@@ -166,7 +166,7 @@
   <div id="shoppingMoveModal" class="hidden fixed inset-0 bg-ink/30 backdrop-blur-sm z-[300] grid place-items-center p-6">
     <div class="relative bg-white rounded-2xl shadow-xl max-w-sm w-full p-5 max-h-[90vh] overflow-y-auto fade-in">
       <button data-tk-attr="aria-label:common.close" id="closeShoppingMoveModalBtn" type="button" class="absolute top-3 right-3 w-7 h-7 rounded-full text-ink/40 hover:text-ink hover:bg-ink/5 transition grid place-items-center text-lg leading-none select-none" aria-label="Close">×</button>
-      <h3 data-tk="shop.moveContent" class="font-serif text-lg mb-1 pr-6">Move content</h3>
+      <h3 data-tk="shop.moveContent" class="font-head text-lg mb-1 pr-6">Move content</h3>
       <p id="shoppingMoveInfo" class="text-xs text-ink/50 mb-4"></p>
       <div id="shoppingMoveTargets" class="flex flex-col gap-2"></div>
       <p id="shoppingMoveEmpty" class="hidden text-sm text-ink/50 italic"></p>
@@ -176,7 +176,7 @@
   <div id="ingredientBreakdownModal" class="hidden fixed inset-0 bg-ink/30 backdrop-blur-sm z-[300] grid place-items-center p-6">
     <div class="relative bg-white rounded-2xl shadow-xl max-w-sm w-full p-5">
       <button data-tk-attr="aria-label:common.close" id="closeIngredientBreakdownBtn" class="absolute top-3 right-3 w-7 h-7 rounded-full text-ink/40 hover:text-ink hover:bg-ink/5 transition grid place-items-center text-lg leading-none select-none" aria-label="Close">×</button>
-      <h3 id="ingredientBreakdownTitle" class="font-serif text-base font-bold mb-3 pr-6"></h3>
+      <h3 id="ingredientBreakdownTitle" class="font-head text-base font-bold mb-3 pr-6"></h3>
       <div id="ingredientBreakdownRows" class="font-mono text-sm"></div>
     </div>
   </div>
@@ -185,7 +185,7 @@
   <div id="shopPasteModal" class="hidden fixed inset-0 bg-ink/30 backdrop-blur-sm z-[300] grid place-items-center p-4">
     <div class="relative bg-white rounded-2xl shadow-xl max-w-md w-full p-5 fade-in flex flex-col" style="max-height:calc(100dvh - 2rem)">
       <button data-tk-attr="aria-label:common.close" id="shopPasteCloseBtn" type="button" class="absolute top-3 right-3 w-7 h-7 rounded-full text-ink/40 hover:text-ink hover:bg-ink/5 transition grid place-items-center text-lg leading-none select-none" aria-label="Close">×</button>
-      <h3 data-tk="shop.paste.title" class="font-serif text-lg mb-1 pr-6">Recognised from your text</h3>
+      <h3 data-tk="shop.paste.title" class="font-head text-lg mb-1 pr-6">Recognised from your text</h3>
       <p data-tk="shop.paste.hint" class="text-xs text-ink/50 mb-3">Untick what you don't need – name and quantity can still be changed.</p>
       <div id="shopPasteList" class="flex flex-col gap-2 overflow-y-auto min-h-0 -mx-1 px-1"></div>
       <label data-tk="shop.paste.toList" class="block text-xs uppercase tracking-wide text-ink/40 mb-1 mt-3" for="shopPasteListSelect">Onto the list</label>

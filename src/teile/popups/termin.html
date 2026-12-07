@@ -1,7 +1,7 @@
 <!-- Add a new event (really written to iCloud) -->
 <div id="addEventModal" class="hidden fixed inset-0 bg-ink/30 backdrop-blur-sm z-[200] grid place-items-center p-6">
   <div class="bg-white rounded-2xl p-6 w-full max-w-md max-h-[90vh] overflow-y-auto fade-in">
-    <h3 id="addEventModalTitle" class="font-serif text-lg mb-4">New event</h3>
+    <h3 id="addEventModalTitle" class="font-head text-lg mb-4">New event</h3>
     <!-- since 1.185.1: switch "New event | Date poll" – the date polls of the add-on "abstimmung" live in this window -->
     <div id="addEventSeg" data-addon-only="abstimmung" class="ev-seg mb-4" role="tablist">
       <button type="button" data-evseg="event" data-tk="event.new" class="ev-seg-btn is-on" role="tab">New event</button>
@@ -105,7 +105,7 @@
 <!-- Event detail popover (opens with a long press on an event) -->
 <div id="eventDetailPopover" class="hidden fixed z-[300] bg-white rounded-xl border border-ink/10 shadow-xl p-4 pr-8 w-72">
   <button id="closeEventDetailBtn" class="absolute top-2 right-2 w-6 h-6 rounded-full text-ink/40 hover:text-ink hover:bg-ink/5 grid place-items-center text-sm" data-tk-attr="aria-label:common.close" aria-label="Close">×</button>
-  <div id="eventDetailTitle" class="font-serif text-base mb-1"></div>
+  <div id="eventDetailTitle" class="font-head text-base mb-1"></div>
   <div id="eventDetailWhen" class="text-xs text-ink/50 mb-2"></div>
   <div id="eventDetailLocation" class="text-xs text-ink/70 mb-1"></div>
   <div id="eventDetailCalName" class="text-xs text-ink/50 mb-1"></div>

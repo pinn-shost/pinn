@@ -1,7 +1,7 @@
   <!-- Change password (popup) -->
   <div id="changePasswordModal" class="hidden fixed inset-0 bg-ink/30 backdrop-blur-sm z-[200] grid place-items-center p-6">
     <div class="bg-white rounded-2xl p-6 w-full max-w-sm max-h-[90vh] overflow-y-auto fade-in">
-      <h3 data-tk="account.changePassword" class="font-serif text-lg mb-4">Change password</h3>
+      <h3 data-tk="account.changePassword" class="font-head text-lg mb-4">Change password</h3>
       <div class="flex flex-col gap-2 mb-3">
         <input id="accountOldPassword" type="password" autocomplete="current-password" class="rounded-lg border border-ink/15 px-3 py-2 text-sm" data-tk-attr="placeholder:account.password.current" placeholder="Current password" />
         <input id="accountNewPassword" type="password" autocomplete="new-password" class="rounded-lg border border-ink/15 px-3 py-2 text-sm" data-tk-attr="placeholder:account.password.new" placeholder="New password (min. 8 characters)" />
@@ -18,7 +18,7 @@
   <!-- Manage profile (popup): change role, reset password, delete -->
   <div id="profileManageModal" class="hidden fixed inset-0 bg-ink/30 backdrop-blur-sm z-[200] grid place-items-center p-6">
     <div class="bg-white rounded-2xl p-6 w-full max-w-sm max-h-[90vh] overflow-y-auto fade-in">
-      <h3 data-tk="account.manage.title" class="font-serif text-lg mb-1">Manage profile</h3>
+      <h3 data-tk="account.manage.title" class="font-head text-lg mb-1">Manage profile</h3>
       <p id="profileManageName" class="text-sm text-ink/50 mb-4"></p>
 
       <p data-tk="account.manage.guestInfo" id="profileManageGuestInfo" class="hidden text-xs text-ink/50 mb-4">Guest account – without password and without family member. It only opens via the family dashboard and has no access to finance, documents and settings.</p>
@@ -48,7 +48,7 @@
   <!-- Create a guest account (popup) -->
   <div id="guestModal" class="hidden fixed inset-0 bg-ink/30 backdrop-blur-sm z-[200] grid place-items-center p-6">
     <div class="bg-white rounded-2xl p-6 w-full max-w-sm max-h-[90vh] overflow-y-auto fade-in">
-      <h3 data-tk="account.guest.title" class="font-serif text-lg mb-1">Create guest account</h3>
+      <h3 data-tk="account.guest.title" class="font-head text-lg mb-1">Create guest account</h3>
       <p data-tk="account.guest.hint" class="text-xs text-ink/50 mb-4">A guest appears as their own picture on the family dashboard and opens without password and without PIN. Finance, documents and settings are locked for guests.</p>
       <label data-tk="common.name" class="block text-xs uppercase tracking-wide text-ink/40 mb-1" for="guestNameInput">Name</label>
       <input id="guestNameInput" type="text" autocomplete="off" maxlength="60" class="w-full rounded-lg border border-ink/15 px-3 py-2 text-sm mb-3" data-tk-attr="placeholder:account.guest.namePlaceholder" placeholder="e.g. guest or Grandma" />
