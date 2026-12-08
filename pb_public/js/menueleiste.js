@@ -287,10 +287,12 @@ function nbPadOne(el) {
   if (el.classList.contains(other)) el.classList.remove(other);   // #mainGrid changes with the page
   const nested = el.id === 'calendarBody' && el.parentElement && el.parentElement.closest('.nb-pad, .nb-lift');
   if (nested) { el.classList.remove('nb-lift'); return; }
-  if (el.classList.contains(want)) return;
   try {
+    // No scroll area any more (#mainGrid scrolls only on the overview): take the space away again. Until 1.188.0 it stayed
+    // and left an empty band at the bottom of the next page (tasks, shopping, family, shift plan …) – only after the overview.
     const st = getComputedStyle(el);
-    if (!/(auto|scroll)/.test(st.overflowY)) return;
+    if (!/(auto|scroll)/.test(st.overflowY)) { el.classList.remove('nb-pad', 'nb-lift'); return; }
+    if (el.classList.contains(want)) return;
     const r = el.getBoundingClientRect();
     if (r.height < 80 || r.bottom < window.innerHeight - 90) return;
     el.classList.add(want);

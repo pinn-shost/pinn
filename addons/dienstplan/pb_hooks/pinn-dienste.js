@@ -15,7 +15,7 @@
 // - Data: collection "dienstplaene" (one record per profile: familie, besitzer, daten). Until 2.0.0 the data lay in
 //   pb_data/pinn_dienste/<profile ID>.json - it is taken over once (the files stay where they are).
 //      daten: { kalender, person, vorlagen: [type], eintraege: [entry], teilen: { alle, ids }, anzeige, ebene,
-//               offen: { <entry id>_<calendar id>: wish }, fehler }
+//               offen: { <entry id>_<calendar id>: wish }, fehler, uebernommen ("1.x" = taken over from the private add-on) }
 //      type:  { id, name, kuerzel, icon, art: "dienst"|"zusatz"|"frei", von, bis, pause, farbe, notiz, versteckt }
 //      entry: { id, datum, vorlage, name, kuerzel, icon, art, von, bis, pause, farbe, notiz, cal, angepasst }
 //      von/bis empty = all day, bis <= von = until the next day
@@ -75,7 +75,19 @@ function record(userId) {
 function readJsonValue(v) {
     if (v == null) return null;
     if (typeof v === "string") { try { return JSON.parse(v); } catch (e) { return null; } }
+    // a json field read with get() is a byte list in PocketBase (types.JSONRaw), never a plain object
+    if (typeof v === "object" && typeof v.length === "number") {
+        try { return JSON.parse(require(`${__hooks}/calendar-sync.js`).bytesToText(v)); } catch (e) { return null; }
+    }
     try { return plain(v); } catch (e) { return null; }
+}
+// The stored plan of a record. Since 2.0.1 read as text (getString): get() gives bytes for a json field, and 2.0.0 took
+// them for an empty plan - every change and the schedule then wrote an empty plan back (reported on GitHub).
+function datenOf(rec) {
+    let d = null;
+    try { d = readJsonValue(rec.getString("daten")); } catch (e) { d = null; }
+    if (!d || typeof d !== "object" || Array.isArray(d)) { try { d = readJsonValue(rec.get("daten")); } catch (e) { d = null; } }
+    return d && typeof d === "object" && !Array.isArray(d) ? d : null;
 }
 function normalize(d, familyId) {
     d = d && typeof d === "object" ? d : {};
@@ -90,12 +102,13 @@ function normalize(d, familyId) {
         ebene: !!d.ebene,
         offen: d.offen && typeof d.offen === "object" && !Array.isArray(d.offen) ? d.offen : {},
         fehler: String(d.fehler || ""),
+        uebernommen: d.uebernommen ? String(d.uebernommen) : undefined,
     };
 }
 function laden(userId, familyId) {
     const rec = record(userId);
     if (!rec || rec.getString("familie") !== String(familyId)) return normalize(null, familyId);
-    return normalize(readJsonValue(rec.get("daten")), familyId);
+    return normalize(datenOf(rec), familyId);
 }
 function schreiben(userId, familyId, d) {
     let rec = record(userId);
@@ -131,20 +144,31 @@ function aendern(userId, familyId, fn) {
     });
 }
 
-// Plans of the private add-on (until 2.0.0, files in pb_data/pinn_dienste) are taken over once
+// Plans of the private add-on (until 2.0.0, files in pb_data/pinn_dienste) are taken over once.
+// Repair since 2.0.1: 2.0.0 read its own data as empty and wrote empty plans back a minute after taking them over. A plan
+// without the mark "uebernommen", without shifts and without entries is taken over from its old file once more (the files
+// are never deleted); afterwards the mark keeps a plan emptied on purpose from coming back.
 function textOf(path) { return require(`${__hooks}/calendar-sync.js`).bytesToText($os.readFile(path)); }
+function emptiedBy200(rec) {
+    const d = datenOf(rec) || {};
+    if (d.uebernommen) return false;
+    return !(Array.isArray(d.vorlagen) && d.vorlagen.length) && !(Array.isArray(d.eintraege) && d.eintraege.length);
+}
 function migrateFiles() {
     if (!findCol(COL)) return 0;
     let list = [];
     try { list = $os.readDir(OLD_DIR); } catch (e) { return 0; }
-    let n = 0;
+    let n = 0, again = 0;
     list.map(x => String(x.name())).filter(name => /^[A-Za-z0-9_-]+\.json$/.test(name)).forEach(name => {
         const userId = name.replace(/\.json$/, "");
-        if (record(userId)) return;
+        const had = record(userId);
+        if (had && !emptiedBy200(had)) return;
         try {
             const old = JSON.parse(textOf(OLD_DIR + "/" + name));
             if (!old || !old.familie) return;
             const d = normalize(old, old.familie);
+            if (had && !d.vorlagen.length && !d.eintraege.length) return;   // nothing to bring back
+            d.uebernommen = "1.x";
             // calendar wishes that were still waiting
             try {
                 $os.readDir(OLD_DIR + "/" + userId + ".sync").map(x => String(x.name())).filter(f => /\.json$/.test(f)).forEach(f => {
@@ -154,11 +178,12 @@ function migrateFiles() {
             d.eintraege.forEach(e => { if (!e.icon) e.icon = ""; });
             d.vorlagen.forEach(v => { if (!v.icon) v.icon = ""; });
             schreiben(userId, old.familie, d);
-            n++;
+            if (had) again++; else n++;
         } catch (err) { console.log("[Dienstplan] Could not take over " + name + ": " + err.message); }
     });
     if (n) console.log("[Dienstplan] " + n + " plan(s) of the former private add-on taken over.");
-    return n;
+    if (again) console.log("[Dienstplan] " + again + " plan(s) emptied by version 2.0.0 restored from the former private add-on.");
+    return n + again;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -326,7 +351,7 @@ function run() {
     recs.forEach(rec => { try { nachziehen(rec); } catch (e) { console.log("[Dienstplan] Assignment: " + e.message); } });
     recs.forEach(rec => {
         if (Date.now() >= ende) return;
-        const d = readJsonValue(rec.get("daten")) || {};
+        const d = datenOf(rec) || {};
         if (!d.offen || !Object.keys(d.offen).length) return;
         try { abgleich(rec.getString("besitzer")); } catch (e) { console.log("[Dienstplan] Calendar: " + e.message); }
     });
@@ -349,7 +374,7 @@ function kalenderInfo(familyId, auth, d) {
     let andere = 0;
     try {
         $app.findRecordsByFilter(COL, "familie = {:f} && besitzer != {:u}", "", 0, 0, { f: String(familyId), u: auth.id }).forEach(r => {
-            const x = readJsonValue(r.get("daten")) || {};
+            const x = datenOf(r) || {};
             if (x.kalender === d.kalender) andere++;
         });
     } catch (e) { andere = 0; }

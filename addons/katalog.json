@@ -212,8 +212,8 @@
     },
     {
       "id": "dienstplan",
-      "version": "2.0.0",
-      "tag": "addon-dienstplan-2.0.0",
+      "version": "2.0.1",
+      "tag": "addon-dienstplan-2.0.1",
       "minCore": "1.188.0",
       "icon": "🕒",
       "name": {
@@ -260,7 +260,7 @@
         "fi": "Vuorolista jokaiselle profiilille: vuorot kuvakkeella, värillä ja ajoilla, kierto, kuukauden tunnit, jakaminen valituille – pinn.-kalenterissa ja halutessa omassa kalenterissasi (iCloud, Google, CalDAV).",
         "hu": "Beosztás minden profilhoz: műszakok ikonnal, színnel és időkkel, forgórend, havi órák, megosztás kiválasztottakkal – a pinn. naptárban, és igény szerint a saját naptáradban (iCloud, Google, CalDAV)."
       },
-      "sha256": "7a6dfb3adc955fb8c2affb7b3058fde735f30abb8e30f0ac52b09a8c89c5be84"
+      "sha256": "78f240e4224c8e543f3bb19c3ad63a2d5ce152715beba372e01fdbef96c8b9f5"
     },
     {
       "id": "fahrzeuge",
@@ -628,8 +628,8 @@
     },
     {
       "id": "schule",
-      "version": "1.0.1",
-      "tag": "addon-schule-1.0.1",
+      "version": "1.1.0",
+      "tag": "addon-schule-1.1.0",
       "minCore": "1.173.0",
       "icon": "🎒",
       "name": {
@@ -676,7 +676,7 @@
         "fi": "Lukujärjestys, hoito- ja vientiajat, läksyt, tehtävälliset vanhempainkirjeet ja sulkupäivät jokaiselle lapselle – kalenterin, lasten sivun ja tekoälykuvan kera.",
         "hu": "Órarend, felügyeleti és hozási idők, házi feladatok, feladattal járó szülői levelek és zárvatartási napok minden gyereknek – naptárral, gyerekoldallal és MI-fotóval."
       },
-      "sha256": "b261fdc46eee5d00a388b1829ae7bd1aec9a85547871311200a04494d92842df"
+      "sha256": "4e8984ba592997595025efa3c91f874e9df4cff8c77fb84825d5165a1d8c338d"
     },
     {
       "id": "sicherheit",

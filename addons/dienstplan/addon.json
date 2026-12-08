@@ -1,6 +1,6 @@
 {
   "id": "dienstplan",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "minCore": "1.188.0",
   "icon": "🕒",
   "name": {
@@ -81,7 +81,7 @@
     },
     {
       "path": "pb_hooks/pinn-dienste.js",
-      "sha256": "652f2a4c981f2f3d90fd9285f8a981c263b0d9dc7eaca25315b34fff486c6ce2"
+      "sha256": "e772503dada6a27b9b30ad2e8e693b7873a546901f30240bb1aff8415c4b209e"
     },
     {
       "path": "pb_public/css/dienste.css",

@@ -1,6 +1,6 @@
 {
   "id": "schule",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "minCore": "1.173.0",
   "icon": "🎒",
   "name": {
@@ -69,91 +69,91 @@
   "files": [
     {
       "path": "pb_public/css/schule.css",
-      "sha256": "9e656f53aec979217341b475761e5994230c0a470cc0be246e2cee3aad9091c7"
+      "sha256": "08ba2b879f079748671d124bc380422cee27283e4fb3f0c87810b8808f939f7b"
     },
     {
       "path": "pb_public/i18n/schule.cs.js",
-      "sha256": "47bf1745100068d71dc58075e31aa00860e6cd18058e4733b50f645d93de189e"
+      "sha256": "89eed91d2fae3c9aadc27ccd22c4df18e2b5873abfcbc5d20db3f7e2b45e6d22"
     },
     {
       "path": "pb_public/i18n/schule.da.js",
-      "sha256": "580e5df18b4e743f492f23e310cc41f6e6923dc0c80daaf0d04e1788c49c796a"
+      "sha256": "f32d4cebc27f26914f2e4adbb943f7eeba32c572a2139a42fbe139cb27fe8fd8"
     },
     {
       "path": "pb_public/i18n/schule.de.js",
-      "sha256": "e7497841f8cbfc1d03e50aba6575269d0ba2d40ef9cbf8e9ac7f73d4888d4fbd"
+      "sha256": "144e6751b8f2920c43d7134a5e8a9689ce28b90ceb7232509fae6aa2fa374639"
     },
     {
       "path": "pb_public/i18n/schule.en.js",
-      "sha256": "708c56eca46bad49e18296f4593753afac4c31d9dec2f5ebccd6ed7a483eeb3f"
+      "sha256": "84c821b8dce65659953eb83f7802f346d94ddde512083baf74e0a513ac57f0fb"
     },
     {
       "path": "pb_public/i18n/schule.es.js",
-      "sha256": "4ad718ba2c1f9e67763aaf07306a4ffb59bab91e8598bde8f7160234528a9c4d"
+      "sha256": "dc16b841a5f0a6cce9f59295c1a44a7b190138eaab594b0fdc118cd856191f43"
     },
     {
       "path": "pb_public/i18n/schule.fi.js",
-      "sha256": "da3cee11dabc7fc8266f4a5003f753242b58c4ca82c98a1f843aa552981decf4"
+      "sha256": "09b9fb495181142a3e1d6592757b29ae16c787ed8d4a364f10d19868efc8e72f"
     },
     {
       "path": "pb_public/i18n/schule.fr.js",
-      "sha256": "9ad10ab869d0938968c6da98852d887a5034c834aca1daf746a08bd6c340d40a"
+      "sha256": "560ff19c64444f04e611911a3c4f6215d67284d2642774df2a626a7aba07e36b"
     },
     {
       "path": "pb_public/i18n/schule.hu.js",
-      "sha256": "9ef61321728ed7937e942773d98237596b8fe9d0341790a60aa7bad9cb36fec1"
+      "sha256": "0d9b4efd85fa2d9a7aca03e179fa24f48f3735230c5d6927c9db10a902662159"
     },
     {
       "path": "pb_public/i18n/schule.it.js",
-      "sha256": "72cd10ff372c9e098463afbef2224e24f38e68f493dea7c819c600c1e7bd422b"
+      "sha256": "1fd74c35a91d9808b7b907b288fc5a8452b60b0395e3006417e8a940d26b429b"
     },
     {
       "path": "pb_public/i18n/schule.ja.js",
-      "sha256": "d500def7ba8302ee25dd1b96b406da295bcc96a020b3087ce6539df311f7ee04"
+      "sha256": "5d7daf67464ea5d889b00f5f2c9db599bfa781fee40744fbb914dd43bb6932bd"
     },
     {
       "path": "pb_public/i18n/schule.ko.js",
-      "sha256": "dc8b68ff548209d52f303a670f69955532e5dfeae3d123746b5b3c10d7c191eb"
+      "sha256": "27481cfd698aa5f24470c50687d8ffbad7d8eab56536f82321707de4f50e3a15"
     },
     {
       "path": "pb_public/i18n/schule.nb.js",
-      "sha256": "821e0482a2ddaca0aa999ba7dd275ae0c8913ed38f06d5cf7790a444b78513f8"
+      "sha256": "f59d8647f9b1d461e250090cd072598f331bb6e2a6d33e300062a48fe43dee3c"
     },
     {
       "path": "pb_public/i18n/schule.nl.js",
-      "sha256": "193530a5d4f13fdf21066ec5d6e406c3edf5b473a7ba5b3b1deae659dcdc97b4"
+      "sha256": "d473061bf546b58d0796255eefa246e1f98a3e72aefe4d2126aa03dc9684d3bc"
     },
     {
       "path": "pb_public/i18n/schule.pl.js",
-      "sha256": "b9d6b91aaa14866dd08b1321f9d24e77204a8aa941ca4f771e6a421ac37e2954"
+      "sha256": "6906272128081cafa822ab8917174faf04461553dc178618508b746be6552d85"
     },
     {
       "path": "pb_public/i18n/schule.pt.js",
-      "sha256": "4bc4fd126600979cef17c589ea8525ad78c9d2ca7825dccdefe0d058451943c2"
+      "sha256": "c75f7e029f923002a772b2871f89f89f7a074b92023544c275ebd298ab7cb48d"
     },
     {
       "path": "pb_public/i18n/schule.ru.js",
-      "sha256": "2a8e8fb421a1755635445235ff418c3d0a311dc21c030af411b2af7f2c8ce8f3"
+      "sha256": "3c207da9d443e50f45a2e591997a78ae0925c6594d60b0dc92f6bf28ae7ab294"
     },
     {
       "path": "pb_public/i18n/schule.sv.js",
-      "sha256": "3b9fcedbd728e03467325a4de2ebedb2c5a2f9a75af372368a1bf5d8aebede68"
+      "sha256": "9e4b5f083ded543ce10b5790c2d7c9fd294e4360bf8affbc603a23f582f160b6"
     },
     {
       "path": "pb_public/i18n/schule.tr.js",
-      "sha256": "f7c914c2a3ab7863a8fc811c01a7231fb9e728dfdf475b84555cd7d0b81a3e26"
+      "sha256": "8488d0104d4415df93237119db1f69862d77766db0d3884ccc5a29a8a1f5ab7a"
     },
     {
       "path": "pb_public/i18n/schule.uk.js",
-      "sha256": "26915ef4c41029ef5ebd612d2924ebff06bd8e891cedd7d76b5299b2ddc32282"
+      "sha256": "d4ed69498232b4e221ffdb1cf42bba8fc4c5f298b87835ecb6eb368a3b19bdea"
     },
     {
       "path": "pb_public/i18n/schule.zh.js",
-      "sha256": "898cf160a87e1b3dd82cf97648e8fbd928411dd1b02f11a49ff00744189a13de"
+      "sha256": "e6b44fe0a7237ae463ff8c5c33eb0849fd9eb5082b2611f0d080a27e9fc1a653"
     },
     {
       "path": "pb_public/js/schule.js",
-      "sha256": "4ca51ad93e499eac642fbaa2d8a721504ffdcad7dcf6b303fff6002010ab7f86"
+      "sha256": "11ecf0b89fff8d312d16d9c7320d85581f074bc6998c4078ffe30ecfd9c02c59"
     }
   ]
 }

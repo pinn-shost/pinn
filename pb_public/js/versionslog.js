@@ -28,6 +28,8 @@ const PINN_CHANGELOG = [
       ['neu', 'Neu: Der Knopf 🕒 neben dem Ansicht-Knopf blendet die Dienste im Kalender bei der richtigen Person ein, als Symbol, Kürzel oder beides. Unter Einstellungen → Kalender & Alltag → Kalender → Dienstplan legst du fest, mit wem du deinen Plan teilst, und in welchen Kalender (iCloud, Google, CalDAV oder neuer pinn.-Kalender) deine Dienste zusätzlich eingetragen werden.'],
       ['info', 'Rädchen: Beim Baby-Schlaf startet ein neuer Schlaf jetzt bei der aktuellen Uhrzeit statt bei der Zeit des letzten Schlafs (Baby 1.0.3). Vorhandene Einträge öffnen weiter mit ihrer eigenen Zeit.'],
       ['info', 'Für Entwickler: Add-ons können eine Kalender-Seite haben und eigene Einträge und Ebenen-Knöpfe im Kalender anbieten (Schnittstelle 8).'],
+      ['neu', '1.188.1: Schule & Kita (Add-on 1.1.0): Ein Kind kann jetzt mehrere Einträge haben – Schule, Kita, Hort/Betreuung oder Kurs/Verein, jeder mit eigenem Plan, eigenen Zeiten und eigenem Bringen & Abholen. Hausaufgaben, Elternbriefe und Schließtage ordnest du mit „Gehört zu“ zu. Neu ist auch die A/B-Woche für Stundenpläne, die jede Woche wechseln. Die Karte „Heute / Morgen“ zeigt eine Zeile je Eintrag.'],
+      ['fix', '1.188.1: Seiten wie Aufgaben, Einkauf, Familie oder Dienstplan reichen wieder bis ganz nach unten – nach dem Besuch der Übersicht blieb mit der Menüleiste unten ein leerer Streifen. Dienstplan 2.0.1: Neue Dienste und Einträge verschwanden sofort wieder, und übernommene Pläne des alten Add-ons wurden nach einer Minute geleert. Behoben – danke für die genaue Meldung aus der Community. Geleerte Pläne werden beim nächsten Start einmal aus den alten Dateien wiederhergestellt.'],
     ],
   },
   {

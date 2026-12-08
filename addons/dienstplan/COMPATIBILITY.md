@@ -1,7 +1,7 @@
 # Shift plan add-on – what it needs from pinn. (compatibility ledger)
 
 Started as a private add-on of a pinn. user (1.x, files in `pb_data/pinn_dienste`); public since version 2.0.0 (`addons/dienstplan/`, release tag
-`addon-dienstplan-<version>`, list `addons/katalog.json`). Version 2.0.0 needs **pinn. 1.188.0 or newer** (`minCore`). It changes no file of pinn.
+`addon-dienstplan-<version>`, list `addons/katalog.json`). Version 2.0.0 and 2.0.1 need **pinn. 1.188.0 or newer** (`minCore`). It changes no file of pinn.
 If a pinn. change touches one of the points below, the add-on must be adapted in the same step (new add-on version,
 `node .github/scripts/check-addons.js --write`).
 
@@ -47,3 +47,9 @@ Day cells of the calendar carry `data-day`, `data-cell-day` or `data-open-day` (
 `deleteEvent`, `saveCalendar` (only used), `pinn-textkern.js` `assign.line`/`assign.parse`, `pinn-pushtext.js` `langOfUser`, `pinn-zeit.js`
 `clockOfUser(...).wall().iso`, `calendar-sync.js` `bytesToText`, `pinn-schema.js` `ensureCurrent`; collections `benutzer`, `familien`,
 `kalender_eigene`, `kalender_termine` (read).
+
+## PocketBase notes (since 2.0.1)
+
+- The field `daten` is a json field. `record.get("daten")` returns **bytes** (`types.JSONRaw`), not text and not an object – 2.0.0 read
+  them as an empty plan and wrote empty plans back (bug reported on GitHub). Read it with `record.getString("daten")` (`datenOf()`);
+  test stand-ins must return bytes from `get()` for json fields (tool `t11881server.js`).

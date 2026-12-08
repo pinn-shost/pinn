@@ -17,7 +17,7 @@ about first. Below the bar: the hours of the month (breaks taken off) and, for "
   do not come back.
 - **Needs** pinn. 1.188.0 or newer (calendar page, interface version 8).
 - **Install:** Settings → Add-ons → switch on "Shift plan" (admins). Plans of the former private add-on (1.x, files in `pb_data/pinn_dienste`)
-  are taken over at the first start.
+  are taken over at the first start. Since 2.0.1 a plan that version 2.0.0 had emptied by mistake is taken over from these files once more.
 - **Data:** collection `dienstplaene` (one record per profile). "Delete data" removes it (with a backup first).
 
 Thanks to the pinn. user who built the first version of this add-on and shared it.
@@ -44,7 +44,8 @@ Tage, an denen alle frei haben.
   einer Kalender-App kommen nicht zurück.
 - **Braucht** pinn. 1.188.0 oder neuer (Kalender-Seite, Schnittstelle 8).
 - **Einrichten:** Einstellungen → Add-ons → „Dienstplan“ einschalten (Admins). Pläne des früheren privaten Add-ons (1.x, Dateien in
-  `pb_data/pinn_dienste`) werden beim ersten Start übernommen.
+  `pb_data/pinn_dienste`) werden beim ersten Start übernommen. Seit 2.0.1 wird ein Plan, den Version 2.0.0 versehentlich geleert hatte, noch
+  einmal aus diesen Dateien übernommen.
 - **Daten:** Sammlung `dienstplaene` (ein Eintrag je Profil). „Daten löschen“ entfernt sie (vorher mit Sicherung).
 
 Danke an den pinn.-Nutzer, der die erste Fassung dieses Add-ons gebaut und geteilt hat.

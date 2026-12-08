@@ -48,6 +48,14 @@
 .sk-subj { display: inline-block; width: 8px; height: 8px; border-radius: 9999px; background: var(--sk); margin-right: 5px; vertical-align: 1px; }
 .sk-time-row .fz-in { padding: 0.4rem 0.5rem; }
 .sk-time-n { width: 1.6rem; flex-shrink: 0; font-size: 12px; color: rgba(37,35,31,0.5); text-align: right; }
+/* since 1.1.0: entries of a child (school, after-school care, course) and the A/B week switch */
+.sk-place-row { margin-top: -2px; }
+.sk-place-chip { display: inline-flex; align-items: center; gap: 5px; }
+.sk-place-chip .fz-ti { font-size: 14px; line-height: 1; }
+.sk-place-add { border-style: dashed; }
+.sk-ab-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; }
+.sk-ab-now { color: var(--c-pine); font-weight: 700; }
+html.dark .sk-ab-now { color: #E9C46A; }
 .kid-hw { margin: 14px auto 4px; width: 100%; max-width: 460px; border-radius: 22px; padding: 12px 14px; background: rgba(255,255,255,0.82); color: #25231F; box-shadow: 0 4px 16px rgba(0,0,0,0.08); text-align: left; }
 .kid-hw-h { font-weight: 800; font-size: 17px; margin-bottom: 6px; }
 .kid-hw-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 2px; text-align: left; -webkit-tap-highlight-color: transparent; }
