@@ -274,15 +274,26 @@ function nbOnScroll(e) {
   if (delta > 6) nbSetAway(true);
   else if (delta < -6) nbSetAway(false);
 }
-// Scroll areas whose lower edge reaches the bar get space at their end (class nb-pad)
+// Scroll areas whose lower edge reaches the bar get space at their end (class nb-pad). The calendar fills its height down to
+// the bottom (week grids, meals docked below): it ends ABOVE the bar instead (class nb-lift, since 1.187.0) – #calendarBody, and
+// on the events page the whole #mainGrid (it only holds the calendar there). Only one of them, never both.
+function nbLiftWanted(el) {
+  return el.id === 'calendarBody' || (el.id === 'mainGrid' && typeof currentView !== 'undefined' && currentView === 'termine');
+}
 function nbPadOne(el) {
-  if (!el || el.classList.contains('nb-pad')) return;
+  if (!el) return;
+  const want = nbLiftWanted(el) ? 'nb-lift' : 'nb-pad';
+  const other = want === 'nb-lift' ? 'nb-pad' : 'nb-lift';
+  if (el.classList.contains(other)) el.classList.remove(other);   // #mainGrid changes with the page
+  const nested = el.id === 'calendarBody' && el.parentElement && el.parentElement.closest('.nb-pad, .nb-lift');
+  if (nested) { el.classList.remove('nb-lift'); return; }
+  if (el.classList.contains(want)) return;
   try {
     const st = getComputedStyle(el);
     if (!/(auto|scroll)/.test(st.overflowY)) return;
     const r = el.getBoundingClientRect();
     if (r.height < 80 || r.bottom < window.innerHeight - 90) return;
-    el.classList.add('nb-pad');
+    el.classList.add(want);
   } catch (e) { /* ignore */ }
 }
 function nbPadScan() {
@@ -302,7 +313,7 @@ function nbSchedulePad() {
   clearTimeout(nbPadTimer);
   nbPadTimer = setTimeout(nbPadScan, 120);
 }
-function nbUnpadAll() { document.querySelectorAll('.nb-pad').forEach(el => el.classList.remove('nb-pad')); }
+function nbUnpadAll() { document.querySelectorAll('.nb-pad, .nb-lift').forEach(el => el.classList.remove('nb-pad', 'nb-lift')); }
 
 /* ---------- "More": every menu as a grid (only in the mode "replace") ---------- */
 function nbOpenMore() {

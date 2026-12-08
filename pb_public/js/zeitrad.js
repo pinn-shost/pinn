@@ -11,7 +11,9 @@
    For add-ons: window.pinnTimeWheel.open(input) opens the wheel for a field, pinnTimeWheel.isOn() tells whether the wheel is active,
    pinnTimeWheel.duration({ title, secs, onDone(secs) }) asks for a duration (hours, minutes, seconds – e.g. the timers of the cooking mode).
    Since 1.186.0 a tap on a phone never reaches the field itself (touchend is caught), so the picker of the device cannot open after the
-   wheel; the wheel always starts with the value of the field (local time of the device), only an empty field starts with now. */
+   wheel; the wheel always starts with the value of the field (local time of the device), only an empty field starts with now.
+   Since 1.187.0 "now" of an empty field is rounded up to 5 minutes (11:27 → 11:30; the button "Now" stays exact), and new entries
+   start there too: pinnTimeWheel.newSlot(dayIso, minutes) gives { startDate, startTime, endDate, endTime } (e.g. new appointments). */
 
 const ZR_ITEM = 44;      // height of one line (px)
 const ZR_COPIES = 5;     // looping columns repeat their values, so they turn round like a clock
@@ -60,9 +62,28 @@ function zrParseTime(text) {
   if (h > 23 || min > 59) return null;
   return { h, min };
 }
-// Value of a field → parts; empty → now
-function zrFromValue(kind, v) {
-  const now = new Date();
+// Now, rounded UP to the next step of minutes (since 1.187.0: new entries and empty fields start here, e.g. 11:27 → 11:30)
+function zrNowRounded(step) {
+  const d = new Date();
+  const s = Math.max(1, Number(step) || 5) * 60000;
+  d.setSeconds(0, 0);
+  return new Date(Math.ceil(d.getTime() / s) * s);
+}
+// Start and end of a new entry on a day (ISO date; default today): start = now rounded up, end = start + minutes (default 60)
+function zrNewSlot(dayIso, minutes) {
+  const r = zrNowRounded(5);
+  // a start after midnight stays on the chosen day (23:58 → 23:55)
+  let h = r.getHours(), m = r.getMinutes();
+  if (r.getDate() !== new Date().getDate()) { h = 23; m = 55; }
+  const base = /^\d{4}-\d{2}-\d{2}$/.test(String(dayIso || '')) ? dayIso.split('-').map(Number) : null;
+  const start = base ? new Date(base[0], base[1] - 1, base[2], h, m) : new Date(new Date().setHours(h, m, 0, 0));
+  const end = new Date(start.getTime() + (Number(minutes) || 60) * 60000);
+  const iso = d => d.getFullYear() + '-' + zrPad(d.getMonth() + 1) + '-' + zrPad(d.getDate());
+  return { startDate: iso(start), startTime: zrPad(start.getHours()) + ':' + zrPad(start.getMinutes()), endDate: iso(end), endTime: zrPad(end.getHours()) + ':' + zrPad(end.getMinutes()) };
+}
+// Value of a field → parts; empty → now (time rounded up to 5 minutes, since 1.187.0)
+function zrFromValue(kind, v, exact) {
+  const now = exact || String(v || '') ? new Date() : zrNowRounded(5);
   const out = { d: now.getDate(), m: now.getMonth() + 1, y: now.getFullYear(), h: now.getHours(), min: now.getMinutes() };
   const dm = String(v || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
   if (dm) { out.y = Number(dm[1]); out.m = Number(dm[2]); out.d = Number(dm[3]); }
@@ -150,7 +171,7 @@ function zrEnsureModal() {
   document.getElementById('zrCancel').addEventListener('click', zrClose);
   document.getElementById('zrOk').addEventListener('click', zrConfirm);
   document.getElementById('zrClear').addEventListener('click', () => zrCommit(''));
-  document.getElementById('zrNow').addEventListener('click', () => { zrSetParts(zrFromValue(zrState.kind, ''), true); zrSyncText(); });
+  document.getElementById('zrNow').addEventListener('click', () => { zrSetParts(zrFromValue(zrState.kind, '', true), true); zrSyncText(); });
   const text = document.getElementById('zrText');
   // touching the wheel ends typing: the text follows the wheel again
   document.getElementById('zrWheels').addEventListener('pointerdown', () => { if (document.activeElement === text) text.blur(); });
@@ -444,6 +465,7 @@ window.pinnTimeWheel = {
   isOn: () => true,
   open: (input) => zrOpen(input),
   duration: (opts) => zrOpenDuration(opts),
+  newSlot: (dayIso, minutes) => zrNewSlot(dayIso, minutes),
 };
 
 // Marks this file as loaded – the start check in index.html reports missing app files

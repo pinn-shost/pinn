@@ -603,6 +603,12 @@ function renderMonthGrid() {
   document.getElementById('periodLabel').textContent = base.toLocaleDateString(sysLocale(), { month: 'long', year: 'numeric' });
 
   const todayISO = isoDate(new Date());
+  // timeline / split view (since 1.187.0, js/kalenderbahnen.js): every day of the month, people as rows or columns
+  if (dayViewDisplayMode === 'rows' || dayViewDisplayMode === 'split') {
+    const n = new Date(year, monthIndex + 1, 0).getDate();
+    clnRenderWeek([...Array(n)].map((_, i) => new Date(year, monthIndex, i + 1)), todayISO, { month: true });
+    return;
+  }
   const cells = monthGridDays(year, monthIndex);
   const weekdayLabels = calWeekdayLabels('short');
   const mobileMonth = isMobile();

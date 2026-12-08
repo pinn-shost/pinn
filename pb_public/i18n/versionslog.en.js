@@ -3,6 +3,11 @@
    language other than German. One entry per version of PINN_CHANGELOG: t = title, p = points in the same order
    (null = no translation, the German text is shown). Older versions are not translated. */
 window.PINN_CHANGELOG_EN = {
+  "1.187": {"t": "Calendar down to the bottom, month in timeline and split view", "p": [
+    "New: the timeline and the split view now also show a whole month. The split view lists the days one under the other, the timeline puts them side by side. You scroll to the 31st, and today comes first when the month opens. Tapping a day opens it in the same view.",
+    "New appointments now start at the current time, rounded up to 5 minutes (e.g. 11:27 → 11:30 to 12:30). Before, they always started at 09:00. An empty field opens the wheel at “now” too, and a filled field opens it at its own value. The button “Now” takes the exact time.",
+    "The calendar in the overview now reaches right down to the bottom, also with the menu bar: it ends just above the bar instead of leaving an empty strip. A row with many entries no longer makes the other rows just as tall, and the meals stay visible."
+  ]},
   "1.186": {"t": "Medals, waste hint and baby shortcuts", "p": [
     "New: streaks & medals. Finish all tasks of the day several days in a row and you get a medal – after 3, 7, 30, 100, 200 and 300 days, after one year and then every 100 days, with an animation, the icon of the area and the number of days. With the add-ons the drinking goal, medicines and the kids’ routines count too. Switch on and off per profile under Settings → Appearance → Streaks & medals.",
     "New: the family dashboard shows on the profile selection which bins are collected today and tomorrow (Settings → Administration → Dashboard, can be switched off).",

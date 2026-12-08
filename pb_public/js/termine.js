@@ -111,9 +111,11 @@ function fillEventForm(data) {
 
   document.getElementById('eventAllDay').checked = !!data.allDay;
   document.getElementById('eventStartDate').value = data.startDate || '';
-  document.getElementById('eventStartTime').value = data.startTime || '09:00';
+  // no time given (all-day appointment, new form): now, rounded up to 5 minutes, and one hour later (since 1.187.0)
+  const slot = zrNewSlot(data.startDate, 60);
+  document.getElementById('eventStartTime').value = data.startTime || slot.startTime;
   document.getElementById('eventEndDate').value = data.endDate || '';
-  document.getElementById('eventEndTime').value = data.endTime || '10:00';
+  document.getElementById('eventEndTime').value = data.endTime || (data.startTime ? zrPad((Number(data.startTime.slice(0, 2)) + 1) % 24) + data.startTime.slice(2, 5) : slot.endTime);
   updateEventAllDayFields();
   const startDT = getEventStartDT(), endDT = getEventEndDT();
   lastEventDurationMs = (startDT && endDT && endDT > startDT) ? (endDT - startDT) : 60 * 60000;
@@ -184,7 +186,8 @@ function openAddEventModal() {
   document.getElementById('addEventModalTitle').textContent = tk('event.new');
   document.getElementById('saveAddEvent').textContent = tk('event.createInCalendar');
   const d = new Date(); d.setDate(d.getDate() + dayOffset);
-  fillEventForm({ startDate: isoDate(d), endDate: isoDate(d), startTime: '09:00', endTime: '10:00' });
+  // the chosen day at the current time (rounded up to 5 minutes), one hour long (since 1.187.0; before: always 09:00–10:00)
+  fillEventForm(zrNewSlot(isoDate(d), 60));
   document.getElementById('addEventModal').classList.remove('hidden');
   armModalSnapshot('addEventModal');
 }

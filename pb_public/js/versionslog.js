@@ -22,6 +22,14 @@
    ========================================================== */
 const PINN_CHANGELOG = [
   {
+    v: '1.187', datum: '08.12.2026', titel: 'Kalender bis zum Boden, Monat in Timeline und Split View',
+    punkte: [
+      ['neu', 'Neu: Timeline und Split View gibt es jetzt auch für den ganzen Monat. In der Split View stehen die Tage untereinander, in der Timeline nebeneinander. Man scrollt bis zum 31., beim Öffnen steht heute vorne. Ein Tippen auf einen Tag öffnet ihn in derselben Ansicht.'],
+      ['info', 'Neue Termine beginnen jetzt zur aktuellen Uhrzeit, aufgerundet auf 5 Minuten (z. B. 11:27 → 11:30 bis 12:30). Vorher standen sie immer auf 09:00. Ein leeres Feld öffnet das Rädchen ebenso bei „jetzt“, ein ausgefülltes Feld mit seinem Wert. Der Knopf „Jetzt“ nimmt die genaue Uhrzeit.'],
+      ['fix', 'Der Kalender in der Übersicht reicht jetzt bis ganz nach unten, auch mit der Menüleiste: Er endet direkt über der Leiste statt mit einem leeren Streifen. Eine Zeile mit vielen Einträgen macht die anderen Zeilen nicht mehr genauso hoch, die Mahlzeiten bleiben sichtbar.'],
+    ],
+  },
+  {
     v: '1.186', datum: '07.12.2026', titel: 'Medaillen, Müll-Hinweis und Baby-Kurzbefehle',
     punkte: [
       ['neu', 'Neu: Serien & Medaillen. Wer mehrere Tage am Stück alle Aufgaben des Tages erledigt, bekommt eine Medaille – nach 3, 7, 30, 100, 200 und 300 Tagen, nach einem Jahr und dann alle 100 Tage, mit Animation, dem Symbol des Bereichs und der Zahl der Tage. Mit den Add-ons zählen auch Trinkziel, Medikamente und die Routinen der Kinder. Ein- und ausschalten pro Profil unter Einstellungen → Darstellung → Serien & Medaillen.'],

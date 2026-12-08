@@ -2,7 +2,8 @@
    body.nb-on      = the bar is shown for this profile on this device
    body.nb-replace = the bar replaces the side menu (the ☰ button disappears)
    body.nb-away    = slid away while scrolling down
-   .nb-pad         = a scroll area that reaches the bar: space at its end, so the bar never hides the last entry */
+   .nb-pad         = a scroll area that reaches the bar: space at its end, so the bar never hides the last entry
+   .nb-lift        = the calendar (#calendarBody): ends above the bar instead (since 1.187.0) */
 
 :root { --nb-h: 58px; --nb-space: calc(var(--nb-h) + env(safe-area-inset-bottom, 0px)); }
 
@@ -43,6 +44,8 @@ body.nb-replace #menuToggle { display: none !important; }
 
 /* space at the end of scroll areas that reach the bar */
 body.nb-on .nb-pad { padding-bottom: calc(var(--nb-space) + 1rem) !important; scroll-padding-bottom: var(--nb-space); }
+/* the calendar (#calendarBody) ends above the bar, so its grids and the docked meals reach right down to it (since 1.187.0) */
+body.nb-on .nb-lift { margin-bottom: var(--nb-space) !important; }
 
 /* "More" – every menu as a grid (sheet .hp-overlay/.hp-sheet from css/kurzbefehle.css) */
 #nbMore { z-index: 330; }

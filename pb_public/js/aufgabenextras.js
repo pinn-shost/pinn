@@ -13,7 +13,8 @@
 function taskRemindValid(v) { return /^([01]\d|2[0-3]):[0-5]\d$/.test(String(v || '')); }
 function taskRemindHtml(prefix, value, opts = {}) {
   const on = taskRemindValid(value);
-  const time = on ? value : (opts.def || '09:00');
+  // off: the time shown when it is switched on – a fixed default of the rule, otherwise now rounded up to 5 minutes (since 1.187.0)
+  const time = on ? value : (opts.def || zrNewSlot('', 0).startTime);
   const label = opts.label || tk('tasks.remindPush');
   return `<div class="task-remind">
     <label class="flex items-center gap-2 text-sm cursor-pointer select-none">

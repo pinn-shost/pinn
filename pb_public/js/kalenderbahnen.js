@@ -7,8 +7,8 @@
    A red line marks the current time and moves along (both modes, only on today).
    Appointments without a person (holidays, waste, school, imported calendars) and appointments for everyone go to the lane
    "Everyone"; an appointment with several people appears in each of their lanes. The person chips filter the lanes.
-   Day view on every device; week view only on tablet/PC (on the phone the week stays the day-by-day list, month and year
-   always show their normal grid).
+   Day view on every device; week view only on tablet/PC (on the phone the week stays the day-by-day list); since 1.187.0 also the
+   month on every device (timeline: days side by side, split view: days one under the other); the year keeps its normal grid.
    The mode button (#dayListToggleBtn) cycles calendar → list → timeline → split view; every mode has its own icon and
    background colour (CLN_MODES). Core hooks: renderDayView / renderWeekGrid (js/kalenderansicht.js) call clnRenderDay /
    clnRenderWeek, renderCalendar calls clnSyncModeBtn, setView (js/ansichten.js) calls clnSyncModeBtn. */
@@ -369,37 +369,55 @@ function clnLayoutRows(root) {
 // ---------- Week (tablet/PC): people × days, the appointments of a cell as a short list ----------
 function clnCellHtml(items) {
   if (!items.length) return '';
-  return items.sort(calListCompare).map(ev => `<div class="cln-chip${isMinorCalEvent(ev) ? ' is-minor' : ''}" data-cln-ev="${escapeHtml(ev.id)}" style="${clnEventStyle(ev, false)}">
+  return items.sort(calListCompare).map(ev => `<div class="cln-chip${isMinorCalEvent(ev) ? ' is-minor' : ''}${clnIsAllDay(ev) ? ' is-allday' : ''}" data-cln-ev="${escapeHtml(ev.id)}" style="${clnEventStyle(ev, false)}">
     <span class="cln-chip-time">${clnIsAllDay(ev) ? tk('cal.allDay') : ev.time}</span><span class="cln-chip-t">${escapeHtml(ev.title)}</span></div>`).join('');
 }
 
-function clnRenderWeek(days, todayISO) {
+// Week (since 1.185.0) and month (since 1.187.0) of the timeline / split view. Rows are "auto" tracks: the grid stretches
+// them to fill the calendar down to the bottom, a busy row grows on its own without making every other row as tall (1fr rows did).
+// Month: the timeline puts the days next to each other (scroll sideways), the split view one under the other (scroll down);
+// both scroll to today when the month is opened.
+function clnRenderWeek(days, todayISO, opts) {
+  opts = opts || {};
+  const month = !!opts.month;
   const body = document.getElementById('calendarBody');
   const isos = days.map(isoDate);
-  const list = events.filter(e => isos.includes(e.date) && isEventVisibleAsCalendarEntry(e));
+  const isoSet = new Set(isos);
+  const list = events.filter(e => isoSet.has(e.date) && isEventVisibleAsCalendarEntry(e));
   const lanes = clnBuildLanes(list);
-  const dayHead = (d, iso) => `<button type="button" class="cln-dayhead${iso === todayISO ? ' is-today' : ''}" data-open-day="${iso}" title="${escapeHtml(tk('cal.openDayView'))}">
-    <span class="cln-dayhead-wd">${d.toLocaleDateString(sysLocale(), { weekday: 'short' }).replace(/\.$/, '')}</span><span class="cln-dayhead-n">${d.getDate()}</span></button>`;
+  const loc = sysLocale();
+  const dayHead = (d, iso) => {
+    const we = d.getDay() === 0 || d.getDay() === 6;
+    return `<button type="button" class="cln-dayhead${iso === todayISO ? ' is-today' : ''}${month && we ? ' is-weekend' : ''}" data-open-day="${iso}" title="${escapeHtml(tk('cal.openDayView'))}">
+    <span class="cln-dayhead-wd">${d.toLocaleDateString(loc, { weekday: 'short' }).replace(/\.$/, '')}</span><span class="cln-dayhead-n">${d.getDate()}</span></button>`;
+  };
   // meals (since 1.185.1): last row (timeline) or last column (split view), the same blue bars as the other views
   const mealHead = `<div class="cln-wname cln-wmeal-head"><span class="cln-ava cln-ava-all">🍽</span><span class="cln-name-t">${escapeHtml(tk('cal.meals'))}</span></div>`;
   const laneHead = lane => `<div class="cln-wname">${clnAvatarHtml(lane)}<span class="cln-name-t">${escapeHtml(lane.label)}</span></div>`;
+  const cellCls = iso => 'cln-wcell' + (iso === todayISO ? ' is-today' : '');
+  const n = days.length;
   let html;
   if (dayViewDisplayMode === 'rows') {
     // rows = people, columns = days
-    html = `<div class="cln-week cln-week-rows" style="grid-template-columns:var(--cln-name) repeat(7, minmax(7.5rem, 1fr));grid-template-rows:auto repeat(${lanes.length}, minmax(3.2rem, 1fr)) auto">
+    const colMin = month ? '6.5rem' : '7.5rem';
+    // min-width: the grid itself is as wide as its columns, so the sticky names stay on the left while scrolling sideways
+    html = `<div class="cln-week cln-week-rows${month ? ' cln-month' : ''}" style="min-width:calc(var(--cln-name) + ${n} * ${colMin});grid-template-columns:var(--cln-name) repeat(${n}, minmax(${colMin}, 1fr));grid-template-rows:max-content repeat(${lanes.length}, minmax(3.2rem, auto)) max-content">
       <div class="cln-wcorner"></div>${days.map((d, i) => dayHead(d, isos[i])).join('')}
-      ${lanes.map(lane => laneHead(lane) + isos.map(iso => `<div class="cln-wcell${iso === todayISO ? ' is-today' : ''}">${clnCellHtml(lane.items.filter(e => e.date === iso))}</div>`).join('')).join('')}
-      ${mealHead}${isos.map(iso => `<div class="cln-wcell cln-wmeal cal-meals-cell${iso === todayISO ? ' is-today' : ''}" data-meal-day="${iso}">${calMealsCellHtml(iso, todayISO)}</div>`).join('')}
+      ${lanes.map(lane => laneHead(lane) + isos.map(iso => `<div class="${cellCls(iso)}" data-cell-day="${iso}">${clnCellHtml(lane.items.filter(e => e.date === iso))}</div>`).join('')).join('')}
+      ${mealHead}${isos.map(iso => `<div class="${cellCls(iso)} cln-wmeal cal-meals-cell" data-meal-day="${iso}">${calMealsCellHtml(iso, todayISO)}</div>`).join('')}
     </div>`;
   } else {
     // split = people as columns, days as rows
-    html = `<div class="cln-week cln-week-split" style="grid-template-columns:4.5rem repeat(${lanes.length}, minmax(9rem, 1fr)) minmax(9rem, 1fr);grid-template-rows:auto repeat(7, minmax(3.2rem, 1fr))">
+    const colMin = isMobile() ? '4.6rem' : '9rem';
+    const colW = 'minmax(' + colMin + ', 1fr)';
+    const gutter = isMobile() ? '2.6rem' : '4.5rem';
+    html = `<div class="cln-week cln-week-split${month ? ' cln-month' : ''}" style="min-width:calc(${gutter} + ${lanes.length + 1} * ${colMin});grid-template-columns:${gutter} repeat(${lanes.length}, ${colW}) ${colW};grid-template-rows:max-content repeat(${n}, minmax(3.2rem, auto))">
       <div class="cln-wcorner"></div>${lanes.map(laneHead).join('')}${mealHead}
-      ${days.map((d, i) => dayHead(d, isos[i]) + lanes.map(lane => `<div class="cln-wcell${isos[i] === todayISO ? ' is-today' : ''}">${clnCellHtml(lane.items.filter(e => e.date === isos[i]))}</div>`).join('')
-        + `<div class="cln-wcell cln-wmeal cal-meals-cell${isos[i] === todayISO ? ' is-today' : ''}" data-meal-day="${isos[i]}">${calMealsCellHtml(isos[i], todayISO)}</div>`).join('')}
+      ${days.map((d, i) => dayHead(d, isos[i]) + lanes.map(lane => `<div class="${cellCls(isos[i])}" data-cell-day="${isos[i]}">${clnCellHtml(lane.items.filter(e => e.date === isos[i]))}</div>`).join('')
+        + `<div class="${cellCls(isos[i])} cln-wmeal cal-meals-cell" data-meal-day="${isos[i]}">${calMealsCellHtml(isos[i], todayISO)}</div>`).join('')}
     </div>`;
   }
-  body.innerHTML = `<div class="cln-root cln-weekwrap"><div class="cln-scroll">${html}</div></div>`;
+  body.innerHTML = `<div class="cln-root cln-weekwrap${month ? ' cln-monthwrap' : ''}"><div class="cln-scroll">${html}</div></div>`;
   // a day heading opens that day in the same mode (jumpToDayView → setView would apply the default view)
   body.querySelectorAll('[data-open-day]').forEach(btn => btn.addEventListener('click', () => {
     const mode = dayViewDisplayMode;
@@ -410,6 +428,30 @@ function clnRenderWeek(days, todayISO) {
   body.querySelectorAll('.cln-dayhead').forEach(el => attachDayDropTarget(el, el.dataset.openDay));
   body.querySelectorAll('[data-meal-day]').forEach(el => attachDayDropTarget(el, el.dataset.mealDay));
   calWireMeals(body);
+  if (month) clnMonthScroll(body, todayISO, isos);
+}
+
+// Month: back to the place of the last drawing of the same month; otherwise today (or the first day) at the start
+function clnMonthScroll(body, todayISO, isos) {
+  const sc = body.querySelector('.cln-scroll');
+  if (!sc) return;
+  const key = 'month:' + dayViewDisplayMode + ':' + isos[0];
+  if (clnScrollMem.key === key) {
+    sc.scrollLeft = clnScrollMem.left;
+    sc.scrollTop = clnScrollMem.top;
+  } else {
+    const target = isos.includes(todayISO) ? todayISO : isos[0];
+    const head = sc.querySelector('.cln-dayhead[data-open-day="' + target + '"]');
+    if (head && dayViewDisplayMode === 'rows') {
+      const nameW = (sc.querySelector('.cln-wcorner') || {}).offsetWidth || 0;
+      sc.scrollLeft = Math.max(0, head.offsetLeft - nameW - 8);
+    } else if (head) {
+      const top = (sc.querySelector('.cln-wname') || {}).offsetHeight || 0;
+      sc.scrollTop = Math.max(0, head.offsetTop - top - 4);
+    }
+  }
+  clnScrollMem = { key, left: sc.scrollLeft, top: sc.scrollTop };
+  sc.dataset.key = key;   // clnSaveScroll (renderCalendar) keeps the place across redraws of the same month
 }
 
 // ---------- The line of the current time moves along; the box "Now / Up next" follows ----------
