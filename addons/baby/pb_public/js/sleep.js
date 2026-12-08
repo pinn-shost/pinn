@@ -32,7 +32,7 @@
    child, shared by the whole family); tummy time, temperature and notes are tabs of their own; on the sleep page the times of the
    current / last sleep stand above the ring and open a time wheel (like an alarm clock) to log, add or correct them. */
 
-const SL_VERSION = '1.0.2';
+const SL_VERSION = '1.0.3';
 const SL_ADDON = 'baby';
 const SL_VIEW = 'sleep';
 const SL_KIDS = 'sleep_children';
@@ -919,7 +919,9 @@ function slOpenWheel(field) {
   const ref = slHeroRef(slLogsOf(kid.id));
   const log = ref.run || ref.last;
   if (field === 'end' && !log) field = 'start';   // nothing to end yet: start with falling asleep
-  const init = field === 'end' ? (log.end ? slDate(log.end) : now) : (log ? slDate(log.start) : now);
+  // the wheel starts with what is entered: the start of the running sleep, the end of the last one; a new sleep (none running)
+  // and the end of a running one start at "now" (since 1.0.3)
+  const init = field === 'end' ? (log.end ? slDate(log.end) : now) : (ref.run ? slDate(ref.run.start) : now);
   const title = slT(field === 'start' ? 'log.start' : 'log.end');
   // above the wheel the time as text – it can also be typed (18:30 or 1830; since add-on 1.0.1, like the time wheel of pinn. 1.185.1)
   const m = slModal('slWheelModal', '<h3>' + slEsc(title) + '</h3>'

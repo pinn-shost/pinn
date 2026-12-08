@@ -491,6 +491,8 @@ window.PINN_I18N && window.PINN_I18N.keys("de", {
   "cal.lanes.nothingLeft": "Heute keine weiteren Termine",
   "cal.lanes.now": "Jetzt",
   "cal.lanes.until": "bis {time}",
+  "cal.layer.hide": "{name} im Kalender ausblenden",
+  "cal.layer.show": "{name} im Kalender einblenden",
   "cal.mealPlanned": "Essen geplant",
   "cal.meals": "Mahlzeiten",
   "cal.month": "Monat",

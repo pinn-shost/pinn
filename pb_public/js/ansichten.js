@@ -133,8 +133,11 @@ function setView(view) {
 
   // Pages of add-ons (js/erweiterungen.js, since 1.171.0): the add-on draws its own page in its container
   const addonView = typeof paViewInfo === 'function' ? paViewInfo(view) : null;
-  if (typeof paHidePages === 'function') paHidePages(addonView ? view : '');
-  if (addonView) {
+  // a calendar page of an add-on (since 1.188.0) is built like "Events", with the bar of the add-on above the calendar
+  const calHost = !!(addonView && typeof paIsCalendarView === 'function' && paIsCalendarView(view));
+  if (typeof paHidePages === 'function') paHidePages(addonView && !calHost ? view : '');
+  if (typeof paCalHostSync === 'function') paCalHostSync(view);
+  if (addonView && !calHost) {
     mainGrid.classList.add('hidden');
     mobileSectionTabs.classList.add('hidden');
     settingsView.classList.add('hidden');
@@ -205,7 +208,7 @@ function setView(view) {
   // Tiles parked in the side column of the overview go back into the grid (see overviewUndock)
   if (view !== 'uebersicht') overviewUndock();
 
-  if (view === 'termine') {
+  if (view === 'termine' || calHost) {
     mainGrid.classList.remove('lg:grid-cols-[1.1fr_0.8fr_0.8fr]', 'grid-cols-[1.1fr_0.8fr_0.8fr]', 'grid-cols-[1.3fr_1fr]', 'grid-cols-[1.3fr_minmax(0,1fr)]');
     mainGrid.classList.add('grid-cols-1');
     calendarSection.classList.remove('hidden', 'border-r');
@@ -342,7 +345,7 @@ function setView(view) {
   const defaultViewMode = isMobile() ? defaultViewModeMobile : defaultViewModeDesktop;
   const defaultViewScope = isMobile() ? defaultViewScopeMobile : defaultViewScopeDesktop;
   if ((view === 'uebersicht' && (defaultViewScope === 'both' || defaultViewScope === 'uebersicht')) ||
-      (view === 'termine' && (defaultViewScope === 'both' || defaultViewScope === 'termine'))) {
+      ((view === 'termine' || calHost) && (defaultViewScope === 'both' || defaultViewScope === 'termine'))) {
     dayViewDisplayMode = defaultViewMode;
     if (typeof clnSyncModeBtn === 'function') clnSyncModeBtn();
   }

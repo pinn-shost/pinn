@@ -491,6 +491,8 @@ window.PINN_I18N && window.PINN_I18N.keys("nl", {
   "cal.lanes.nothingLeft": "Vandaag geen afspraken meer",
   "cal.lanes.now": "Nu",
   "cal.lanes.until": "tot {time}",
+  "cal.layer.hide": "{name} in de kalender verbergen",
+  "cal.layer.show": "{name} in de kalender tonen",
   "cal.mealPlanned": "Maaltijd gepland",
   "cal.meals": "Maaltijden",
   "cal.month": "Maand",

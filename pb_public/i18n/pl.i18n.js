@@ -492,6 +492,8 @@ window.PINN_I18N && window.PINN_I18N.keys("pl", {
   "cal.lanes.nothingLeft": "Dziś nie ma już wydarzeń",
   "cal.lanes.now": "Teraz",
   "cal.lanes.until": "do {time}",
+  "cal.layer.hide": "Ukryj {name} w kalendarzu",
+  "cal.layer.show": "Pokaż {name} w kalendarzu",
   "cal.mealPlanned": "Posiłek zaplanowany",
   "cal.meals": "Posiłki",
   "cal.month": "Miesiąc",

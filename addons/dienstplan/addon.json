@@ -1,0 +1,175 @@
+{
+  "id": "dienstplan",
+  "version": "2.0.0",
+  "minCore": "1.188.0",
+  "icon": "🕒",
+  "name": {
+    "en": "Shift plan",
+    "de": "Dienstplan",
+    "fr": "Planning de service",
+    "es": "Turnos",
+    "it": "Turni",
+    "pt": "Escala",
+    "zh": "排班表",
+    "ja": "シフト表",
+    "ko": "근무표",
+    "ru": "График смен",
+    "nl": "Dienstrooster",
+    "tr": "Vardiya planı",
+    "pl": "Grafik dyżurów",
+    "uk": "Графік змін",
+    "cs": "Rozpis služeb",
+    "sv": "Schema",
+    "da": "Vagtplan",
+    "nb": "Vaktplan",
+    "fi": "Vuorolista",
+    "hu": "Beosztás"
+  },
+  "text": {
+    "en": "Shift plan for every profile: own shifts with icon, colour and times, rotation, hours of the month, sharing with chosen people – shown in the calendar of pinn. and optionally written into your own calendar (iCloud, Google, CalDAV).",
+    "de": "Dienstplan für jedes Profil: eigene Dienste mit Symbol, Farbe und Zeiten, Rotation, Stunden im Monat, Teilen mit ausgewählten Personen – im pinn.-Kalender eingeblendet und auf Wunsch in deinen eigenen Kalender eingetragen (iCloud, Google, CalDAV).",
+    "fr": "Planning de service pour chaque profil : services avec icône, couleur et heures, rotation, heures du mois, partage avec des personnes choisies – affiché dans le calendrier pinn. et, si souhaité, inscrit dans votre calendrier (iCloud, Google, CalDAV).",
+    "es": "Turnos para cada perfil: turnos propios con icono, color y horas, rotación, horas del mes, compartir con personas elegidas – en el calendario de pinn. y, si quieres, en tu propio calendario (iCloud, Google, CalDAV).",
+    "it": "Turni per ogni profilo: turni con icona, colore e orari, rotazione, ore del mese, condivisione con persone scelte – nel calendario di pinn. e, se vuoi, nel tuo calendario (iCloud, Google, CalDAV).",
+    "pt": "Escala para cada perfil: turnos com ícone, cor e horas, rotação, horas do mês, partilha com pessoas escolhidas – no calendário do pinn. e, se quiseres, no teu calendário (iCloud, Google, CalDAV).",
+    "zh": "每个个人资料的排班表：带图标、颜色和时间的班次、轮换、每月工时、与指定的人共享——显示在 pinn. 日历中，也可写入你自己的日历（iCloud、Google、CalDAV）。",
+    "ja": "プロフィールごとのシフト表：アイコン・色・時間つきのシフト、ローテーション、月の労働時間、選んだ人との共有 ― pinn. カレンダーに表示し、希望すれば自分のカレンダー（iCloud・Google・CalDAV）にも書き込みます。",
+    "ko": "프로필별 근무표: 아이콘·색상·시간이 있는 근무, 순환, 월 근무 시간, 선택한 사람과 공유 – pinn. 캘린더에 표시하고 원하면 내 캘린더(iCloud, Google, CalDAV)에도 기록합니다.",
+    "ru": "График смен для каждого профиля: смены со значком, цветом и временем, ротация, часы за месяц, доступ для выбранных – в календаре pinn. и по желанию в вашем календаре (iCloud, Google, CalDAV).",
+    "nl": "Dienstrooster voor elk profiel: diensten met pictogram, kleur en tijden, rotatie, uren per maand, delen met gekozen personen – in de pinn.-kalender en desgewenst in je eigen kalender (iCloud, Google, CalDAV).",
+    "tr": "Her profil için vardiya planı: simge, renk ve saatli vardiyalar, rotasyon, aylık saatler, seçilen kişilerle paylaşım – pinn. takviminde gösterilir, istersen kendi takvimine de yazılır (iCloud, Google, CalDAV).",
+    "pl": "Grafik dyżurów dla każdego profilu: dyżury z ikoną, kolorem i godzinami, rotacja, godziny w miesiącu, udostępnianie wybranym osobom – w kalendarzu pinn. i opcjonalnie w twoim kalendarzu (iCloud, Google, CalDAV).",
+    "uk": "Графік змін для кожного профілю: зміни зі значком, кольором і часом, ротація, години за місяць, доступ для вибраних – у календарі pinn. та за бажанням у вашому календарі (iCloud, Google, CalDAV).",
+    "cs": "Rozpis služeb pro každý profil: služby s ikonou, barvou a časy, rotace, hodiny v měsíci, sdílení s vybranými – v kalendáři pinn. a volitelně ve vašem kalendáři (iCloud, Google, CalDAV).",
+    "sv": "Schema för varje profil: pass med ikon, färg och tider, rotation, timmar per månad, delning med valda personer – i pinn.-kalendern och vid behov i din egen kalender (iCloud, Google, CalDAV).",
+    "da": "Vagtplan for hver profil: vagter med ikon, farve og tider, rotation, timer pr. måned, deling med udvalgte personer – i pinn.-kalenderen og efter ønske i din egen kalender (iCloud, Google, CalDAV).",
+    "nb": "Vaktplan for hver profil: vakter med ikon, farge og tider, rotasjon, timer per måned, deling med utvalgte personer – i pinn.-kalenderen og ved ønske i din egen kalender (iCloud, Google, CalDAV).",
+    "fi": "Vuorolista jokaiselle profiilille: vuorot kuvakkeella, värillä ja ajoilla, kierto, kuukauden tunnit, jakaminen valituille – pinn.-kalenterissa ja halutessa omassa kalenterissasi (iCloud, Google, CalDAV).",
+    "hu": "Beosztás minden profilhoz: műszakok ikonnal, színnel és időkkel, forgórend, havi órák, megosztás kiválasztottakkal – a pinn. naptárban, és igény szerint a saját naptáradban (iCloud, Google, CalDAV)."
+  },
+  "client": {
+    "js": [
+      "js/dienste.js"
+    ],
+    "css": [
+      "css/dienste.css"
+    ],
+    "i18n": [
+      "dienste"
+    ],
+    "view": {
+      "id": "dienste",
+      "section": "diensteSection",
+      "icon": "🕒",
+      "after": "termine",
+      "guests": false,
+      "kids": true,
+      "calendar": true
+    }
+  },
+  "data": {
+    "collections": [
+      "dienstplaene"
+    ],
+    "areas": [],
+    "localStorage": []
+  },
+  "files": [
+    {
+      "path": "pb_hooks/dienste.pb.js",
+      "sha256": "3232e0c3ca8014e8e9aebede6b6d3afd4daf3fb11a57392310e60cf8a32acdb3"
+    },
+    {
+      "path": "pb_hooks/pinn-dienste.js",
+      "sha256": "652f2a4c981f2f3d90fd9285f8a981c263b0d9dc7eaca25315b34fff486c6ce2"
+    },
+    {
+      "path": "pb_public/css/dienste.css",
+      "sha256": "e68426bb905c2dd26008233b8e3b85955d61a4158372c61df455a7a5782341a0"
+    },
+    {
+      "path": "pb_public/i18n/dienste.cs.js",
+      "sha256": "2c6e3f7459a888a01159a67cca4bddfe11ea0ed960aa0ffb38477d091e4feb9c"
+    },
+    {
+      "path": "pb_public/i18n/dienste.da.js",
+      "sha256": "777b3916cce18580e42128da2c2f280cb22e1b2e057e48e90deba13c30d60f7c"
+    },
+    {
+      "path": "pb_public/i18n/dienste.de.js",
+      "sha256": "286f81720c8e4eb224fdbb0abf2510692f65f00aae6e8f236215e26b9622fbd4"
+    },
+    {
+      "path": "pb_public/i18n/dienste.en.js",
+      "sha256": "543865956118b11181e82732785a3e24be8571c0eb52eb73e270bc227cd7fc53"
+    },
+    {
+      "path": "pb_public/i18n/dienste.es.js",
+      "sha256": "039219cc9834aca94463d9aa15746153f6964017c75ed06b3ffb781c92624442"
+    },
+    {
+      "path": "pb_public/i18n/dienste.fi.js",
+      "sha256": "ffb177a5a6af7d784d925e55aa04b810cb74551c8980af3163258c8675ce4dab"
+    },
+    {
+      "path": "pb_public/i18n/dienste.fr.js",
+      "sha256": "99e05d56d5f7f7ef18b61f4778e7086f43847031fc20795babd251624bf91325"
+    },
+    {
+      "path": "pb_public/i18n/dienste.hu.js",
+      "sha256": "904263883e7c964f6e536852685356f52704d0a94fb544b3f4b9ac77156eab46"
+    },
+    {
+      "path": "pb_public/i18n/dienste.it.js",
+      "sha256": "805b656ed51b807cdcc021aa92dc4596581441f83d94e29f90671e021983d05b"
+    },
+    {
+      "path": "pb_public/i18n/dienste.ja.js",
+      "sha256": "eee08760b27a3503bc61d150a8b23f38a9b0c7226b13588da5c225761bb7766d"
+    },
+    {
+      "path": "pb_public/i18n/dienste.ko.js",
+      "sha256": "7e0b2ddbe1d26aab964b38b2bc345a16c2f5f7d0ce1cc930ff425e4ab68ceaa0"
+    },
+    {
+      "path": "pb_public/i18n/dienste.nb.js",
+      "sha256": "a284f77c3bb2de758e91dc09ee73939708809a588e246c2b8201db088365ba58"
+    },
+    {
+      "path": "pb_public/i18n/dienste.nl.js",
+      "sha256": "b87c8b6e965f67bef75787de66d40881ab90b686996a170ffa06e5b494835947"
+    },
+    {
+      "path": "pb_public/i18n/dienste.pl.js",
+      "sha256": "e40625471e7759c32c6a5dc7dbd6e359dbea626f57d5acc899965c2ec5343af9"
+    },
+    {
+      "path": "pb_public/i18n/dienste.pt.js",
+      "sha256": "60440fe1c0a0f96c50896121b3b19b19ba0f199b53e5967d88d33cebc916889d"
+    },
+    {
+      "path": "pb_public/i18n/dienste.ru.js",
+      "sha256": "fa44c63b16f81b20deb606962651103e221dabae6a7f24e7a2dc16afefb61aaa"
+    },
+    {
+      "path": "pb_public/i18n/dienste.sv.js",
+      "sha256": "b67830a66794eecf73b4e9ff9ebcd6921ad80c949f8e3d843c0454770b437b62"
+    },
+    {
+      "path": "pb_public/i18n/dienste.tr.js",
+      "sha256": "6f7e197fada8aae9de97baa1a279754c4c8c31fda8a1a185405b17cbc97221d6"
+    },
+    {
+      "path": "pb_public/i18n/dienste.uk.js",
+      "sha256": "c49cc023f5d38ab6ae7f312b8bdb7c878c889a63822c2ba18814275bb4ec9958"
+    },
+    {
+      "path": "pb_public/i18n/dienste.zh.js",
+      "sha256": "c8e74555110b84a6d7732e5806f54538bc3cef80415529f68d005d531ac84965"
+    },
+    {
+      "path": "pb_public/js/dienste.js",
+      "sha256": "0c655ad5e1891ff43d939310298e5613f34318580142f4ce47b76536cea4a5e7"
+    }
+  ]
+}

@@ -489,6 +489,8 @@ window.PINN_I18N && window.PINN_I18N.keys("zh", {
   "cal.lanes.nothingLeft": "今天没有更多日程",
   "cal.lanes.now": "进行中",
   "cal.lanes.until": "至 {time}",
+  "cal.layer.hide": "在日历中隐藏{name}",
+  "cal.layer.show": "在日历中显示{name}",
   "cal.mealPlanned": "已计划餐食",
   "cal.meals": "餐食",
   "cal.month": "月",

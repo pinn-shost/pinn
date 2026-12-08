@@ -208,3 +208,13 @@ html.dark .cal-meal-ico { background: rgba(255, 255, 255, 0.88); color: #1F3F4C;
 html.dark .ev-seg { background: rgba(255, 255, 255, 0.06); }
 html.dark .ev-seg-btn { color: rgba(237, 234, 226, 0.65); }
 html.dark .ev-seg-btn.is-on { background: var(--dk-gold, #E9C46A); color: #242320; }
+
+/* ---------- Layers of add-ons and the calendar page of an add-on (since 1.188.0) ---------- */
+.cal-layerbtn { color: rgba(37, 35, 31, 0.55); background: transparent; }
+.cal-layerbtn.is-on { color: #fff; background: var(--c-pine); border-color: var(--c-pine); }
+.cal-host-bar { border-bottom: 1px solid rgba(37, 35, 31, 0.1); }
+body.cal-host #openAddEventModalBtn, body.cal-host #memberChips, body.cal-host #weekListMealsRow,
+body.cal-host #calendarBody .cal-meals, body.cal-host #calendarBody .cal-meals-cell { display: none !important; }
+html.dark .cal-layerbtn { color: rgba(237, 234, 226, 0.6); border-color: rgba(255, 255, 255, 0.14); }
+html.dark .cal-layerbtn.is-on { color: #1d1c1a; background: var(--dk-gold, #E9C46A); border-color: var(--dk-gold, #E9C46A); }
+html.dark .cal-host-bar { border-bottom-color: rgba(255, 255, 255, 0.08); }

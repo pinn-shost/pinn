@@ -18,6 +18,7 @@
               <button data-tk="cal.year" type="button" data-mode="year" class="mode-btn termine-only-mode px-2.5 py-1 rounded-full transition">Year</button>
             </div>
             <button id="dayListToggleBtn" type="button" data-cln-mode="timeline" class="cln-modebtn w-9 h-9 rounded-full border border-ink/15 transition grid place-items-center text-sm" title="View: Calendar – tap to switch" aria-label="View: Calendar – tap to switch">🗓</button>
+            <span id="calLayerSlot" class="contents"></span>
             <button id="openAddEventModalBtn" class="relative w-9 h-9 rounded-full bg-pine text-white hover:bg-pine/90 transition grid place-items-center text-lg leading-none" data-tk-attr="title:cal.addEvent;aria-label:cal.addEvent" title="Add event" aria-label="Add event">+<span id="calAddBadge" data-addon-only="abstimmung" class="cal-add-badge hidden"></span></button>
           </div>
         </div>
@@ -26,6 +27,9 @@
           <div id="memberChips" class="flex items-center gap-2 flex-wrap"></div>
         </div>
       </div>
+
+      <!-- Calendar page of an add-on (since 1.188.0): the add-on draws its bar here, e.g. the shift buttons of "dienstplan" -->
+      <div id="calHostBar" class="cal-host-bar hidden shrink-0"></div>
 
       <!-- Calendar body (week or month grid injected here) -->
       <div id="calendarBody" class="flex-1 min-h-0 w-full overflow-y-auto flex flex-col"></div>

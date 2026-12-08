@@ -25,14 +25,54 @@ function applyOverviewCalendarHeight() {
   body.style.overflowY = compact ? 'visible' : '';
 }
 
+// The events page or the calendar page of an add-on (since 1.188.0): month and year exist there, a day opens in place
+function calIsEventsPage() { return currentView === 'termine' || (typeof paIsCalendarView === 'function' && paIsCalendarView(currentView)); }
+function calIsHostPage() { return typeof paIsCalendarView === 'function' && paIsCalendarView(currentView); }
+// Meals belong to the calendar of the family, not to the calendar page of an add-on
+function calShowMeals() { return !calIsHostPage(); }
+
+// Layers of add-ons (since 1.188.0): a round button next to the view button switches entries of an add-on on and off in the
+// calendar (e.g. the shift plan). provides 'calendar.layers' → [{ id, icon, label(), on(), toggle() }]; after a toggle the core
+// builds the events again. Not on the calendar page of an add-on (the page shows its own entries anyway).
+function calLayerList() {
+  if (calIsHostPage() || typeof paCallAll !== 'function') return [];
+  let out = [];
+  try { paCallAll('calendar.layers').forEach(l => { if (Array.isArray(l)) out = out.concat(l); }); } catch (e) { out = []; }
+  return out.filter(l => l && /^[a-z][a-z0-9_-]{1,30}$/.test(String(l.id || '')) && typeof l.on === 'function' && typeof l.toggle === 'function');
+}
+function calRenderLayerBtns() {
+  const slot = document.getElementById('calLayerSlot');
+  if (!slot) return;
+  const layers = calLayerList();
+  const label = l => { try { return String(l.label() || l.id); } catch (e) { return l.id; } };
+  const sig = layers.map(l => l.id + ':' + (l.on() ? 1 : 0) + ':' + l.icon + ':' + label(l)).join('|');
+  if (slot.dataset.sig === sig) return;
+  slot.dataset.sig = sig;
+  slot.innerHTML = layers.map(l => {
+    const on = !!l.on();
+    const t = tk(on ? 'cal.layer.hide' : 'cal.layer.show', { name: label(l) });
+    return `<button type="button" class="cal-layerbtn w-9 h-9 rounded-full border border-ink/15 transition grid place-items-center text-sm${on ? ' is-on' : ''}" data-cal-layer="${escapeHtml(l.id)}" aria-pressed="${on}" title="${escapeHtml(t)}" aria-label="${escapeHtml(t)}">${escapeHtml(String(l.icon || '🧩').slice(0, 8))}</button>`;
+  }).join('');
+}
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest && e.target.closest('#calLayerSlot [data-cal-layer]');
+  if (!btn) return;
+  const l = calLayerList().find(x => x.id === btn.dataset.calLayer);
+  if (!l) return;
+  try { l.toggle(); } catch (err) { /* the add-on is gone */ }
+  rebuildEvents();
+  renderCalendar();
+});
+
 function renderCalendar() {
   try {
     // timeline / split view (since 1.185.0, js/kalenderbahnen.js): mode button and the scroll position of the lanes
     if (typeof clnSyncModeBtn === 'function') clnSyncModeBtn();
+    calRenderLayerBtns();
     if (typeof clnSaveScroll === 'function') clnSaveScroll(document.getElementById('calendarBody'));
     applyOverviewCalendarHeight();
     if (currentView === 'uebersicht' && calendarMode === 'day') { renderDayView(); return; }
-    if (currentView === 'termine') {
+    if (calIsEventsPage()) {
       if (calendarMode === 'day') { renderDayView(); return; }
       if (calendarMode === 'month') { renderMonthGrid(); return; }
       if (calendarMode === 'year') { renderYearGrid(); return; }
@@ -253,6 +293,7 @@ function renderWeekGrid() {
     // All-day
     const allDayCell = document.createElement('div');
     allDayCell.className = 'day-col px-2 py-1 flex flex-col gap-1 min-h-[8px]';
+    allDayCell.dataset.day = dISO; // the day of the cell (since 1.188.0: calendar pages of add-ons react to a tap on a day)
     allDayEvents.forEach(ev => {
       const chip = document.createElement('div');
       const minor = isMinorCalEvent(ev);
@@ -269,6 +310,7 @@ function renderWeekGrid() {
     // Timeline - the height adapts to the common weekly time window, no scrolling needed
     const timelineCell = document.createElement('div');
     timelineCell.className = 'day-col relative';
+    timelineCell.dataset.day = dISO;
     timelineCell.style.backgroundImage = `repeating-linear-gradient(to bottom, rgba(37,35,31,0.06) 0, rgba(37,35,31,0.06) 1px, transparent 1px, transparent ${hourStepPercent}%)`;
     attachDayDropTarget(timelineCell, dISO);
     timedEvents.forEach(ev => {
@@ -384,6 +426,7 @@ function renderWeekListGrid(days, todayISO) {
     // List of this column: all-day + timed appointments together, sorted by time
     const listCell = document.createElement('div');
     listCell.className = 'day-col px-1.5 py-2 flex flex-col gap-1.5 overflow-y-auto min-h-0';
+    listCell.dataset.day = dISO;
     attachDayDropTarget(listCell, dISO);
     // dayEventsRaw already contains the all-day appointments - deduplicate via Set, otherwise they show up twice
     const allItems = [...new Set([...allDayEvents, ...dayEventsRaw])].sort(calListCompare);
@@ -421,8 +464,8 @@ function jumpToDayView(dISO) {
   const d = new Date(dISO);
   dayOffset = Math.round((d - new Date(new Date().toDateString())) / 86400000);
   calendarMode = 'day';
-  currentView = 'termine';
-  setView('termine');
+  // on the calendar page of an add-on the day opens right there (since 1.188.0)
+  if (calIsHostPage()) { renderCalendar(); } else { currentView = 'termine'; setView('termine'); }
   document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === 'day'));
 }
 
@@ -461,7 +504,7 @@ function renderDayView() {
   // In the mobile overview "Essen" now has a section of its own (above the tasks) - the
   // meal area at the bottom of the calendar table is left out there to avoid duplicates.
   // In the appointments tab (also on mobile) it stays as usual.
-  const showInlineMeals = !(isMobile() && currentView === 'uebersicht');
+  const showInlineMeals = !(isMobile() && currentView === 'uebersicht') && calShowMeals();
   // In the overview the calendar column is narrower because of the 3-way split (appointments/tasks/meals)
   // than in its own appointments tab - so ALWAYS the short format there, also on the iPad
   // (which counts as "not mobile" according to isMobile(), but still has little space in the overview).
@@ -711,16 +754,16 @@ document.querySelectorAll('.mode-btn').forEach(btn => {
 });
 document.getElementById('prevPeriod').addEventListener('click', () => {
   if (calendarMode === 'day') dayOffset--;
-  else if (currentView === 'termine' && calendarMode === 'month') monthOffset--;
-  else if (currentView === 'termine' && calendarMode === 'year') yearOffset--;
+  else if (calIsEventsPage() && calendarMode === 'month') monthOffset--;
+  else if (calIsEventsPage() && calendarMode === 'year') yearOffset--;
   else weekOffset--;
   renderCalendar();
   if (currentView === 'uebersicht') renderRecipesForCurrentView();
 });
 document.getElementById('nextPeriod').addEventListener('click', () => {
   if (calendarMode === 'day') dayOffset++;
-  else if (currentView === 'termine' && calendarMode === 'month') monthOffset++;
-  else if (currentView === 'termine' && calendarMode === 'year') yearOffset++;
+  else if (calIsEventsPage() && calendarMode === 'month') monthOffset++;
+  else if (calIsEventsPage() && calendarMode === 'year') yearOffset++;
   else weekOffset++;
   renderCalendar();
   if (currentView === 'uebersicht') renderRecipesForCurrentView();

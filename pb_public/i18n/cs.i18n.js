@@ -493,6 +493,8 @@ window.PINN_I18N && window.PINN_I18N.keys("cs", {
   "cal.lanes.nothingLeft": "Dnes už žádné události",
   "cal.lanes.now": "Teď",
   "cal.lanes.until": "do {time}",
+  "cal.layer.hide": "Skrýt {name} v kalendáři",
+  "cal.layer.show": "Zobrazit {name} v kalendáři",
   "cal.mealPlanned": "Jídlo naplánováno",
   "cal.meals": "Jídla",
   "cal.month": "Měsíc",

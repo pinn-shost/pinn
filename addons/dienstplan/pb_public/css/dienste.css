@@ -1,0 +1,81 @@
+/* pinn. add-on "dienstplan" – styles of the bar above the calendar (#calHostBar) and of the popups (classes dp-*).
+   Shift tiles look like the appointments of the calendar: transparent area, border in the colour of the shift. */
+
+.dp-bar { display: flex; flex-direction: column; gap: 0.5rem; padding: 0.6rem 1.5rem 0.7rem; }
+body.mobile-mode .dp-bar { padding: 0.5rem 0.75rem 0.6rem; }
+.dp-row { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+.dp-row.hidden { display: none; }
+.dp-chip { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.35rem 0.75rem; border-radius: 9999px; border: 1px solid rgba(37, 35, 31, 0.15); font-size: 0.8rem; font-weight: 500; color: var(--c-ink, #25231F); background: transparent; white-space: nowrap; }
+.dp-chip:hover { border-color: var(--c-pine); }
+.dp-chip.is-on { background: var(--c-pine); border-color: var(--c-pine); color: #fff; }
+.dp-chip-add { border-style: dashed; }
+.dp-shift { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.35rem 0.7rem; border-radius: 0.6rem; border: 1.5px solid; font-size: 0.8rem; font-weight: 600; color: var(--c-ink, #25231F); white-space: nowrap; }
+.dp-shift.is-on { box-shadow: 0 0 0 2px var(--c-paper, #fff), 0 0 0 4px var(--c-pine); }
+.dp-shift-static { cursor: default; }
+.dp-shift.is-off { opacity: 0.4; }
+.dp-shift-ico { font-size: 0.95rem; line-height: 1; }
+.dp-hint { font-size: 0.75rem; color: rgba(37, 35, 31, 0.55); }
+.dp-foot { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; justify-content: space-between; font-size: 0.75rem; }
+.dp-sum { font-weight: 600; color: var(--c-ink, #25231F); }
+.dp-cal { color: rgba(37, 35, 31, 0.55); }
+.dp-link { color: var(--c-pine); text-decoration: underline; }
+@keyframes dpPulse { 0% { box-shadow: inset 0 0 0 3px rgba(0, 55, 74, 0.45); } 100% { box-shadow: inset 0 0 0 3px rgba(0, 55, 74, 0); } }
+.dp-pulse { animation: dpPulse 0.7s ease-out; }
+
+/* popups (#fzModal / #fzModal2 of pinn.) */
+.dp-pop-title { font-family: var(--font-head); font-weight: 600; font-size: 1.1rem; margin-bottom: 0.75rem; padding-right: 2rem; }
+.dp-form { display: flex; flex-direction: column; gap: 0.6rem; }
+.dp-small { font-size: 0.72rem; color: rgba(37, 35, 31, 0.55); }
+.dp-text { font-size: 0.875rem; }
+.dp-pre { white-space: pre-line; }
+.dp-err { font-size: 0.8rem; color: #B42318; }
+.dp-err.hidden, .dp-warn.hidden { display: none; }
+.dp-warn { font-size: 0.75rem; color: #8A5A00; background: rgba(233, 196, 106, 0.18); border-radius: 0.5rem; padding: 0.4rem 0.6rem; }
+.dp-pop-foot, .dp-day-btns { display: flex; align-items: center; gap: 0.5rem; margin-top: 1rem; }
+.dp-fill { flex: 1 1 auto; }
+.dp-ask { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; margin-top: 1rem; }
+.dp-icons { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.dp-ico-btn { width: 2.2rem; height: 2.2rem; border-radius: 0.6rem; border: 1px solid rgba(37, 35, 31, 0.12); font-size: 1.1rem; display: grid; place-items: center; }
+.dp-ico-btn.is-on { border-color: var(--c-pine); box-shadow: 0 0 0 2px var(--c-pine); }
+.dp-colors { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
+.dp-color { width: 1.7rem; height: 1.7rem; border-radius: 9999px; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(37, 35, 31, 0.15); }
+.dp-color.is-on { box-shadow: 0 0 0 2px var(--c-pine); }
+.dp-color-in { width: 2.4rem; height: 1.9rem; padding: 0; border: 0; background: transparent; }
+.dp-arr { display: flex; flex-direction: column; gap: 0.4rem; }
+.dp-arr-row { display: flex; align-items: center; gap: 0.4rem; }
+.dp-arr-hide { margin-left: auto; display: flex; align-items: center; gap: 0.3rem; font-size: 0.75rem; }
+.dp-mini { width: 2rem; height: 2rem; border-radius: 0.5rem; border: 1px solid rgba(37, 35, 31, 0.15); }
+.dp-mini:disabled { opacity: 0.35; }
+.dp-day-entry { display: flex; flex-direction: column; gap: 0.5rem; padding: 0.6rem 0; border-bottom: 1px solid rgba(37, 35, 31, 0.08); }
+.dp-day-head { display: flex; align-items: center; gap: 0.5rem; }
+.dp-day-name { font-size: 0.875rem; font-weight: 500; }
+.dp-day-btns { margin-top: 0; }
+.dp-day-add { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; margin-top: 0.75rem; }
+
+/* settings card */
+.dp-card { display: flex; flex-direction: column; gap: 0.5rem; }
+.dp-card-lbl { font-size: 0.85rem; font-weight: 600; }
+.dp-card-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.dp-card-row .fz-in { flex: 1 1 12rem; }
+.dp-card-sep { height: 1px; background: rgba(37, 35, 31, 0.08); margin: 0.35rem 0; }
+.dp-radio, .dp-person { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.85rem; }
+.dp-people { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; }
+.dp-seg { display: inline-flex; gap: 0.25rem; background: rgba(37, 35, 31, 0.05); border-radius: 9999px; padding: 0.25rem; align-self: flex-start; }
+.dp-seg button { padding: 0.3rem 0.8rem; border-radius: 9999px; font-size: 0.8rem; }
+.dp-seg button.is-on { background: var(--c-pine); color: #fff; }
+
+/* dark mode */
+html.dark .dp-chip { color: #EDEAE2; border-color: rgba(255, 255, 255, 0.16); }
+html.dark .dp-chip.is-on { background: var(--dk-gold, #E9C46A); border-color: var(--dk-gold, #E9C46A); color: #1d1c1a; }
+html.dark .dp-shift { color: #EDEAE2; }
+html.dark .dp-shift.is-on { box-shadow: 0 0 0 2px #242320, 0 0 0 4px var(--dk-gold, #E9C46A); }
+html.dark .dp-hint, html.dark .dp-cal, html.dark .dp-small { color: rgba(237, 234, 226, 0.55); }
+html.dark .dp-sum { color: #EDEAE2; }
+html.dark .dp-link { color: var(--dk-gold, #E9C46A); }
+html.dark .dp-ico-btn, html.dark .dp-mini { border-color: rgba(255, 255, 255, 0.16); }
+html.dark .dp-ico-btn.is-on, html.dark .dp-color.is-on { box-shadow: 0 0 0 2px var(--dk-gold, #E9C46A); }
+html.dark .dp-day-entry, html.dark .dp-card-sep { border-color: rgba(255, 255, 255, 0.08); background-color: transparent; }
+html.dark .dp-card-sep { background: rgba(255, 255, 255, 0.08); }
+html.dark .dp-seg { background: rgba(255, 255, 255, 0.06); }
+html.dark .dp-seg button.is-on { background: var(--dk-gold, #E9C46A); color: #1d1c1a; }
+html.dark .dp-warn { color: var(--dk-gold, #E9C46A); background: rgba(233, 196, 106, 0.1); }

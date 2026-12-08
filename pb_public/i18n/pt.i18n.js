@@ -491,6 +491,8 @@ window.PINN_I18N && window.PINN_I18N.keys("pt", {
   "cal.lanes.nothingLeft": "Nenhum outro compromisso hoje",
   "cal.lanes.now": "Agora",
   "cal.lanes.until": "até {time}",
+  "cal.layer.hide": "Ocultar {name} no calendário",
+  "cal.layer.show": "Mostrar {name} no calendário",
   "cal.mealPlanned": "Refeição planejada",
   "cal.meals": "Refeições",
   "cal.month": "Mês",

@@ -492,6 +492,8 @@ window.PINN_I18N && window.PINN_I18N.keys("hu", {
   "cal.lanes.nothingLeft": "Ma nincs több esemény",
   "cal.lanes.now": "Most",
   "cal.lanes.until": "{time}-ig",
+  "cal.layer.hide": "{name} elrejtése a naptárban",
+  "cal.layer.show": "{name} megjelenítése a naptárban",
   "cal.mealPlanned": "Étkezés betervezve",
   "cal.meals": "Étkezések",
   "cal.month": "Hónap",

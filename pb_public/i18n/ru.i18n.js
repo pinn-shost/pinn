@@ -502,6 +502,8 @@ window.PINN_I18N && window.PINN_I18N.keys("ru", {
   "cal.lanes.nothingLeft": "Сегодня событий больше нет",
   "cal.lanes.now": "Сейчас",
   "cal.lanes.until": "до {time}",
+  "cal.layer.hide": "Скрыть «{name}» в календаре",
+  "cal.layer.show": "Показать «{name}» в календаре",
   "cal.mealPlanned": "Блюдо запланировано",
   "cal.meals": "Питание",
   "cal.month": "Месяц",

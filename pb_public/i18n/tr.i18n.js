@@ -491,6 +491,8 @@ window.PINN_I18N && window.PINN_I18N.keys("tr", {
   "cal.lanes.nothingLeft": "Bugün başka etkinlik yok",
   "cal.lanes.now": "Şimdi",
   "cal.lanes.until": "{time} saatine kadar",
+  "cal.layer.hide": "{name} takvimde gizle",
+  "cal.layer.show": "{name} takvimde göster",
   "cal.mealPlanned": "Yemek planlandı",
   "cal.meals": "Yemekler",
   "cal.month": "Ay",

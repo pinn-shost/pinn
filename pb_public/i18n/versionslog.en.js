@@ -3,6 +3,12 @@
    language other than German. One entry per version of PINN_CHANGELOG: t = title, p = points in the same order
    (null = no translation, the German text is shown). Older versions are not translated. */
 window.PINN_CHANGELOG_EN = {
+  "1.188": {"t": "Shift plan as an add-on", "p": [
+    "New: add-on “Shift plan” with its own menu entry. The page is the calendar of pinn. with all its views (day, week, month, year, timeline, split view), only with shifts. You create shifts with icon, colour and times in a popup, and the standard shifts come with one tap. Choose a shift and tap days to enter it. The rotation repeats a rhythm up to 365 days. There are also the hours of the month and “Free together”. A pinn. user built and shared the first version – thank you!",
+    "New: the button 🕒 next to the view button shows the shifts in the calendar at the right person, as icon, short name or both. Under Settings → Calendar & everyday → Calendar → Shift plan you choose whom you share your plan with, and into which calendar (iCloud, Google, CalDAV or a new pinn. calendar) your shifts are also written.",
+    "Wheels: for the baby’s sleep a new sleep now starts at the current time instead of the time of the last sleep (Baby 1.0.3). Existing entries still open at their own time.",
+    "For developers: add-ons can have a calendar page and offer their own entries and layer buttons in the calendar (interface 8)."
+  ]},
   "1.187": {"t": "Calendar down to the bottom, month in timeline and split view", "p": [
     "New: the timeline and the split view now also show a whole month. The split view lists the days one under the other, the timeline puts them side by side. You scroll to the 31st, and today comes first when the month opens. Tapping a day opens it in the same view.",
     "New appointments now start at the current time, rounded up to 5 minutes (e.g. 11:27 → 11:30 to 12:30). Before, they always started at 09:00. An empty field opens the wheel at “now” too, and a filled field opens it at its own value. The button “Now” takes the exact time.",

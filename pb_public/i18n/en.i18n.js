@@ -491,6 +491,8 @@ window.PINN_I18N && window.PINN_I18N.keys("en", {
   "cal.lanes.nothingLeft": "No more events today",
   "cal.lanes.now": "Now",
   "cal.lanes.until": "until {time}",
+  "cal.layer.hide": "Hide {name} in the calendar",
+  "cal.layer.show": "Show {name} in the calendar",
   "cal.mealPlanned": "Meal planned",
   "cal.meals": "Meals",
   "cal.month": "Month",

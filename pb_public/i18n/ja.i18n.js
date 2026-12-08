@@ -486,6 +486,8 @@ window.PINN_I18N && window.PINN_I18N.keys("ja", {
   "cal.lanes.nothingLeft": "今日はこれ以上予定がありません",
   "cal.lanes.now": "進行中",
   "cal.lanes.until": "{time}まで",
+  "cal.layer.hide": "カレンダーで{name}を非表示",
+  "cal.layer.show": "カレンダーに{name}を表示",
   "cal.mealPlanned": "食事を予定しました",
   "cal.meals": "食事",
   "cal.month": "月",

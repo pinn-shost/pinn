@@ -491,6 +491,8 @@ window.PINN_I18N && window.PINN_I18N.keys("ko", {
   "cal.lanes.nothingLeft": "오늘은 더 이상 일정이 없어요",
   "cal.lanes.now": "지금",
   "cal.lanes.until": "{time}까지",
+  "cal.layer.hide": "캘린더에서 {name} 숨기기",
+  "cal.layer.show": "캘린더에 {name} 표시",
   "cal.mealPlanned": "식사를 계획했어요",
   "cal.meals": "식사",
   "cal.month": "월",

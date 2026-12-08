@@ -1,5 +1,5 @@
 /* pinn. – Add-ons: interface and loader (js/erweiterungen.js, since 1.171.0; interface version 2 since 1.172.0, 3 since 1.174.0,
-   4 since 1.175.0, 5 since 1.176.0, 6 since 1.178.0, 7 since 1.184.0)
+   4 since 1.175.0, 5 since 1.176.0, 6 since 1.178.0, 7 since 1.184.0, 8 since 1.188.0)
    Classic script, no build step: shares the global scope with the other files in js/. Loaded right before js/ausblick.js.
 
    The server says which add-ons are switched on (GET /api/pinn/erweiterungen/laden, pb_hooks/pinn-erweiterungen.js). This file
@@ -80,6 +80,12 @@
        "back.depth"() -> number, "back.step"()   levels inside the page of an add-on for the back button of the phone and the browser
                         (js/zuruecktaste.js, asked with callAll); while pinnAddon.backButton() is true the add-on must not add
                         own entries to the history of the browser
+     since 1.188.0 (interface version 8):
+       client.view.calendar: true   (manifest) the page of the add-on IS the calendar of pinn. (all its views); view.show(bar) and
+                        view.hide(bar) get the bar above the calendar (#calHostBar) to draw into; meals and "+ appointment" are hidden there
+       "calendar.events"() -> [event]   own entries for the calendar (pinnHoliday 'addon', pinnColor, pinnBadge; read only)
+       "calendar.hide"() -> function(event) -> true   events of the calendar the add-on shows itself (e.g. its own written copies)
+       "calendar.layers"() -> [{ id, icon, label(), on(), toggle() }]   a round button next to the view button of the calendar
      Elements of the core that only make sense with an add-on carry data-addon-only="<id>" – they are hidden without it.
    Every call into an add-on is guarded: a faulty add-on can only make its own parts disappear, never break the app. */
 
@@ -463,7 +469,7 @@ function paBellLink(a, q) {
 }
 
 window.pinnAddon = {
-  version: 7,
+  version: 8,
   register: paRegister,
   isOn: (id) => !!paEntry(id),
   lang: paLang,
@@ -489,6 +495,30 @@ window.pinnAddon = {
 
 /* ---------- pages (called by setView in js/ansichten.js) ---------- */
 function paViewInfo(view) { return paViews[view] || null; }
+// Calendar page of an add-on (since 1.188.0, manifest client.view.calendar): the page is the calendar of pinn. (all its views),
+// the add-on only draws a bar above it (#calHostBar) - view.show(bar) / view.hide(bar) like an own page.
+let paCalHostCur = '';
+function paIsCalendarView(view) { const i = paViews[view]; return !!(i && i.v && i.v.calendar); }
+function paCalHostSync(view) {
+  const bar = document.getElementById('calHostBar');
+  const host = paIsCalendarView(view) ? paViews[view] : null;
+  if (paCalHostCur && paCalHostCur !== (host ? view : '')) {
+    const old = paViews[paCalHostCur], d = old && paDefs[old.addon];
+    paSafe(() => { if (d && d.view && typeof d.view.hide === 'function') d.view.hide(bar); });
+    paCalHostCur = '';
+  }
+  document.body.classList.toggle('cal-host', !!host);
+  if (!bar) return;
+  bar.classList.toggle('hidden', !host);
+  if (!host) { bar.innerHTML = ''; delete bar.dataset.paWait; return; }
+  paCalHostCur = view;
+  const d = paDefs[host.addon];
+  if (d && d.view && typeof d.view.show === 'function') paSafe(() => d.view.show(bar));
+  else if (!bar.dataset.paWait) {
+    bar.dataset.paWait = '1';
+    bar.innerHTML = '<div class="pa-wait"><span class="pa-wait-ico">' + escapeHtml(host.v.icon || '🧩') + '</span><span>' + escapeHtml(tk('addon.loading')) + '</span></div>';
+  }
+}
 function paHidePages(except) {
   Object.keys(paViews).forEach(viewId => {
     if (viewId === except) return;

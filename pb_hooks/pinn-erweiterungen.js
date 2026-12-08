@@ -266,6 +266,8 @@ function cleanManifest(m, id) {
                 // since 1.174.0: the menu entry goes right in front of this view of pinn. (older apps ignore it and use "after")
                 before: /^[a-z][a-z0-9_]{1,30}(,[a-z][a-z0-9_]{1,30}){0,4}$/.test(String(v.before || "")) ? String(v.before) : "",
                 guests: !!v.guests, kids: !!v.kids,
+                // since 1.188.0: the page shows the calendar of pinn. with a bar of the add-on on top ("calendar page")
+                calendar: !!v.calendar,
             } : null,
         },
         files: (Array.isArray(m.files) ? m.files : []).filter(f => f && allowedPath(f.path) && /^[0-9a-f]{64}$/.test(String(f.sha256 || "")))

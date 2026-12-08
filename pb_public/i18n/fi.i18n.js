@@ -504,6 +504,8 @@ window.PINN_I18N && window.PINN_I18N.keys("fi", {
   "cal.lanes.nothingLeft": "Ei enää tapahtumia tänään",
   "cal.lanes.now": "Nyt",
   "cal.lanes.until": "klo {time} asti",
+  "cal.layer.hide": "Piilota {name} kalenterista",
+  "cal.layer.show": "Näytä {name} kalenterissa",
   "cal.mealPlanned": "Ateria suunniteltu",
   "cal.meals": "Ateriat",
   "cal.month": "Kuukausi",

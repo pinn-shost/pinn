@@ -229,16 +229,24 @@ function rebuildEvents() {
   let school = [];
   try { school = paCall('school.calendarEvents') || []; } catch (e) { school = []; } // add-on "School & daycare" (since 1.173.0)
   try { school = school.concat(tripCalendarEvents()); } catch (e) { /* lists not loaded yet */ }
-  const extra = homeCalendarEvents().concat(muellCalendarEvents(), school); // Public & school holidays (Home), waste calendar, school & daycare
+  // add-ons with entries of their own (since 1.188.0): provides 'calendar.events' → [event, …] (pinnHoliday 'addon', pinnColor,
+  // pinnBadge, read only) and 'calendar.hide' → function (event) that returns true for events the add-on shows itself
+  let addonEvents = [], hides = [];
+  if (typeof paCallAll === 'function') {
+    try { paCallAll('calendar.events').forEach(l => { if (Array.isArray(l)) addonEvents = addonEvents.concat(l.filter(x => x && x.id && x.date)); }); } catch (e) { addonEvents = []; }
+    try { hides = paCallAll('calendar.hide').filter(f => typeof f === 'function'); } catch (e) { hides = []; }
+  }
+  const visible = (list) => hides.length ? list.filter(ev => !hides.some(h => { try { return h(ev); } catch (e) { return false; } })) : list;
+  const extra = homeCalendarEvents().concat(muellCalendarEvents(), school, addonEvents); // Public & school holidays (Home), waste calendar, school & daycare, add-ons
   const ops = outboxRead().filter(op => op.kind === 'event-create' || op.kind === 'event-update' || op.kind === 'event-delete');
-  if (!ops.length) { events = extra.length ? eventsServer.concat(extra) : eventsServer; return; }
+  if (!ops.length) { events = visible(extra.length ? eventsServer.concat(extra) : eventsServer); return; }
   const replaced = new Set(ops.filter(op => op.kind !== 'event-create').map(op => op.href));
   let list = eventsServer.filter(e => !replaced.has(e.pinnHref));
   ops.forEach(op => {
     if (op.kind === 'event-create') list = list.concat(pendingEventsFromPayload(op.payload, op.uid, OFFLINE_EVENT_PREFIX + op.uid));
     else if (op.kind === 'event-update') list = list.concat(pendingEventsFromPayload(op.payload, op.uid, op.href));
   });
-  events = extra.length ? list.concat(extra) : list;
+  events = visible(extra.length ? list.concat(extra) : list);
 }
 
 // Cache the calendar file on the device (Cache Storage, otherwise localStorage)

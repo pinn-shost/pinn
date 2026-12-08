@@ -95,6 +95,7 @@ function colorForCalendarEvent(ev) {
   if (ev && ev.pinnHoliday === 'muell') return ev.pinnColor || '#7A6F5A'; // Waste calendar (colour per type of waste)
   if (ev && ev.pinnHoliday === 'schule') return ev.pinnColor || '#8E5BB5'; // School & daycare (colour of the child)
   if (ev && ev.pinnHoliday === 'urlaub') return ev.pinnColor || '#D9822B'; // trip (packing list, 1.62)
+  if (ev && ev.pinnHoliday === 'addon') return ev.pinnColor || ICS_EVENT_COLOR; // entries of an add-on (since 1.188.0, e.g. shifts)
   if (ev && ev.pinnHoliday) return ev.pinnHoliday === 'ferien' ? '#2E9C7A' : '#C0392B'; // School holidays / public holidays (home)
   const pc = ev && pinnCalByName(ev.pinnCalName); // own calendar
   if (pc) return pc.farbe || ICS_EVENT_COLOR;

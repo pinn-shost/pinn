@@ -491,6 +491,8 @@ window.PINN_I18N && window.PINN_I18N.keys("da", {
   "cal.lanes.nothingLeft": "Ikke flere begivenheder i dag",
   "cal.lanes.now": "Nu",
   "cal.lanes.until": "til {time}",
+  "cal.layer.hide": "Skjul {name} i kalenderen",
+  "cal.layer.show": "Vis {name} i kalenderen",
   "cal.mealPlanned": "Måltid planlagt",
   "cal.meals": "Måltider",
   "cal.month": "Måned",

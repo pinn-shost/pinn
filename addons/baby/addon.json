@@ -1,6 +1,6 @@
 {
   "id": "baby",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "minCore": "1.172.0",
   "icon": "👶",
   "name": {
@@ -183,7 +183,7 @@
     },
     {
       "path": "pb_public/js/sleep.js",
-      "sha256": "a7b83650a83130bdda5a143352f388f1cde770882c64e2e7d245075f17896471"
+      "sha256": "d1860c9b4a3f5426be26f990d2d6eccaea2f4ba859e61246f97cff41c35bde94"
     }
   ]
 }

@@ -278,7 +278,7 @@ function nbOnScroll(e) {
 // the bottom (week grids, meals docked below): it ends ABOVE the bar instead (class nb-lift, since 1.187.0) – #calendarBody, and
 // on the events page the whole #mainGrid (it only holds the calendar there). Only one of them, never both.
 function nbLiftWanted(el) {
-  return el.id === 'calendarBody' || (el.id === 'mainGrid' && typeof currentView !== 'undefined' && currentView === 'termine');
+  return el.id === 'calendarBody' || (el.id === 'mainGrid' && typeof calIsEventsPage === 'function' && calIsEventsPage());
 }
 function nbPadOne(el) {
   if (!el) return;

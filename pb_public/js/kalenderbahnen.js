@@ -395,26 +395,27 @@ function clnRenderWeek(days, todayISO, opts) {
   const mealHead = `<div class="cln-wname cln-wmeal-head"><span class="cln-ava cln-ava-all">🍽</span><span class="cln-name-t">${escapeHtml(tk('cal.meals'))}</span></div>`;
   const laneHead = lane => `<div class="cln-wname">${clnAvatarHtml(lane)}<span class="cln-name-t">${escapeHtml(lane.label)}</span></div>`;
   const cellCls = iso => 'cln-wcell' + (iso === todayISO ? ' is-today' : '');
+  const meals = typeof calShowMeals !== 'function' || calShowMeals(); // not on the calendar page of an add-on (since 1.188.0)
   const n = days.length;
   let html;
   if (dayViewDisplayMode === 'rows') {
     // rows = people, columns = days
     const colMin = month ? '6.5rem' : '7.5rem';
     // min-width: the grid itself is as wide as its columns, so the sticky names stay on the left while scrolling sideways
-    html = `<div class="cln-week cln-week-rows${month ? ' cln-month' : ''}" style="min-width:calc(var(--cln-name) + ${n} * ${colMin});grid-template-columns:var(--cln-name) repeat(${n}, minmax(${colMin}, 1fr));grid-template-rows:max-content repeat(${lanes.length}, minmax(3.2rem, auto)) max-content">
+    html = `<div class="cln-week cln-week-rows${month ? ' cln-month' : ''}" style="min-width:calc(var(--cln-name) + ${n} * ${colMin});grid-template-columns:var(--cln-name) repeat(${n}, minmax(${colMin}, 1fr));grid-template-rows:max-content repeat(${lanes.length}, minmax(3.2rem, auto))${meals ? ' max-content' : ''}">
       <div class="cln-wcorner"></div>${days.map((d, i) => dayHead(d, isos[i])).join('')}
       ${lanes.map(lane => laneHead(lane) + isos.map(iso => `<div class="${cellCls(iso)}" data-cell-day="${iso}">${clnCellHtml(lane.items.filter(e => e.date === iso))}</div>`).join('')).join('')}
-      ${mealHead}${isos.map(iso => `<div class="${cellCls(iso)} cln-wmeal cal-meals-cell" data-meal-day="${iso}">${calMealsCellHtml(iso, todayISO)}</div>`).join('')}
+      ${meals ? mealHead + isos.map(iso => `<div class="${cellCls(iso)} cln-wmeal cal-meals-cell" data-meal-day="${iso}">${calMealsCellHtml(iso, todayISO)}</div>`).join('') : ''}
     </div>`;
   } else {
     // split = people as columns, days as rows
     const colMin = isMobile() ? '4.6rem' : '9rem';
     const colW = 'minmax(' + colMin + ', 1fr)';
     const gutter = isMobile() ? '2.6rem' : '4.5rem';
-    html = `<div class="cln-week cln-week-split${month ? ' cln-month' : ''}" style="min-width:calc(${gutter} + ${lanes.length + 1} * ${colMin});grid-template-columns:${gutter} repeat(${lanes.length}, ${colW}) ${colW};grid-template-rows:max-content repeat(${n}, minmax(3.2rem, auto))">
-      <div class="cln-wcorner"></div>${lanes.map(laneHead).join('')}${mealHead}
+    html = `<div class="cln-week cln-week-split${month ? ' cln-month' : ''}" style="min-width:calc(${gutter} + ${lanes.length + (meals ? 1 : 0)} * ${colMin});grid-template-columns:${gutter} repeat(${lanes.length}, ${colW})${meals ? ' ' + colW : ''};grid-template-rows:max-content repeat(${n}, minmax(3.2rem, auto))">
+      <div class="cln-wcorner"></div>${lanes.map(laneHead).join('')}${meals ? mealHead : ''}
       ${days.map((d, i) => dayHead(d, isos[i]) + lanes.map(lane => `<div class="${cellCls(isos[i])}" data-cell-day="${isos[i]}">${clnCellHtml(lane.items.filter(e => e.date === isos[i]))}</div>`).join('')
-        + `<div class="${cellCls(isos[i])} cln-wmeal cal-meals-cell" data-meal-day="${isos[i]}">${calMealsCellHtml(isos[i], todayISO)}</div>`).join('')}
+        + (meals ? `<div class="${cellCls(isos[i])} cln-wmeal cal-meals-cell" data-meal-day="${isos[i]}">${calMealsCellHtml(isos[i], todayISO)}</div>` : '')).join('')}
     </div>`;
   }
   body.innerHTML = `<div class="cln-root cln-weekwrap${month ? ' cln-monthwrap' : ''}"><div class="cln-scroll">${html}</div></div>`;

@@ -490,6 +490,8 @@ window.PINN_I18N && window.PINN_I18N.keys("es", {
   "cal.lanes.nothingLeft": "No hay más eventos hoy",
   "cal.lanes.now": "Ahora",
   "cal.lanes.until": "hasta las {time}",
+  "cal.layer.hide": "Ocultar {name} en el calendario",
+  "cal.layer.show": "Mostrar {name} en el calendario",
   "cal.mealPlanned": "Comida planificada",
   "cal.meals": "Comidas",
   "cal.month": "Mes",

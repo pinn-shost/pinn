@@ -490,6 +490,8 @@ window.PINN_I18N && window.PINN_I18N.keys("fr", {
   "cal.lanes.nothingLeft": "Plus de rendez-vous aujourd'hui",
   "cal.lanes.now": "En cours",
   "cal.lanes.until": "jusqu'à {time}",
+  "cal.layer.hide": "Masquer {name} dans le calendrier",
+  "cal.layer.show": "Afficher {name} dans le calendrier",
   "cal.mealPlanned": "Repas prévu",
   "cal.meals": "Repas",
   "cal.month": "Mois",

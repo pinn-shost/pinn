@@ -22,6 +22,15 @@
    ========================================================== */
 const PINN_CHANGELOG = [
   {
+    v: '1.188', datum: '08.12.2026', titel: 'Dienstplan als Add-on',
+    punkte: [
+      ['neu', 'Neu: Add-on „Dienstplan“ mit eigenem Menüpunkt. Die Seite ist der pinn.-Kalender mit allen Ansichten (Tag, Woche, Monat, Jahr, Timeline, Split View), nur mit Diensten. Dienste mit Symbol, Farbe und Zeiten legst du im Fenster an, Standard-Dienste gibt es mit einem Tipp. Dienst wählen und Tage antippen trägt ein. Die Rotation wiederholt einen Rhythmus bis zu 365 Tage. Dazu kommen die Stunden des Monats und „Gemeinsam frei“. Die erste Fassung hat ein pinn.-Nutzer gebaut und geteilt – danke!'],
+      ['neu', 'Neu: Der Knopf 🕒 neben dem Ansicht-Knopf blendet die Dienste im Kalender bei der richtigen Person ein, als Symbol, Kürzel oder beides. Unter Einstellungen → Kalender & Alltag → Kalender → Dienstplan legst du fest, mit wem du deinen Plan teilst, und in welchen Kalender (iCloud, Google, CalDAV oder neuer pinn.-Kalender) deine Dienste zusätzlich eingetragen werden.'],
+      ['info', 'Rädchen: Beim Baby-Schlaf startet ein neuer Schlaf jetzt bei der aktuellen Uhrzeit statt bei der Zeit des letzten Schlafs (Baby 1.0.3). Vorhandene Einträge öffnen weiter mit ihrer eigenen Zeit.'],
+      ['info', 'Für Entwickler: Add-ons können eine Kalender-Seite haben und eigene Einträge und Ebenen-Knöpfe im Kalender anbieten (Schnittstelle 8).'],
+    ],
+  },
+  {
     v: '1.187', datum: '08.12.2026', titel: 'Kalender bis zum Boden, Monat in Timeline und Split View',
     punkte: [
       ['neu', 'Neu: Timeline und Split View gibt es jetzt auch für den ganzen Monat. In der Split View stehen die Tage untereinander, in der Timeline nebeneinander. Man scrollt bis zum 31., beim Öffnen steht heute vorne. Ein Tippen auf einen Tag öffnet ihn in derselben Ansicht.'],

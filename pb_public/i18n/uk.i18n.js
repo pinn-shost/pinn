@@ -478,6 +478,8 @@ window.PINN_I18N && window.PINN_I18N.keys("uk", {
   "cal.lanes.nothingLeft": "Сьогодні подій більше немає",
   "cal.lanes.now": "Зараз",
   "cal.lanes.until": "до {time}",
+  "cal.layer.hide": "Приховати «{name}» у календарі",
+  "cal.layer.show": "Показати «{name}» у календарі",
   "cal.mealPlanned": "Страву заплановано",
   "cal.meals": "Харчування",
   "cal.month": "Місяць",

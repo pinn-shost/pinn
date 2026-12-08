@@ -24,6 +24,7 @@ The add-ons in this folder are real, working examples – read them side by side
 | [`zuhause`](zuhause/) | a former core page as an add-on: own page at the old menu position (`before: "haus"`), the data stays in the core, services for core pages (`house.*`), a card on a core page (`data-addon-only`), shortcut with a quick window, search, task actions |
 | [`sicherheit`](sicherheit/) | no page of its own: an overview tile with its old id (`legacyId`), a card inside the settings of the core and a bar on the family dashboard that the core keeps empty (`data-addon-only`) and asks for (`security.*`), also on the profile selection before sign-in; own collection, schedule and routes that use a service of the core (smart home) |
 | [`baby`](baby/) | own page with its own text files and loader, own collections, offline queue, push reminders in 20 languages |
+| [`dienstplan`](dienstplan/) | a calendar page (`view.calendar`: the calendar of pinn. with an own bar on top), own entries and a layer button in the calendar (`calendar.events`, `calendar.hide`, `calendar.layers`), popups of the core (`fzOpenModal`), own collection, a schedule that writes into calendars of pinn. |
 
 ## 1. Folder
 
@@ -73,7 +74,7 @@ addons/<id>/
 
 - `minCore`: the oldest pinn. version it runs on. The 20 languages are `de en fr es it pt zh ja ko ru nl tr pl uk cs sv da nb fi hu`.
 - `client.js` / `client.css`: loaded in this order after the app has started; `client.i18n`: text files loaded **before** the scripts.
-- `client.view` (only if it has a page): `section` = id of the page container pinn. creates for you; `after` / `before` = position in the menu
+- `client.view` (only if it has a page): `section` = id of the page container pinn. creates for you; since 1.188.0 `calendar: true` = the page is the calendar of pinn. (every view of it) and `view.show(bar)` draws into the bar above it instead of an own page (example `dienstplan`); `after` / `before` = position in the menu
   (an id of a page of pinn., e.g. `uebersicht`, `termine`, `rezepte`, `einkauf`, `aufgaben`, `finanzen`, `dokumente`, `familie`; since 1.179.0
   `before` also finds the menu entry of another add-on and `"haus"` = the end of the menu, where Home stood before it became an add-on);
   `guests` / `kids` = may guest accounts / child profiles open it.
@@ -143,6 +144,9 @@ Places of pinn. that several add-ons may fill at the same time (pinn. asks all o
 | `view.changed(view)` | a page of pinn. was opened |
 | `lists.tabs()` → `[{ id, icon, label(), intro(), newLabel(), count(), render(el), create() }]` | own tabs on the Lists page next to Packing, Gifts … (since 1.176.0): `count` = number on the tab, `render(el)` draws the tab, `create` = button "+ New". Example: `ausleihe` |
 | `calendar.rendered()` | the calendar was drawn again (since 1.176.0) – e.g. to update a number on an own button. Example: `abstimmung` |
+| `calendar.events()` → `[event]` | own entries in the calendar (since 1.188.0, interface 8): `{ id, date, time, endTime, title, description, pinnHoliday: 'addon', pinnColor, pinnBadge }` – read only, the assignment line in `description` puts them into the lane of a person. Example: `dienstplan` |
+| `calendar.hide()` → `function(event)` | return `true` for events of the calendar your add-on shows itself (e.g. copies it wrote into a calendar) (since 1.188.0) |
+| `calendar.layers()` → `[{ id, icon, label(), on(), toggle() }]` | a round button next to the view button of the calendar that switches your entries on and off (since 1.188.0); after `toggle` pinn. builds the events again |
 | `back.depth()` → number, `back.step()` | levels inside your page for the back button of the phone and the browser (since 1.184.0): `depth` = how many levels are open (e.g. 1 while a detail of your page is shown), `step` = go one back. pinn. keeps the history itself – while `pinnAddon.backButton()` is `true`, never add own entries with `history.pushState` |
 
 ## 4. Texts in 20 languages
@@ -258,6 +262,9 @@ Stellen, die mehrere Add-ons zugleich füllen dürfen (seit 1.175.0, `pinnAddon.
 Inhalt direkt unter dem SOS-Knopf (z. B. Notfallnummern aus den Kontakten; `where`: `"family"` oder `"shortcut"`), `sos.data` / `sos.applied` /
 `sos.poll` = Daten der SOS-Abfrage, `view.changed(view)` = eine Seite wurde geöffnet; seit 1.176.0 `lists.tabs()` = eigene Reiter in den Listen
 (Beispiel `ausleihe`) und `calendar.rendered()` = der Kalender wurde neu gezeichnet (Beispiel `abstimmung`).
+Seit 1.188.0 (Schnittstelle 8): `client.view.calendar: true` = die Seite des Add-ons ist der Kalender von pinn. mit allen Ansichten, `view.show(bar)` zeichnet
+nur die Leiste darüber; `calendar.events()` = eigene Einträge im Kalender (nur lesen, mit Zuweisungszeile in der Spur der Person), `calendar.hide()` =
+Funktion, die Termine ausblendet, die das Add-on selbst zeigt, `calendar.layers()` = runder Knopf neben dem Ansicht-Knopf (Beispiel `dienstplan`).
 Seit 1.184.0 (Schnittstelle 7): Die Einstellungen sind ein Menü – eigene Einstellungs-Karten (`settings`) sagen mit `group` (einer von
 `pinnAddon.settingsGroups`: `profil`, `aussehen`, `start`, `mitteilungen`, `familie`, `alltag`, `haus`, `verwaltung`, `hilfe`; ohne Angabe
 „Weitere Add-ons“), `section` (Zwischenüberschrift) und `keywords` (Suchwörter), wo sie stehen; `pinnAddon.openSettings('paSet_<id>_<karte>')` öffnet
