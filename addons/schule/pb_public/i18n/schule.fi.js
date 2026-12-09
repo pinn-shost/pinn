@@ -89,6 +89,8 @@ window.PINN_I18N && window.PINN_I18N.addKeys("fi", {
   "school.photographLetterAiReads": "📷 Ota kuva kirjeestä – tekoäly lukee sen",
   "school.pickUp": "Nouto klo",
   "school.picksUp": "Hakee",
+  "school.whoOtherPh": "Joku muu, esim. mummo",
+  "school.whoAdd": "Lisää",
   "school.pleaseCheckEndBefore": "Tarkista: loppu on ennen alkua.",
   "school.pleaseChooseChild": "Valitse lapsi.",
   "school.pleaseChooseLeastOne": "Valitse vähintään yksi lapsi.",

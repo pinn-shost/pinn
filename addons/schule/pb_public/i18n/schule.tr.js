@@ -89,6 +89,8 @@ window.PINN_I18N && window.PINN_I18N.addKeys("tr", {
   "school.photographLetterAiReads": "📷 Mektubun fotoğrafını çek – yapay zekâ okur",
   "school.pickUp": "Alma saati",
   "school.picksUp": "Alır",
+  "school.whoOtherPh": "Başka biri, örn. babaanne",
+  "school.whoAdd": "Ekle",
   "school.pleaseCheckEndBefore": "Lütfen kontrol et: bitiş, başlangıçtan önce.",
   "school.pleaseChooseChild": "Lütfen bir çocuk seç.",
   "school.pleaseChooseLeastOne": "Lütfen en az bir çocuk seç.",

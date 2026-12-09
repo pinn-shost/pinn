@@ -217,8 +217,11 @@ function setView(view) {
     calendarModeToggle.classList.remove('hidden');
     calendarModeToggle.classList.add('flex');
     document.querySelectorAll('.termine-only-mode').forEach(b => b.classList.remove('hidden'));
-    // On the phone start with the day view when opening; after that switch freely between day/week/month/year
-    if (isMobile() && isNavigatingToNewView) calendarMode = 'day';
+    // On the phone start with the day view when opening; after that switch freely between day/week/month/year.
+    // A calendar page of an add-on may ask for its own start view (view.calendarMode, since 1.190.0) - on every device.
+    const hostMode = calHost && isNavigatingToNewView && typeof paCalHostMode === 'function' ? paCalHostMode(view) : '';
+    if (hostMode) { calendarMode = hostMode; dayOffset = 0; weekOffset = 0; monthOffset = 0; yearOffset = 0; }
+    else if (isMobile() && isNavigatingToNewView) calendarMode = 'day';
     document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === calendarMode));
   } else if (view === 'rezepte') {
     mainGrid.classList.remove('lg:grid-cols-[1.1fr_0.8fr_0.8fr]', 'grid-cols-[1.1fr_0.8fr_0.8fr]', 'grid-cols-[1.3fr_1fr]', 'grid-cols-[1.3fr_minmax(0,1fr)]');

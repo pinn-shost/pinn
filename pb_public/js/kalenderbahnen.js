@@ -109,7 +109,7 @@ function clnTimeLabel(ev) {
   return clnIsAllDay(ev) ? tk('cal.allDay') : `${ev.time}${ev.endTime ? '–' + ev.endTime : ''}`;
 }
 
-// Appointment blocks of one lane, laid out against overlaps (computeEventLayout gives _col/_colCount per cluster)
+// Appointment blocks of one lane, laid out against overlaps (computeEventLayout gives the stacking level _lvl per cluster)
 function clnTimedLayout(items) {
   const timed = computeEventLayout(items.filter(e => !clnIsAllDay(e)));
   const lanesUsed = timed.reduce((n, e) => Math.max(n, e._colCount || 1), 1);
@@ -280,10 +280,12 @@ function clnRenderDay(wrap, dISO, dayEvents) {
       const blocks = timed.map(ev => {
         const t = Math.max(0, (ev.startMin - start) / span * 100);
         const b = Math.min(100, (ev.endMin - start) / span * 100);
-        const w = 100 / (ev._colCount || 1);
-        return `<div class="cln-ev cln-ev-v" data-cln-ev="${escapeHtml(ev.id)}" title="${escapeHtml(ev.title + ' · ' + clnTimeLabel(ev))}"
-          style="top:${t}%;height:${Math.max(b - t, 2.5)}%;left:${(ev._col || 0) * w}%;width:calc(${w}% - 3px);${clnEventStyle(ev, (ev._col || 0) % 2 === 0)}">
-          <span class="cln-ev-t">${escapeHtml(ev.title)}</span><span class="cln-ev-time">${clnTimeLabel(ev)}</span></div>`;
+        const c = colorForCalendarEvent(ev);
+        const strong = (ev._lvl || 0) % 2 === 0;
+        // stacked layout since 1.190.0 (js/zeitleiste.js)
+        return `<div class="cln-ev cln-ev-v${ev._lvl ? ' cal-stack' : ''}" data-cln-ev="${escapeHtml(ev.id)}" ${calStackAttrs(ev)} title="${escapeHtml(ev.title + ' · ' + clnTimeLabel(ev))}"
+          style="top:${t}%;height:${Math.max(b - t, 2.5)}%;${calStackCss(ev, 3, hexToRgba(c, strong ? 0.3 : 0.2), hexToRgba(c, 0.6))}${clnEventStyle(ev, strong)}">
+          <span class="cln-ev-t cal-ev-txt">${escapeHtml(ev.title)}</span><span class="cln-ev-time cal-ev-txt">${clnTimeLabel(ev)}</span></div>`;
       }).join('');
       return `<div class="cln-col" data-lane="${escapeHtml(lane.id)}">${blocks}</div>`;
     }).join('');
@@ -314,6 +316,7 @@ function clnRenderDay(wrap, dISO, dayEvents) {
   wrap.innerHTML = html;
   const root = wrap.querySelector('.cln-root');
   if (mode === 'rows') clnLayoutRows(root);
+  else calStackTexts(root);
   clnWireNext(root);
   attachDayDropTarget(root.querySelector('.cln-scroll'), dISO);
   if (!list.length) {

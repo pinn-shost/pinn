@@ -89,6 +89,8 @@ window.PINN_I18N && window.PINN_I18N.addKeys("en", {
   "school.photographLetterAiReads": "📷 Photograph the letter – AI reads it",
   "school.pickUp": "Pick up at",
   "school.picksUp": "Picks up",
+  "school.whoOtherPh": "Someone else, e.g. Grandma",
+  "school.whoAdd": "Add",
   "school.pleaseCheckEndBefore": "Please check: the end is before the start.",
   "school.pleaseChooseChild": "Please choose a child.",
   "school.pleaseChooseLeastOne": "Please choose at least one child.",

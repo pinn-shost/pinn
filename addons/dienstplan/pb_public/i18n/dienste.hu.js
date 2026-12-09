@@ -121,6 +121,8 @@ window.PINN_I18N && window.PINN_I18N.addKeys("hu", {
   "dp.set.night": "Éjfélen átnyúló műszakok",
   "dp.set.nightBoth": "Mindkét napon látszik",
   "dp.set.nightHint": "Ki: csak a kezdés napján. Minden éjfélen átnyúló műszakra érvényes, bárhogy is hívják.",
+  "dp.set.view": "Alapnézet",
+  "dp.set.viewHint": "A beosztás ebben a nézetben nyílik meg.",
   "dp.follow.all": "Korábbiak és későbbiek",
   "dp.follow.future": "Csak a későbbiek ({n})",
   "dp.follow.past": "Csak a korábbiak ({n})",

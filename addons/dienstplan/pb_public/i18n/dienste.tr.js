@@ -121,6 +121,8 @@ window.PINN_I18N && window.PINN_I18N.addKeys("tr", {
   "dp.set.night": "Gece yarısını geçen vardiyalar",
   "dp.set.nightBoth": "Her iki günde göster",
   "dp.set.nightHint": "Kapalı: yalnızca vardiyanın başladığı gün. Adı ne olursa olsun gece yarısını geçen her vardiya için geçerlidir.",
+  "dp.set.view": "Varsayılan görünüm",
+  "dp.set.viewHint": "Vardiya planı bu görünümde açılır.",
   "dp.follow.all": "Geçmiş ve gelecek",
   "dp.follow.future": "Yalnızca gelecek ({n})",
   "dp.follow.past": "Yalnızca geçmiş ({n})",

@@ -121,6 +121,8 @@ window.PINN_I18N && window.PINN_I18N.addKeys("nl", {
   "dp.set.night": "Diensten over middernacht",
   "dp.set.nightBoth": "Op beide dagen tonen",
   "dp.set.nightHint": "Uit: alleen op de dag waarop de dienst begint. Geldt voor elke dienst over middernacht, hoe die ook heet.",
+  "dp.set.view": "Standaardweergave",
+  "dp.set.viewHint": "Het dienstrooster opent in deze weergave.",
   "dp.follow.all": "Eerdere en toekomstige",
   "dp.follow.future": "Alleen toekomstige ({n})",
   "dp.follow.past": "Alleen eerdere ({n})",

@@ -89,6 +89,8 @@ window.PINN_I18N && window.PINN_I18N.addKeys("pl", {
   "school.photographLetterAiReads": "📷 Sfotografuj pismo – AI je odczyta",
   "school.pickUp": "Odbiór o",
   "school.picksUp": "Odbiera",
+  "school.whoOtherPh": "Inna osoba, np. babcia",
+  "school.whoAdd": "Dodaj",
   "school.pleaseCheckEndBefore": "Sprawdź: koniec jest przed początkiem.",
   "school.pleaseChooseChild": "Wybierz dziecko.",
   "school.pleaseChooseLeastOne": "Wybierz co najmniej jedno dziecko.",

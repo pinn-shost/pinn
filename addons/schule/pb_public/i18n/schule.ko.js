@@ -89,6 +89,8 @@ window.PINN_I18N && window.PINN_I18N.addKeys("ko", {
   "school.photographLetterAiReads": "📷 통신문 촬영 – AI가 읽어요",
   "school.pickUp": "하원 시간",
   "school.picksUp": "하원 담당",
+  "school.whoOtherPh": "다른 사람, 예: 할머니",
+  "school.whoAdd": "추가",
   "school.pleaseCheckEndBefore": "확인해 주세요: 끝이 시작보다 앞서요.",
   "school.pleaseChooseChild": "아이를 선택해 주세요.",
   "school.pleaseChooseLeastOne": "아이를 한 명 이상 선택해 주세요.",

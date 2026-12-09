@@ -121,6 +121,8 @@ window.PINN_I18N && window.PINN_I18N.addKeys("ja", {
   "dp.set.night": "日付をまたぐ勤務",
   "dp.set.nightBoth": "両方の日に表示",
   "dp.set.nightHint": "オフ：勤務が始まる日だけ表示。名前に関係なく、日付をまたぐすべての勤務に適用されます。",
+  "dp.set.view": "標準の表示",
+  "dp.set.viewHint": "シフト表はこの表示で開きます。",
   "dp.follow.all": "過去と今後の両方",
   "dp.follow.future": "今後のみ（{n}）",
   "dp.follow.past": "過去のみ（{n}）",

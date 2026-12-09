@@ -30,18 +30,20 @@
 
    1.0.0: every area (tab) and every kind of feeding can be switched on and off per child (tab "Settings", field "modules" of the
    child, shared by the whole family); tummy time, temperature and notes are tabs of their own; on the sleep page the times of the
-   current / last sleep stand above the ring and open a time wheel (like an alarm clock) to log, add or correct them. */
+   current / last sleep stand above the ring and open a time wheel (like an alarm clock) to log, add or correct them.
+   1.1.0: tab "Medicine" (doctors, doctor's appointments in the calendar of the family with drop-off and pick-up, link to the
+   medication of the add-on "Gesundheit") in js/sleep-med.js; the time wheel opens with the time shown on the button. */
 
-const SL_VERSION = '1.0.3';
+const SL_VERSION = '1.1.0';
 const SL_ADDON = 'baby';
 const SL_VIEW = 'sleep';
 const SL_KIDS = 'sleep_children';
 const SL_LOGS = 'sleep_logs';
 const SL_ENTRIES = 'baby_entries';   // everything besides sleep (js/sleep-baby.js)
-const SL_TABS = ['home', 'sleep', 'feed', 'diaper', 'growth', 'tummy', 'temp', 'note', 'settings'];
-const SL_TAB_ICON = { home: '🏠', sleep: '😴', feed: '🍼', diaper: '🧷', growth: '📏', tummy: '🧸', temp: '🌡️', note: '📝', settings: '⚙️' };
+const SL_TABS = ['home', 'sleep', 'feed', 'diaper', 'growth', 'med', 'tummy', 'temp', 'note', 'settings'];
+const SL_TAB_ICON = { home: '🏠', sleep: '😴', feed: '🍼', diaper: '🧷', growth: '📏', med: '🩺', tummy: '🧸', temp: '🌡️', note: '📝', settings: '⚙️' };
 // 1.0.0: areas that can be switched off per child (all tabs but "settings") and the kinds of feeding inside "feed"
-const SL_MODULES = ['home', 'sleep', 'feed', 'diaper', 'growth', 'tummy', 'temp', 'note'];
+const SL_MODULES = ['home', 'sleep', 'feed', 'diaper', 'growth', 'med', 'tummy', 'temp', 'note'];
 const SL_FEED_KINDS = ['breast', 'bottle', 'solid', 'pump'];
 const SL_PAGES = {};      // tab id -> render(kid, now), filled by js/sleep-baby.js
 const SL_HANDLERS = {};   // data-sl action -> handler(el, ev), filled by js/sleep-baby.js
@@ -76,7 +78,7 @@ const slTextsReady = new Promise(resolve => {
   const codes = ['en'];
   const own = slLang();
   if (own !== 'en' && SL_TEXT_LANGS.includes(own)) codes.push(own);
-  const files = ['js/sleep-who.js', 'js/sleep-baby.js', 'js/sleep-quick.js'].concat(codes.map(code => 'i18n/sleep.' + code + '.js'));
+  const files = ['js/sleep-who.js', 'js/sleep-baby.js', 'js/sleep-med.js', 'js/sleep-quick.js'].concat(codes.map(code => 'i18n/sleep.' + code + '.js'));
   let left = files.length;
   files.forEach(file => {
     const s = document.createElement('script');
@@ -327,8 +329,8 @@ async function slLoad() {
     const kids = await pb.collection(SL_KIDS).getFullList({ sort: 'created', requestKey: null });
     const logs = await pb.collection(SL_LOGS).getFullList({ filter: pb.filter("start >= {:s} || end = ''", { s: since }), sort: '-start', requestKey: null });
     let entries = null;
-    try {   // growth measurements are kept for good, the rest like the sleep log
-      entries = await pb.collection(SL_ENTRIES).getFullList({ filter: pb.filter("start >= {:s} || end = '' || type = 'growth'", { s: since }), sort: '-start', requestKey: null });
+    try {   // growth measurements, doctors and doctor's appointments (1.1.0) are kept for good, the rest like the sleep log
+      entries = await pb.collection(SL_ENTRIES).getFullList({ filter: pb.filter("start >= {:s} || end = '' || type = 'growth' || type = 'doctor' || type = 'appt'", { s: since }), sort: '-start', requestKey: null });
     } catch (e) { if (!(e && e.status === 404)) throw e; }
     slKids = kids.map(slPlainKid);
     slLogs = logs.map(slPlainLog);
@@ -919,9 +921,9 @@ function slOpenWheel(field) {
   const ref = slHeroRef(slLogsOf(kid.id));
   const log = ref.run || ref.last;
   if (field === 'end' && !log) field = 'start';   // nothing to end yet: start with falling asleep
-  // the wheel starts with what is entered: the start of the running sleep, the end of the last one; a new sleep (none running)
-  // and the end of a running one start at "now" (since 1.0.3)
-  const init = field === 'end' ? (log.end ? slDate(log.end) : now) : (ref.run ? slDate(ref.run.start) : now);
+  // the wheel starts with the time shown on the button (start / end of the running or the last sleep); an empty one (––:––)
+  // starts at "now" (since 1.1.0)
+  const init = field === 'end' ? (log.end ? slDate(log.end) : now) : (log ? slDate(log.start) : now);
   const title = slT(field === 'start' ? 'log.start' : 'log.end');
   // above the wheel the time as text – it can also be typed (18:30 or 1830; since add-on 1.0.1, like the time wheel of pinn. 1.185.1)
   const m = slModal('slWheelModal', '<h3>' + slEsc(title) + '</h3>'
@@ -965,10 +967,15 @@ function slOpenWheel(field) {
       slWheelSet(col, (slWheelValue(col) + (ev.key === 'ArrowUp' ? -1 : 1) + n) % n, true);
     });
   });
-  slWheelSet(cols[0], init.getHours(), false);
-  slWheelSet(cols[1], init.getMinutes(), false);
-  cols.forEach(slWheelPaint);
-  hint();
+  // Safari snaps a scroll container that was just created back to its first line when it is drawn for the first time – the wheel
+  // then showed 00:00 (fixed in 1.1.0): snapping stays off until the start value stands, and it is set again after the first frames
+  let touched = false;
+  const mark = () => { touched = true; };
+  cols.forEach(col => { ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach(t => col.addEventListener(t, mark, { passive: true })); col.style.scrollSnapType = 'none'; });
+  text.addEventListener('input', mark);
+  const place = () => { if (touched) return; slWheelSet(cols[0], init.getHours(), false); slWheelSet(cols[1], init.getMinutes(), false); cols.forEach(slWheelPaint); hint(); };
+  place();
+  requestAnimationFrame(() => requestAnimationFrame(() => { place(); cols.forEach(col => { col.style.scrollSnapType = ''; }); setTimeout(place, 120); }));
   m.querySelector('#slWSave').onclick = () => {
     const v = typing ? typed() : null;
     if (v) { slWheelSet(cols[0], v.h, false); slWheelSet(cols[1], v.m, false); }
@@ -1398,7 +1405,7 @@ function slSearch() {
 function slWarmCache() {
   try {
     if (!window.caches || !caches.keys) return;
-    const urls = ['css/sleep.css', 'js/sleep.js', 'js/sleep-who.js', 'js/sleep-baby.js', 'js/sleep-quick.js', 'i18n/sleep.en.js'].map(u => u + '?v=' + SL_VERSION);
+    const urls = ['css/sleep.css', 'js/sleep.js', 'js/sleep-who.js', 'js/sleep-baby.js', 'js/sleep-med.js', 'js/sleep-quick.js', 'i18n/sleep.en.js'].map(u => u + '?v=' + SL_VERSION);
     if (slLang() !== 'en' && SL_TEXT_LANGS.includes(slLang())) urls.push('i18n/sleep.' + slLang() + '.js?v=' + SL_VERSION);
     caches.keys().then(names => names.filter(n => /pinn/i.test(n)).forEach(n => caches.open(n).then(c => c.addAll(urls)).catch(() => { /* ignore */ }))).catch(() => { /* ignore */ });
   } catch (e) { /* ignore */ }

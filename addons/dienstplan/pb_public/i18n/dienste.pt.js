@@ -121,6 +121,8 @@ window.PINN_I18N && window.PINN_I18N.addKeys("pt", {
   "dp.set.night": "Turnos depois da meia-noite",
   "dp.set.nightBoth": "Mostrar nos dois dias",
   "dp.set.nightHint": "Desligado: só no dia em que o turno começa. Vale para qualquer turno que passe da meia-noite, seja qual for o nome.",
+  "dp.set.view": "Vista padrão",
+  "dp.set.viewHint": "A escala de turnos abre nesta vista.",
   "dp.follow.all": "Passadas e futuras",
   "dp.follow.future": "Só as futuras ({n})",
   "dp.follow.past": "Só as passadas ({n})",

@@ -22,6 +22,17 @@
    ========================================================== */
 const PINN_CHANGELOG = [
   {
+    v: '1.190', datum: '09.12.2026', titel: 'Arzttermine fürs Baby',
+    punkte: [
+      ['neu', 'Baby 1.1.0: Neuer Reiter „Medizin“. Ärzte des Kindes mit Telefon und Adresse, dazu Arzttermine mit Anlass. Wer bringt und wer abholt, wählst du aus der Familie oder tippst einen Namen ein, z. B. Oma. Der Termin landet im Familienkalender beim Kind und bei allen, die bringen oder abholen. „Medikamentengabe öffnen“ führt zur Gesundheitsseite des Kindes, „Zurück“ wieder zum Baby.'],
+      ['neu', 'Kalender: Überlappende Termine liegen jetzt übereinander statt schmal nebeneinander. Der spätere Termin rückt ein Stück nach rechts. Beginnen beide fast gleichzeitig, rutscht sein Text eine Zeile tiefer, damit beide Titel lesbar bleiben.'],
+      ['neu', 'Dienstplan 2.2.0: In den Einstellungen wählst du, in welcher Ansicht sich der Dienstplan öffnet (Tag, Woche, Monat oder Jahr). Vorausgewählt ist Monat.'],
+      ['neu', 'Schule & Kita 1.2.0: Bringen und Abholen geht jetzt mit mehreren Personen, auch mit Namen ohne Profil wie Oma.'],
+      ['fix', 'Baby: Die Uhrzeiten über dem Ring öffnen das Rädchen wieder mit der eingetragenen Zeit statt mit 00:00. Steht dort noch nichts, ist die aktuelle Uhrzeit vorausgewählt.'],
+      ['info', 'Für Entwickler: Kalender-Seiten von Add-ons wählen ihre Startansicht, und Add-ons schreiben Termine mit eigener UID in einen Kalender der Familie (Schnittstelle 10).'],
+    ],
+  },
+  {
     v: '1.189', datum: '09.12.2026', titel: 'Dienstplan im Alltag',
     punkte: [
       ['neu', 'Dienstplan 2.1.0: Am Handy steht der Kalender oben und die Dienste unten. Die Dienstleiste lässt sich aufklappen – eingeklappt siehst du nur die Dienste als farbige Symbol-Knöpfe (seitlich scrollbar), dazu ＋, Anpassen, Rotation und ⚙️ für die Einstellungen. „Zurück“ aus den Einstellungen führt wieder in den Dienstplan.'],

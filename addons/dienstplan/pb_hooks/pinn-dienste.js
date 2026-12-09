@@ -23,11 +23,13 @@
 //                older apps, derived from symbol since 2.1.0
 //      symbol  = the icon is shown in the calendar (since 2.1.0), textArt = "kuerzel" (short name) | "name" (written out)
 //      nacht   = shifts past midnight: "start" (only on the day they begin, default) | "beide" (on both days)
+//      ansicht = view the page opens with: "day" | "week" | "month" (default) | "year" (since 2.2.0)
 //      ebene   = the layer button of the calendar is on (shifts shown in the calendar of pinn.)
 // - Calendar writes are queued in "offen" - the newest wish for an entry replaces the older one. They are sent shortly after
 //   a change and every minute until they succeed.
 
 const COL = "dienstplaene";
+const ANSICHTEN = ["day", "week", "month", "year"];
 const OLD_DIR = "/pb_data/pinn_dienste";
 const MAX_VORLAGEN = 40;
 const MAX_EINTRAEGE = 5000;
@@ -105,6 +107,7 @@ function normalize(d, familyId) {
         symbol: typeof d.symbol === "boolean" ? d.symbol : d.anzeige !== "text",
         textArt: d.textArt === "name" ? "name" : "kuerzel",
         nacht: d.nacht === "beide" ? "beide" : "start",
+        ansicht: ANSICHTEN.indexOf(d.ansicht) >= 0 ? d.ansicht : "month",
         ebene: !!d.ebene,
         offen: d.offen && typeof d.offen === "object" && !Array.isArray(d.offen) ? d.offen : {},
         fehler: String(d.fehler || ""),
@@ -405,7 +408,7 @@ function plan(familyId, auth, von, bis, profile) {
         von: von, bis: bis, heute: heuteFuer(userId, familyId),
         ich: {
             vorlagen: mein.vorlagen, kalender: mein.kalender, kalenderInfo: kalenderInfo(familyId, auth, mein),
-            teilen: mein.teilen, anzeige: mein.anzeige, symbol: mein.symbol, textArt: mein.textArt, nacht: mein.nacht, ebene: mein.ebene,
+            teilen: mein.teilen, anzeige: mein.anzeige, symbol: mein.symbol, textArt: mein.textArt, nacht: mein.nacht, ansicht: mein.ansicht, ebene: mein.ebene,
             offen: Object.keys(mein.offen).length, fehler: Object.keys(mein.offen).length ? mein.fehler : "",
         },
         personen: personen,
@@ -617,6 +620,7 @@ function einstellungen(familyId, userId, body) {
         if (typeof body.symbol === "boolean") { d.symbol = body.symbol; d.anzeige = body.symbol ? "beides" : "text"; }
         if (body.textArt === "name" || body.textArt === "kuerzel") d.textArt = body.textArt;
         if (body.nacht === "start" || body.nacht === "beide") d.nacht = body.nacht;
+        if (ANSICHTEN.indexOf(body.ansicht) >= 0) d.ansicht = body.ansicht;
         if (typeof body.ebene === "boolean") d.ebene = body.ebene;
     });
 }

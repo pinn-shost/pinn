@@ -76,3 +76,11 @@ html.dark .sk-badge { background: rgba(255,255,255,0.1); color: rgba(237,234,226
 html.dark .sk-badge.urgent { background: rgba(214,69,69,0.25); color: #F4A39E; }
 html.dark .sk-badge.warn { color: #E9C46A; }
 html.dark .sk-badge.ok { color: #9FD3BE; }
+
+/* Drop-off / pick-up with several people and own names (1.2.0) */
+.sk-who-pair { display: grid; grid-template-columns: 1fr; gap: 0; }
+@media (min-width: 640px) { .sk-who-pair { grid-template-columns: 1fr 1fr; gap: 0 12px; } }
+.sk-who { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.sk-who-add { display: flex; gap: 6px; align-items: center; }
+.sk-who-add .fz-in { flex: 1; min-width: 0; }
+.sk-who-own { font-style: italic; }

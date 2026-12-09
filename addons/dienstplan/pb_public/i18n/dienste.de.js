@@ -121,6 +121,8 @@ window.PINN_I18N && window.PINN_I18N.addKeys("de", {
   "dp.set.night": "Dienste über Mitternacht",
   "dp.set.nightBoth": "An beiden Tagen zeigen",
   "dp.set.nightHint": "Aus: nur am Tag, an dem der Dienst beginnt. Gilt für jeden Dienst, der über Mitternacht geht – egal, wie er heißt.",
+  "dp.set.view": "Standardansicht",
+  "dp.set.viewHint": "In dieser Ansicht öffnet sich der Dienstplan.",
   "dp.follow.all": "Vergangene und künftige",
   "dp.follow.future": "Nur künftige ({n})",
   "dp.follow.past": "Nur vergangene ({n})",

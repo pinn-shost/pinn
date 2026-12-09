@@ -314,8 +314,6 @@ function renderWeekGrid() {
     timelineCell.style.backgroundImage = `repeating-linear-gradient(to bottom, rgba(37,35,31,0.06) 0, rgba(37,35,31,0.06) 1px, transparent 1px, transparent ${hourStepPercent}%)`;
     attachDayDropTarget(timelineCell, dISO);
     timedEvents.forEach(ev => {
-      const width = 100 / ev._colCount;
-      const left = ev._col * width;
       // Appointments that span a complete day without real time info (see expandMultiDaySpan)
       // should NOT be shrunk according to the (possibly shortened to 6-22 h) time-window scale -
       // they fill the column edge to edge from top to bottom. Only the time window around them is
@@ -326,14 +324,14 @@ function renderWeekGrid() {
       block.className = 'absolute rounded-md px-1.5 py-1 text-[10px] leading-tight text-ink overflow-hidden fade-in' + (matchesActiveMemberFilter(ev) ? '' : ' opacity-30');
       block.style.top = top + '%';
       block.style.height = Math.max(bottom - top, 3) + '%';
-      block.style.left = left + '%';
-      block.style.width = `calc(${width}% - 2px)`;
       const calColor = colorForCalendarEvent(ev);
-      block.style.backgroundColor = hexToRgba(calColor, ev._col % 2 === 1 ? 0.16 : 0.26);
+      block.style.backgroundColor = hexToRgba(calColor, ev._lvl % 2 === 1 ? 0.16 : 0.26);
       block.style.border = `1px solid ${hexToRgba(calColor, 0.55)}`;
+      // stacked layout since 1.190.0 (js/zeitleiste.js)
+      calStackApply(block, ev, 2, hexToRgba(calColor, ev._lvl % 2 === 1 ? 0.16 : 0.26), hexToRgba(calColor, 0.55));
       const assignedBar = assignedMembersBarHtml(ev);
       if (assignedBar) block.style.paddingLeft = '0.5rem';
-      block.innerHTML = assignedBar + `<div class="font-medium truncate">${escapeHtml(ev.title)}</div>`;
+      block.innerHTML = assignedBar + `<div class="cal-ev-txt font-medium truncate">${escapeHtml(ev.title)}</div>`;
       attachLongPress(block, () => ev);
       timelineCell.appendChild(block);
     });
@@ -348,6 +346,7 @@ function renderWeekGrid() {
   });
 
   calWireMeals(body);
+  calStackTexts(timelineRow);
 }
 
 // List mode of the week view: the same Mon-Sun column layout as the timeline, but each
@@ -610,25 +609,24 @@ function renderDayView() {
     timeline.appendChild(hint);
   }
   timedEvents.forEach(ev => {
-    const width = 100 / ev._colCount;
-    const left = ev._col * width;
     const top = ev.fullDayFiller ? 0 : Math.min(Math.max((ev.startMin - rangeStart) / rangeSpan * 100, 0), 100);
     const bottom = ev.fullDayFiller ? 100 : Math.min(Math.max((ev.endMin - rangeStart) / rangeSpan * 100, 0), 100);
     const block = document.createElement('div');
     block.className = 'absolute rounded-lg px-2 py-1.5 text-xs text-ink overflow-hidden fade-in' + (matchesActiveMemberFilter(ev) ? '' : ' opacity-30');
     block.style.top = top + '%';
     block.style.height = Math.max(bottom - top, 3) + '%';
-    block.style.left = left + '%';
-    block.style.width = `calc(${width}% - 4px)`;
     const calColor = colorForCalendarEvent(ev);
-    block.style.backgroundColor = hexToRgba(calColor, ev._col % 2 === 1 ? 0.16 : 0.26);
+    block.style.backgroundColor = hexToRgba(calColor, ev._lvl % 2 === 1 ? 0.16 : 0.26);
     block.style.border = `1px solid ${hexToRgba(calColor, 0.55)}`;
+    // stacked layout since 1.190.0 (js/zeitleiste.js)
+    calStackApply(block, ev, 4, hexToRgba(calColor, ev._lvl % 2 === 1 ? 0.16 : 0.26), hexToRgba(calColor, 0.55));
     const assignedBar = assignedMembersBarHtml(ev);
     if (assignedBar) block.style.paddingLeft = '0.75rem';
-    block.innerHTML = assignedBar + `<div class="font-medium truncate">${escapeHtml(ev.title)}</div>`;
+    block.innerHTML = assignedBar + `<div class="cal-ev-txt font-medium truncate">${escapeHtml(ev.title)}</div>`;
     attachLongPress(block, () => ev);
     timeline.appendChild(block);
   });
+  calStackTexts(timeline);
   }
 
   if (showInlineMeals) {

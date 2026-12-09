@@ -239,3 +239,12 @@ body.mobile-mode.cal-host #calendarBody.nb-lift { margin-bottom: 0 !important; }
 body.nb-on.mobile-mode.cal-host #calHostBar { margin-bottom: var(--nb-space); transition: margin-bottom .26s ease; }
 body.nb-on.nb-away.mobile-mode.cal-host #calHostBar { margin-bottom: env(safe-area-inset-bottom, 0px); }
 html.dark body.mobile-mode.cal-host #calHostBar { border-top-color: rgba(255, 255, 255, 0.08); }
+
+/* ---------- Stacked appointments (since 1.190.0, js/zeitleiste.js) ----------
+   An appointment that overlaps another one lies on top of it, indented; it is opaque so the one below does not shine
+   through. .cal-pushed: its text moved one line down (calStackTexts) - the strip above is cut away, a thin line in its own
+   colour marks the new top edge. */
+.cal-stack { background: linear-gradient(var(--cal-tint), var(--cal-tint)), var(--c-paper, #FFFBFB) !important; box-shadow: -2px 0 0 var(--c-paper, #FFFBFB); }
+.cal-stack.cal-pushed { background: linear-gradient(var(--cal-line), var(--cal-line)) 0 var(--cal-push, 0) / 100% 1px no-repeat, linear-gradient(var(--cal-tint), var(--cal-tint)), var(--c-paper, #FFFBFB) !important; }
+html.dark .cal-stack { background: linear-gradient(var(--cal-tint), var(--cal-tint)), #242320 !important; box-shadow: -2px 0 0 #242320; }
+html.dark .cal-stack.cal-pushed { background: linear-gradient(var(--cal-line), var(--cal-line)) 0 var(--cal-push, 0) / 100% 1px no-repeat, linear-gradient(var(--cal-tint), var(--cal-tint)), #242320 !important; }

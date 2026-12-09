@@ -23,7 +23,7 @@ The add-ons in this folder are real, working examples – read them side by side
 | [`gesundheit`](gesundheit/) | the content of a tab of a core page while the core keeps its own fallback there (`family.pane.gesundheit`), shortcuts with a number under the icon and an own quick window (`badge`, `sheet`, `sheetWire`), a service a core feature asks (`health.travelMeds`), own collection + cron |
 | [`zuhause`](zuhause/) | a former core page as an add-on: own page at the old menu position (`before: "haus"`), the data stays in the core, services for core pages (`house.*`), a card on a core page (`data-addon-only`), shortcut with a quick window, search, task actions |
 | [`sicherheit`](sicherheit/) | no page of its own: an overview tile with its old id (`legacyId`), a card inside the settings of the core and a bar on the family dashboard that the core keeps empty (`data-addon-only`) and asks for (`security.*`), also on the profile selection before sign-in; own collection, schedule and routes that use a service of the core (smart home) |
-| [`baby`](baby/) | own page with its own text files and loader, own collections, offline queue, push reminders in 20 languages |
+| [`baby`](baby/) | own page with its own text files and loader, own collections, offline queue, push reminders in 20 languages, appointments in a calendar of the family (`calAddonEventSave`), a service of another add-on with a way back (`health.openMeds`) |
 | [`dienstplan`](dienstplan/) | a calendar page (`view.calendar`: the calendar of pinn. with an own bar on top), own entries and a layer button in the calendar (`calendar.events`, `calendar.hide`, `calendar.layers`), popups of the core (`fzOpenModal`), own collection, a schedule that writes into calendars of pinn. |
 
 ## 1. Folder
@@ -113,7 +113,7 @@ Everything you can register:
 
 | Field | What for |
 |---|---|
-| `view` `{ show(el), hide(el), label() }` | own page; `el` is the container from `client.view.section` |
+| `view` `{ show(el), hide(el), label() }` | own page; `el` is the container from `client.view.section`; a calendar page (`client.view.calendar`) may add `calendarMode()` → `'day'`/`'week'`/`'month'`/`'year'` = the view it opens with (since 1.190.0, interface 10; example `dienstplan`) |
 | `tiles` `[{ id, icon, label(), hint(), big, available(), render(body) }]` | tiles of the overview |
 | `shortcuts` `[{ id, label(), c: [colour, colour], g: '<svg paths>', view, group, available(), run(), sheet(), sheetWire(root, close), badge(), open(), guests }]` | shortcuts (with an optional quick window); since pinn. 1.178.0 also `badge()` = small text under the icon, `open()` = button "Open" of the quick window, `guests: false` = not for guest accounts; a shortcut with a `group` of pinn. stands with that group |
 | `search(words, q)` → `[{ icon, title, sub, hay, run }]` | hits of the search |
@@ -131,7 +131,9 @@ Everything you can register:
 
 Helpful parts of pinn. you can use (they are global – the app uses classic scripts with one shared scope):
 `tk(key, vars)` (texts), `escapeHtml`, `setView(view)`, `currentView`, `currentUser()`, `members`, `memberById`, `memberLabel`, `persistState()`,
-`apiFetch(url, opts)` (signed-in requests), `isCurrentUserGuest()`, `childLockActive()`, `finShowToast(text)`, the popups and form helpers of
+`apiFetch(url, opts)` (signed-in requests), `isCurrentUserGuest()`, `childLockActive()`, `finShowToast(text)`, since 1.190.0 appointments in a
+calendar of the family with an own UID `pinn-<id>-<…>` – `calWritableCalendars()`, `calAddonEventSave(uid, payload)`, `calAddonEventDelete(uid)`
+(`js/offline.js`, through the queue of pinn., also offline; example `baby`), the popups and form helpers of
 `js/formfenster.js` (`fzOpenModal2(html, onReady)`, `fzCloseModal2()`, `fzIn`, `fzSel`, `fzVal`, `fzShowErr`, `fzCard` …) and the banners
 `bwBand(key, html)` (`js/bannerwahl.js`). Elements of pinn. with `data-addon-only="<id>"` are only shown while your add-on is on.
 
@@ -266,6 +268,9 @@ Inhalt direkt unter dem SOS-Knopf (z. B. Notfallnummern aus den Kontakten; `wher
 Seit 1.188.0 (Schnittstelle 8): `client.view.calendar: true` = die Seite des Add-ons ist der Kalender von pinn. mit allen Ansichten, `view.show(bar)` zeichnet
 nur die Leiste darüber; `calendar.events()` = eigene Einträge im Kalender (nur lesen, mit Zuweisungszeile in der Spur der Person), `calendar.hide()` =
 Funktion, die Termine ausblendet, die das Add-on selbst zeigt, `calendar.layers()` = runder Knopf neben dem Ansicht-Knopf (Beispiel `dienstplan`).
+Seit 1.190.0 (Schnittstelle 10): `view.calendarMode()` einer Kalender-Seite = Ansicht, in der sie sich öffnet (`day`/`week`/`month`/`year`, Beispiel
+`dienstplan`); `calWritableCalendars()`, `calAddonEventSave(uid, payload)`, `calAddonEventDelete(uid)` (`js/offline.js`) = Termine des Add-ons in einem
+Kalender der Familie mit eigener UID `pinn-<id>-<…>`, über die Warteschlange von pinn. auch offline (Beispiel `baby`).
 Seit 1.189.0 (Schnittstelle 9): `calendar.yearMarks(jahr)` = Tage der Jahresansicht einfärben (`fill` = runder Hintergrund in den Farben, `dots` = höchstens drei
 Punkte unter der Zahl); `pinnAddon.openSettings` von der eigenen Seite aus: „Zurück“ in den Einstellungen führt wieder auf diese Seite.
 Seit 1.184.0 (Schnittstelle 7): Die Einstellungen sind ein Menü – eigene Einstellungs-Karten (`settings`) sagen mit `group` (einer von

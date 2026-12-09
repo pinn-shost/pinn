@@ -34,6 +34,9 @@ link `?gesundheit=` (with `&person=`), shortcut ids `trinken`, `haende`, `medika
   - `health.reset()` – the family page changed its tab (`famSetTab`): back to the list of the persons.
   - `health.travelMeds()` → Promise of `[{ mid, med: { name, dose }, info: { perDay, left } }]` – regular medicines for the travel pharmacy of a
     packing list (`lsOpenTravelPharmacy` in `js/listen.js`; without the add-on only the first-aid items).
+  - `view.changed(view)` (`paCallAll`, interface 4) – leaving the family page forgets the way back of `health.openMeds`.
+- Service for other add-ons (1.1.0): `health.openMeds(memberId, { label, run })` – the medication of a person, the back button of the health page
+  shows `label` and runs `run()` (the add-on "Baby" opens it from its tab "Medicine").
 - `shortcuts` with `legacyId` `trinken` / `haende` / `medikamente` (group `health`), `badge()` (number under the icon), `guests: false`, `open()`
   (button "Open" of the quick window), `sheet()` + `sheetWire(body)` (quick window; the frame, `kzSheetOpen`, `kzSheetRender`, `kzSheetState`,
   `kzSheetTimer` and the classes `kz-*` come from `js/kurzfenster.js`, the sheet `.hp-overlay` / `.hp-sheet` / `.hp-x` from `css/kurzbefehle.css`).
@@ -76,3 +79,4 @@ im selben Schritt das Add-on „Gesundheit“ anpassen (neue Add-on-Version, neu
 
 ## History
 - 1.0.1 (pinn. 1.183.0): its styles that were still in the css of pinn. are now in the add-on – counters and buttons of the drink/health quick windows (css/kurzbefehle.css) and a dark-mode rule. pinn. 1.183.0 and newer no longer have them and fetch this version by themselves (`minVersion` in `CARVED`).
+- 1.1.0 (pinn. 1.190.0): service `health.openMeds` for other add-ons – opens the medication of a person (block switched on if it was off) and the back button of the health page leads back to the add-on that opened it.

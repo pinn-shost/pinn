@@ -89,6 +89,8 @@ window.PINN_I18N && window.PINN_I18N.addKeys("ru", {
   "school.photographLetterAiReads": "📷 Сфотографировать письмо – ИИ прочитает",
   "school.pickUp": "Забрать в",
   "school.picksUp": "Забирает",
+  "school.whoOtherPh": "Другой человек, напр. бабушка",
+  "school.whoAdd": "Добавить",
   "school.pleaseCheckEndBefore": "Пожалуйста, проверьте: конец раньше начала.",
   "school.pleaseChooseChild": "Пожалуйста, выберите ребёнка.",
   "school.pleaseChooseLeastOne": "Пожалуйста, выберите хотя бы одного ребёнка.",

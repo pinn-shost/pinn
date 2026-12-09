@@ -108,8 +108,8 @@
     },
     {
       "id": "baby",
-      "version": "1.0.3",
-      "tag": "addon-baby-1.0.3",
+      "version": "1.1.0",
+      "tag": "addon-baby-1.1.0",
       "minCore": "1.172.0",
       "icon": "👶",
       "name": {
@@ -156,7 +156,7 @@
         "fi": "Uni ennustetuilla päiväuni-ikkunoilla, imetys ja pullo, vaipat, kasvu (WHO) – vauvoille ja taaperoille.",
         "hu": "Alvás előre jelzett szunyókálási ablakokkal, szoptatás és cumisüveg, pelenkák, növekedés (WHO) – babáknak és kisgyerekeknek."
       },
-      "sha256": "570f751a58980e242b7a62195d224281b55dc48a135df581941ff8665ab34217"
+      "sha256": "9624aad54d93c5136a9f0018f2200794ab5a7901737a93d60586eba051df8f3e"
     },
     {
       "id": "chat",
@@ -212,8 +212,8 @@
     },
     {
       "id": "dienstplan",
-      "version": "2.1.0",
-      "tag": "addon-dienstplan-2.1.0",
+      "version": "2.2.0",
+      "tag": "addon-dienstplan-2.2.0",
       "minCore": "1.188.0",
       "icon": "🕒",
       "name": {
@@ -260,7 +260,7 @@
         "fi": "Vuorolista jokaiselle profiilille: vuorot kuvakkeella, värillä ja ajoilla, kierto, kuukauden tunnit, jakaminen valituille – pinn.-kalenterissa ja halutessa omassa kalenterissasi (iCloud, Google, CalDAV).",
         "hu": "Beosztás minden profilhoz: műszakok ikonnal, színnel és időkkel, forgórend, havi órák, megosztás kiválasztottakkal – a pinn. naptárban, és igény szerint a saját naptáradban (iCloud, Google, CalDAV)."
       },
-      "sha256": "7089fb96370a3b8bef60dcabebe3d68e8f5ad5887bde4b3336d8266cdf589eca"
+      "sha256": "7c3d9127c14887f65e9d8bbd4bfd4d02ad33d0f11d6f4e4aad06749cbdbac685"
     },
     {
       "id": "fahrzeuge",
@@ -316,8 +316,8 @@
     },
     {
       "id": "gesundheit",
-      "version": "1.0.2",
-      "tag": "addon-gesundheit-1.0.2",
+      "version": "1.1.0",
+      "tag": "addon-gesundheit-1.1.0",
       "minCore": "1.178.0",
       "icon": "❤️",
       "name": {
@@ -364,7 +364,7 @@
         "fi": "Terveyssivu jokaiselle: juominen, lääkkeet varastoineen, rokotukset, lääkäriajat, tarkastukset ja muuta – pikakuvakkeilla ja push-muistutuksilla. Hätäkortti säilyy aina.",
         "hu": "Egészségoldal mindenkinek: folyadékbevitel, gyógyszerek készlettel, oltások, orvosi időpontok, szűrések és még több – gyorsgombokkal és push-emlékeztetőkkel. A segélykártya mindig megmarad."
       },
-      "sha256": "0968db1903f5ad3ca1c85cc9e23695a421fb25abea2c3b0c6cac9ab81a09a6bc"
+      "sha256": "a083fd10f2651ba4e83d5675a27d1e6a79225c7747837693cc299e4c62054836"
     },
     {
       "id": "haustiere",
@@ -628,8 +628,8 @@
     },
     {
       "id": "schule",
-      "version": "1.1.0",
-      "tag": "addon-schule-1.1.0",
+      "version": "1.2.0",
+      "tag": "addon-schule-1.2.0",
       "minCore": "1.173.0",
       "icon": "🎒",
       "name": {
@@ -676,7 +676,7 @@
         "fi": "Lukujärjestys, hoito- ja vientiajat, läksyt, tehtävälliset vanhempainkirjeet ja sulkupäivät jokaiselle lapselle – kalenterin, lasten sivun ja tekoälykuvan kera.",
         "hu": "Órarend, felügyeleti és hozási idők, házi feladatok, feladattal járó szülői levelek és zárvatartási napok minden gyereknek – naptárral, gyerekoldallal és MI-fotóval."
       },
-      "sha256": "4e8984ba592997595025efa3c91f874e9df4cff8c77fb84825d5165a1d8c338d"
+      "sha256": "0109cb61ed7f328afea0932a3821aec18a25bd56373fcc3f686c84bf24fe0f0e"
     },
     {
       "id": "sicherheit",

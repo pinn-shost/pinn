@@ -13,6 +13,7 @@ one of the points below, the add-on must be adapted in the same step (new add-on
 | `pb_hooks/pinn-sleep.js` | collections, access rules, reminder push in 20 languages, `addonOn()` (`require`d, not a hook itself) |
 | `pb_public/js/sleep.js` | core: children, page, sleep model, time wheel, areas on/off, offline queue, reminders, registration with pinn. (own names `sl*` / `SL_*`) |
 | `pb_public/js/sleep-baby.js` | feeding (forecast), pumping, diapers, growth, tummy time, temperature, notes, overview |
+| `pb_public/js/sleep-med.js` | tab "Medicine": doctors, doctor's appointments (calendar of the family), link to the medication of the add-on "Gesundheit" (1.1.0) |
 | `pb_public/js/sleep-who.js` | WHO LMS tables 0–24 months (`window.SL_WHO`) |
 | `pb_public/css/sleep.css` | own classes `sl-*` |
 | `pb_public/i18n/sleep.<code>.js` | texts of the page in the 20 languages of pinn. (own loader `SL_I18N.keys`, English is the fallback) – not `client.i18n`, so the keys never mix with keys of pinn. |
@@ -29,6 +30,11 @@ localStorage keys `pinn.sleep.*`, cron job `pinnSleepNotify`, URL parameters `?p
 - Client: `window.pinnAddon.register({ id, view: { label, show, hide }, link, search, shortcuts, help, exportLabels })`.
   pinn. creates `#sleepSection`, the menu entry after `familie`, the entries in the menu lists (allowed for guests and under the child lock),
   shows / hides the page and hands over the push links (`links: ["pinnsleep"]` in the manifest).
+
+- Since 1.1.0 (optional, each checked before use): `pinnAddon.has` / `pinnAddon.call('health.openMeds', memberId, { label, run })` of the
+  add-on "Gesundheit"; pinn. 1.190.0: `calAddonEventSave(uid, payload)`, `calAddonEventDelete(uid)`, `calWritableCalendars()` (js/offline.js),
+  `buildAssignLine(names)`, `memberLabel`, `famIsPet`, the options of `#eventAlertSelect` (reminder). Without them the appointment stays in the
+  add-on and the tab says so.
 
 ### 2. Globals (classic scripts, one global scope)
 Functions: `setView` (opening the page from the search / shortcut), `currentUser` (fields `id`, `familie`).
@@ -56,3 +62,6 @@ im selben Schritt das Baby-Add-on anpassen (neue Add-on-Version, neuer Release `
 ## History
 - 1.0.0: first release. Sleep with forecast, feeding, pumping, diapers, growth (WHO), tummy time, temperature, notes; areas on/off per child,
   time wheel, reminders (sleep window, feed, "wakes up soon"), texts and push messages in 20 languages.
+- 1.1.0 (pinn. 1.190.0): tab "Medicine" (doctors, doctor's appointments with drop-off / pick-up – members or own names – written into a calendar
+  of the family with the UID `pinn-baby-<entry id>`, link to the medication of the add-on "Gesundheit"); the time wheel opens with the time shown
+  on the button (an empty one with now) and no longer jumps to 00:00 on iPhones. `baby_entries` types `doctor` and `appt` are loaded for good.

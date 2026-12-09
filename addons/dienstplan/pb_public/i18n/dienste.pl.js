@@ -121,6 +121,8 @@ window.PINN_I18N && window.PINN_I18N.addKeys("pl", {
   "dp.set.night": "Zmiany po północy",
   "dp.set.nightBoth": "Pokazuj w obu dniach",
   "dp.set.nightHint": "Wył.: tylko w dniu rozpoczęcia zmiany. Dotyczy każdej zmiany po północy, niezależnie od nazwy.",
+  "dp.set.view": "Widok domyślny",
+  "dp.set.viewHint": "Grafik dyżurów otwiera się w tym widoku.",
   "dp.follow.all": "Przeszłe i przyszłe",
   "dp.follow.future": "Tylko przyszłe ({n})",
   "dp.follow.past": "Tylko przeszłe ({n})",

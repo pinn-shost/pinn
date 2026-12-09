@@ -121,6 +121,8 @@ window.PINN_I18N && window.PINN_I18N.addKeys("fr", {
   "dp.set.night": "Services après minuit",
   "dp.set.nightBoth": "Afficher sur les deux jours",
   "dp.set.nightHint": "Désactivé : seulement le jour où le service commence. Vaut pour tout service qui passe minuit, quel que soit son nom.",
+  "dp.set.view": "Vue par défaut",
+  "dp.set.viewHint": "Le planning s’ouvre dans cette vue.",
   "dp.follow.all": "Passées et futures",
   "dp.follow.future": "Seulement les futures ({n})",
   "dp.follow.past": "Seulement les passées ({n})",

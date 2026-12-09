@@ -121,6 +121,8 @@ window.PINN_I18N && window.PINN_I18N.addKeys("es", {
   "dp.set.night": "Turnos que pasan de medianoche",
   "dp.set.nightBoth": "Mostrar en los dos días",
   "dp.set.nightHint": "Desactivado: solo el día en que empieza el turno. Vale para cualquier turno que pase de medianoche, se llame como se llame.",
+  "dp.set.view": "Vista predeterminada",
+  "dp.set.viewHint": "El turnero se abre en esta vista.",
   "dp.follow.all": "Pasadas y futuras",
   "dp.follow.future": "Solo las futuras ({n})",
   "dp.follow.past": "Solo las pasadas ({n})",

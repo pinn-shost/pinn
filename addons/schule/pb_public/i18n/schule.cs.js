@@ -89,6 +89,8 @@ window.PINN_I18N && window.PINN_I18N.addKeys("cs", {
   "school.photographLetterAiReads": "📷 Vyfotit dopis – AI ho přečte",
   "school.pickUp": "Vyzvednout v",
   "school.picksUp": "Vyzvedává",
+  "school.whoOtherPh": "Jiná osoba, např. babička",
+  "school.whoAdd": "Přidat",
   "school.pleaseCheckEndBefore": "Zkontroluj prosím: konec je před začátkem.",
   "school.pleaseChooseChild": "Vyber prosím dítě.",
   "school.pleaseChooseLeastOne": "Vyber prosím alespoň jedno dítě.",

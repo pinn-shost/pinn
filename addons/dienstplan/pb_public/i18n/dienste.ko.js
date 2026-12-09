@@ -121,6 +121,8 @@ window.PINN_I18N && window.PINN_I18N.addKeys("ko", {
   "dp.set.night": "자정을 넘는 근무",
   "dp.set.nightBoth": "이틀 모두 표시",
   "dp.set.nightHint": "끄기: 근무가 시작하는 날에만 표시. 이름과 관계없이 자정을 넘는 모든 근무에 적용됩니다.",
+  "dp.set.view": "기본 보기",
+  "dp.set.viewHint": "근무표가 이 보기로 열립니다.",
   "dp.follow.all": "과거와 앞으로 모두",
   "dp.follow.future": "앞으로만 ({n})",
   "dp.follow.past": "과거만 ({n})",

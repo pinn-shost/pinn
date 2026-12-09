@@ -1,5 +1,5 @@
 /* pinn. – Add-ons: interface and loader (js/erweiterungen.js, since 1.171.0; interface version 2 since 1.172.0, 3 since 1.174.0,
-   4 since 1.175.0, 5 since 1.176.0, 6 since 1.178.0, 7 since 1.184.0, 8 since 1.188.0)
+   4 since 1.175.0, 5 since 1.176.0, 6 since 1.178.0, 7 since 1.184.0, 8 since 1.188.0, 9 since 1.189.0, 10 since 1.190.0)
    Classic script, no build step: shares the global scope with the other files in js/. Loaded right before js/ausblick.js.
 
    The server says which add-ons are switched on (GET /api/pinn/erweiterungen/laden, pb_hooks/pinn-erweiterungen.js). This file
@@ -90,6 +90,10 @@
        "calendar.yearMarks"(year) -> { 'YYYY-MM-DD': { fill: ['#rrggbb', …], dots: ['#rrggbb', …] } }   year view: fill = round
                         background of the day in these colours (shared in equal parts), dots = up to three dots under the number
        pinnAddon.openSettings(id) from the page of an add-on: the way back of the settings (button, phone, browser) leads to that page
+     since 1.190.0 (interface version 10):
+       view.calendarMode() -> 'day'|'week'|'month'|'year'   a calendar page of an add-on opens in this view (on every device)
+       calAddonEventSave(uid, payload), calAddonEventDelete(uid), calWritableCalendars()   (js/offline.js) appointments of an
+                        add-on in a calendar of the family, found again by an own UID "pinn-<add-on>-<id>"; offline through the queue
      Elements of the core that only make sense with an add-on carry data-addon-only="<id>" – they are hidden without it.
    Every call into an add-on is guarded: a faulty add-on can only make its own parts disappear, never break the app. */
 
@@ -507,6 +511,14 @@ function paViewInfo(view) { return paViews[view] || null; }
 // the add-on only draws a bar above it (#calHostBar) - view.show(bar) / view.hide(bar) like an own page.
 let paCalHostCur = '';
 function paIsCalendarView(view) { const i = paViews[view]; return !!(i && i.v && i.v.calendar); }
+// The view a calendar page of an add-on opens with (view.calendarMode() -> 'day'|'week'|'month'|'year', since 1.190.0); '' = as before
+function paCalHostMode(view) {
+  const host = paIsCalendarView(view) ? paViews[view] : null;
+  const d = host && paDefs[host.addon];
+  if (!d || !d.view || typeof d.view.calendarMode !== 'function') return '';
+  const m = paSafe(() => d.view.calendarMode());
+  return ['day', 'week', 'month', 'year'].includes(m) ? m : '';
+}
 function paCalHostSync(view) {
   const bar = document.getElementById('calHostBar');
   const host = paIsCalendarView(view) ? paViews[view] : null;

@@ -17,8 +17,10 @@
    Family data (ID lists – changes from several devices are merged cleanly):
    - schoolProfiles ("entries"): [{ id, memberId, type: 'schule'|'kita'|'hort'|'kurs', name, group, contact, phone, email,
        note, times: [{ id, from, to }] (lesson times), lessons: [{ id, day 1–5, slot (ID from times), subject, room, wk? ('B') }],
-       days: { '1'…'7': { from, to, bring, pick } } (daycare/after-school: care hours · school: drop-off & pick-up · course: times;
-       '6'/'7' = Saturday/Sunday, only for courses), ab (A/B weeks on), abStart (Monday of an A week), updated }]
+       days: { '1'…'7': { from, to, bring, pick, bringWho, pickWho } } (daycare/after-school: care hours · school: drop-off & pick-up ·
+       course: times; '6'/'7' = Saturday/Sunday, only for courses), ab (A/B weeks on), abStart (Monday of an A week), updated }]
+       Since 1.2.0 several people can drop off / pick up: bringWho / pickWho = [member ID or "n:<name>" for somebody without a
+       profile, e.g. grandma]; bring / pick keep the first member (for older versions of the add-on).
        Since 1.1.0 a child can have several entries. The first entry of a child keeps the ID = member ID (data of 1.0.x),
        later ones get their own ID. Lessons without "wk" belong to week A (or to every week while A/B weeks are off).
    - schoolHomework: [{ id, memberId, placeId?, subject, text, due, done, doneAt, created }] – placeId = entry (since 1.1.0);
@@ -145,6 +147,13 @@ function skLessonsOn(p, wd, iso) {
     .map(l => ({ ...l, idx: times.findIndex(t => t.id === l.slot), time: times.find(t => t.id === l.slot) }))
     .sort((a, b) => a.idx - b.idx);
 }
+// People who drop off ('bring') or pick up ('pick') on a day (1.2.0): member IDs and "n:<name>"; older data has one member in bring / pick
+function skWho(d, k) {
+  const list = d && Array.isArray(d[k + 'Who']) ? d[k + 'Who'] : (d && d[k] ? [d[k]] : []);
+  return list.filter(t => typeof t === 'string' && (t.startsWith('n:') ? t.length > 2 : !!memberById(t)));
+}
+function skWhoLabel(t) { return t.startsWith('n:') ? t.slice(2) : memberLabel(memberById(t)); }
+function skWhoText(list) { return list.map(skWhoLabel).filter(Boolean).join(', '); }
 function skDayPlan(p, wd) { const d = p && p.days && p.days[String(wd === 0 ? 7 : wd)]; return (d && typeof d === 'object') ? d : {}; }
 function skClosureOn(p, iso) { return p ? (skClosuresOf(p.memberId).find(c => skForPlace(c, p) && skIso(c.from) && c.from <= iso && (skIso(c.to) ? c.to : c.from) >= iso) || null) : null; }
 function skHolidayOn(p, iso) {
@@ -159,7 +168,7 @@ function skHolidayOn(p, iso) {
 // Day info per child: closed, holidays, weekend or times with drop-off/pick-up
 function skDayInfo(p, iso) {
   const wd = skWeekday(iso);
-  const out = { wd, closed: null, holiday: '', weekend: (wd === 0 || wd === 6) && !skIsCourse(p), from: '', to: '', lessons: [], bring: '', pick: '' };
+  const out = { wd, closed: null, holiday: '', weekend: (wd === 0 || wd === 6) && !skIsCourse(p), from: '', to: '', lessons: [], bring: [], pick: [] };
   out.closed = skClosureOn(p, iso);
   if (out.closed || out.weekend) return out;
   out.holiday = skHolidayOn(p, iso);
@@ -169,8 +178,8 @@ function skDayInfo(p, iso) {
   const lf = out.lessons.length ? out.lessons[0].time.from : '', lt = out.lessons.length ? out.lessons[out.lessons.length - 1].time.to : '';
   out.from = skTimeOk(d.from) ? d.from : lf;
   out.to = skTimeOk(d.to) ? d.to : lt;
-  out.bring = d.bring && memberById(d.bring) ? d.bring : '';
-  out.pick = d.pick && memberById(d.pick) ? d.pick : '';
+  out.bring = skWho(d, 'bring');
+  out.pick = skWho(d, 'pick');
   return out;
 }
 function skDayLine(p, info) {
@@ -180,8 +189,8 @@ function skDayLine(p, info) {
   const parts = [];
   if (info.from && info.to) parts.push(info.from + '–' + info.to);
   if (info.lessons.length) parts.push(`${tk('school.hr', { n: info.lessons.length })}`);
-  if (info.bring) parts.push((tk('school.dropsOff') + ' ') + memberLabel(memberById(info.bring)));
-  if (info.pick) parts.push((tk('school.picksUp').toLowerCase() + ' ') + memberLabel(memberById(info.pick)));
+  if (info.bring.length) parts.push((tk('school.dropsOff') + ' ') + skWhoText(info.bring));
+  if (info.pick.length) parts.push((tk('school.picksUp').toLowerCase() + ' ') + skWhoText(info.pick));
   if (!parts.length) return skIsCourse(p) ? tk('school.noCourse') : skIsCare(p) ? tk('school.noCareHoursEntered') : tk('school.noLessonsEntered');
   return parts.join(' · ');
 }
@@ -380,18 +389,19 @@ function skDaysCardHtml(p) {
   const course = skIsCourse(p);
   const rows = (course ? SK_DAYS_ALL : SK_DAYS).map(([n, , long]) => {
     const d = skDayPlan(p, n);
-    if (course && !d.from && !d.to && !d.bring && !d.pick) return '';
+    if (course && !d.from && !d.to && !skWho(d, 'bring').length && !skWho(d, 'pick').length) return '';
     const ls = skHasLessons(p) ? skLessonsOn(p, n) : [];
     const from = skTimeOk(d.from) ? d.from : (ls.length ? ls[0].time.from : '');
     const to = skTimeOk(d.to) ? d.to : (ls.length ? ls[ls.length - 1].time.to : '');
-    const who = [d.bring && memberById(d.bring) ? '→ ' + memberLabel(memberById(d.bring)) : '', d.pick && memberById(d.pick) ? '← ' + memberLabel(memberById(d.pick)) : ''].filter(Boolean).join('  ');
+    const bring = skWho(d, 'bring'), pick = skWho(d, 'pick');
+    const who = [bring.length ? '→ ' + skWhoText(bring) : '', pick.length ? '← ' + skWhoText(pick) : ''].filter(Boolean).join('  ');
     return `<div class="sk-dayrow">
       <span class="sk-dayname">${long}</span>
       <span class="sk-daytime">${from && to ? escapeHtml(from + '–' + to) : '–'}</span>
       <span class="sk-daywho">${escapeHtml(who)}</span>
     </div>`;
   }).join('');
-  const any = SK_DAYS_ALL.some(([n]) => { const d = skDayPlan(p, n); return d.from || d.to || d.bring || d.pick; });
+  const any = SK_DAYS_ALL.some(([n]) => { const d = skDayPlan(p, n); return d.from || d.to || skWho(d, 'bring').length || skWho(d, 'pick').length; });
   return `<div class="fam-card">
     ${skCardHead(course ? tk('school.courseTimes') : kita ? tk('school.careHours') : tk('school.dropOffPickUp'), skCanEdit() ? `<button type="button" class="fz-mini-btn" data-sk="days" data-id="${famAttr(p.id)}">${tk('common.edit')}</button>` : '')}
     ${rows}
@@ -690,9 +700,35 @@ function skRenderPlacePick() {
   st.places = (st.places || []).filter(id => { const q = skPlaceById(id); return q && kids.includes(q.memberId); });
   box.innerHTML = skPlacePickHtml(kids, st.places, st.kind !== 'hw');
 }
-function skMemberSelect(id, label, value) {
-  const opts = members.filter(m => !famIsPet(m)).map(m => `<option value="${famAttr(m.id)}"${value === m.id ? ' selected' : ''}>${escapeHtml(memberLabel(m))}</option>`).join('');
-  return `<div class="fz-field"><label class="fz-lbl" for="${id}">${escapeHtml(label)}</label><select id="${id}" class="fz-in"><option value="">–</option>${opts}</select></div>`;
+// Several people for drop-off / pick-up (1.2.0): chips of the family members (tap = on/off), own names (e.g. grandma) as chips with ×;
+// the chosen list stands as JSON in the hidden field <id>
+function skWhoField(id, label, list) {
+  return `<div class="fz-field"><span class="fz-lbl">${escapeHtml(label)}</span>
+    <div class="sk-who" data-skwho="${id}">${skWhoChips(id, list)}</div>
+    <div class="sk-who-add"><input type="text" class="fz-in" id="${id}_in" data-skwhoin="${id}" maxlength="40" autocomplete="off" placeholder="${famAttr(tk('school.whoOtherPh'))}" aria-label="${famAttr(tk('school.whoOtherPh'))}">
+      <button type="button" class="fz-mini-btn" data-skm="whoadd" data-for="${id}">＋ ${escapeHtml(tk('school.whoAdd'))}</button></div>
+    <input type="hidden" id="${id}" value="${famAttr(JSON.stringify(list))}"></div>`;
+}
+function skWhoChips(id, list) {
+  const own = list.filter(t => t.startsWith('n:'));
+  return members.filter(m => !famIsPet(m)).map(m => `<button type="button" class="fz-filter-chip${list.includes(m.id) ? ' active' : ''}" data-skm="who" data-for="${id}" data-v="${famAttr(m.id)}" aria-pressed="${list.includes(m.id)}">${escapeHtml(memberLabel(m))}</button>`).join('')
+    + own.map(t => `<button type="button" class="fz-filter-chip active sk-who-own" data-skm="who" data-for="${id}" data-v="${famAttr(t)}" aria-label="${famAttr(tk('common.remove') + ': ' + t.slice(2))}">${escapeHtml(t.slice(2))} ×</button>`).join('');
+}
+function skWhoGet(id) { try { const v = JSON.parse(famVal(id) || '[]'); return Array.isArray(v) ? v.filter(t => typeof t === 'string') : []; } catch (e) { return []; } }
+function skWhoSet(id, list) {
+  const el = document.getElementById(id), box = document.querySelector(`[data-skwho="${id}"]`);
+  if (el) el.value = JSON.stringify(list);
+  if (box) box.innerHTML = skWhoChips(id, list);
+}
+// a typed name becomes a chip (button, Enter or leaving the field)
+function skWhoAddTyped(id) {
+  const input = document.getElementById(id + '_in');
+  const name = input ? input.value.trim().replace(/\s+/g, ' ').slice(0, 40) : '';
+  if (!name) return;
+  const list = skWhoGet(id);
+  if (!list.some(t => t.toLowerCase() === ('n:' + name).toLowerCase())) list.push('n:' + name);
+  input.value = '';
+  skWhoSet(id, list);
 }
 function skOpen(html, state, onReady) {
   skModal = state;
@@ -926,9 +962,9 @@ function skOpenDays(pid) {
           ${fzIn('skD_from' + n, kita ? tk('shop.from') : tk('event.start'), d.from || '', { type: 'time' })}
           ${fzIn('skD_to' + n, kita ? tk('school.to') : tk('school.pickUp'), d.to || '', { type: 'time' })}
         </div>
-        <div class="fz-grid2">
-          ${skMemberSelect('skD_bring' + n, tk('school.dropsOff2'), d.bring || '')}
-          ${skMemberSelect('skD_pick' + n, tk('school.picksUp'), d.pick || '')}
+        <div class="sk-who-pair">
+          ${skWhoField('skD_bring' + n, tk('school.dropsOff2'), skWho(d, 'bring'))}
+          ${skWhoField('skD_pick' + n, tk('school.picksUp'), skWho(d, 'pick'))}
         </div>
         ${n === 1 && !course ? ('<button type="button" class="fz-mini-btn -mt-1 mb-1" data-skm="copymon">' + tk('school.copyMondayAllDays') + '</button>') : ''}
       </div>`;
@@ -938,14 +974,22 @@ function skOpenDays(pid) {
 }
 function skCopyMonday() {
   const v = k => famVal('skD_' + k + '1');
-  [2, 3, 4, 5].forEach(n => ['from', 'to', 'bring', 'pick'].forEach(k => { const el = document.getElementById('skD_' + k + n); if (el) el.value = v(k); }));
+  ['bring', 'pick'].forEach(k => skWhoAddTyped('skD_' + k + '1'));
+  [2, 3, 4, 5].forEach(n => ['from', 'to'].forEach(k => { const el = document.getElementById('skD_' + k + n); if (el) el.value = v(k); }));
+  [2, 3, 4, 5].forEach(n => ['bring', 'pick'].forEach(k => { if (document.getElementById('skD_' + k + n)) skWhoSet('skD_' + k + n, skWhoGet('skD_' + k + '1')); }));
 }
 function skSaveDays() {
   const p = skPlaceById(skModal.id);
   if (!p) { skClose(); return; }
   const days = {};
   for (const [n] of (skIsCourse(p) ? SK_DAYS_ALL : SK_DAYS)) {
-    const d = { from: famVal('skD_from' + n), to: famVal('skD_to' + n), bring: famVal('skD_bring' + n), pick: famVal('skD_pick' + n) };
+    ['bring', 'pick'].forEach(k => skWhoAddTyped('skD_' + k + n));
+    const bringWho = skWhoGet('skD_bring' + n), pickWho = skWhoGet('skD_pick' + n);
+    const d = {
+      from: famVal('skD_from' + n), to: famVal('skD_to' + n),
+      bring: bringWho.find(t => !t.startsWith('n:')) || '', pick: pickWho.find(t => !t.startsWith('n:')) || '',
+      bringWho: bringWho.length ? bringWho : '', pickWho: pickWho.length ? pickWho : '',
+    };
     if (d.from && d.to && d.to <= d.from) return skErr(tk('school.pleaseCheckEndBefore'));
     Object.keys(d).forEach(k => { if (!d[k]) delete d[k]; });
     if (Object.keys(d).length) days[String(n)] = d;
@@ -1423,11 +1467,19 @@ function skModalClick(e) {
     case 'subj': { const el = document.getElementById('skL_subject'); if (el) el.value = b.dataset.v; break; }
     case 'hwsubj': { const el = document.getElementById('skH_subject'); if (el) { el.value = b.dataset.v; skHwSubjectChanged(); } break; }
     case 'copymon': skCopyMonday(); break;
+    case 'who': {
+      const id = b.dataset.for, v = b.dataset.v;
+      const list = skWhoGet(id);
+      skWhoSet(id, list.includes(v) ? list.filter(x => x !== v) : list.concat([v]));
+      break;
+    }
+    case 'whoadd': skWhoAddTyped(b.dataset.for); break;
     case 'ki': skPickFile('image/*,application/pdf', skKiLetter); break;
   }
 }
 function skModalChange(e) {
   if (!skModal) return;
+  if (e.target.dataset && e.target.dataset.skwhoin) { skWhoAddTyped(e.target.dataset.skwhoin); return; }
   if (e.target.id === 'skP_ab') {
     const box = document.getElementById('skP_abStartBox');
     if (box) box.classList.toggle('hidden', !e.target.checked);

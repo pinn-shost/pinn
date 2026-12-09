@@ -89,6 +89,8 @@ window.PINN_I18N && window.PINN_I18N.addKeys("da", {
   "school.photographLetterAiReads": "📷 Fotografér brevet – AI'en læser det",
   "school.pickUp": "Hentes kl.",
   "school.picksUp": "Henter",
+  "school.whoOtherPh": "En anden, f.eks. mormor",
+  "school.whoAdd": "Tilføj",
   "school.pleaseCheckEndBefore": "Kontrollér: Slutningen ligger før starten.",
   "school.pleaseChooseChild": "Vælg et barn.",
   "school.pleaseChooseLeastOne": "Vælg mindst ét barn.",

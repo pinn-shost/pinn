@@ -121,6 +121,8 @@ window.PINN_I18N && window.PINN_I18N.addKeys("it", {
   "dp.set.night": "Turni oltre la mezzanotte",
   "dp.set.nightBoth": "Mostra in entrambi i giorni",
   "dp.set.nightHint": "Disattivo: solo nel giorno in cui inizia il turno. Vale per ogni turno oltre la mezzanotte, comunque si chiami.",
+  "dp.set.view": "Vista predefinita",
+  "dp.set.viewHint": "Il piano turni si apre in questa vista.",
   "dp.follow.all": "Passate e future",
   "dp.follow.future": "Solo le future ({n})",
   "dp.follow.past": "Solo le passate ({n})",

@@ -343,3 +343,18 @@ html.dark .sl-switch:checked { background: var(--dk-gold, #E9C46A); }
 .slq-acts.three { display: grid; grid-template-columns: repeat(3, 1fr); }
 .slq-dia { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .slq-dia .sl-svg { width: 22px; height: 22px; }
+
+/* Medicine (1.1.0, js/sleep-med.js): people who drop off / pick up, doctors, folded list of past appointments */
+.sl-flabel { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: rgba(37,35,31,0.45); margin-bottom: 4px; }
+.sl-who { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.sl-who-chip { font-size: 13px; padding: 5px 11px; border-radius: 9999px; border: 1px solid rgba(37,35,31,0.15); background: transparent; color: rgba(37,35,31,0.7); -webkit-tap-highlight-color: transparent; }
+.sl-who-chip.on { background: var(--sl-c); border-color: var(--sl-c); color: #fff; font-weight: 500; }
+.sl-who-chip.own { font-style: italic; }
+.sl-who-add { display: flex; gap: 6px; align-items: center; }
+.sl-who-add .sl-input { flex: 1; min-width: 0; }
+.sl-med-doc { background: none; border: 0; padding: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; min-width: 0; }
+.sl-med-fold { display: block; width: 100%; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; margin-bottom: 0; }
+.sl-row-t .sl-sub { text-align: right; }
+html.dark .sl-flabel { color: rgba(237,234,226,0.5); }
+html.dark .sl-who-chip { border-color: rgba(255,255,255,0.15); color: rgba(237,234,226,0.75); }
+html.dark .sl-who-chip.on { color: #fff; }

@@ -1,6 +1,6 @@
 {
   "id": "dienstplan",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "minCore": "1.188.0",
   "icon": "🕒",
   "name": {
@@ -83,7 +83,7 @@
     },
     {
       "path": "pb_hooks/pinn-dienste.js",
-      "sha256": "61f6cde844651ac09fb2d1d2398be2981f2c72204f7f66a1a375ed6e4a99b07f"
+      "sha256": "d4f9e35245c0a452cffdd5f226496079115c73076e366666f6695f7dc19944d2"
     },
     {
       "path": "pb_public/css/dienste.css",
@@ -91,87 +91,87 @@
     },
     {
       "path": "pb_public/i18n/dienste.cs.js",
-      "sha256": "5989ac1d4bfa3efc3ac4b8b8378eecc098f280e383849d7d8cd20b05c4a0946f"
+      "sha256": "d858bac62c99a0ad2f530991ec9e88ef16aa92214a6e082b00bab8977a13e8fb"
     },
     {
       "path": "pb_public/i18n/dienste.da.js",
-      "sha256": "a602bd6e555f6fb610b09ef6b807e35192717f4b4190dd5a787209eadcd1fa97"
+      "sha256": "3a32a7aee4061013818c9071041db1377ad2c6eef5ed7e70667dde3edcb6c7b4"
     },
     {
       "path": "pb_public/i18n/dienste.de.js",
-      "sha256": "be18dfad0466bd94c1e986ec57e7a8303ee172c3f572fc5238a182c93e614b3c"
+      "sha256": "731c81d237db2f7000c622e3dab67141595ef19562aa8b91f6f0306ee19d3789"
     },
     {
       "path": "pb_public/i18n/dienste.en.js",
-      "sha256": "e29f144e371e454f5f6f80f9386dd4c01c64cef2f3c3510be3a68e22e30244d1"
+      "sha256": "57b8bec6544219547304edcd3cc390fab38dab626c4a0e574129be68b1a2c623"
     },
     {
       "path": "pb_public/i18n/dienste.es.js",
-      "sha256": "f300a42269d751f2ccf333aff4cbf6d464eb756bdd9b352e9d70d5fb5ba83786"
+      "sha256": "0b224cced189d5ee23baef61ee312654d3cc0c3c3e18c66ff1738d4ce7b1f4ae"
     },
     {
       "path": "pb_public/i18n/dienste.fi.js",
-      "sha256": "179c6998388e688a8d1843e55460b991c068487db095b9c97ab5d6fca7453927"
+      "sha256": "888f5a72d6b245f502c385358ee2c19b445474c30929a0744cb27ca458fd56c2"
     },
     {
       "path": "pb_public/i18n/dienste.fr.js",
-      "sha256": "1bf801295dd961d1fe5c02bae6fc41724586fc6c3b1f943dce7b9b3f62adb557"
+      "sha256": "7e665115712d1dc0a449e7cc8b3e32400283276c7aefe4d9ed2c0793f4d8435d"
     },
     {
       "path": "pb_public/i18n/dienste.hu.js",
-      "sha256": "5ef82039709d438bbe6e773365ac540b30154d01de50a41a458ab06107353aa6"
+      "sha256": "928fed88b75de3c1b9e6f7211d2b00c7d2826882d87bded97ff48509d9bff413"
     },
     {
       "path": "pb_public/i18n/dienste.it.js",
-      "sha256": "7c931c51c9f8199f4e9ebc4b37cf44147d87c29997d6ec8c20328a0b7b369016"
+      "sha256": "5566dbcbbf05b77b98625cbed36586557abe88dd104b5ef89bfc2a30a1924cea"
     },
     {
       "path": "pb_public/i18n/dienste.ja.js",
-      "sha256": "48c01016d0606b773e3c8ba7d49b645a4727764023e84e329f7ef596aa9ecf95"
+      "sha256": "a1a61eea408254eecba2b688c36f9ad56f2b33f5c32c8c36147c931b2d1b1a00"
     },
     {
       "path": "pb_public/i18n/dienste.ko.js",
-      "sha256": "e96be46675b3f66c9b68e74fc55860122ad5facc9f9fa365055fb43b4ffbd121"
+      "sha256": "8b4d2117e9e1bf39a8c3769b4f388be9ff9f3c56a4aae5094194ce84222e70eb"
     },
     {
       "path": "pb_public/i18n/dienste.nb.js",
-      "sha256": "1fb49bd8da7ae6ae3693a6e167974f34dbd0c3c721ff724a76472a544d4835e3"
+      "sha256": "82f6e37e96b09973ca652b4bcd24a0457493c788901573a2d909d8186d2be1c5"
     },
     {
       "path": "pb_public/i18n/dienste.nl.js",
-      "sha256": "6959c61b3bd079e7427f8e6fa2bc7ee632bcd77c7325b5f1488a7b6c6e052020"
+      "sha256": "cd2d817ac2290f6c309ae98605274cca95388a7ee32d8ecc2936c11b9c1b671d"
     },
     {
       "path": "pb_public/i18n/dienste.pl.js",
-      "sha256": "ada3b31738842f6438363f83e338cb65dd84dfd1a0b98e41d170426086003ee2"
+      "sha256": "90d4179dce4d0cdfeeb1ca1c7e2b99ac9a4d60f2245bec589ec9b2a1a21ccbd8"
     },
     {
       "path": "pb_public/i18n/dienste.pt.js",
-      "sha256": "f590eadfe4b38feed5709f76fd3b9d40eea172378676b7e91ae7dc16c59b01c4"
+      "sha256": "5839c19b6109df961da208ad39c4ad19a57ab860a38c5ccb3b5068f61701afbe"
     },
     {
       "path": "pb_public/i18n/dienste.ru.js",
-      "sha256": "2818706b901cfb26fc73ed54e06ce814748982969c803b6849c799d656c8e646"
+      "sha256": "0a0284cd0a6c76eebcd436dde0ccba2ef719b40dc660aa3030044de66e36d2e4"
     },
     {
       "path": "pb_public/i18n/dienste.sv.js",
-      "sha256": "c44193736dc4492c7944d6d3f3cdf9c9c990c3cc23d1be1d5cd7df02934fe244"
+      "sha256": "31c5d83f209c09c2602d081cef763587a4217c048104de23da413638649e7a5a"
     },
     {
       "path": "pb_public/i18n/dienste.tr.js",
-      "sha256": "3675c6d1a133573a672d98c61b76ccf55e6d4964a2cecea0e355d997a81d84e9"
+      "sha256": "2f05977444336d8abe0d602dc4f7120311c079aa2670104a857227e2398a6d27"
     },
     {
       "path": "pb_public/i18n/dienste.uk.js",
-      "sha256": "d58364d95ca307dac088d2fdeb285142fd29ed02f674f2433b64b420cdc8037e"
+      "sha256": "5a46065d2d0c6d81dbacbca753289b9f6a4586b8584204b490c02d874ba0575a"
     },
     {
       "path": "pb_public/i18n/dienste.zh.js",
-      "sha256": "4409f4bea048738575d251f45bf9e140db9e010975c0f16f2feddc724333ca54"
+      "sha256": "ef5390c834f613df41e01615a9bd346e3ad620084693fbb1768e1c26a60393f4"
     },
     {
       "path": "pb_public/js/dienste.js",
-      "sha256": "ebef71bfe10d514c3dfeadd0347a1f1d681ab184f1c95a51f626a31a373ce28d"
+      "sha256": "e6fb87d25b3b6a682061f50153a880e00c51cfc438924d39963ccacf8d90a26b"
     }
   ]
 }

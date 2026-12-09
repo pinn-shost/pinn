@@ -11,7 +11,7 @@
    - The server writes the own shifts into one chosen calendar (iCloud, Google, CalDAV or an own one of pinn.) for the phone;
      pinn. hides those written events (UID "pinn-dienst-…", provides 'calendar.hide') and shows its own instead - never twice.
    - Settings: Calendar & everyday → Calendar → "Shift plan": target calendar, sharing (everyone / chosen profiles), display in
-     the calendar (icon / short name / both).
+     the calendar (icon / short name / both), the view the page opens with (day / week / month / year, default month; 2.2.0).
    Shifts without times are all-day entries; an end before the start runs until the next day. */
 (function dienstplanAddon() {
 if (!window.pinnAddon || typeof window.pinnAddon.register !== 'function') return;
@@ -61,6 +61,8 @@ let dpSyncTimer = null;
 let dpCalList = [];         // own calendars that can be written into (settings card)
 let dpOpenBar = null;       // bar of the page unfolded (null = not decided yet: phone folded, PC unfolded; then remembered)
 const DP_LS_BAR = 'pinn.dienstplan.leiste';
+const DP_LS_VIEW = 'pinn.dienstplan.ansicht';   // start view of the page on this device (copy of the setting, since 2.2.0)
+const DP_VIEWS = [['day', 'cal.day'], ['week', 'cal.week'], ['month', 'cal.month'], ['year', 'cal.year']];
 
 function dpEl(id) { return document.getElementById(id); }
 function dpIso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -89,6 +91,15 @@ function dpIsGuest() { try { return typeof isCurrentUserGuest === 'function' && 
 function dpSymbolOn() { return !(dpData && dpData.ich && dpData.ich.symbol === false); }
 function dpTextArt() { return dpData && dpData.ich && dpData.ich.textArt === 'name' ? 'name' : 'kuerzel'; }
 function dpNacht() { return dpData && dpData.ich && dpData.ich.nacht === 'beide' ? 'beide' : 'start'; }
+// start view of the page (since 2.2.0): the setting of the profile, before the data is there the copy on the device; default month
+function dpAnsicht() {
+  const ok = (v) => DP_VIEWS.some(x => x[0] === v);
+  const own = dpData && dpData.ich && dpData.ich.ansicht;
+  if (ok(own)) return own;
+  let v = '';
+  try { v = localStorage.getItem(DP_LS_VIEW) || ''; } catch (e) { v = ''; }
+  return ok(v) ? v : 'month';
+}
 function dpBarOpen() {
   if (dpOpenBar === null) {
     let v = null;
@@ -710,6 +721,10 @@ function dpCard(body) {
         <p id="dpcPreview" class="dp-small"></p>
         <p class="dp-small">${escapeHtml(tk('dp.set.displayHint'))}</p>
         <div class="dp-card-sep"></div>
+        <label for="dpcView" class="dp-card-lbl">${escapeHtml(tk('dp.set.view'))}</label>
+        <select id="dpcView" class="fz-in">${DP_VIEWS.map(([v, key]) => `<option value="${v}">${escapeHtml(tk(key))}</option>`).join('')}</select>
+        <p class="dp-small">${escapeHtml(tk('dp.set.viewHint'))}</p>
+        <div class="dp-card-sep"></div>
         <span class="dp-card-lbl">${escapeHtml(tk('dp.set.night'))}</span>
         ${dpSwitchRow('dpcNight', tk('dp.set.nightBoth'))}
         <p class="dp-small">${escapeHtml(tk('dp.set.nightHint'))}</p>
@@ -717,6 +732,13 @@ function dpCard(body) {
     dpEl('dpcCal').addEventListener('change', dpCardCalendar);
     dpEl('dpcNew').addEventListener('click', dpCardNewCalendar);
     body.addEventListener('change', (e) => {
+      if (e.target.id === 'dpcView') {
+        const v = e.target.value;
+        if (dpData) dpData.ich.ansicht = v;
+        try { localStorage.setItem(DP_LS_VIEW, v); } catch (err) { /* private mode */ }
+        dpSend('einstellungen', { ansicht: v });
+        return;
+      }
       const sw = { dpcSym: 'symbol', dpcLong: 'textArt', dpcNight: 'nacht' }[e.target.id];
       if (sw) {
         const val = sw === 'symbol' ? e.target.checked : sw === 'textArt' ? (e.target.checked ? 'name' : 'kuerzel') : (e.target.checked ? 'beide' : 'start');
@@ -781,6 +803,8 @@ function dpRenderCard() {
   dpEl('dpcSym').checked = dpSymbolOn();
   dpEl('dpcLong').checked = dpTextArt() === 'name';
   dpEl('dpcNight').checked = dpNacht() === 'beide';
+  dpEl('dpcView').value = dpAnsicht();
+  try { localStorage.setItem(DP_LS_VIEW, dpAnsicht()); } catch (e) { /* private mode */ }
   const sample = (ich.vorlagen || []).find(v => v.icon) || { icon: '🌅', kuerzel: tk('dp.std.earlyShort'), name: tk('dp.std.early') };
   dpEl('dpcPreview').textContent = tk('dp.set.preview', { text: dpLabel(sample) });
 }
@@ -908,6 +932,7 @@ window.pinnAddon.register({
   view: {
     label: () => tk('dp.title'),
     show: (el) => dpShow(el),
+    calendarMode: () => dpAnsicht(),   // start view of the page (pinn. 1.190.0, interface version 10)
     hide: () => dpHideHost(),
   },
   ready: () => { if (!dpIsGuest()) dpLoad(); },

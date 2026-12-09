@@ -9,6 +9,7 @@ vegetables, tick check and check-ups (for children also the German U/J examinati
 parents get them too. The shortcuts "Drinking", "Hand washing" and "Medication" log things right from the overview.
 Only the person themself sees their health data; for children also the adults of the family.
 
+- **Other add-ons:** the tab "Medicine" of the add-on Baby opens the medication of the child here; "back" leads to the baby page again (since 1.1.0).
 - **Needs** pinn. 1.178.0 or newer.
 - **Install:** Settings → Add-ons → switch on "Health" (admins). Installations that already ran pinn. 1.177 or older get it set up and switched
   on with the update – nothing to do.
@@ -32,6 +33,7 @@ Gemüse, Zeckencheck und Vorsorge (für Kinder auch die U- und J-Untersuchungen)
 Eltern. Mit den Kurzbefehlen „Trinken“, „Händewaschen“ und „Medikamente“ trägt man direkt in der Übersicht ein.
 Die Gesundheitsdaten sieht nur die Person selbst, bei Kindern auch die Erwachsenen der Familie.
 
+- **Andere Add-ons:** Der Reiter „Medizin“ des Add-ons Baby öffnet hier die Medikamente des Kindes; „Zurück“ führt wieder zur Baby-Seite (seit 1.1.0).
 - **Braucht** pinn. 1.178.0 oder neuer.
 - **Einrichten:** Einstellungen → Add-ons → „Gesundheit“ einschalten (Admins). Wer pinn. 1.177 oder älter schon genutzt hat, bekommt das Add-on
   mit dem Update eingerichtet und eingeschaltet – nichts zu tun.

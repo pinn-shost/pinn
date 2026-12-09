@@ -121,6 +121,8 @@ window.PINN_I18N && window.PINN_I18N.addKeys("zh", {
   "dp.set.night": "跨午夜的班次",
   "dp.set.nightBoth": "在两天都显示",
   "dp.set.nightHint": "关闭：只在班次开始的那天显示。适用于所有跨午夜的班次，无论名称。",
+  "dp.set.view": "默认视图",
+  "dp.set.viewHint": "排班表以此视图打开。",
   "dp.follow.all": "过去和将来的",
   "dp.follow.future": "仅将来的（{n}）",
   "dp.follow.past": "仅过去的（{n}）",

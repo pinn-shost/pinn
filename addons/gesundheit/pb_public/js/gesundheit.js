@@ -7,6 +7,8 @@
    the banners (pnHealthBandHtml, bwBand) and the menu lock of the area "gesundheit". The shortcuts "Drinking", "Hand washing" and
    "Medication" (until 1.177 in js/kurzbefehle.js and js/kurzfenster.js) come from here, with their old ids.
    Registration with pinn. and the services for the core: at the end of this file.
+   Service for other add-ons (1.1.0): "health.openMeds"(member ID, { label, run }) opens the medication of a person; the back button
+   of the health page then shows the label and leads back (e.g. to the tab "Medicine" of the add-on "Baby").
 
    Family → tab "Health" (replaces the tab "Emergency"): the emergency numbers, every person (tap = their health
    page) and the pets' emergency passes. The health page is built from blocks the person switches on (like Home):
@@ -102,6 +104,7 @@ var GH_U_EXAMS = [
 ];
 var ghState = { loaded: false, loading: false, at: 0, people: {}, me: '', error: '' };
 var ghPersonId = null;
+var ghReturn = null;   // { label, run }: page of another add-on that opened the health page ("health.openMeds", 1.1.0) – the back button leads there
 var ghModal = null;        // { type, memberId, id }
 var ghSaveChain = {};      // memberId -> promise (saves one after the other)
 var ghDrinkPick = null;    // { memberId, drink }
@@ -372,6 +375,26 @@ function ghOpenPerson(memberId) {
   const sc = document.getElementById('famScroll');
   if (sc) sc.scrollTop = 0;
 }
+// Medication of one person, opened from another add-on (service "health.openMeds", since 1.1.0; e.g. the tab "Medicine" of the
+// add-on "Baby"): the health page of the person with the block "Medication" (switched on if it is off and may be changed), scrolled
+// to it; back = { label, run }: the back button of the page shows the label and runs run().
+async function ghOpenMeds(memberId, back) {
+  if (!memberById(memberId) || isCurrentUserGuest()) return false;
+  ghReturn = back && typeof back.run === 'function' ? { label: String(back.label || ''), run: back.run } : null;
+  ghOpenPerson(memberId);
+  for (let i = 0; i < 40 && (ghState.loading || !ghState.loaded); i++) {
+    if (!ghState.loading && !ghState.loaded) ghEnsureLoaded();
+    await new Promise(r => setTimeout(r, 150));
+  }
+  if (ghPersonId !== memberId) return true;
+  const d = ghData(memberId);
+  if (d && d.blocks && !d.blocks.meds && ghCanEdit(memberId)) ghChange(memberId, (x) => { x.blocks.meds = true; });
+  else renderFamily();
+  const card = document.querySelector('[data-ghact="med-new"]');
+  const box = card ? card.closest('.hp-card') : null;
+  if (box && box.scrollIntoView) box.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  return true;
+}
 function ghPersonHtml(m) {
   ghEnsureLoaded();
   const see = ghCanSee(m.id);
@@ -382,7 +405,7 @@ function ghPersonHtml(m) {
     : (own ? tk('gh.visibleOwn') : tk('gh.visibleAdults'));
   const blocks = see ? GH_BLOCKS.filter(b => d.blocks[b.id]).map(b => ghBlockHtml(b.id, m, d, edit)).join('') : '';
   return `
-    <button type="button" class="self-start text-sm text-ink/55 hover:text-pine -mb-1" data-ghact="back">‹ ${tk('gh.title')}</button>
+    <button type="button" class="self-start text-sm text-ink/55 hover:text-pine -mb-1" data-ghact="back">‹ ${ghReturn && ghReturn.label ? escapeHtml(ghReturn.label) : tk('gh.title')}</button>
     <div class="fz-hero" style="--fz:${famAttr(famColor(m))}">
       ${bwBand(bwKey('gesundheit', m.id), ghSceneHtml(ghDrinkLevel(m.id), famColor(m)), { classic: () => pnClassicHealthHtml(ghDrinkLevel(m.id), famColor(m)) })}
       <div class="fam-hero-ava"><span class="fam-ava big" style="--fam:${famAttr(famColor(m))}">${famAvatarInner(m)}</span></div>
@@ -1608,13 +1631,14 @@ async function ghOpenFromLink(kind, memberId) {
 (function wireHealth() {
   document.addEventListener('click', (e) => {
     const open = e.target.closest('[data-ghopen]');
-    if (open) { ghOpenPerson(open.dataset.ghopen); return; }
+    if (open) { ghReturn = null; ghOpenPerson(open.dataset.ghopen); return; }
     const act = e.target.closest('[data-ghact]');
     if (!act) return;
     const mid = act.dataset.member || ghPersonId || '';
     const id = act.dataset.id || '';
     switch (act.dataset.ghact) {
       case 'back':
+        if (ghReturn) { const r = ghReturn; ghReturn = null; ghPersonId = null; try { r.run(); } catch (err) { renderFamily(); } break; }
         ghPersonId = null; renderFamily();
         { const sc = document.getElementById('famScroll'); if (sc) sc.scrollTop = 0; }
         break;
@@ -2075,7 +2099,10 @@ function ghStreakSources() {
     provides: {
       // tab "Health" of the family page (without the add-on pinn. shows the emergency numbers and passes there)
       'family.pane.gesundheit': () => ((ghPersonId && memberById(ghPersonId)) ? ghPersonHtml(memberById(ghPersonId)) : ghPaneHtml()),
-      'health.reset': () => { ghPersonId = null; },
+      'health.reset': () => { ghPersonId = null; ghReturn = null; },
+      'health.openMeds': (memberId, back) => ghOpenMeds(memberId, back),
+      // the way back to another add-on only holds while the family page stays open
+      'view.changed': (view) => { if (view !== 'familie') ghReturn = null; },
       'health.travelMeds': () => ghTravelMeds(),
       'streak.sources': () => ghStreakSources(),
     },

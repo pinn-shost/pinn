@@ -121,6 +121,8 @@ window.PINN_I18N && window.PINN_I18N.addKeys("fi", {
   "dp.set.night": "Keskiyön yli menevät vuorot",
   "dp.set.nightBoth": "Näytä molempina päivinä",
   "dp.set.nightHint": "Pois: vain päivänä, jona vuoro alkaa. Koskee jokaista keskiyön yli menevää vuoroa nimestä riippumatta.",
+  "dp.set.view": "Oletusnäkymä",
+  "dp.set.viewHint": "Vuorolista avautuu tässä näkymässä.",
   "dp.follow.all": "Menneet ja tulevat",
   "dp.follow.future": "Vain tulevat ({n})",
   "dp.follow.past": "Vain menneet ({n})",

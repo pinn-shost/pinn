@@ -17,6 +17,8 @@ a timetable or of a parent letter fills in the form.
 - **Several entries per child** (since 1.1.0): school, daycare, after-school care or course/club – e.g. school plus after-school care plus
   music school, each with its own plan, times and drop-off & pick-up (courses also on the weekend). Homework, parent letters and closure days
   are assigned with "Belongs to" (letters and closure days also to all entries). Timetables can alternate between **week A and week B**.
+- **Drop-off & pick-up with several people** (since 1.2.0): per day several family members, and names of people without a profile (e.g.
+  grandma) can be typed in.
 - Ticking off the task of a letter with an amount asks "paid?" and books the amount in Finance.
 
 What the add-on needs from pinn.: [COMPATIBILITY.md](COMPATIBILITY.md).
@@ -40,6 +42,8 @@ eingeschalteter KI (Einstellungen → KI) füllt ein Foto von Stundenplan oder E
 - **Mehrere Einträge je Kind** (seit 1.1.0): Schule, Kita, Hort/Betreuung oder Kurs/Verein – z. B. Schule plus Hort plus Musikschule, jeder
   mit eigenem Plan, eigenen Zeiten und eigenem Bringen & Abholen (Kurse auch am Wochenende). Hausaufgaben, Elternbriefe und Schließtage
   ordnest du mit „Gehört zu“ zu (Briefe und Schließtage auch allen Einträgen). Stundenpläne können zwischen **A- und B-Woche** wechseln.
+- **Bringen & Abholen mit mehreren Personen** (seit 1.2.0): je Tag mehrere Familienmitglieder, dazu Namen von Personen ohne Profil (z. B.
+  Oma) zum Eintippen.
 - Wird die Aufgabe eines Elternbriefs mit Betrag abgehakt, fragt pinn. „Bezahlt?“ und bucht den Betrag in Finanzen.
 
 Was das Add-on von pinn. braucht: [COMPATIBILITY.md](COMPATIBILITY.md).

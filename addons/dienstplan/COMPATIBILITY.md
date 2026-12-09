@@ -1,7 +1,7 @@
 # Shift plan add-on – what it needs from pinn. (compatibility ledger)
 
 Started as a private add-on of a pinn. user (1.x, files in `pb_data/pinn_dienste`); public since version 2.0.0 (`addons/dienstplan/`, release tag
-`addon-dienstplan-<version>`, list `addons/katalog.json`). Version 2.0.0 to 2.1.0 need **pinn. 1.188.0 or newer** (`minCore`). It changes no file of pinn.
+`addon-dienstplan-<version>`, list `addons/katalog.json`). Version 2.0.0 to 2.2.0 need **pinn. 1.188.0 or newer** (`minCore`). It changes no file of pinn.
 If a pinn. change touches one of the points below, the add-on must be adapted in the same step (new add-on version,
 `node .github/scripts/check-addons.js --write`).
 
@@ -65,3 +65,8 @@ Day cells of the calendar carry `data-day`, `data-cell-day` or `data-open-day` (
   also answers `vergangen`; `vorlage` takes `folgen`: `alle` | `kuenftig` | `vergangen` | empty (`true` of 2.0.x = `kuenftig`).
 - `localStorage`: `pinn.dienstplan.leiste` (bar folded or unfolded on this device).
 
+## Since 2.2.0 (pinn. 1.190.0)
+
+- `view.calendarMode()` (interface 10): the view the page opens with (setting "Default view", default month). pinn. asks it in `setView`
+  (`paCalHostMode`, `js/erweiterungen.js`); with pinn. 1.188.x / 1.189.x it is never called and the page opens as before.
+- Text keys of pinn. `cal.day`, `cal.week`, `cal.month`, `cal.year` (options of the setting).

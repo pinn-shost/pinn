@@ -121,6 +121,8 @@ window.PINN_I18N && window.PINN_I18N.addKeys("cs", {
   "dp.set.night": "Směny přes půlnoc",
   "dp.set.nightBoth": "Zobrazit v obou dnech",
   "dp.set.nightHint": "Vyp.: jen v den, kdy směna začíná. Platí pro každou směnu přes půlnoc, ať se jmenuje jakkoli.",
+  "dp.set.view": "Výchozí zobrazení",
+  "dp.set.viewHint": "Rozpis směn se otevře v tomto zobrazení.",
   "dp.follow.all": "Minulé i budoucí",
   "dp.follow.future": "Jen budoucí ({n})",
   "dp.follow.past": "Jen minulé ({n})",

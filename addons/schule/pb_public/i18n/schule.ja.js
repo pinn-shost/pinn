@@ -89,6 +89,8 @@ window.PINN_I18N && window.PINN_I18N.addKeys("ja", {
   "school.photographLetterAiReads": "📷 お便りを撮影：AIが読み取ります",
   "school.pickUp": "迎えの時刻",
   "school.picksUp": "迎える人",
+  "school.whoOtherPh": "ほかの人（例：おばあちゃん）",
+  "school.whoAdd": "追加",
   "school.pleaseCheckEndBefore": "確認してください：終了が開始より前です。",
   "school.pleaseChooseChild": "子どもを選んでください。",
   "school.pleaseChooseLeastOne": "子どもを1人以上選んでください。",

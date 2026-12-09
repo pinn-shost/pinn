@@ -17,6 +17,8 @@ about first. Below the bar: the hours of the month (breaks taken off) and, for "
 - **Shortcut** (since 2.1.0): a small window with the shifts of today and tomorrow; below it you enter your own shift for today, tomorrow or the
   day after.
 - **Year view** (since 2.1.0): days in the colour of the shift; with “Everyone” the shifts of the others as dots under the number.
+- **Default view** (since 2.2.0): in the settings you choose whether the shift plan opens as day, week, month (default) or year – needs
+  pinn. 1.190.0.
 - **Changing a shift** asks which entries take over the change: past and future ones, only future, only past or only new entries.
 - **Sharing:** Settings → Calendar & everyday → Calendar → Shift plan: everyone (default) or chosen people. Only the owner changes a plan.
 - **Your own calendar:** the shifts can also be written into one of your calendars (iCloud, Google, CalDAV or a new calendar of pinn.) – e.g. for
@@ -52,6 +54,8 @@ Tage, an denen alle frei haben.
 - **Kurzbefehl** (seit 2.1.0): ein kleines Fenster mit den Schichten von heute und morgen; darunter trägst du deine Schicht für heute, morgen oder
   übermorgen ein.
 - **Jahresansicht** (seit 2.1.0): Tage in der Dienstfarbe; bei „Alle“ die Dienste der anderen als Punkte unter der Zahl.
+- **Standardansicht** (seit 2.2.0): in den Einstellungen wählst du, ob sich der Dienstplan als Tag, Woche, Monat (Standard) oder Jahr
+  öffnet – braucht pinn. 1.190.0.
 - **Dienst ändern** fragt, welche Einträge die Änderung übernehmen: vergangene und künftige, nur künftige, nur vergangene oder nur neue.
 - **Teilen:** Einstellungen → Kalender & Alltag → Kalender → Dienstplan: alle (Standard) oder einzelne Personen. Ändern kann nur, wem der Plan gehört.
 - **Eigener Kalender:** Die Dienste lassen sich zusätzlich in einen deiner Kalender eintragen (iCloud, Google, CalDAV oder ein neuer pinn.-Kalender)

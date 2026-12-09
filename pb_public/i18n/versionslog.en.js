@@ -3,6 +3,14 @@
    language other than German. One entry per version of PINN_CHANGELOG: t = title, p = points in the same order
    (null = no translation, the German text is shown). Older versions are not translated. */
 window.PINN_CHANGELOG_EN = {
+  "1.190": {"t": "Doctor's appointments for the baby", "p": [
+    "Baby 1.1.0: new tab “Medicine”. Doctors of the child with phone and address, plus doctor's appointments with a reason. Choose who drops off and who picks up from the family or type a name, e.g. Grandma. The appointment goes into the family calendar for the child and for everyone who drops off or picks up. “Open medication” leads to the child's health page, “Back” returns to the baby.",
+    "Calendar: overlapping appointments now lie on top of each other instead of narrow side by side. The later one moves a little to the right. When both start at almost the same time, its text moves one line down so both titles stay readable.",
+    "Shift plan 2.2.0: in the settings you choose the view the shift plan opens with (day, week, month or year). Month is preselected.",
+    "School & daycare 1.2.0: drop-off and pick-up now work with several people, also with names without a profile such as Grandma.",
+    "Baby: the times above the ring open the wheel with the time entered again instead of 00:00. If nothing is entered yet, the current time is preselected.",
+    "For developers: calendar pages of add-ons choose their start view, and add-ons write appointments with their own UID into a calendar of the family (interface 10).",
+  ]},
   "1.189": {"t": "Shift plan in everyday use", "p": [
     "Shift plan 2.1.0: on the phone the calendar is on top and the shifts below. The shift bar can be folded – folded you only see the shifts as coloured icon buttons (scroll sideways), plus ＋, Arrange, Rotation and ⚙️ for the settings. “Back” from the settings leads to the shift plan again.",
     "Shift plan: two switches set whether the icon appears in the calendar and whether the short name or the full name. Shifts past midnight now stand only on the day they begin – on both days if you like. The year view colours the days in the colour of the shift (with “Everyone” dots of the others).",

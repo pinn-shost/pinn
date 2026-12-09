@@ -89,6 +89,8 @@ window.PINN_I18N && window.PINN_I18N.addKeys("fr", {
   "school.photographLetterAiReads": "📷 Photographier la lettre – l'IA la lit",
   "school.pickUp": "Récupérer à",
   "school.picksUp": "Récupère",
+  "school.whoOtherPh": "Autre personne, p. ex. Mamie",
+  "school.whoAdd": "Ajouter",
   "school.pleaseCheckEndBefore": "Vérifie : la fin est avant le début.",
   "school.pleaseChooseChild": "Choisis un enfant.",
   "school.pleaseChooseLeastOne": "Choisis au moins un enfant.",

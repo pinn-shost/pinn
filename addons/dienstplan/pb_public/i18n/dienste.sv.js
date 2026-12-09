@@ -121,6 +121,8 @@ window.PINN_I18N && window.PINN_I18N.addKeys("sv", {
   "dp.set.night": "Pass över midnatt",
   "dp.set.nightBoth": "Visa båda dagarna",
   "dp.set.nightHint": "Av: bara den dag passet börjar. Gäller varje pass över midnatt, oavsett namn.",
+  "dp.set.view": "Standardvy",
+  "dp.set.viewHint": "Schemat öppnas i den här vyn.",
   "dp.follow.all": "Tidigare och kommande",
   "dp.follow.future": "Bara kommande ({n})",
   "dp.follow.past": "Bara tidigare ({n})",

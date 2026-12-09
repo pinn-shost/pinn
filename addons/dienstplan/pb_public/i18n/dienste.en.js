@@ -121,6 +121,8 @@ window.PINN_I18N && window.PINN_I18N.addKeys("en", {
   "dp.set.night": "Shifts past midnight",
   "dp.set.nightBoth": "Show them on both days",
   "dp.set.nightHint": "Off: only on the day the shift begins. Applies to every shift that runs past midnight, whatever it is called.",
+  "dp.set.view": "Default view",
+  "dp.set.viewHint": "The shift plan opens in this view.",
   "dp.follow.all": "Past and future ones",
   "dp.follow.future": "Only future ones ({n})",
   "dp.follow.past": "Only past ones ({n})",

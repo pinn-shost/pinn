@@ -89,6 +89,8 @@ window.PINN_I18N && window.PINN_I18N.addKeys("uk", {
   "school.photographLetterAiReads": "📷 Сфотографуй лист – ШІ зчитає",
   "school.pickUp": "Забрати о",
   "school.picksUp": "Забирає",
+  "school.whoOtherPh": "Інша людина, напр. бабуся",
+  "school.whoAdd": "Додати",
   "school.pleaseCheckEndBefore": "Перевір: кінець раніше за початок.",
   "school.pleaseChooseChild": "Обери дитину.",
   "school.pleaseChooseLeastOne": "Обери хоча б одну дитину.",

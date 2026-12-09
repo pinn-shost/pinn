@@ -89,6 +89,8 @@ window.PINN_I18N && window.PINN_I18N.addKeys("es", {
   "school.photographLetterAiReads": "📷 Fotografiar la carta – la IA la lee",
   "school.pickUp": "Recoger a las",
   "school.picksUp": "Recoge",
+  "school.whoOtherPh": "Otra persona, p. ej. la abuela",
+  "school.whoAdd": "Añadir",
   "school.pleaseCheckEndBefore": "Revisa: el fin es anterior al inicio.",
   "school.pleaseChooseChild": "Elige un niño.",
   "school.pleaseChooseLeastOne": "Elige al menos un niño.",

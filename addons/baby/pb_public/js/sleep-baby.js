@@ -324,10 +324,12 @@ function slPageHome(kid, now) {
   const feedCard = SL_FEED_KINDS.some(k => k !== 'pump' && slFeedOn(kid, k));
   if (slOn(kid, 'sleep')) html += card('sleep', asleep ? '🌙' : '😴', slT('tab.sleep'), sleepLine, sleepSub, P.state === 'over' ? ' over' : '');
   if (feedCard) html += card('feed', SL_ICON.bottle, slT('tab.feed'), feedLine, feedSub, F.over ? ' over' : '');
+  if (typeof slMedHomeHtml === 'function') html += slMedHomeHtml(kid, now);   // the next doctor's appointment (1.1.0)
   if (slOn(kid, 'diaper')) html += card('diaper', '🧷', slT('tab.diaper'), { html: slEsc(slT('diaper.todayLabel')) + ' ' + SL_DIAPER_ICON.wet + ' ' + dia.filter(e => e.data.wet).length + ' · ' + SL_DIAPER_ICON.solid + ' ' + dia.filter(e => e.data.solid).length }, lastDia ? slT('diaper.lastAgo', { d: slDur((now - slDate(lastDia.start)) / SL_MIN) }) : '');
   // today's timeline (all topics)
   const today = slDayKey(now);
-  const shown = (e) => e.type === 'feed' ? slFeedOn(kid, (e.data || {}).kind || 'breast') : e.type === 'pump' ? slFeedOn(kid, 'pump') : slOn(kid, e.type);
+  // doctors and doctor's appointments (js/sleep-med.js) are not part of the day log
+  const shown = (e) => e.type === 'doctor' || e.type === 'appt' ? false : e.type === 'feed' ? slFeedOn(kid, (e.data || {}).kind || 'breast') : e.type === 'pump' ? slFeedOn(kid, 'pump') : slOn(kid, e.type);
   const items = slEntriesOf(kid.id).filter(e => slDayKey(slDate(e.start)) === today && shown(e)).map(e => ({ t: slDate(e.start), html: slEntryRow(e, now) }));
   (slOn(kid, 'sleep') ? slLogsOf(kid.id) : []).forEach(l => {
     const s = slDate(l.start), e = slDate(l.end);

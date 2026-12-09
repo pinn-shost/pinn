@@ -121,6 +121,8 @@ window.PINN_I18N && window.PINN_I18N.addKeys("nb", {
   "dp.set.night": "Vakter over midnatt",
   "dp.set.nightBoth": "Vis på begge dagene",
   "dp.set.nightHint": "Av: bare den dagen vakten begynner. Gjelder alle vakter over midnatt, uansett navn.",
+  "dp.set.view": "Standardvisning",
+  "dp.set.viewHint": "Vaktplanen åpnes i denne visningen.",
   "dp.follow.all": "Tidligere og kommende",
   "dp.follow.future": "Bare kommende ({n})",
   "dp.follow.past": "Bare tidligere ({n})",

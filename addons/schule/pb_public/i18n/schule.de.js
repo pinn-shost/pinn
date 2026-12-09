@@ -89,6 +89,8 @@ window.PINN_I18N && window.PINN_I18N.addKeys("de", {
   "school.photographLetterAiReads": "📷 Brief fotografieren – KI liest aus",
   "school.pickUp": "Abholen um",
   "school.picksUp": "Holt ab",
+  "school.whoOtherPh": "Andere Person, z. B. Oma",
+  "school.whoAdd": "Hinzufügen",
   "school.pleaseCheckEndBefore": "Bitte prüfen: Das Ende liegt vor dem Beginn.",
   "school.pleaseChooseChild": "Bitte ein Kind wählen.",
   "school.pleaseChooseLeastOne": "Bitte mindestens ein Kind wählen.",

@@ -89,6 +89,8 @@ window.PINN_I18N && window.PINN_I18N.addKeys("zh", {
   "school.photographLetterAiReads": "📷 给信拍照——AI 来读取",
   "school.pickUp": "接孩子时间",
   "school.picksUp": "接",
+  "school.whoOtherPh": "其他人，例如：奶奶",
+  "school.whoAdd": "添加",
   "school.pleaseCheckEndBefore": "请检查：结束时间早于开始时间。",
   "school.pleaseChooseChild": "请选择一个孩子。",
   "school.pleaseChooseLeastOne": "请至少选择一个孩子。",

@@ -89,6 +89,8 @@ window.PINN_I18N && window.PINN_I18N.addKeys("nl", {
   "school.photographLetterAiReads": "📷 Brief fotograferen – AI leest hem",
   "school.pickUp": "Ophalen om",
   "school.picksUp": "Haalt",
+  "school.whoOtherPh": "Iemand anders, bijv. oma",
+  "school.whoAdd": "Toevoegen",
   "school.pleaseCheckEndBefore": "Controleer even: het einde ligt vóór het begin.",
   "school.pleaseChooseChild": "Kies een kind.",
   "school.pleaseChooseLeastOne": "Kies minstens één kind.",

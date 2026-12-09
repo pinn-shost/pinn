@@ -89,6 +89,8 @@ window.PINN_I18N && window.PINN_I18N.addKeys("hu", {
   "school.photographLetterAiReads": "📷 Fotózd le a levelet – az MI beolvassa",
   "school.pickUp": "Hazahozatal ekkor:",
   "school.picksUp": "Hozza",
+  "school.whoOtherPh": "Más személy, pl. nagymama",
+  "school.whoAdd": "Hozzáadás",
   "school.pleaseCheckEndBefore": "Kérjük, ellenőrizd: a befejezés korábbi, mint a kezdés.",
   "school.pleaseChooseChild": "Kérjük, válassz egy gyereket.",
   "school.pleaseChooseLeastOne": "Kérjük, válassz legalább egy gyereket.",
