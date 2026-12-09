@@ -6,7 +6,9 @@
    - switched on: "keep up to date automatically" and, if there is a newer version, "Update now"
    - switching off asks "Keep or delete the data?" (keep is the default); deleting needs a second confirmation and makes a backup
    - greyed out with data left: hint with the amount and the button "Delete data"; backups can be restored here
-   After new hooks PocketBase restarts by itself: the card waits until pinn. answers again and reloads the page. */
+   After new hooks PocketBase restarts by itself: the card waits until pinn. answers again and reloads the page.
+   Since 1.189.0 switching on and "Update now" show a window with a wheel and the steps (like the update of pinn.): pinn. is
+   not reachable for a moment while it restarts – the window says so and stays until the page loads anew. */
 
 let paCard = null;          // last answer of the server
 let paCardBusy = '';        // id of the add-on being changed
@@ -112,9 +114,52 @@ async function paCardPost(path, body) {
 }
 // After a change: the server list, the add-ons of this page and - with new hooks - the restart
 async function paCardAfter(d) {
-  if (d && d.neustart) { paCard.neustart = true; paCardRender(); paCardWaitRestart(); return; }
+  if (d && d.neustart) { paCard.neustart = true; paCardRender(); paLoadStep(2); paCardWaitRestart(); return; }
+  paLoadClose();
   await paCardLoad(false);
   try { await paFetch(); } catch (e) { /* ignore */ }
+}
+
+/* ---------- window "add-on is loading" (since 1.189.0) ----------
+   step 1 = files are fetched and checked, 2 = pinn. restarts (not reachable for a moment), 3 = the page loads anew */
+const PA_LOAD_STEPS = ['addon.load.step1', 'addon.load.step2', 'addon.load.step3'];
+let paLoadT0 = 0;
+function paLoadOpen(name, update) {
+  let ov = document.getElementById('paLoadModal');
+  if (!ov) {
+    ov = document.createElement('div');
+    ov.id = 'paLoadModal';
+    ov.className = 'hidden fixed inset-0 bg-ink/30 backdrop-blur-sm z-[470] grid place-items-center';
+    ov.setAttribute('role', 'dialog');
+    ov.setAttribute('aria-modal', 'true');
+    ov.setAttribute('data-no-back', '');
+    ov.innerHTML = '<div class="pa-load-box bg-paper rounded-2xl shadow-xl fade-in" aria-live="polite">'
+      + '<div id="paLoadSpin" class="sm-spin"></div><h4 id="paLoadTitle" class="font-head text-lg text-center"></h4>'
+      + '<ol id="paLoadSteps" class="sm-steps"></ol><p id="paLoadMsg" class="text-xs text-ink/55 text-center leading-snug"></p></div>';
+    document.body.appendChild(ov);
+  }
+  document.getElementById('paLoadTitle').textContent = tk(update ? 'addon.load.titleUpdate' : 'addon.load.title', { name: name });
+  document.getElementById('paLoadMsg').textContent = tk('addon.load.hint');
+  document.getElementById('paLoadSpin').className = 'sm-spin';
+  const ol = document.getElementById('paLoadSteps');
+  ol.textContent = '';
+  PA_LOAD_STEPS.forEach(k => { const li = document.createElement('li'); li.textContent = tk(k); ol.appendChild(li); });
+  paLoadT0 = Date.now();
+  paLoadStep(1);
+  ov.classList.remove('hidden');
+}
+function paLoadStep(n) {
+  const ol = document.getElementById('paLoadSteps');
+  if (!ol) return;
+  Array.from(ol.children).forEach((li, i) => { li.className = i + 1 < n ? 'done' : i + 1 === n ? 'on' : ''; });
+}
+function paLoadSlow() {
+  const m = document.getElementById('paLoadMsg');
+  if (m && Date.now() - paLoadT0 > 90000) m.textContent = tk('addon.load.slow');
+}
+function paLoadClose() {
+  const ov = document.getElementById('paLoadModal');
+  if (ov) ov.classList.add('hidden');
 }
 async function paCardSwitch(id, on, input) {
   const x = paCardItem(id);
@@ -135,8 +180,9 @@ async function paCardSwitch(id, on, input) {
     return;
   }
   paCardBusy = id; paCardRender();
+  if (on) paLoadOpen(paCardName(x), false);
   let d = null;
-  try { d = await paCardPost('schalten', { id: id, an: !!on }); } catch (e) { paCardToast(paCardErr(e), true); }
+  try { d = await paCardPost('schalten', { id: id, an: !!on }); } catch (e) { paLoadClose(); paCardToast(paCardErr(e), true); }
   paCardBusy = '';
   await paCardAfter(d);
 }
@@ -163,9 +209,11 @@ async function paCardRestore(id, file) {
   await paCardAfter(null);
 }
 async function paCardUpdate(id) {
+  const x = paCardItem(id);
   paCardBusy = id; paCardRender();
+  paLoadOpen(x ? paCardName(x) : id, true);
   let d = null;
-  try { d = await paCardPost('aktualisieren', { id: id }); } catch (e) { paCardToast(paCardErr(e), true); }
+  try { d = await paCardPost('aktualisieren', { id: id }); } catch (e) { paLoadClose(); paCardToast(paCardErr(e), true); }
   paCardBusy = '';
   await paCardAfter(d);
 }
@@ -232,8 +280,13 @@ async function paCardWaitRestart() {
     if (!ok) wentAway = true;
     if (ok && (wentAway || Date.now() - t0 > 45000)) break;
     if (Date.now() - t0 > 180000) break;
+    paLoadSlow();
     await new Promise(r => setTimeout(r, 2000));
   }
+  paLoadStep(3);
+  const spin = document.getElementById('paLoadSpin');
+  if (spin) spin.className = 'sm-spin ok';
+  await new Promise(r => setTimeout(r, 600));
   location.reload();
 }
 

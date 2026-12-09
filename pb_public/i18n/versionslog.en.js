@@ -3,6 +3,13 @@
    language other than German. One entry per version of PINN_CHANGELOG: t = title, p = points in the same order
    (null = no translation, the German text is shown). Older versions are not translated. */
 window.PINN_CHANGELOG_EN = {
+  "1.189": {"t": "Shift plan in everyday use", "p": [
+    "Shift plan 2.1.0: on the phone the calendar is on top and the shifts below. The shift bar can be folded – folded you only see the shifts as coloured icon buttons (scroll sideways), plus ＋, Arrange, Rotation and ⚙️ for the settings. “Back” from the settings leads to the shift plan again.",
+    "Shift plan: two switches set whether the icon appears in the calendar and whether the short name or the full name. Shifts past midnight now stand only on the day they begin – on both days if you like. The year view colours the days in the colour of the shift (with “Everyone” dots of the others).",
+    "Shift plan: the shortcut opens a small window with the shifts of today and tomorrow; below it you enter your shift for today, tomorrow or the day after. When a shift changes, you choose whether past, future, both or only new entries take over the change.",
+    "When an add-on loads (switching on or updating), a window with a wheel shows the steps until pinn. is back after the restart.",
+    "Small things: arrows ‹ › next to “Today” now on the phone too; baby and calendar pages reach right down to the bottom (when the menu bar slides away, the calendar grows); Off and Sick have their icon; no meals in week, month and year of the shift plan."
+  ]},
   "1.188": {"t": "Shift plan as an add-on", "p": [
     "New: add-on “Shift plan” with its own menu entry. The page is the calendar of pinn. with all its views (day, week, month, year, timeline, split view), only with shifts. You create shifts with icon, colour and times in a popup, and the standard shifts come with one tap. Choose a shift and tap days to enter it. The rotation repeats a rhythm up to 365 days. There are also the hours of the month and “Free together”. A pinn. user built and shared the first version – thank you!",
     "New: the button 🕒 next to the view button shows the shifts in the calendar at the right person, as icon, short name or both. Under Settings → Calendar & everyday → Calendar → Shift plan you choose whom you share your plan with, and into which calendar (iCloud, Google, CalDAV or a new pinn. calendar) your shifts are also written.",

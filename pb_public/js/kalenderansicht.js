@@ -362,7 +362,7 @@ function renderWeekAgenda(days, todayISO) {
     const isToday = dISO === todayISO;
     const items = events.filter(e => e.date === dISO && isEventVisibleAsCalendarEntry(e))
       .sort(calListCompare);
-    const meals = mealPlan.filter(p => p.date === dISO)
+    const meals = (calShowMeals() ? mealPlan : []).filter(p => p.date === dISO)
       .sort((a, b) => mealTypeRank(a.mealType) - mealTypeRank(b.mealType));
     const evHtml = items.map(ev => {
       const c = colorForCalendarEvent(ev);
@@ -670,7 +670,7 @@ function renderMonthGrid() {
           .sort(calListCompare);
         const shown = dayEvents.slice(0, mobileMonth ? 4 : 2);
         const more = dayEvents.length - shown.length;
-        const hasMeals = mealPlan.some(p => p.date === dISO);
+        const hasMeals = calShowMeals() && mealPlan.some(p => p.date === dISO);
         return `<button class="month-cell text-left p-1.5 bg-paper hover:bg-pine/5 transition flex flex-col gap-1 min-h-[76px]${mobileMonth ? ' cal-month-cell-m' : ''} ${inMonth ? '' : 'opacity-35'}" data-day="${dISO}">
           <span class="text-xs flex items-center justify-between">
             <span class="${isToday ? 'inline-flex w-5 h-5 rounded-full bg-pine text-white items-center justify-center' : ''}">${d.getDate()}</span>
@@ -689,6 +689,30 @@ function renderMonthGrid() {
   });
 }
 
+// Marks of the add-ons for the year view (interface 9, "calendar.yearMarks"): { iso: { fill: [colours], dots: [colours] } }.
+// Only colours #rrggbb are taken; at most 6 parts of the circle and 3 dots per day.
+function calYearMarks(year) {
+  const out = {};
+  const ok = (c) => /^#[0-9a-fA-F]{6}$/.test(String(c || ''));
+  let all = [];
+  try { all = typeof paCallAll === 'function' ? paCallAll('calendar.yearMarks', year) : []; } catch (e) { all = []; }
+  (all || []).forEach(m => {
+    if (!m || typeof m !== 'object') return;
+    Object.keys(m).forEach(iso => {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(iso) || !m[iso] || typeof m[iso] !== 'object') return;
+      const o = out[iso] || (out[iso] = { fill: [], dots: [] });
+      if (Array.isArray(m[iso].fill)) m[iso].fill.filter(ok).forEach(c => { if (o.fill.length < 6) o.fill.push(c); });
+      if (Array.isArray(m[iso].dots)) m[iso].dots.filter(ok).forEach(c => { if (o.dots.length < 3) o.dots.push(c); });
+    });
+  });
+  return out;
+}
+// one colour: plain; several: equal slices of a circle
+function calPie(cols) {
+  if (cols.length === 1) return cols[0];
+  const step = 100 / cols.length;
+  return 'conic-gradient(' + cols.map((c, i) => c + ' ' + (i * step).toFixed(2) + '% ' + ((i + 1) * step).toFixed(2) + '%').join(', ') + ')';
+}
 function renderYearGrid() {
   const base = new Date();
   base.setFullYear(base.getFullYear() + yearOffset);
@@ -699,6 +723,8 @@ function renderYearGrid() {
   const weekdayLabels = calWeekdayLabels('narrow');
 
   const body = document.getElementById('calendarBody');
+  const marks = calYearMarks(year);
+  const meals = calShowMeals();
   body.innerHTML = `<div class="${isMobile() ? 'grid grid-cols-2 gap-2 p-2' : 'grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 p-4'}">${
     [...Array(12)].map((_, monthIndex) => {
       const cells = monthGridDays(year, monthIndex);
@@ -714,7 +740,16 @@ function renderYearGrid() {
               const dISO = isoDate(d);
               const inMonth = d.getMonth() === monthIndex;
               const isToday = dISO === todayISO;
-              const hasItems = events.some(e => e.date === dISO) || mealPlan.some(p => p.date === dISO);
+              const hasItems = events.some(e => e.date === dISO) || (meals && mealPlan.some(p => p.date === dISO));
+              const mk = inMonth ? marks[dISO] : null;
+              if (mk && (mk.fill.length || mk.dots.length)) {
+                // marks of an add-on (since 1.189.0): round background in the colours, dots under the number
+                const fill = mk.fill.length ? `background:${calPie(mk.fill)};color:#fff;` : '';
+                return `<button class="year-day cal-ymark text-[10px] w-full aspect-square grid place-items-center relative${mk.fill.length ? ' is-filled' : ''}${isToday ? ' is-today' : ''}" style="${fill}" data-day="${dISO}">
+                  <span class="cal-ymark-n">${d.getDate()}</span>
+                  ${mk.dots.length ? `<span class="cal-ydots">${mk.dots.map(c => `<i style="background:${c}"></i>`).join('')}</span>` : ''}
+                </button>`;
+              }
               return `<button class="year-day text-[10px] w-full aspect-square rounded grid place-items-center relative ${inMonth ? 'text-ink/70 hover:bg-pine/10' : 'text-ink/20'} ${isToday ? 'bg-pine text-white' : ''}" data-day="${dISO}">
                 ${d.getDate()}
                 ${hasItems && !isToday ? '<span class="absolute bottom-0.5 w-1 h-1 rounded-full bg-mustard"></span>' : ''}

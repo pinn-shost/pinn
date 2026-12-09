@@ -59,6 +59,8 @@ let dpSavedFilter = null;   // person filter of the calendar before the page was
 let dpChain = Promise.resolve();
 let dpSyncTimer = null;
 let dpCalList = [];         // own calendars that can be written into (settings card)
+let dpOpenBar = null;       // bar of the page unfolded (null = not decided yet: phone folded, PC unfolded; then remembered)
+const DP_LS_BAR = 'pinn.dienstplan.leiste';
 
 function dpEl(id) { return document.getElementById(id); }
 function dpIso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -83,7 +85,22 @@ function dpErr(err) {
 function dpToast(text, bad) { try { finShowToast(text, !!bad); } catch (e) { /* no toast */ } }
 function dpMe() { try { const u = pb.authStore.record || pb.authStore.model; return u || null; } catch (e) { return null; } }
 function dpIsGuest() { try { return typeof isCurrentUserGuest === 'function' && isCurrentUserGuest(); } catch (e) { return false; } }
-function dpAnzeige() { return dpData && dpData.ich ? dpData.ich.anzeige || 'beides' : 'beides'; }
+// display in the calendar (since 2.1.0): icon on/off, short name or written out; shifts past midnight on the first or on both days
+function dpSymbolOn() { return !(dpData && dpData.ich && dpData.ich.symbol === false); }
+function dpTextArt() { return dpData && dpData.ich && dpData.ich.textArt === 'name' ? 'name' : 'kuerzel'; }
+function dpNacht() { return dpData && dpData.ich && dpData.ich.nacht === 'beide' ? 'beide' : 'start'; }
+function dpBarOpen() {
+  if (dpOpenBar === null) {
+    let v = null;
+    try { v = localStorage.getItem(DP_LS_BAR); } catch (e) { v = null; }
+    dpOpenBar = v === '1' ? true : v === '0' ? false : !(typeof isMobile === 'function' && isMobile());
+  }
+  return dpOpenBar;
+}
+function dpSetBarOpen(on) {
+  dpOpenBar = !!on;
+  try { localStorage.setItem(DP_LS_BAR, on ? '1' : '0'); } catch (e) { /* private mode */ }
+}
 function dpEbeneOn() { return !!(dpData && dpData.ich && dpData.ich.ebene); }
 function dpShown() {
   if (!dpData) return [];
@@ -96,11 +113,8 @@ function dpShown() {
 function dpMember(p) { return p && p.mitglied ? (typeof memberById === 'function' ? memberById(p.mitglied) : null) : null; }
 function dpPersonName(p) { const m = dpMember(p); return m ? memberLabel(m) : (p.mein ? tk('member.me') : p.name); }
 function dpLabel(e) {
-  const a = dpAnzeige();
-  const ic = e.icon || '';
-  if (a === 'icon') return ic || e.kuerzel || e.name;
-  if (a === 'text') return e.kuerzel || e.name;
-  return (ic ? ic + ' ' : '') + (e.kuerzel || e.name);
+  const text = dpTextArt() === 'name' ? e.name : (e.kuerzel || e.name);
+  return (dpSymbolOn() && e.icon ? e.icon + ' ' : '') + text;
 }
 
 /* ---------- range on display: the calendar shows day, week, month or year ---------- */
@@ -148,6 +162,7 @@ async function dpLoad(from, to) {
   }
 }
 function dpRefreshCalendar() {
+  dpKzRedraw();
   try { rebuildEvents(); } catch (e) { /* app not ready */ }
   try { if (currentView === 'termine' || currentView === 'uebersicht' || dpHost) renderCalendar(); } catch (e) { /* not drawn yet */ }
   if (dpHost) dpRenderBar();
@@ -155,7 +170,7 @@ function dpRefreshCalendar() {
 
 /* ---------- entries for the calendar ---------- */
 function dpBuildEvents() {
-  const key = [dpRun, dpHost ? 1 : 0, dpWer, dpAnzeige(), dpEbeneOn() ? 1 : 0, (typeof members !== 'undefined' ? members : []).map(m => m.id + m.name + m.role + m.displayMode).join(','), PINN_I18N.language.code].join('|');
+  const key = [dpRun, dpHost ? 1 : 0, dpWer, dpSymbolOn() ? 1 : 0, dpTextArt(), dpNacht(), dpEbeneOn() ? 1 : 0, (typeof members !== 'undefined' ? members : []).map(m => m.id + m.name + m.role + m.displayMode).join(','), PINN_I18N.language.code].join('|');
   if (key === dpEventsKey) return dpEvents;
   dpEventsKey = key;
   const out = [];
@@ -173,9 +188,11 @@ function dpBuildEvents() {
       };
       if (!e.von) { out.push(Object.assign({ id: 'dp-' + e.id, date: e.datum, time: '', endTime: null }, base)); return; }
       if (e.bis > e.von) { out.push(Object.assign({ id: 'dp-' + e.id, date: e.datum, time: e.von, endTime: e.bis }, base)); return; }
-      // through the night: until midnight, the rest on the next day
+      // through the night: until midnight; the rest on the next day only with the setting "on both days" (since 2.1.0;
+      // default: only on the day it begins). The real times stand in the badge of the details.
+      base.pinnBadge += ' · ' + dpTimeText(e);
       out.push(Object.assign({ id: 'dp-' + e.id, date: e.datum, time: e.von, endTime: '23:59' }, base));
-      if (e.bis !== '00:00') out.push(Object.assign({ id: 'dp-' + e.id + '-n', date: dpAdd(e.datum, 1), time: '00:00', endTime: e.bis }, base));
+      if (dpNacht() === 'beide' && e.bis !== '00:00') out.push(Object.assign({ id: 'dp-' + e.id + '-n', date: dpAdd(e.datum, 1), time: '00:00', endTime: e.bis }, base));
     });
   });
   // "free together": days on which everybody shown with a plan in that month has no shift (page, "Everyone")
@@ -240,67 +257,90 @@ function dpChip(active, attrs, text, extra) {
 function dpShiftBtn(v, active) {
   return `<button type="button" data-dpstamp="${escapeHtml(v.id)}" aria-pressed="${active ? 'true' : 'false'}" title="${escapeHtml(v.name + ' · ' + dpTimeText(v))}" class="dp-shift${active ? ' is-on' : ''}" style="${dpTileStyle(v.farbe, active)}">${v.icon ? `<span class="dp-shift-ico">${escapeHtml(v.icon)}</span>` : ''}<span>${escapeHtml(v.name)}</span></button>`;
 }
+// small coloured button of the folded bar: only the icon (or the short name), the name as tooltip
+function dpMiniBtn(v, active) {
+  const face = v.icon ? escapeHtml(v.icon) : `<span class="dp-mini-t">${escapeHtml(v.kuerzel || v.name.slice(0, 2))}</span>`;
+  return `<button type="button" data-dpstamp="${escapeHtml(v.id)}" aria-pressed="${active ? 'true' : 'false'}" title="${escapeHtml(v.name + ' · ' + dpTimeText(v))}" aria-label="${escapeHtml(v.name)}" class="dp-mini-shift${active ? ' is-on' : ''}" style="${dpTileStyle(v.farbe, active)}">${face}</button>`;
+}
+function dpRoundBtn(attrs, icon, label) {
+  return `<button type="button" ${attrs} class="dp-round" title="${escapeHtml(label)}" aria-label="${escapeHtml(label)}">${icon}</button>`;
+}
 function dpRenderBar() {
   const bar = dpEl('calHostBar');
   if (!bar || !dpHost) return;
   if (!bar.querySelector('#dpBar')) {
     bar.innerHTML = `<div id="dpBar" class="dp-bar" data-addon="dienstplan">
-      <div id="dpPeople" class="dp-row"></div>
-      <div id="dpTools" class="dp-row"></div>
-      <p id="dpHint" class="dp-hint"></p>
-      <div class="dp-foot"><span id="dpSum" class="dp-sum"></span><span id="dpCal" class="dp-cal"></span></div>
+      <div class="dp-top"><div id="dpStrip" class="dp-strip"></div><button type="button" id="dpToggle" class="dp-tgl" data-dptoggle></button></div>
+      <div id="dpMore" class="dp-more">
+        <div id="dpPeople" class="dp-row"></div>
+        <div id="dpTools" class="dp-row"></div>
+        <p id="dpHint" class="dp-hint"></p>
+        <div class="dp-foot"><span id="dpSum" class="dp-sum"></span></div>
+      </div>
     </div>`;
   }
-  if (!dpData) { dpEl('dpHint').textContent = tk('addon.loading'); return; }
+  const open = dpBarOpen();
+  dpEl('dpBar').classList.toggle('is-open', open);
+  const tg = dpEl('dpToggle');
+  tg.textContent = open ? '▴' : '▾';
+  tg.setAttribute('aria-expanded', open ? 'true' : 'false');
+  tg.setAttribute('aria-label', tk(open ? 'dp.bar.fold' : 'dp.bar.unfold'));
+  tg.title = tk(open ? 'dp.bar.fold' : 'dp.bar.unfold');
+  if (!dpData) { dpEl('dpStrip').innerHTML = `<span class="dp-hint">${escapeHtml(tk('addon.loading'))}</span>`; dpEl('dpHint').textContent = tk('addon.loading'); return; }
   const d = dpData;
   const others = d.personen.filter(p => !p.mein);
   if (dpWer !== 'ich' && dpWer !== 'alle' && !others.some(p => p.id === dpWer)) dpWer = 'ich';
   const own = dpWer === 'ich';
+  const types = d.ich.vorlagen || [];
+  if (!types.some(v => v.id === dpStempel && !v.versteckt)) dpStempel = '';
+  const gear = dpRoundBtn('data-dpsettings', '⚙️', tk('dp.bar.settings'));
+  // folded: the shifts as coloured icon buttons in one row (scrolls sideways), then +, arrange, rotation and the settings
+  const strip = dpEl('dpStrip');
+  if (open) {
+    strip.innerHTML = `<span class="dp-strip-title">🕒 ${escapeHtml(own ? tk('dp.myPlan') : dpWer === 'alle' ? tk('tasks.everyone') : dpPersonName(others.find(p => p.id === dpWer) || {}))}</span>`;
+  } else if (!own) {
+    strip.innerHTML = `<span class="dp-strip-title">👁 ${escapeHtml(dpWer === 'alle' ? tk('tasks.everyone') : dpPersonName(others.find(p => p.id === dpWer) || {}))}</span>${gear}`;
+  } else if (!types.length) {
+    strip.innerHTML = dpChip(false, 'data-dpstandard', '✨ ' + escapeHtml(tk('dp.standard'))) + dpRoundBtn('data-dpnew', '＋', tk('dp.newShift')) + gear;
+  } else {
+    strip.innerHTML = types.filter(v => !v.versteckt).map(v => dpMiniBtn(v, dpStempel === v.id)).join('')
+      + (dpStempel ? dpRoundBtn('data-dpedit', '✎', tk('dp.edit')) : '')
+      + dpRoundBtn('data-dpnew', '＋', tk('dp.newShift'))
+      + dpRoundBtn('data-dpsort', '⇄', tk('dp.arrange'))
+      + dpRoundBtn('data-dprot', '🔁', tk('dp.rotation'))
+      + gear;
+  }
+  dpEl('dpMore').classList.toggle('hidden', !open);
   dpEl('dpPeople').innerHTML = others.length
     ? dpChip(own, 'data-dpwho="ich"', escapeHtml(tk('dp.myPlan'))) + others.map(p => dpChip(dpWer === p.id, `data-dpwho="${escapeHtml(p.id)}"`, escapeHtml(dpPersonName(p)))).join('') + dpChip(dpWer === 'alle', 'data-dpwho="alle"', escapeHtml(tk('tasks.everyone')))
     : '';
   dpEl('dpPeople').classList.toggle('hidden', !others.length);
-  const types = d.ich.vorlagen || [];
-  if (!types.some(v => v.id === dpStempel && !v.versteckt)) dpStempel = '';
   const tools = dpEl('dpTools');
-  tools.classList.toggle('hidden', !own);
-  if (own) {
-    tools.innerHTML = dpChip(!dpStempel, 'data-dpstamp=""', '👁 ' + escapeHtml(tk('dp.look')))
+  tools.innerHTML = own
+    ? dpChip(!dpStempel, 'data-dpstamp=""', '👁 ' + escapeHtml(tk('dp.look')))
       + types.filter(v => !v.versteckt).map(v => dpShiftBtn(v, dpStempel === v.id)).join('')
       + (dpStempel ? dpChip(false, 'data-dpedit', '✎ ' + escapeHtml(tk('dp.edit'))) : '')
       + dpChip(false, 'data-dpnew', '+ ' + escapeHtml(tk('dp.newShift')), 'dp-chip-add')
       + (!types.length ? dpChip(false, 'data-dpstandard', '✨ ' + escapeHtml(tk('dp.standard'))) : '')
       + (types.length ? dpChip(false, 'data-dpsort', '⇄ ' + escapeHtml(tk('dp.arrange'))) : '')
-      + (types.length ? dpChip(false, 'data-dprot', '🔁 ' + escapeHtml(tk('dp.rotation'))) : '');
-  }
+      + (types.length ? dpChip(false, 'data-dprot', '🔁 ' + escapeHtml(tk('dp.rotation'))) : '')
+      + gear
+    : gear;
   dpEl('dpHint').textContent = !own
     ? (dpWer === 'alle' ? tk('dp.hint.all') : tk('dp.hint.view'))
     : !types.length ? tk('dp.hint.first')
     : types.every(v => v.versteckt) ? tk('dp.hint.allHidden')
     : dpStempel ? tk('dp.hint.stamp') : tk('dp.hint.look');
-  // hours of the month on display (the month of the first day shown)
-  const mo = dpShownRange().from.slice(0, 7);
+  // hours of the month on display (the month of the first day shown) – in the year view of the whole year (since 2.1.0)
+  const from = dpShownRange().from;
+  const mo = calendarMode === 'year' ? from.slice(0, 4) : from.slice(0, 7);
   const shown = dpShown();
   dpEl('dpSum').textContent = shown.map(p => {
-    const list = p.eintraege.filter(e => e.art === 'dienst' && e.datum.slice(0, 7) === mo);
+    const list = p.eintraege.filter(e => e.art === 'dienst' && e.datum.slice(0, mo.length) === mo);
     const min = list.reduce((s, e) => s + dpMinutes(e), 0);
     const txt = tk('dp.sum', { n: list.length, hours: Math.floor(min / 60) + ':' + String(min % 60).padStart(2, '0') });
     return (shown.length > 1 ? dpPersonName(p) + ': ' : '') + txt;
   }).join(' · ');
-  const info = d.ich.kalenderInfo;
-  const cal = dpEl('dpCal');
-  cal.innerHTML = '';
-  if (own) {
-    const name = !d.ich.kalender ? tk('dp.cal.none') : (info && info.gefunden ? info.name : tk('dp.cal.missing'));
-    const sync = d.ich.offen ? tk('dp.cal.waiting', { n: d.ich.offen }) + (d.ich.fehler ? ' – ' + d.ich.fehler : '') : '';
-    cal.appendChild(document.createTextNode(tk('dp.cal.into', { name }) + (sync ? ' · ' + sync : '') + ' · '));
-    const a = document.createElement('button');
-    a.type = 'button';
-    a.className = 'dp-link';
-    a.dataset.dpsettings = '1';
-    a.textContent = tk('dp.cal.change');
-    cal.appendChild(a);
-  }
 }
 
 // person filter of the calendar = the people shown on the page (lanes of the timeline / split view)
@@ -371,8 +411,9 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest && e.target.closest('#dpBar button');
   if (!b || !dpData) return;
   const a = b.dataset;
-  if (a.dpwho !== undefined) { dpWer = a.dpwho; dpStempel = ''; dpEventsKey = ''; dpApplyFilter(); dpRefreshCalendar(); }
-  else if (a.dpstamp !== undefined) { dpStempel = a.dpstamp; dpRenderBar(); }
+  if (a.dptoggle !== undefined) { dpSetBarOpen(!dpBarOpen()); dpRenderBar(); }
+  else if (a.dpwho !== undefined) { dpWer = a.dpwho; dpStempel = ''; dpEventsKey = ''; dpApplyFilter(); dpRefreshCalendar(); }
+  else if (a.dpstamp !== undefined) { dpStempel = a.dpstamp && a.dpstamp === dpStempel && b.classList.contains('dp-mini-shift') ? '' : a.dpstamp; dpRenderBar(); }
   else if (a.dpnew !== undefined) dpOpenType(null);
   else if (a.dpedit !== undefined) dpOpenType((dpData.ich.vorlagen || []).find(v => v.id === dpStempel) || null);
   else if (a.dpstandard !== undefined) dpCreateStandard();
@@ -380,9 +421,13 @@ document.addEventListener('click', (e) => {
   else if (a.dprot !== undefined) dpOpenRotation();
   else if (a.dpsettings !== undefined) dpGoSettings();
 });
+// the settings card; opened from the page, "back" leads to the page again (pinn. 1.189.0)
 function dpGoSettings() {
-  setView('einstellungen');
-  try { if (window.pinnAddon && typeof pinnAddon.openSettings === 'function') pinnAddon.openSettings('paSet_dienstplan_kalender'); else openSettingsCard(dpEl('paSet_dienstplan_kalender')); } catch (e) { /* settings not ready */ }
+  try {
+    if (window.pinnAddon && typeof pinnAddon.openSettings === 'function' && pinnAddon.openSettings('paSet_dienstplan_kalender')) return;
+    setView('einstellungen');
+    openSettingsCard(dpEl('paSet_dienstplan_kalender'));
+  } catch (e) { /* settings not ready */ }
 }
 
 function dpCreateStandard() {
@@ -448,15 +493,20 @@ function dpOpenType(v) {
       const vorlage = { id: w.id, name: fzVal('dpfName'), kuerzel: fzVal('dpfShort'), icon, art: fzVal('dpfKind'), von: fzVal('dpfFrom'), bis: fzVal('dpfTo'), pause: fzVal('dpfBreak'), farbe: fzVal('dpfColor'), notiz: dpEl('dpfNote').value };
       if (!vorlage.name) { fzShowErr('dpfErr', tk('dp.err.name')); return; }
       if (!vorlage.von !== !vorlage.bis) { fzShowErr('dpfErr', tk('dp.err.both')); return; }
-      // changed shift: ask whether the entries from today on change along (rule of the add-on, asked since 2.0.0)
-      let folgen = false;
+      // changed shift: ask which entries change along – past ones, future ones or only new ones (since 2.1.0; before: from today on)
+      let folgen = '';
       if (w.id) {
-        let n = 0;
-        try { n = (await postJson('/api/pinn/dienste/kuenftige', { id: w.id })).anzahl || 0; } catch (e) { n = 0; }
-        if (n) {
-          const choice = await dpAsk(tk('dp.follow.title'), tk('dp.follow.text', { n }), [['yes', tk('dp.follow.yes'), 'primary'], ['no', tk('dp.follow.no')]]);
+        let k = 0, p = 0;
+        try { const r = await postJson('/api/pinn/dienste/kuenftige', { id: w.id }); k = r.anzahl || 0; p = r.vergangen || 0; } catch (e) { k = 0; p = 0; }
+        if (k || p) {
+          const btns = [];
+          if (k && p) btns.push(['alle', tk('dp.follow.all'), 'primary']);
+          if (k) btns.push(['kuenftig', tk('dp.follow.future', { n: k }), p ? '' : 'primary']);
+          if (p) btns.push(['vergangen', tk('dp.follow.past', { n: p }), k ? '' : 'primary']);
+          btns.push(['nein', tk('dp.follow.no')]);
+          const choice = await dpAsk(tk('dp.follow.title'), tk('dp.follow.ask', { future: k, past: p }), btns);
           if (!choice) return;
-          folgen = choice === 'yes';
+          folgen = choice === 'nein' ? '' : choice;
         }
       }
       fzCloseModal();
@@ -632,6 +682,9 @@ function dpOpenDay(iso) {
 
 /* ---------- settings card: Calendar & everyday → Calendar → Shift plan ---------- */
 let dpCardBody = null;
+function dpSwitchRow(id, label) {
+  return `<div class="dp-sw-row"><label for="${id}">${escapeHtml(label)}</label><label class="ov-set-switch"><input type="checkbox" id="${id}" /><span class="ov-track"></span><span class="ov-knob"></span></label></div>`;
+}
 function dpCard(body) {
   dpCardBody = body;
   if (!body.querySelector('#dpcCal')) {
@@ -652,16 +705,27 @@ function dpCard(body) {
         <p class="dp-small">${escapeHtml(tk('dp.set.shareHint'))}</p>
         <div class="dp-card-sep"></div>
         <span class="dp-card-lbl">${escapeHtml(tk('dp.set.display'))}</span>
-        <div id="dpcShow" class="dp-seg">
-          <button type="button" data-dpshow="icon">${escapeHtml(tk('dp.set.showIcon'))}</button>
-          <button type="button" data-dpshow="text">${escapeHtml(tk('dp.set.showText'))}</button>
-          <button type="button" data-dpshow="beides">${escapeHtml(tk('dp.set.showBoth'))}</button>
-        </div>
+        ${dpSwitchRow('dpcSym', tk('dp.set.symbol'))}
+        ${dpSwitchRow('dpcLong', tk('dp.set.longName'))}
+        <p id="dpcPreview" class="dp-small"></p>
         <p class="dp-small">${escapeHtml(tk('dp.set.displayHint'))}</p>
+        <div class="dp-card-sep"></div>
+        <span class="dp-card-lbl">${escapeHtml(tk('dp.set.night'))}</span>
+        ${dpSwitchRow('dpcNight', tk('dp.set.nightBoth'))}
+        <p class="dp-small">${escapeHtml(tk('dp.set.nightHint'))}</p>
       </div>`;
     dpEl('dpcCal').addEventListener('change', dpCardCalendar);
     dpEl('dpcNew').addEventListener('click', dpCardNewCalendar);
     body.addEventListener('change', (e) => {
+      const sw = { dpcSym: 'symbol', dpcLong: 'textArt', dpcNight: 'nacht' }[e.target.id];
+      if (sw) {
+        const val = sw === 'symbol' ? e.target.checked : sw === 'textArt' ? (e.target.checked ? 'name' : 'kuerzel') : (e.target.checked ? 'beide' : 'start');
+        if (dpData) dpData.ich[sw] = val;
+        dpEventsKey = '';
+        dpRenderCard();
+        dpSend('einstellungen', { [sw]: val });
+        return;
+      }
       if (e.target.name === 'dpcShare') {
         // "Everyone" ticks everybody, "Chosen people" starts with nobody
         const all = e.target.value === 'alle';
@@ -674,14 +738,6 @@ function dpCard(body) {
         if (boxes.length && boxes.every(cb => cb.checked) && body.querySelector('input[name="dpcShare"][value="einzelne"]').checked) { /* stays "chosen": new profiles are not added */ }
         dpCardShare();
       }
-    });
-    body.addEventListener('click', (e) => {
-      const b = e.target.closest('[data-dpshow]');
-      if (!b) return;
-      if (dpData) dpData.ich.anzeige = b.dataset.dpshow;
-      dpEventsKey = '';
-      dpRenderCard();
-      dpSend('einstellungen', { anzeige: b.dataset.dpshow });
     });
   }
   dpCardLoad();
@@ -722,7 +778,11 @@ function dpRenderCard() {
   dpEl('dpcPeople').innerHTML = (dpData.profile || []).length
     ? dpData.profile.map(p => `<label class="dp-person"><input type="checkbox" data-dpperson="${escapeHtml(p.id)}"${all || ids.includes(p.id) ? ' checked' : ''}> ${escapeHtml(p.name)}</label>`).join('')
     : `<span class="dp-small">${escapeHtml(tk('dp.set.nobody'))}</span>`;
-  body.querySelectorAll('[data-dpshow]').forEach(b => b.classList.toggle('is-on', b.dataset.dpshow === (ich.anzeige || 'beides')));
+  dpEl('dpcSym').checked = dpSymbolOn();
+  dpEl('dpcLong').checked = dpTextArt() === 'name';
+  dpEl('dpcNight').checked = dpNacht() === 'beide';
+  const sample = (ich.vorlagen || []).find(v => v.icon) || { icon: '🌅', kuerzel: tk('dp.std.earlyShort'), name: tk('dp.std.early') };
+  dpEl('dpcPreview').textContent = tk('dp.set.preview', { text: dpLabel(sample) });
 }
 async function dpCardCalendar(e) {
   const sel = e.target, neu = sel.value;
@@ -758,6 +818,73 @@ function dpCardShare() {
   dpSend('teilen', { alle: all, ids });
 }
 
+/* ---------- quick window of the shortcut (since 2.1.0) ----------
+   Top: the shifts of today and tomorrow (mine and the shared ones). Below: my own shift for today, tomorrow or the day after –
+   a tap enters it, tapping it again removes it (rule of the add-on). Own attribute data-dpkz with stopPropagation. */
+function dpKzDayLabel(n) {
+  try { const t = new Intl.RelativeTimeFormat(sysLocale(), { numeric: 'auto' }).format(n, 'day'); return t.charAt(0).toUpperCase() + t.slice(1); } catch (e) { return String(n); }
+}
+function dpKzOpen() {
+  const ov = document.getElementById('kzSheetOverlay');
+  return !!(ov && !ov.classList.contains('hidden') && ov.querySelector('[data-dpkz-sheet]'));
+}
+function dpKzRedraw() { if (dpKzOpen()) { try { kzSheetRender(); } catch (e) { /* window closed */ } } }
+function dpKzSheet() {
+  if (dpIsGuest()) return '';
+  if (!dpData) { dpLoad(); return `<p class="kz-empty" data-dpkz-sheet>${escapeHtml(tk('addon.loading'))}</p>`; }
+  const today = dpData.heute || dpIso(new Date());
+  const tag = (e) => `<span class="dp-shift dp-shift-static" style="${dpTileStyle(e.farbe)}">${e.icon ? `<span class="dp-shift-ico">${escapeHtml(e.icon)}</span>` : ''}<span>${escapeHtml(e.kuerzel || e.name)}</span></span>`;
+  const day = (n) => {
+    const iso = dpAdd(today, n);
+    const rows = [];
+    (dpData.personen || []).forEach(p => p.eintraege.filter(e => e.datum === iso).forEach(e => rows.push(`<div class="dp-kz-row">${tag(e)}<span class="dp-kz-who">${escapeHtml(dpPersonName(p))}</span><span class="dp-kz-time">${escapeHtml(dpTimeText(e))}</span></div>`)));
+    return `<div class="dp-kz-day"><div class="dp-kz-head">${escapeHtml(dpKzDayLabel(n))}</div>${rows.join('') || `<p class="dp-small">${escapeHtml(tk('dp.kz.none'))}</p>`}</div>`;
+  };
+  const pick = kzSheetState.dpDay || today;
+  const mine = ((dpData.personen || []).find(p => p.mein) || { eintraege: [] }).eintraege.filter(e => e.datum === pick);
+  const types = (dpData.ich.vorlagen || []).filter(v => !v.versteckt);
+  const days = [0, 1, 2].map(n => { const iso = dpAdd(today, n); return `<button type="button" data-dpkz="day" data-v="${iso}" class="dp-chip${iso === pick ? ' is-on' : ''}">${escapeHtml(dpKzDayLabel(n))}</button>`; }).join('');
+  const btns = types.length
+    ? types.map(v => dpShiftBtn(v, mine.some(e => e.vorlage === v.id)).replace('data-dpstamp=', 'data-dpkz="stamp" data-v=')).join('')
+    : `<p class="dp-small">${escapeHtml(tk('dp.kz.noShifts'))}</p>`;
+  return `<div class="dp-kz" data-dpkz-sheet>${day(0)}${day(1)}
+    <div class="dp-kz-sep"></div>
+    <div class="dp-kz-head">${escapeHtml(tk('dp.kz.mine'))}</div>
+    <div class="dp-row">${days}</div>
+    <div class="dp-row dp-kz-btns">${btns}</div>
+    <p class="dp-small">${escapeHtml(tk('dp.kz.hint'))}</p></div>`;
+}
+function dpKzWire(root) {
+  if (!root) return;
+  root.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-dpkz]');
+    if (!b || b.disabled) return;
+    e.stopPropagation();
+    if (b.dataset.dpkz === 'day') { kzSheetState.dpDay = b.dataset.v; kzSheetRender(); return; }
+    if (b.dataset.dpkz === 'stamp' && dpData) {
+      const iso = kzSheetState.dpDay || dpData.heute || dpIso(new Date());
+      b.disabled = true;
+      dpSend('tag', { datum: iso, vorlage: b.dataset.v }).then(() => dpKzRedraw());
+    }
+  });
+}
+
+/* ---------- year view: days in the colours of the shifts (pinn. 1.189.0, "calendar.yearMarks") ----------
+   One person: round background in the colour of the shift (several shifts: shared). "Everyone": my shifts as background,
+   the others as dots under the number (pinn. shows at most three). Only on the page of the add-on. */
+function dpYearMarks(year) {
+  if (!dpHost || !dpData) return {};
+  const y = String(year);
+  const out = {};
+  const add = (iso, key, col) => {
+    if (iso.slice(0, 4) !== y) return;
+    const o = out[iso] || (out[iso] = { fill: [], dots: [] });
+    o[key].push(dpColor(col));
+  };
+  dpShown().forEach(p => p.eintraege.forEach(e => add(e.datum, dpWer === 'alle' && !p.mein ? 'dots' : 'fill', e.farbe)));
+  return out;
+}
+
 /* ---------- layer button of the calendar ---------- */
 const DP_LAYER = {
   id: 'dienstplan', icon: '🕒',
@@ -789,7 +916,7 @@ window.pinnAddon.register({
   shortcuts: [{
     id: 'app', legacyId: 'dienstplan', label: () => tk('dp.title'), group: 'everyday', c: ['#C67BD0', '#8A3F99'], view: 'dienste', guests: false,
     g: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
-    sheet: () => '<p class="kz-hint">' + escapeHtml(tk('dp.shortcutHint')) + '</p>',
+    sheet: dpKzSheet, sheetWire: dpKzWire,
   }],
   help: {
     icon: '🕒', title: () => tk('dp.title'),
@@ -801,6 +928,7 @@ window.pinnAddon.register({
     'calendar.hide': () => dpHide,
     'calendar.layers': () => (dpIsGuest() || !dpData ? [] : [DP_LAYER]),
     'calendar.rendered': () => { dpEnsureRange(); if (dpHost) dpRenderBar(); },
+    'calendar.yearMarks': (year) => dpYearMarks(year),
   },
 });
 })();

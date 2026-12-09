@@ -1,7 +1,7 @@
 # Shift plan add-on – what it needs from pinn. (compatibility ledger)
 
 Started as a private add-on of a pinn. user (1.x, files in `pb_data/pinn_dienste`); public since version 2.0.0 (`addons/dienstplan/`, release tag
-`addon-dienstplan-<version>`, list `addons/katalog.json`). Version 2.0.0 and 2.0.1 need **pinn. 1.188.0 or newer** (`minCore`). It changes no file of pinn.
+`addon-dienstplan-<version>`, list `addons/katalog.json`). Version 2.0.0 to 2.1.0 need **pinn. 1.188.0 or newer** (`minCore`). It changes no file of pinn.
 If a pinn. change touches one of the points below, the add-on must be adapted in the same step (new add-on version,
 `node .github/scripts/check-addons.js --write`).
 
@@ -53,3 +53,15 @@ Day cells of the calendar carry `data-day`, `data-cell-day` or `data-open-day` (
 - The field `daten` is a json field. `record.get("daten")` returns **bytes** (`types.JSONRaw`), not text and not an object – 2.0.0 read
   them as an empty plan and wrote empty plans back (bug reported on GitHub). Read it with `record.getString("daten")` (`datenOf()`);
   test stand-ins must return bytes from `get()` for json fields (tool `t11881server.js`).
+
+## Since 2.1.0 (pinn. 1.189.0)
+
+- `provides['calendar.yearMarks'](year)` (interface 9): days of the year view in the colours of the shifts (only on the page of the add-on).
+  With pinn. 1.188.x it is simply never called.
+- `pinnAddon.openSettings('paSet_dienstplan_kalender')` from the page: with pinn. 1.189.0 “back” in the settings leads to the shift plan again.
+- The order on the phone (calendar on top, bar below) and the space above the menu bar come from `css/kalenderbahnen.css` of pinn. 1.189.0.
+- Shortcut: `shortcuts[].sheet()` / `sheetWire(body)` with the quick window of pinn. (`kzSheetState`, `kzSheetRender`, own attribute `data-dpkz`).
+- Server: settings `symbol`, `textArt` (`kuerzel` | `name`), `nacht` (`start` | `beide`); `anzeige` stays for apps of 2.0.x. The route `kuenftige`
+  also answers `vergangen`; `vorlage` takes `folgen`: `alle` | `kuenftig` | `vergangen` | empty (`true` of 2.0.x = `kuenftig`).
+- `localStorage`: `pinn.dienstplan.leiste` (bar folded or unfolded on this device).
+

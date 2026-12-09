@@ -228,3 +228,5 @@ html.dark .pa-btn.danger { color: #F08A85; border-color: rgba(214,69,69,0.5); }
 html.dark .pa-check input { accent-color: var(--dk-gold); }
 html.dark .pa-dialog { background: #25231F; color: rgba(237,234,226,0.92); }
 html.dark .pa-dialog-text { color: rgba(237,234,226,0.75); }
+/* Window "add-on is loading" (js/erweiterungskarte.js, since 1.189.0) – wheel and steps like the update of pinn. (.sm-spin, .sm-steps) */
+.pa-load-box { width: min(22rem, calc(100vw - 2rem)); padding: 1.6rem 1.3rem; display: flex; flex-direction: column; align-items: center; gap: 0.8rem; }

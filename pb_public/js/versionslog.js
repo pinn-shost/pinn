@@ -22,6 +22,16 @@
    ========================================================== */
 const PINN_CHANGELOG = [
   {
+    v: '1.189', datum: '09.12.2026', titel: 'Dienstplan im Alltag',
+    punkte: [
+      ['neu', 'Dienstplan 2.1.0: Am Handy steht der Kalender oben und die Dienste unten. Die Dienstleiste lässt sich aufklappen – eingeklappt siehst du nur die Dienste als farbige Symbol-Knöpfe (seitlich scrollbar), dazu ＋, Anpassen, Rotation und ⚙️ für die Einstellungen. „Zurück“ aus den Einstellungen führt wieder in den Dienstplan.'],
+      ['neu', 'Dienstplan: Im Kalender stellst du mit zwei Schiebern ein, ob das Symbol erscheint und ob Kürzel oder der ausgeschriebene Name. Dienste über Mitternacht stehen jetzt nur am Starttag – auf Wunsch an beiden Tagen. Die Jahresansicht färbt die Tage in der Dienstfarbe (bei „Alle“ mit Punkten der anderen).'],
+      ['neu', 'Dienstplan: Der Kurzbefehl öffnet ein kleines Fenster mit den Schichten von heute und morgen; darunter trägst du deine Schicht für heute, morgen oder übermorgen ein. Wird ein Dienst geändert, wählst du, ob vergangene, künftige, beide oder nur neue Einträge die Änderung übernehmen.'],
+      ['info', 'Lädt ein Add-on (Einschalten oder Aktualisieren), zeigt ein Fenster mit Rädchen die Schritte, bis pinn. nach dem Neustart wieder da ist.'],
+      ['fix', 'Kleinigkeiten: Pfeile ‹ › neben „Heute“ jetzt auch am Handy; Baby und Kalender-Seiten reichen bis ganz nach unten (rutscht die Menüleiste weg, wächst der Kalender nach); Frei und Krank haben ihr Symbol; im Dienstplan kein Essen mehr in Woche, Monat und Jahr.'],
+    ],
+  },
+  {
     v: '1.188', datum: '08.12.2026', titel: 'Dienstplan als Add-on',
     punkte: [
       ['neu', 'Neu: Add-on „Dienstplan“ mit eigenem Menüpunkt. Die Seite ist der pinn.-Kalender mit allen Ansichten (Tag, Woche, Monat, Jahr, Timeline, Split View), nur mit Diensten. Dienste mit Symbol, Farbe und Zeiten legst du im Fenster an, Standard-Dienste gibt es mit einem Tipp. Dienst wählen und Tage antippen trägt ein. Die Rotation wiederholt einen Rhythmus bis zu 365 Tage. Dazu kommen die Stunden des Monats und „Gemeinsam frei“. Die erste Fassung hat ein pinn.-Nutzer gebaut und geteilt – danke!'],

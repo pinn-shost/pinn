@@ -10,12 +10,20 @@ to change times and notes. A **rotation** repeats a rhythm (e.g. five weeks) up 
 about first. Below the bar: the hours of the month (breaks taken off) and, for "Everyone", the days on which everybody is free.
 
 - **Calendar of the family:** the button 🕒 next to the view button shows the shifts of your plan and of the plans shared with you at the right
-  person (timeline, split view), as icon, short name or both.
+  person (timeline, split view) – with or without icon, as short name or written out (two switches). Shifts past midnight stand on the day
+  they begin, or on both days.
+- **Bar of the page** (since 2.1.0): folded, the shifts are coloured icon buttons in one row, with +, arrange, rotation and ⚙️ for the settings
+  (“back” leads to the shift plan again); unfolded the full bar. On the phone the calendar is on top and the bar below.
+- **Shortcut** (since 2.1.0): a small window with the shifts of today and tomorrow; below it you enter your own shift for today, tomorrow or the
+  day after.
+- **Year view** (since 2.1.0): days in the colour of the shift; with “Everyone” the shifts of the others as dots under the number.
+- **Changing a shift** asks which entries take over the change: past and future ones, only future, only past or only new entries.
 - **Sharing:** Settings → Calendar & everyday → Calendar → Shift plan: everyone (default) or chosen people. Only the owner changes a plan.
 - **Your own calendar:** the shifts can also be written into one of your calendars (iCloud, Google, CalDAV or a new calendar of pinn.) – e.g. for
   the calendar app of the phone. pinn. hides those copies and shows the plan itself, so nothing appears twice. Changes made in a calendar app
   do not come back.
-- **Needs** pinn. 1.188.0 or newer (calendar page, interface version 8).
+- **Needs** pinn. 1.188.0 or newer (calendar page, interface version 8); the year colours, the order on the phone and “back” from the settings
+  come with pinn. 1.189.0.
 - **Install:** Settings → Add-ons → switch on "Shift plan" (admins). Plans of the former private add-on (1.x, files in `pb_data/pinn_dienste`)
   are taken over at the first start. Since 2.0.1 a plan that version 2.0.0 had emptied by mistake is taken over from these files once more.
 - **Data:** collection `dienstplaene` (one record per profile). "Delete data" removes it (with a backup first).
@@ -37,12 +45,20 @@ Voraus – bei Tagen mit schon eingetragenem Dienst fragt pinn. vorher. Unter de
 Tage, an denen alle frei haben.
 
 - **Kalender der Familie:** Der Knopf 🕒 neben dem Ansicht-Knopf blendet die Dienste deines Plans und der mit dir geteilten Pläne bei der
-  richtigen Person ein (Timeline, Split View) – als Symbol, Kürzel oder beides.
+  richtigen Person ein (Timeline, Split View) – mit oder ohne Symbol, als Kürzel oder ausgeschrieben (zwei Schieber). Dienste über Mitternacht
+  stehen am Starttag oder an beiden Tagen.
+- **Leiste der Seite** (seit 2.1.0): eingeklappt die Dienste als farbige Symbol-Knöpfe in einer Reihe, dazu +, Anpassen, Rotation und ⚙️ für die
+  Einstellungen („Zurück“ führt wieder in den Dienstplan); aufgeklappt die ganze Leiste. Am Handy steht der Kalender oben, die Leiste unten.
+- **Kurzbefehl** (seit 2.1.0): ein kleines Fenster mit den Schichten von heute und morgen; darunter trägst du deine Schicht für heute, morgen oder
+  übermorgen ein.
+- **Jahresansicht** (seit 2.1.0): Tage in der Dienstfarbe; bei „Alle“ die Dienste der anderen als Punkte unter der Zahl.
+- **Dienst ändern** fragt, welche Einträge die Änderung übernehmen: vergangene und künftige, nur künftige, nur vergangene oder nur neue.
 - **Teilen:** Einstellungen → Kalender & Alltag → Kalender → Dienstplan: alle (Standard) oder einzelne Personen. Ändern kann nur, wem der Plan gehört.
 - **Eigener Kalender:** Die Dienste lassen sich zusätzlich in einen deiner Kalender eintragen (iCloud, Google, CalDAV oder ein neuer pinn.-Kalender)
   – z. B. für die Kalender-App am Handy. pinn. blendet diese Kopien aus und zeigt den Plan selbst, damit nichts doppelt erscheint. Änderungen in
   einer Kalender-App kommen nicht zurück.
-- **Braucht** pinn. 1.188.0 oder neuer (Kalender-Seite, Schnittstelle 8).
+- **Braucht** pinn. 1.188.0 oder neuer (Kalender-Seite, Schnittstelle 8); die Farben im Jahr, die Reihenfolge am Handy und „Zurück“ aus den
+  Einstellungen kommen mit pinn. 1.189.0.
 - **Einrichten:** Einstellungen → Add-ons → „Dienstplan“ einschalten (Admins). Pläne des früheren privaten Add-ons (1.x, Dateien in
   `pb_data/pinn_dienste`) werden beim ersten Start übernommen. Seit 2.0.1 wird ein Plan, den Version 2.0.0 versehentlich geleert hatte, noch
   einmal aus diesen Dateien übernommen.

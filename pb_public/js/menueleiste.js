@@ -282,6 +282,7 @@ function nbLiftWanted(el) {
 }
 function nbPadOne(el) {
   if (!el) return;
+  if (el.id === 'calHostBar') { el.classList.remove('nb-pad', 'nb-lift'); return; }   // keeps its own space (css/kalenderbahnen.css)
   const want = nbLiftWanted(el) ? 'nb-lift' : 'nb-pad';
   const other = want === 'nb-lift' ? 'nb-pad' : 'nb-lift';
   if (el.classList.contains(other)) el.classList.remove(other);   // #mainGrid changes with the page
@@ -292,11 +293,42 @@ function nbPadOne(el) {
     // and left an empty band at the bottom of the next page (tasks, shopping, family, shift plan …) – only after the overview.
     const st = getComputedStyle(el);
     if (!/(auto|scroll)/.test(st.overflowY)) { el.classList.remove('nb-pad', 'nb-lift'); return; }
+    // The innermost scroll area gets the space (since 1.189.0). A page that is a scroll area itself AND holds the list that
+    // really scrolls (baby: #sleepSection › .sl-scroll) got it twice before: the outer space showed as an empty band.
+    const inner = want === 'nb-pad' ? nbInnerScroller(el) : null;
+    if (inner) { el.classList.remove('nb-pad'); nbPadOne(inner); return; }
     if (el.classList.contains(want)) return;
     const r = el.getBoundingClientRect();
     if (r.height < 80 || r.bottom < window.innerHeight - 90) return;
+    if (want === 'nb-pad') {
+      const outer = el.parentElement && el.parentElement.closest('.nb-pad');
+      if (outer && nbFillsBottom(el, outer)) outer.classList.remove('nb-pad');
+    }
     el.classList.add(want);
   } catch (e) { /* ignore */ }
+}
+// inner reaches down to the lower edge of the content of outer (without the space of the bar)
+function nbFillsBottom(inner, outer) {
+  if (!inner.offsetParent) return false;
+  const ri = inner.getBoundingClientRect(), ro = outer.getBoundingClientRect();
+  if (ri.height < 80 || ri.top < ro.top - 1) return false;
+  const pad = outer.classList.contains('nb-pad') ? parseFloat(getComputedStyle(outer).paddingBottom) || 0 : 0;
+  return Math.abs(ri.bottom - (ro.bottom - pad)) <= 2 || Math.abs(ri.bottom - ro.bottom) <= 2;
+}
+// a scroll area inside el (a few levels deep) that fills it down to its lower edge
+function nbInnerScroller(el) {
+  let level = [el], depth = 0;
+  while (level.length && depth < 5) {
+    const next = [];
+    for (const p of level) for (const c of p.children) {
+      if (!c.offsetParent || c.id === 'nbBar') continue;
+      if (/(auto|scroll)/.test(getComputedStyle(c).overflowY) && nbFillsBottom(c, el)) return c;
+      next.push(c);
+    }
+    level = next;
+    depth++;
+  }
+  return null;
 }
 function nbPadScan() {
   if (!document.body.classList.contains('nb-on')) return;

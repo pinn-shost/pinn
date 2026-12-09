@@ -45,7 +45,9 @@ body.nb-replace #menuToggle { display: none !important; }
 /* space at the end of scroll areas that reach the bar */
 body.nb-on .nb-pad { padding-bottom: calc(var(--nb-space) + 1rem) !important; scroll-padding-bottom: var(--nb-space); }
 /* the calendar (#calendarBody) ends above the bar, so its grids and the docked meals reach right down to it (since 1.187.0) */
-body.nb-on .nb-lift { margin-bottom: var(--nb-space) !important; }
+body.nb-on .nb-lift { margin-bottom: var(--nb-space) !important; transition: margin-bottom .26s ease; }
+/* the bar slid away: the calendar grows down to the bottom instead of leaving an empty band (since 1.189.0, wish of the user) */
+body.nb-on.nb-away .nb-lift { margin-bottom: env(safe-area-inset-bottom, 0px) !important; }
 
 /* "More" – every menu as a grid (sheet .hp-overlay/.hp-sheet from css/kurzbefehle.css) */
 #nbMore { z-index: 330; }

@@ -218,3 +218,24 @@ body.cal-host #calendarBody .cal-meals, body.cal-host #calendarBody .cal-meals-c
 html.dark .cal-layerbtn { color: rgba(237, 234, 226, 0.6); border-color: rgba(255, 255, 255, 0.14); }
 html.dark .cal-layerbtn.is-on { color: #1d1c1a; background: var(--dk-gold, #E9C46A); border-color: var(--dk-gold, #E9C46A); }
 html.dark .cal-host-bar { border-bottom-color: rgba(255, 255, 255, 0.08); }
+
+/* Year view: days marked by an add-on (since 1.189.0, "calendar.yearMarks") – round background in the colours of the day
+   (several shifts: equal slices), dots of other people under the number */
+.year-day.cal-ymark { border-radius: 999px; color: rgba(37, 35, 31, 0.75); font-weight: 600; }
+.year-day.cal-ymark.is-filled { text-shadow: 0 0 2px rgba(0, 0, 0, 0.35); }
+.year-day.cal-ymark.is-today { box-shadow: 0 0 0 2px var(--c-pine); }
+.year-day.cal-ymark .cal-ymark-n { line-height: 1; margin-top: -3px; }
+.cal-ydots { position: absolute; left: 0; right: 0; bottom: 1px; display: flex; justify-content: center; gap: 1px; pointer-events: none; }
+.cal-ydots i { width: 4px; height: 4px; border-radius: 999px; box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.8); }
+html.dark .year-day.cal-ymark { color: rgba(255, 255, 255, 0.85); }
+html.dark .year-day.cal-ymark.is-today { box-shadow: 0 0 0 2px #E9C46A; }
+
+
+/* Calendar page of an add-on on the phone: the calendar on top, the bar of the add-on below it, right above the menu bar
+   (since 1.189.0, wish of the user). The space for the menu bar moves from the calendar to the bar. */
+body.mobile-mode.cal-host #calendarBody { order: 1; }
+body.mobile-mode.cal-host #calHostBar { order: 2; max-height: 48vh; overflow-y: auto; border-bottom: 0; border-top: 1px solid rgba(37, 35, 31, 0.1); }
+body.mobile-mode.cal-host #calendarBody.nb-lift { margin-bottom: 0 !important; }
+body.nb-on.mobile-mode.cal-host #calHostBar { margin-bottom: var(--nb-space); transition: margin-bottom .26s ease; }
+body.nb-on.nb-away.mobile-mode.cal-host #calHostBar { margin-bottom: env(safe-area-inset-bottom, 0px); }
+html.dark body.mobile-mode.cal-host #calHostBar { border-top-color: rgba(255, 255, 255, 0.08); }

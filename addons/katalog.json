@@ -212,8 +212,8 @@
     },
     {
       "id": "dienstplan",
-      "version": "2.0.1",
-      "tag": "addon-dienstplan-2.0.1",
+      "version": "2.1.0",
+      "tag": "addon-dienstplan-2.1.0",
       "minCore": "1.188.0",
       "icon": "🕒",
       "name": {
@@ -260,7 +260,7 @@
         "fi": "Vuorolista jokaiselle profiilille: vuorot kuvakkeella, värillä ja ajoilla, kierto, kuukauden tunnit, jakaminen valituille – pinn.-kalenterissa ja halutessa omassa kalenterissasi (iCloud, Google, CalDAV).",
         "hu": "Beosztás minden profilhoz: műszakok ikonnal, színnel és időkkel, forgórend, havi órák, megosztás kiválasztottakkal – a pinn. naptárban, és igény szerint a saját naptáradban (iCloud, Google, CalDAV)."
       },
-      "sha256": "78f240e4224c8e543f3bb19c3ad63a2d5ce152715beba372e01fdbef96c8b9f5"
+      "sha256": "7089fb96370a3b8bef60dcabebe3d68e8f5ad5887bde4b3336d8266cdf589eca"
     },
     {
       "id": "fahrzeuge",

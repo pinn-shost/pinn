@@ -19,7 +19,10 @@
 //      type:  { id, name, kuerzel, icon, art: "dienst"|"zusatz"|"frei", von, bis, pause, farbe, notiz, versteckt }
 //      entry: { id, datum, vorlage, name, kuerzel, icon, art, von, bis, pause, farbe, notiz, cal, angepasst }
 //      von/bis empty = all day, bis <= von = until the next day
-//      anzeige = how shifts are shown in the calendar: "icon" | "text" | "beides" (text = the short name)
+//      anzeige = how shifts are shown in the calendar: "icon" | "text" | "beides" (text = the short name) – until 2.0.1; kept for
+//                older apps, derived from symbol since 2.1.0
+//      symbol  = the icon is shown in the calendar (since 2.1.0), textArt = "kuerzel" (short name) | "name" (written out)
+//      nacht   = shifts past midnight: "start" (only on the day they begin, default) | "beide" (on both days)
 //      ebene   = the layer button of the calendar is on (shifts shown in the calendar of pinn.)
 // - Calendar writes are queued in "offen" - the newest wish for an entry replaces the older one. They are sent shortly after
 //   a change and every minute until they succeed.
@@ -99,6 +102,9 @@ function normalize(d, familyId) {
         eintraege: Array.isArray(d.eintraege) ? d.eintraege : [],
         teilen: d.teilen && typeof d.teilen === "object" ? { alle: d.teilen.alle !== false, ids: Array.isArray(d.teilen.ids) ? d.teilen.ids.map(String).filter(x => /^[A-Za-z0-9]{1,30}$/.test(x)) : [] } : { alle: true, ids: [] },
         anzeige: ANZEIGE.indexOf(d.anzeige) >= 0 ? d.anzeige : "beides",
+        symbol: typeof d.symbol === "boolean" ? d.symbol : d.anzeige !== "text",
+        textArt: d.textArt === "name" ? "name" : "kuerzel",
+        nacht: d.nacht === "beide" ? "beide" : "start",
         ebene: !!d.ebene,
         offen: d.offen && typeof d.offen === "object" && !Array.isArray(d.offen) ? d.offen : {},
         fehler: String(d.fehler || ""),
@@ -399,7 +405,7 @@ function plan(familyId, auth, von, bis, profile) {
         von: von, bis: bis, heute: heuteFuer(userId, familyId),
         ich: {
             vorlagen: mein.vorlagen, kalender: mein.kalender, kalenderInfo: kalenderInfo(familyId, auth, mein),
-            teilen: mein.teilen, anzeige: mein.anzeige, ebene: mein.ebene,
+            teilen: mein.teilen, anzeige: mein.anzeige, symbol: mein.symbol, textArt: mein.textArt, nacht: mein.nacht, ebene: mein.ebene,
             offen: Object.keys(mein.offen).length, fehler: Object.keys(mein.offen).length ? mein.fehler : "",
         },
         personen: personen,
@@ -418,8 +424,11 @@ function vorlageAus(v) {
         farbe: farbe(v.farbe), notiz: lang(v.notiz),
     }, zeiten(v));
 }
-// folgen = the entries of this type from today on change along (times only where they were not changed by hand)
+// folgen = which entries of this type change along (times only where they were not changed by hand): "kuenftig" (from today on),
+// "vergangen" (before today), "alle", or nothing (only new entries). true = "kuenftig" (apps until 2.0.1).
 function vorlageSpeichern(familyId, userId, v, folgen) {
+    if (folgen === true) folgen = "kuenftig";
+    if (["kuenftig", "vergangen", "alle"].indexOf(folgen) < 0) folgen = "";
     const neu = vorlageAus(v || {});
     const heute = heuteFuer(userId, familyId);
     return aendern(userId, familyId, d => {
@@ -436,7 +445,7 @@ function vorlageSpeichern(familyId, userId, v, folgen) {
         d.vorlagen[i] = neu;
         let n = 0;
         if (folgen) {
-            d.eintraege.filter(e => e.vorlage === neu.id && e.datum >= heute).forEach(e => {
+            d.eintraege.filter(e => e.vorlage === neu.id && (folgen === "alle" || (folgen === "kuenftig" ? e.datum >= heute : e.datum < heute))).forEach(e => {
                 const vorher = JSON.stringify(termin(e, "x", ""));
                 e.name = neu.name; e.kuerzel = neu.kuerzel; e.icon = neu.icon; e.farbe = neu.farbe; e.art = neu.art;
                 if (!e.angepasst) { e.von = neu.von; e.bis = neu.bis; e.pause = neu.pause; e.notiz = neu.notiz; }
@@ -448,8 +457,13 @@ function vorlageSpeichern(familyId, userId, v, folgen) {
 }
 // How many entries from today on belong to a type (the app asks before they change along)
 function kuenftige(familyId, userId, id) {
+    return betroffene(familyId, userId, id).kuenftig;
+}
+// Entries of a type from today on and before today (since 2.1.0 the app offers past and future ones)
+function betroffene(familyId, userId, id) {
     const heute = heuteFuer(userId, familyId);
-    return laden(userId, familyId).eintraege.filter(e => e.vorlage === id && e.datum >= heute).length;
+    const list = laden(userId, familyId).eintraege.filter(e => e.vorlage === id);
+    return { kuenftig: list.filter(e => e.datum >= heute).length, vergangen: list.filter(e => e.datum < heute).length };
 }
 // The standard shifts (names in the language of the app, sent by it); only when the plan has none yet
 function standard(familyId, userId, liste) {
@@ -595,15 +609,19 @@ function teilen(familyId, userId, body, profile) {
     const ids = alle ? [] : (Array.isArray(body && body.ids) ? body.ids.map(String) : []).filter(x => erlaubt.indexOf(x) >= 0);
     return aendern(userId, familyId, d => { d.teilen = { alle: alle, ids: ids }; });
 }
-// Display in the calendar and the layer button
+// Display in the calendar, shifts past midnight and the layer button
 function einstellungen(familyId, userId, body) {
     return aendern(userId, familyId, d => {
-        if (body && ANZEIGE.indexOf(body.anzeige) >= 0) d.anzeige = body.anzeige;
-        if (body && typeof body.ebene === "boolean") d.ebene = body.ebene;
+        if (!body) return;
+        if (ANZEIGE.indexOf(body.anzeige) >= 0) { d.anzeige = body.anzeige; d.symbol = body.anzeige !== "text"; }
+        if (typeof body.symbol === "boolean") { d.symbol = body.symbol; d.anzeige = body.symbol ? "beides" : "text"; }
+        if (body.textArt === "name" || body.textArt === "kuerzel") d.textArt = body.textArt;
+        if (body.nacht === "start" || body.nacht === "beide") d.nacht = body.nacht;
+        if (typeof body.ebene === "boolean") d.ebene = body.ebene;
     });
 }
 
 module.exports = {
-    ensureSchema, migrateFiles, plan, vorlageSpeichern, kuenftige, standard, vorlageLoeschen, vorlagenReihenfolge, stempeln,
+    ensureSchema, migrateFiles, plan, vorlageSpeichern, kuenftige, betroffene, standard, vorlageLoeschen, vorlagenReihenfolge, stempeln,
     eintragSpeichern, eintragLoeschen, rotation, kalenderWaehlen, kalenderNeu, teilen, einstellungen, abgleich, run, ID, COL,
 };

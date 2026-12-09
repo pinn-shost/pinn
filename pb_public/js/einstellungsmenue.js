@@ -160,6 +160,7 @@ let setmSelected = '';   // group shown
 let setmDetail = null;   // { name, card, el, part, device } - the card of pinn. shown right now
 let setmQuery = '';
 let setmLastView = '';
+let setmReturn = '';     // page of an add-on that opened a card (pinnAddon.openSettings): "back" leads there again (since 1.189.0)
 
 const setmById = (id) => document.getElementById(id);
 const setmView = () => setmById('settingsView');
@@ -395,6 +396,13 @@ function setmOpenDetail(name, t) {
   if (t.click) { const b = setmIn(t.click); if (b) b.click(); }
 }
 function setmBack() {
+  if (setmDetail && setmReturn) {
+    const v = setmReturn;
+    setmReturn = '';
+    setmDetail = null; setmCloseCards();
+    setView(v);
+    return;
+  }
   if (setmDetail) { setmDetail = null; setmCloseCards(); }
   else if (setmQuery.trim()) { /* only the search is closed */ }
   else setmSelected = '';
@@ -402,7 +410,7 @@ function setmBack() {
   setmRender();
 }
 function setmHome() {
-  setmDetail = null; setmSelected = ''; setmClearSearch();
+  setmDetail = null; setmSelected = ''; setmClearSearch(); setmReturn = '';
   if (setmActive()) { setmCloseCards(); setmRender(); setmScrollTop(); }
 }
 
@@ -485,7 +493,7 @@ function setmRender() {
     hits.forEach(a => list.appendChild(setmEntryRow(a.e, a.path)));
   } else if (setmDetail) {
     setmMark(setmDetail);
-    list.appendChild(backBtn('setm-back setm-always', shown ? shown.label : tk('setm.back')));
+    list.appendChild(backBtn('setm-back setm-always', setmReturn ? setmReturnLabel() : (shown ? shown.label : tk('setm.back'))));
     list.appendChild(setmMake('h3', 'setm-title', setmDetail.name));
   } else {
     setmUnmark();
@@ -520,6 +528,13 @@ function setmRenderWho() {
 }
 
 /* ---------- levels for the back button (js/zuruecktaste.js) ---------- */
+// pinnAddon.openSettings from the page of an add-on (js/erweiterungen.js): remember the page for "back"
+function setmReturnTo(view) { setmReturn = /^[a-z][a-z0-9_-]{0,40}$/.test(String(view || '')) ? view : ''; }
+function setmReturnLabel() {
+  const n = document.querySelector('#sidebarScroll .nav-item[data-view="' + setmReturn + '"]');
+  const t = n ? n.textContent.replace(/\s+/g, ' ').trim() : '';
+  return t || tk('setm.back');
+}
 function setmDepth() {
   if (!setmActive() || currentView !== 'einstellungen') return 0;
   // on wide screens the menu stays beside the content: choosing a group is no level there
@@ -532,6 +547,7 @@ if (typeof ztAddLevels === 'function') ztAddLevels({ depth: setmDepth, step: () 
 function setmOnView(view) {
   try {
     if (view !== 'einstellungen' && view !== 'konto') {
+      setmReturn = '';
       if (setmLastView === 'einstellungen') { setmDetail = null; setmSelected = ''; setmClearSearch(); setmUnmark(); setmCloseCards(); }
     } else if (setmLastView !== 'einstellungen') {
       setmDetail = null; setmSelected = ''; setmClearSearch(); setmUnmark(); setmCloseCards();

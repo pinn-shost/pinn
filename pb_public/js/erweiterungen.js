@@ -86,6 +86,10 @@
        "calendar.events"() -> [event]   own entries for the calendar (pinnHoliday 'addon', pinnColor, pinnBadge; read only)
        "calendar.hide"() -> function(event) -> true   events of the calendar the add-on shows itself (e.g. its own written copies)
        "calendar.layers"() -> [{ id, icon, label(), on(), toggle() }]   a round button next to the view button of the calendar
+     since 1.189.0 (interface version 9):
+       "calendar.yearMarks"(year) -> { 'YYYY-MM-DD': { fill: ['#rrggbb', …], dots: ['#rrggbb', …] } }   year view: fill = round
+                        background of the day in these colours (shared in equal parts), dots = up to three dots under the number
+       pinnAddon.openSettings(id) from the page of an add-on: the way back of the settings (button, phone, browser) leads to that page
      Elements of the core that only make sense with an add-on carry data-addon-only="<id>" – they are hidden without it.
    Every call into an add-on is guarded: a faulty add-on can only make its own parts disappear, never break the app. */
 
@@ -469,7 +473,7 @@ function paBellLink(a, q) {
 }
 
 window.pinnAddon = {
-  version: 8,
+  version: 9,
   register: paRegister,
   isOn: (id) => !!paEntry(id),
   lang: paLang,
@@ -482,11 +486,15 @@ window.pinnAddon = {
   ready: () => paIsReady,
   // since 1.184.0 (interface version 7)
   settingsGroups: Object.freeze(['profil', 'aussehen', 'start', 'mitteilungen', 'familie', 'alltag', 'haus', 'verwaltung', 'hilfe']),
+  // since 1.189.0: opened from the page of an add-on, "back" (button, phone, browser) leads to that page again
   openSettings: (id) => paSafe(() => {
     if (!/^[A-Za-z][A-Za-z0-9_-]{1,60}$/.test(String(id || ''))) return false;
-    const el = document.getElementById(id);
+    const from = typeof currentView === 'string' && paViewInfo(currentView) ? currentView : '';
+    let el = document.getElementById(id);
+    if (!el && currentView !== 'einstellungen') { setView('einstellungen'); el = document.getElementById(id); }   // cards of add-ons appear with the page
     if (!el || !el.closest('#settingsView')) return false;
-    setView('einstellungen');
+    if (currentView !== 'einstellungen') setView('einstellungen');
+    if (from && typeof setmReturnTo === 'function') setmReturnTo(from);
     openSettingsCard(el);
     return true;
   }, false),

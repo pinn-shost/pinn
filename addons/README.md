@@ -118,7 +118,7 @@ Everything you can register:
 | `shortcuts` `[{ id, label(), c: [colour, colour], g: '<svg paths>', view, group, available(), run(), sheet(), sheetWire(root, close), badge(), open(), guests }]` | shortcuts (with an optional quick window); since pinn. 1.178.0 also `badge()` = small text under the icon, `open()` = button "Open" of the quick window, `guests: false` = not for guest accounts; a shortcut with a `group` of pinn. stands with that group |
 | `search(words, q)` → `[{ icon, title, sub, hay, run }]` | hits of the search |
 | `notices()` → `[{ key, icon, title, text, when, run }]` | entries of the bell |
-| `settings` `[{ id, icon, title(), subtitle(), admin, render(body), group, section, keywords }]` | own cards in the settings. Since pinn. 1.184.0 the settings page is a menu: `group` = where the card stands (one of `pinnAddon.settingsGroups`: `profil`, `aussehen`, `start`, `mitteilungen`, `familie`, `alltag`, `haus`, `verwaltung`, `hilfe`; without it: "More add-ons"), `section` = sub heading (text or function; the same text as a heading of pinn. shares it), `keywords` = `[words]` for the search of the settings page. `pinnAddon.openSettings('paSet_<id>_<card id>')` opens the page at your card (`after` is no longer needed) |
+| `settings` `[{ id, icon, title(), subtitle(), admin, render(body), group, section, keywords }]` | own cards in the settings. Since pinn. 1.184.0 the settings page is a menu: `group` = where the card stands (one of `pinnAddon.settingsGroups`: `profil`, `aussehen`, `start`, `mitteilungen`, `familie`, `alltag`, `haus`, `verwaltung`, `hilfe`; without it: "More add-ons"), `section` = sub heading (text or function; the same text as a heading of pinn. shares it), `keywords` = `[words]` for the search of the settings page. `pinnAddon.openSettings('paSet_<id>_<card id>')` opens the page at your card (`after` is no longer needed); since 1.189.0, called from your page, the way back of the settings (button, phone, browser) leads to your page again |
 | `lockSubs` `[[area id, label()]]` | parts of the page that can be locked (menu lock) |
 | `taskAction(task)` → `{ run }` \| `null` | "tick off with an input" for tasks the add-on created |
 | `link(params)` → `true` when handled | deep links (`client.links`) |
@@ -147,6 +147,7 @@ Places of pinn. that several add-ons may fill at the same time (pinn. asks all o
 | `calendar.events()` → `[event]` | own entries in the calendar (since 1.188.0, interface 8): `{ id, date, time, endTime, title, description, pinnHoliday: 'addon', pinnColor, pinnBadge }` – read only, the assignment line in `description` puts them into the lane of a person. Example: `dienstplan` |
 | `calendar.hide()` → `function(event)` | return `true` for events of the calendar your add-on shows itself (e.g. copies it wrote into a calendar) (since 1.188.0) |
 | `calendar.layers()` → `[{ id, icon, label(), on(), toggle() }]` | a round button next to the view button of the calendar that switches your entries on and off (since 1.188.0); after `toggle` pinn. builds the events again |
+| `calendar.yearMarks(year)` → `{ 'YYYY-MM-DD': { fill: ['#rrggbb'], dots: ['#rrggbb'] } }` | year view (since 1.189.0, interface 9): `fill` = round background of the day in these colours (several = equal slices), `dots` = dots under the number (at most three per day). Example: `dienstplan` (only on its own page) |
 | `back.depth()` → number, `back.step()` | levels inside your page for the back button of the phone and the browser (since 1.184.0): `depth` = how many levels are open (e.g. 1 while a detail of your page is shown), `step` = go one back. pinn. keeps the history itself – while `pinnAddon.backButton()` is `true`, never add own entries with `history.pushState` |
 
 ## 4. Texts in 20 languages
@@ -265,6 +266,8 @@ Inhalt direkt unter dem SOS-Knopf (z. B. Notfallnummern aus den Kontakten; `wher
 Seit 1.188.0 (Schnittstelle 8): `client.view.calendar: true` = die Seite des Add-ons ist der Kalender von pinn. mit allen Ansichten, `view.show(bar)` zeichnet
 nur die Leiste darüber; `calendar.events()` = eigene Einträge im Kalender (nur lesen, mit Zuweisungszeile in der Spur der Person), `calendar.hide()` =
 Funktion, die Termine ausblendet, die das Add-on selbst zeigt, `calendar.layers()` = runder Knopf neben dem Ansicht-Knopf (Beispiel `dienstplan`).
+Seit 1.189.0 (Schnittstelle 9): `calendar.yearMarks(jahr)` = Tage der Jahresansicht einfärben (`fill` = runder Hintergrund in den Farben, `dots` = höchstens drei
+Punkte unter der Zahl); `pinnAddon.openSettings` von der eigenen Seite aus: „Zurück“ in den Einstellungen führt wieder auf diese Seite.
 Seit 1.184.0 (Schnittstelle 7): Die Einstellungen sind ein Menü – eigene Einstellungs-Karten (`settings`) sagen mit `group` (einer von
 `pinnAddon.settingsGroups`: `profil`, `aussehen`, `start`, `mitteilungen`, `familie`, `alltag`, `haus`, `verwaltung`, `hilfe`; ohne Angabe
 „Weitere Add-ons“), `section` (Zwischenüberschrift) und `keywords` (Suchwörter), wo sie stehen; `pinnAddon.openSettings('paSet_<id>_<karte>')` öffnet

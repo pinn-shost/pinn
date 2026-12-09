@@ -63,8 +63,8 @@ routerAdd("POST", "/api/pinn/dienste/{aktion}", (e) => {
         const profile = () => $app.findRecordsByFilter("benutzer", "familie = {:f} && rolle != 'gast'", "username", 0, 0, { f: familyId })
             .map(r => ({ id: r.id, name: r.getString("username") }));
         switch (e.request.pathValue("aktion")) {
-            case "vorlage": return e.json(200, D.vorlageSpeichern(familyId, me, body.vorlage || {}, body.folgen === true));
-            case "kuenftige": return e.json(200, { anzahl: D.kuenftige(familyId, me, String(body.id || "")) });
+            case "vorlage": return e.json(200, D.vorlageSpeichern(familyId, me, body.vorlage || {}, body.folgen === true ? true : String(body.folgen || "")));
+            case "kuenftige": { const b = D.betroffene(familyId, me, String(body.id || "")); return e.json(200, { anzahl: b.kuenftig, vergangen: b.vergangen }); }
             case "standard": return e.json(200, { anzahl: D.standard(familyId, me, body.vorlagen) });
             case "vorlage-loeschen": D.vorlageLoeschen(familyId, me, String(body.id || "")); break;
             case "reihenfolge": D.vorlagenReihenfolge(familyId, me, body.ids, body.versteckt); break;

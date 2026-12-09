@@ -33,8 +33,11 @@ body.mobile-mode #clock { display: none !important; }
   width: 100%;
   min-width: 100%;
 }
-/* Calendar on the phone: instead of ‹ › at the top a day/week/month/year switch in its own row; back/forward by swiping */
-body.mobile-mode #prevPeriod, body.mobile-mode #nextPeriod { display: none !important; }
+/* Calendar on the phone: the day/week/month/year switch in its own row; back/forward by swiping or with the small arrows next to
+   "Today" (since 1.189.0, wish of the user – before only swiping) */
+body.mobile-mode #prevPeriod, body.mobile-mode #nextPeriod { width: 1.9rem; height: 1.9rem; font-size: 1.05rem; }
+body.mobile-mode #calendarTopRow > div:first-child { gap: 0.3rem; flex-shrink: 0; }
+body.mobile-mode #todayBtn { padding: 0 0.6rem; height: 1.9rem; }
 body.mobile-mode #calendarTopRow { flex-wrap: wrap; row-gap: 0.6rem; }
 body.mobile-mode #calendarTopRight { display: contents; }
 body.mobile-mode #calendarModeToggle { order: 10; flex: 1 0 100%; width: 100%; }
