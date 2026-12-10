@@ -64,6 +64,7 @@ function slAddEntry(type, start, end, data, extra) {
 }
 // Short text of an entry (lists, timeline)
 function slEntryText(e) {
+  for (const f of SL_X.text) { const t = f(e); if (t != null) return t; }   // 1.2.0: doses, bath, activities, milestones (js/sleep-more.js)
   const d = e.data || {};
   const dur = e.end && e.end !== e.start ? slDur((slDate(e.end) - slDate(e.start)) / SL_MIN) : '';
   if (e.type === 'feed') {
@@ -296,7 +297,7 @@ function slPageHome(kid, now) {
   const P = slPlan(kid, slLogsOf(kid.id), now);
   const F = slFeedModel(kid, now);
   const asleep = P.state === 'nap' || P.state === 'night';
-  let html = slTimersHtml(kid, now) + slCareHints(kid, now);
+  let html = SL_X.homeTop.map(f => f(kid, now)).join('') + slTimersHtml(kid, now) + slCareHints(kid, now);   // 1.2.0: warning cards on top
   // quick buttons
   const q = (act, icon, label, extra) => '<button type="button" class="sl-quick" data-sl="' + act + '"' + (extra || '') + '><span>' + icon + '</span><small>' + slEsc(label) + '</small></button>';
   const quick = [];
@@ -310,6 +311,7 @@ function slPageHome(kid, now) {
   if (slOn(kid, 'temp')) quick.push(q('new-entry', '🌡️', slT('temp.short'), ' data-type="temp"'));
   if (slOn(kid, 'growth')) quick.push(q('new-entry', '📏', slT('growth.short'), ' data-type="growth"'));
   if (slOn(kid, 'note')) quick.push(q('new-entry', '📝', slT('note.title'), ' data-type="note"'));
+  SL_X.quick.forEach(f => { f(kid).forEach(b => quick.push(b)); });   // 1.2.0: doses, bath, activity, milestone
   if (quick.length) html += '<div class="sl-quickgrid">' + quick.join('') + '</div>';
   // status cards
   const sleepLine = asleep ? slT(P.state === 'night' ? 'state.night' : 'state.nap') + ' ' + slClock((now - P.since) / SL_MIN)
@@ -329,7 +331,7 @@ function slPageHome(kid, now) {
   // today's timeline (all topics)
   const today = slDayKey(now);
   // doctors and doctor's appointments (js/sleep-med.js) are not part of the day log
-  const shown = (e) => e.type === 'doctor' || e.type === 'appt' ? false : e.type === 'feed' ? slFeedOn(kid, (e.data || {}).kind || 'breast') : e.type === 'pump' ? slFeedOn(kid, 'pump') : slOn(kid, e.type);
+  const shown = (e) => e.type === 'doctor' || e.type === 'appt' ? false : e.type === 'feed' ? slFeedOn(kid, (e.data || {}).kind || 'breast') : e.type === 'pump' ? slFeedOn(kid, 'pump') : e.type === 'medicine' ? slOn(kid, 'med') : slOn(kid, e.type);
   const items = slEntriesOf(kid.id).filter(e => slDayKey(slDate(e.start)) === today && shown(e)).map(e => ({ t: slDate(e.start), html: slEntryRow(e, now) }));
   (slOn(kid, 'sleep') ? slLogsOf(kid.id) : []).forEach(l => {
     const s = slDate(l.start), e = slDate(l.end);
@@ -535,6 +537,7 @@ function slOpenEntry(type, id, opts) {
   const kid = slKid();
   if (!kid) return;
   opts = opts || {};
+  for (const f of SL_X.open) { if (f(type, id, opts) === true) return; }   // 1.2.0: popups of the areas in js/sleep-more.js
   const e = id ? slEntries.find(x => x.id === id) : null;
   if (e) type = e.type;
   const d = Object.assign({}, e ? e.data : {});

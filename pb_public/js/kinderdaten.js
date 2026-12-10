@@ -227,7 +227,14 @@ function kidsAddonOn() { try { return paHas('kids.open'); } catch (e) { return f
 // isKidPageEnabled stays the data rule (child lock, "kids' page only", pocket money, contracts use it).
 function kidPageAvailable(m) { return isKidPageEnabled(m) && kidsAddonOn(); }
 // Old names the core and published add-ons call (schule: renderKidPage) - they ask the add-on
+// Since 1.191.0: an add-on can take over the kids' page of a member (the nursery view of the add-on "Baby" for a member that is linked
+// to a baby - also while the add-on "kinder" is off). Services: kidpage.has(id), kidpage.open(id), kidpage.keepOpen(), kidpage.label(id).
+// Without such an add-on paCall gives nothing back and everything stays as before.
+function kidPageAddonTakes(memberId) {
+  try { return !!memberId && typeof paCall === 'function' && paCall('kidpage.has', memberId) === true; } catch (e) { return false; }
+}
 function openKidPage(memberId) {
+  if (kidPageAddonTakes(memberId)) { try { paCall('kidpage.open', memberId); } catch (e) { /* the add-on only breaks itself */ } kidGateUpdate(); return; }
   if (kidsAddonOn()) { paCall('kids.open', memberId); kidGateUpdate(); return; }
   kidGateUpdate();
 }
@@ -248,6 +255,7 @@ function initMemberKidSection(existing) {
    (pb_hooks/pinn-kinderschutz.js). An admin can switch the child to "Child" under Settings → Family members. */
 let kidGateTimer = null;
 function kidGateNeeded() {
+  try { if (typeof paCall === 'function' && paCall('kidpage.keepOpen') === true) return false; } catch (e) { /* add-on faulty: normal rule */ }   // the nursery view is open
   try { return !kidPageMemberId && (isDashboardKidSession() || kidsOnlyActive()); } catch (e) { return false; }
 }
 function kidGateUpdate() {

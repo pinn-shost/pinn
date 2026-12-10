@@ -108,9 +108,9 @@
     },
     {
       "id": "baby",
-      "version": "1.1.0",
-      "tag": "addon-baby-1.1.0",
-      "minCore": "1.172.0",
+      "version": "1.2.0",
+      "tag": "addon-baby-1.2.0",
+      "minCore": "1.191.0",
       "icon": "👶",
       "name": {
         "de": "Baby",
@@ -156,7 +156,7 @@
         "fi": "Uni ennustetuilla päiväuni-ikkunoilla, imetys ja pullo, vaipat, kasvu (WHO) – vauvoille ja taaperoille.",
         "hu": "Alvás előre jelzett szunyókálási ablakokkal, szoptatás és cumisüveg, pelenkák, növekedés (WHO) – babáknak és kisgyerekeknek."
       },
-      "sha256": "9624aad54d93c5136a9f0018f2200794ab5a7901737a93d60586eba051df8f3e"
+      "sha256": "26679b57c5775e5b42a8418ff28454edc01977298d99e9a23ba0b71016c724b5"
     },
     {
       "id": "chat",

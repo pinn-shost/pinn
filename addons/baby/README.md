@@ -15,6 +15,17 @@ Every family member can log, several children are possible, and it works offline
   is chosen from the family – several people – or typed in for somebody without a profile (e.g. grandma). With pinn. 1.190.0 the appointment
   goes into a calendar of the family, at the child and at everyone who drops off or picks up. "Open medication" leads to the medication of
   the child in the add-on Health; "back" returns to the baby page.
+- **Bath, activities, milestones** (1.2.0): bath with one tap (full bath, sponge bath, wipe down, soap, shampoo) with "last bath" on top;
+  activities (indoor, outdoor, walk, other) with a timer or added afterwards; milestones in four areas with suggestions and the age of the
+  child (kept for good, not only the last 60 days). Each can be switched off per child.
+- **Medicine doses** (1.2.0): in the tab "Medicine" - name, dose, unit and a minimum time between doses. "Dose" logs the same medicine again with
+  one tap and shows the earliest time for the next one. The time only reminds; it never blocks an entry. Supplements (e.g. vitamin D) are marked.
+- **Warnings and messages** (1.2.0): warning thresholds per child (no feeding / no diaper for x hours) as cards on the overview and as push
+  (checked every 5 minutes, one message per last entry, no feeding warning while the child sleeps); push when somebody else logs something or a sleep
+  starts / ends. Everybody chooses in the child popup what they get.
+- **Night view for the nursery** (1.2.0): dark full-screen view with a big clock, three tiles (awake / asleep, last feeding, last diaper - red when a
+  warning threshold is passed) and big buttons for feeding, pumping, diaper and sleep; the screen stays on, "Exit" needs two taps. It opens with a tap
+  on the family member that is linked to the baby (tab "Settings" of the child → profile); needs pinn. 1.191.0 (interface 11, `kidpage.*`).
 - **Areas**: every tab and every kind of feeding can be switched off per child (tab "Settings") – for the whole family.
 - **Reminders** (push, only for whoever switches them on): before the next sleep window or bedtime, before the next feed, and shortly before the
   child is expected to wake up. Nothing is sent while the child already sleeps (bedtime, feed) or is already awake (wake-up).
@@ -23,11 +34,11 @@ Every family member can log, several children are possible, and it works offline
   small quick window (start/stop, a diaper with one tap, the forms for details). Offered only while a child has that area switched on.
 - **Texts** in all 20 languages of pinn.
 
-Switch it on in **Settings → Add-ons** (admins). It needs pinn. **1.171.0** or newer. Switching off hides it everywhere; pinn. asks whether the
+Switch it on in **Settings → Add-ons** (admins). It needs pinn. **1.191.0** or newer. Switching off hides it everywhere; pinn. asks whether the
 data stays (default) or goes (with a backup first).
 
 Files: `pb_hooks/sleep.pb.js`, `pb_hooks/pinn-sleep.js` (collections `sleep_children`, `sleep_logs`, `baby_entries`, reminder push every 2 minutes),
-`pb_public/js/sleep.js` (page, sleep model, offline queue), `pb_public/js/sleep-baby.js` (feeding, diapers, growth …), `pb_public/js/sleep-med.js` (medicine), `pb_public/js/sleep-who.js`
+`pb_public/js/sleep.js` (page, sleep model, offline queue), `pb_public/js/sleep-baby.js` (feeding, diapers, growth …), `pb_public/js/sleep-med.js` (medicine), `pb_public/js/sleep-more.js` (bath, activities, milestones, doses), `pb_public/js/sleep-night.js` (night view), `pb_hooks/pinn-sleepmsg.js` (messages, warnings), `pb_public/js/sleep-who.js`
 (WHO tables), `pb_public/css/sleep.css`, `pb_public/i18n/sleep.<language>.js`. What it needs from pinn.: [COMPATIBILITY.md](COMPATIBILITY.md).
 
 The forecast is only a guide. Every child is different; for health questions the paediatrician decides.
@@ -51,6 +62,18 @@ Temperatur und Notizen mit Foto. Alle in der Familie können eintragen, mehrere 
   Familie – auch mehrere – oder trägst einen Namen für jemanden ohne Profil ein (z. B. Oma). Ab pinn. 1.190.0 kommt der Termin in einen Kalender
   der Familie, beim Kind und bei allen, die bringen oder abholen. „Medikamentengabe öffnen“ führt zu den Medikamenten des Kindes im Add-on
   Gesundheit; „Zurück“ führt wieder zur Baby-Seite.
+- **Baden, Aktivitäten, Meilensteine** (1.2.0): Baden mit einem Tipp (Vollbad, Waschen, Abwischen, Seife, Shampoo) mit „Letztes Bad“ oben;
+  Aktivitäten (drinnen, draußen, Spaziergang, anderes) mit Stoppuhr oder nachgetragen; Meilensteine in vier Bereichen mit Vorschlägen und dem
+  Alter des Kindes (bleiben für immer, nicht nur die letzten 60 Tage). Jeder Bereich lässt sich je Kind ausschalten.
+- **Medizin-Gaben** (1.2.0): im Reiter „Medizin“ – Name, Dosis, Einheit und ein Mindestabstand. „Gabe“ trägt dieselbe Medizin mit einem Tipp noch
+  einmal ein und zeigt, ab wann die nächste frühestens möglich ist. Der Abstand erinnert nur und sperrt nie einen Eintrag. Ergänzungen (z. B. Vitamin D) sind markiert.
+- **Warnungen und Mitteilungen** (1.2.0): Warnschwellen je Kind (keine Fütterung / keine Windel seit x Stunden) als Karten auf der Übersicht und als
+  Push (Prüfung alle 5 Minuten, eine Meldung je letztem Eintrag, keine Fütterungswarnung, solange das Kind schläft); Push, wenn jemand anderes etwas
+  einträgt oder ein Schlaf beginnt / endet. Jede Person wählt im Kind-Popup, was sie bekommt.
+- **Nachtansicht fürs Kinderzimmer** (1.2.0): dunkle Vollbildansicht mit großer Uhr, drei Kacheln (wach / schläft, letzte Fütterung, letzte Windel –
+  rot, wenn eine Warnschwelle überschritten ist) und großen Knöpfen für Fütterung, Abpumpen, Windel und Schlaf; der Bildschirm bleibt an, „Beenden“
+  braucht zwei Tipps. Sie öffnet sich mit einem Tipp auf das Familienmitglied, das mit dem Baby verknüpft ist (Reiter „Einstellungen“ des Kindes →
+  Profil); braucht pinn. 1.191.0 (Schnittstelle 11, `kidpage.*`).
 - **Bereiche**: Jeder Reiter und jede Art zu füttern lässt sich je Kind ausschalten (Reiter „Einstellungen“) – für die ganze Familie.
 - **Erinnerungen** (Push, nur für alle, die sie einschalten): vor dem nächsten Schlaffenster oder der Schlafenszeit, vor der nächsten Mahlzeit und
   kurz bevor das Kind voraussichtlich aufwacht. Schläft das Kind schon (Schlafenszeit, Mahlzeit) oder ist es schon wach (Aufwachen), kommt nichts.
@@ -59,7 +82,7 @@ Temperatur und Notizen mit Foto. Alle in der Familie können eintragen, mehrere 
   jeweils mit kleinem Schnellfenster (Start/Stopp, Windel mit einem Tipp, die Formulare für Details). Nur, solange ein Kind den Bereich eingeschaltet hat.
 - **Texte** in allen 20 Sprachen von pinn.
 
-Einschalten unter **Einstellungen → Add-ons** (Admins). Braucht pinn. **1.171.0** oder neuer. Ausschalten blendet es überall aus; pinn. fragt, ob
+Einschalten unter **Einstellungen → Add-ons** (Admins). Braucht pinn. **1.191.0** oder neuer. Ausschalten blendet es überall aus; pinn. fragt, ob
 die Daten bleiben (Standard) oder gehen (vorher mit Sicherung).
 
 Die Vorhersage ist nur ein Anhaltspunkt. Jedes Kind ist anders; bei Gesundheitsfragen entscheidet der Kinderarzt.

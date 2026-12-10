@@ -175,6 +175,7 @@ function slPageMed(kid, now) {
   const medsText = !has('health.openMeds') ? slT('med.medsNoAddon') : !mem ? slT('med.medsNoMember') : slT('med.medsText');
   html += '<div class="sl-card"><div class="sl-card-h">' + slEsc(slT('med.meds')) + '</div><p class="sl-hint">' + slEsc(medsText) + '</p>'
     + (has('health.openMeds') && mem ? '<div class="sl-actions" style="margin-top:8px"><button type="button" class="sl-btn" data-sl="med-meds">💊 ' + slEsc(slT('med.medsOpen')) + '</button></div>' : '') + '</div>';
+  html += typeof slxDosesHtml === 'function' ? slxDosesHtml(kid, now) : '';   // 1.2.0: doses (js/sleep-more.js)
   if (past.length) {
     html += '<div class="sl-card"><button type="button" class="sl-card-h sl-med-fold" data-sl="med-past" aria-expanded="' + slMedPastOpen + '">' + slEsc(slT('med.past')) + ' (' + past.length + ') ' + (slMedPastOpen ? '▾' : '▸') + '</button>'
       + (slMedPastOpen ? past.slice(0, 30).map(e => slApptRow(e, now)).join('') : '') + '</div>';

@@ -22,6 +22,17 @@
    ========================================================== */
 const PINN_CHANGELOG = [
   {
+    v: '1.191', datum: '09.12.2026', titel: 'Baby: Baden, Aktivitäten, Meilensteine, Warnungen und Kinderzimmer',
+    punkte: [
+      ['neu', 'Baby 1.2.0: Neue Reiter „Baden“, „Aktivitäten“ und „Meilensteine“. Baden mit einem Tipp (Vollbad, Waschen, Abwischen, mit Seife oder Shampoo), Aktivitäten mit Stoppuhr oder nachtragen, Meilensteine mit Vorschlägen und dem Alter des Kindes dazu. Alle drei lassen sich je Kind ein- und ausschalten.'],
+      ['neu', 'Baby 1.2.0: Im Reiter „Medizin“ gibt es jetzt Gaben: Name, Dosis, Einheit und ein Mindestabstand. „Gabe“ trägt dieselbe Medizin mit einem Tipp noch einmal ein und zeigt, ab wann die nächste Gabe frühestens möglich ist. Der Abstand erinnert nur, er sperrt nichts.'],
+      ['neu', 'Baby 1.2.0: Warnschwellen je Kind (zum Beispiel „seit 4 Stunden nicht gefüttert“, „seit 4 Stunden keine neue Windel“). Die Warnung erscheint auf der Übersicht und als Mitteilung. Solange das Kind schläft, gibt es keine Fütterungswarnung.'],
+      ['neu', 'Baby 1.2.0: Mitteilung, wenn jemand anderes etwas einträgt oder ein Schlaf beginnt oder endet. Jede Person stellt im Kind-Popup selbst ein, was sie bekommen möchte.'],
+      ['neu', 'Baby 1.2.0: Kinderzimmer-Ansicht für die Nacht: dunkel, große Uhr, große Knöpfe für Fütterung, Abpumpen, Windel und Schlaf, der Bildschirm bleibt an. Sie öffnet sich mit einem Tipp auf das Familienmitglied, das mit dem Baby verknüpft ist. Danach brauchst du die privaten Add-ons „Baby+“ und „Kinderzimmer“ nicht mehr.'],
+      ['info', 'Für Entwickler: Add-ons können die Kinderseite eines Familienmitglieds übernehmen (Schnittstelle 11, Dienste „kidpage.*“).'],
+    ],
+  },
+  {
     v: '1.190', datum: '09.12.2026', titel: 'Arzttermine fürs Baby',
     punkte: [
       ['neu', 'Baby 1.1.0: Neuer Reiter „Medizin“. Ärzte des Kindes mit Telefon und Adresse, dazu Arzttermine mit Anlass. Wer bringt und wer abholt, wählst du aus der Familie oder tippst einen Namen ein, z. B. Oma. Der Termin landet im Familienkalender beim Kind und bei allen, die bringen oder abholen. „Medikamentengabe öffnen“ führt zur Gesundheitsseite des Kindes, „Zurück“ wieder zum Baby.'],

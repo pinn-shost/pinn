@@ -3,6 +3,14 @@
    language other than German. One entry per version of PINN_CHANGELOG: t = title, p = points in the same order
    (null = no translation, the German text is shown). Older versions are not translated. */
 window.PINN_CHANGELOG_EN = {
+  "1.191": {"t": "Baby: bath, activities, milestones, warnings and nursery", "p": [
+    "Baby 1.2.0: new tabs “Bath”, “Activities” and “Milestones”. Log a bath with one tap (full bath, sponge bath, wipe down, with soap or shampoo), activities with a timer or added afterwards, milestones with suggestions and the age of the child. All three can be switched on and off per child.",
+    "Baby 1.2.0: the tab “Medicine” now has doses: name, dose, unit and a minimum time between doses. “Dose” logs the same medicine again with one tap and shows the earliest time for the next dose. The time only reminds, it never blocks anything.",
+    "Baby 1.2.0: warning thresholds per child (for example “no feeding for 4 hours”, “no new diaper for 4 hours”). The warning shows on the overview and as a message. There is no feeding warning while the child sleeps.",
+    "Baby 1.2.0: message when somebody else logs something or a sleep starts or ends. Everybody chooses in the child popup what they want to get.",
+    "Baby 1.2.0: night view for the nursery: dark, big clock, big buttons for feeding, pumping, diaper and sleep, and the screen stays on. It opens with a tap on the family member that is linked to the baby. After that you no longer need the private add-ons “Baby+” and “Kinderzimmer”.",
+    "For developers: add-ons can take over the kids' page of a family member (interface 11, services “kidpage.*”).",
+  ]},
   "1.190": {"t": "Doctor's appointments for the baby", "p": [
     "Baby 1.1.0: new tab “Medicine”. Doctors of the child with phone and address, plus doctor's appointments with a reason. Choose who drops off and who picks up from the family or type a name, e.g. Grandma. The appointment goes into the family calendar for the child and for everyone who drops off or picks up. “Open medication” leads to the child's health page, “Back” returns to the baby.",
     "Calendar: overlapping appointments now lie on top of each other instead of narrow side by side. The later one moves a little to the right. When both start at almost the same time, its text moves one line down so both titles stay readable.",

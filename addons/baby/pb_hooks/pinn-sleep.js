@@ -26,7 +26,7 @@ const KIDS = "sleep_children";
 const LOGS = "sleep_logs";
 const ENTRIES = "baby_entries";
 const ADDON_ID = "baby";
-const ADDON_VERSION = "1.0.0";
+const ADDON_VERSION = "1.2.0";
 
 // ---------------------------------------------------------------------------------------------
 // Rules: own family only
@@ -104,10 +104,11 @@ function ensureSchema() {
         { name: "feed_next_label", type: "text", max: 40 },
         { name: "feed_sent", type: "json", maxSize: 20000 },
         { name: "member", type: "text", max: 30 },       // id of the linked family member of pinn. (name and birthday come from there)
-        { name: "modules", type: "json", maxSize: 2000 }, // 1.0.0: { off: [...] } areas and kinds of feeding switched off for this child
+        { name: "modules", type: "json", maxSize: 2000 }, // 1.0.0: { off: [...] } areas and kinds of feeding switched off for this child; 1.2.0: warn: { feed, diaper } hours
         { name: "wake_at", type: "text", max: 30 },        // 1.0.0: expected wake-up of the running sleep (ISO, UTC), '' while awake
         { name: "wake_label", type: "text", max: 40 },
         { name: "wake_sent", type: "json", maxSize: 20000 },
+        { name: "warn_sent", type: "json", maxSize: 2000 },   // 1.2.0: { feed: start of the entry warned about, diaper: ... } (pinn-sleepmsg.js)
     ], RULES);
     ensureCollection({ name: LOGS, indexes: [
         "CREATE INDEX `idx_sleep_logs_child` ON `" + LOGS + "` (`child`, `start`)",

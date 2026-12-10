@@ -51,6 +51,7 @@ function ofsBirthday(m) {
 }
 // kids' page (add-on "kinder" since 1.177.0): only while the add-on is there
 function ofsKidProgress(m) {
+  if (kidPageAddonTakes(m.id)) return null;   // a baby does no tasks: no "0/5", no ring
   if (!kidPageAvailable(m)) return null;
   try {
     const cfg = normalizeKidConfig(m.kid);
@@ -114,7 +115,7 @@ function renderFamilyTile() {
   const rows = members.map(m => ({ m, st: ofsState(m) }));
   const anySub = rows.some(r => ofsSubLine(r.st));
   body.innerHTML = `<div class="ov-fam-row">${rows.map(({ m, st }) => {
-    const kid = kidPageAvailable(m);
+    const kid = kidPageAvailable(m) && !kidPageAddonTakes(m.id);   // a baby (add-on "Baby") has no tasks: no star
     const sub = ofsSubLine(st);
     const cls = ['ov-fam-item', kid ? 'is-kid' : '', st.sos ? 'is-sos' : '', st.bday && st.bday.today ? 'is-bday' : '', st.soon ? 'is-soon' : (st.hw ? 'is-hw' : '')].filter(Boolean).join(' ');
     let badge = '', badgeCls = '';
@@ -159,7 +160,7 @@ function renderFamilyTile() {
       if (!m) return;
       const a = sosActiveFor(id);
       if (a) { sosOpen(a.id); return; }
-      if (kidPageAvailable(m)) { openKidPage(id); return; }
+      if (kidPageAvailable(m) || kidPageAddonTakes(id)) { openKidPage(id); return; }
       ofsOpen(id);
     });
   });

@@ -32,21 +32,26 @@
    child, shared by the whole family); tummy time, temperature and notes are tabs of their own; on the sleep page the times of the
    current / last sleep stand above the ring and open a time wheel (like an alarm clock) to log, add or correct them.
    1.1.0: tab "Medicine" (doctors, doctor's appointments in the calendar of the family with drop-off and pick-up, link to the
-   medication of the add-on "Gesundheit") in js/sleep-med.js; the time wheel opens with the time shown on the button. */
+   medication of the add-on "Gesundheit") in js/sleep-med.js; the time wheel opens with the time shown on the button.
+   1.2.0: medicine doses (name, dose, minimum time between doses), bath, activities with a timer and milestones in js/sleep-more.js;
+   warning thresholds (no feeding / no diaper for x hours) as cards on the overview and as push, push when somebody else logs something
+   (pb_hooks/pinn-sleepmsg.js); the night view for the nursery (js/sleep-night.js, kid page of the baby's member). */
 
-const SL_VERSION = '1.1.0';
+const SL_VERSION = '1.2.0';
 const SL_ADDON = 'baby';
 const SL_VIEW = 'sleep';
 const SL_KIDS = 'sleep_children';
 const SL_LOGS = 'sleep_logs';
 const SL_ENTRIES = 'baby_entries';   // everything besides sleep (js/sleep-baby.js)
-const SL_TABS = ['home', 'sleep', 'feed', 'diaper', 'growth', 'med', 'tummy', 'temp', 'note', 'settings'];
-const SL_TAB_ICON = { home: '🏠', sleep: '😴', feed: '🍼', diaper: '🧷', growth: '📏', med: '🩺', tummy: '🧸', temp: '🌡️', note: '📝', settings: '⚙️' };
+const SL_TABS = ['home', 'sleep', 'feed', 'diaper', 'growth', 'med', 'tummy', 'bath', 'activity', 'milestone', 'temp', 'note', 'settings'];
+const SL_TAB_ICON = { home: '🏠', sleep: '😴', feed: '🍼', diaper: '🧷', growth: '📏', med: '🩺', tummy: '🧸', bath: '🛁', activity: '🎈', milestone: '⭐', temp: '🌡️', note: '📝', settings: '⚙️' };
 // 1.0.0: areas that can be switched off per child (all tabs but "settings") and the kinds of feeding inside "feed"
-const SL_MODULES = ['home', 'sleep', 'feed', 'diaper', 'growth', 'med', 'tummy', 'temp', 'note'];
+const SL_MODULES = ['home', 'sleep', 'feed', 'diaper', 'growth', 'med', 'tummy', 'bath', 'activity', 'milestone', 'temp', 'note'];
 const SL_FEED_KINDS = ['breast', 'bottle', 'solid', 'pump'];
 const SL_PAGES = {};      // tab id -> render(kid, now), filled by js/sleep-baby.js
 const SL_HANDLERS = {};   // data-sl action -> handler(el, ev), filled by js/sleep-baby.js
+// 1.2.0: what the area files (js/sleep-more.js) add to the entry texts, the entry popup, the overview and its quick buttons
+const SL_X = { text: [], open: [], homeTop: [], quick: [] };
 const SL_LS = 'pinn.sleep.';
 const SL_TEXT_LANGS = ['de', 'en', 'fr', 'es', 'it', 'pt', 'zh', 'ja', 'ko', 'ru', 'nl', 'tr', 'pl', 'uk', 'cs', 'sv', 'da', 'nb', 'fi', 'hu'];   // languages with a text file i18n/sleep.<code>.js
 const SL_KEEP_DAYS = 60;              // days of the log kept on the device and loaded from the server
@@ -78,7 +83,7 @@ const slTextsReady = new Promise(resolve => {
   const codes = ['en'];
   const own = slLang();
   if (own !== 'en' && SL_TEXT_LANGS.includes(own)) codes.push(own);
-  const files = ['js/sleep-who.js', 'js/sleep-baby.js', 'js/sleep-med.js', 'js/sleep-quick.js'].concat(codes.map(code => 'i18n/sleep.' + code + '.js'));
+  const files = ['js/sleep-who.js', 'js/sleep-baby.js', 'js/sleep-med.js', 'js/sleep-more.js', 'js/sleep-night.js', 'js/sleep-quick.js'].concat(codes.map(code => 'i18n/sleep.' + code + '.js'));
   let left = files.length;
   files.forEach(file => {
     const s = document.createElement('script');
@@ -222,7 +227,7 @@ function slTabsOf(kid) { return SL_TABS.filter(t => slTabOn(kid, t)); }
 function slSetModule(kid, key, on) {
   const off = slOffSet(kid);
   if (on) off.delete(key); else off.add(key);
-  slDo(SL_KIDS, 'update', kid.id, { modules: { off: Array.from(off) } });
+  slDo(SL_KIDS, 'update', kid.id, { modules: Object.assign({}, kid.modules || {}, { off: Array.from(off) }) });   // 1.2.0: keeps the other settings (warning thresholds)
 }
 function slPlainKid(r) {
   return { id: r.id, familie: r.familie || '', name: r.name || '', birth: r.birth || '', due: r.due || '', sex: r.sex || '', color: r.color || '', wake_target: r.wake_target || '', bed_target: r.bed_target || '',
@@ -1205,6 +1210,9 @@ function slOpenLog(id) {
   if (del) del.onclick = () => { if (!confirm(slT('log.confirmDelete'))) return; slDo(SL_LOGS, 'delete', log.id); slCloseModal('slLogModal'); renderSleep(); };
 }
 
+// Warning thresholds of a child (hours, 0 = off), field "modules.warn" (1.2.0)
+function slWarnVal(kid, key) { const v = kid && kid.modules && kid.modules.warn ? Number(kid.modules.warn[key]) : 0; return v > 0 ? slNumField(v) : ''; }
+function slWarnRead(raw) { raw = String(raw || '').trim(); if (raw === '') return 0; const v = slNum(raw); return isNaN(v) || v < 0 || v > 48 ? null : Math.round(v * 10) / 10; }
 // Add or edit a child (with the own reminder)
 function slOpenKid(id) {
   const kid = id ? slKids.find(k => k.id === id) : null;
@@ -1228,9 +1236,15 @@ function slOpenKid(id) {
     + '<p class="sl-hint" style="margin:-6px 0 12px">' + slEsc(slT('kid.targetHint')) + '</p>'
     + '<div class="sl-field" data-own="color"><label>' + slEsc(slT('kid.color')) + '</label><div class="sl-swatches" id="slKColors">'
     + SL_COLORS.map(c => '<button type="button" class="sl-swatch' + ((c || '') === (color || '') ? ' on' : '') + '" data-color="' + c + '" style="background:' + (c || 'var(--c-pine)') + '" aria-label="' + slEsc(c || slT('kid.colorDefault')) + '"></button>').join('') + '</div></div>'
+    + '<div class="sl-subcard"><div class="sl-card-h">' + slEsc(slT('warn.title')) + '</div><div class="sl-two">'
+    + '<div class="sl-field"><label for="slKWarnFeed">' + slEsc(slT('warn.feed')) + '</label><input class="sl-input" id="slKWarnFeed" inputmode="decimal" autocomplete="off" placeholder="4" value="' + slEsc(slWarnVal(kid, 'feed')) + '"></div>'
+    + '<div class="sl-field"><label for="slKWarnDia">' + slEsc(slT('warn.diaper')) + '</label><input class="sl-input" id="slKWarnDia" inputmode="decimal" autocomplete="off" placeholder="4" value="' + slEsc(slWarnVal(kid, 'diaper')) + '"></div></div>'
+    + '<p class="sl-hint">' + slEsc(slT('warn.hint')) + '</p></div>'
     + '<div class="sl-subcard"><label class="sl-check"><input type="checkbox" id="slKNotify"' + (mine && mine.sleep !== false ? ' checked' : '') + '><span>' + slEsc(slT('kid.notify')) + '</span></label>'
     + '<label class="sl-check"><input type="checkbox" id="slKNotifyFeed"' + (mine && mine.feed ? ' checked' : '') + '><span>' + slEsc(slT('kid.notifyFeed')) + '</span></label>'
     + '<label class="sl-check"><input type="checkbox" id="slKNotifyWake"' + (mine && mine.wake ? ' checked' : '') + '><span>' + slEsc(slT('kid.notifyWake')) + '</span></label>'
+    + '<label class="sl-check"><input type="checkbox" id="slKNotifyWarn"' + (mine && mine.warn ? ' checked' : '') + '><span>' + slEsc(slT('kid.notifyWarn')) + '</span></label>'
+    + '<label class="sl-check"><input type="checkbox" id="slKNotifyLog"' + (mine && mine.log ? ' checked' : '') + '><span>' + slEsc(slT('kid.notifyLog')) + '</span></label>'
     + '<div class="sl-field" style="margin:4px 0 0"><label for="slKLead">' + slEsc(slT('kid.lead')) + '</label><select class="sl-input" id="slKLead">'
     + [0, 5, 10, 15, 20, 30].map(n => '<option value="' + n + '"' + ((mine ? Number(mine.lead) : 10) === n ? ' selected' : '') + '>' + slEsc(n ? slT('kid.leadMin', { n: n }) : slT('kid.leadOpen')) + '</option>').join('') + '</select></div>'
     + '<p class="sl-hint">' + slEsc(slT('kid.notifyHint')) + '</p></div>'
@@ -1259,17 +1273,22 @@ function slOpenKid(id) {
     if (!name) { err.textContent = slT('err.name'); return; }
     const birth = m.querySelector('#slKBirth').value, due = m.querySelector('#slKDue').value;
     if (birth && birth > slDayKey(new Date())) { err.textContent = slT('err.birth'); return; }
-    const data = { name: name, birth: birth, due: due, sex: m.querySelector('#slKSex').value, color: color || '', wake_target: m.querySelector('#slKWake').value, bed_target: m.querySelector('#slKBed').value, member: memberId || '' };
+    // warning thresholds in hours (empty = off), kept in "modules" next to the areas that are switched off
+    const wf = slWarnRead(m.querySelector('#slKWarnFeed').value), wd = slWarnRead(m.querySelector('#slKWarnDia').value);
+    if (wf == null || wd == null) { err.textContent = slT('warn.err'); return; }
+    const data = { modules: Object.assign({}, kid ? kid.modules : {}, { warn: { feed: wf, diaper: wd } }), name: name, birth: birth, due: due, sex: m.querySelector('#slKSex').value, color: color || '', wake_target: m.querySelector('#slKWake').value, bed_target: m.querySelector('#slKBed').value, member: memberId || '' };
     const want = m.querySelector('#slKNotify').checked;
     const wantFeed = m.querySelector('#slKNotifyFeed').checked;
     const wantWake = m.querySelector('#slKNotifyWake').checked;
+    const wantWarn = m.querySelector('#slKNotifyWarn').checked;
+    const wantLog = m.querySelector('#slKNotifyLog').checked;
     const lead = Number(m.querySelector('#slKLead').value) || 0;
     let id2 = kid ? kid.id : '';
     if (kid) slDo(SL_KIDS, 'update', kid.id, data);
     else { id2 = slId(); slDo(SL_KIDS, 'create', id2, Object.assign({ familie: slFam(), notify: [], next_at: '', next_label: '', next_kind: '' }, data)); slActive = id2; slStore('active', id2); }
     slCloseModal('slKidModal');
-    const had = { sleep: !!(mine && mine.sleep !== false), feed: !!(mine && mine.feed), wake: !!(mine && mine.wake) };
-    if (want !== had.sleep || wantFeed !== had.feed || wantWake !== had.wake || ((want || wantFeed || wantWake) && mine && Number(mine.lead) !== lead)) await slSetNotify(id2, { sleep: want, feed: wantFeed, wake: wantWake }, lead);
+    const had = { sleep: !!(mine && mine.sleep !== false), feed: !!(mine && mine.feed), wake: !!(mine && mine.wake), warn: !!(mine && mine.warn), log: !!(mine && mine.log) };
+    if (want !== had.sleep || wantFeed !== had.feed || wantWake !== had.wake || wantWarn !== had.warn || wantLog !== had.log || ((want || wantFeed || wantWake) && mine && Number(mine.lead) !== lead)) await slSetNotify(id2, { sleep: want, feed: wantFeed, wake: wantWake, warn: wantWarn, log: wantLog }, lead);
     renderSleep();
   };
   const del = m.querySelector('#slKDel');
@@ -1318,7 +1337,7 @@ function slOpenPicker() {
 }
 // Switch the own reminder on or off. The list is read fresh from the server first, so two people can switch at the same time.
 async function slSetNotify(kidId, what, lead) {
-  const on = !!(what.sleep || what.feed || what.wake);
+  const on = !!(what.sleep || what.feed || what.wake || what.warn || what.log);
   const me = slMe().id;
   if (!me) return;
   let list = (slKids.find(k => k.id === kidId) || {}).notify || [];
@@ -1326,7 +1345,7 @@ async function slSetNotify(kidId, what, lead) {
     try { const rec = await pb.collection(SL_KIDS).getOne(kidId, { requestKey: null }); if (Array.isArray(rec.notify)) list = rec.notify; } catch (e) { /* use the local list */ }
   }
   list = list.filter(n => n && n.u !== me);
-  if (on) list.push({ u: me, l: slLang(), lead: lead, sleep: !!what.sleep, feed: !!what.feed, wake: !!what.wake });
+  if (on) list.push({ u: me, l: slLang(), lead: lead, sleep: !!what.sleep, feed: !!what.feed, wake: !!what.wake, warn: !!what.warn, log: !!what.log });
   slDo(SL_KIDS, 'update', kidId, { notify: list, next_at: '', next_label: '', feed_next_at: '', feed_next_label: '', wake_at: '', wake_label: '' });   // set again at the next render
   if (on && typeof Notification !== 'undefined' && Notification.permission === 'default') { try { Notification.requestPermission(); } catch (e) { /* ignore */ } }
 }
@@ -1405,7 +1424,7 @@ function slSearch() {
 function slWarmCache() {
   try {
     if (!window.caches || !caches.keys) return;
-    const urls = ['css/sleep.css', 'js/sleep.js', 'js/sleep-who.js', 'js/sleep-baby.js', 'js/sleep-med.js', 'js/sleep-quick.js', 'i18n/sleep.en.js'].map(u => u + '?v=' + SL_VERSION);
+    const urls = ['css/sleep.css', 'js/sleep.js', 'js/sleep-who.js', 'js/sleep-baby.js', 'js/sleep-med.js', 'js/sleep-more.js', 'js/sleep-night.js', 'js/sleep-quick.js', 'i18n/sleep.en.js'].map(u => u + '?v=' + SL_VERSION);
     if (slLang() !== 'en' && SL_TEXT_LANGS.includes(slLang())) urls.push('i18n/sleep.' + slLang() + '.js?v=' + SL_VERSION);
     caches.keys().then(names => names.filter(n => /pinn/i.test(n)).forEach(n => caches.open(n).then(c => c.addAll(urls)).catch(() => { /* ignore */ }))).catch(() => { /* ignore */ });
   } catch (e) { /* ignore */ }
@@ -1422,6 +1441,9 @@ function slRegister() {
       run: () => { try { setView(SL_VIEW); } catch (e) { /* ignore */ } } }]
       // one shortcut per area with a small quick window (js/sleep-quick.js, add-on 1.0.2)
       .concat(typeof window.SL_QUICK_SHORTCUTS === 'function' ? window.SL_QUICK_SHORTCUTS() : []),
+    // 1.2.0: the night view of the nursery takes over the kids' page of the member that is linked to a baby (js/sleep-night.js, services "kidpage.*" of the core)
+    provides: window.SL_NIGHT && window.SL_NIGHT.provides ? window.SL_NIGHT.provides : {},
+    ready: window.SL_NIGHT && window.SL_NIGHT.ready ? window.SL_NIGHT.ready : undefined,
     help: { icon: '👶', title: () => slT('help.title'), quick: () => slT('help.quick'), detail: () => slT('help.detail') },
     exportLabels: { sleep_children: () => slT('export.kids'), sleep_logs: () => slT('export.logs'), baby_entries: () => slT('export.entries') },
   });

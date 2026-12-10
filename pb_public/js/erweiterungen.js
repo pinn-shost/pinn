@@ -1,5 +1,5 @@
 /* pinn. – Add-ons: interface and loader (js/erweiterungen.js, since 1.171.0; interface version 2 since 1.172.0, 3 since 1.174.0,
-   4 since 1.175.0, 5 since 1.176.0, 6 since 1.178.0, 7 since 1.184.0, 8 since 1.188.0, 9 since 1.189.0, 10 since 1.190.0)
+   4 since 1.175.0, 5 since 1.176.0, 6 since 1.178.0, 7 since 1.184.0, 8 since 1.188.0, 9 since 1.189.0, 10 since 1.190.0, 11 since 1.191.0)
    Classic script, no build step: shares the global scope with the other files in js/. Loaded right before js/ausblick.js.
 
    The server says which add-ons are switched on (GET /api/pinn/erweiterungen/laden, pb_hooks/pinn-erweiterungen.js). This file
@@ -90,6 +90,11 @@
        "calendar.yearMarks"(year) -> { 'YYYY-MM-DD': { fill: ['#rrggbb', …], dots: ['#rrggbb', …] } }   year view: fill = round
                         background of the day in these colours (shared in equal parts), dots = up to three dots under the number
        pinnAddon.openSettings(id) from the page of an add-on: the way back of the settings (button, phone, browser) leads to that page
+     since 1.191.0 (interface version 11):
+       provides "kidpage.has"(memberId) -> bool, "kidpage.open"(memberId), "kidpage.keepOpen"() -> bool, "kidpage.label"(memberId) -> text
+                        an add-on takes over the kids' page of a member (example: the night view of "baby" for a member linked to a baby);
+                        the core asks in js/kinderdaten.js (kidPageAddonTakes, openKidPage, kidGateNeeded), js/dashboardsitzung.js (idle
+                        return), js/einstellungen.js (label "Baby page only") and js/familienkachel.js (no task ring / star for such a member)
      since 1.190.0 (interface version 10):
        view.calendarMode() -> 'day'|'week'|'month'|'year'   a calendar page of an add-on opens in this view (on every device)
        calAddonEventSave(uid, payload), calAddonEventDelete(uid), calWritableCalendars()   (js/offline.js) appointments of an
