@@ -25,6 +25,7 @@ The add-ons in this folder are real, working examples – read them side by side
 | [`sicherheit`](sicherheit/) | no page of its own: an overview tile with its old id (`legacyId`), a card inside the settings of the core and a bar on the family dashboard that the core keeps empty (`data-addon-only`) and asks for (`security.*`), also on the profile selection before sign-in; own collection, schedule and routes that use a service of the core (smart home) |
 | [`baby`](baby/) | own page with its own text files and loader, own collections, offline queue, push reminders in 20 languages, appointments in a calendar of the family (`calAddonEventSave`), a service of another add-on with a way back (`health.openMeds`) |
 | [`dienstplan`](dienstplan/) | a calendar page (`view.calendar`: the calendar of pinn. with an own bar on top), own entries and a layer button in the calendar (`calendar.events`, `calendar.hide`, `calendar.layers`), popups of the core (`fzOpenModal`), own collection, a schedule that writes into calendars of pinn. |
+| [`homeassistant`](homeassistant/) | own page with rooms and groups that the server fills from Home Assistant through the smart home connection of pinn. (`haOf`, `haRequest` of `pinn-smarthome.js`), rights for children and guests on the server, long press to move cards, `back.depth` / `back.step`, pictures through an own route (`e.blob`) |
 
 ## 1. Folder
 

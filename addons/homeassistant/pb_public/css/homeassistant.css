@@ -1,0 +1,237 @@
+/* pinn. add-on "homeassistant" – Dashboard for Home Assistant (css/homeassistant.css, since add-on 1.0.0)
+   Plain CSS, no build step; loaded by pinn. (js/erweiterungen.js) after its own styles, as listed in addon.json.
+   Contents: head with filter chips, rooms (cards with favourites), groups with switch / segment buttons, device rows,
+   small device tiles, scenes, camera pictures, lifting a card on long press, editors and the device window, dark mode.
+   Colours: "on" uses the mustard accent of pinn. (light is warm), open = amber, alarm = red, all closed / locked = green. */
+
+:root {
+  --hass-on: var(--c-mustard);
+  --hass-ok: #2E9D6A;
+  --hass-warn: #D98E04;
+  --hass-alarm: #D64545;
+  --hass-info: #5B6B8C;
+  --hass-card: rgba(255, 255, 255, 0.86);
+  --hass-line: rgba(37, 35, 31, 0.10);
+}
+html.dark {
+  --hass-on: var(--dk-gold, #E9C46A);
+  --hass-ok: #4CC38A;
+  --hass-warn: #F2B544;
+  --hass-alarm: #FF6B6B;
+  --hass-info: #9AA9C7;
+  --hass-card: rgba(42, 40, 37, 0.78);
+  --hass-line: rgba(255, 255, 255, 0.08);
+}
+
+/* ---------- Head ---------- */
+.hass-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .3rem; padding: .38rem .75rem; border-radius: .6rem;
+  border: 1px solid rgba(37, 35, 31, .15); font-size: .78rem; font-weight: 500; white-space: nowrap; background: transparent;
+  transition: background .15s, opacity .15s; -webkit-tap-highlight-color: transparent;
+}
+.hass-btn:hover { background: rgba(37, 35, 31, .05); }
+.hass-btn.primary { background: var(--c-pine); border-color: var(--c-pine); color: #fff; }
+.hass-btn.primary:hover { background: color-mix(in srgb, var(--c-pine) 90%, #fff); }
+.hass-btn.small { padding: .28rem .6rem; font-size: .72rem; }
+.hass-btn:disabled { opacity: .4; pointer-events: none; }
+.hass-back {
+  width: 2rem; height: 2rem; border-radius: 999px; display: grid; place-items: center; font-size: 1.5rem; line-height: 1;
+  color: rgba(37, 35, 31, .6); flex-shrink: 0; -webkit-tap-highlight-color: transparent;
+}
+.hass-back:hover { background: rgba(37, 35, 31, .06); }
+
+/* Filter chips (like the name filter of the calendar) */
+.hass-chips, .hass-kinds { display: flex; gap: .4rem; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding: 2px 2px 3px; }
+.hass-kinds { flex-wrap: wrap; overflow: visible; margin-bottom: .35rem; }
+.hass-chips::-webkit-scrollbar { display: none; }
+.hass-chip {
+  flex-shrink: 0; display: inline-flex; align-items: center; gap: .4rem; padding: .15rem .7rem .15rem .15rem; border-radius: 999px;
+  font-size: .75rem; font-weight: 500; background: rgba(37, 35, 31, .05); transition: opacity .15s, box-shadow .15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.hass-chip-ico { width: 1.5rem; height: 1.5rem; border-radius: 999px; display: grid; place-items: center; background: #fff; font-size: .85rem; line-height: 1; box-shadow: 0 0 0 1px var(--hass-line); }
+.hass-chip.active { box-shadow: 0 0 0 2px rgba(37, 35, 31, .7); }
+.hass-chip.dim { opacity: .35; }
+
+/* ---------- Notes, hints, empty page ---------- */
+.hass-note { font-size: .8rem; padding: .55rem .8rem; border-radius: .75rem; margin-bottom: .9rem; background: rgba(37, 35, 31, .05); }
+.hass-note.warn { background: color-mix(in srgb, var(--hass-warn) 14%, transparent); }
+.hass-hint { font-size: .72rem; color: rgba(37, 35, 31, .45); margin-top: .5rem; }
+.hass-hint.err { color: var(--hass-alarm); }
+.hass-empty { text-align: center; max-width: 26rem; margin: 2rem auto; padding: 1.6rem 1.2rem; border-radius: 1.2rem; background: var(--hass-card); border: 1px solid var(--hass-line); }
+.hass-empty p { font-size: .85rem; color: rgba(37, 35, 31, .6); margin: .5rem 0 1rem; }
+.hass-empty-ico { font-size: 2.2rem; line-height: 1; margin-bottom: .6rem; }
+.hass-lbl { font-size: .68rem; text-transform: uppercase; letter-spacing: .05em; color: rgba(37, 35, 31, .45); margin-bottom: .4rem; }
+
+/* ---------- Scenes ---------- */
+.hass-scenes { display: flex; gap: .6rem; overflow-x: auto; scrollbar-width: none; margin: 0 -2px 1.1rem; padding: 2px; }
+.hass-scenes::-webkit-scrollbar { display: none; }
+.hass-scene {
+  flex-shrink: 0; min-width: 7.5rem; display: flex; flex-direction: column; align-items: flex-start; gap: .35rem; padding: .7rem .85rem;
+  border-radius: 1rem; text-align: left; color: #fff; background: linear-gradient(135deg, var(--c-pine), color-mix(in srgb, var(--c-pine) 65%, var(--c-mustard)));
+  box-shadow: 0 6px 16px -10px rgba(0, 0, 0, .45); transition: transform .15s; -webkit-tap-highlight-color: transparent;
+}
+.hass-scene:active { transform: scale(.97); }
+.hass-scene.is-run { animation: hass-pop .9s ease; }
+.hass-scene.is-off { opacity: .45; }
+.hass-scene-ico { font-size: 1.1rem; line-height: 1; }
+.hass-scene-name { font-size: .8rem; font-weight: 600; line-height: 1.2; max-width: 9rem; }
+@keyframes hass-pop { 0% { transform: scale(1); } 30% { transform: scale(1.06); box-shadow: 0 0 0 6px color-mix(in srgb, var(--c-mustard) 35%, transparent); } 100% { transform: scale(1); } }
+
+/* ---------- Rooms ---------- */
+.hass-rooms { display: grid; gap: .85rem; grid-template-columns: repeat(auto-fill, minmax(16.5rem, 1fr)); }
+.hass-room {
+  padding: .85rem .9rem .9rem; border-radius: 1.1rem; background: var(--hass-card); border: 1px solid var(--hass-line);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .04); cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  transition: transform .18s, box-shadow .18s; -webkit-tap-highlight-color: transparent;
+}
+.hass-room:hover { box-shadow: 0 6px 18px -12px rgba(0, 0, 0, .35); }
+.hass-room-head { display: flex; align-items: center; gap: .55rem; }
+.hass-room-ico { width: 2.1rem; height: 2.1rem; border-radius: .8rem; display: grid; place-items: center; font-size: 1.1rem; line-height: 1; background: color-mix(in srgb, var(--c-pine) 8%, transparent); flex-shrink: 0; }
+.hass-room-name { font-weight: 600; font-size: .95rem; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hass-room-badges { display: flex; gap: .3rem; flex-shrink: 0; }
+.hass-room-sub { font-size: .75rem; color: rgba(37, 35, 31, .45); margin-top: .6rem; }
+.hass-room-favs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .45rem; margin-top: .7rem; }
+.hass-arrow { color: rgba(37, 35, 31, .3); font-size: 1.2rem; line-height: 1; flex-shrink: 0; }
+.hass-badge { font-size: .66rem; font-weight: 600; padding: .12rem .45rem; border-radius: 999px; white-space: nowrap; }
+.hass-badge.on { background: color-mix(in srgb, var(--hass-on) 20%, transparent); color: color-mix(in srgb, var(--hass-on) 80%, #000); }
+.hass-badge.warn { background: color-mix(in srgb, var(--hass-warn) 18%, transparent); color: color-mix(in srgb, var(--hass-warn) 75%, #000); }
+.hass-badge.alarm { background: color-mix(in srgb, var(--hass-alarm) 20%, transparent); animation: hass-pulse 1.2s ease-in-out infinite; }
+
+/* small device tile (favourites, filter view) */
+.hass-minis { display: grid; gap: .5rem; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); }
+.hass-mini {
+  display: flex; align-items: center; gap: .45rem; min-width: 0; padding: .5rem .55rem; border-radius: .85rem; text-align: left;
+  background: rgba(37, 35, 31, .045); border: 1px solid transparent; transition: background .2s, border-color .2s, transform .12s;
+  -webkit-tap-highlight-color: transparent;
+}
+.hass-mini:active { transform: scale(.97); }
+.hass-mini-ico { width: 1.8rem; height: 1.8rem; border-radius: 999px; display: grid; place-items: center; font-size: .95rem; line-height: 1; background: #fff; flex-shrink: 0; box-shadow: 0 0 0 1px var(--hass-line); transition: background .2s, box-shadow .2s; }
+.hass-mini-txt { display: flex; flex-direction: column; min-width: 0; }
+.hass-mini-name { font-size: .74rem; font-weight: 600; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hass-mini-st { font-size: .66rem; color: rgba(37, 35, 31, .5); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hass-mini.on { background: color-mix(in srgb, var(--hass-on) 14%, transparent); border-color: color-mix(in srgb, var(--hass-on) 35%, transparent); }
+.hass-mini.on .hass-mini-ico { background: var(--hass-on); color: #fff; box-shadow: 0 0 12px color-mix(in srgb, var(--hass-on) 55%, transparent); }
+.hass-mini.is-off { opacity: .45; }
+.hass-favs { margin-bottom: 1.1rem; }
+.hass-favs .hass-room-favs { margin-top: 0; }
+.hass-fsec { margin-bottom: 1.2rem; }
+.hass-fsec-head { display: flex; align-items: center; gap: .45rem; font-weight: 600; font-size: .9rem; margin-bottom: .5rem; }
+
+/* ---------- Groups ---------- */
+.hass-groups { display: grid; gap: .85rem; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); align-items: start; }
+.hass-group {
+  border-radius: 1.1rem; background: var(--hass-card); border: 1px solid var(--hass-line); box-shadow: 0 1px 2px rgba(0, 0, 0, .04);
+  overflow: hidden; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; transition: transform .18s, box-shadow .18s;
+}
+.hass-group-head { display: flex; align-items: center; gap: .6rem; padding: .75rem .8rem; }
+.hass-group-ico { width: 2.3rem; height: 2.3rem; border-radius: .85rem; display: grid; place-items: center; font-size: 1.15rem; line-height: 1; background: rgba(37, 35, 31, .05); flex-shrink: 0; transition: background .25s, box-shadow .25s; }
+.hass-group.lvl-on .hass-group-ico { background: color-mix(in srgb, var(--hass-on) 85%, transparent); color: #fff; box-shadow: 0 0 16px color-mix(in srgb, var(--hass-on) 50%, transparent); }
+.hass-group.lvl-warn .hass-group-ico { background: color-mix(in srgb, var(--hass-warn) 20%, transparent); }
+.hass-group.lvl-ok .hass-group-ico { background: color-mix(in srgb, var(--hass-ok) 15%, transparent); }
+.hass-group.lvl-alarm .hass-group-ico { background: color-mix(in srgb, var(--hass-alarm) 25%, transparent); animation: hass-pulse 1.2s ease-in-out infinite; }
+.hass-group.lvl-info .hass-group-ico { background: color-mix(in srgb, var(--hass-info) 18%, transparent); }
+.hass-group.lvl-off { opacity: .6; }
+.hass-group-txt { flex: 1; min-width: 0; }
+.hass-group-name { font-weight: 600; font-size: .9rem; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hass-group-sum { font-size: .72rem; color: rgba(37, 35, 31, .5); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hass-group.lvl-alarm .hass-group-sum { color: var(--hass-alarm); font-weight: 600; }
+.hass-group-ctrl { flex-shrink: 0; }
+.hass-group > .hass-hint { padding: 0 .9rem .8rem; margin: 0; }
+.hass-edit { font-size: .75rem; color: rgba(37, 35, 31, .35); padding: 0 .2rem; }
+.hass-edit:hover { color: var(--c-pine); }
+@keyframes hass-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+
+.hass-devs { border-top: 1px solid var(--hass-line); }
+.hass-dev { display: flex; align-items: center; gap: .5rem; padding: .15rem .8rem .15rem 0; border-bottom: 1px solid var(--hass-line); }
+.hass-dev:last-child { border-bottom: 0; }
+.hass-dev-main { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .55rem .2rem .55rem .9rem; text-align: left; -webkit-tap-highlight-color: transparent; }
+.hass-dev-name { font-size: .82rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hass-dev-st { font-size: .72rem; color: rgba(37, 35, 31, .5); white-space: nowrap; flex-shrink: 0; }
+.hass-dev.on .hass-dev-st { color: color-mix(in srgb, var(--hass-on) 80%, #000); font-weight: 600; }
+.hass-dev.warn .hass-dev-st { color: var(--hass-warn); font-weight: 600; }
+.hass-dev.alarm .hass-dev-st { color: var(--hass-alarm); font-weight: 700; }
+.hass-dev.is-off { opacity: .45; }
+.hass-dev:not(:has(.hass-sw)) .hass-dev-main { padding-right: .1rem; }
+
+/* switch */
+.hass-sw {
+  position: relative; width: 2.6rem; height: 1.5rem; border-radius: 999px; background: rgba(37, 35, 31, .16); flex-shrink: 0;
+  transition: background .2s; -webkit-tap-highlight-color: transparent;
+}
+.hass-sw i { position: absolute; top: .15rem; left: .15rem; width: 1.2rem; height: 1.2rem; border-radius: 999px; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: transform .2s; }
+.hass-sw.on { background: var(--hass-on); }
+.hass-sw.on i { transform: translateX(1.1rem); }
+
+/* open / stop / close */
+.hass-seg { display: inline-flex; border-radius: .7rem; overflow: hidden; border: 1px solid rgba(37, 35, 31, .14); }
+.hass-seg > button { padding: .3rem .55rem; font-size: .72rem; line-height: 1; -webkit-tap-highlight-color: transparent; }
+.hass-seg > button + button { border-left: 1px solid rgba(37, 35, 31, .14); }
+.hass-seg > button:hover { background: rgba(37, 35, 31, .05); }
+.hass-seg > button:active { background: color-mix(in srgb, var(--c-pine) 12%, transparent); }
+.hass-seg.big { display: flex; margin: .4rem 0 .8rem; }
+.hass-seg.big > button, .hass-seg.big > .hass-btn { flex: 1; padding: .6rem .4rem; font-size: .8rem; border: 0; border-radius: 0; }
+.hass-seg.big > .hass-btn + .hass-btn { border-left: 1px solid rgba(37, 35, 31, .14); }
+
+/* cameras */
+.hass-cams { display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: .45rem; padding: 0 .7rem .75rem; }
+.hass-cam {
+  position: relative; aspect-ratio: 16 / 9; border-radius: .75rem; overflow: hidden; background: rgba(37, 35, 31, .08);
+  display: grid; place-items: center;
+}
+.hass-cam img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hass-cam-ph { font-size: 1.4rem; opacity: .4; }
+.hass-cam-name { position: absolute; left: .4rem; bottom: .3rem; font-size: .66rem; font-weight: 600; color: #fff; text-shadow: 0 1px 4px rgba(0, 0, 0, .7); }
+.hass-cam.big { width: 100%; margin: .3rem 0 .8rem; border-radius: 1rem; }
+
+/* ---------- Long press: a lifted card ---------- */
+.hass-sorting > [data-id] { transition: transform .18s; }
+.hass-lift { transform: scale(1.03) rotate(-.6deg); box-shadow: 0 18px 36px -16px rgba(0, 0, 0, .45) !important; position: relative; z-index: 5; cursor: grabbing; }
+.hass-sorting > [data-id]:not(.hass-lift) { opacity: .85; }
+
+/* ---------- Offline ---------- */
+.hass-is-offline .hass-sw, .hass-is-offline .hass-seg, .hass-is-offline .hass-scene, .hass-is-offline .hass-mini { filter: grayscale(1); opacity: .55; }
+
+/* ---------- Editors and device window ---------- */
+.hass-icons { display: flex; flex-wrap: wrap; gap: .35rem; }
+.hass-icon-pick { width: 2.2rem; height: 2.2rem; border-radius: .7rem; display: grid; place-items: center; font-size: 1.05rem; line-height: 1; background: rgba(37, 35, 31, .05); border: 2px solid transparent; }
+.hass-icon-pick.active { border-color: var(--c-pine); background: color-mix(in srgb, var(--c-pine) 8%, transparent); }
+.hass-check { display: flex; align-items: center; gap: .55rem; font-size: .85rem; padding: .3rem 0; cursor: pointer; }
+.hass-check input { width: 1.05rem; height: 1.05rem; accent-color: var(--c-pine); }
+.hass-ents { max-height: 15rem; overflow-y: auto; border: 1px solid var(--hass-line); border-radius: .8rem; }
+.hass-ents > .hass-hint { padding: .7rem; margin: 0; }
+.hass-ent { display: flex; align-items: center; gap: .6rem; padding: .5rem .7rem; border-bottom: 1px solid var(--hass-line); cursor: pointer; }
+.hass-ent:last-child { border-bottom: 0; }
+.hass-ent input { width: 1.05rem; height: 1.05rem; accent-color: var(--c-pine); flex-shrink: 0; }
+.hass-ent-txt { display: flex; flex-direction: column; min-width: 0; }
+.hass-ent-name { font-size: .84rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hass-ent-sub { font-size: .66rem; color: rgba(37, 35, 31, .42); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.hass-detail-ico { width: 2.8rem; height: 2.8rem; border-radius: 1rem; display: grid; place-items: center; font-size: 1.4rem; line-height: 1; background: color-mix(in srgb, var(--c-pine) 8%, transparent); flex-shrink: 0; }
+.hass-row { display: flex; align-items: center; justify-content: space-between; gap: .8rem; padding: .6rem 0; border-bottom: 1px solid var(--hass-line); font-size: .88rem; }
+.hass-range { display: block; padding: .6rem 0 .3rem; font-size: .84rem; }
+.hass-range > span { display: flex; justify-content: space-between; margin-bottom: .35rem; }
+.hass-range input { width: 100%; accent-color: var(--hass-on); }
+.hass-stepper { display: inline-flex; align-items: center; gap: .6rem; }
+.hass-stepper button { width: 2rem; height: 2rem; border-radius: 999px; border: 1px solid rgba(37, 35, 31, .15); font-size: 1.1rem; line-height: 1; }
+.hass-media { font-size: .82rem; color: rgba(37, 35, 31, .6); margin: .4rem 0; }
+.hass-fav { margin-top: 1rem; padding: .45rem .9rem; border-radius: 999px; font-size: .8rem; font-weight: 600; border: 1px solid rgba(37, 35, 31, .15); }
+.hass-fav.on { background: color-mix(in srgb, var(--hass-on) 18%, transparent); border-color: color-mix(in srgb, var(--hass-on) 45%, transparent); }
+
+/* ---------- Dark mode ---------- */
+html.dark .hass-btn { border-color: rgba(255, 255, 255, .16); }
+html.dark .hass-btn:hover, html.dark .hass-back:hover, html.dark .hass-seg > button:hover { background: rgba(255, 255, 255, .06); }
+html.dark .hass-btn.primary { background: var(--dk-gold-soft, rgba(233, 196, 106, .14)); border-color: var(--dk-gold-line, rgba(233, 196, 106, .55)); color: var(--dk-gold, #E9C46A); }
+html.dark .hass-back, html.dark .hass-arrow { color: rgba(255, 255, 255, .5); }
+html.dark .hass-chip, html.dark .hass-mini, html.dark .hass-icon-pick, html.dark .hass-group-ico, html.dark .hass-note { background: rgba(255, 255, 255, .06); }
+html.dark .hass-chip-ico, html.dark .hass-mini-ico { background: rgba(255, 255, 255, .1); }
+html.dark .hass-chip.active { box-shadow: 0 0 0 2px rgba(255, 255, 255, .7); }
+html.dark .hass-hint, html.dark .hass-room-sub, html.dark .hass-mini-st, html.dark .hass-group-sum, html.dark .hass-dev-st,
+html.dark .hass-ent-sub, html.dark .hass-lbl, html.dark .hass-empty p, html.dark .hass-media, html.dark .hass-edit { color: rgba(237, 234, 226, .55); }
+html.dark .hass-sw { background: rgba(255, 255, 255, .18); }
+html.dark .hass-sw.on { background: var(--hass-on); }
+html.dark .hass-seg, html.dark .hass-seg > button + button, html.dark .hass-stepper button, html.dark .hass-fav { border-color: rgba(255, 255, 255, .16); }
+html.dark .hass-dev.on .hass-dev-st, html.dark .hass-badge.on { color: var(--hass-on); }
+html.dark .hass-badge.warn { color: var(--hass-warn); }
+html.dark .hass-room-ico, html.dark .hass-detail-ico { background: rgba(255, 255, 255, .07); }
+html.dark .hass-icon-pick.active { border-color: var(--dk-gold, #E9C46A); }
