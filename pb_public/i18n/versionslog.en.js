@@ -9,7 +9,8 @@ window.PINN_CHANGELOG_EN = {
     "Before switching an add-on on, pinn. shows what it may do, for example create tasks or send notifications. Errors inside add-ons appear with their name in the error log (area “Add-ons”). Upload your own add-ons for testing as a ZIP under Settings → Add-ons.",
     "For developers: a fixed interface to the core (pinnAddon.api in the browser, pinn-schnittstelle.js on the server) with events like “task done” or “item ticked off” (interface 12).",
     "Small fixes: for birthdays today “Hide” shone through and covered “Today”. The finance symbol now shows the chosen currency in its circle. Switches and blinds from Home Assistant have their symbol.",
-    "1.192.1: A ZIP can now also update or repair an installed add-on. pinn. compares first and shows what changes. The version before is kept as a backup; “Back to version …” switches back. Add-ons from GitHub stay connected to GitHub."
+    "1.192.1: A ZIP can now also update or repair an installed add-on. pinn. compares first and shows what changes. The version before is kept as a backup; “Back to version …” switches back. Add-ons from GitHub stay connected to GitHub.",
+    "1.192.2: Switched-off add-ons with an area of their own (e.g. School & daycare, Pets) no longer show “1 entry left” after “Delete data”; empty areas no longer count. On Android tablets in landscape the keyboard no longer closes at once in the installed app, because the page is no longer rebuilt while typing."
   ]},
   "1.191": {"t": "Baby: bath, activities, milestones, warnings and nursery", "p": [
     "Baby 1.2.0: new tabs “Bath”, “Activities” and “Milestones”. Log a bath with one tap (full bath, sponge bath, wipe down, with soap or shampoo), activities with a timer or added afterwards, milestones with suggestions and the age of the child. All three can be switched on and off per child.",

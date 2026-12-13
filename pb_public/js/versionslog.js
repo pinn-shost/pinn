@@ -30,6 +30,7 @@ const PINN_CHANGELOG = [
       ['info', 'Für Entwickler: feste Schnittstelle zum Kern (pinnAddon.api im Browser, pinn-schnittstelle.js auf dem Server) mit Ereignissen wie „Aufgabe erledigt“ oder „Artikel abgehakt“ (Schnittstelle 12).'],
       ['fix', 'Kleinigkeiten: Bei Geburtstagen von heute schien „Ausblenden“ durch und überdeckte „Heute“. Das Finanz-Symbol zeigt jetzt die eingestellte Währung im Kreis. Schalter und Rollläden aus Home Assistant haben ihr Symbol.'],
       ['neu', '1.192.1: Per ZIP lassen sich installierte Add-ons jetzt auch aktualisieren oder reparieren. pinn. vergleicht vorher und zeigt, was sich ändert. Die vorherige Version bleibt als Sicherung, mit „Zurück zu Version …“ springst du zurück. Add-ons von GitHub bleiben dabei mit GitHub verbunden.'],
+      ['fix', '1.192.2: Ausgeschaltete Add-ons mit eigenem Bereich (z. B. Schule & Kita, Haustiere) zeigen nach „Daten löschen“ nicht mehr „Noch 1 Eintrag vorhanden“, leere Bereiche zählen nicht mehr mit. Auf Android-Tablets im Querformat schließt sich in der installierten App die Tastatur nicht mehr sofort, weil die Seite beim Tippen nicht mehr neu aufgebaut wird.'],
     ],
   },
   {

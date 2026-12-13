@@ -845,12 +845,33 @@ function countData(man) {
         try { n = $app.countRecords(name); } catch (e) { n = 0; }
         if (n) { out.n += n; out.teile.push({ s: name, n: n }); }
     });
+    // Since 1.192.2 only areas with content count: pinn-bereiche.js migrateFamily() creates every missing area again (empty)
+    // at the next start of the app, so an empty container must not show up as "1 entry left" after deleting the data.
     (man && man.data && man.data.areas || []).forEach(area => {
         let n = 0;
-        try { n = $app.countRecords("familien_bereiche", $dbx.hashExp({ bereich: area })); } catch (e) { n = 0; }
+        try {
+            $app.findRecordsByFilter("familien_bereiche", "bereich = {:b}", "", 0, 0, { b: area }).forEach(r => { if (!areaEmpty(areaData(r))) n++; });
+        } catch (e) { n = 0; }
         if (n) { out.n += n; out.teile.push({ s: "familien_bereiche:" + area, n: n }); }
     });
     return out;
+}
+// Content of an area record as a plain value (the JSON field may come back as bytes).
+function areaData(rec) {
+    let raw = null;
+    try { raw = rec.get("data"); } catch (e) { return null; }
+    try { return require(`${__hooks}/calendar-sync.js`).parseRecordData(raw); } catch (e) { /* continue */ }
+    if (typeof raw === "string") { try { return JSON.parse(raw); } catch (e) { return null; } }
+    return raw;
+}
+// Empty = nothing, "", [] or {} – also nested (an object whose keys are all empty). 0 and false are real values.
+function areaEmpty(v, depth) {
+    depth = depth || 0;
+    if (v === undefined || v === null || v === "") return true;
+    if (depth > 20) return false;
+    if (Array.isArray(v)) return v.every(x => areaEmpty(x, depth + 1));
+    if (typeof v === "object") return Object.keys(v).every(k => areaEmpty(v[k], depth + 1));
+    return false;
 }
 function plain(rec) { try { return JSON.parse(JSON.stringify(rec)); } catch (e) { return null; } }
 function backupList(id) {
@@ -1130,7 +1151,7 @@ function cron() {
 }
 
 module.exports = {
-    isOn, active, serverModule, modules, installPrivate, zipPlan, restorePrevious, prevInfo, missingDeps, dependents, PERMS, areaSaved, carvedCollections, ensureState, cleanMarkers, catalog, install, setOn, setAuto, deleteData, restoreData, backup, countData, loadList, overview, cron,
+    isOn, active, serverModule, modules, installPrivate, zipPlan, restorePrevious, prevInfo, missingDeps, dependents, PERMS, areaSaved, carvedCollections, ensureState, cleanMarkers, catalog, install, setOn, setAuto, deleteData, restoreData, backup, countData, areaEmpty, loadList, overview, cron,
     restartDue, restartDone, restartPending, markBoot, readManifest, legacyManifest, installedIds, allowedPath, cleanManifest, sha256,
     LEGACY, CARVED, LANGS,
 };

@@ -419,10 +419,43 @@ function updateResponsiveMode() {
     if (openRecipe) { try { resumeOpenRecipe(openRecipe).catch(() => { /* recipe gone */ }); } catch (e) { /* ignore */ } }
   }
 }
+// Since 1.192.2: an on-screen keyboard must not rebuild the page. On Android an installed app (PWA) shrinks the
+// window (innerHeight) when the keyboard opens; a tablet in landscape whose height is only just above 768 px then
+// counted as a phone for a moment, setView() rebuilt the page, the input field was created anew and the keyboard
+// closed at once. So a resize that only changes the height while a text field has the focus is not passed on.
+// When the focus has left all fields, the mode is checked once more (a real change of the window is not lost).
 let responsiveResizeTimer = null;
+let responsiveLastWidth = window.innerWidth;
+let responsiveSkipped = false;
+function isTypingField(el) {
+  if (!el || el === document.body) return false;
+  if (el.isContentEditable) return true;
+  const tag = (el.tagName || '').toLowerCase();
+  if (tag === 'textarea') return true;
+  if (tag !== 'input') return false;
+  const type = String(el.type || 'text').toLowerCase();
+  return ['button', 'checkbox', 'radio', 'range', 'color', 'file', 'submit', 'reset', 'image', 'hidden'].indexOf(type) < 0;
+}
+function responsiveResizeCheck() {
+  const width = window.innerWidth;
+  const sameWidth = width === responsiveLastWidth;
+  responsiveLastWidth = width;
+  if (sameWidth && isTypingField(document.activeElement)) { responsiveSkipped = true; return; }
+  responsiveSkipped = false;
+  updateResponsiveMode();
+}
 window.addEventListener('resize', () => {
   clearTimeout(responsiveResizeTimer);
-  responsiveResizeTimer = setTimeout(updateResponsiveMode, 150);
+  responsiveResizeTimer = setTimeout(responsiveResizeCheck, 150);
+});
+// After the keyboard has gone (focus left the field; switching to the next field keeps the skip)
+document.addEventListener('focusout', () => {
+  if (!responsiveSkipped) return;
+  setTimeout(() => {
+    if (!responsiveSkipped || isTypingField(document.activeElement)) return;
+    responsiveSkipped = false;
+    updateResponsiveMode();
+  }, 600);
 });
 
 function attachSwipeNavigation(el) {
