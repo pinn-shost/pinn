@@ -276,6 +276,7 @@ function confirmShoppingItem() {
     const fresh = { id: 'si' + Date.now() + Math.random().toString(36).slice(2, 6), name, qty, note, cat, done: false, createdAt: Date.now(), listId };
     if (important) fresh.important = true;
     shoppingItems = [fresh, ...shoppingItems];
+    if (typeof paEmit === 'function') paEmit('shopping.added', { id: fresh.id, name: name, qty: qty, listId: listId });   // event for add-ons (since 1.192.0)
   }
   rememberShoppingInput(name, qty, cat);
 

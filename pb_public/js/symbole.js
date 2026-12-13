@@ -63,6 +63,8 @@ Object.assign(WX_ICON_PATHS, {
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5.2l3.4 2"/>',
   coffee: '<path d="M5 9.5h11v4.500a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 11h1.500a2.5 2.5 0 0 1 0 5H16M8 3.500c-.8 1 .8 1.5 0 2.8M12 3.500c-.8 1 .8 1.5 0 2.8"/>',
   coin: '<circle cx="12" cy="12" r="9"/><path d="M14.8 9a3.6 3.6 0 1 0 0 6M8 11h5.2M8 13.2h5.2"/>',
+  blinds: '<path d="M4 3.5h16M5 3.5v17M19 3.5v17"/><path d="M5 7.5h14M5 11h14M5 14.5h14M12 14.5v4"/><circle cx="12" cy="19.6" r="1"/>',
+  switch: '<rect x="2.5" y="7" width="19" height="10" rx="5"/><circle cx="16.5" cy="12" r="2.6"/>',
   compass: '<circle cx="12" cy="12" r="9"/><path d="M15.8 8.2l-1.7 5.9-5.9 1.7 1.7-5.9z"/>',
   cross: '<path d="M6 6l12 12M18 6L6 18"/>',
   cup: '<path d="M5.5 5.5h13l-1.4 14.2a1 1 0 0 1-1 .8H7.9a1 1 0 0 1-1-.8zM5.8 9.5h12.4"/>',
@@ -311,6 +313,8 @@ var SYM_MAP = {
   '💶': 'coin',
   '💸': 'coin',
   '🪙': 'coin',
+  '🔘': 'switch',
+  '🎚': 'blinds',
   '🧭': 'compass',
   '❌': 'cross',
   '🥛': 'cup',
@@ -588,6 +592,18 @@ var SYM_MAP = {
   '🔧': 'wrench',
   '🛠': 'wrench',
 };
+
+// The coin symbol carries the currency of the region (since 1.192.0): € keeps its drawn sign, every other currency
+// ($, £, CHF, kr, zł …) is written into the circle as text. PINN_REGION (js/region.js) loads before this file.
+(function symCurrencyCoin() {
+  var sym = '';
+  try { sym = String((window.PINN_REGION && PINN_REGION.symbol) || '').trim(); } catch (e) { sym = ''; }
+  if (!sym || sym === '\u20ac' || sym.length > 4) return;
+  var size = sym.length === 1 ? 11 : sym.length === 2 ? 8.4 : sym.length === 3 ? 6.6 : 5.4;
+  var esc = sym.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  WX_ICON_PATHS.coin = '<circle cx="12" cy="12" r="9"/><text x="12" y="12.4" text-anchor="middle" dominant-baseline="central" fill="currentColor"'
+    + ' stroke="none" font-size="' + size + '" font-weight="600" font-family="Inter, system-ui, sans-serif">' + esc + '</text>';
+})();
 
 // Places where emoji must stay emoji: user content, pickers, avatars, form fields
 var SYM_SKIP = 'script,style,textarea,input,select,option,svg,title,noscript,[contenteditable],[data-keep-emoji],'

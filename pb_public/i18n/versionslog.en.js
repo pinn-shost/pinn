@@ -3,6 +3,14 @@
    language other than German. One entry per version of PINN_CHANGELOG: t = title, p = points in the same order
    (null = no translation, the German text is shown). Older versions are not translated. */
 window.PINN_CHANGELOG_EN = {
+  "1.192": {"t": "pinn. opens up for add-on developers", "p": [
+    "Add-ons can offer their own buttons for the menu bar at the bottom, for example a quick window. Choose them under Settings → Menu bar like a menu; they also appear under “More”. Add-ons can also put a number or a dot on their menu entry.",
+    "Add-ons that build on other add-ons: pinn. loads the base first and asks when you switch one on whether the base should be switched on too. If you switch a base off, pinn. asks whether the add-ons built on it go off as well.",
+    "Before switching an add-on on, pinn. shows what it may do, for example create tasks or send notifications. Errors inside add-ons appear with their name in the error log (area “Add-ons”). Upload your own add-ons for testing as a ZIP under Settings → Add-ons.",
+    "For developers: a fixed interface to the core (pinnAddon.api in the browser, pinn-schnittstelle.js on the server) with events like “task done” or “item ticked off” (interface 12).",
+    "Small fixes: for birthdays today “Hide” shone through and covered “Today”. The finance symbol now shows the chosen currency in its circle. Switches and blinds from Home Assistant have their symbol.",
+    "1.192.1: A ZIP can now also update or repair an installed add-on. pinn. compares first and shows what changes. The version before is kept as a backup; “Back to version …” switches back. Add-ons from GitHub stay connected to GitHub."
+  ]},
   "1.191": {"t": "Baby: bath, activities, milestones, warnings and nursery", "p": [
     "Baby 1.2.0: new tabs “Bath”, “Activities” and “Milestones”. Log a bath with one tap (full bath, sponge bath, wipe down, with soap or shampoo), activities with a timer or added afterwards, milestones with suggestions and the age of the child. All three can be switched on and off per child.",
     "Baby 1.2.0: the tab “Medicine” now has doses: name, dose, unit and a minimum time between doses. “Dose” logs the same medicine again with one tap and shows the earliest time for the next dose. The time only reminds, it never blocks anything.",

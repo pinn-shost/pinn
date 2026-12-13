@@ -597,6 +597,7 @@ function updateThemeColorMeta() {
 }
 
 function setDarkMode(on) {
+  if (typeof paEmit === 'function') paEmit('theme.changed', { dark: !!on });   // event for add-ons (since 1.192.0)
   document.documentElement.classList.toggle('dark', on);
   updateThemeColorMeta();
   savePersonalDesign();

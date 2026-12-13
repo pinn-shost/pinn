@@ -215,6 +215,15 @@ html.dark .net-check.is-home { background: rgba(233,196,106,.08); border-color: 
 .pa-dialog-text { font-size: 14px; line-height: 1.5; color: rgba(37,35,31,0.75); }
 .pa-dialog-btns { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .pa-dialog-btns .pa-btn { margin-top: 0; }
+.pa-dialog-text + .pa-dialog-text { margin-top: 10px; }
+/* lists in the dialog (permissions, add-ons built on each other – since 1.192.0) */
+.pa-dialog-list { margin: 6px 0 4px; padding-left: 1.1rem; list-style: disc; font-size: 14px; line-height: 1.5; color: rgba(37,35,31,0.85); }
+.pa-dialog-list li + li { margin-top: 2px; }
+.pa-dialog { max-height: calc(100vh - 2rem); overflow-y: auto; }
+.pa-perms { color: rgba(37,35,31,0.5); }
+.pa-zip { margin-top: 14px; padding-top: 12px; border-top: 1px dashed rgba(37,35,31,0.15); }
+html.dark .pa-dialog-list { color: rgba(237,234,226,0.85); }
+html.dark .pa-zip { border-top-color: rgba(237,234,226,0.15); }
 .pa-wait { margin: auto; display: flex; flex-direction: column; align-items: center; gap: 8px; color: rgba(37,35,31,0.55); font-size: 14px; padding: 40px 16px; }
 .pa-wait-ico { font-size: 36px; }
 html.dark .pa-row { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.10); }

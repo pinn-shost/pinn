@@ -146,6 +146,11 @@ html.dark .ov-bday-swipe .ov-bday-row { background: #2a2925; }
 .ov-bday-more { align-self: flex-start; font-size: 0.75rem; font-weight: 500; color: var(--c-pine); background: none; border: 0; padding: 0.2rem 0; cursor: pointer; }
 html.dark .ov-bday-row { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.1); }
 html.dark .ov-bday-row.is-today { background: color-mix(in srgb, var(--c-mustard) 22%, transparent); border-color: color-mix(in srgb, var(--c-mustard) 55%, transparent); }
+/* Swipe rows (since 1.192.0): the red "Hide" behind a row only shows while the row is moved or open. Before, a row with a
+   see-through background (birthday today in dark mode, its border) let "Hide" shine through over "Today". */
+.ov-bday-swipe .ov-bday-action { visibility: hidden; }
+.ov-bday-swipe.is-moving .ov-bday-action, .ov-bday-swipe.is-open .ov-bday-action, .ov-bday-swipe.is-gone .ov-bday-action { visibility: visible; }
+html.dark .ov-bday-swipe .ov-bday-row.is-today { background: color-mix(in srgb, var(--c-mustard) 22%, #2a2925); }
 html.dark .ov-bday-when { color: #EDEAE2; }
 
 .ov-set-row {

@@ -356,6 +356,8 @@ document.getElementById('saveAddEvent').addEventListener('click', async () => {
   rebuildEvents();
   renderCalendar();
   renderTasks();
+  // event for add-ons (since 1.192.0): only what the form holds, never the address of the calendar
+  if (typeof paEmit === 'function') paEmit('event.saved', { title: payload.title, date: payload.startDate, time: payload.startTime || '', endDate: payload.endDate, endTime: payload.endTime || '', allDay: !!payload.allDay, isNew: !isEditing });
   await flushOutbox();
   notifyIfQueuedOffline();
 });

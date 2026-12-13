@@ -69,6 +69,8 @@ addons/<id>/
   },
   "server": { "module": "pinn-garten.js" },
   "data": { "collections": ["garten_fotos"], "areas": [], "localStorage": ["pinn.garten."] },
+  "requires": { "zuhause": "1.0.0" },
+  "permissions": ["tasks", "push"],
   "files": []
 }
 ```
@@ -84,6 +86,14 @@ addons/<id>/
 - `client.links`: address parameters the add-on handles (`/?garten=…` from a push message or the bell).
 - `data`: what belongs to the add-on – PocketBase collections, data areas of the family data, prefixes in the browser storage. "Delete data"
   in the settings uses this list (always with a backup first).
+- `requires` (since 1.192.0): add-ons yours builds on, each with the oldest version it needs (`""` = any). pinn. loads them **before** yours and
+  leaves yours out while one of them is off, missing or too old. Switching yours on asks the admin to switch the bases on as well; switching a
+  base off asks to switch yours off too; an update that needs a newer base updates the base first. Only public add-ons of this repository,
+  no circles – `check-addons.js` checks it.
+- `permissions` (since 1.192.0): what your add-on may do through the interface of the core (3a. and 5.). The admin sees the list before switching
+  it on. Known: `tasks` (read and create tasks), `calendar` (read the calendar, add appointments), `shopping` (read and add to shopping lists),
+  `push` (send notifications), `smarthome` (use the smart home connection), `network` (talks to services on the internet – only shown).
+  A function of the interface without its permission throws an error that names it; `check-addons.js` reports a missing one.
 - `files` is written for you (see 6.).
 
 ## 3. Registering in the app
@@ -129,8 +139,57 @@ Everything you can register:
 | `provides` `{ name: fn }` | services for pinn. and other add-ons (`pinnAddon.has(name)`, `pinnAddon.call(name, …args)`; `pinnAddon.callAll(name, …args)` asks every add-on that provides the name – since pinn. 1.175.0) |
 | `outlook` `{ art, icon, color, due(date), defaultKey(), banner(key), render(body, key) }` | an extra page of the outlook |
 | `bell` `{ <type>: { view, allowed(a), text(a, h), link(a, q) } }` | bell entries the server records for the add-on |
+| `navButtons` `[{ id, icon, label(), run(), badge(), available(), kids }]` | own buttons for the menu bar at the bottom and its grid "More" (since 1.192.0): an action instead of a page, e.g. `api.ui.openShortcut('water')`. Every profile chooses them in Settings → Menu bar like a menu; `badge()` = number or `true` for a dot, `kids: false` = not for child-locked profiles. After a change of the badge call `pinnAddon.refreshNav()` |
 
-Helpful parts of pinn. you can use (they are global – the app uses classic scripts with one shared scope):
+Number or dot at the menu entry of your page (side menu and menu bar, since 1.192.0): `pinnAddon.badge('garten', 3)` – a number, a short text
+(4 characters), `true` for a dot, `0` / `''` for none.
+
+### 3a. The interface of the core (since 1.192.0, interface version 12)
+
+Instead of the global names of pinn. (below), take the fixed, versioned way in. It stays the same when the inside of pinn. changes, and it
+only offers what your manifest declares in `permissions`. Everything you get is a copy – changing it never changes the data of pinn.
+
+```js
+const api = pinnAddon.api('garten');          // once, at the top of your script
+api.user.current();                            // { id, name, memberId, familyId, admin, mainAdmin, guest, child, kidsOnly, lang }
+api.members.list();                            // [{ id, name, label, color, child, userId }]
+api.family.id(); api.family.flatShare();
+api.ui.toast(text); await api.ui.confirm({ title, text, list, ok, danger }); api.ui.modal(html, onReady); api.ui.closeModal();
+api.ui.openView('termine'); api.ui.openSettings('paSet_garten_main'); api.ui.openShortcut('water'); api.ui.icon('🌱'); api.ui.escape(text);
+api.format.money(12.5); api.format.date(iso); api.format.time(iso); api.format.relative(ms); api.format.today(); api.format.parseNumber('1,5');
+api.nav.badge(2); api.nav.refresh();
+await api.server.get('/beete');               // GET /api/pinn/garten/beete (signed in, JSON)
+await api.server.post('/beet', { name });
+api.t('garten.title');
+// with "permissions": ["tasks"]
+api.tasks.list({ open: true, mine: true }); await api.tasks.add({ title, dueDate, fromTime, toTime, notes, assignees: [memberId] | 'all' });
+await api.tasks.done(taskId, true);
+// with "calendar"
+api.calendar.calendars(); api.calendar.events({ from, to }); api.calendar.save('watering-1', payload); api.calendar.remove('watering-1');
+// with "shopping"
+api.shopping.lists(); api.shopping.items(listId); api.shopping.add({ name, qty, note, listId, important });
+// events of the core
+const stop = api.on('task.done', (task) => { … });   // stop() ends it
+```
+
+| Event | Payload | Permission |
+|---|---|---|
+| `app.ready` | – | – |
+| `view.changed` | id of the page | – |
+| `data.synced` | – (new family data) | – |
+| `theme.changed` | `{ dark }` | – |
+| `task.saved`, `task.done` | `{ id, title, notes, dueDate, fromTime, toTime, done, assignees }` | `tasks` |
+| `event.saved` | `{ title, date, time, endDate, endTime, allDay, isNew }` | `calendar` |
+| `shopping.added`, `shopping.checked` | `{ id, name, qty, listId }` / `{ id, name, done, listId }` | `shopping` |
+
+Listeners run right after the step of pinn. that caused them, never in its way. Guests and child-locked profiles cannot create anything
+through the interface (`tasks.add`, `calendar.save`, `shopping.add` throw).
+
+**Errors.** Every call of pinn. into your add-on is guarded. Since 1.192.0 an error there – and every uncaught error from one of your script
+files – is written to the error log of the app (Settings → System → Error log, area "Add-ons") with your id, version and the place
+(`view.show`, `tile water`, `on task.done` …), once per message and session.
+
+
 `tk(key, vars)` (texts), `escapeHtml`, `setView(view)`, `currentView`, `currentUser()`, `members`, `memberById`, `memberLabel`, `persistState()`,
 `apiFetch(url, opts)` (signed-in requests), `isCurrentUserGuest()`, `childLockActive()`, `finShowToast(text)`, since 1.190.0 appointments in a
 calendar of the family with an own UID `pinn-<id>-<…>` – `calWritableCalendars()`, `calAddonEventSave(uid, payload)`, `calAddonEventDelete(uid)`
@@ -197,6 +256,24 @@ cronAdd("pinnGarten", "*/10 * * * *", () => {
   (a data area of yours was saved) and `bellAfterSave(oldData, newData, ctx)` (entries for the bell). Times of reminders always in the time
   zone of the user: `require(`${__hooks}/pinn-zeit.js`).clockOfUser(profileId, familyId).wall()`.
 - After new or changed hooks pinn. restarts PocketBase by itself when the add-on is installed or updated.
+- **Interface of the core for hooks** (since 1.192.0, `pb_hooks/pinn-schnittstelle.js`) – use it instead of the inner modules of pinn.:
+
+```js
+routerAdd("GET", "/api/pinn/garten/beete", (e) => {
+    const api = require(`${__hooks}/pinn-schnittstelle.js`).forAddon("garten");
+    if (!api.isOn()) return api.off(e);
+    const u = api.user(e);                     // { id, name, familyId, memberId, role, admin, mainAdmin, guest, child, kidsOnly, lang }
+    if (!u) return api.deny(e, 401);
+    if (u.guest) return api.deny(e, 403);
+    return e.json(200, { beete: [] });
+}, $apis.requireAuth("benutzer"));
+```
+
+  `api.family(familyId)` → `{ members: [{ id, name, child, userId }], users: [{ id, name, role, memberId, guest, lang }] }`,
+  `api.clock(userId, familyId)` / `api.familyClock(familyId)` → wall clock `{ y, m, d, wd, min, iso }` in the time zone of the person,
+  `api.lang(userId)`, `api.notify(userIds, { title, text, url, tag, urgent })` and `api.notifyFamily(familyId, msg, { except, adminsOnly })`
+  (push + bell, permission `push`, the tag gets your id in front, nothing is sent while the add-on is off), `api.smarthome()` (permission
+  `smarthome`), `api.log("fehler" | "warnung" | "info", text, { familyId, userId, details })` (error log, area "Add-ons").
 
 ## 6. Rules and checks
 
@@ -223,7 +300,15 @@ script – see [`fahrzeuge/COMPATIBILITY.md`](fahrzeuge/COMPATIBILITY.md) for a 
 
 ## 8. Trying it out
 
-- Copy the files of your add-on (same paths) into a test installation of pinn., put `addon.json` there as
+- Since 1.192.0 the easiest way: **Settings → Add-ons → "Upload a private add-on (ZIP)"** (main admin, or an admin with the right for
+  updates). Zip the folder `addons/<id>/` (with `addon.json`, `pb_hooks/`, `pb_public/`); the browser unpacks it, the server checks the paths
+  and sizes like a download, never overwrites a file of pinn. or of another add-on, computes the checksums itself and restarts PocketBase when
+  hooks came with it. Since 1.192.1 the same button also **updates or repairs** an installed add-on: pinn. compares the ZIP with what is
+  installed and shows "update", "repair" (same version: only damaged or different files are written again) or "older version", with the
+  number of changed, new, dropped and unchanged files. Your data is never touched. The version before is kept as a backup – "Back to
+  version x.y" in the card switches back (and keeps the replaced one, so you can switch again). An add-on that came from GitHub stays
+  connected: a newer release on GitHub replaces the ZIP version as usual. A new add-on from a ZIP is private.
+- By hand: copy the files of your add-on (same paths) into a test installation of pinn., put `addon.json` there as
   `pb_hooks/erweiterungen/<id>.json` with `"privat": true` and restart PocketBase. The card "Add-ons" then shows it as "private" and you can
   switch it on and off. Private add-ons are never in the catalogue and are not updated from GitHub.
 - Test with the add-on on and off, as admin, guest and child profile, on the phone and the PC, and in at least one other language.
@@ -292,6 +377,19 @@ Beispiel `sicherheit` (seit 1.180.0): ganz ohne eigene Seite – eine Kachel der
 Einstellungen und eine Leiste am Familien-Dashboard, die pinn. leer bereithält (`data-addon-only`) und über `paCall('security.…')` füllen lässt –
 auch auf der Profilauswahl vor der Anmeldung; eigene Sammlung, Zeitplan und Routen, die die Smart-Home-Anbindung von pinn. nutzen.
 
+**3a. Schnittstelle zum Kern (seit 1.192.0, Schnittstelle 12)** – statt der globalen Namen von pinn. der feste, versionierte Weg:
+`const api = pinnAddon.api('<id>')` mit `user`, `members`, `family`, `ui` (toast, confirm, modal, openView, openSettings, openShortcut, icon,
+escape), `format` (money, date, time, relative, today, parseNumber), `nav` (badge, refresh), `server` (get/post auf `/api/pinn/<id>/…`), `t`, und mit
+Rechten im Manifest `tasks` (list, add, done), `calendar` (calendars, events, save, remove), `shopping` (lists, items, add) sowie
+`api.on(ereignis, fn)` für `app.ready`, `view.changed`, `data.synced`, `theme.changed`, `task.saved`/`task.done` (Recht `tasks`), `event.saved`
+(`calendar`), `shopping.added`/`shopping.checked` (`shopping`). Alles ist eine Kopie; Gäste und Kinderprofile legen darüber nichts an.
+Eigene Knöpfe für die Menüleiste unten und „Mehr“: `navButtons: [{ id, icon, label(), run(), badge(), available(), kids }]` in `register`.
+Zahl oder Punkt am eigenen Menüpunkt: `pinnAddon.badge('<id>', 3 | true | 0)`, danach ggf. `pinnAddon.refreshNav()`.
+Fehler in einem Add-on (abgesicherte Aufrufe und nicht abgefangene Fehler aus seinen Skripten) landen im Fehlerprotokoll der App, Bereich „Add-ons“.
+Manifest: `"requires": { "<add-on>": "<älteste Version>" }` = baut auf anderen Add-ons auf (pinn. lädt sie zuerst, fragt beim Einschalten, schaltet
+beim Ausschalten der Grundlage nach Rückfrage mit aus); `"permissions": ["tasks", "calendar", "shopping", "push", "smarthome", "network"]` = was das
+Add-on darf, der Admin sieht die Liste vor dem Einschalten. `check-addons.js` prüft beides.
+
 **4. Texte in 20 Sprachen** – `pb_public/i18n/<name>.<sprache>.js` mit `PINN_I18N.addKeys`, genau die Schlüssel der englischen Datei; im Code
 `tk('…')`, im HTML `data-tk`. Englisch ist Vorlage und Rückfall, Schlüssel von pinn. gewinnen – eigene Schlüssel mit der Add-on-ID beginnen.
 Mehrzahlformen je Sprache beachten; Datum mit `PINN_I18N.language.locale`, Uhrzeiten in der Zeitzone des Geräts.
@@ -299,6 +397,8 @@ Mehrzahlformen je Sprache beachten; Datum mit `PINN_I18N.language.locale`, Uhrze
 **5. Server-Teil (optional)** – Routen, Crons und Hooks in `<name>.pb.js` (keine Deklarationen auf oberster Ebene), gemeinsamer Code im Modul
 `pinn-<name>.js`. Eigene Sammlungen im eigenen `onBootstrap` anlegen (auch ausgeschaltet), Crons fragen `isOn("<id>")` und bleiben sonst ruhig.
 Routen unter `/api/pinn/<id>/…`, mit Anmelde- und Familienprüfung. Über `server.module` darf pinn. `afterAreaSave` und `bellAfterSave` aufrufen.
+Seit 1.192.0 gibt es für Hooks `require(`${__hooks}/pinn-schnittstelle.js`).forAddon("<id>")` mit `isOn`, `user(e)`, `family`, `clock`,
+`familyClock`, `lang`, `notify`/`notifyFamily` (Recht `push`), `smarthome()` (Recht `smarthome`), `log`, `deny`, `off` – Beispiel oben in Teil 5.
 
 **6. Regeln und Prüfungen** – ein Add-on ändert **nie** eine Datei von pinn. und umhüllt keine Funktion; was fehlt, zuerst als Issue oder Pull
 Request für die Schnittstelle vorschlagen. Kommentare auf Englisch. Nach **jeder** Änderung `node .github/scripts/check-addons.js --write`, dann
@@ -307,7 +407,10 @@ Request für die Schnittstelle vorschlagen. Kommentare auf Englisch. Nach **jede
 **7. Verträglichkeits-Liste** – `COMPATIBILITY.md` nennt alle Namen von pinn., die das Add-on benutzt; Beispiel:
 [`fahrzeuge/COMPATIBILITY.md`](fahrzeuge/COMPATIBILITY.md).
 
-**8. Ausprobieren** – Dateien in eine Test-Installation kopieren, `addon.json` als `pb_hooks/erweiterungen/<id>.json` mit `"privat": true` ablegen,
+**8. Ausprobieren** – seit 1.192.0 am einfachsten unter Einstellungen → Add-ons → „Privates Add-on hochladen (ZIP)“ (Ordner `addons/<id>/` zippen;
+der Server prüft wie bei einem Download und überschreibt nie Dateien von pinn. oder anderen Add-ons). Seit 1.192.1 aktualisiert oder repariert
+derselbe Knopf auch installierte Add-ons: pinn. vergleicht vorher und zeigt, was sich ändert; die vorherige Version bleibt als Sicherung („Zurück zu
+Version …“), Add-ons von GitHub bleiben mit GitHub verbunden, Daten werden nie angefasst. Von Hand: Dateien in eine Test-Installation kopieren, `addon.json` als `pb_hooks/erweiterungen/<id>.json` mit `"privat": true` ablegen,
 PocketBase neu starten: die Karte „Add-ons“ zeigt es als „privat“. Ein- und ausgeschaltet testen, als Admin, Gast und Kinderprofil, am Handy und
 am PC, in mindestens einer weiteren Sprache.
 

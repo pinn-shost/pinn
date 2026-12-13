@@ -213,6 +213,7 @@ async function toggleTaskDone(task, opts = {}) {
   queueTaskDone(task.id, newDone);
   rebuildAufgaben();
   renderTasks();
+  if (typeof paEmit === 'function') paEmit('task.done', paTaskView(aufgaben.find(x => x.id === task.id) || task));   // event for add-ons (since 1.192.0)
   // Planned shopping checked off? -> book the amounts per shop directly in Finance
   const plan = newDone ? shoppingPlanForTask(task.id) : null;
   const openPlan = !!(plan && !plan.bookedAt && !isCurrentUserGuest() && plan.listIds.some(id => getShoppingList(id)));
@@ -450,6 +451,7 @@ document.getElementById('saveTask').addEventListener('click', async () => {
   setTaskShoppingMode(false);
   rebuildAufgaben();
   renderTasks();
+  if (typeof paEmit === 'function') paEmit('task.saved', paTaskView(aufgaben.find(x => x.id === payload.id) || payload));   // event for add-ons (since 1.192.0)
   if (shoppingMode && isNew) finShowToast(tk('tasks.shoppingPlanned'));
   await flushOutbox();
   notifyIfQueuedOffline();

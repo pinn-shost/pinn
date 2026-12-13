@@ -36,6 +36,15 @@ body.nb-replace #menuToggle { display: none !important; }
   background: #D64545; color: #fff; font-size: 10px; font-weight: 600; line-height: 17px; text-align: center;
 }
 .nb-badge.hidden { display: none; }
+.nb-badge.is-dot { min-width: 9px; width: 9px; height: 9px; padding: 0; top: 7px; left: calc(50% + 9px); }
+/* number or dot of an add-on at its entry in the side menu (pinnAddon.badge, since 1.192.0; the same look as the pin board badge) */
+.pa-nav-badge {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 1.15rem; height: 1.15rem;
+  margin-left: 0.5rem; padding: 0 0.3rem; border-radius: 999px; font-size: 0.65rem; font-weight: 700;
+  background: var(--c-mustard); color: #fff; vertical-align: 1px;
+}
+.pa-nav-badge.is-dot { min-width: 0.55rem; width: 0.55rem; height: 0.55rem; padding: 0; }
+.pa-nav-badge.hidden { display: none; }
 .nb-setup {
   flex: 1 1 auto; margin: 8px 10px; display: flex; align-items: center; justify-content: center; gap: 10px; border-radius: 14px;
   border: 1px dashed color-mix(in srgb, var(--c-pine) 45%, transparent); color: var(--c-pine); font-size: 14px; font-weight: 500;

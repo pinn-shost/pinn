@@ -22,6 +22,17 @@
    ========================================================== */
 const PINN_CHANGELOG = [
   {
+    v: '1.192', datum: '11.12.2026', titel: 'pinn. öffnet sich für Add-on-Entwickler',
+    punkte: [
+      ['neu', 'Add-ons können eigene Knöpfe für die Menüleiste unten anbieten, zum Beispiel ein Kurzfenster. Du wählst sie unter Einstellungen → Menüleiste wie ein Menü, sie stehen auch unter „Mehr“. Add-ons können außerdem eine Zahl oder einen Punkt an ihren Menüpunkt setzen.'],
+      ['neu', 'Add-ons, die auf anderen Add-ons aufbauen: pinn. lädt die Grundlage zuerst und fragt beim Einschalten, ob sie mit eingeschaltet werden soll. Schaltest du eine Grundlage aus, fragt pinn., ob die darauf aufbauenden Add-ons mit ausgehen.'],
+      ['neu', 'Vor dem Einschalten zeigt pinn., was ein Add-on darf, zum Beispiel Aufgaben anlegen oder Mitteilungen senden. Fehler in Add-ons landen mit Namen im Fehlerprotokoll (Bereich „Add-ons“). Eigene Add-ons zum Ausprobieren lädst du unter Einstellungen → Add-ons als ZIP hoch.'],
+      ['info', 'Für Entwickler: feste Schnittstelle zum Kern (pinnAddon.api im Browser, pinn-schnittstelle.js auf dem Server) mit Ereignissen wie „Aufgabe erledigt“ oder „Artikel abgehakt“ (Schnittstelle 12).'],
+      ['fix', 'Kleinigkeiten: Bei Geburtstagen von heute schien „Ausblenden“ durch und überdeckte „Heute“. Das Finanz-Symbol zeigt jetzt die eingestellte Währung im Kreis. Schalter und Rollläden aus Home Assistant haben ihr Symbol.'],
+      ['neu', '1.192.1: Per ZIP lassen sich installierte Add-ons jetzt auch aktualisieren oder reparieren. pinn. vergleicht vorher und zeigt, was sich ändert. Die vorherige Version bleibt als Sicherung, mit „Zurück zu Version …“ springst du zurück. Add-ons von GitHub bleiben dabei mit GitHub verbunden.'],
+    ],
+  },
+  {
     v: '1.191', datum: '09.12.2026', titel: 'Baby: Baden, Aktivitäten, Meilensteine, Warnungen und Kinderzimmer',
     punkte: [
       ['neu', 'Baby 1.2.0: Neue Reiter „Baden“, „Aktivitäten“ und „Meilensteine“. Baden mit einem Tipp (Vollbad, Waschen, Abwischen, mit Seife oder Shampoo), Aktivitäten mit Stoppuhr oder nachtragen, Meilensteine mit Vorschlägen und dem Alter des Kindes dazu. Alle drei lassen sich je Kind ein- und ausschalten.'],

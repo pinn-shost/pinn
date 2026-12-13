@@ -224,6 +224,7 @@ function attachOverviewSwipe(box, hideFn) {
     }
     if (dir !== 'h') return;
     dx = mx;
+    wrap.classList.add('is-moving');
     row.style.transition = 'none';
     row.style.transform = `translateX(${Math.min(0, base + mx)}px)`;
   }, { passive: true });
@@ -233,6 +234,8 @@ function attachOverviewSwipe(box, hideFn) {
     row = null;
     r.style.transition = '';
     if (dir !== 'h') return;
+    // "Hide" stays visible until the row has slid back (transition .2s)
+    setTimeout(() => w.classList.remove('is-moving'), 220);
     const x = Math.min(0, base + dx);
     if (x < -w.offsetWidth * 0.55) {
       r.style.transform = `translateX(-${w.offsetWidth}px)`;

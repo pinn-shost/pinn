@@ -21,6 +21,7 @@ const ERRLOG_BEREICHE = [
   { id: 'anmeldung', key: 'errorLog.area.signIn', ico: '🔒' },
   { id: 'sicherheit', key: 'errorLog.area.security', ico: '🚨' }, // since 1.152.0: security warnings (pinn-alarm.js)
   { id: 'system', key: 'errorLog.area.system', ico: '⚙️' },
+  { id: 'addons', key: 'errorLog.area.addons', ico: '🧩' }, // since 1.192.0: errors inside add-ons (js/schnittstelle.js paReport)
 ].map(b => Object.defineProperty(b, 'label', { get() { return tk(this.key); }, enumerable: true }));
 const LS_ERRLOG_SEEN = 'pinn.protokollGesehen';
 let errLogData = null;

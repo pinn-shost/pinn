@@ -100,6 +100,7 @@ function setView(view) {
   }
   currentView = view;
   try { if (typeof paCallAll === 'function') paCallAll('view.changed', view); } catch (e) { /* add-ons: e.g. the shopping notice hides on the lists page */ }
+  if (typeof paEmit === 'function') paEmit('view.changed', view);   // event for pinnAddon.api(id).on (since 1.192.0)
   try { if (typeof nbOnView === 'function') nbOnView(); } catch (e) { /* menu bar at the bottom (js/menueleiste.js, since 1.181.0) */ }
   try { if (typeof setmOnView === 'function') setmOnView(view); } catch (e) { /* settings menu (js/einstellungsmenue.js, since 1.184.0) */ }
   try { if (typeof ztOnView === 'function') ztOnView(view); } catch (e) { /* back button (js/zuruecktaste.js, since 1.184.0) */ }

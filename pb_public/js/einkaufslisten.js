@@ -551,6 +551,7 @@ function wireShoppingRows(rootEl, recipeItems, from, to) {
       shoppingJustToggledKey = 'm:' + id;
       persistState();
       renderShoppingList();
+      if (typeof paEmit === 'function') paEmit('shopping.checked', { id: id, name: it.name, done: !it.done, listId: itemListId(it) });   // event for add-ons (since 1.192.0)
     });
   });
   rootEl.querySelectorAll('.shopping-item-row').forEach(row => {

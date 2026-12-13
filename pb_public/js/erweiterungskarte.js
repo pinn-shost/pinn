@@ -8,7 +8,12 @@
    - greyed out with data left: hint with the amount and the button "Delete data"; backups can be restored here
    After new hooks PocketBase restarts by itself: the card waits until pinn. answers again and reloads the page.
    Since 1.189.0 switching on and "Update now" show a window with a wheel and the steps (like the update of pinn.): pinn. is
-   not reachable for a moment while it restarts – the window says so and stays until the page loads anew. */
+   not reachable for a moment while it restarts – the window says so and stays until the page loads anew.
+   Since 1.192.0: before switching on, a window lists what the add-on may do (manifest "permissions") and the add-ons it builds on
+   ("requires") – they are switched on with it; switching off a base asks to switch off the add-ons built on it as well. Private
+   add-ons can be uploaded as a ZIP (unpacked here in the browser, checked again by the server). Since 1.192.1 a ZIP can also update
+   or repair an installed add-on: the server compares first (privat-pruefen), the window shows what changes; the version before
+   stays as a backup ("Back to x.y" in the row). */
 
 let paCard = null;          // last answer of the server
 let paCardBusy = '';        // id of the add-on being changed
@@ -20,6 +25,9 @@ function paCardErr(d) {
   const code = String((d && d.code) || '');
   const known = ['github', 'fehlt', 'pruefsumme', 'core', 'pfad', 'rechte', 'an'];
   if (known.indexOf(code) >= 0) return tk('addon.err.' + code);
+  // since 1.192.0 (keys written out, so the checks find them)
+  const more = { basisFehlt: 'addon.err.base', manifest: 'addon.err.manifest', gross: 'addon.err.size', keineSicherung: 'addon.err.noBackup' };
+  if (more[code]) return tk(more[code]);
   return tk('addon.err.generic', { msg: String((d && d.error) || '?') });
 }
 function paCardToast(text, isError) { try { finShowToast(text, !!isError); } catch (e) { alert(text); } }
@@ -69,17 +77,26 @@ function paCardRow(x) {
   if (x.version) meta.push(tk('addon.version', { v: x.version }));
   else if (x.katalog) meta.push(tk('addon.notInstalled') + ' · ' + tk('addon.version', { v: x.katalog }));
   if (x.privat) meta.push(tk('addon.private'));
+  const req = paCardReqList(x);
   let html = '<div class="pa-row' + (on ? '' : ' is-off') + '" data-pa-id="' + escapeHtml(x.id) + '">'
     + '<div class="pa-row-top"><span class="pa-ico">' + escapeHtml(x.icon || '🧩') + '</span>'
     + '<span class="pa-txt"><span class="pa-name">' + escapeHtml(paCardName(x)) + '</span><span class="pa-meta">' + escapeHtml(meta.join(' · ')) + '</span>'
     + (paPick(x.text) ? '<span class="pa-desc">' + escapeHtml(paPick(x.text)) + '</span>' : '') + '</span>'
     + '<label class="ov-set-switch"><input type="checkbox" data-pa-switch="' + escapeHtml(x.id) + '" aria-label="' + escapeHtml(paCardName(x)) + '"' + (on ? ' checked' : '') + dis + ' /><span class="ov-track"></span><span class="ov-knob"></span></label></div>';
   if (busy) html += '<p class="pa-note">' + escapeHtml(tk(x.installiert ? 'addon.updating' : 'addon.installing')) + '</p>';
+  // since 1.192.0: what it builds on, what builds on it, what it may do
+  if (req.length) html += '<p class="pa-note' + ((x.fehlt || []).length && on ? ' pa-warn' : '') + '">' + escapeHtml(tk('addon.needs', { list: req.join(', ') })) + '</p>';
+  if ((x.fuer || []).length) html += '<p class="pa-note">' + escapeHtml(tk('addon.usedBy', { list: x.fuer.map(paCardNameOf).join(', ') })) + '</p>';
+  if ((x.permissions || []).length) html += '<p class="pa-note pa-perms">' + escapeHtml(tk('addon.mayList', { list: x.permissions.map(paPermLabel).join(' · ') })) + '</p>';
   if (x.zuAlt) html += '<p class="pa-note pa-warn">' + escapeHtml(tk('addon.coreTooOld', { v: x.minCore })) + '</p>';
   if (x.alt) html += '<p class="pa-note pa-warn">' + escapeHtml(tk(x.privat ? 'addon.oldLocal' : 'addon.old')) + '</p>';
   if (on && !x.privat) {
     html += '<label class="pa-check"><input type="checkbox" data-pa-auto="' + escapeHtml(x.id) + '"' + (x.auto ? ' checked' : '') + (paCard.darf ? '' : ' disabled') + '><span>' + escapeHtml(tk('addon.auto')) + '</span></label>';
     if (x.neu) html += '<button type="button" class="pa-btn primary" data-pa-act="update" data-id="' + escapeHtml(x.id) + '"' + (paCard.darf && !busy ? '' : ' disabled') + '>' + escapeHtml(tk('addon.updateNow', { v: x.neu })) + '</button>';
+  }
+  // back to the version before the last update (since 1.192.1)
+  if (x.installiert && x.vorher && x.vorher.version && paCard.darf) {
+    html += '<button type="button" class="pa-link pa-undo" data-pa-act="undo" data-id="' + escapeHtml(x.id) + '"' + (busy ? ' disabled' : '') + '>↶ ' + escapeHtml(tk('addon.undo.button', { version: x.vorher.version })) + '</button>';
   }
   if (!on && x.daten && x.daten.n > 0) {
     html += '<div class="pa-data"><span>' + escapeHtml(tk('addon.data', { n: x.daten.n })) + '</span>'
@@ -101,9 +118,28 @@ function paCardRender() {
   const list = (paCard.liste || []).slice().sort((a, b) => (b.installiert && b.an) - (a.installiert && a.an) || paCardName(a).localeCompare(paCardName(b)));
   html += list.length ? '<div class="pa-list">' + list.map(paCardRow).join('') + '</div>' : '<p class="text-xs text-ink/50">' + escapeHtml(tk('addon.none')) + '</p>';
   html += '<div class="flex justify-end mt-3"><button type="button" class="pa-link" data-pa-act="check">↻ ' + escapeHtml(tk('addon.check')) + '</button></div>';
+  // private add-on from a ZIP (since 1.192.0)
+  if (paCard.darf) {
+    html += '<div class="pa-zip"><button type="button" class="pa-btn" data-pa-act="zip">⬆ ' + escapeHtml(tk('addon.zip.button')) + '</button>'
+      + '<p class="pa-note">' + escapeHtml(tk('addon.zip.hint')) + '</p>'
+      + '<input type="file" accept=".zip,application/zip" class="hidden" data-pa-zip></div>';
+  }
   el.innerHTML = html;
 }
 function paCardItem(id) { return paCard && (paCard.liste || []).find(x => x.id === id) || null; }
+function paCardNameOf(id) { const x = paCardItem(id); return x ? paCardName(x) : id; }
+// "Baby 1.2.0 or newer" for every add-on in "requires"
+function paCardReqList(x) {
+  const r = x && x.requires && typeof x.requires === 'object' ? x.requires : {};
+  return Object.keys(r).map(id => r[id] ? tk('addon.versionMin', { name: paCardNameOf(id), v: r[id] }) : paCardNameOf(id));
+}
+// Names of a list of the server ({ id, name, min } – code "abhaengig"/"gebraucht")
+function paCardListNames(list) {
+  return (Array.isArray(list) ? list : []).map(d => {
+    const name = paPick(d.name) || paCardNameOf(d.id);
+    return d.min ? tk('addon.versionMin', { name: name, v: d.min }) : name;
+  });
+}
 
 async function paCardPost(path, body) {
   const res = await apiFetch('/api/pinn/erweiterungen/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -179,12 +215,56 @@ async function paCardSwitch(id, on, input) {
     await paCardAfter(null);
     return;
   }
+  // since 1.192.0: permissions and bases first (window), add-ons built on it when switching off
+  let mit = false;
+  if (on) {
+    const perms = (x.permissions || []).map(paPermLabel);
+    const r = x.requires || {};
+    const deps = (x.fehlt || []).map(d => r[d] ? tk('addon.versionMin', { name: paCardNameOf(d), v: r[d] }) : paCardNameOf(d));
+    if (perms.length || deps.length) {
+      const ok = await paCardAsk({
+        title: tk('addon.onTitle', { name: paCardName(x) }),
+        sections: [perms.length ? { text: tk('addon.permsText'), list: perms } : null, deps.length ? { text: tk('addon.needsText'), list: deps } : null].filter(Boolean),
+        buttons: [{ v: 'on', label: tk('addon.onConfirm'), primary: true }],
+      });
+      if (ok !== 'on') { if (input) input.checked = false; return; }
+      mit = deps.length > 0;
+    }
+  } else if ((x.fuer || []).length) {
+    const ok = await paCardAsk({
+      title: tk('addon.offDepsTitle', { name: paCardName(x) }),
+      sections: [{ text: tk('addon.offDepsText'), list: x.fuer.map(paCardNameOf) }],
+      buttons: [{ v: 'off', label: tk('addon.offConfirm'), danger: true }],
+    });
+    if (ok !== 'off') { if (input) input.checked = true; return; }
+    mit = true;
+  }
   paCardBusy = id; paCardRender();
   if (on) paLoadOpen(paCardName(x), false);
-  let d = null;
-  try { d = await paCardPost('schalten', { id: id, an: !!on }); } catch (e) { paLoadClose(); paCardToast(paCardErr(e), true); }
+  const d = await paCardPostDeps('schalten', { id: id, an: !!on, mit: mit }, x, on);
   paCardBusy = '';
   await paCardAfter(d);
+}
+// Post; the server still says "needs other add-ons" / "others build on it" (list changed meanwhile): ask once and send again with "mit": true
+async function paCardPostDeps(path, body, x, on) {
+  try { return await paCardPost(path, body); } catch (e) {
+    const code = String((e && e.code) || '');
+    if ((code === 'abhaengig' || code === 'gebraucht') && !body.mit) {
+      paLoadClose();
+      const off = code === 'gebraucht';
+      const ok = await paCardAsk({
+        title: tk(off ? 'addon.offDepsTitle' : 'addon.onTitle', { name: paCardName(x) }),
+        sections: [{ text: tk(off ? 'addon.offDepsText' : 'addon.needsText'), list: paCardListNames(e.liste) }],
+        buttons: [{ v: 'go', label: tk(off ? 'addon.offConfirm' : 'addon.onConfirm'), primary: !off, danger: off }],
+      });
+      if (ok !== 'go') return null;
+      if (on) paLoadOpen(paCardName(x), path === 'aktualisieren');
+      return paCardPostDeps(path, Object.assign({}, body, { mit: true }), x, on);
+    }
+    paLoadClose();
+    paCardToast(paCardErr(e), true);
+    return null;
+  }
 }
 async function paCardDelete(id) {
   const x = paCardItem(id);
@@ -212,8 +292,7 @@ async function paCardUpdate(id) {
   const x = paCardItem(id);
   paCardBusy = id; paCardRender();
   paLoadOpen(x ? paCardName(x) : id, true);
-  let d = null;
-  try { d = await paCardPost('aktualisieren', { id: id }); } catch (e) { paLoadClose(); paCardToast(paCardErr(e), true); }
+  const d = await paCardPostDeps('aktualisieren', { id: id }, x || { id: id }, true);
   paCardBusy = '';
   await paCardAfter(d);
 }
@@ -223,11 +302,14 @@ function paCardClick(e) {
   const act = b.dataset.paAct, id = b.dataset.id || '';
   if (act === 'check') paCardLoad(true);
   else if (act === 'update') paCardUpdate(id);
+  else if (act === 'undo') paCardUndo(id);
   else if (act === 'delete') paCardDelete(id);
   else if (act === 'restore') paCardRestore(id, b.dataset.file || '');
+  else if (act === 'zip') { const f = paCardEl() && paCardEl().querySelector('[data-pa-zip]'); if (f) { f.value = ''; f.click(); } }
 }
 async function paCardChange(e) {
   const t = e.target;
+  if (t.matches && t.matches('[data-pa-zip]')) { if (t.files && t.files[0]) paCardZip(t.files[0]); return; }
   if (t.dataset.paSwitch) { paCardSwitch(t.dataset.paSwitch, t.checked, t); return; }
   if (t.dataset.paAuto) {
     try { await paCardPost('auto', { id: t.dataset.paAuto, an: t.checked }); } catch (err) { t.checked = !t.checked; paCardToast(paCardErr(err), true); }
@@ -242,7 +324,19 @@ function paCardAsk(o) {
     wrap.innerHTML = '<div class="pa-dialog" role="dialog" aria-modal="true"><h3></h3><p class="pa-dialog-text"></p><div class="pa-dialog-btns"></div></div>';
     wrap.querySelector('h3').textContent = o.title || '';
     wrap.querySelector('.pa-dialog-text').textContent = o.text || '';
+    if (!o.text) wrap.querySelector('.pa-dialog-text').remove();
+    // since 1.192.0: blocks of a sentence and a list (permissions, add-ons) – only plain text
+    const blocks = (o.sections || []).concat(o.list ? [{ text: '', list: o.list }] : []);
     const btns = wrap.querySelector('.pa-dialog-btns');
+    blocks.forEach(b => {
+      if (b.text) { const p = document.createElement('p'); p.className = 'pa-dialog-text'; p.textContent = b.text; btns.parentNode.insertBefore(p, btns); }
+      if (Array.isArray(b.list) && b.list.length) {
+        const ul = document.createElement('ul');
+        ul.className = 'pa-dialog-list';
+        b.list.forEach(t => { const li = document.createElement('li'); li.textContent = String(t); ul.appendChild(li); });
+        btns.parentNode.insertBefore(ul, btns);
+      }
+    });
     const done = (v) => { wrap.remove(); resolve(v); };
     const cancel = document.createElement('button');
     cancel.type = 'button';
@@ -264,6 +358,107 @@ function paCardAsk(o) {
     const first = btns.querySelector('.primary') || btns.lastChild;
     if (first) setTimeout(() => first.focus(), 30);
   });
+}
+
+/* ---------- private add-on from a ZIP (since 1.192.0) ----------
+   The browser unpacks the ZIP (central directory + DecompressionStream "deflate-raw", no library): addon.json at the top or in
+   one folder, plus the files under pb_hooks/ and pb_public/. Only these paths and text files go to the server. */
+async function paZipRead(file) {
+  if (file.size > 20 * 1024 * 1024) throw new Error('size');
+  const buf = new Uint8Array(await file.arrayBuffer());
+  const dv = new DataView(buf.buffer);
+  let eocd = -1;
+  for (let i = buf.length - 22; i >= Math.max(0, buf.length - 65557); i--) { if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; } }
+  if (eocd < 0) throw new Error('zip');
+  const count = dv.getUint16(eocd + 10, true);
+  let p = dv.getUint32(eocd + 16, true);
+  const dec = new TextDecoder('utf-8', { fatal: true });
+  const out = [];
+  for (let n = 0; n < count && n < 400; n++) {
+    if (dv.getUint32(p, true) !== 0x02014b50) throw new Error('zip');
+    const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true), usize = dv.getUint32(p + 24, true);
+    const nlen = dv.getUint16(p + 28, true), elen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
+    const name = new TextDecoder().decode(buf.subarray(p + 46, p + 46 + nlen));
+    p += 46 + nlen + elen + clen;
+    if (name.endsWith('/') || /(^|\/)(__MACOSX|\.)/.test(name) || usize > 3 * 1024 * 1024) continue;
+    if (dv.getUint32(off, true) !== 0x04034b50) throw new Error('zip');
+    const start = off + 30 + dv.getUint16(off + 26, true) + dv.getUint16(off + 28, true);
+    const raw = buf.subarray(start, start + csize);
+    let data;
+    if (method === 0) data = raw;
+    else if (method === 8) {
+      if (typeof DecompressionStream !== 'function') throw new Error('unsupported');
+      const ds = new DecompressionStream('deflate-raw');
+      data = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(ds)).arrayBuffer());
+    } else continue;
+    let text;
+    try { text = dec.decode(data); } catch (e) { continue; }   // not text: never sent
+    out.push({ name: name, text: text });
+  }
+  return out;
+}
+async function paCardZip(file) {
+  let entries;
+  try { entries = await paZipRead(file); } catch (e) {
+    paCardToast(tk(e && e.message === 'unsupported' ? 'addon.zip.unsupported' : e && e.message === 'size' ? 'addon.err.size' : 'addon.zip.bad'), true);
+    return;
+  }
+  // addon.json at the top or in exactly one folder ("garten/addon.json", "addons/garten/addon.json")
+  const manEntry = entries.filter(x => /(^|\/)addon\.json$/.test(x.name)).sort((a, b) => a.name.length - b.name.length)[0];
+  let man = null;
+  try { man = manEntry ? JSON.parse(manEntry.text) : null; } catch (e) { man = null; }
+  if (!man || !/^[a-z][a-z0-9]{1,23}$/.test(String(man.id || ''))) { paCardToast(tk('addon.zip.bad'), true); return; }
+  const root = manEntry.name.slice(0, manEntry.name.length - 'addon.json'.length);
+  const files = entries.filter(x => x.name.indexOf(root) === 0).map(x => ({ path: x.name.slice(root.length), text: x.text }))
+    .filter(x => /^pb_hooks\/[a-z0-9][a-z0-9._-]*\.js$/.test(x.path) || /^pb_public\/(js|css|i18n|img)\/[a-z0-9][a-z0-9._-]*\.(js|css|json|svg)$/.test(x.path));
+  if (!files.length) { paCardToast(tk('addon.zip.bad'), true); return; }
+  const name = paPick(man.name) || man.id;
+  // since 1.192.1: the server compares the ZIP with what is installed first (new / update / repair / older version)
+  let plan = null;
+  try { plan = await paCardPost('privat-pruefen', { manifest: man, files: files }); } catch (e) { paCardToast(paCardErr(e), true); return; }
+  const perms = (plan.permissions || []).map(paPermLabel);
+  const c = plan.aenderung || {};
+  const vars = { name: name, version: plan.version || '', from: plan.installiert || '', to: plan.version || '' };
+  if (plan.art === 'reparatur' && !c.geaendert && !c.neu && !c.weg) { paCardToast(tk('addon.zip.nothing', vars)); return; }
+  const kind = { neu: ['addon.zip.title', 'addon.zip.confirm'], update: ['addon.zip.updateTitle', 'addon.zip.update'],
+    reparatur: ['addon.zip.repairTitle', 'addon.zip.repair'], aelter: ['addon.zip.olderTitle', 'addon.zip.older'] }[plan.art] || ['addon.zip.title', 'addon.zip.confirm'];
+  const lines = [];
+  if (plan.art === 'neu') lines.push({ text: tk('addon.zip.text', { n: files.length }) });
+  else {
+    lines.push({ text: tk('addon.zip.counts', { changed: c.geaendert || 0, added: c.neu || 0, removed: c.weg || 0, same: c.gleich || 0 }) });
+    lines.push({ text: tk('addon.zip.dataKept') });
+    if (plan.art === 'aelter') lines.push({ text: tk('addon.zip.olderWarn') });
+    if (plan.art !== 'reparatur') lines.push({ text: tk('addon.zip.backupNote', { version: plan.installiert }) });
+    lines.push({ text: tk(plan.github ? 'addon.zip.github' : 'addon.zip.private') });
+  }
+  if (perms.length) lines.push({ text: tk('addon.permsText'), list: perms });
+  const ok = await paCardAsk({
+    title: tk(kind[0], vars), sections: lines,
+    buttons: [{ v: 'up', label: tk(kind[1]), primary: plan.art !== 'aelter', danger: plan.art === 'aelter' }],
+  });
+  if (ok !== 'up') return;
+  paCardBusy = man.id; paCardRender();
+  paLoadOpen(name, plan.art !== 'neu');
+  const d = await paCardPostDeps('privat', { manifest: man, files: files }, { id: man.id, name: man.name }, true);
+  paCardBusy = '';
+  if (d && d.ok && !d.neustart) paCardToast(tk(plan.art === 'reparatur' ? 'addon.zip.repaired' : 'addon.zip.done', vars));
+  await paCardAfter(d);
+}
+// Back to the version before the last update (since 1.192.1) – the replaced version stays as the backup
+async function paCardUndo(id) {
+  const x = paCardItem(id);
+  if (!x || !x.vorher) return;
+  const vars = { name: paCardName(x), version: x.vorher.version, current: x.version || '' };
+  const ok = await paCardAsk({ title: tk('addon.undo.title', vars), text: tk('addon.undo.text', vars),
+    buttons: [{ v: 'go', label: tk('addon.undo.confirm'), primary: true }] });
+  if (ok !== 'go') return;
+  paCardBusy = id; paCardRender();
+  paLoadOpen(paCardName(x), true);
+  let d = null;
+  try { d = await paCardPost('zurueck', { id: id }); } catch (e) { paLoadClose(); paCardToast(paCardErr(e), true); }
+  paCardBusy = '';
+  if (d && d.ok && !d.neustart) paCardToast(tk('addon.undo.done', vars));
+  await paCardAfter(d);
 }
 
 // PocketBase restarts for new hooks: wait until it answers again, then load the page anew (once)

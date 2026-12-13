@@ -8,7 +8,9 @@
    bottom edge get extra space at their end (class nb-pad), so the bar never hides the last entry. Hidden while the keyboard or the side
    menu is open. Guests (no settings), kids'-page-only profiles and the dashboard's profile choice (nobody signed in) get no bar.
    Menus come from the side menu itself (order, add-ons, rights): what the side menu hides, the bar hides as well. Numbers next to a menu
-   entry in the side menu (e.g. unread chats) are mirrored. */
+   entry in the side menu (e.g. unread chats) are mirrored.
+   Since 1.192.0 add-ons can offer own buttons (navButtons, js/schnittstelle.js): an action instead of a page, e.g. a quick window.
+   They are chosen like menus (id "b_<add-on>_<button>"), show their own number (badge()) and stand in "More" after the menus. */
 
 const NB_MIN = 3;
 const NB_MAX = 5;
@@ -22,11 +24,15 @@ let nbPadTimer = 0;
 let nbBadgeObserver = null;
 
 /* ---------- Stored values (personal design) ---------- */
+// a page ("aufgaben", "garten") or a button of an add-on ("b_garten_water", since 1.192.0)
+function nbIdOk(id) { return /^[a-z][a-z0-9_]{1,23}$/.test(id) || /^b_[a-z][a-z0-9]{1,23}_[a-z][a-z0-9]{0,20}$/.test(id); }
+function nbIsBtn(id) { return String(id || '').indexOf('b_') === 0; }
+function nbButtons() { try { return typeof paNavButtons === 'function' ? paNavButtons() : []; } catch (e) { return []; } }
 function nbApplyPrefs(w) {
   w = w || {};
   const bool = (k, fb) => typeof w[k] === 'boolean' ? w[k] : fb;
   const items = Array.isArray(w.nbItems)
-    ? w.nbItems.filter((id, i, a) => typeof id === 'string' && /^[a-z][a-z0-9_]{1,23}$/.test(id) && a.indexOf(id) === i).slice(0, NB_MAX)
+    ? w.nbItems.filter((id, i, a) => typeof id === 'string' && nbIdOk(id) && a.indexOf(id) === i).slice(0, NB_MAX)
     : [];
   nbPrefs = {
     on: bool('nbOn', true),
@@ -79,7 +85,7 @@ function nbConfigured() { return nbPrefs.set && nbPrefs.items.length >= nbMinMen
 function nbReplacing() { return nbActive() && nbPrefs.mode === 'replace' && nbConfigured(); }
 
 function nbTab(id) {
-  const t = (typeof ALL_MENU_TABS !== 'undefined' ? ALL_MENU_TABS : []).find(x => x.id === id);
+  const t = nbIsBtn(id) ? nbButtons().find(x => x.id === id) : (typeof ALL_MENU_TABS !== 'undefined' ? ALL_MENU_TABS : []).find(x => x.id === id);
   if (t) nbRememberName(t);
   return t;
 }
@@ -124,7 +130,7 @@ function nbViewOk(id) {
   } catch (e) { return false; }
 }
 function nbShownItems() {
-  const ok = nbMenus().map(t => t.id);
+  const ok = nbMenus().map(t => t.id).concat(nbButtons().map(b => b.id));
   return nbPrefs.items.filter(id => ok.includes(id)).slice(0, nbMaxMenus()).map(nbTab);
 }
 
@@ -181,6 +187,10 @@ function nbRender() {
   } else {
     html = nbShownItems().map(t => {
       const label = nbLabel(t);
+      if (t.btn) {
+        return `<button type="button" class="nb-item nb-btn" data-nb-btn="${escapeHtml(t.id)}" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}">`
+          + `${nbIconHtml(nbIcon(t))}<span class="nb-badge hidden" aria-hidden="true"></span></button>`;
+      }
       const on = cur === t.id;
       return `<button type="button" class="nb-item${on ? ' on' : ''}" data-nb-view="${escapeHtml(t.id)}" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}"${on ? ' aria-current="page"' : ''}>`
         + `${nbIconHtml(nbIcon(t))}<span class="nb-badge hidden" aria-hidden="true"></span></button>`;
@@ -200,6 +210,8 @@ function nbRender() {
 function nbBarClick(e) {
   const item = e.target.closest('[data-nb-view]');
   if (item) { nbGo(item.dataset.nbView); return; }
+  const btn = e.target.closest('[data-nb-btn]');
+  if (btn) { nbRunBtn(btn.dataset.nbBtn); return; }
   if (e.target.closest('[data-nb-more]')) { nbOpenMore(); return; }
   if (e.target.closest('[data-nb-setup]')) nbOpenSettings();
 }
@@ -207,6 +219,12 @@ function nbGo(view) {
   nbCloseMore();
   if (typeof sidebarOpen !== 'undefined' && sidebarOpen && typeof setSidebar === 'function') setSidebar(false);
   if (typeof setView === 'function') setView(view);
+}
+// A button of an add-on: its action (the page stays as it is)
+function nbRunBtn(id) {
+  nbCloseMore();
+  if (typeof sidebarOpen !== 'undefined' && sidebarOpen && typeof setSidebar === 'function') setSidebar(false);
+  if (typeof paNavButtonRun === 'function') paNavButtonRun(id);
 }
 // Called by setView (js/ansichten.js): mark the open menu, bring the bar back, look for new scroll areas
 function nbOnView() {
@@ -239,8 +257,20 @@ function nbSyncBadges() {
     const src = document.querySelector('#sidebarScroll > .nav-item[data-view="' + b.dataset.nbView + '"] .pw-nav-badge');
     const el = b.querySelector('.nb-badge');
     if (!el) return;
-    const text = src && !src.classList.contains('hidden') ? src.textContent.trim() : '';
-    el.textContent = text;
+    const dot = !!(src && !src.classList.contains('hidden') && src.classList.contains('is-dot'));
+    const text = src && !src.classList.contains('hidden') ? (dot ? '•' : src.textContent.trim()) : '';
+    el.textContent = dot ? '' : text;
+    el.classList.toggle('is-dot', dot);
+    el.classList.toggle('hidden', !text);
+  });
+  // buttons of add-ons bring their own number (badge(), since 1.192.0)
+  bar.querySelectorAll('[data-nb-btn]').forEach(b => {
+    const el = b.querySelector('.nb-badge');
+    if (!el) return;
+    const text = typeof paNavButtonBadge === 'function' ? paNavButtonBadge(b.dataset.nbBtn) : '';
+    const dot = text === '•';
+    el.textContent = dot ? '' : text;
+    el.classList.toggle('is-dot', dot);
     el.classList.toggle('hidden', !text);
   });
 }
@@ -361,6 +391,8 @@ function nbOpenMore() {
       if (e.target === ov || e.target.closest('[data-nb-close]')) { nbCloseMore(); return; }
       const v = e.target.closest('[data-nb-go]');
       if (v) { nbGo(v.dataset.nbGo); return; }
+      const b = e.target.closest('[data-nb-btn]');
+      if (b) { nbRunBtn(b.dataset.nbBtn); return; }
       if (e.target.closest('[data-nb-search]')) {
         nbCloseMore();
         const btn = document.getElementById('globalSearchBtn');
@@ -372,7 +404,8 @@ function nbOpenMore() {
   const cur = nbCurrentView();
   const tile = (attr, icon, label, on) => `<button type="button" class="nb-tile${on ? ' on' : ''}" ${attr}>`
     + `<span class="nb-tile-ico">${icon}</span><span class="nb-tile-label">${escapeHtml(label)}</span></button>`;
-  const menus = nbMenus().map(t => tile(`data-nb-go="${escapeHtml(t.id)}"`, nbIconHtml(nbIcon(t)), nbLabel(t), cur === t.id)).join('');
+  const menus = nbMenus().map(t => tile(`data-nb-go="${escapeHtml(t.id)}"`, nbIconHtml(nbIcon(t)), nbLabel(t), cur === t.id)).join('')
+    + nbButtons().map(b => tile(`data-nb-btn="${escapeHtml(b.id)}"`, nbIconHtml(nbIcon(b)), nbLabel(b), false)).join('');
   const extra = tile('data-nb-go="einstellungen"', nbIconHtml('⚙️'), tk('nav.settings'), cur === 'einstellungen')
     + tile('data-nb-search', NB_SVG_SEARCH, tk('nav.search'), false);
   ov.innerHTML = `<div class="hp-sheet nb-sheet" role="dialog" aria-modal="true" aria-label="${escapeHtml(tk('navbar.moreTitle'))}">
@@ -402,7 +435,8 @@ function nbRenderSettings() {
   if (acc) acc.classList.toggle('hidden', !nbAllowed());
   const p = nbPrefs;
   const menus = nbMenus();
-  const okIds = menus.map(t => t.id);
+  const buttons = nbButtons();
+  const okIds = menus.map(t => t.id).concat(buttons.map(b => b.id));
   const chosen = p.items.map(nbKnownTab);
   const max = nbMaxMenus();
   const min = nbMinMenus();
@@ -423,8 +457,10 @@ function nbRenderSettings() {
   const more = p.mode === 'replace' ? `<div class="nb-set-row is-fixed">
       <span class="nb-set-ico">${NB_SVG_MORE}</span><span class="nb-set-label">${escapeHtml(tk('navbar.more'))}</span>
       <span class="nb-set-note">${escapeHtml(tk('navbar.moreFixed'))}</span></div>` : '';
-  const free = menus.filter(t => !p.items.includes(t.id)).map(t => `<button type="button" class="nb-add" data-nb-add="${escapeHtml(t.id)}" ${full ? 'disabled' : ''}>
-      <span class="nb-set-ico">${nbIconHtml(nbIcon(t))}</span><span>${escapeHtml(nbLabel(t))}</span><span class="nb-add-plus" aria-hidden="true">+</span></button>`).join('');
+  const addBtn = (t) => `<button type="button" class="nb-add" data-nb-add="${escapeHtml(t.id)}" ${full ? 'disabled' : ''}>
+      <span class="nb-set-ico">${nbIconHtml(nbIcon(t))}</span><span>${escapeHtml(nbLabel(t))}</span><span class="nb-add-plus" aria-hidden="true">+</span></button>`;
+  const free = menus.filter(t => !p.items.includes(t.id)).map(addBtn).join('');
+  const freeBtns = buttons.filter(b => !p.items.includes(b.id)).map(addBtn).join('');
   const deviceOffHint = p.on && !nbDeviceOn() ? `<p class="nb-set-hint nb-warn">${escapeHtml(tk('navbar.deviceOff'))}</p>` : '';
   box.innerHTML = `
     <label class="nb-set-main">
@@ -444,6 +480,7 @@ function nbRenderSettings() {
       ${more}
       ${p.items.length < min ? `<p class="nb-set-hint nb-warn">${escapeHtml(tk('navbar.min', { n: min }))}</p>` : ''}
       ${free ? `<p class="nb-set-h">${escapeHtml(tk('navbar.available'))}</p>${full ? `<p class="nb-set-hint">${escapeHtml(tk('navbar.full'))}</p>` : ''}<div class="nb-add-list">${free}</div>` : ''}
+      ${freeBtns ? `<p class="nb-set-h">${escapeHtml(tk('navbar.buttons'))}</p><p class="nb-set-hint">${escapeHtml(tk('navbar.buttonsHint'))}</p><div class="nb-add-list">${freeBtns}</div>` : ''}
     </div>`;
 }
 function nbSettingsClick(e) {

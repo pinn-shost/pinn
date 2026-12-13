@@ -19,6 +19,16 @@
 // Switching off hides the add-on (the app no longer loads it, its hooks ask isOn() and stay quiet). Files and data stay.
 // Deleting the data is a step of its own, only after a second confirmation, and always makes a backup first.
 //
+// Since 1.192.0 (interface version 12):
+//   "requires": { "<add-on>": "<oldest version>" }  an add-on that builds on other add-ons. The load list puts the base first and
+//       leaves the add-on out while a base is off, missing or too old. Switching on asks (code "abhaengig") and, confirmed with
+//       "mit": true, installs/switches on the bases first; switching a base off asks (code "gebraucht") and switches the add-ons
+//       built on it off as well. An update that needs a newer base updates the base first.
+//   "permissions": ["tasks", …]  what the add-on may do through the interface of the core (pinnAddon.api / pinn-schnittstelle.js);
+//       shown to the admin before switching it on.
+//   Add-ons can be uploaded as a ZIP in Settings → Add-ons (installPrivate): same checks as a download. Since 1.192.1 also as an
+//   update or repair of an installed add-on (zipPlan first), with a backup of the version before (restorePrevious).
+//
 // Protection of existing installations: at the very first start of this version every add-on that is already there (Baby, Business,
 // installed with their own scripts before 1.171.0) is taken over switched on. Add-ons that leave the core later (CARVED below) are
 // installed automatically for every installation that already ran a version that still had the function.
@@ -36,6 +46,9 @@ const CATALOG_TTL = 6 * 3600 * 1000;
 const BOOT_KEY = "pinnAddonBoot";
 const MAX_FILE = 3 * 1024 * 1024;
 const ID_RE = /^[a-z][a-z0-9]{1,23}$/;
+const VER_RE = /^[0-9]+(\.[0-9]+){0,3}([-.][0-9A-Za-z.]{1,20})?$/;
+const PERMS = ["tasks", "calendar", "shopping", "push", "smarthome", "network"];
+const MAX_PRIVATE_TOTAL = 12 * 1024 * 1024;
 const LANGS = ["de", "en", "fr", "es", "it", "pt", "zh", "ja", "ko", "ru", "nl", "tr", "pl", "uk", "cs", "sv", "da", "nb", "fi", "hu"];
 
 // Add-ons that were part of the core until the given version ("since" = first core version without them). An installation that
@@ -247,6 +260,18 @@ function isOn(id) {
 // ---------------------------------------------------------------------------------------------
 // Manifests
 // ---------------------------------------------------------------------------------------------
+// "requires" of a manifest or the catalogue: { id: oldest version } (at most 10, never the add-on itself)
+function cleanRequires(r, self) {
+    const out = {};
+    if (!r || typeof r !== "object" || Array.isArray(r)) return out;
+    Object.keys(r).slice(0, 10).forEach(k => {
+        if (!ID_RE.test(k) || k === self) return;
+        const v = String(r[k] || "").trim().replace(/^v/, "");
+        out[k] = VER_RE.test(v) ? v.slice(0, 30) : "";
+    });
+    return out;
+}
+function cleanPerms(p) { return (Array.isArray(p) ? p : []).map(String).filter((x, i, a) => PERMS.indexOf(x) >= 0 && a.indexOf(x) === i); }
 function cleanManifest(m, id) {
     if (!m || typeof m !== "object" || m.id !== id || !ID_RE.test(id)) return null;
     const c = m.client && typeof m.client === "object" ? m.client : {};
@@ -281,6 +306,8 @@ function cleanManifest(m, id) {
             localStorage: list(m.data && m.data.localStorage, /^pinn\.[a-z0-9.]{1,40}$/),
         },
     };
+    out.requires = cleanRequires(m.requires, id);
+    out.permissions = cleanPerms(m.permissions);
     if (Array.isArray(m.legacyFiles)) out.legacyFiles = m.legacyFiles.map(String).filter(allowedPath).slice(0, 200);
     return out;
 }
@@ -392,7 +419,8 @@ function cleanCatalogEntry(x) {
     const tag = String(x.tag || "addon-" + x.id + "-" + x.version);
     if (!/^addon-[a-z][a-z0-9]{1,23}-[0-9][0-9A-Za-z.-]{0,30}$/.test(tag)) return null;
     return { id: String(x.id), version: String(x.version || "").slice(0, 30), tag: tag, minCore: String(x.minCore || "").slice(0, 30), icon: String(x.icon || "🧩").slice(0, 8),
-        name: cleanLangMap(x.name, 60), text: cleanLangMap(x.text, 300), sha256: /^[0-9a-f]{64}$/.test(String(x.sha256 || "")) ? String(x.sha256) : "" };
+        name: cleanLangMap(x.name, 60), text: cleanLangMap(x.text, 300), sha256: /^[0-9a-f]{64}$/.test(String(x.sha256 || "")) ? String(x.sha256) : "",
+        requires: cleanRequires(x.requires, String(x.id)), permissions: cleanPerms(x.permissions) };
 }
 function catalog(force) {
     const c = storeGet(CATALOG_KEY);
@@ -409,6 +437,95 @@ function catalog(force) {
     return out;
 }
 function catalogEntry(id, force) { return (catalog(force).liste || []).find(x => x.id === id) || null; }
+
+// ---------------------------------------------------------------------------------------------
+// Add-ons that build on other add-ons (since 1.192.0)
+// ---------------------------------------------------------------------------------------------
+// What the add-on needs: from its manifest, otherwise (not installed yet) from the catalogue
+function requiresOf(id) {
+    const m = readManifest(id);
+    if (m) return m.requires || {};
+    const k = catalogEntry(id, false);
+    return (k && k.requires) || {};
+}
+// State of one base: { id, min, installiert, an, version, katalog, ok }
+function depState(dep, min, st) {
+    const m = readManifest(dep);
+    const a = (st || state()).addons[dep];
+    const k = catalogEntry(dep, false);
+    const on = !!m && !(a && a.an === false);
+    const ver = m ? m.version : "";
+    return { id: dep, min: min || "", installiert: !!m, an: on, version: ver, katalog: k ? k.version : "", name: (m && m.name) || (k && k.name) || {},
+        ok: on && (!min || cmp(ver, min) >= 0) };
+}
+// Every base that is not ready, bases of bases first (a cycle is cut, the add-on itself never appears)
+function missingDeps(id, seen) {
+    seen = seen || {};
+    seen[id] = true;
+    const st = state();
+    const out = [];
+    const req = requiresOf(id);
+    Object.keys(req).forEach(dep => {
+        if (seen[dep]) return;
+        missingDeps(dep, Object.assign({}, seen)).forEach(x => { if (!out.some(y => y.id === x.id)) out.push(x); });
+        const d = depState(dep, req[dep], st);
+        if (!d.ok && !out.some(y => y.id === dep)) out.push(d);
+    });
+    return out;
+}
+// Switched-on add-ons that build on id (directly or through another one), the farthest first
+function dependents(id) {
+    const st = state();
+    const out = [];
+    const walk = (base, depth) => {
+        if (depth > 10) return;
+        installedIds().forEach(x => {
+            if (x === id || out.indexOf(x) >= 0) return;
+            const a = st.addons[x];
+            if (a && a.an === false) return;
+            const m = readManifest(x);
+            if (!m || !m.requires || !Object.prototype.hasOwnProperty.call(m.requires, base)) return;
+            walk(x, depth + 1);
+            if (out.indexOf(x) < 0) out.push(x);
+        });
+    };
+    walk(id, 0);
+    return out;
+}
+// The bases in the order they have to come up: the bases of each base first
+function depChain(list) {
+    const chain = [];
+    list.forEach(d => {
+        missingDeps(d.id).forEach(x => { if (!chain.some(y => y.id === x.id)) chain.push(x); });
+        if (!chain.some(y => y.id === d.id)) chain.push(d);
+    });
+    return chain;
+}
+function depError(code, text, list) {
+    const e = fehler(code, text);
+    e.pinnListe = list;
+    return e;
+}
+// Bring every missing base up: install (new or too old) or switch on. Returns true when a restart is needed.
+function bringUpDeps(list) {
+    let restartNeeded = false;
+    list.forEach(d => {
+        const k = catalogEntry(d.id, true);
+        const tooOld = d.installiert && d.min && cmp(d.version, d.min) < 0;
+        if (!d.installiert || tooOld) {
+            if (!k) throw depError("basisFehlt", "Eine Grundlage fehlt im Katalog: " + d.id, [d]);
+            if (d.min && cmp(k.version, d.min) < 0) throw depError("basisFehlt", "Die Grundlage gibt es noch nicht in der nötigen Version: " + d.id + " " + d.min, [d]);
+            const r = install(d.id, { deps: true, mit: true });
+            if (r && r.neustart) restartNeeded = true;
+        } else {
+            const st = state();
+            st.addons[d.id] = Object.assign({ auto: true, version: d.version, quelle: "katalog" }, st.addons[d.id] || {}, { an: true, geaendert: nowIso() });
+            delete st.addons[d.id].ausstehend;
+            saveState(st);
+        }
+    });
+    return restartNeeded;
+}
 
 // ---------------------------------------------------------------------------------------------
 // Install / update
@@ -428,6 +545,16 @@ function install(id, opts) {
     const man = cleanManifest(raw, id);
     if (!man || man.version !== entry.version) throw fehler("manifest", "Beschreibung des Add-ons passt nicht zum Katalog.");
     if (!man.files.length) throw fehler("manifest", "Das Add-on enthält keine Dateien.");
+    // bases (since 1.192.0): a base that is only too old is updated first (it is switched on already); a missing or switched-off
+    // base needs the confirmation of the admin (mit = true) – automatic updates leave the add-on as it is then
+    let depRestart = false;
+    const stNow = state();
+    const missing = Object.keys(man.requires || {}).map(dep => depState(dep, man.requires[dep], stNow)).filter(d => !d.ok);
+    if (missing.length) {
+        const onlyOld = missing.every(d => d.an);
+        if (!onlyOld && !opts.mit) throw depError("abhaengig", "Dieses Add-on braucht weitere Add-ons.", missing);
+        depRestart = bringUpDeps(depChain(missing));
+    }
     const prev = readManifest(id);
     const st = state();
     const others = installedIds().filter(x => x !== id).map(readManifest).filter(Boolean);
@@ -443,7 +570,8 @@ function install(id, opts) {
         if (sha256(text) !== f.sha256) throw fehler("pruefsumme", "Prüfsumme stimmt nicht: " + f.path);
         loaded.push({ path: f.path, target: target, text: text });
     });
-    // everything is there and checked: write
+    // everything is there and checked: keep the installed version as the backup (since 1.192.1), then write
+    if (prev && prev.version !== man.version) saveBackup(id, prev, (st.addons[id] || {}).quelle || "katalog");
     let hooksChanged = false;
     loaded.forEach(x => {
         const before = readText(x.target);
@@ -477,8 +605,195 @@ function install(id, opts) {
     saveState(st);
     cleanMarkers(st);
     console.log("[Add-ons] \"" + id + "\" " + man.version + " installed" + (opts.auto ? " (automatic update)" : "") + ".");
+    if ((hooksChanged || depRestart) && !opts.deps) restart();
+    return { ok: true, version: man.version, neustart: hooksChanged || depRestart };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Add-on from a ZIP (Settings → Add-ons, since 1.192.0). The app unpacks the ZIP and sends the manifest and the text files;
+// the server checks them like a download (paths, size, files of pinn. and of other add-ons are never overwritten) and computes
+// the checksums itself.
+// Since 1.192.1 a ZIP can also update or repair an installed add-on:
+//   zipPlan()   compares the ZIP with what is installed – kind "neu" | "update" | "reparatur" (same version) | "aelter", and how
+//               many files are changed / new / dropped / unchanged (a damaged or missing file counts as changed). Nothing is written.
+//   installPrivate()   writes it. A new add-on from a ZIP is private (never updated from GitHub). An add-on that came from GitHub
+//               stays connected: its source stays "katalog", so a newer version on GitHub replaces the ZIP version as usual.
+//   Before a different version is written, the installed one is kept as a backup (one per add-on, also for updates from GitHub):
+//   restorePrevious() brings it back and keeps the replaced version as the new backup (switch back and forth). Data is never touched.
+// ---------------------------------------------------------------------------------------------
+const PREV_DIR = FILES_DIR + "/_vorher";
+function zipPrepare(raw, files) {
+    if (!raw || typeof raw !== "object") throw fehler("manifest", "Im ZIP fehlt die Datei addon.json.");
+    const id = String(raw.id || "");
+    if (!ID_RE.test(id)) throw fehler("manifest", "Die ID des Add-ons ist ungültig.");
+    const prev = readManifest(id);
+    // ids of former functions of pinn. only as an update of the installed add-on
+    if (!prev && (carvedEntry(id) || LEGACY[id])) throw fehler("pfad", "Diese ID gehört zu einer Funktion von pinn.");
+    const core = coreVersion();
+    if (raw.minCore && core && cmp(core, String(raw.minCore)) < 0) throw fehler("core", "Für dieses Add-on muss pinn. erst auf " + raw.minCore + " aktualisiert werden.");
+    const list = (Array.isArray(files) ? files : []).slice(0, 201);
+    if (!list.length) throw fehler("manifest", "Das Add-on enthält keine Dateien.");
+    if (list.length > 200) throw fehler("gross", "Das Add-on hat zu viele Dateien.");
+    let total = 0;
+    const seen = {};
+    const loaded = list.map(f => {
+        const rel = String((f && f.path) || "");
+        const text = String((f && f.text) || "");
+        if (!allowedPath(rel) || seen[rel]) throw fehler("pfad", "Unerlaubter Pfad: " + rel);
+        seen[rel] = true;
+        if (text.length > MAX_FILE) throw fehler("gross", "Datei ist zu groß: " + rel);
+        total += text.length;
+        return { path: rel, target: livePath(rel), text: text, sha256: sha256(text) };
+    });
+    if (total > MAX_PRIVATE_TOTAL) throw fehler("gross", "Das Add-on ist zu groß.");
+    const st = state();
+    const a = st.addons[id] || {};
+    // came from GitHub and is still in the catalogue: stays connected (source "katalog" / "bestand")
+    const linked = !!(prev && !prev.privat && (a.quelle === "katalog" || a.quelle === "bestand") && catalogEntry(id, false));
+    const man = cleanManifest(Object.assign({}, raw, { privat: !linked, files: loaded.map(f => ({ path: f.path, sha256: f.sha256 })) }), id);
+    if (!man) throw fehler("manifest", "Beschreibung des Add-ons ist fehlerhaft.");
+    if (!man.version) throw fehler("manifest", "Im Manifest fehlt die Version.");
+    const others = installedIds().filter(x => x !== id).map(readManifest).filter(Boolean);
+    const carved = carvedEntry(id);
+    loaded.forEach(f => {
+        if (!f.target) throw fehler("pfad", "Unerlaubter Pfad: " + f.path);
+        if (others.some(o => ownsPath(o, f.path))) throw fehler("pfad", "Die Datei gehört zu einem anderen Add-on: " + f.path);
+        const wasCore = !!(carved && prev && (carved.files || []).indexOf(f.path) >= 0);
+        if (exists(f.target) && !wasCore && !ownsPath(prev, f.path) && !ownsPath(legacyManifest(id), f.path)) throw fehler("pfad", "Die Datei gehört zu pinn. und wird nicht überschrieben: " + f.path);
+    });
+    return { id: id, man: man, prev: prev, loaded: loaded, seen: seen, linked: linked, state: a };
+}
+// What the ZIP would do – shown to the admin before anything is written
+function zipPlan(raw, files) {
+    const z = zipPrepare(raw, files);
+    const prevFiles = {};
+    ((z.prev && z.prev.files) || []).forEach(f => { prevFiles[f.path] = true; });
+    const c = { geaendert: 0, neu: 0, weg: 0, gleich: 0 };
+    let hooks = !z.prev && z.loaded.some(f => f.path.indexOf("pb_hooks/") === 0);
+    z.loaded.forEach(f => {
+        if (!prevFiles[f.path]) { c.neu++; if (f.path.indexOf("pb_hooks/") === 0) hooks = true; return; }
+        if (readText(f.target) === f.text && exists(f.target)) c.gleich++;
+        else { c.geaendert++; if (f.path.indexOf("pb_hooks/") === 0) hooks = true; }
+    });
+    Object.keys(prevFiles).forEach(rel => { if (!z.seen[rel] && exists(livePath(rel) || "")) { c.weg++; if (rel.indexOf("pb_hooks/") === 0) hooks = true; } });
+    const art = !z.prev ? "neu" : cmp(z.man.version, z.prev.version) > 0 ? "update" : cmp(z.man.version, z.prev.version) < 0 ? "aelter" : "reparatur";
+    return {
+        ok: true, id: z.id, name: z.man.name, version: z.man.version, installiert: z.prev ? z.prev.version : "", art: art,
+        github: z.linked, aenderung: c, neustart: hooks, permissions: z.man.permissions || [], vorher: prevInfo(z.id),
+        fehlt: Object.keys(z.man.requires || {}).map(dep => depState(dep, z.man.requires[dep], state())).filter(d => !d.ok).map(d => d.id),
+    };
+}
+function installPrivate(raw, files, opts) {
+    opts = opts || {};
+    const z = zipPrepare(raw, files);
+    const id = z.id, man = z.man, prev = z.prev, loaded = z.loaded, seen = z.seen;
+    const missing = Object.keys(man.requires || {}).map(dep => depState(dep, man.requires[dep], state())).filter(d => !d.ok);
+    if (missing.length && !opts.mit) throw depError("abhaengig", "Dieses Add-on braucht weitere Add-ons.", missing);
+    const depRestart = missing.length ? bringUpDeps(depChain(missing)) : false;
+    // a different version replaces the installed one: keep that as the backup first (a repair keeps the existing backup)
+    if (prev && prev.version !== man.version) saveBackup(id, prev, z.state.quelle || "");
+    let hooksChanged = false;
+    loaded.forEach(x => {
+        if (readText(x.target) !== x.text || !exists(x.target)) {
+            if (x.path.indexOf("pb_hooks/") === 0) hooksChanged = true;
+            writeText(x.target, x.text, 0o644);
+        }
+        try { writeText(FILES_DIR + "/" + id + "/" + x.path, x.text, 0o644); } catch (e) { /* copy for the image only */ }
+    });
+    if (dropOldFiles(id, prev, seen)) hooksChanged = true;
+    writeJson(manifestPath(id), man);
+    try { writeJson(FILES_DIR + "/" + id + "/pb_hooks/erweiterungen/" + id + ".json", man); } catch (e) { /* copy for the image only */ }
+    const st = state();
+    const a = st.addons[id] || {};
+    st.addons[id] = z.linked
+        ? { an: true, auto: a.auto !== false, version: man.version, quelle: a.quelle, am: nowIso(), zip: true }
+        : { an: true, auto: false, version: man.version, quelle: "lokal", am: nowIso() };
+    saveState(st);
+    console.log("[Add-ons] \"" + id + "\" " + man.version + " from a ZIP (" + loaded.length + " files" + (z.linked ? ", stays connected to GitHub" : ", private") + ").");
+    const restartNeeded = depRestart || hooksChanged;
+    if (restartNeeded) restart();
+    return { ok: true, id: id, version: man.version, neustart: !!restartNeeded, github: z.linked };
+}
+// Files of the old version that the new one no longer has: out of the way (kept in the copy folder "_alt"). True = a hook went.
+function dropOldFiles(id, prev, keep) {
+    let hooks = false;
+    ((prev && prev.files) || []).map(f => f.path).concat((prev && prev.legacyFiles) || []).forEach(rel => {
+        if (keep[rel] || !allowedPath(rel)) return;
+        const p = livePath(rel);
+        if (!p || !exists(p)) return;
+        try {
+            writeText(FILES_DIR + "/_alt/" + id + "-" + stamp() + "/" + rel, readText(p), 0o644);
+            $os.remove(p);
+            if (rel.indexOf("pb_hooks/") === 0) hooks = true;
+        } catch (e) { /* stays */ }
+        try { $os.remove(FILES_DIR + "/" + id + "/" + rel); } catch (e) { /* not there */ }
+    });
+    return hooks;
+}
+// The backup of the version before: PREV_DIR/<id>/info.json { version, zeit, quelle, manifest } + dateien/<path>
+function prevInfo(id) {
+    const info = readJson(PREV_DIR + "/" + id + "/info.json");
+    return info && info.version && info.manifest ? { version: String(info.version), zeit: String(info.zeit || "") } : null;
+}
+function snapshot(id, man) {
+    return ((man && man.files) || []).map(f => {
+        const p = livePath(f.path);
+        return p && exists(p) ? { path: f.path, text: readText(p) } : null;
+    }).filter(Boolean);
+}
+function writeBackup(id, man, quelle, files) {
+    const old = readJson(PREV_DIR + "/" + id + "/info.json");
+    ((old && old.manifest && old.manifest.files) || []).forEach(f => { try { $os.remove(PREV_DIR + "/" + id + "/dateien/" + f.path); } catch (e) { /* not there */ } });
+    files.forEach(f => writeText(PREV_DIR + "/" + id + "/dateien/" + f.path, f.text, 0o644));
+    writeJson(PREV_DIR + "/" + id + "/info.json", { version: man.version, zeit: nowIso(), quelle: quelle || "", manifest: man });
+}
+function saveBackup(id, man, quelle) {
+    try { writeBackup(id, man, quelle, snapshot(id, man)); } catch (e) { console.log("[Add-ons] backup of \"" + id + "\" failed: " + e.message); }
+}
+// Back to the version before. The replaced version becomes the backup. Automatic updates of this add-on go off (otherwise the
+// next check would bring the newer version straight back); the admin can switch them on again in the card.
+function restorePrevious(id) {
+    if (!ID_RE.test(String(id || ""))) throw fehler("unbekannt", "Unbekanntes Add-on.");
+    const info = readJson(PREV_DIR + "/" + id + "/info.json");
+    const cur = readManifest(id);
+    if (!info || !info.manifest || !cur) throw fehler("keineSicherung", "Für dieses Add-on gibt es keine vorherige Version.");
+    const man = cleanManifest(info.manifest, id);
+    if (!man) throw fehler("keineSicherung", "Für dieses Add-on gibt es keine vorherige Version.");
+    const core = coreVersion();
+    if (man.minCore && core && cmp(core, man.minCore) < 0) throw fehler("core", "Für dieses Add-on muss pinn. erst auf " + man.minCore + " aktualisiert werden.");
+    const others = installedIds().filter(x => x !== id).map(readManifest).filter(Boolean);
+    const files = (man.files || []).map(f => {
+        const p = livePath(f.path);
+        if (!p) throw fehler("pfad", "Unerlaubter Pfad: " + f.path);
+        if (others.some(o => ownsPath(o, f.path))) throw fehler("pfad", "Die Datei gehört zu einem anderen Add-on: " + f.path);
+        if (exists(p) && !ownsPath(cur, f.path) && !ownsPath(man, f.path)) throw fehler("pfad", "Die Datei gehört zu pinn. und wird nicht überschrieben: " + f.path);
+        const text = readText(PREV_DIR + "/" + id + "/dateien/" + f.path);
+        if (!exists(PREV_DIR + "/" + id + "/dateien/" + f.path) || (f.sha256 && sha256(text) !== f.sha256)) throw fehler("pruefsumme", "Die Sicherung ist unvollständig: " + f.path);
+        return { path: f.path, target: p, text: text };
+    });
+    const st = state();
+    const a = st.addons[id] || {};
+    const curFiles = snapshot(id, cur);
+    let hooksChanged = false;
+    const keep = {};
+    files.forEach(x => {
+        keep[x.path] = true;
+        if (readText(x.target) !== x.text || !exists(x.target)) {
+            if (x.path.indexOf("pb_hooks/") === 0) hooksChanged = true;
+            writeText(x.target, x.text, 0o644);
+        }
+        try { writeText(FILES_DIR + "/" + id + "/" + x.path, x.text, 0o644); } catch (e) { /* copy for the image only */ }
+    });
+    if (dropOldFiles(id, cur, keep)) hooksChanged = true;
+    writeJson(manifestPath(id), man);
+    try { writeJson(FILES_DIR + "/" + id + "/pb_hooks/erweiterungen/" + id + ".json", man); } catch (e) { /* copy for the image only */ }
+    try { writeBackup(id, cur, a.quelle || "", curFiles); } catch (e) { /* the restore itself worked */ }
+    const quelle = info.quelle || a.quelle || "lokal";
+    st.addons[id] = { an: a.an !== false, auto: false, version: man.version, quelle: quelle, am: nowIso() };
+    saveState(st);
+    console.log("[Add-ons] \"" + id + "\" back to " + man.version + " (backup; " + cur.version + " kept).");
     if (hooksChanged) restart();
-    return { ok: true, version: man.version, neustart: hooksChanged };
+    return { ok: true, id: id, version: man.version, vorher: cur.version, neustart: hooksChanged };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -617,8 +932,29 @@ function restoreData(id, datei) {
 // ---------------------------------------------------------------------------------------------
 // Switches
 // ---------------------------------------------------------------------------------------------
-function setOn(id, on) {
+function setOn(id, on, opts) {
+    opts = opts || {};
     if (!ID_RE.test(String(id || ""))) throw fehler("unbekannt", "Unbekanntes Add-on.");
+    // since 1.192.0: bases first when switching on, add-ons built on it as well when switching off – only after a confirmation
+    if (on) {
+        const missing = missingDeps(id);
+        if (missing.length && !opts.mit) throw depError("abhaengig", "Dieses Add-on braucht weitere Add-ons.", missing);
+        if (missing.length) {
+            const needRestart = bringUpDeps(missing);
+            const r = readManifest(id) ? setOn(id, true, {}) : install(id, { mit: true, deps: true });
+            const restartNow = needRestart || !!(r && r.neustart);
+            if (restartNow) restart();
+            return Object.assign({}, r, { neustart: restartNow, mit: missing.map(d => d.id) });
+        }
+    } else {
+        const deps = dependents(id);
+        if (deps.length && !opts.mit) throw depError("gebraucht", "Andere Add-ons bauen auf diesem Add-on auf.", deps.map(x => depState(x, "", state())));
+        if (deps.length) {
+            const st0 = state();
+            deps.forEach(x => { st0.addons[x] = Object.assign({ auto: true, version: "", quelle: "katalog" }, st0.addons[x] || {}, { an: false, geaendert: nowIso() }); });
+            saveState(st0);
+        }
+    }
     const st = state();
     const a = st.addons[id];
     if (on && !readManifest(id)) return install(id);     // not on the server yet: download it
@@ -688,15 +1024,32 @@ function loadList() {
         geloescht[id] = { t: Number(st.geloescht[id]) || 0, ls: (m && m.data && m.data.localStorage) || [] };
     });
     const out = { core: core, liste: [], geloescht: geloescht };
+    // candidates: switched on, manifest fine, core new enough
+    const cand = {};
     installedIds().forEach(id => {
         const a = st.addons[id];
         if (a && a.an === false) return;
         const m = readManifest(id);
         if (!m || !m.client) return;
         if (m.minCore && core && cmp(core, m.minCore) < 0) return;
-        const legacy = !!(a && a.quelle === "bestand" && m.legacyFiles);
-        out.liste.push({ id: id, version: m.version, icon: m.icon, name: m.name, client: m.client, data: { localStorage: m.data.localStorage || [] }, alt: legacy });
+        cand[id] = { m: m, a: a };
     });
+    // since 1.192.0: an add-on only comes with all its bases (on, new enough) – and after them, so their scripts are there first
+    const placed = {};
+    const place = (id, path) => {
+        if (placed[id] !== undefined) return placed[id];
+        if (!cand[id] || path.indexOf(id) >= 0) return false;
+        const req = cand[id].m.requires || {};
+        const ok = Object.keys(req).every(dep => place(dep, path.concat(id)) && (!req[dep] || cmp(cand[dep].m.version, req[dep]) >= 0));
+        placed[id] = ok;
+        if (!ok) return false;
+        const m = cand[id].m, a = cand[id].a;
+        const legacy = !!(a && a.quelle === "bestand" && m.legacyFiles);
+        out.liste.push({ id: id, version: m.version, icon: m.icon, name: m.name, client: m.client, data: { localStorage: m.data.localStorage || [] }, alt: legacy,
+            requires: m.requires || {}, permissions: m.permissions || [] });
+        return true;
+    };
+    Object.keys(cand).sort().forEach(id => place(id, []));
     return out;
 }
 // Everything the card "Settings → Add-ons" shows (admins)
@@ -722,7 +1075,9 @@ function overview(e, force) {
             zuAlt: !!(k && k.minCore && core && cmp(core, k.minCore) < 0 && !installed),
             installiert: installed, an: installed && !(a && a.an === false), auto: !!(a && a.auto !== false), quelle: (a && a.quelle) || (k ? "katalog" : "lokal"),
             privat: !!(m && m.privat) || !k, alt: !!(a && a.quelle === "bestand"), ausstehend: !!(a && a.ausstehend),
-            daten: daten, sicherungen: backupList(id),
+            daten: daten, sicherungen: backupList(id), vorher: installed ? prevInfo(id) : null,
+            requires: (m && m.requires) || (k && k.requires) || {}, permissions: (m && m.permissions) || (k && k.permissions) || [],
+            fehlt: missingDeps(id).map(d => d.id), fuer: installed ? dependents(id) : [],
         };
     });
     return { core: core, betrieb: env("PINN_BETRIEB") || "", katalog: { fehler: kat.fehler || "", alt: !!kat.alt, at: kat.at || 0 }, liste: liste, neustart: restartPending() };
@@ -775,7 +1130,7 @@ function cron() {
 }
 
 module.exports = {
-    isOn, active, serverModule, modules, areaSaved, carvedCollections, ensureState, cleanMarkers, catalog, install, setOn, setAuto, deleteData, restoreData, backup, countData, loadList, overview, cron,
+    isOn, active, serverModule, modules, installPrivate, zipPlan, restorePrevious, prevInfo, missingDeps, dependents, PERMS, areaSaved, carvedCollections, ensureState, cleanMarkers, catalog, install, setOn, setAuto, deleteData, restoreData, backup, countData, loadList, overview, cron,
     restartDue, restartDone, restartPending, markBoot, readManifest, legacyManifest, installedIds, allowedPath, cleanManifest, sha256,
     LEGACY, CARVED, LANGS,
 };
