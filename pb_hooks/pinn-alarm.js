@@ -3,16 +3,16 @@
 //
 // Whenever somebody tries to get around a protection or to guess something, pinn. blocks or ignores it as before - and
 // in addition the admins get a push "🚨 Security warning" with what is known about the visitor, plus an entry in the
-// error log (area "sicherheit") with all details.
+// error log (area "security") with all details.
 //
-// Kinds (art):
-//   ipsperre       many wrong sign-ins from one address -> address locked                       (whole server)
-//   profilsperre   too many wrong passwords for one profile -> profile locked                    (its family)
-//   pinsperre      too many wrong PINs/passwords on a family dashboard -> profile locked          (its family)
-//   startpasswort  sign-in with the start password "Admin" from the internet -> refused          (profile's family)
-//   verwaltung     PocketBase administration / admin interfaces from the internet -> refused      (whole server)
-//   ortung         many location reports with unknown device IDs -> address ignored for an hour   (whole server)
-//   schluessel     many invalid access keys (dashboard, widget, smart home) from the internet     (whole server)
+// Kinds (English since 2.0.0, stage F2c; the former German kind in brackets is still accepted, e.g. from add-ons):
+//   ip_lock         (ipsperre)       many wrong sign-ins from one address -> address locked                       (whole server)
+//   profile_lock    (profilsperre)   too many wrong passwords for one profile -> profile locked                    (its family)
+//   pin_lock        (pinsperre)      too many wrong PINs/passwords on a family dashboard -> profile locked          (its family)
+//   start_password  (startpasswort)  sign-in with the start password "Admin" from the internet -> refused          (profile's family)
+//   admin_access    (verwaltung)     PocketBase administration / admin interfaces from the internet -> refused      (whole server)
+//   location        (ortung)         many location reports with unknown device IDs -> address ignored for an hour   (whole server)
+//   key             (schluessel)     many invalid access keys (dashboard, widget, smart home) from the internet     (whole server)
 //
 // Who is warned: for a family's matter the admins of that family and the main admin; for the whole server the main
 // admin and the admins of every family. Pushes of the whole server contain no family or profile names (several
@@ -25,26 +25,41 @@
 //   language, Origin/Referer, method and path, target (family/profile/dashboard device), number of attempts. For
 //   internet addresses the log names a page where the admin can look the address up himself.
 //
-// Not too many pushes: per kind, address and family at most one push per hour (RUHE_MS), on the whole server at most
-// MAX_PRO_STUNDE pushes per hour. The error log entry is always written (pinn-protokoll.js combines repeats).
+// Not too many pushes: per kind, address and family at most one push per hour (QUIET_MS), on the whole server at most
+// MAX_PER_HOUR pushes per hour. The error log entry is always written (pinn-errorlog.js combines repeats).
 
 const PREFIX = "pinnAlarm:";
-const RUHE_MS = 60 * 60 * 1000;
-const MAX_PRO_STUNDE = 20;
-const ZAEHL_PREFIX = "pinnAlarmZaehler:";
+const QUIET_MS = 60 * 60 * 1000;
+const MAX_PER_HOUR = 20;
+const COUNT_PREFIX = "pinnAlarmCount:";
 
-// German message per kind (pinn-pushtext.js translates them for the recipient)
-const SATZ = {
-    ipsperre: () => "Viele falsche Anmeldeversuche von einer Adresse – sie ist vorübergehend gesperrt.",
-    profilsperre: (o) => "Zu viele falsche Passwörter für „" + o.profil + "“. Das Profil ist vorübergehend gesperrt – die Sperre lässt sich unter Konto → Profile verwalten aufheben.",
-    pinsperre: (o) => "Zu viele falsche PINs für „" + o.profil + "“ am Familien-Dashboard – das Profil ist vorübergehend gesperrt.",
-    startpasswort: () => "Jemand hat versucht, sich aus dem Internet mit dem Start-Passwort anzumelden – abgewiesen.",
-    verwaltung: () => "Zugriffsversuche auf die PocketBase-Verwaltung aus dem Internet – abgewiesen.",
-    ortung: () => "Viele Ortungsmeldungen mit unbekannten Geräte-IDs – die Adresse wird 1 Stunde ignoriert.",
-    schluessel: () => "Viele ungültige Zugangsschlüssel (Familien-Dashboard, Widget oder Smart Home) von einer Adresse – abgewiesen.",
+// Message per kind: text key of the push (since 2.0.0 the push and the error log are English; pinn-pushtext.js writes the
+// push in the recipient's language, pinn-errorlog.js shows the entry in German for German readers)
+const SENTENCE = {
+    ip_lock: () => pushText("push.security.ipLocked"),
+    profile_lock: (o) => pushText("push.security.tooMany", { name: o.profile }),
+    pin_lock: (o) => pushText("push.security.pinLocked", { name: o.profile }),
+    start_password: () => pushText("push.security.startPassword"),
+    admin_access: () => pushText("push.security.adminAccess"),
+    location: () => pushText("push.security.locationGuess"),
+    key: () => pushText("push.security.keyGuess"),
 };
-const TITEL = "🚨 Sicherheitswarnung";
-const TITEL_PROFIL = "🔒 Anmeldung gesperrt"; // kept for the profile lock (known title since 1.140)
+// Former (German) kinds and option keys – add-ons not adapted to 2.0 still send them
+const FORMER_KINDS = { ipsperre: "ip_lock", profilsperre: "profile_lock", pinsperre: "pin_lock", startpasswort: "start_password",
+    verwaltung: "admin_access", ortung: "location", schluessel: "key" };
+const FORMER_OPTS = { familie: "family", profil: "profile", geraetName: "deviceName", anzahl: "count", auchInnen: "inside" };
+function kindOf(kind) { return FORMER_KINDS[kind] || kind; }
+function optsOf(opts) {
+    const o = Object.assign({}, opts || {});
+    Object.keys(FORMER_OPTS).forEach(f => {
+        if (o[f] === undefined) return;
+        if (o[FORMER_OPTS[f]] === undefined) o[FORMER_OPTS[f]] = o[f];
+        delete o[f];
+    });
+    return o;
+}
+function pushText(key, vals) { return require(`${__hooks}/pinn-pushtext.js`).text(key, vals); }
+function title(kind) { return kind === "profile_lock" ? pushText("push.security.locked") : pushText("push.security.alertTitle"); }
 
 function header(e, name) {
     try { return String(e.request.header.get(name) || ""); } catch (err) { return ""; }
@@ -56,157 +71,168 @@ function store() { try { return $app.store(); } catch (e) { return null; } }
 function sGet(k) { const s = store(); try { return s ? s.get(k) : null; } catch (e) { return null; } }
 function sSet(k, v) { const s = store(); try { if (s) s.set(k, v); } catch (e) { /* ignore */ } }
 
-// Everything that is known about the visitor of a request
-function besucher(e) {
-    const out = { ip: "", netz: "", aussen: true, peer: "", xff: "", agent: "", geraet: "", appGeraet: "", sprache: "", origin: "", referer: "", methode: "", pfad: "" };
+// Everything that is known about the visitor of a request (English keys since 2.0.0, stage F2c)
+function visitor(e) {
+    const out = { ip: "", network: "", outside: true, peer: "", xff: "", agent: "", device: "", appDevice: "", language: "", origin: "", referer: "", method: "", path: "" };
     if (!e) return out;
     try {
-        const n = require(`${__hooks}/pinn-netz.js`);
+        const n = require(`${__hooks}/pinn-network.js`);
         out.ip = n.clientIp(e);
-        out.netz = n.sperrSchluessel(e);
-        out.aussen = n.vonAussen(e);
+        out.network = n.lockKey(e);
+        out.outside = n.fromOutside(e);
     } catch (err) { /* keep defaults */ }
     try { out.peer = String(e.remoteIP() || ""); } catch (err) { out.peer = ""; }
     out.xff = clean(header(e, "X-Forwarded-For"), 300);
     out.agent = clean(header(e, "User-Agent"), 400);
-    try { out.geraet = require(`${__hooks}/pinn-sitzungen.js`).nameFromAgent(out.agent); } catch (err) { out.geraet = ""; }
-    let app = header(e, "X-Pinn-Geraet");
+    try { out.device = require(`${__hooks}/pinn-sessions.js`).nameFromAgent(out.agent); } catch (err) { out.device = ""; }
+    let app = require(`${__hooks}/pinn-params.js`).header(e, "X-Pinn-Device");
     try { app = decodeURIComponent(app); } catch (err) { /* leave as is */ }
-    out.appGeraet = clean(app, 100);
-    out.sprache = clean(header(e, "Accept-Language").split(",")[0], 40);
+    out.appDevice = clean(app, 100);
+    out.language = clean(header(e, "Accept-Language").split(",")[0], 40);
     out.origin = clean(header(e, "Origin"), 200);
     out.referer = clean(header(e, "Referer"), 200);
-    try { out.methode = String(e.request.method || ""); } catch (err) { out.methode = ""; }
-    try { out.pfad = clean(String(e.request.url.path || ""), 200); } catch (err) { out.pfad = ""; }
+    try { out.method = String(e.request.method || ""); } catch (err) { out.method = ""; }
+    try { out.path = clean(String(e.request.url.path || ""), 200); } catch (err) { out.path = ""; }
     return out;
 }
 
-function adresseZeile(b) {
-    const ip = b.netz && b.netz !== b.ip ? b.ip + " – " + b.netz : (b.ip || "?");
-    return "Adresse: " + ip + (b.aussen ? " (aus dem Internet)" : " (Heimnetz)");
+function addressLine(b) {
+    const ip = b.network && b.network !== b.ip ? b.ip + " – " + b.network : (b.ip || "?");
+    return pushText(b.outside ? "push.security.addrOutside" : "push.security.addrInside", { ip: ip });
 }
-function details(b, o, art) {
+function details(b, o, kind) {
     const z = [];
-    z.push("Art: " + art);
-    z.push("Zeit: " + new Date().toISOString());
-    z.push(adresseZeile(b));
-    if (b.peer && b.peer !== b.ip) z.push("Direkter Absender (Proxy): " + b.peer);
+    z.push("Kind: " + kind);
+    z.push("Time: " + new Date().toISOString());
+    z.push(addressLine(b));
+    if (b.peer && b.peer !== b.ip) z.push("Direct sender (proxy): " + b.peer);
     if (b.xff) z.push("X-Forwarded-For: " + b.xff);
-    if (b.geraet) z.push("Gerät: " + b.geraet);
-    if (b.appGeraet) z.push("Gerätename aus der App: " + b.appGeraet);
-    if (b.agent) z.push("Browser-Kennung: " + b.agent);
-    if (b.sprache) z.push("Sprache: " + b.sprache);
+    if (b.device) z.push(pushText("push.security.device", { name: b.device }));
+    if (b.appDevice) z.push("Device name from the app: " + b.appDevice);
+    if (b.agent) z.push("Browser identifier: " + b.agent);
+    if (b.language) z.push("Language: " + b.language);
     if (b.origin) z.push("Origin: " + b.origin);
     if (b.referer) z.push("Referer: " + b.referer);
-    if (b.pfad) z.push("Anfrage: " + (b.methode ? b.methode + " " : "") + b.pfad);
-    if (o.familieName) z.push("Familie: " + o.familieName);
-    if (o.profil) z.push("Profil: " + o.profil);
-    if (o.geraetName) z.push("Familien-Dashboard: " + o.geraetName);
-    if (o.anzahl) z.push("Versuche: " + o.anzahl);
+    if (b.path) z.push("Request: " + (b.method ? b.method + " " : "") + b.path);
+    if (o.familyName) z.push("Family: " + o.familyName);
+    if (o.profile) z.push("Profile: " + o.profile);
+    if (o.deviceName) z.push("Family dashboard: " + o.deviceName);
+    if (o.count) z.push(pushText("push.security.attempts", { n: o.count }));
     if (o.extra) z.push(String(o.extra));
-    if (b.aussen && b.ip) z.push("Selbst nachschlagen (öffnet eine fremde Seite): https://www.abuseipdb.com/check/" + encodeURIComponent(b.ip));
+    if (b.outside && b.ip) z.push("Look it up yourself (opens an outside page): https://www.abuseipdb.com/check/" + encodeURIComponent(b.ip));
     return z.join("\n");
 }
 
-function familieName(id) {
+function familyName(id) {
     if (!id) return "";
-    try { return $app.findRecordById("familien", id).getString("name"); } catch (e) { return ""; }
+    try { return $app.findRecordById("families", id).getString("name"); } catch (e) { return ""; }
 }
 // Admins to warn: family -> its admins + main admins; whole server -> main admins + every family admin
-function empfaenger(familie) {
+function recipients(family) {
     let recs = [];
     try {
-        recs = familie
-            ? $app.findRecordsByFilter("benutzer", "(familie = {:f} && rolle = 'admin') || rolle = 'hauptadmin'", "", 0, 0, { f: familie })
-            : $app.findRecordsByFilter("benutzer", "rolle = 'admin' || rolle = 'hauptadmin'", "", 0, 0);
+        recs = family
+            ? $app.findRecordsByFilter("profiles", "(family = {:f} && role = 'admin') || role = 'main_admin'", "", 0, 0, { f: family })
+            : $app.findRecordsByFilter("profiles", "role = 'admin' || role = 'main_admin'", "", 0, 0);
     } catch (e) { recs = []; }
     return recs.map(r => r.id);
 }
 
 // Limits for pushes: true = this push may go out (and is counted)
-function pushErlaubt(art, b, familie) {
+function pushAllowed(kind, b, family) {
     const now = Date.now();
-    const k = PREFIX + art + ":" + (b.netz || b.ip || "?") + ":" + (familie || "");
+    const k = PREFIX + kind + ":" + (b.network || b.ip || "?") + ":" + (family || "");
     const last = parseInt(String(sGet(k) || "0"), 10) || 0;
-    if (now - last < RUHE_MS) return false;
-    const h = String(sGet(PREFIX + "stunde") || "").split("|");
+    if (now - last < QUIET_MS) return false;
+    const h = String(sGet(PREFIX + "hour") || "").split("|");
     let start = parseInt(h[0], 10) || 0;
     let n = parseInt(h[1], 10) || 0;
-    if (now - start > RUHE_MS) { start = now; n = 0; }
-    if (n >= MAX_PRO_STUNDE) return false;
-    sSet(PREFIX + "stunde", start + "|" + (n + 1));
+    if (now - start > QUIET_MS) { start = now; n = 0; }
+    if (n >= MAX_PER_HOUR) return false;
+    sSet(PREFIX + "hour", start + "|" + (n + 1));
     sSet(k, String(now));
     return true;
 }
 
 // Report a security event.
 //   e     request (for the visitor details; may be null)
-//   art   kind, see the head of this file
-//   opts  { familie, profil, geraetName, anzahl, extra, url }
-function melde(e, art, opts) {
-    const o = Object.assign({}, opts || {});
-    if (!SATZ[art]) return;
-    const b = besucher(e);
-    const familie = String(o.familie || "");
-    o.familieName = familieName(familie);
-    o.profil = clean(o.profil, 60);
-    o.geraetName = clean(o.geraetName, 60);
-    const satz = SATZ[art](o);
+//   kind  see the head of this file
+//   opts  { family, profile, deviceName, count, extra, url }
+function report(e, kind, opts) {
+    kind = kindOf(kind);
+    const o = optsOf(opts);
+    if (!SENTENCE[kind]) return;
+    const b = visitor(e);
+    const family = String(o.family || "");
+    o.familyName = familyName(family);
+    o.profile = clean(o.profile, 60);
+    o.deviceName = clean(o.deviceName, 60);
+    const sentence = SENTENCE[kind](o);
 
     // 1. Error log (always)
     try {
-        require(`${__hooks}/pinn-protokoll.js`).warnung("sicherheit", satz + " " + adresseZeile(b), { familie: familie, details: details(b, o, art) });
+        require(`${__hooks}/pinn-errorlog.js`).warning("security", sentence + " " + addressLine(b), { family: family, details: details(b, o, kind) });
     } catch (err) {
-        console.log("[Sicherheit] " + satz + " " + adresseZeile(b));
+        console.log("[Security] " + sentence + " " + addressLine(b));
     }
 
     // 2. Push to the admins (limited)
-    if (!pushErlaubt(art, b, familie)) return;
-    const zeilen = [satz, adresseZeile(b)];
-    if (b.geraet) zeilen.push("Gerät: " + b.geraet);
-    if (o.anzahl) zeilen.push("Versuche: " + o.anzahl);
-    zeilen.push("Alle Angaben im Fehlerprotokoll (Sicherheit).");
+    if (!pushAllowed(kind, b, family)) return;
+    const lines = [sentence, addressLine(b)];
+    if (b.device) lines.push(pushText("push.security.device", { name: b.device }));
+    if (o.count) lines.push(pushText("push.security.attempts", { n: o.count }));
+    lines.push(pushText("push.security.seeLog"));
     let push = null;
     try { push = require(`${__hooks}/pinn-push.js`); } catch (err) { return; }
-    empfaenger(familie).forEach(id => {
+    recipients(family).forEach(id => {
         try {
             push.notifyUser(id, {
-                titel: art === "profilsperre" ? TITEL_PROFIL : TITEL,
-                text: zeilen.join("\n"),
-                url: o.url || "/?protokoll=sicherheit",
-                tag: "sicherheit-" + art + "-" + (familie || "server"),
+                title: title(kind),
+                text: lines.join("\n"),
+                url: o.url || "/?log=security",
+                tag: "security-" + kind + "-" + (family || "server"),
                 urgency: "high",
             });
         } catch (err) { /* ignore */ }
     });
 }
 
-// Count a suspicious attempt of the visitor; returns the count when it reaches "max" within "fensterMs"
-// (then the counting starts again), otherwise 0. Only counts requests from the internet unless opts.auchInnen.
-function zaehle(e, art, max, fensterMs, opts) {
+// Count a suspicious attempt of the visitor; returns the count when it reaches "max" within "windowMs"
+// (then the counting starts again), otherwise 0. Only counts requests from the internet unless opts.inside.
+function count(e, kind, max, windowMs, opts) {
+    kind = kindOf(kind);
+    const o = optsOf(opts);
     let key = "";
     try {
-        const n = require(`${__hooks}/pinn-netz.js`);
-        if (!(opts && opts.auchInnen) && !n.vonAussen(e)) return 0;
-        key = n.sperrSchluessel(e);
+        const n = require(`${__hooks}/pinn-network.js`);
+        if (!o.inside && !n.fromOutside(e)) return 0;
+        key = n.lockKey(e);
     } catch (err) { return 0; }
     if (!key) return 0;
     const now = Date.now();
-    const k = ZAEHL_PREFIX + art + ":" + key;
+    const k = COUNT_PREFIX + kind + ":" + key;
     const p = String(sGet(k) || "").split("|");
     let c = parseInt(p[0], 10) || 0;
-    let ab = parseInt(p[1], 10) || 0;
-    if (now - ab > fensterMs) { c = 0; ab = now; }
+    let since = parseInt(p[1], 10) || 0;
+    if (now - since > windowMs) { c = 0; since = now; }
     c++;
     if (c >= max) { sSet(k, "0|" + now); return c; }
-    sSet(k, c + "|" + ab);
+    sSet(k, c + "|" + since);
     return 0;
 }
 // Count and report when the limit is reached (helper for the places that only want a warning)
-function zaehleUndMelde(e, art, max, fensterMs, opts) {
-    const n = zaehle(e, art, max, fensterMs, opts);
-    if (n) melde(e, art, Object.assign({ anzahl: n }, opts || {}));
+function countAndReport(e, kind, max, windowMs, opts) {
+    const n = count(e, kind, max, windowMs, opts);
+    if (n) report(e, kind, Object.assign({ count: n }, optsOf(opts)));
     return n;
 }
 
-module.exports = { melde, zaehle, zaehleUndMelde, besucher };
+module.exports = { report, count, countAndReport, visitor };
+
+// Former German export names, kept so that add-ons written before 1.193.0 keep working (see GLOSSARY.md).
+Object.assign(module.exports, {
+    melde: module.exports.report,
+    zaehle: module.exports.count,
+    zaehleUndMelde: module.exports.countAndReport,
+    besucher: module.exports.visitor
+});

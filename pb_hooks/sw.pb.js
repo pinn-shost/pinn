@@ -34,9 +34,9 @@
 //     served by this file. Android only shows the outline of an image there - a coloured icon would
 //     appear as a white square.
 // If the browser replaces the push address, the worker registers the device again by itself
-// (pushsubscriptionchange -> /api/pinn/push/abo-erneuern).
+// (pushsubscriptionchange -> /api/pinn/push/subscription-renew).
 // The server sends an empty wake-up call; the text is fetched with the secret device address
-// (endpoint) from /api/pinn/push/abholen and then shown.
+// (endpoint) from /api/pinn/push/fetch and then shown.
 
 routerAdd("GET", "/sw.js", (e) => {
     const code = `// pinn. service worker (served by pb_hooks/sw.pb.js)
@@ -45,8 +45,9 @@ const META_URL = '/__pinn-push-endpoint';
 
 // ---------- Offline start ----------
 const SHELL_CACHE = 'pinn-app-v3'; // v3: /vendor/ instead of CDN - the old cache is dropped
-const IMG_CACHE = 'pinn-bilder-v1';
-const OWN_CACHES = [SHELL_CACHE, IMG_CACHE, META_CACHE, 'pinn-daten'];
+const IMG_CACHE = 'pinn-images-v1'; // until 2.0.0 'pinn-bilder-v1' (dropped on activation, the pictures load again)
+// 'pinn-data': calendar file for offline use (js/offline.js); 'pinn-daten' = its name until 2.0.0, kept until the app has taken it over
+const OWN_CACHES = [SHELL_CACHE, IMG_CACHE, META_CACHE, 'pinn-data', 'pinn-daten'];
 const SHELL_URL = '/';
 const STATIC_FILES = ['/manifest.json', '/apple-touch-icon.png', '/favicon-32x32.png', '/favicon-16x16.png', '/pinn-logo.png', '/pinn-badge.png'];
 // Self-hosted libraries (pb_public/vendor/) - cached at installation
@@ -232,7 +233,7 @@ async function fetchPendingMessage() {
   rememberEndpoint(sub.endpoint);
   // Short time limit: if the server is restarting right now, a notification is still shown right
   // away. Otherwise iOS unsubscribes the device when nothing appears after a wake-up call.
-  const res = await fetchWithTimeout('/api/pinn/push/abholen', {
+  const res = await fetchWithTimeout('/api/pinn/push/fetch', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ endpoint: sub.endpoint }),
@@ -241,8 +242,8 @@ async function fetchPendingMessage() {
   if (!res.ok) return null;
   const data = await res.json();
   if (data && typeof data.badge === 'number') await applyBadge(data.badge);
-  if (data && data.ersatz && data.ersatz.text) await rememberFallback(data.ersatz);
-  return data && data.nachricht ? data.nachricht : null;
+  if (data && data.fallback && data.fallback.text) await rememberFallback(data.fallback);
+  return data && data.notification ? data.notification : null;
 }
 
 // General note when no message can be fetched - in the profile's language (from the server, last
@@ -257,7 +258,7 @@ const FALLBACK_TEXT = {
 async function rememberFallback(msg) {
   try {
     const c = await caches.open(META_CACHE);
-    await c.put(FALLBACK_URL, new Response(JSON.stringify({ titel: String(msg.titel || 'pinn.'), text: String(msg.text || '') })));
+    await c.put(FALLBACK_URL, new Response(JSON.stringify({ title: String(msg.title || msg.titel || 'pinn.'), text: String(msg.text || '') })));
   } catch (e) { /* ignore */ }
 }
 async function fallbackMessage() {
@@ -269,9 +270,9 @@ async function fallbackMessage() {
   } catch (e) { m = null; }
   if (!m || !m.text) {
     const code = String((self.navigator && self.navigator.language) || 'de').slice(0, 2).toLowerCase();
-    m = { titel: 'pinn.', text: FALLBACK_TEXT[code] || FALLBACK_TEXT.de };
+    m = { title: 'pinn.', text: FALLBACK_TEXT[code] || FALLBACK_TEXT.de };
   }
-  return { titel: m.titel || 'pinn.', text: m.text, tag: 'pinn-allgemein', url: '/' };
+  return { title: m.title || m.titel || 'pinn.', text: m.text, tag: 'pinn-allgemein', url: '/' };
 }
 
 // ---------- App badge (number on the app icon) ----------
@@ -311,7 +312,7 @@ async function showNextNotificationInner(event) {
   if (!msg) {
     try { msg = await withDeadline(fallbackMessage(), 1500); } catch (e) { msg = null; }
   }
-  if (!msg) msg = { titel: 'pinn.', text: FALLBACK_TEXT.de, tag: 'pinn-allgemein', url: '/' };
+  if (!msg) msg = { title: 'pinn.', text: FALLBACK_TEXT.de, tag: 'pinn-allgemein', url: '/' };
   const sos = String(msg.tag || '').indexOf('sos-') === 0;
   const opts = {
     body: msg.text || '',
@@ -321,7 +322,8 @@ async function showNextNotificationInner(event) {
     data: { url: msg.url || '/' },
   };
   // Picture preview (chat photo, only when the family chat is not end-to-end encrypted); only Android shows it
-  if (msg.bild && String(msg.bild).indexOf('/api/pinn/chat/vorschau?') === 0) opts.image = msg.bild;
+  const picture = msg.image || msg.bild;   // "bild" until 2.0.0
+  if (picture && String(picture).indexOf('/api/pinn/chat/vorschau?') === 0) opts.image = picture;
   if (sos) {
     // Emergency call: stays until someone reacts, vibrates long and alerts again
     opts.requireInteraction = true;
@@ -331,10 +333,10 @@ async function showNextNotificationInner(event) {
     opts.timestamp = Date.now();
   }
   try {
-    await self.registration.showNotification(msg.titel || 'pinn.', opts);
+    await self.registration.showNotification(msg.title || msg.titel || 'pinn.', opts);
   } catch (e) {
     // e.g. an option the device does not support: show it once more without extras
-    await self.registration.showNotification(msg.titel || 'pinn.', { body: opts.body, tag: opts.tag, icon: opts.icon, data: opts.data });
+    await self.registration.showNotification(msg.title || msg.titel || 'pinn.', { body: opts.body, tag: opts.tag, icon: opts.icon, data: opts.data });
   }
   if (sos) await tellWindows({ type: 'pinn-sos', url: msg.url || '/' });
   // Open pinn. windows: reload the bell right away (the message is there now as well)
@@ -373,7 +375,7 @@ self.addEventListener('pushsubscriptionchange', (event) => {
     if (!neu) {
       let key = oldSub && oldSub.options ? oldSub.options.applicationServerKey : null;
       if (!key) {
-        const r = await fetchWithTimeout('/api/pinn/push/schluessel', { cache: 'no-store' }, 10000);
+        const r = await fetchWithTimeout('/api/pinn/push/key', { cache: 'no-store' }, 10000);
         const d = r.ok ? await r.json() : null;
         if (d && d.publicKey) key = b64ToBytes(d.publicKey);
       }
@@ -382,10 +384,10 @@ self.addEventListener('pushsubscriptionchange', (event) => {
     }
     if (!neu) return;
     if (alt && alt !== neu.endpoint) {
-      await fetchWithTimeout('/api/pinn/push/abo-erneuern', {
+      await fetchWithTimeout('/api/pinn/push/subscription-renew', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ alt: alt, neu: neu.endpoint }),
+        body: JSON.stringify({ old: alt, new: neu.endpoint }),
         cache: 'no-store',
       }, 10000);
     }

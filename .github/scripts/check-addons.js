@@ -6,7 +6,7 @@
                                                            rebuild addons/katalog.json (run this after changing an add-on)
 
    Every add-on lives in addons/<id>/ with its manifest addon.json and its files below pb_hooks/ and pb_public/ (the same paths
-   they get on the server). The server (pb_hooks/pinn-erweiterungen.js) downloads addons/katalog.json from the branch main, then the
+   they get on the server). The server (pb_hooks/pinn-addons.js) downloads addons/katalog.json from the branch main, then the
    manifest and every file of the tag addon-<id>-<version>, and compares the SHA-256 checksums - so the lists here must match the files
    exactly. Checked: id = folder, version, minCore, names and texts in all 20 languages, allowed paths (the same rule as the server),
    every file listed with the right checksum and no file missing from the list, the files of the page (client.js/css) are part of the
@@ -15,7 +15,7 @@
    file; every key the scripts of the add-on use (tk('…'), data-tk="…", data-tk-attr) is in the add-on's English file or in
    pb_public/i18n/en.i18n.js of pinn.; server.module is a file of the add-on; client.view.after names views ("a" or "a,b").
    Since 1.181.0 (menu bar at the bottom) also: an add-on with a page of its own (client.view) has an icon (client.view.icon or icon)
-   for which pinn. has a line symbol (SYM_MAP in pb_public/js/symbole*.js) – the menu bar and its "More" grid show menus by icon only. */
+   for which pinn. has a line symbol (SYM_MAP in pb_public/js/symbols*.js) – the menu bar and its "More" grid show menus by icon only. */
 
 'use strict';
 const fs = require('fs');
@@ -30,13 +30,13 @@ const CATALOG = path.join(DIR, 'katalog.json');
 const LANGS = ['de', 'en', 'fr', 'es', 'it', 'pt', 'zh', 'ja', 'ko', 'ru', 'nl', 'tr', 'pl', 'uk', 'cs', 'sv', 'da', 'nb', 'fi', 'hu'];
 const VERSION_RE = /^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$/;
 const vm = require('vm');
-// Emoji that have a line symbol (keys of SYM_MAP in pb_public/js/symbole*.js), without the variation selector
+// Emoji that have a line symbol (keys of SYM_MAP in pb_public/js/symbols*.js), without the variation selector
 let SYMBOL_KEYS = null;
 function symbolKeys() {
   if (SYMBOL_KEYS) return SYMBOL_KEYS;
   SYMBOL_KEYS = new Set();
   const dir = path.join(ROOT, 'pb_public', 'js');
-  fs.readdirSync(dir).filter(f => /^symbole\d*\.js$/.test(f)).forEach(f => {
+  fs.readdirSync(dir).filter(f => /^symbols\d*\.js$/.test(f)).forEach(f => {
     const src = fs.readFileSync(path.join(dir, f), 'utf8');
     const re = /(['"])([^'"\x00-\x7F][^'"]{0,30})\1\s*:/g;
     let m;
@@ -56,7 +56,7 @@ const placeholders = v => JSON.stringify(v).match(/\{[a-zA-Z0-9_]+\}/g) || [];
 const r = { error: (msg) => rep.fail('add-ons', msg) };
 
 function sha(file) { return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex'); }
-// the same rule as allowedPath() in pb_hooks/pinn-erweiterungen.js
+// the same rule as allowedPath() in pb_hooks/pinn-addons.js
 function allowed(rel) {
   if (rel.includes('..') || rel.includes('//')) return false;
   if (/^pb_hooks\/[a-z0-9][a-z0-9._-]*\.js$/.test(rel)) return true;
@@ -121,10 +121,10 @@ ids.forEach(id => {
   if (c.view) {
     const icon = String(c.view.icon || man.icon || '').replace(/\uFE0F/g, '');
     if (!icon) r.error(where + ': client.view has no icon (needed for the menu bar, since 1.181.0)');
-    else if (!symbolKeys().has(icon)) r.error(where + ': the menu icon ' + icon + ' has no line symbol in pb_public/js/symbole*.js (SYM_MAP) – choose another emoji or add one');
+    else if (!symbolKeys().has(icon)) r.error(where + ': the menu icon ' + icon + ' has no line symbol in pb_public/js/symbols*.js (SYM_MAP) – choose another emoji or add one');
   }
   if (c.view && c.view.after && !/^[a-z][a-z0-9_]{1,30}(,[a-z][a-z0-9_]{1,30}){0,4}$/.test(String(c.view.after))) r.error(where + ': client.view.after is not like "view" or "view1,view2"');
-  // server module (pinn-erweiterungen.js#serverModule)
+  // server module (pinn-addons.js#serverModule)
   if (man.server && man.server.module) {
     if (!/^pinn-[a-z0-9-]{1,40}\.js$/.test(String(man.server.module))) r.error(where + ': server.module "' + man.server.module + '" is not like pinn-<name>.js');
     else if (!list.some(f => f.path === 'pb_hooks/' + man.server.module)) r.error(where + ': server.module ' + man.server.module + ' is not a file of the add-on');

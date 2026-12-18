@@ -92,15 +92,15 @@ html.dark .dash-cnt.task { background: color-mix(in srgb, var(--c-pine) 72%, whi
 .dash-bg-preview-tile { width: 54px; height: 64px; border-radius: .7rem; background: #fff; box-shadow: 0 4px 12px rgba(0,0,0,.12); display: grid; place-items: center; }
 .dash-bg-preview-tile span { width: 28px; height: 28px; border-radius: 50%; background: #E6E1D6; }
 .dash-bg-preview.dash-on-dark .dash-bg-preview-title { color: #fff; text-shadow: 0 1px 8px rgba(0,0,0,.4); }
-.dash-bg-art-btn { font: inherit; font-size: .8rem; padding: .4rem .85rem; border-radius: 999px; border: 1px solid rgba(37,35,31,.15); background: transparent; color: inherit; cursor: pointer; }
-.dash-bg-art-btn.active { background: var(--c-pine); border-color: var(--c-pine); color: #fff; }
+.dash-bg-style-btn { font: inherit; font-size: .8rem; padding: .4rem .85rem; border-radius: 999px; border: 1px solid rgba(37,35,31,.15); background: transparent; color: inherit; cursor: pointer; }
+.dash-bg-style-btn.active { background: var(--c-pine); border-color: var(--c-pine); color: #fff; }
 .dash-bg-swatch { width: 36px; height: 36px; border-radius: 50%; border: 2px solid rgba(37,35,31,.12); cursor: pointer; padding: 0; flex-shrink: 0; }
 .dash-bg-swatch.gradient { width: 54px; border-radius: 12px; }
 .dash-bg-swatch.active { border-color: var(--c-pine); box-shadow: 0 0 0 2px var(--c-pine); }
 html.dark .dash-bg-preview { border-color: rgba(255,255,255,.1); }
 html.dark .dash-bg-preview-tile { background: #2A2825; }
 html.dark .dash-bg-preview-tile span { background: #3A3833; }
-html.dark .dash-bg-art-btn { border-color: rgba(255,255,255,.15); }
+html.dark .dash-bg-style-btn { border-color: rgba(255,255,255,.15); }
 html.dark .dash-bg-swatch { border-color: rgba(255,255,255,.15); }
 .dash-busy { position: fixed; inset: 0; z-index: 2; display: grid; place-items: center; background: color-mix(in srgb, var(--c-paper) 85%, transparent); font-size: .95rem; }
 html.dark .dash-tile { background: rgba(42,40,37,.72); border-color: rgba(255,255,255,.07); box-shadow: none; }

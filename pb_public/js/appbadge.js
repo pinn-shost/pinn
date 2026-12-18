@@ -44,7 +44,7 @@ function setAppBadgeCount(n) {
 }
 function updateAppBadge() {
   try {
-    if (!appBadgeSupported() || !aufgabenLoaded) return;
+    if (!appBadgeSupported() || !taskRecordsLoaded) return;
     const n = openTaskBadgeCount();
     if (n === null) return; // Member not loaded yet - don't clear the number by mistake
     setAppBadgeCount(n);

@@ -1,0 +1,71 @@
+/* pinn. – Household fairness, confetti and celebrations (css/celebrations.css)
+   Part of the styles that used to be inline in index.html (step 3 of splitting index.html). Plain CSS, no build
+   step: linked in the head of index.html at exactly the place where the <style> block stood, so the order of
+   the rules - and with it the look of the app - is unchanged.
+   Contents: household "who does how much?", the confetti and the animations (also used by tasks and birthdays), the
+   gate for "kids' page only" profiles and the "all tasks done" celebration. Since 1.177.0 the styles of the kids' page
+   and of stars & rewards are part of the add-on "kinder" (css/kinderseite.css).
+   Utility classes (Tailwind) live in vendor/pinn.css, not here. */
+
+/* ---------- Household: who does how much? ---------- */
+.hh-fair { background: rgba(255,255,255,.7); }
+html.dark .hh-fair { background: rgba(255,255,255,.04); }
+.hh-fair-row { display: flex; align-items: center; gap: 10px; padding: 5px 0; }
+.hh-fair-bar { height: 6px; border-radius: 99px; background: rgba(37,35,31,.07); overflow: hidden; margin-top: 4px; }
+html.dark .hh-fair-bar { background: rgba(255,255,255,.08); }
+.hh-fair-bar > span { display: block; height: 100%; border-radius: 99px; transition: width .4s ease; }
+.hh-fair-chip { padding: 3px 9px; border-radius: 999px; border: 1px solid rgba(37,35,31,.12); font-size: 11px; color: rgba(37,35,31,.6); background: transparent; cursor: pointer; }
+html.dark .hh-fair-chip { border-color: rgba(255,255,255,.12); color: rgba(255,255,255,.6); }
+.hh-fair-chip.active { background: var(--c-pine); border-color: var(--c-pine); color: #fff; }
+.hh-fair-rules { margin-top: 8px; padding-top: 8px; border-top: 1px dashed rgba(37,35,31,.1); display: flex; flex-direction: column; gap: 4px; }
+.hh-fair-rule { display: flex; align-items: baseline; gap: 8px; font-size: 12px; }
+.hh-rotate { border-radius: 10px; background: rgba(37,35,31,.04); padding: 10px 12px; }
+html.dark .hh-rotate { background: rgba(255,255,255,.05); }
+/* Addition to vendor/pinn.css: fixed height of the value row above the chart bars */
+.h-3 { height: 0.75rem; }
+
+.kid-confetti { position: fixed; z-index: 360; pointer-events: none; font-size: 24px; line-height: 1; margin: -12px 0 0 -12px; will-change: transform, opacity; }
+/* Small star on the picture in the family bar: tapping opens the kids page */
+.kid-chip-hit { position: relative; display: inline-flex; padding: 6px; margin: -6px; border-radius: 9999px; cursor: pointer; }
+.kid-chip-badge { position: absolute; right: 1px; bottom: 1px; font-size: 11px; line-height: 1; pointer-events: none; animation: kidTwinkle 2.4s ease-in-out infinite; }
+@keyframes kidBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes kidPop { 0% { transform: scale(1); } 30% { transform: scale(1.12) rotate(-3deg); } 60% { transform: scale(.95) rotate(2deg); } 100% { transform: scale(1); } }
+@keyframes kidTwinkle { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .55; transform: scale(.8); } }
+@media (prefers-reduced-motion: reduce) {
+  .kid-deco span, .kid-avatar, .kid-empty-emoji, .kid-chip-badge { animation: none !important; }
+}
+
+/* ---------- Gate for "kids' page only" profiles (js/kidsdata.js, since 1.177.0) ---------- */
+#kidGate {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 445; display: grid; place-items: center; padding: 1.5rem;
+  padding-top: calc(env(safe-area-inset-top, 0px) + 1.5rem); padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 1.5rem);
+  background: linear-gradient(180deg, #A9E0FF 0%, #D6F3FF 60%, #FFF4C2 100%);
+  font-family: 'Baloo 2', 'Inter', system-ui, sans-serif; color: #2B2340; text-align: center;
+}
+.kid-gate-box { max-width: 420px; }
+.kid-gate-icon { font-size: 84px; line-height: 1.1; display: inline-block; animation: kidBob 3.2s ease-in-out infinite; }
+.kid-gate-title { font-size: clamp(24px, 6.5vw, 32px); font-weight: 800; line-height: 1.15; margin-top: 10px; }
+.kid-gate-sub { font-size: clamp(17px, 4.4vw, 21px); font-weight: 600; opacity: .75; margin-top: 6px; }
+.kid-gate-btn {
+  margin-top: 22px; display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 999px; padding: 12px 22px;
+  background: #fff; color: #2B2340; font-family: inherit; font-size: 18px; font-weight: 800; cursor: pointer;
+  box-shadow: 0 5px 0 rgba(0,0,0,.1);
+}
+.kid-gate-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,.1); }
+@media (prefers-reduced-motion: reduce) { .kid-gate-icon { animation: none; } }
+
+/* ---------- "All tasks done" (task list) ---------- */
+.done-celebrate {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 355; display: grid; place-items: center; padding: 1.5rem;
+  background: rgba(246,243,236,.45); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+  animation: fadeIn .3s ease; transition: opacity .25s ease; cursor: pointer;
+}
+.done-celebrate.out { opacity: 0; }
+.done-celebrate-box {
+  background: #fff; border-radius: 28px; padding: 26px 32px; text-align: center; max-width: 380px;
+  box-shadow: 0 20px 50px rgba(0,0,0,.18); animation: kidPop .7s cubic-bezier(.3,1.6,.5,1);
+}
+.done-celebrate-icon { font-size: 72px; line-height: 1.1; display: inline-block; animation: doneSpin 1s cubic-bezier(.3,1.6,.5,1); }
+html.dark .done-celebrate { background: rgba(20,19,17,.5); }
+html.dark .done-celebrate-box { background: #2E2C28; color: #F1EDE4; }
+@keyframes doneSpin { 0% { transform: scale(.2) rotate(-90deg); } 70% { transform: scale(1.2) rotate(12deg); } 100% { transform: scale(1) rotate(0); } }

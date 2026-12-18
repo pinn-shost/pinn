@@ -5,36 +5,42 @@
 // On start (via pinn-schema.js): creates the locked collection "sos_alarme".
 //
 // Routes (signed in, not for guest accounts):
-//   GET  /api/pinn/ortung/sos             running (and just finished) SOS of the family with the current location
-//                                         (+ heimwege, zuhause, laeden from the add-on "Location", if it is switched on)
-//   POST /api/pinn/ortung/sos-ende        { id }                 all-clear - push to all
-//   POST /api/pinn/ortung/sos-ausloesen   { lat?, lon?, genau? }  SOS button in pinn. -> { ok, id }
+//   GET  /api/pinn/sos             running (and just finished) SOS of the family with the current location -> { sos, waysHome, now }
+//                                         (+ waysHome, home, shops from the add-on "Location", if it is switched on)
+//   POST /api/pinn/sos/end        { id }                    all-clear - push to all
+//   POST /api/pinn/sos/trigger    { lat?, lon?, accuracy? }  SOS button in pinn. -> { ok, id }
+// English keys since 2.0.0 (stage E2b); the former addresses (/api/pinn/ortung/sos …) and requests without "X-Pinn-Api: 2"
+// get the former keys as well (heimwege, aktiv, zeit …).
 
-routerAdd("GET", "/api/pinn/ortung/sos", (e) => {
+["/api/pinn/sos", "/api/pinn/ortung/sos"].forEach((path) => routerAdd("GET", path, (e) => {
     e.response.header().set("Cache-Control", "no-store");
-    if (require(`${__hooks}/pinn-benutzer.js`).isGuest(e)) return e.json(200, { sos: [], heimwege: [], jetzt: Date.now() });
+    const R = require(`${__hooks}/pinn-routes.js`);
+    const S = require(`${__hooks}/pinn-sos.js`);
+    if (require(`${__hooks}/pinn-users.js`).isGuest(e)) return e.json(200, R.answer(e, { sos: [], waysHome: [], now: Date.now() }, S.FORMER_KEYS));
     try {
-        return e.json(200, require(`${__hooks}/pinn-sos.js`).list(e));
+        return e.json(200, R.answer(e, S.list(e), S.FORMER_KEYS));
     } catch (err) {
-        return e.json(200, { sos: [], heimwege: [], jetzt: Date.now(), error: err.message });
+        return e.json(200, R.answer(e, { sos: [], waysHome: [], now: Date.now(), error: err.message }, S.FORMER_KEYS));
     }
-}, $apis.requireAuth("benutzer"));
+}, $apis.requireAuth("profiles")));
 
-routerAdd("POST", "/api/pinn/ortung/sos-ende", (e) => {
-    if (require(`${__hooks}/pinn-benutzer.js`).isGuest(e)) return e.json(403, { error: "Nicht erlaubt." });
+["/api/pinn/sos/end", "/api/pinn/ortung/sos-ende"].forEach((path) => routerAdd("POST", path, (e) => {
+    const srvMsg = require(`${__hooks}/pinn-messages.js`).msg;
+    if (require(`${__hooks}/pinn-users.js`).isGuest(e)) return e.json(403, { error: srvMsg("srv.notAllowed") });
     try {
-        return e.json(200, require(`${__hooks}/pinn-sos.js`).end(e, e.requestInfo().body || {}));
+        return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, require(`${__hooks}/pinn-sos.js`).end(e, require(`${__hooks}/pinn-routes.js`).input(e))));
     } catch (err) {
         return e.json(400, { error: err.message });
     }
-}, $apis.requireAuth("benutzer"));
+}, $apis.requireAuth("profiles")));
 
-routerAdd("POST", "/api/pinn/ortung/sos-ausloesen", (e) => {
+["/api/pinn/sos/trigger", "/api/pinn/ortung/sos-ausloesen"].forEach((path) => routerAdd("POST", path, (e) => {
+    const srvMsg = require(`${__hooks}/pinn-messages.js`).msg;
     e.response.header().set("Cache-Control", "no-store");
-    if (require(`${__hooks}/pinn-benutzer.js`).isGuest(e)) return e.json(403, { error: "Nicht erlaubt." });
+    if (require(`${__hooks}/pinn-users.js`).isGuest(e)) return e.json(403, { error: srvMsg("srv.notAllowed") });
     try {
-        return e.json(200, require(`${__hooks}/pinn-sos.js`).raise(e, e.requestInfo().body || {}));
+        return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, require(`${__hooks}/pinn-sos.js`).raise(e, require(`${__hooks}/pinn-routes.js`).input(e))));
     } catch (err) {
         return e.json(400, { error: err.message });
     }
-}, $apis.requireAuth("benutzer"));
+}, $apis.requireAuth("profiles")));

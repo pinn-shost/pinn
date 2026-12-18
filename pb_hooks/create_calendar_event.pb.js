@@ -3,32 +3,33 @@
 // for calendars with the suffix " (Google)", in the connected Google account (Android). Expects a POST with
 // the event fields from the "Add event" form in the body. Afterwards immediately triggers a new
 // sync so that the new event shows up in the calendar file right away.
-// Own calendars (name "pinn:<id>", see pinn-kalender.js) store the event on this server.
+// Own calendars (name "pinn:<id>", see pinn-calendars.js) store the event on this server.
 // Assigned family members (except the person creating the event) get a
 // push notification, unless they have switched it off in their settings.
 // The credentials of the OWN family are always used (calendarSync.createEventForFamily).
-// The rest of the family additionally sees the new event under the bell (pinn-hinweise.js) - except for
+// The rest of the family additionally sees the new event under the bell (pinn-notices.js) - except for
 // events in private calendars ("Only for me").
 
-// Only for profiles of a family (see pinn-benutzer.js).
+// Only for profiles of a family (see pinn-users.js).
 routerAdd("POST", "/api/create-calendar-event", (e) => {
-    const lib = require(`${__hooks}/pinn-benutzer.js`);
+    const srvMsg = require(`${__hooks}/pinn-messages.js`).msg;
+    const lib = require(`${__hooks}/pinn-users.js`);
     const denied = lib.calendarDenied(e);
-    if (denied) return e.json(200, { error: denied });
+    if (denied) return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { error: denied }));
     const familyId = lib.familyOf(e);
-    const body = e.requestInfo().body;
+    const body = require(`${__hooks}/pinn-routes.js`).input(e);
 
     if (!body.title || !body.calendarName || !body.startDate || !body.endDate) {
-        return e.json(400, { error: "Titel, Kalender, Start- und Enddatum sind erforderlich." });
+        return e.json(400, require(`${__hooks}/pinn-routes.js`).answer(e, { error: srvMsg("srv.titleCalStartEndRequired") }));
     }
 
-    let privat = false;
+    let isPrivate = false;
     if (/^pinn:[a-z0-9]{15}$/.test(String(body.calendarName))) {
         // Own calendar on the pinn. server
         try {
-            privat = require(`${__hooks}/pinn-kalender.js`).createEvent(e, body).privat;
+            isPrivate = require(`${__hooks}/pinn-calendars.js`).createEvent(e, body).privat;
         } catch (err) {
-            return e.json(200, { error: err.message });
+            return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { error: err.message }));
         }
     } else {
         try {
@@ -36,10 +37,10 @@ routerAdd("POST", "/api/create-calendar-event", (e) => {
             calendarSync.createEventForFamily(familyId, body.calendarName, body);
             calendarSync.syncCalendarFileOnly(familyId); // only update the calendar file - NO household detection (otherwise deleted tasks that are "still due today" come right back)
         } catch (err) {
-            return e.json(200, { error: err.message });
+            return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { error: err.message }));
         }
     }
-    if (privat) return e.json(200, { success: true });
+    if (isPrivate) return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { success: true }));
 
     try {
         require(`${__hooks}/pinn-push.js`).notifyAssignment(body, e.auth.id, []);
@@ -47,9 +48,9 @@ routerAdd("POST", "/api/create-calendar-event", (e) => {
         console.log("[Push] " + err.message);
     }
     try {
-        require(`${__hooks}/pinn-hinweise.js`).eventCreated(familyId, body, e.auth);
+        require(`${__hooks}/pinn-notices.js`).eventCreated(familyId, body, e.auth);
     } catch (err) {
         console.log("[Hinweise] " + err.message);
     }
-    return e.json(200, { success: true });
-}, $apis.requireAuth("benutzer"));
+    return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { success: true }));
+}, $apis.requireAuth("profiles"));

@@ -3,47 +3,50 @@
 //
 // Own banners (since 1.173.0): every banner at the top of a page (vehicle, home, health, pets, a person …) can be
 // personalised by the family: keep the standard picture, take the classic one of earlier versions (where there is
-// one) or upload an own photo. One record per family and banner key in the collection "banner_bilder":
-//   familie (relation), schluessel ("<kind>" or "<kind>:<id>", e.g. "fahrzeug:abc123"), art ("standard" |
-//   "klassisch" | "bild"), bild (data URL of a small JPEG/PNG/WebP, only with art = "bild"), pos (0..100 = vertical
-//   position of the photo in the banner), stand (time stamp of the last change), geaendert_von (profile ID).
+// one) or upload an own photo. One record per family and banner key in the collection "banner_images":
+//   family (relation), key ("<kind>" or "<kind>:<id>", e.g. "fahrzeug:abc123"), kind ("standard" | "classic" | "image";
+//   until 2.0.0 "klassisch" / "bild" – a former route address gets these former values, pinn-routes.js), image (data URL of a small
+//   JPEG/PNG/WebP, only with kind = "image"), pos (0..100 = vertical position of the photo in the banner),
+//   revision (time stamp of the last change), changed_by (profile ID).
 // Choosing "standard" removes the record. Routes: banner.pb.js.
 
-const COLLECTION = "banner_bilder";
-const ARTEN = ["standard", "klassisch", "bild"];
+// English message for the app, translated there (since 2.0.0, pinn-messages.js)
+function srvMsg(key, vals) { return require(`${__hooks}/pinn-messages.js`).msg(key, vals); }
+const COLLECTION = "banner_images";
+const KINDS = ["standard", "classic", "image"];
 const MAX_CHARS = 700000;      // ~500 KB picture; the app scales photos down to 1600 px before sending
 const MAX_PER_FAMILY = 200;    // more banners than that cannot exist in practice
 const KEY_RE = /^[a-z]{2,20}(:[A-Za-z0-9_-]{1,40})?$/;
 
-function base() { return require(`${__hooks}/pinn-benutzer.js`); }
+function base() { return require(`${__hooks}/pinn-users.js`); }
 
 function ensureSchema() {
     const lib = base();
     if (lib.findCol(COLLECTION)) return true;
-    const fam = lib.findCol(lib.FAMILIEN);
+    const fam = lib.findCol(lib.FAMILIES);
     if (!fam) return false;
     try {
         lib.createCollection({
             type: "base",
             name: COLLECTION,
             fields: [
-                { name: "familie", type: "relation", collectionId: fam.id, cascadeDelete: true, maxSelect: 1, minSelect: 0, required: false },
-                { name: "schluessel", type: "text", max: 80 },
-                { name: "art", type: "text", max: 12 },
-                { name: "bild", type: "text", max: MAX_CHARS + 100 },
+                { name: "family", type: "relation", collectionId: fam.id, cascadeDelete: true, maxSelect: 1, minSelect: 0, required: false },
+                { name: "key", type: "text", max: 80 },
+                { name: "kind", type: "text", max: 12 },
+                { name: "image", type: "text", max: MAX_CHARS + 100 },
                 { name: "pos", type: "number" },
-                { name: "stand", type: "text", max: 30 },
-                { name: "geaendert_von", type: "text", max: 30 },
+                { name: "revision", type: "text", max: 30 },
+                { name: "changed_by", type: "text", max: 30 },
                 { name: "created", type: "autodate", onCreate: true, onUpdate: false },
                 { name: "updated", type: "autodate", onCreate: true, onUpdate: true },
             ],
-            indexes: ["CREATE UNIQUE INDEX `idx_banner_bilder_familie_schluessel` ON `" + COLLECTION + "` (`familie`, `schluessel`)"],
+            indexes: ["CREATE UNIQUE INDEX `idx_banner_images_family_key` ON `" + COLLECTION + "` (`family`, `key`)"],
             listRule: null, viewRule: null, createRule: null, updateRule: null, deleteRule: null,
         });
-        console.log("[Banner] Sammlung \"" + COLLECTION + "\" angelegt.");
+        console.log("[Banner] Collection \"" + COLLECTION + "\" created.");
         return true;
     } catch (err) {
-        console.log("[Banner] Sammlung \"" + COLLECTION + "\" nicht anlegbar: " + err.message);
+        console.log("[Banner] Collection \"" + COLLECTION + "\" could not be created: " + err.message);
         return false;
     }
 }
@@ -52,9 +55,10 @@ function cleanKey(v) {
     const s = String(v || "").trim();
     return KEY_RE.test(s) ? s : "";
 }
-function cleanArt(v) {
-    const s = String(v || "");
-    return ARTEN.indexOf(s) >= 0 ? s : "standard";
+// Kind of either name (former values from the app and old records) -> English
+function cleanKind(v) {
+    const s = require(`${__hooks}/pinn-former.js`).value("bannerKind", String(v || ""));
+    return KINDS.indexOf(s) >= 0 ? s : "standard";
 }
 function cleanPos(v) {
     const n = Math.round(Number(v));
@@ -75,7 +79,7 @@ function cleanImage(v) {
 function records(familyId) {
     if (!familyId || !base().findCol(COLLECTION)) return [];
     try {
-        return $app.findRecordsByFilter(COLLECTION, "familie = {:f}", "schluessel", MAX_PER_FAMILY, 0, { f: String(familyId) }) || [];
+        return $app.findRecordsByFilter(COLLECTION, "family = {:f}", "key", MAX_PER_FAMILY, 0, { f: String(familyId) }) || [];
     } catch (e) {
         return [];
     }
@@ -83,72 +87,80 @@ function records(familyId) {
 function record(familyId, key) {
     if (!familyId || !key || !base().findCol(COLLECTION)) return null;
     try {
-        return $app.findFirstRecordByFilter(COLLECTION, "familie = {:f} && schluessel = {:k}", { f: String(familyId), k: String(key) });
+        return $app.findFirstRecordByFilter(COLLECTION, "family = {:f} && key = {:k}", { f: String(familyId), k: String(key) });
     } catch (e) {
         return null;
     }
 }
 // Small description (without the picture) of a record
 function meta(rec) {
-    const art = cleanArt(rec.getString("art"));
-    const hasImage = rec.getString("bild").length > 0;
+    const kind = cleanKind(rec.getString("kind"));
+    const hasImage = rec.getString("image").length > 0;
     return {
-        schluessel: rec.getString("schluessel"),
-        art: art === "bild" && !hasImage ? "standard" : art,
+        key: rec.getString("key"),
+        kind: kind === "image" && !hasImage ? "standard" : kind,   // English since 2.0.0 (banner.pb.js answers former values if asked)
         pos: cleanPos(rec.get("pos")),
-        stand: rec.getString("stand"),
-        bild: hasImage,
+        revision: rec.getString("revision"),
+        image: hasImage,
     };
 }
 
 // All choices of a family (without pictures)
 function list(familyId) {
-    return records(familyId).map(meta).filter(m => m.art !== "standard");
+    return records(familyId).map(meta).filter(m => m.kind !== "standard");
 }
 // The picture of one banner ("" without one)
 function image(familyId, key) {
     const rec = record(familyId, cleanKey(key));
-    if (!rec) return { stand: "", bild: "" };
-    return { stand: rec.getString("stand"), bild: rec.getString("bild") };
+    if (!rec) return { revision: "", image: "" };
+    return { revision: rec.getString("revision"), image: rec.getString("image") };
 }
 
 // Saves the choice of a banner. bild: undefined = keep the picture, "" / null = remove it, otherwise a new picture.
 // art "standard" deletes the record. Returns the new meta (art "standard" when deleted).
 function save(familyId, userId, body) {
-    if (!ensureSchema()) throw new Error("Die Sammlung \"" + COLLECTION + "\" fehlt.");
-    const key = cleanKey(body && body.schluessel);
-    if (!key) throw new Error("Ungültiger Banner.");
-    const art = cleanArt(body && body.art);
+    // former (German) keys are accepted as well (add-ons not adapted to 2.0 call this directly)
+    body = require(`${__hooks}/pinn-apikeys.js`).toNew(body || {});
+    if (!ensureSchema()) throw new Error(srvMsg("srv.collectionMissing", { name: COLLECTION }));
+    const key = cleanKey(body && body.key);
+    if (!key) throw new Error(srvMsg("srv.invalidBanner"));
+    const kind = cleanKind(body && body.kind);
     let rec = record(familyId, key);
-    if (art === "standard") {
+    if (kind === "standard") {
         if (rec) $app.delete(rec);
-        return { schluessel: key, art: "standard", pos: 50, stand: "", bild: false };
+        return { key: key, kind: "standard", pos: 50, revision: "", image: false };
     }
     if (!rec) {
-        if (records(familyId).length >= MAX_PER_FAMILY) throw new Error("Zu viele eigene Banner.");
+        if (records(familyId).length >= MAX_PER_FAMILY) throw new Error(srvMsg("srv.tooManyBanners"));
         rec = new Record($app.findCollectionByNameOrId(COLLECTION));
-        rec.set("familie", familyId);
-        rec.set("schluessel", key);
-        rec.set("bild", "");
+        rec.set("family", familyId);
+        rec.set("key", key);
+        rec.set("image", "");
     }
-    const raw = body ? body.bild : undefined;
+    const raw = body ? body.image : undefined;
     if (raw !== undefined) {
-        if (raw === null || raw === "") rec.set("bild", "");
+        if (raw === null || raw === "") rec.set("image", "");
         else {
             const img = cleanImage(raw);
-            if (!img) throw new Error("Das Bild ist zu groß oder kein Bild.");
-            rec.set("bild", img);
+            if (!img) throw new Error(srvMsg("srv.imageTooBigOrNoImage"));
+            rec.set("image", img);
         }
     }
-    if (art === "bild" && !rec.getString("bild")) throw new Error("Bitte zuerst ein Bild auswählen.");
+    if (kind === "image" && !rec.getString("image")) throw new Error(srvMsg("srv.pickImageFirst"));
     // the classic look needs no picture - an old one is dropped so the record stays small
-    if (art === "klassisch") rec.set("bild", "");
-    rec.set("art", art);
+    if (kind === "classic") rec.set("image", "");
+    rec.set("kind", kind);
     rec.set("pos", cleanPos(body && body.pos));
-    rec.set("stand", new Date().toISOString());
-    rec.set("geaendert_von", String(userId || ""));
+    rec.set("revision", new Date().toISOString());
+    rec.set("changed_by", String(userId || ""));
     $app.save(rec);
     return meta(rec);
 }
 
-module.exports = { COLLECTION, ARTEN, MAX_CHARS, ensureSchema, cleanKey, cleanArt, cleanPos, cleanImage, list, image, save };
+module.exports = { COLLECTION, KINDS, MAX_CHARS, ensureSchema, cleanKey, cleanKind, cleanPos, cleanImage, list, image, save };
+
+// Former German export names, kept so that add-ons written before 1.193.0 keep working (see GLOSSARY.md).
+Object.assign(module.exports, {
+    ARTEN: ["standard", "klassisch", "bild"],
+    cleanArt: module.exports.cleanKind
+});

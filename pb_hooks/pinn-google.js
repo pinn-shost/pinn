@@ -17,12 +17,12 @@
 //     remembered in the server memory).
 //
 // Birthdays: from the Google contacts via the People API (read only, only name + date of birth,
-// see fetchBirthdays - used by pinn-geburtstage.js). For this, the Google sign-in additionally asks
+// see fetchBirthdays - used by pinn-birthdays.js). For this, the Google sign-in additionally asks
 // for read permission for contacts. Older connections (calendar only) have to be
 // "reconnected" once for this; the calendar keeps working even without the contacts permission.
 //
 // Personal Google accounts: in addition, every profile can connect its OWN Google account in order to link
-// own "only for me" calendars with Google calendars (pinn-kalender-konten.js). The
+// own "only for me" calendars with Google calendars (pinn-calendar-accounts.js). The
 // sign-in runs via the same return address (CALLBACK_PATH); the one-time "state" remembers whether
 // it is about the family or a single profile (startPersonalAuth / finishAuth). Only the
 // calendar is released for this, not the contacts.
@@ -38,7 +38,9 @@
 //                               Empty = the address through which the app is currently opened.
 // Enabled in the Google Cloud project: Google Calendar API, CalDAV API and (for birthdays) People API.
 
-const GOOGLE = "google_zugaenge";
+// English message for the app, translated there (since 2.0.0, pinn-messages.js)
+function srvMsg(key, vals) { return require(`${__hooks}/pinn-messages.js`).msg(key, vals); }
+const GOOGLE = "google_credentials";
 const CLIENT_ID_ENV = "PINN_GOOGLE_CLIENT_ID";
 const CLIENT_SECRET_ENV = "PINN_GOOGLE_CLIENT_SECRET";
 const ADDRESS_ENV = "PINN_ADRESSE";
@@ -67,13 +69,16 @@ const CLOSED_RULES = ["listRule", "viewRule", "createRule", "updateRule", "delet
 const CLIENT_COL = "google_client";
 const CLIENT_CACHE_KEY = "pinnGoogleClient";
 
-const MISSING_MESSAGE = "Für deine Familie ist noch kein Google-Konto verbunden (Einstellungen → Kalender → Bearbeiten).";
-const NOT_AVAILABLE_MESSAGE = "Google ist auf diesem Server noch nicht eingerichtet: PINN_GOOGLE_CLIENT_ID und PINN_GOOGLE_CLIENT_SECRET in der .env eintragen und den Container mit „docker compose up -d“ neu erstellen (ein Neustart reicht nicht) – oder die beiden Werte in pinn. unter Einstellungen → Kalender → Kalender hinzufügen → Google hinterlegen.";
-const REVOKED_MESSAGE = "Die Verbindung zu Google ist abgelaufen oder wurde widerrufen. Bitte unter Einstellungen → Kalender → Bearbeiten neu mit Google verbinden.";
-const CALDAV_DISABLED_MESSAGE = "Im Google-Cloud-Projekt ist die „CalDAV API“ noch nicht aktiviert (console.cloud.google.com → APIs und Dienste → Bibliothek → „CalDAV API“ → Aktivieren). Danach in pinn. auf „Jetzt aktualisieren“ tippen.";
-const PEOPLE_API_DISABLED_MESSAGE = "Im Google-Cloud-Projekt ist die „People API“ noch nicht aktiviert (console.cloud.google.com → APIs und Dienste → Bibliothek → „People API“ → Aktivieren). Danach in pinn. die Geburtstage aktualisieren.";
-const CONTACTS_SCOPE_MESSAGE = "Das Google-Konto hat pinn. noch keinen Lesezugriff auf die Kontakte erlaubt. Für die Geburtstage unter Einstellungen → Kalender → Bearbeiten „Neu verbinden“ und bei Google den Haken für die Kontakte setzen.";
-const CALENDAR_API_DISABLED_MESSAGE = "Im Google-Cloud-Projekt ist die „Google Calendar API“ noch nicht aktiviert (console.cloud.google.com → APIs und Dienste → Bibliothek → „Google Calendar API“ → Aktivieren).";
+// Messages for the app (pinn-messages.js) – getters, the text is made when it is used
+const GMSG = {
+    get missing() { return srvMsg("srv.googleNoFamilyAccount"); },
+    get notAvailable() { return srvMsg("srv.googleNotSetUp"); },
+    get revoked() { return srvMsg("srv.googleRevoked"); },
+    get caldavOff() { return srvMsg("srv.googleApiOffRefresh", { text: srvMsg("srv.googleApiOff", { api: "CalDAV API" }) }); },
+    get peopleOff() { return srvMsg("srv.googleApiOffBirthdays", { text: srvMsg("srv.googleApiOff", { api: "People API" }) }); },
+    get contactsScope() { return srvMsg("srv.googleContactsScope"); },
+    get calendarOff() { return srvMsg("srv.googleApiOff", { api: "Google Calendar API" }); },
+};
 
 // ---------------------------------------------------------------------------------------------
 // Small helpers
@@ -137,19 +142,19 @@ function ensureClientCollection() {
         ],
     }));
     col = findCol(CLIENT_COL);
-    if (!col) throw new Error("Sammlung \"" + CLIENT_COL + "\" wurde nicht gespeichert.");
-    console.log("[Google-Zugang] Gesperrte Sammlung \"" + CLIENT_COL + "\" angelegt.");
+    if (!col) throw new Error("Collection \"" + CLIENT_COL + "\" was not saved.");
+    console.log("[Google access] Locked collection \"" + CLIENT_COL + "\" created.");
     return col;
 }
 // Store the OAuth client in the app (only if it is not in the .env)
 function saveClient(idRaw, secretRaw) {
-    if (envClientSet()) throw new Error("Der Google-Zugang steht bereits in der .env – er wird von dort verwendet.");
+    if (envClientSet()) throw new Error(srvMsg("srv.googleClientInEnv"));
     const id = String(idRaw || "").replace(/\s+/g, "");
     const secret = String(secretRaw || "").replace(/\s+/g, "");
     if (!/^[A-Za-z0-9._-]+\.apps\.googleusercontent\.com$/.test(id) || id.length > 300) {
-        throw new Error("Die Client-ID endet auf „.apps.googleusercontent.com“ – bitte vollständig aus der Google Cloud Console kopieren.");
+        throw new Error(srvMsg("srv.googleClientIdFormat"));
     }
-    if (secret.length < 10 || secret.length > 200) throw new Error("Bitte den Clientschlüssel (Client Secret) vollständig einfügen.");
+    if (secret.length < 10 || secret.length > 200) throw new Error(srvMsg("srv.googleClientSecret"));
     const col = ensureClientCollection();
     let rec = null;
     try { rec = $app.findFirstRecordByFilter(CLIENT_COL, "id != ''"); } catch (e) { rec = null; }
@@ -158,7 +163,7 @@ function saveClient(idRaw, secretRaw) {
     rec.set("secret", apple().encrypt(secret));
     $app.save(rec);
     storeRemove(CLIENT_CACHE_KEY);
-    console.log("[Google-Zugang] OAuth-Client in der App hinterlegt.");
+    console.log("[Google access] OAuth client stored in the app.");
 }
 
 function formBody(obj) {
@@ -229,30 +234,30 @@ function ensureCollection() {
         }
         return col;
     }
-    const fam = findCol("familien");
-    if (!fam) throw new Error("Sammlung \"familien\" fehlt noch.");
+    const fam = findCol("families");
+    if (!fam) throw new Error("Collection \"familien\" is still missing.");
     $app.save(new Collection({
         type: "base",
         name: GOOGLE,
         listRule: null, viewRule: null, createRule: null, updateRule: null, deleteRule: null,
         fields: [
-            { name: "familie", type: "relation", collectionId: fam.id, cascadeDelete: true, maxSelect: 1, minSelect: 0, required: true },
-            { name: "konto", type: "text", max: 200, hidden: true },
+            { name: "family", type: "relation", collectionId: fam.id, cascadeDelete: true, maxSelect: 1, minSelect: 0, required: true },
+            { name: "account", type: "text", max: 200, hidden: true },
             { name: "token", type: "text", max: 4000, hidden: true },
             { name: "created", type: "autodate", onCreate: true, onUpdate: false },
             { name: "updated", type: "autodate", onCreate: true, onUpdate: true },
         ],
-        indexes: ["CREATE UNIQUE INDEX `idx_pinn_google_familie` ON `" + GOOGLE + "` (`familie`)"],
+        indexes: ["CREATE UNIQUE INDEX `idx_google_credentials_family` ON `" + GOOGLE + "` (`family`)"],
     }));
     col = findCol(GOOGLE);
-    if (!col) throw new Error("Sammlung \"" + GOOGLE + "\" wurde nicht gespeichert.");
-    console.log("[Google-Zugang] Gesperrte Sammlung \"" + GOOGLE + "\" angelegt.");
+    if (!col) throw new Error("Collection \"" + GOOGLE + "\" was not saved.");
+    console.log("[Google access] Locked collection \"" + GOOGLE + "\" created.");
     return col;
 }
 
 function findRecord(familyId) {
     if (!validFamilyId(familyId)) return null;
-    try { return $app.findFirstRecordByFilter(GOOGLE, "familie = {:f}", { f: familyId }); } catch (e) { return null; }
+    try { return $app.findFirstRecordByFilter(GOOGLE, "family = {:f}", { f: familyId }); } catch (e) { return null; }
 }
 
 function apple() { return require(`${__hooks}/pinn-apple.js`); }
@@ -267,19 +272,19 @@ function hasCredentials(familyId) {
 
 function familiesWithCredentials() {
     try {
-        return $app.findRecordsByFilter(GOOGLE, "token != ''", "", 0, 0).map(r => r.getString("familie")).filter(validFamilyId);
+        return $app.findRecordsByFilter(GOOGLE, "token != ''", "", 0, 0).map(r => r.getString("family")).filter(validFamilyId);
     } catch (e) { return []; }
 }
 
 function saveCredentials(familyId, account, refreshToken) {
-    if (!validFamilyId(familyId)) throw new Error("Ungültige Familie.");
+    if (!validFamilyId(familyId)) throw new Error(srvMsg("srv.invalidFamily"));
     const col = ensureCollection();
     let rec = findRecord(familyId);
     if (!rec) {
         rec = new Record(col);
-        rec.set("familie", familyId);
+        rec.set("family", familyId);
     }
-    rec.set("konto", String(account || "").slice(0, 200));
+    rec.set("account", String(account || "").slice(0, 200));
     rec.set("token", apple().encrypt(refreshToken));
     $app.save(rec);
     clearCaches(familyId);
@@ -296,7 +301,7 @@ function refreshTokenOf(rec) {
         try {
             rec.set("token", apple().encrypt(res.text));
             $app.save(rec);
-            console.log("[Google-Zugang] Zugang einer Familie mit dem neuen Schlüssel neu verschlüsselt.");
+            console.log("[Google access] Access of a family re-encrypted with the new key.");
         } catch (e) { /* again next time */ }
     }
     return res.text;
@@ -331,11 +336,11 @@ function accessToken(familyId, forceNew) {
         if (cached && cached.token && cached.exp - 60000 > Date.now()) return String(cached.token);
     }
     const rec = findRecord(familyId);
-    if (!rec || !rec.getString("token")) throw new Error(MISSING_MESSAGE);
-    if (!isAvailable()) throw new Error(NOT_AVAILABLE_MESSAGE);
+    if (!rec || !rec.getString("token")) throw new Error(GMSG.missing);
+    if (!isAvailable()) throw new Error(GMSG.notAvailable);
     const refresh = refreshTokenOf(rec);
     if (!refresh) {
-        const msg = "Der gespeicherte Google-Zugang kann nicht entschlüsselt werden (Schlüssel geändert?). Bitte neu mit Google verbinden.";
+        const msg = srvMsg("srv.googleSecretBroken");
         setError(familyId, msg);
         throw new Error(msg);
     }
@@ -347,10 +352,10 @@ function accessToken(familyId, forceNew) {
     const body = parseJson(res);
     if (res.statusCode !== 200 || !body.access_token) {
         if (body.error === "invalid_grant") {
-            setError(familyId, REVOKED_MESSAGE);
-            throw new Error(REVOKED_MESSAGE);
+            setError(familyId, GMSG.revoked);
+            throw new Error(GMSG.revoked);
         }
-        const msg = "Anmeldung bei Google fehlgeschlagen: " + errorText(body, res.statusCode);
+        const msg = srvMsg("srv.googleLoginFailed", { error: errorText(body, res.statusCode) });
         setError(familyId, msg);
         throw new Error(msg);
     }
@@ -360,10 +365,10 @@ function accessToken(familyId, forceNew) {
     return String(body.access_token);
 }
 
-// Fetch an access key from any refresh token (personal accounts, pinn-kalender-konten.js).
+// Fetch an access key from any refresh token (personal accounts, pinn-calendar-accounts.js).
 // Returns { token, ttlMs }; errors carry err.code (e.g. "invalid_grant" = revoked/expired).
 function refreshAccessToken(refresh) {
-    if (!isAvailable()) throw new Error(NOT_AVAILABLE_MESSAGE);
+    if (!isAvailable()) throw new Error(GMSG.notAvailable);
     const res = $http.send({
         url: TOKEN_URL, method: "POST", timeout: 30,
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -371,7 +376,7 @@ function refreshAccessToken(refresh) {
     });
     const body = parseJson(res);
     if (res.statusCode !== 200 || !body.access_token) {
-        const err = new Error("Anmeldung bei Google fehlgeschlagen: " + errorText(body, res.statusCode));
+        const err = new Error(srvMsg("srv.googleLoginFailed", { error: errorText(body, res.statusCode) }));
         err.code = typeof body.error === "string" ? body.error : "";
         throw err;
     }
@@ -406,8 +411,8 @@ function fetchCalendarItems(token) {
             throw err;
         }
         if (res.statusCode !== 200) {
-            if (isApiDisabled(res.raw)) throw new Error(CALENDAR_API_DISABLED_MESSAGE);
-            throw new Error("Google-Kalenderliste konnte nicht geladen werden: " + errorText(body, res.statusCode));
+            if (isApiDisabled(res.raw)) throw new Error(GMSG.calendarOff);
+            throw new Error(srvMsg("srv.googleCalListFailed", { error: errorText(body, res.statusCode) }));
         }
         (body.items || []).forEach(it => items.push(it));
         pageToken = body.nextPageToken || "";
@@ -509,7 +514,7 @@ function fetchPeoplePage(token, pageToken) {
 
 // All Google contacts of the family with a birthday: [{ n, m, d, y }]. Throws with a readable message.
 function fetchBirthdays(familyId) {
-    if (!isAvailable()) throw new Error(NOT_AVAILABLE_MESSAGE);
+    if (!isAvailable()) throw new Error(GMSG.notAvailable);
     let token = accessToken(familyId);
     const out = [];
     let pageToken = "";
@@ -521,10 +526,10 @@ function fetchBirthdays(familyId) {
         }
         const body = parseJson(res);
         if (res.statusCode !== 200) {
-            if (isScopeMissing(res.raw)) throw new Error(CONTACTS_SCOPE_MESSAGE);
-            if (isApiDisabled(res.raw)) throw new Error(PEOPLE_API_DISABLED_MESSAGE);
-            if (res.statusCode === 401) throw new Error(REVOKED_MESSAGE);
-            throw new Error("Google-Kontakte konnten nicht geladen werden: " + errorText(body, res.statusCode));
+            if (isScopeMissing(res.raw)) throw new Error(GMSG.contactsScope);
+            if (isApiDisabled(res.raw)) throw new Error(GMSG.peopleOff);
+            if (res.statusCode === 401) throw new Error(GMSG.revoked);
+            throw new Error(srvMsg("srv.googleContactsFailed", { error: errorText(body, res.statusCode) }));
         }
         (body.connections || []).forEach(p => {
             const b = birthdayFromPerson(p);
@@ -539,7 +544,7 @@ function fetchBirthdays(familyId) {
 // Account name for log output
 function connectedAccount(familyId) {
     const rec = findRecord(familyId);
-    return rec ? rec.getString("konto") : "";
+    return rec ? rec.getString("account") : "";
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -551,17 +556,17 @@ function configuredAddress() {
 
 function redirectUriFor(origin) {
     const base = configuredAddress() || String(origin || "").trim().replace(/\/+$/, "");
-    if (!/^https?:\/\/[^\s\/?#]+$/i.test(base)) throw new Error("Die Adresse von pinn. konnte nicht ermittelt werden.");
+    if (!/^https?:\/\/[^\s\/?#]+$/i.test(base)) throw new Error(srvMsg("srv.pinnAddressUnknown"));
     if (/^http:\/\//i.test(base) && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(base)) {
-        throw new Error("Google erlaubt die Anmeldung nur über eine https-Adresse. Bitte pinn. über https://… öffnen (z. B. https://deine-subdomain.duckdns.org:8443) oder PINN_ADRESSE in der .env eintragen.");
+        throw new Error(srvMsg("srv.googleHttpsOnly"));
     }
     return base + CALLBACK_PATH;
 }
 
 // Returns the Google sign-in address to which the app redirects.
 function startAuth(familyId, userId, origin) {
-    if (!isAvailable()) throw new Error(NOT_AVAILABLE_MESSAGE);
-    if (!validFamilyId(familyId)) throw new Error("Ungültige Familie.");
+    if (!isAvailable()) throw new Error(GMSG.notAvailable);
+    if (!validFamilyId(familyId)) throw new Error(srvMsg("srv.invalidFamily"));
     const redirectUri = redirectUriFor(origin);
     const state = $security.randomString(40);
     storeSet("pinnGoogleState:" + state, { familyId: familyId, userId: String(userId || ""), redirectUri: redirectUri, ts: Date.now() });
@@ -580,8 +585,8 @@ function startAuth(familyId, userId, origin) {
 // Sign-in for a profile's PERSONAL Google account (own "only for me" calendars).
 // Calendar permission only, no contacts.
 function startPersonalAuth(familyId, userId, origin) {
-    if (!isAvailable()) throw new Error(NOT_AVAILABLE_MESSAGE);
-    if (!validFamilyId(familyId) || !validFamilyId(userId)) throw new Error("Ungültiges Profil.");
+    if (!isAvailable()) throw new Error(GMSG.notAvailable);
+    if (!validFamilyId(familyId) || !validFamilyId(userId)) throw new Error(srvMsg("srv.invalidProfile"));
     const redirectUri = redirectUriFor(origin);
     const state = $security.randomString(40);
     storeSet("pinnGoogleState:" + state, { personal: true, familyId: familyId, userId: String(userId), redirectUri: redirectUri, ts: Date.now() });
@@ -616,13 +621,13 @@ function exchangeCode(code, redirectUri) {
     });
     const body = parseJson(res);
     if (res.statusCode !== 200 || !body.access_token) {
-        throw new Error("Google-Anmeldung fehlgeschlagen: " + errorText(body, res.statusCode));
+        throw new Error(srvMsg("srv.googleLoginFailed", { error: errorText(body, res.statusCode) }));
     }
     if (!body.refresh_token) {
-        throw new Error("Google hat keinen dauerhaften Zugang erteilt. Bitte unter myaccount.google.com → Sicherheit → Drittanbieter-Apps den Zugriff von pinn. entfernen und erneut verbinden.");
+        throw new Error(srvMsg("srv.googleNoRefresh"));
     }
     if (!scopeGranted(body.scope, SCOPE)) {
-        throw new Error("Bitte bei der Google-Anmeldung den Zugriff auf den Kalender erlauben (Haken setzen) und erneut verbinden.");
+        throw new Error(srvMsg("srv.googleAllowCalendar"));
     }
     return body;
 }
@@ -637,40 +642,40 @@ function caldavWarning(token, primary) {
             headers: { "Depth": "0", "Content-Type": "text/xml; charset=utf-8", "Authorization": "Bearer " + token },
             body: '<d:propfind xmlns:d="DAV:"><d:prop><d:displayname/></d:prop></d:propfind>',
         });
-        if (t.statusCode === 403 && isApiDisabled(t.raw)) return CALDAV_DISABLED_MESSAGE;
-        if (t.statusCode !== 207 && t.statusCode !== 200) console.log("[Google-Zugang] CalDAV-Test: Status " + t.statusCode);
+        if (t.statusCode === 403 && isApiDisabled(t.raw)) return GMSG.caldavOff;
+        if (t.statusCode !== 207 && t.statusCode !== 200) console.log("[Google access] CalDAV test: status " + t.statusCode);
     } catch (e) { /* the test is optional */ }
     return "";
 }
 
-// Return of a personal sign-in: store the access on the profile (pinn-kalender-konten.js)
+// Return of a personal sign-in: store the access on the profile (pinn-calendar-accounts.js)
 function finishPersonalAuth(st, code) {
     const familyId = String(st.familyId), userId = String(st.userId);
     let u = null;
-    try { u = $app.findRecordById("benutzer", userId); } catch (e) { u = null; }
-    if (!u || u.getString("familie") !== familyId || u.getString("rolle") === "gast") {
-        throw new Error("Dieses Profil kann kein eigenes Google-Konto verbinden.");
+    try { u = $app.findRecordById("profiles", userId); } catch (e) { u = null; }
+    if (!u || u.getString("family") !== familyId || u.getString("role") === "guest") {
+        throw new Error(srvMsg("srv.profileNoOwnGoogle"));
     }
-    if (!code) throw new Error("Google hat keine Freigabe geschickt.");
-    if (!isAvailable()) throw new Error(NOT_AVAILABLE_MESSAGE);
+    if (!code) throw new Error(srvMsg("srv.googleNoCode"));
+    if (!isAvailable()) throw new Error(GMSG.notAvailable);
     const body = exchangeCode(code, st.redirectUri);
     const token = String(body.access_token);
     const items = fetchCalendarItems(token);
     const primary = items.find(it => it && it.primary);
     const accountName = primary ? String(primary.id) : "Google-Konto";
     const ttlMs = Math.max(300, parseInt(body.expires_in, 10) || 3600) * 1000;
-    require(`${__hooks}/pinn-kalender-konten.js`).saveGoogle(userId, accountName, String(body.refresh_token), token, ttlMs, calendarsFromItems(items));
+    require(`${__hooks}/pinn-calendar-accounts.js`).saveGoogle(userId, accountName, String(body.refresh_token), token, ttlMs, calendarsFromItems(items));
     const warning = caldavWarning(token, primary);
-    console.log("[Google-Zugang] Persönliches Google-Konto für Profil " + userId + " verbunden.");
+    console.log("[Google access] Personal Google account connected for profile " + userId + ".");
     return { personal: true, familyId: familyId, userId: userId, account: accountName, warning: warning };
 }
 
 // Checks whether the profile that started the sign-in is still an admin of this family.
 function stillAdmin(userId, familyId) {
     try {
-        const u = $app.findRecordById("benutzer", userId);
-        const rolle = u.getString("rolle");
-        return u.getString("familie") === familyId && (rolle === "admin" || rolle === "hauptadmin");
+        const u = $app.findRecordById("profiles", userId);
+        const role = u.getString("role");
+        return u.getString("family") === familyId && (role === "admin" || role === "main_admin");
     } catch (e) { return false; }
 }
 
@@ -681,13 +686,13 @@ function finishAuth(state, code) {
     const st = state ? storeGet(key) : null;
     storeRemove(key);
     if (!st || !st.familyId || (Date.now() - st.ts) > STATE_TTL_MS) {
-        throw new Error("Die Anmeldung ist abgelaufen oder ungültig. Bitte in pinn. erneut auf „Mit Google verbinden“ tippen.");
+        throw new Error(srvMsg("srv.googleSignInExpired"));
     }
     if (st.personal) return finishPersonalAuth(st, code);
     const familyId = String(st.familyId);
-    if (!stillAdmin(String(st.userId), familyId)) throw new Error("Nur Admins deiner Familie können ein Google-Konto verbinden.");
-    if (!code) throw new Error("Google hat keine Freigabe geschickt.");
-    if (!isAvailable()) throw new Error(NOT_AVAILABLE_MESSAGE);
+    if (!stillAdmin(String(st.userId), familyId)) throw new Error(srvMsg("srv.adminsConnectGoogle"));
+    if (!code) throw new Error(srvMsg("srv.googleNoCode"));
+    if (!isAvailable()) throw new Error(GMSG.notAvailable);
 
     const res = $http.send({
         url: TOKEN_URL, method: "POST", timeout: 30,
@@ -699,13 +704,13 @@ function finishAuth(state, code) {
     });
     const body = parseJson(res);
     if (res.statusCode !== 200 || !body.access_token) {
-        throw new Error("Google-Anmeldung fehlgeschlagen: " + errorText(body, res.statusCode));
+        throw new Error(srvMsg("srv.googleLoginFailed", { error: errorText(body, res.statusCode) }));
     }
     if (!body.refresh_token) {
-        throw new Error("Google hat keinen dauerhaften Zugang erteilt. Bitte unter myaccount.google.com → Sicherheit → Drittanbieter-Apps den Zugriff von pinn. entfernen und erneut verbinden.");
+        throw new Error(srvMsg("srv.googleNoRefresh"));
     }
     if (!scopeGranted(body.scope, SCOPE)) {
-        throw new Error("Bitte bei der Google-Anmeldung den Zugriff auf den Kalender erlauben (Haken setzen) und erneut verbinden.");
+        throw new Error(srvMsg("srv.googleAllowCalendar"));
     }
 
     // account (e-mail) = ID of the main calendar
@@ -728,16 +733,16 @@ function finishAuth(state, code) {
                 headers: { "Depth": "0", "Content-Type": "text/xml; charset=utf-8", "Authorization": "Bearer " + token },
                 body: '<d:propfind xmlns:d="DAV:"><d:prop><d:displayname/></d:prop></d:propfind>',
             });
-            if (t.statusCode === 403 && isApiDisabled(t.raw)) warning = CALDAV_DISABLED_MESSAGE;
-            else if (t.statusCode !== 207 && t.statusCode !== 200) console.log("[Google-Zugang] CalDAV-Test: Status " + t.statusCode);
+            if (t.statusCode === 403 && isApiDisabled(t.raw)) warning = GMSG.caldavOff;
+            else if (t.statusCode !== 207 && t.statusCode !== 200) console.log("[Google access] CalDAV test: status " + t.statusCode);
         } catch (e) { /* the test is optional */ }
     }
     if (warning) setError(familyId, warning);
     // Contacts (birthdays) are optional - if the permission is missing, the calendar still works
     const contacts = !body.scope || granted.indexOf(CONTACTS_SCOPE) !== -1;
     let hint = warning;
-    if (!contacts) hint = (hint ? hint + " " : "") + "Die Kontakte wurden nicht freigegeben – Geburtstage aus Google fehlen deshalb. Zum Nachholen „Neu verbinden“ und den Haken für die Kontakte setzen.";
-    console.log("[Google-Zugang] Google-Konto für Familie " + familyId + " verbunden" + (contacts ? " (mit Kontakten)." : " (ohne Kontakte)."));
+    if (!contacts) hint = (hint ? hint + "\n" : "") + srvMsg("srv.googleContactsNotShared"); // line break: the app translates each message on its own
+    console.log("[Google access] Google account connected for family " + familyId + (contacts ? " (with contacts)." : " (without contacts)."));
     return { familyId: familyId, account: accountName, warning: hint, contacts: contacts };
 }
 
@@ -751,7 +756,7 @@ function getStatus(familyId) {
     return {
         available: isAvailable(),
         configured: !!(rec && rec.getString("token")),
-        account: rec ? rec.getString("konto") : "",
+        account: rec ? rec.getString("account") : "",
         error: err ? String(err) : "",
         redirectUri: address ? address + CALLBACK_PATH : "",
     };
@@ -768,12 +773,12 @@ function redirectUriInfo(origin) {
 
 module.exports = {
     GOOGLE, NAME_SUFFIX, CALDAV_HOST, CALLBACK_PATH,
-    MISSING_MESSAGE, NOT_AVAILABLE_MESSAGE, CALDAV_DISABLED_MESSAGE,
+    get MISSING_MESSAGE() { return GMSG.missing; }, get NOT_AVAILABLE_MESSAGE() { return GMSG.notAvailable; }, get CALDAV_DISABLED_MESSAGE() { return GMSG.caldavOff; },
     setup, ensureCollection, isAvailable, isGoogleName, isApiDisabled,
     hasCredentials, familiesWithCredentials, saveCredentials, deleteCredentials,
     accessToken, account, discoverCalendarNames, fetchBirthdays, connectedAccount,
     startAuth, finishAuth, getStatus, setError, clearError,
-    // personal accounts (pinn-kalender-konten.js)
+    // personal accounts (pinn-calendar-accounts.js)
     refreshAccessToken, revokeToken, fetchCalendarItems, calendarsFromItems, startPersonalAuth, isPersonalState,
     // OAuth client from the app (if not in the .env)
     clientSource, saveClient, redirectUriInfo,

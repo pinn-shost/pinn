@@ -5,7 +5,7 @@
 
    Since 1.129.0 all comments of the project are English. This check keeps it that way: it reads the comments of
    - JavaScript: pb_public/js, pb_public/i18n, pb_public/*.js, pb_hooks, src, .github/scripts (lexer scan() from common.js),
-   - HTML: src/rahmen.html and src/teile/**  (<!-- … -->, inline <script> and <style>; pb_public/index.html is built from them),
+   - HTML: src/frame.html and src/parts/**  (<!-- … -->, inline <script> and <style>; pb_public/index.html is built from them),
    - CSS: pb_public/css/*.css and pb_public/vendor/pinn.css,
    - shell scripts, docker-compose.yaml, env.txt, caddy/Caddyfile, .gitignore and the YAML files in .github/ (# comments),
    and reports a comment that still looks German: a word with ä, ö, ü or ß, or a common German word (und, nicht, oder, egal,
@@ -157,8 +157,8 @@ if (require.main !== module) {
   ).forEach(file => check(file, jsComments(read(file))));
 
   // 2) HTML sources (comments, inline scripts and styles)
-  [path.join(ROOT, 'src', 'rahmen.html'), path.join(ROOT, 'index.html')]
-    .concat(walk(path.join(ROOT, 'src', 'teile'), n => n.endsWith('.html')))
+  [path.join(ROOT, 'src', 'frame.html'), path.join(ROOT, 'index.html')]
+    .concat(walk(path.join(ROOT, 'src', 'parts'), n => n.endsWith('.html')))
     .forEach(file => {
       const html = read(file);
       const parts = htmlParts(html);

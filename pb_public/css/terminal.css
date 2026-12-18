@@ -97,7 +97,7 @@
 .t-ver-title { color: #eafff3; font-weight: 700; margin: 3px 0 2px; }
 .t-item { display: flex; gap: 8px; padding-left: 2px; }
 .t-sym { flex-shrink: 0; width: 1ch; font-weight: 700; }
-.t-sym.neu { color: #3dff8c; }
+.t-sym.new { color: #3dff8c; }
 .t-sym.fix { color: #ffcf6b; }
 .t-sym.info { color: #7deaff; }
 

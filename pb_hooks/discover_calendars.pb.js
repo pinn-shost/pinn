@@ -8,19 +8,19 @@
 // If only one of the two accounts is connected or one of them fails, the other calendars still
 // come through; the error is then in the field "warning".
 
-// Only for profiles of a family (see pinn-benutzer.js).
+// Only for profiles of a family (see pinn-users.js).
 routerAdd("POST", "/api/discover-calendars", (e) => {
-    const lib = require(`${__hooks}/pinn-benutzer.js`);
+    const lib = require(`${__hooks}/pinn-users.js`);
     const denied = lib.calendarDenied(e);
-    if (denied) return e.json(200, { error: denied });
+    if (denied) return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { error: denied }));
     try {
         const calendarSync = require(`${__hooks}/calendar-sync.js`);
         const result = calendarSync.discoverCalendarsForFamily(lib.familyOf(e));
-        if (result.error) return e.json(200, { error: result.error });
-        return e.json(200, { calendars: result.calendars, warning: result.warning || "" });
+        if (result.error) return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { error: result.error }));
+        return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { calendars: result.calendars, warning: result.warning || "" }));
     } catch (err) {
         // Return errors as a normal 200 response with an "error" field, so that the frontend can show the
         // message cleanly instead of only seeing a generic HTTP error.
-        return e.json(200, { error: err.message });
+        return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { error: err.message }));
     }
-}, $apis.requireAuth("benutzer"));
+}, $apis.requireAuth("profiles"));

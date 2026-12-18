@@ -7,16 +7,18 @@
    the markers "# >>> obsolete files" and "# <<< obsolete files") to _alt/<date>/ on every install and update.
    A wrong entry would remove a file the app needs, so this script checks:
    1. The list: every entry is a plain path below pb_public/js/, pb_public/css/, pb_public/lang/ (the old
-      dictionaries, removed in 1.119.3) or pb_hooks/
+      dictionaries, removed in 1.119.3) or pb_hooks/, or one of the two former names of the set-up wizard and the data export
+      and of the English version log
+      (pb_public/einrichtung.js, pb_public/datenexport.js, pb_public/i18n/versionslog.en.js – renamed in 2.0.0)
       (no "..", no wildcards, no data folders), appears only once, and is NOT a file of this repository,
-      NOT loaded by src/rahmen.html or the built pb_public/index.html, and not a file name that pinn-setup.sh
+      NOT loaded by src/frame.html or the built pb_public/index.html, and not a file name that pinn-setup.sh
       itself would install (function ziel).
    2. The shell block really works: it is run with "sh" in a temporary folder with made-up files – an obsolete
       file is moved to _alt/ (content kept), a missing file is no problem, a file that index.html still loads
       stays, a file that is not on the list stays, and without index.html nothing is touched. Skipped with a
       note if there is no "sh" (e.g. Windows without Git Bash) – GitHub Actions always has it.
    3. Since 1.172.0 the block "carved add-ons" (functions that left the core as add-ons): its list AUSGEGLIEDERT names exactly the
-      add-ons of CARVED in pb_hooks/pinn-erweiterungen.js, each one has addons/<id>/addon.json, every old file is one of the files
+      add-ons of CARVED in pb_hooks/pinn-addons.js, each one has addons/<id>/addon.json, every old file is one of the files
       of its CARVED entry; and the block works: with the old file the add-on is installed (files, manifest, copy for the Docker
       image), with its manifest already there or without the old file (or without the marker text) nothing happens. */
 
@@ -29,7 +31,7 @@ const { ROOT, rel, read, exists, reporter } = require('./common');
 
 const r = reporter('Setup clean-up list');
 const SETUP = path.join(ROOT, 'pinn-setup.sh');
-const ALLOWED = ['pb_public/js/', 'pb_public/css/', 'pb_public/lang/', 'pb_hooks/'];
+const ALLOWED = ['pb_public/js/', 'pb_public/css/', 'pb_public/lang/', 'pb_hooks/', 'pb_public/einrichtung.js', 'pb_public/datenexport.js', 'pb_public/i18n/versionslog.en.js'];
 
 if (!exists(SETUP)) {
   r.fail('pinn-setup.sh', 'missing');
@@ -53,20 +55,20 @@ if (!m) {
 }
 const entries = m ? m[1].split(/\s+/).filter(Boolean) : [];
 const seen = new Set();
-const frame = exists(path.join(ROOT, 'src', 'rahmen.html')) ? read(path.join(ROOT, 'src', 'rahmen.html')) : '';
+const frame = exists(path.join(ROOT, 'src', 'frame.html')) ? read(path.join(ROOT, 'src', 'frame.html')) : '';
 const built = exists(path.join(ROOT, 'pb_public', 'index.html')) ? read(path.join(ROOT, 'pb_public', 'index.html')) : '';
 // Names that pinn-setup.sh's ziel() installs (word list of its case branches)
-const zielText = (script.match(/\nziel\(\) \{[\s\S]*?\n\}\n/) || [''])[0];
+const targetText = (script.match(/\nziel\(\) \{[\s\S]*?\n\}\n/) || [''])[0];
 entries.forEach(entry => {
   if (!/^[A-Za-z0-9._\/-]+$/.test(entry) || entry.includes('..') || entry.startsWith('/')) { r.fail(entry, 'not a plain relative path'); return; }
-  if (!ALLOWED.some(p => entry.startsWith(p) && entry.length > p.length)) r.fail(entry, 'must be a file below ' + ALLOWED.join(', '));
+  if (!ALLOWED.some(p => (p.endsWith('/') ? entry.startsWith(p) && entry.length > p.length : entry === p))) r.fail(entry, 'must be a file below / one of ' + ALLOWED.join(', '));
   if (seen.has(entry)) r.fail(entry, 'listed twice');
   seen.add(entry);
   if (exists(path.join(ROOT, entry))) r.fail(entry, 'this file is part of the repository – the release installs it and the clean-up would move it away again');
   const shown = entry.replace(/^pb_public\//, '');
-  if (frame.includes(shown) || built.includes(shown)) r.fail(entry, 'is still loaded by src/rahmen.html / pb_public/index.html');
+  if (frame.includes(shown) || built.includes(shown)) r.fail(entry, 'is still loaded by src/frame.html / pb_public/index.html');
   const base = path.basename(entry);
-  if (new RegExp('(^|[|\\s])' + base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([|)\\s]|$)').test(zielText)) r.fail(entry, 'pinn-setup.sh (ziel) still installs a file with this name');
+  if (new RegExp('(^|[|\\s])' + base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([|)\\s]|$)').test(targetText)) r.fail(entry, 'pinn-setup.sh (ziel) still installs a file with this name');
 });
 r.info(entries.length + ' obsolete file(s) on the list');
 
@@ -80,8 +82,8 @@ if (!hasSh) {
     try {
       setup(dir);
       const res = spawnSync('sh', ['-c', 'ALT="_alt/test"; ' + block + '\necho "WEG=$WEG"'], { cwd: dir, encoding: 'utf8' });
-      const weg = ((res.stdout || '').match(/WEG=(\d+)/) || [])[1];
-      return { dir, res, weg: weg === undefined ? null : Number(weg) };
+      const gone = ((res.stdout || '').match(/WEG=(\d+)/) || [])[1];
+      return { dir, res, weg: gone === undefined ? null : Number(gone) };
     } catch (e) { return { dir, err: e }; }
   };
   const put = (dir, file, text) => { fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true }); fs.writeFileSync(path.join(dir, file), text); };
@@ -119,9 +121,9 @@ if (!hasSh) {
   if (!m) { r.fail('pinn-setup.sh', 'AUSGEGLIEDERT not found in the block "carved add-ons"'); return; }
   const list = m[1].split(/\s+/).filter(Boolean).map(e => { const id = e.split(':')[0]; const rest = e.slice(id.length + 1); return { id, file: rest.split('@')[0], marker: rest.split('@')[1] || '' }; });
   let carved = [];
-  try { carved = require(path.join(ROOT, 'pb_hooks', 'pinn-erweiterungen.js')).CARVED || []; } catch (e) { r.fail('pb_hooks/pinn-erweiterungen.js', 'CARVED could not be read: ' + e.message); return; }
+  try { carved = require(path.join(ROOT, 'pb_hooks', 'pinn-addons.js')).CARVED || []; } catch (e) { r.fail('pb_hooks/pinn-addons.js', 'CARVED could not be read: ' + e.message); return; }
   const ids = list.map(x => x.id).sort().join(','), want = carved.map(c => c.id).sort().join(',');
-  if (ids !== want) r.fail('pinn-setup.sh', 'AUSGEGLIEDERT (' + ids + ') does not match CARVED in pinn-erweiterungen.js (' + want + ')');
+  if (ids !== want) r.fail('pinn-setup.sh', 'AUSGEGLIEDERT (' + ids + ') does not match CARVED in pinn-addons.js (' + want + ')');
   list.forEach(x => {
     if (!exists(path.join(ROOT, 'addons', x.id, 'addon.json'))) r.fail('pinn-setup.sh', 'AUSGEGLIEDERT names "' + x.id + '", but addons/' + x.id + '/addon.json is missing');
     const c = carved.find(y => y.id === x.id);

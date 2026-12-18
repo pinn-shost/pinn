@@ -3,7 +3,7 @@
 //
 // Own CalDAV servers (Baïkal, Radicale, Nextcloud, Synology Calendar …) as the third kind of personal
 // calendar account next to iCloud and Google (since 1.182.0). The account itself (server address, user
-// name, encrypted password) lives in the locked collection "kalender_konten" (pinn-kalender-konten.js,
+// name, encrypted password) lives in the locked collection "kalender_konten" (pinn-calendar-accounts.js,
 // art "caldav"); this module only speaks to the server.
 //
 // Security
@@ -30,23 +30,24 @@
 // dav = { server, user, password, key, base } - calendar-sync.js sends every request of such an account
 // through send() below (allow list + sign-in).
 
+// English message for the app, translated there (since 2.0.0, pinn-messages.js)
+function srvMsg(key, vals) { return require(`${__hooks}/pinn-messages.js`).msg(key, vals); }
 const ENV = "PINN_CALDAV_HOSTS";
 const LIST_CACHE_MS = 10 * 60 * 1000;
 const TIMEOUT = 30;
 
-// Messages for the app (German like all server messages; js/serverzugriff.js translates them -
-// SERVER_MESSAGE_KEYS, keys srv.caldav*)
+// Messages for the app (English, translated in the app – pinn-messages.js, keys srv.caldav*). Getters: the text is made when it is used.
 const MSG = {
-    off: "CalDAV ist auf diesem Server nicht freigeschaltet.",
-    notAllowed: "Diese Serveradresse steht nicht in der Liste der erlaubten CalDAV-Server.",
-    httpHome: "Ohne HTTPS geht es nur für Heimnetz-Adressen, die mit http:// in der Liste der erlaubten CalDAV-Server stehen.",
-    badUrl: "Bitte eine gültige Serveradresse eingeben (z. B. https://dav.example.org/dav.php).",
-    missing: "Bitte Serveradresse, Benutzername und Passwort eingeben.",
-    auth: "Anmeldung beim CalDAV-Server fehlgeschlagen – Benutzername oder Passwort falsch.",
-    notFound: "Unter dieser Adresse wurde kein CalDAV-Server gefunden. Bitte die vollständige Adresse angeben (z. B. https://dav.example.org/dav.php).",
-    unreachable: "Der CalDAV-Server ist nicht erreichbar.",
-    server: "Der CalDAV-Server hat mit einem Fehler geantwortet.",
-    badAddress: "Der CalDAV-Server nennt eine Adresse, die nicht in der Liste der erlaubten Server steht.",
+    get off() { return srvMsg("srv.caldavOff"); },
+    get notAllowed() { return srvMsg("srv.caldavNotAllowed"); },
+    get httpHome() { return srvMsg("srv.caldavHttpHome"); },
+    get badUrl() { return srvMsg("srv.caldavBadUrl"); },
+    get missing() { return srvMsg("srv.caldavMissing"); },
+    get auth() { return srvMsg("srv.caldavAuth"); },
+    get notFound() { return srvMsg("srv.caldavNotFound"); },
+    get unreachable() { return srvMsg("srv.caldavUnreachable"); },
+    get server() { return srvMsg("srv.caldavServer"); },
+    get badAddress() { return srvMsg("srv.caldavBadAddress"); },
 };
 
 function fail(key, status) {

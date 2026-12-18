@@ -3,33 +3,34 @@
 // connected Google account (Android), depending on the event's address. Expects a POST with
 // {href: "..."} in the body - the href comes from the X-PINN-HREF field that the sync embeds
 // into every event. Afterwards immediately triggers a new sync so that the calendar file is up to date.
-// Events in own calendars ("pinn-termin:<id>", pinn-kalender.js) are deleted on this server.
+// Events in own calendars ("pinn-termin:<id>", pinn-calendars.js) are deleted on this server.
 // The credentials of the OWN family are always used (calendarSync.deleteEventForFamily).
 
-// Only for profiles of a family (see pinn-benutzer.js).
+// Only for profiles of a family (see pinn-users.js).
 routerAdd("POST", "/api/delete-calendar-event", (e) => {
-    const lib = require(`${__hooks}/pinn-benutzer.js`);
+    const srvMsg = require(`${__hooks}/pinn-messages.js`).msg;
+    const lib = require(`${__hooks}/pinn-users.js`);
     const denied = lib.calendarDenied(e);
-    if (denied) return e.json(200, { error: denied });
+    if (denied) return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { error: denied }));
     const familyId = lib.familyOf(e);
-    const body = e.requestInfo().body;
+    const body = require(`${__hooks}/pinn-routes.js`).input(e);
     const eventHref = body.href;
-    console.log("[Kalender-Loeschen] Endpunkt aufgerufen mit href: " + JSON.stringify(eventHref));
+    console.log("[Calendar delete] Endpoint called with href: " + JSON.stringify(eventHref));
 
     if (!eventHref) {
-        console.log("[Kalender-Loeschen] Fehler: keine href im Request-Body.");
-        return e.json(400, { error: "href fehlt." });
+        console.log("[Calendar delete] Error: no href in the request body.");
+        return e.json(400, require(`${__hooks}/pinn-routes.js`).answer(e, { error: srvMsg("srv.fieldMissing", { field: "href" }) }));
     }
 
     if (/^pinn-termin:[a-z0-9]{15}$/.test(String(eventHref))) {
         // Own calendar on the pinn. server
         try {
-            require(`${__hooks}/pinn-kalender.js`).deleteEvent(e, eventHref);
-            return e.json(200, { success: true });
+            require(`${__hooks}/pinn-calendars.js`).deleteEvent(e, eventHref);
+            return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { success: true }));
         } catch (err) {
             // Already gone (e.g. calendar deleted in the meantime) -> goal reached
-            if (/nicht gefunden/i.test(err.message)) return e.json(200, { success: true });
-            return e.json(200, { error: err.message });
+            if (/nicht gefunden|not found/i.test(err.message)) return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { success: true }));
+            return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { error: err.message }));
         }
     }
 
@@ -37,10 +38,10 @@ routerAdd("POST", "/api/delete-calendar-event", (e) => {
         const calendarSync = require(`${__hooks}/calendar-sync.js`);
         calendarSync.deleteEventForFamily(familyId, eventHref);
         calendarSync.syncCalendarFileOnly(familyId); // only update the calendar file - NO household detection (otherwise deleted tasks that are "still due today" come right back)
-        console.log("[Kalender-Loeschen] Endpunkt erfolgreich abgeschlossen.");
-        return e.json(200, { success: true });
+        console.log("[Calendar delete] Endpoint finished.");
+        return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { success: true }));
     } catch (err) {
-        console.log("[Kalender-Loeschen] EXCEPTION: " + err.message);
-        return e.json(200, { error: err.message });
+        console.log("[Calendar delete] EXCEPTION: " + err.message);
+        return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { error: err.message }));
     }
-}, $apis.requireAuth("benutzer"));
+}, $apis.requireAuth("profiles"));

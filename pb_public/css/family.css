@@ -1,0 +1,24 @@
+/* pinn. – Family tabs and profile (css/family.css)
+   Part of the styles that used to be inline in index.html (step 3 of splitting index.html). Plain CSS, no build
+   step: linked in the head of index.html at exactly the place where the <style> block stood, so the order of
+   the rules - and with it the look of the app - is unchanged.
+   Contents: Family → tabs and profile. School & daycare is an add-on since 1.173.0 (addons/schule, css/schule.css);
+   its dark-mode rules stay here, they only match while the add-on draws its parts.
+   Utility classes (Tailwind) live in vendor/pinn.css, not here. */
+
+/* ---------- Family: tabs, profile ---------- */
+.fam-tab-btn { -webkit-tap-highlight-color: transparent; white-space: nowrap; }
+.fam-tab-btn.active { background: var(--c-pine); color: #fff; }
+.fam-quick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.fam-quick { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px 14px; border-radius: 18px; background: #fff; border: 1px solid rgba(37,35,31,0.1); box-shadow: 0 1px 2px rgba(0,0,0,0.04); text-align: left; -webkit-tap-highlight-color: transparent; transition: border-color .15s, transform .1s; }
+.fam-quick:hover { border-color: color-mix(in srgb, var(--c-pine) 50%, transparent); }
+.fam-quick:active { transform: scale(0.98); }
+.fam-quick-ic { font-size: 22px; line-height: 1; margin-bottom: 4px; }
+.fam-quick-t { font-size: 0.875rem; font-weight: 600; }
+.fam-quick-s { font-size: 11px; color: rgba(37,35,31,0.5); line-height: 1.3; }
+.fam-pass-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 2px; text-align: left; -webkit-tap-highlight-color: transparent; }
+.fam-pass-row + .fam-pass-row { border-top: 1px solid rgba(37,35,31,0.08); }
+html.dark .fam-quick { background-color: #2E2C28; border-color: rgba(255,255,255,0.12); }
+html.dark .fam-quick-s, html.dark .sk-k, html.dark .sk-s, html.dark .sk-dayname, html.dark .sk-slot, html.dark .sk-tt th { color: rgba(237,234,226,0.55); }
+html.dark .fam-pass-row + .fam-pass-row, html.dark .sk-today-row + .sk-today-row, html.dark .sk-row + .sk-row, html.dark .sk-dayrow + .sk-dayrow, html.dark .sk-dayedit { border-color: rgba(255,255,255,0.1); }
+html.dark .fm-tile { filter: brightness(0.82) contrast(1.05); }

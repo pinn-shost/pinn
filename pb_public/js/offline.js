@@ -3,12 +3,12 @@
    it is loaded right after the inline script of index.html and before the other files in js/
    (the load order is listed at the bottom of index.html and in pinn-setup.sh).
    Contents: the offline queue (localStorage "pinn.outbox": outbox…, queueTask…, queueEvent…, flushOutbox – sends the
-   actions in order as soon as the server is reachable again), the cached tasks and calendar file (writeAufgabenCache,
-   readAufgabenCache, writeIcsCache, readIcsCache, loadEventIcsForEdit), queued appointments in iCal form
+   actions in order as soon as the server is reachable again), the cached tasks and calendar file (writeTaskRecordsCache,
+   readTaskRecordsCache, writeIcsCache, readIcsCache, loadEventIcsForEdit), queued appointments in iCal form
    (buildLocalEventIcs, pendingEventsFromPayload), rebuilding the shown tasks and appointments from the server state plus
-   pending actions (rebuildAufgaben, rebuildEvents) and registering the service worker for the offline start
-   (registerOfflineWorker). Reminders/input tasks, the app badge and trips are in js/aufgabenextras.js, js/appbadge.js
-   and js/reisen.js. */
+   pending actions (rebuildTaskRecords, rebuildEvents) and registering the service worker for the offline start
+   (registerOfflineWorker). Reminders/input tasks, the app badge and trips are in js/taskextras.js, js/appbadge.js
+   and js/trips.js. */
 
 /* ==========================================================
    Offline queue for tasks and appointments
@@ -23,10 +23,11 @@
    (e.g. after a restart without network).
    ========================================================== */
 const LS_OUTBOX = 'pinn.outbox';
-const LS_AUFGABEN_CACHE = 'pinn.aufgabenCache';
+const LS_TASK_RECORDS_CACHE = 'pinn.taskCache';
 const LS_ICS_CACHE = 'pinn.icsCache';
 const LS_PROFILE_CACHE = 'pinn.profileCache';
-const OFFLINE_DATA_CACHE = 'pinn-daten';
+const OFFLINE_DATA_CACHE = 'pinn-data';
+const OFFLINE_DATA_CACHE_FORMER = 'pinn-daten';   // until 2.0.0 (address …/kalender/…) – taken over by readIcsCache
 const OFFLINE_EVENT_PREFIX = 'pinn-offline:';
 const PENDING_MARK = '\u23F3 ';
 let outboxMemory = [];
@@ -34,11 +35,11 @@ let outboxFlushing = false;
 let outboxRerun = false;
 let outboxRetryTimer = null;
 let outboxBlocked = false; // last attempt did not go through (offline / server not reachable)
-let aufgabenServer = []; // tasks as last delivered by the server
+let taskRecordsServer = []; // tasks as last delivered by the server
 let eventsServer = [];   // appointments from the most recently loaded kalender.ics
 let icsCacheText = '';
 
-function outboxFamily() { return (currentUser() && currentUser().familie) || ''; }
+function outboxFamily() { return (currentUser() && currentUser().family) || ''; }
 function outboxReadAll() {
   try {
     const raw = localStorage.getItem(LS_OUTBOX);
@@ -54,13 +55,13 @@ function outboxWriteAll(list) {
   } catch (e) { /* in memory only */ }
 }
 // Only the actions of the own family (in case someone else was signed in on this device)
-function outboxRead() { const f = outboxFamily(); return outboxReadAll().filter(op => op.familie === f); }
+function outboxRead() { const f = outboxFamily(); return outboxReadAll().filter(op => op.family === f); }
 function outboxReplaceOwn(list) {
   const f = outboxFamily();
-  outboxWriteAll([...outboxReadAll().filter(op => op.familie !== f), ...list]);
+  outboxWriteAll([...outboxReadAll().filter(op => op.family !== f), ...list]);
 }
 function outboxNewOp(op) {
-  return { opId: newRecordId(), familie: outboxFamily(), at: Date.now(), tries: 0, ...op };
+  return { opId: newRecordId(), family: outboxFamily(), at: Date.now(), tries: 0, ...op };
 }
 function outboxHasPending() { try { return outboxRead().length > 0; } catch (e) { return false; } }
 
@@ -81,10 +82,10 @@ function queueTaskSave(data, isNew) {
   const list = outboxRead();
   const prev = list.find(op => op.kind === 'task-save' && op.data && op.data.id === data.id);
   if (prev) {
-    prev.data = { ...data, neu: !!(isNew || prev.data.neu) }; // replace in the same place (order is kept)
+    prev.data = { ...data, new: !!(isNew || prev.data.new) }; // replace in the same place (order is kept)
     prev.tries = 0;
   } else {
-    list.push(outboxNewOp({ kind: 'task-save', data: { ...data, neu: !!isNew } }));
+    list.push(outboxNewOp({ kind: 'task-save', data: { ...data, new: !!isNew } }));
   }
   outboxReplaceOwn(list);
 }
@@ -95,20 +96,20 @@ function queueTaskDone(id, done) {
 }
 function queueTaskDelete(id) {
   const all = outboxRead();
-  const wasOnlyLocal = all.some(op => op.kind === 'task-save' && op.data && op.data.id === id && op.data.neu);
+  const wasOnlyLocal = all.some(op => op.kind === 'task-save' && op.data && op.data.id === id && op.data.new);
   const list = all.filter(op => !((op.kind === 'task-save' && op.data && op.data.id === id) || ((op.kind === 'task-done' || op.kind === 'task-delete') && op.id === id)));
   if (!wasOnlyLocal) list.push(outboxNewOp({ kind: 'task-delete', id }));
   outboxReplaceOwn(list);
 }
 
 // Server state + own actions still pending = tasks shown
-function rebuildAufgaben() {
-  const map = new Map(aufgabenServer.map(a => [a.id, { ...a }]));
+function rebuildTaskRecords() {
+  const map = new Map(taskRecordsServer.map(a => [a.id, { ...a }]));
   outboxRead().forEach(op => {
     if (op.kind === 'task-save' && op.data) {
       const d = op.data;
       const old = map.get(d.id);
-      if (!old && !d.neu) return; // deleted on the server in the meantime
+      if (!old && !d.new) return; // deleted on the server in the meantime
       map.set(d.id, {
         ...(old || { done: false, doneAt: '', household: '', missed: 0 }),
         id: d.id, title: d.title, notes: d.notes, dueDate: d.dueDate, fromTime: d.fromTime || '', toTime: d.toTime || '',
@@ -123,17 +124,17 @@ function rebuildAufgaben() {
     }
   });
   childLockTasksState = childLockActive();
-  aufgaben = [...map.values()].filter(childLockTaskVisible);
+  taskRecords = [...map.values()].filter(childLockTaskVisible);
   updateAppBadge();
 }
 
-function writeAufgabenCache() {
-  try { localStorage.setItem(LS_AUFGABEN_CACHE, JSON.stringify({ familie: outboxFamily(), list: aufgabenServer })); } catch (e) { /* ignore */ }
+function writeTaskRecordsCache() {
+  try { localStorage.setItem(LS_TASK_RECORDS_CACHE, JSON.stringify({ family: outboxFamily(), list: taskRecordsServer })); } catch (e) { /* ignore */ }
 }
-function readAufgabenCache() {
+function readTaskRecordsCache() {
   try {
-    const c = JSON.parse(localStorage.getItem(LS_AUFGABEN_CACHE) || 'null');
-    if (c && c.familie === outboxFamily() && Array.isArray(c.list)) return c.list;
+    const c = JSON.parse(localStorage.getItem(LS_TASK_RECORDS_CACHE) || 'null');
+    if (c && c.family === outboxFamily() && Array.isArray(c.list)) return c.list;
   } catch (e) { /* ignore */ }
   return null;
 }
@@ -214,10 +215,10 @@ function calAddonEventsChanged() {
 // The calendars an appointment can be written into: [{ value, label, group: 'family'|'shared'|'mine' }] - like the event form
 function calWritableCalendars() {
   const out = [];
-  const srcTag = c => c.quelle === 'apple' ? ' · iCloud' : c.quelle === 'google' ? ' · Google' : '';
+  const srcTag = c => c.source === 'apple' ? ' · iCloud' : c.source === 'google' ? ' · Google' : '';
   try { (appleCalendar.selectedCalendars || []).forEach(n => out.push({ value: n, label: n, group: 'family' })); } catch (e) { /* not set up */ }
   try {
-    (pinnCals || []).filter(c => !c.nurLesen).forEach(c => out.push({ value: PINN_CAL_PREFIX + c.id, label: (c.geteilt ? '' : '🔒 ') + c.name + srcTag(c), group: c.geteilt ? 'shared' : 'mine' }));
+    (pinnCals || []).filter(c => !c.readOnly).forEach(c => out.push({ value: PINN_CAL_PREFIX + c.id, label: (c.shared ? '' : '🔒 ') + c.name + srcTag(c), group: c.shared ? 'shared' : 'mine' }));
   } catch (e) { /* none */ }
   return out;
 }
@@ -286,7 +287,7 @@ function rebuildEvents() {
     try { hides = paCallAll('calendar.hide').filter(f => typeof f === 'function'); } catch (e) { hides = []; }
   }
   const visible = (list) => hides.length ? list.filter(ev => !hides.some(h => { try { return h(ev); } catch (e) { return false; } })) : list;
-  const extra = homeCalendarEvents().concat(muellCalendarEvents(), school, addonEvents); // Public & school holidays (Home), waste calendar, school & daycare, add-ons
+  const extra = homeCalendarEvents().concat(wasteCalendarEvents(), school, addonEvents); // Public & school holidays (Home), waste calendar, school & daycare, add-ons
   const ops = outboxRead().filter(op => op.kind === 'event-create' || op.kind === 'event-update' || op.kind === 'event-delete');
   if (!ops.length) { events = visible(extra.length ? eventsServer.concat(extra) : eventsServer); return; }
   const replaced = new Set(ops.filter(op => op.kind !== 'event-create').map(op => op.href));
@@ -299,7 +300,7 @@ function rebuildEvents() {
 }
 
 // Cache the calendar file on the device (Cache Storage, otherwise localStorage)
-function icsCacheKey() { return '/__pinn-offline/kalender/' + encodeURIComponent(outboxFamily()); }
+function icsCacheKey() { return '/__pinn-offline/calendar/' + encodeURIComponent(outboxFamily()); }
 async function writeIcsCache(text) {
   try {
     if (window.caches) {
@@ -308,7 +309,7 @@ async function writeIcsCache(text) {
       return;
     }
   } catch (e) { /* fall back to localStorage */ }
-  try { localStorage.setItem(LS_ICS_CACHE, JSON.stringify({ familie: outboxFamily(), text })); } catch (e) { /* too big - ignore */ }
+  try { localStorage.setItem(LS_ICS_CACHE, JSON.stringify({ family: outboxFamily(), text })); } catch (e) { /* too big - ignore */ }
 }
 async function readIcsCache() {
   try {
@@ -316,11 +317,20 @@ async function readIcsCache() {
       const c = await caches.open(OFFLINE_DATA_CACHE);
       const r = await c.match(icsCacheKey());
       if (r) return await r.text();
+      // cache of a version before 2.0.0: take the file over once, then drop the old cache
+      if (await caches.has(OFFLINE_DATA_CACHE_FORMER)) {
+        const old = await caches.open(OFFLINE_DATA_CACHE_FORMER);
+        const o = await old.match('/__pinn-offline/kalender/' + encodeURIComponent(outboxFamily()));
+        const text = o ? await o.text() : '';
+        if (text) await c.put(icsCacheKey(), new Response(text, { headers: { 'Content-Type': 'text/calendar; charset=utf-8' } }));
+        await caches.delete(OFFLINE_DATA_CACHE_FORMER);
+        if (text) return text;
+      }
     }
   } catch (e) { /* fall back to localStorage */ }
   try {
     const c = JSON.parse(localStorage.getItem(LS_ICS_CACHE) || 'null');
-    if (c && c.familie === outboxFamily() && typeof c.text === 'string') return c.text;
+    if (c && c.family === outboxFamily() && typeof c.text === 'string') return c.text;
   } catch (e) { /* ignore */ }
   return '';
 }
@@ -364,22 +374,22 @@ async function outboxPost(url, payload) {
 
 async function sendOutboxOp(op) {
   if (op.kind === 'task-save') {
-    const r = await outboxPost('/api/pinn/aufgaben/speichern', op.data);
+    const r = await outboxPost('/api/pinn/tasks/save', op.data);
     if (r.error) return r;
-    if (r.aufgabe) aufgabenServer = [...aufgabenServer.filter(a => a.id !== r.aufgabe.id), r.aufgabe];
+    if (r.task) taskRecordsServer = [...taskRecordsServer.filter(a => a.id !== r.task.id), r.task];
     return { ok: true, task: true };
   }
   if (op.kind === 'task-done') {
-    const r = await outboxPost('/api/pinn/aufgaben/erledigt', { id: op.id, done: op.done });
+    const r = await outboxPost('/api/pinn/tasks/done', { id: op.id, done: op.done });
     if (r.error) return r;
-    if (r.aufgabe) aufgabenServer = aufgabenServer.map(a => (a.id === r.aufgabe.id ? r.aufgabe : a));
+    if (r.task) taskRecordsServer = taskRecordsServer.map(a => (a.id === r.task.id ? r.task : a));
     if (op.done) scheduleDelayedPush(); // the done notification goes out 10 seconds later
     return { ok: true, task: true };
   }
   if (op.kind === 'task-delete') {
-    const r = await outboxPost('/api/pinn/aufgaben/loeschen', { id: op.id });
+    const r = await outboxPost('/api/pinn/tasks/delete', { id: op.id });
     if (r.error) return r;
-    aufgabenServer = aufgabenServer.filter(a => a.id !== op.id);
+    taskRecordsServer = taskRecordsServer.filter(a => a.id !== op.id);
     return { ok: true, task: true };
   }
   if (op.kind === 'event-create') {
@@ -399,7 +409,7 @@ async function sendOutboxOp(op) {
 
 function outboxOpLabel(op) {
   if (op.kind.startsWith('task-')) {
-    const title = op.data ? op.data.title : ((aufgaben.find(a => a.id === op.id) || {}).title || '');
+    const title = op.data ? op.data.title : ((taskRecords.find(a => a.id === op.id) || {}).title || '');
     return title ? tk('offline.taskNamed', { title }) : tk('offline.task');
   }
   const title = op.payload ? op.payload.title : '';
@@ -447,8 +457,8 @@ async function flushOutbox() {
   }
   outboxBlocked = blocked;
   refreshOfflineBadge();
-  if (taskChanged) writeAufgabenCache();
-  rebuildAufgaben();
+  if (taskChanged) writeTaskRecordsCache();
+  rebuildTaskRecords();
   renderTasks();
   if (eventChanged) await syncAppleCalendarFile(false); // fetches the new calendar file and shows it
   else { rebuildEvents(); renderCalendar(); }

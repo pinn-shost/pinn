@@ -1,0 +1,282 @@
+/* pinn. – Shortcuts tile on the overview (js/shortcuts.js, since 1.150.0)
+   Part of the pinn. web app (pb_public/index.html). Classic script, no build step: all top-level names share
+   one global scope with the other files in js/ (prefix kz…, CSS classes kz-…).
+
+   A tile on the overview with app-like icons that open a function directly (drink, wash hands, enter an
+   expense …). The apps are chosen per profile under Settings → Shortcuts (own section since 1.150.1; kzEnabled, stored
+   with the personal design as ovShortcuts, ovShortcutsSet = the profile has chosen once). Until then a default set
+   is shown (KZ_DEFAULT). The tile itself is shown or hidden like every other tile under Settings → Overview.
+   Without a chosen app the tile shows a button that leads to the selection.
+   Layout per device kind (since 1.150.2, kzRows, stored as ovShortcutsRows { phone, tablet }): 'one' = a single row that
+   is swiped sideways, 'multi' = several rows filled downwards with all chosen apps. Phone = isMobile(), everything
+   else (tablet, computer) uses the tablet setting.
+   A tap stays on the overview where possible (since 1.150.2): most apps open their quick window at the bottom
+   (js/quickwindows.js), some open their usual pop-up (new task, event, note, expense, income), hand washing counts +1
+   with a short notice. Only chat, finances and plants are plain links to their page. Long press = quick window.
+   Every app: id, group, colours (two shades for the icon background), glyph (SVG paths, stroke style), label key,
+   which view it belongs to (for rights: guests, child lock), optional badge text and the action (run).
+   New app: one row in KZ_APPS + the label key shortcut.app.<id> in all i18n files. */
+
+// Default selection for profiles that have not chosen yet (since 1.150.1)
+var KZ_DEFAULT = ['trinken', 'shopping', 'task', 'event', 'cook', 'zettel', 'expense', 'cleaning'];
+var kzEnabled = KZ_DEFAULT.slice();
+// true once the profile has chosen apps itself (before that KZ_DEFAULT applies)
+var kzChosen = false;
+var KZ_LONG_PRESS_MS = 450;
+// Layout of the tile per device kind: 'one' (single row, swipe) | 'multi' (several rows)
+var kzRows = { phone: 'multi', tablet: 'multi' };
+var kzRowsShown = '';
+
+// Glyphs: 24 x 24, white strokes (css/shortcuts.css)
+var KZ_APPS = [
+  // 'trinken', 'haende' and 'medikamente' (drinking, hand washing, medication) come from the add-on "Health" since 1.178.0
+  // (same ids, group "health")
+  { id: 'shopping', group: 'everyday', c: ['#FFA659', '#E0701F'], view: 'lists',
+    g: '<path d="M3 4h2.5l2.2 10.5h9.6L19.5 8H6.2"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/>' },
+  { id: 'task', group: 'everyday', c: ['#6CC184', '#2F8E4E'], view: 'tasks',
+    g: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>' },
+  { id: 'event', group: 'everyday', c: ['#7F8CF0', '#4452C8'], view: 'calendar',
+    g: '<rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M12 13v4M10 15h4"/>' },
+  { id: 'cook', group: 'everyday', c: ['#F58A66', '#CC4B25'], view: 'recipes',
+    g: '<path d="M4 11h16v4a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M3 11h18M9 7c0-1.5 1.5-1.5 1.5-3M14 7c0-1.5 1.5-1.5 1.5-3"/>' },
+  { id: 'cleaning', group: 'home', c: ['#5CCAD8', '#228C9C'], view: 'tasks',
+    g: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18.5 16.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>' },
+  // 'pflanzen' (plants) comes from the add-on "Home" since 1.179.0 (same id, group "home")
+  { id: 'pantry', group: 'home', c: ['#A98BE0', '#6A47B5'], view: 'pantry',
+    g: '<path d="M4 8l8-4 8 4v9l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v9"/>' },
+  { id: 'expense', group: 'finance', c: ['#F0706B', '#C23631'], view: 'finance', finance: true,
+    g: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 12h7"/>' },
+  { id: 'income', group: 'finance', c: ['#4FC58A', '#1F8F55'], view: 'finance', finance: true,
+    g: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 12h7M12 8.5v7"/>' },
+  { id: 'finance', group: 'finance', c: ['#4F9F9A', '#256C68'], view: 'finance', finance: true,
+    g: '<path d="M4 18V9M10 18V5M16 18v-7M21 20H3"/>' },
+  { id: 'sos', group: 'safety', c: ['#F05A55', '#B8191B'], view: 'family', notGuest: true,
+    g: '<path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17v.5"/>' },
+  // 'unterwegs' ("I'm on my way") comes from the add-on "Location" since 1.175.0 (same id, group "safety")
+];
+var KZ_GROUPS = ['health', 'everyday', 'home', 'finance', 'safety'];
+
+function kzApp(id) { return KZ_APPS.find(a => a.id === id); }
+function kzApplyPrefs(list, chosen) {
+  // apps of add-ons ("<add-on>.<app>", or the old id of an app that left the core, e.g. "zettel" and "chat" since 1.172.0) stay chosen
+  // even before the add-on registered them or while it is switched off (js/extensions.js); only the available ones are shown
+  const clean = Array.isArray(list) ? list.filter((id, i, a) => (kzApp(id) || /^[a-z][a-z0-9]{1,23}(\.[a-z][a-z0-9]{0,20})?$/.test(String(id))) && a.indexOf(id) === i) : [];
+  // 1.150.0 saved an empty list with every design change - only a list with apps counts as chosen there
+  kzChosen = !!chosen || clean.length > 0;
+  kzEnabled = kzChosen ? clean : KZ_DEFAULT.slice();
+}
+function kzApplyLayout(v) {
+  const ok = (x) => x === 'one' || x === 'multi';
+  kzRows = { phone: v && ok(v.phone) ? v.phone : 'multi', tablet: v && ok(v.tablet) ? v.tablet : 'multi' };
+}
+function kzDeviceKind() { try { return isMobile() ? 'phone' : 'tablet'; } catch (e) { return 'tablet'; } }
+function kzRowMode() { return kzRows[kzDeviceKind()] || 'multi'; }
+// Tile may appear: apps are usable, or nothing is chosen (then it offers the selection)
+function kzTileAvailable() { return kzEnabled.length === 0 || kzActiveApps().length > 0; }
+// Can this app be used by the signed-in profile right now? (guests, child lock, finances not loaded …)
+// Locked areas behind a shortcut (js/menulock.js, since 1.168.0); SOS is never hidden
+var KZ_LOCK_SUBS = {
+  trinken: 'family:gesundheit', haende: 'family:gesundheit', medikamente: 'family:gesundheit', haustier: 'family:tiere',
+  unterwegs: 'family:ortung', expense: 'finance:expenses', income: 'finance:expenses', pflanzen: 'haus:garten',
+};
+function kzAvailable(a) {
+  try {
+    if (a.addon && !(typeof paShortcutOk === 'function' && paShortcutOk(a))) return false;
+    if ((a.health || a.notGuest) && isCurrentUserGuest()) return false;
+    if (a.id !== 'sos' && typeof mlsHidden === 'function' && mlsHidden([a.view].concat(KZ_LOCK_SUBS[a.id] || []))) return false;
+    if (a.finance && !(typeof finance !== 'undefined' && finance)) return false;
+    return isViewAllowed(a.view);
+  } catch (e) { return false; }
+}
+function kzActiveApps() { return KZ_APPS.filter(a => kzEnabled.includes(a.id) && kzAvailable(a)); }
+// Order on the tile = order of the list above
+function kzIconHtml(a, small) {
+  return `<span class="kz-ico${small ? ' sm' : ''}" style="--kz-a:${a.c[0]};--kz-b:${a.c[1]}"><svg viewBox="0 0 24 24" aria-hidden="true">${a.g}</svg></span>`;
+}
+function kzLabel(a) {
+  if (a.addon && typeof a.label === 'function') { try { return String(a.label()); } catch (e) { return a.id; } }
+  return tk('shortcut.app.' + a.id);
+}
+
+/* ---------- Small numbers under the icons ---------- */
+function kzBadge(a) {
+  try {
+    // shortcuts of add-ons bring their own small number (badge, js/extensions.js, since 1.178.0)
+    if (a.addon) return typeof a.badge === 'function' ? String(a.badge() || '') : '';
+    if (a.id === 'shopping') {
+      const n = shoppingItems.filter(x => !x.done).length;
+      return n ? tk('shortcut.sub.shop', { n }) : '';
+    }
+  } catch (e) { /* no number */ }
+  return '';
+}
+
+/* ---------- Tile ---------- */
+function renderShortcutsTile() {
+  const body = document.getElementById('shortcutsTileBody');
+  if (!body) return;
+  const apps = kzActiveApps();
+  if (!apps.length) {
+    body.innerHTML = `<div class="kz-tile-empty"><p>${escapeHtml(tk('settings.shortcuts.none'))}</p><button type="button" class="kz-btn" data-kz-choose="1">${escapeHtml(tk('shortcut.chooseApps'))}</button></div>`;
+    return;
+  }
+  // A redraw (new numbers, health data loaded) keeps the swipe position of the single row
+  const old = body.querySelector('.kz-grid.one-row');
+  const keepLeft = old ? old.scrollLeft : 0;
+  kzRowsShown = kzRowMode();
+  body.innerHTML = `<div class="kz-grid${kzRowsShown === 'one' ? ' one-row' : ''}">${apps.map(a => {
+    const sub = kzBadge(a);
+    return `<button type="button" class="kz-app" data-kz="${a.id}" aria-label="${escapeHtml(kzLabel(a))}">${kzIconHtml(a, false)}<span class="kz-name">${escapeHtml(kzLabel(a))}</span><span class="kz-sub">${sub ? escapeHtml(sub) : '&nbsp;'}</span></button>`;
+  }).join('')}</div>`;
+  if (keepLeft && kzRowsShown === 'one') { const g = body.querySelector('.kz-grid'); if (g) g.scrollLeft = keepLeft; }
+}
+
+/* ---------- Settings → Shortcuts ---------- */
+function kzRenderSettings() {
+  const box = document.getElementById('kzSettingsList');
+  if (!box) return;
+  const guest = isCurrentUserGuest();
+  box.innerHTML = KZ_GROUPS.map(g => {
+    const rows = KZ_APPS.filter(a => a.group === g && !((a.health || a.notGuest) && guest)).map(a => {
+      const on = kzEnabled.includes(a.id);
+      return `<label class="kz-set-row${on ? '' : ' is-off'}">
+        ${kzIconHtml(a, true)}
+        <span class="kz-set-label">${escapeHtml(kzLabel(a))}</span>
+        <span class="ov-set-switch"><input type="checkbox" data-kz-toggle="${a.id}" aria-label="${escapeHtml(kzLabel(a))}" ${on ? 'checked' : ''} /><span class="ov-track"></span><span class="ov-knob"></span></span>
+      </label>`;
+    }).join('');
+    return rows ? `<h5 class="kz-set-group">${escapeHtml(tk('shortcut.group.' + g))}</h5>${rows}` : '';
+  }).join('');
+  const hint = document.getElementById('kzSettingsNone');
+  if (hint) hint.classList.toggle('hidden', kzEnabled.length > 0);
+  const lay = document.getElementById('kzLayoutBox');
+  if (lay) {
+    lay.innerHTML = ['phone', 'tablet'].map(kind => `<div class="kz-lay-row">
+      <span class="kz-lay-label">${escapeHtml(tk('settings.shortcuts.' + kind))}</span>
+      <span class="kz-lay-btns">${['one', 'multi'].map(m => `<button type="button" class="kz-chip${kzRows[kind] === m ? ' on' : ''}" data-kz-rows="${kind}:${m}" aria-pressed="${kzRows[kind] === m}">${escapeHtml(tk(m === 'one' ? 'settings.shortcuts.oneRow' : 'settings.shortcuts.multiRow'))}</button>`).join('')}</span>
+    </div>`).join('');
+  }
+}
+// Opens Settings → Shortcuts (from the tile and from the overview settings)
+function kzOpenSettings() {
+  const acc = document.getElementById('settingsShortcutsAccordion');
+  if (!acc) return;
+  if (currentView !== 'settings') setView('settings');
+  kzRenderSettings();
+  openSettingsCard(document.getElementById('kzSettingsList') || acc); // the entry "Choose shortcuts" of the settings menu (since 1.184.0)
+}
+
+/* ---------- Actions ---------- */
+function kzGo(view, after) {
+  view = viewNew(view);
+  if (currentView !== view) setView(view);
+  if (typeof after === 'function') after();
+}
+// Apps whose tap opens the quick window at the bottom instead of leaving the overview (since 1.150.2)
+// ('haustier' (add-on "Pets", 1.173.0), 'unterwegs' (add-on "Location", 1.175.0), 'trinken' and 'medikamente' (add-on "Health", 1.178.0) bring their own)
+var KZ_TAP_SHEET = ['shopping', 'cook', 'cleaning', 'pantry', 'sos'];
+function kzRun(id) {
+  id = PINN_VOCAB.value('shortcut', id); // IDs until 2.0.0 ("einkauf", "putzplan" …)
+  const a = kzApp(id);
+  if (!a || !kzAvailable(a)) return;
+  if (a.addon) { try { if (typeof a.run === 'function') a.run(); else kzGo(a.view); } catch (e) { /* add-on not ready */ } return; }
+  if (KZ_TAP_SHEET.includes(id)) { kzSheetOpen(id); return; }
+  // The calls to the pop-ups stay inside this function (child lock: never hand them out directly)
+  switch (id) {
+    case 'task': openTaskModal(); break;
+    case 'event': openAddEventModal(); break;
+    case 'expense': openExpenseModal(); break;
+    case 'income': openExpenseModal({ preset: { amountText: '-' } }); break;
+    default: kzOpenPage(id);
+  }
+}
+// The page of an app (button "Open" in the quick window, and the plain links chat, finances, plants)
+function kzOpenPage(id) {
+  const a = kzApp(id);
+  if (!a || !kzAvailable(a)) return;
+  // shortcuts of add-ons: their own page (open, since 1.178.0), otherwise the view they belong to
+  if (a.addon) { if (typeof a.open === 'function') { try { a.open(); } catch (e) { kzGo(a.view); } } else kzGo(a.view); return; }
+  switch (id) {
+    case 'shopping': kzGo('lists'); break;
+    case 'task': kzGo('tasks'); break;
+    case 'event': kzGo('calendar'); break;
+    case 'cook': kzGo('recipes'); break;
+    case 'cleaning': kzGo('household'); break;
+    case 'pantry': kzGo('pantry'); break;
+    case 'expense': case 'income': case 'finance': kzGo('finance'); break;
+    case 'sos': kzGo('family', () => famSetTab(famAddonTab('ortung') ? 'ortung' : 'overview')); break;
+  }
+}
+
+/* ---------- Wiring ---------- */
+(function wireShortcuts() {
+  const tile = document.getElementById('shortcutsTileBody');
+  // Short tap = the function itself; long press (or right click) = a small window with its main actions
+  // (js/quickwindows.js). The tap that ends a long press must not start the function as well.
+  let pressTimer = 0, pressAt = null, longDone = false;
+  const cancelPress = () => { clearTimeout(pressTimer); pressTimer = 0; };
+  if (tile) {
+    tile.addEventListener('pointerdown', (e) => {
+      const b = e.target.closest('[data-kz]');
+      if (!b || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      longDone = false;
+      pressAt = { x: e.clientX, y: e.clientY };
+      cancelPress();
+      pressTimer = setTimeout(() => {
+        pressTimer = 0;
+        longDone = true;
+        try { if (navigator.vibrate) navigator.vibrate(15); } catch (err) { /* no vibration */ }
+        kzSheetOpen(b.dataset.kz);
+      }, KZ_LONG_PRESS_MS);
+    });
+    tile.addEventListener('pointermove', (e) => {
+      if (pressTimer && pressAt && Math.hypot(e.clientX - pressAt.x, e.clientY - pressAt.y) > 10) cancelPress();
+    });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => tile.addEventListener(n, cancelPress));
+    tile.addEventListener('contextmenu', (e) => {
+      const b = e.target.closest('[data-kz]');
+      if (!b) return;
+      e.preventDefault();
+      longDone = true;
+      kzSheetOpen(b.dataset.kz);
+    });
+    tile.addEventListener('click', (e) => {
+      if (e.target.closest('[data-kz-choose]')) { kzOpenSettings(); return; }
+      const b = e.target.closest('[data-kz]');
+      if (!b) return;
+      if (longDone) { longDone = false; return; }
+      kzRun(b.dataset.kz);
+    });
+  }
+  const list = document.getElementById('kzSettingsList');
+  if (list) list.addEventListener('change', (e) => {
+    const box = e.target.closest('[data-kz-toggle]');
+    if (!box) return;
+    const id = box.dataset.kzToggle;
+    // apps of add-ons that are not there right now (switched off) stay chosen
+    const away = kzEnabled.filter(x => !kzApp(x));
+    kzEnabled = box.checked ? KZ_APPS.map(a => a.id).filter(x => x === id || kzEnabled.includes(x)).concat(away) : kzEnabled.filter(x => x !== id);
+    kzChosen = true;
+    saveOverviewPrefs();
+  });
+  const acc = document.getElementById('settingsShortcutsAccordion');
+  if (acc) acc.addEventListener('toggle', () => { if (acc.open) kzRenderSettings(); });
+  const lay = document.getElementById('kzLayoutBox');
+  if (lay) lay.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-kz-rows]');
+    if (!b) return;
+    const [kind, mode] = b.dataset.kzRows.split(':');
+    if (kzRows[kind] === mode) return;
+    kzRows = { ...kzRows, [kind]: mode };
+    saveOverviewPrefs();
+  });
+  // Turning the device or resizing the window can switch between the phone and the tablet layout
+  let resizeTimer = 0;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => { if (kzRowsShown && kzRowMode() !== kzRowsShown) renderShortcutsTile(); }, 200);
+  });
+})();
+
+// Marks this file as loaded – the start check in index.html reports missing app files
+(window.PINN_PARTS = window.PINN_PARTS || []).push('shortcuts');

@@ -1,7 +1,7 @@
 /* pinn. – Region: country, currency, number format, emergency numbers (js/region.js)
    Part of the app code that used to be an inline script in index.html. Classic script, no build step:
    it is loaded with <script src> in the <head> of index.html, at exactly the place of the former inline script, so it
-   still runs while the <head> is parsed, after js/ruhemodus.js and the language script, before all other app files (the load order is listed in index.html
+   still runs while the <head> is parsed, after js/idlemode.js and the language script, before all other app files (the load order is listed in index.html
    and in pinn-setup.sh).
    Contents: window.PINN_REGION (countries, currencies, formats, money/num/parse, emergency numbers, temperature unit) and the switch of
    Intl.NumberFormat / Number.prototype.toLocaleString for German formats. Runs after the language script (i18n) and sets
@@ -130,16 +130,36 @@
     for (var j = 0; j < list.length; j++) { var l = String(list[j] || '').slice(0, 2).toLowerCase(); if (byLang[l]) return byLang[l]; }
     return 'DE';
   }
+  // Stored selection (device "pinn.region" and personal design): English keys since 2.0.0 (stage F2c) – the former
+  // ones (land, waehrung, zahlen, temperatur, laenge, masse) of an older version are still understood
+  var FORMER_SET = { land: 'country', waehrung: 'currency', zahlen: 'numbers', temperatur: 'temperature', laenge: 'length', masse: 'mass' };
+  function pick(o, k) {
+    if (Object.prototype.propertyIsEnumerable.call(o, k)) return o[k];
+    for (var f in FORMER_SET) if (FORMER_SET[f] === k && Object.prototype.propertyIsEnumerable.call(o, f)) return o[f];
+    return undefined;
+  }
   function cleanSettings(o) {
     o = o || {};
-    var land = findCountry(String(o.land || '').toUpperCase()) ? String(o.land).toUpperCase() : '';
-    var w = String(o.waehrung || '').toUpperCase();
-    var waehrung = CURRENCIES.indexOf(w) >= 0 ? w : 'auto';
-    var zahlen = FORMATS[o.zahlen] ? o.zahlen : 'auto';
-    var temperatur = o.temperatur === 'C' || o.temperatur === 'F' ? o.temperatur : 'auto';
-    var laenge = o.laenge === 'metric' || o.laenge === 'imperial' ? o.laenge : 'auto';
-    var masse = o.masse === 'metric' || o.masse === 'us' || o.masse === 'uk' ? o.masse : 'auto';
-    return { land: land, waehrung: waehrung, zahlen: zahlen, temperatur: temperatur, laenge: laenge, masse: masse };
+    var c = String(pick(o, 'country') || '').toUpperCase();
+    var country = findCountry(c) ? c : '';
+    var w = String(pick(o, 'currency') || '').toUpperCase();
+    var currency = CURRENCIES.indexOf(w) >= 0 ? w : 'auto';
+    var n = pick(o, 'numbers'), t = pick(o, 'temperature'), l = pick(o, 'length'), m = pick(o, 'mass');
+    var numbers = FORMATS[n] ? n : 'auto';
+    var temperature = t === 'C' || t === 'F' ? t : 'auto';
+    var length = l === 'metric' || l === 'imperial' ? l : 'auto';
+    var mass = m === 'metric' || m === 'us' || m === 'uk' ? m : 'auto';
+    return formerNames({ country: country, currency: currency, numbers: numbers, temperature: temperature, length: length, mass: mass });
+  }
+  // The former keys as hidden getters (add-ons not adapted to 2.0; JSON and storing ignore them)
+  function formerNames(set) {
+    Object.keys(FORMER_SET).forEach(function (f) {
+      try {
+        Object.defineProperty(set, f, { configurable: true, enumerable: false,
+          get: function () { return this[FORMER_SET[f]]; }, set: function (v) { this[FORMER_SET[f]] = v; } });
+      } catch (e) { /* frozen */ }
+    });
+    return set;
   }
 
   // Compute the complete settings of a country/format (without the replaced formatters)
@@ -154,39 +174,39 @@
     catch (e) { return new NF(loc, { style: 'currency', currency: cur }); }
   }
   function compute(set) {
-    var row = findCountry(set.land) || findCountry(deviceCountry()) || COUNTRIES[0];
+    var row = findCountry(set.country) || findCountry(deviceCountry()) || COUNTRIES[0];
     var loc = localeOf(row);
-    var cur = set.waehrung !== 'auto' ? set.waehrung : row[2];
+    var cur = set.currency !== 'auto' ? set.currency : row[2];
     var g = '.', d = ',';
     partsOf(new NF(loc, { minimumFractionDigits: 2, useGrouping: true }), 1234567.5).forEach(function (p) {
       if (p.type === 'group') g = p.value;
       if (p.type === 'decimal') d = p.value;
     });
-    var over = FORMATS[set.zahlen] || null;
+    var over = FORMATS[set.numbers] || null;
     if (over) { g = over.group; d = over.decimal; }
     if (d !== ',' && d !== '.') d = '.';
     var mnf = currencyNF(loc, cur);
     var nk = 2;
     try { nk = mnf.resolvedOptions().maximumFractionDigits; } catch (e) { nk = 2; }
-    var sym = cur, vorne = false, sawNum = false;
+    var sym = cur, front = false, sawNum = false;
     partsOf(mnf, 1).forEach(function (p) {
       if (p.type === 'integer') sawNum = true;
-      if (p.type === 'currency') { sym = p.value; vorne = !sawNum; }
+      if (p.type === 'currency') { sym = p.value; front = !sawNum; }
     });
-    var tUnit = set.temperatur === 'C' || set.temperatur === 'F' ? set.temperatur : (FAHRENHEIT.indexOf(row[0]) >= 0 ? 'F' : 'C');
-    var lUnit = set.laenge === 'metric' || set.laenge === 'imperial' ? set.laenge : (IMPERIAL.indexOf(row[0]) >= 0 ? 'imperial' : 'metric');
-    var mUnit = set.masse === 'metric' || set.masse === 'us' || set.masse === 'uk' ? set.masse : (MASS_US.indexOf(row[0]) >= 0 ? 'us' : (MASS_UK.indexOf(row[0]) >= 0 ? 'uk' : 'metric'));
+    var tUnit = set.temperature === 'C' || set.temperature === 'F' ? set.temperature : (FAHRENHEIT.indexOf(row[0]) >= 0 ? 'F' : 'C');
+    var lUnit = set.length === 'metric' || set.length === 'imperial' ? set.length : (IMPERIAL.indexOf(row[0]) >= 0 ? 'imperial' : 'metric');
+    var mUnit = set.mass === 'metric' || set.mass === 'us' || set.mass === 'uk' ? set.mass : (MASS_US.indexOf(row[0]) >= 0 ? 'us' : (MASS_UK.indexOf(row[0]) >= 0 ? 'uk' : 'metric'));
     return {
       tempUnit: tUnit, lenUnit: lUnit, massUnit: mUnit,
-      row: row, locale: loc, currency: cur, group: g, decimal: d, override: over, digits: nk, symbol: sym, before: vorne,
+      row: row, locale: loc, currency: cur, group: g, decimal: d, override: over, digits: nk, symbol: sym, before: front,
       notruf: { polizei: row[3], rettung: row[4], feuer: row[5], allgemein: row[6] || '' },
     };
   }
-  function sameSet(a, b) { return a.land === b.land && a.waehrung === b.waehrung && a.zahlen === b.zahlen && a.temperatur === b.temperatur && a.laenge === b.laenge && a.masse === b.masse; }
+  function sameSet(a, b) { return a.country === b.country && a.currency === b.currency && a.numbers === b.numbers && a.temperature === b.temperature && a.length === b.length && a.mass === b.mass; }
 
   var stored = cleanSettings(readStored());
   var C = compute(stored);
-  if (!stored.land) stored.land = C.row[0];
+  if (!stored.country) stored.country = C.row[0];
 
   function relabel(nf) {
     if (!C.override) return nf;
@@ -263,30 +283,32 @@
   function flag(code) {
     try { return String.fromCodePoint(0x1F1E6 + code.charCodeAt(0) - 65, 0x1F1E6 + code.charCodeAt(1) - 65); } catch (e) { return ''; }
   }
-  function werteOf(set) {
+  // Values for the personal design (English keys since 2.0.0, stage F2c – pinn-vocab.js DESIGN knows the former ones)
+  function valuesOf(set) {
     var x = compute(set);
     return {
-      land: x.row[0], waehrung: set.waehrung, zahlen: set.zahlen, temperatur: set.temperatur, tempEinheit: x.tempUnit, laenge: set.laenge, laengeEinheit: x.lenUnit, masse: set.masse, masseEinheit: x.massUnit,
-      geldSym: x.symbol, geldVorne: x.before, geldDez: x.decimal, geldTsd: x.group, geldNk: x.digits,
-      notrufPolizei: x.notruf.polizei, notrufRettung: x.notruf.rettung, notrufFeuer: x.notruf.feuer,
+      country: x.row[0], currency: set.currency, numbers: set.numbers, temperature: set.temperature, tempUnit: x.tempUnit, length: set.length, lengthUnit: x.lenUnit, mass: set.mass, massUnit: x.massUnit,
+      moneySymbol: x.symbol, moneyBefore: x.before, moneyDecimal: x.decimal, moneyGroup: x.group, moneyDigits: x.digits,
+      emergencyPolice: x.notruf.polizei, emergencyRescue: x.notruf.rettung, emergencyFire: x.notruf.feuer,
     };
   }
 
   window.PINN_REGION = {
     COUNTRIES: COUNTRIES, CURRENCIES: CURRENCIES, FORMATS: FORMATS,
-    land: C.row[0], currency: C.currency, locale: C.locale,
+    // country code ("land" = former name, still read by add-ons not adapted to 2.0; country() looks up a country row)
+    countryCode: C.row[0], land: C.row[0], currency: C.currency, locale: C.locale,
     decimal: C.decimal, group: C.group, symbol: C.symbol, symbolBefore: C.before, digits: C.digits,
     notruf: C.notruf,
     // Temperature unit shown in the app: 'C' or 'F' (pinn. always calculates in °C internally)
     tempUnit: C.tempUnit, FAHRENHEIT: FAHRENHEIT,
     // Length system shown in the app: 'metric' or 'imperial' (pinn. always stores and calculates metric)
     lenUnit: C.lenUnit, IMPERIAL: IMPERIAL, massUnit: C.massUnit, MASS_US: MASS_US, MASS_UK: MASS_UK,
-    // Selection stored on this device (land, waehrung = code or 'auto', zahlen = format or 'auto')
-    stored: function () { var s = cleanSettings(readStored()); if (!s.land) s.land = C.row[0]; return s; },
+    // Selection stored on this device (country, currency = code or 'auto', numbers = format or 'auto', temperature, length, mass)
+    stored: function () { var s = cleanSettings(readStored()); if (!s.country) s.country = C.row[0]; return s; },
     // Remember the selection. true = differs from the one currently shown (pinn. has to reload)
     save: function (o) {
       var next = cleanSettings(o);
-      if (!next.land) next.land = C.row[0];
+      if (!next.country) next.country = C.row[0];
       try { localStorage.setItem(KEY, JSON.stringify(next)); } catch (e) { /* private/full */ }
       return !sameSet(next, stored);
     },
@@ -301,15 +323,17 @@
       return true;
     },
     // Values for the profile (the server uses them for amounts in push messages and the emergency numbers)
-    werte: function (set) { return werteOf(cleanSettings(set || readStored())); },
+    values: function (set) { return valuesOf(cleanSettings(set || readStored())); },
+    // former name of values() (add-ons not adapted to 2.0)
+    werte: function (set) { return valuesOf(cleanSettings(set || readStored())); },
     preview: function (set) {
       var x = compute(cleanSettings(set));
       var mnf = currencyNF(x.locale, x.currency);
       var money = partsOf(mnf, 1234.56).map(function (p) { return p.type === 'decimal' ? x.decimal : p.type === 'group' ? x.group : p.value; }).join('');
       return { money: money, notruf: x.notruf, currency: x.currency, row: x.row, tempUnit: x.tempUnit };
     },
-    numSample: function (land) {
-      var row = findCountry(land) || C.row;
+    numSample: function (country) {
+      var row = findCountry(country) || C.row;
       return partsOf(new NF(localeOf(row), { minimumFractionDigits: 2, useGrouping: true }), 1234.56).map(function (p) { return p.value; }).join('');
     },
     // Unit signs in the chosen language: „l/100 km“ → „л/100 км“ (texts unit.* in i18n/<code>.i18n.js; other languages keep the Latin signs).

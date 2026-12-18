@@ -203,7 +203,7 @@ services:
       - "${PINN_BACKUP_DIR:-backups}:/projekt/backups"   # volume "backups", or a folder of your NAS if PINN_BACKUP_DIR is set
       # With Traccar switched on, also add:  - traccar_data:/projekt/traccar/data
       - /var/run/docker.sock:/var/run/docker.sock
-    entrypoint: ["/bin/sh", "/usr/local/bin/pinn-wartung.sh"]
+    entrypoint: ["/bin/sh", "/usr/local/bin/pinn-maintenance.sh"]
     depends_on:
       - pinn
 

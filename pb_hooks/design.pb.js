@@ -9,19 +9,20 @@
 routerAdd("GET", "/api/pinn/design", (e) => {
     const lib = require(`${__hooks}/pinn-design.js`);
     e.response.header().set("Cache-Control", "no-store");
-    let design = { werte: {}, stand: 0 };
-    try { design = lib.readDesign($app.findRecordById("benutzer", e.auth.id)); } catch (err) { /* keep the defaults */ }
-    return e.json(200, { design: design });
-}, $apis.requireAuth("benutzer"));
+    let design = { values: {}, revision: 0 };
+    try { design = lib.readDesign($app.findRecordById("profiles", e.auth.id)); } catch (err) { /* keep the defaults */ }
+    return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { design: require(`${__hooks}/pinn-routes.js`).data(e, "design", design) }));
+}, $apis.requireAuth("profiles"));
 
 routerAdd("POST", "/api/pinn/design", (e) => {
+    const srvMsg = require(`${__hooks}/pinn-messages.js`).msg;
     const lib = require(`${__hooks}/pinn-design.js`);
-    const body = e.requestInfo().body;
+    const body = require(`${__hooks}/pinn-routes.js`).input(e);
     try {
         const r = lib.saveDesign(e.auth.id, body);
-        if (r.fehler) return e.json(200, { error: r.fehler, design: r.design });
-        return e.json(200, { success: true, uebernommen: r.uebernommen, design: r.design });
+        if (r.error) return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { error: r.error, design: require(`${__hooks}/pinn-routes.js`).data(e, "design", r.design) }));
+        return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { success: true, applied: r.applied, design: require(`${__hooks}/pinn-routes.js`).data(e, "design", r.design) }));
     } catch (err) {
-        return e.json(500, { error: "Design konnte nicht gespeichert werden: " + err.message });
+        return e.json(500, require(`${__hooks}/pinn-routes.js`).answer(e, { error: srvMsg("srv.designSaveFailed", { error: err.message }) }));
     }
-}, $apis.requireAuth("benutzer"));
+}, $apis.requireAuth("profiles"));

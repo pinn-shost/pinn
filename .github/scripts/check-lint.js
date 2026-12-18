@@ -8,7 +8,7 @@
    that, so this script checks the rules that matter here:
    1. Every pb_public/js/<name>.js registers itself once with  (window.PINN_PARTS = …).push('<name>')
       – the start check of index.html relies on it.
-   2. Every file in pb_public/js/ and pb_public/css/ is loaded by src/rahmen.html (no forgotten files).
+   2. Every file in pb_public/js/ and pb_public/css/ is loaded by src/frame.html (no forgotten files).
       The other direction (listed but missing) is checked by  node src/build.js --check.
    3. Global names: a top-level let/const/class may exist only once in the whole page (otherwise the browser
       stops that file with "Identifier has already been declared"); the same name must not be both a
@@ -26,16 +26,16 @@ const path = require('path');
 const { ROOT, rel, read, exists, filesIn, walk, lineOf, inlineScripts, scan, reporter } = require('./common');
 
 // Functions that are declared twice on purpose / for historical reasons (the later one wins).
-// Empty since 1.119.1 (i18nT now lives only in js/standardnamen.js).
+// Empty since 1.119.1 (i18nT now lives only in js/standardnames.js).
 const KNOWN_DUPLICATE_FUNCTIONS = [];
 
 const r = reporter('Lint');
 const INDEX = path.join(ROOT, 'pb_public', 'index.html');
-const FRAME = path.join(ROOT, 'src', 'rahmen.html');
+const FRAME = path.join(ROOT, 'src', 'frame.html');
 
 // ---------- 1 + 2: registration and use of the app files ----------
 const frame = exists(FRAME) ? read(FRAME) : '';
-if (!frame) r.fail('src/rahmen.html', 'missing');
+if (!frame) r.fail('src/frame.html', 'missing');
 const listedJs = new Set((frame.match(/<script src="js\/[^"?]+/g) || []).map(s => s.slice(16)));
 const listedCss = new Set((frame.match(/href="css\/[^"?]+/g) || []).map(s => s.slice(10)));
 
@@ -46,10 +46,10 @@ jsFiles.forEach(file => {
   const re = new RegExp("PINN_PARTS\\s*\\|\\|\\s*\\[\\]\\)\\.push\\(\\s*['\"]" + name.replace(/[^a-z0-9]/gi, '\\$&') + "['\"]\\s*\\)", 'g');
   const n = (text.match(re) || []).length;
   if (n !== 1) r.fail(rel(file), n ? 'registers itself ' + n + ' times' : "does not register itself – add  (window.PINN_PARTS = window.PINN_PARTS || []).push('" + name + "');  at the end");
-  if (!listedJs.has(path.basename(file))) r.fail(rel(file), 'not loaded – add its <script src> line to src/rahmen.html (and the name to pinn-setup.sh)');
+  if (!listedJs.has(path.basename(file))) r.fail(rel(file), 'not loaded – add its <script src> line to src/frame.html (and the name to pinn-setup.sh)');
 });
 filesIn('pb_public/css', n => n.endsWith('.css')).forEach(file => {
-  if (!listedCss.has(path.basename(file))) r.fail(rel(file), 'not loaded – add its <link> line to src/rahmen.html (and the name to pinn-setup.sh)');
+  if (!listedCss.has(path.basename(file))) r.fail(rel(file), 'not loaded – add its <link> line to src/frame.html (and the name to pinn-setup.sh)');
 });
 r.info(jsFiles.length + ' app files in pb_public/js/');
 

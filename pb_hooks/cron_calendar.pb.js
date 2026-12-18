@@ -5,14 +5,14 @@
 // thereby blocked the whole start (including the dashboard /_/ and "superuser upsert") for as long as it
 // ran. An immediate sync is still available via the app (trigger_sync.pb.js).
 // Errors of individual families are logged by calendar-sync.js itself; an error in the whole run additionally
-// ends up here in the admin error log (pinn-protokoll.js).
+// ends up here in the admin error log (pinn-errorlog.js).
 
 cronAdd("syncAppleCalendarCron", "*/15 * * * *", () => {
     try {
         const calendarSync = require(`${__hooks}/calendar-sync.js`);
         calendarSync.runCronSync();
     } catch (err) {
-        console.log("[Kalender-Sync] Zeitplan-Fehler: " + err.message);
-        try { require(`${__hooks}/pinn-protokoll.js`).fehler("sync", "Kalender-Sync-Zeitplan fehlgeschlagen: " + err.message); } catch (e2) { /* ignore */ }
+        console.log("[Calendar sync] Schedule error: " + err.message);
+        try { require(`${__hooks}/pinn-errorlog.js`).error("sync", "Calendar sync schedule failed: " + err.message); } catch (e2) { /* ignore */ }
     }
 });

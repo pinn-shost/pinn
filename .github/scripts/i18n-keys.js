@@ -16,7 +16,7 @@
 
    put      reads a JSON file { "<key>": { "de": "…", "en": "…", "fr": "…", … }, "<old key>": null } – every
             language that is offered (not hidden) is required; hidden languages are written when given. A plural
-            text is an object of forms ({ "one": "…", "other": "…" }; js/textkern.js → FORMS says which forms a
+            text is an object of forms ({ "one": "…", "other": "…" }; js/textcore.js → FORMS says which forms a
             language needs, e.g. Russian one/few/many/other); zh, ja and ko keep only "other". null removes the key.
             The "#wg" variant is created from the flat share terms – except for keys of the areas that always keep
             the family terms (NO_WG below). An own variant can be given as "<key>#wg": { … } after the plain key.
@@ -24,7 +24,7 @@
             only keys starting with one of the prefixes, if given (e.g. common. nav. settings.). Translate the
             texts in this file and write them back with "lang".
    lang     (since 1.120.0) reads { "<key>": "<text>" | { plural forms } | null } and writes only this language –
-            for a language that is translated step by step (a language with hidden: true in js/sprachen.js; Russian until 1.120.9). Plural forms,
+            for a language that is translated step by step (a language with hidden: true in js/languages.js; Russian until 1.120.9). Plural forms,
             placeholders and unknown keys are checked against English; the "#wg" variant is created as with put.
    set      writes one text as it is (a text starting with "{" is read as JSON, e.g. plural forms); no "#wg" variant
             is created – set "<key>#wg" by hand if needed.
@@ -37,15 +37,15 @@ const vm = require('vm');
 const { ROOT } = require('./common');
 
 const I18N_DIR = path.join(ROOT, 'pb_public', 'i18n');
-const SPRACHEN = path.join(ROOT, 'pb_public', 'js', 'sprachen.js');
-const K = require(path.join(ROOT, 'pb_hooks', 'pinn-textkern.js'));
+const SPRACHEN = path.join(ROOT, 'pb_public', 'js', 'languages.js');
+const K = require(path.join(ROOT, 'pb_hooks', 'pinn-textcore.js'));
 // Keys of these areas never get a flat share variant: their screens keep the family terms (data-no-term).
 // maint.* = backups & updates: they always concern every family on the server.
-// std.* = standard names of stored data (categories, places, units …): shown as they are, see js/standardnamen.js.
+// std.* = standard names of stored data (categories, places, units …): shown as they are, see js/standardnames.js.
 const NO_WG = ['login.', 'mainAdmin.', 'settings.household.', 'maint.', 'std.'];
 const noWg = key => NO_WG.some(p => key.startsWith(p));
 
-/* ---------- languages (from PINN_LANGUAGES in js/sprachen.js) ---------- */
+/* ---------- languages (from PINN_LANGUAGES in js/languages.js) ---------- */
 function languages() {
   const src = fs.readFileSync(SPRACHEN, 'utf8');
   const block = src.slice(src.indexOf('window.PINN_LANGUAGES = ['), src.indexOf('];', src.indexOf('window.PINN_LANGUAGES = [')));
@@ -85,7 +85,7 @@ function writeKeys(lang, data) {
 }
 
 /* ---------- flat share terms ----------
-   Applied to a finished text to suggest its "#wg" variant (moved here from js/sprachen.js in 1.119.3 – the app
+   Applied to a finished text to suggest its "#wg" variant (moved here from js/languages.js in 1.119.3 – the app
    itself only uses the variants in the files). keep: terms that stay (e.g. Familienstammbuch). A new language
    needs its own entry, otherwise the German rules are used (which change nothing in other scripts). */
 function cap(up, s) { return up ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
@@ -406,6 +406,88 @@ function wgEntry(code, entry) {
   return changed ? out : null;
 }
 
+/* ---------- the table of server messages (since 2.0.0) ----------
+   The server writes its messages in English (pb_hooks/pinn-messages.js → msg('srv.<name>', { … })), the app finds the key
+   again and shows the text in the language of the profile (js/servermessages.js, used by apiFetch in js/serveraccess.js).
+   Both files are the same and are written here from the English texts of every key srv.* of en.i18n.js – every
+   "put", "set", "remove" and "format" renews them. check-keys.js checks that they match. */
+const MSG_APP = path.join(ROOT, 'pb_public', 'js', 'servermessages.js');
+const MSG_HOOK = path.join(ROOT, 'pb_hooks', 'pinn-messages.js');
+function serverMessagesSource(en) {
+  const keys = Object.keys(en).filter(k => k.startsWith('srv.') && !k.includes('#')).sort();
+  const rows = keys.map(k => '    ' + JSON.stringify(k) + ': ' + JSON.stringify(en[k]) + ',');
+  return [
+    '/* pinn. – messages of the server (since 2.0.0). Written by .github/scripts/i18n-keys.js – do not edit by hand.',
+    '   This exact file exists twice: pb_public/js/servermessages.js (app) and pb_hooks/pinn-messages.js (server).',
+    '   The server writes every message for the app in English: msg(\'srv.<name>\', { name: … }) fills the English text of the key.',
+    '   The app recognises the text again (match → key and values) and shows it in the language of the profile – also when',
+    '   the message comes back inside another one ("Could not save: {error}"). New message: add the key srv.<name> with all',
+    '   languages (node .github/scripts/i18n-keys.js put <map.json>), then use msg() on the server. */',
+    '(function (root) {',
+    "  'use strict';",
+    '  var T = {',
+    ...rows,
+    '  };',
+    '',
+    '  // English text of a key, placeholders {name} filled (plural object: "one" for n = 1, otherwise "other")',
+    '  function msg(key, vals) {',
+    '    var t = T[key];',
+    '    if (t === undefined) return key;',
+    "    if (typeof t === 'object') t = (vals && Number(vals.n) === 1 && t.one) ? t.one : t.other;",
+    '    return String(t).replace(/\\{(\\w+)\\}/g, function (m, k) { return vals && vals[k] !== undefined && vals[k] !== null ? String(vals[k]) : m; });',
+    '  }',
+    '',
+    '  // Text of the server → { key, vals } (null if it is not one of these messages)',
+    '  var exact = null, patterns = null;',
+    '  function index() {',
+    '    exact = {}; patterns = [];',
+    '    Object.keys(T).forEach(function (key) {',
+    "      var forms = typeof T[key] === 'object' ? Object.keys(T[key]).map(function (f) { return T[key][f]; }) : [T[key]];",
+    '      forms.forEach(function (t) {',
+    '        if (t.indexOf(\'{\') < 0) { if (!exact[t]) exact[t] = key; return; }',
+    '        var names = [];',
+    "        var src = t.split(/(\\{\\w+\\})/).map(function (part) {",
+    '          var m = /^\\{(\\w+)\\}$/.exec(part);',
+    "          if (m) { names.push(m[1]); return '([\\\\s\\\\S]*?)'; }",
+    "          return part.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');",
+    "        }).join('');",
+    "        patterns.push({ key: key, names: names, re: new RegExp('^' + src + '$'), fixed: t.replace(/\\{\\w+\\}/g, '').length });",
+    '      });',
+    '    });',
+    '    // the most specific text first (more fixed words)',
+    '    patterns.sort(function (a, b) { return b.fixed - a.fixed; });',
+    '  }',
+    '  function match(text) {',
+    "    if (typeof text !== 'string') return null;",
+    '    if (!exact) index();',
+    '    var s = text.trim();',
+    '    if (exact[s]) return { key: exact[s], vals: {} };',
+    '    for (var i = 0; i < patterns.length; i++) {',
+    '      var m = patterns[i].re.exec(s);',
+    '      if (!m) continue;',
+    '      var vals = {};',
+    '      patterns[i].names.forEach(function (n, j) { vals[n] = m[j + 1]; });',
+    '      return { key: patterns[i].key, vals: vals };',
+    '    }',
+    '    return null;',
+    '  }',
+    '',
+    '  var api = { T: T, msg: msg, match: match, has: function (key) { return T[key] !== undefined; } };',
+    "  if (typeof module === 'object' && module && module.exports) module.exports = api;",
+    '  else if (root) {',
+    '    root.PINN_SERVER_MESSAGES = api;',
+    '    // Marks this file as loaded – the start check in index.html reports missing app files',
+    "    (root.PINN_PARTS = root.PINN_PARTS || []).push('servermessages');",
+    '  }',
+    "})(typeof window !== 'undefined' ? window : this);",
+    '',
+  ].join('\n');
+}
+function writeServerMessages(en) {
+  const src = serverMessagesSource(en);
+  for (const f of [MSG_APP, MSG_HOOK]) if (!fs.existsSync(f) || fs.readFileSync(f, 'utf8') !== src) fs.writeFileSync(f, src);
+}
+
 /* ---------- one entry for one language ---------- */
 function fit(code, key, e) {
   if (typeof e === 'string') return e;
@@ -421,7 +503,7 @@ function fit(code, key, e) {
     if (typeof e[f] !== 'string') throw new Error(key + ' (' + code + '): plural form "' + f + '" missing (' + code + ' needs ' + forms.join(', ') + ')');
     out[f] = e[f];
   }
-  // "other" may always be given in addition (Russian: fractions, otherwise js/textkern.js falls back to "few")
+  // "other" may always be given in addition (Russian: fractions, otherwise js/textcore.js falls back to "few")
   if (typeof e.other === 'string' && !forms.includes('other')) out.other = e.other;
   for (const f of Object.keys(e)) if (!forms.includes(f) && f !== 'other') throw new Error(key + ' (' + code + '): unknown plural form "' + f + '"');
   return out;
@@ -433,7 +515,7 @@ function main() {
   const langs = languages();
   const files = {};
   for (const l of langs) { const f = loadKeys(l.code); if (f) files[l.code] = f.data; }
-  const save = () => { for (const l of langs) if (files[l.code]) writeKeys(l, files[l.code]); };
+  const save = () => { for (const l of langs) if (files[l.code]) writeKeys(l, files[l.code]); if (files.en) writeServerMessages(files.en); };
   const keyOk = key => /^[a-z][A-Za-z0-9]*(\.[A-Za-z0-9]+)+(#wg)?$/.test(key);
 
   if (cmd === 'put') {
@@ -535,7 +617,7 @@ function usage() {
   process.exitCode = 1;
 }
 
-module.exports = { languages, loadKeys, writeKeys, wgText, wgEntry, noWg, NO_WG, I18N_DIR };
+module.exports = { languages, loadKeys, writeKeys, wgText, wgEntry, noWg, NO_WG, I18N_DIR, serverMessagesSource, writeServerMessages, MSG_APP, MSG_HOOK };
 if (require.main === module) {
   try { main(); } catch (e) { console.error('✗ ' + e.message); process.exit(1); }
 }
