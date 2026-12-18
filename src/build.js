@@ -2,9 +2,9 @@
 /* pinn. – build script for pb_public/index.html (src/build.js, since 1.101.0)
 
    The app page is no longer edited as one big file. Its HTML lives in small parts under src/:
-     src/rahmen.html      the frame: <head> (meta tags, stylesheets, the few inline scripts), <body> with the
+     src/frame.html      the frame: <head> (meta tags, stylesheets, the few inline scripts), <body> with the
                           include markers, the main inline script and the list of <script src="js/…"> files
-     src/teile/**.html    one file per screen, page (teile/seiten/) or group of popups (teile/popups/)
+     src/parts/**.html    one file per screen, page (parts/pages/) or group of popups (parts/popups/)
      src/version.txt      the app version (one line, e.g. 1.101.0)
    This script puts them together and writes pb_public/index.html. The finished file is committed to the
    repository as well, because pinn. installs and updates straight from the release ZIP – nothing is built on
@@ -17,13 +17,13 @@
 
    Rules for the files in src/:
    - An include marker is a line that contains nothing but  <!-- @include <path> -->  (path relative to
-     src/teile/). The whole line is replaced by the part, exactly as it is (indentation included). Parts may
-     include other parts. Every file under src/teile/ must be used exactly once.
+     src/parts/). The whole line is replaced by the part, exactly as it is (indentation included). Parts may
+     include other parts. Every file under src/parts/ must be used exactly once.
    - {{VERSION}} is replaced by the version from src/version.txt (APP_VERSION and the ?v= of every
      js/ and css/ file, so browsers load the new files after an update).
    - {{PINN_APP_PARTS}} and {{PINN_APP_STYLES}} (lists of the start check) are filled in from the
      <script src="js/…"> and <link rel="stylesheet" href="css/…"> lines in document order. A new file in js/ or
-     css/ therefore only needs its line in src/rahmen.html – plus its name in pinn-setup.sh (checked here).
+     css/ therefore only needs its line in src/frame.html – plus its name in pinn-setup.sh (checked here).
    The build stops with a message if something does not fit (missing part, unused part, unknown placeholder,
    file missing in pb_public/, file not listed in pinn-setup.sh). */
 
@@ -33,8 +33,8 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const SRC = __dirname;
-const PARTS_DIR = path.join(SRC, 'teile');
-const FRAME = path.join(SRC, 'rahmen.html');
+const PARTS_DIR = path.join(SRC, 'parts');
+const FRAME = path.join(SRC, 'frame.html');
 const VERSION_FILE = path.join(SRC, 'version.txt');
 const OUT = path.join(ROOT, 'pb_public', 'index.html');
 const SETUP = path.join(ROOT, 'pinn-setup.sh');
@@ -53,7 +53,7 @@ function read(file) {
 }
 function rel(file) { return path.relative(ROOT, file).split(path.sep).join('/'); }
 
-// All part files below src/teile/ (relative paths with "/")
+// All part files below src/parts/ (relative paths with "/")
 function listParts(dir, prefix) {
   let out = [];
   if (!fs.existsSync(dir)) return out;
@@ -80,16 +80,16 @@ function expand(text, from, used, stack) {
     if (stack.includes(name)) fail('include loop: ' + stack.concat(name).join(' → '));
     if (used.has(name)) fail(name + ' is included twice (second time in ' + from + ':' + (i + 1) + ')');
     const file = path.join(PARTS_DIR, name);
-    if (!fs.existsSync(file)) fail(from + ':' + (i + 1) + ': part src/teile/' + name + ' not found');
+    if (!fs.existsSync(file)) fail(from + ':' + (i + 1) + ': part src/parts/' + name + ' not found');
     used.add(name);
     let part = read(file);
     if (part.endsWith('\n')) part = part.slice(0, -1);
-    out.push(expand(part, 'src/teile/' + name, used, stack.concat(name)));
+    out.push(expand(part, 'src/parts/' + name, used, stack.concat(name)));
   });
   return out.join('\n');
 }
 
-// Names of the app files in document order, e.g. js/ausblick.js?v=… → ausblick
+// Names of the app files in document order, e.g. js/outlook.js?v=… → ausblick
 function fileNames(html, re) {
   const names = [];
   let m;
@@ -103,9 +103,9 @@ function build() {
 
   const frame = read(FRAME);
   const used = new Set();
-  let html = expand(frame, 'src/rahmen.html', used, []);
+  let html = expand(frame, 'src/frame.html', used, []);
   const unused = listParts(PARTS_DIR, '').filter(n => !used.has(n));
-  if (unused.length) fail('parts not included anywhere: ' + unused.map(n => 'src/teile/' + n).join(', '));
+  if (unused.length) fail('parts not included anywhere: ' + unused.map(n => 'src/parts/' + n).join(', '));
 
   html = html.split('{{VERSION}}').join(version);
   const scriptRe = /<script src="js\/([a-z0-9]+)\.js\?v=[^"]*"><\/script>/g;
@@ -146,7 +146,7 @@ function build() {
   if (problems.length) fail(problems.join('\n       '));
 
   // Notice for anyone who opens the built file
-  if (!html.startsWith('<!DOCTYPE html>\n')) fail('src/rahmen.html must start with <!DOCTYPE html>');
+  if (!html.startsWith('<!DOCTYPE html>\n')) fail('src/frame.html must start with <!DOCTYPE html>');
   html = html.replace('<!DOCTYPE html>\n', '<!DOCTYPE html>\n' + NOTICE + '\n');
   return { html, version, scripts: scripts.length, styles: styles.length, parts: used.size };
 }

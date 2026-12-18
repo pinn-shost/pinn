@@ -9,10 +9,10 @@
 //   (appleCalendar.email / appleCalendar.appPassword),
 // - prevents them from being written back in via the normal collection API,
 // - provides the routes for the settings:
-//     GET  /api/pinn/apple-status          status of the own family (never the password)
-//     POST /api/pinn/apple-zugang          {appleId, appPassword} save (family admins only,
+//     GET  /api/pinn/apple/status          status of the own family (never the password)
+//     POST /api/pinn/apple/access          {appleId, appPassword} save (family admins only,
 //                                          checked at iCloud beforehand)
-//     POST /api/pinn/apple-zugang/loeschen remove the own family's credentials (admins only)
+//     POST /api/pinn/apple/access/delete remove the own family's credentials (admins only)
 //
 // Everything defensive: an error here is only logged and never prevents the server from starting.
 
@@ -22,12 +22,12 @@ onBootstrap((e) => {
     try {
         require(`${__hooks}/pinn-apple.js`).setup();
     } catch (err) {
-        console.log("[Apple-Zugang] Einrichtung fehlgeschlagen: " + err.message);
+        console.log("[Apple access] Set-up failed: " + err.message);
     }
     try {
         const calendarSync = require(`${__hooks}/calendar-sync.js`);
         let records = [];
-        try { records = $app.findRecordsByFilter("familien_daten", "", "", 0, 0); } catch (err) { records = []; }
+        try { records = $app.findRecordsByFilter("family_data", "", "", 0, 0); } catch (err) { records = []; }
         records.forEach(record => {
             const data = calendarSync.parseRecordData(record.get("data"));
             if (calendarSync.stripAppleSecrets(data)) {
@@ -37,9 +37,9 @@ onBootstrap((e) => {
             }
         });
         const count = require(`${__hooks}/pinn-apple.js`).familiesWithCredentials().length;
-        console.log("[Apple-Zugang] " + count + " Familie(n) mit hinterlegtem Apple-Kalender.");
+        console.log("[Apple access] " + count + " family/families with a stored Apple calendar.");
     } catch (err) {
-        console.log("[Apple-Zugang] Bereinigung beim Start fehlgeschlagen: " + err.message);
+        console.log("[Apple access] Clean-up at the start failed: " + err.message);
     }
 });
 
@@ -52,10 +52,10 @@ onRecordCreateRequest((e) => {
         const data = calendarSync.parseRecordData(e.record.get("data"));
         if (calendarSync.stripAppleSecrets(data)) e.record.set("data", data);
     } catch (err) {
-        console.log("[Apple-Zugang] Konnte Datensatz nicht bereinigen: " + err.message);
+        console.log("[Apple access] Could not clean up the record: " + err.message);
     }
     return e.next();
-}, "familien_daten");
+}, "family_data");
 
 onRecordUpdateRequest((e) => {
     try {
@@ -63,62 +63,64 @@ onRecordUpdateRequest((e) => {
         const data = calendarSync.parseRecordData(e.record.get("data"));
         if (calendarSync.stripAppleSecrets(data)) e.record.set("data", data);
     } catch (err) {
-        console.log("[Apple-Zugang] Konnte Datensatz nicht bereinigen: " + err.message);
+        console.log("[Apple access] Could not clean up the record: " + err.message);
     }
     return e.next();
-}, "familien_daten");
+}, "family_data");
 
 // Status for the settings: whether credentials are set, which Apple ID, last sync and whether
 // the signed-in user may change them. The password is NEVER delivered.
-routerAdd("GET", "/api/pinn/apple-status", (e) => {
+["/api/pinn/apple/status", "/api/pinn/apple-status"].forEach((path) => routerAdd("GET", path, (e) => {
     e.response.header().set("Cache-Control", "no-store");
     try {
-        const lib = require(`${__hooks}/pinn-benutzer.js`);
+        const lib = require(`${__hooks}/pinn-users.js`);
         const denied = lib.calendarDenied(e);
-        if (denied) return e.json(200, { configured: false, account: "", hasAppleId: false, hasAppPassword: false, lastSync: null, canEdit: false, error: denied });
+        if (denied) return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { configured: false, account: "", hasAppleId: false, hasAppPassword: false, lastSync: null, canEdit: false, error: denied }));
         const status = require(`${__hooks}/calendar-sync.js`).getAppleStatus(lib.familyOf(e));
         status.canEdit = lib.isAdmin(e);
-        return e.json(200, status);
+        return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, status));
     } catch (err) {
-        return e.json(200, { configured: false, account: "", hasAppleId: false, hasAppPassword: false, lastSync: null, canEdit: false, error: err.message });
+        return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { configured: false, account: "", hasAppleId: false, hasAppPassword: false, lastSync: null, canEdit: false, error: err.message }));
     }
-}, $apis.requireAuth("benutzer"));
+}, $apis.requireAuth("profiles")));
 
 // Save the own family's credentials. Beforehand, the sign-in at iCloud is checked so that
 // no wrong data is saved. The response directly contains the calendar list.
-routerAdd("POST", "/api/pinn/apple-zugang", (e) => {
-    const lib = require(`${__hooks}/pinn-benutzer.js`);
+["/api/pinn/apple/access", "/api/pinn/apple-zugang"].forEach((path) => routerAdd("POST", path, (e) => {
+    const srvMsg = require(`${__hooks}/pinn-messages.js`).msg;
+    const lib = require(`${__hooks}/pinn-users.js`);
     const denied = lib.calendarDenied(e);
-    if (denied) return e.json(200, { error: denied });
-    if (!lib.isAdmin(e)) return e.json(200, { error: "Nur Admins deiner Familie können die Apple-ID hinterlegen." });
+    if (denied) return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { error: denied }));
+    if (!lib.isAdmin(e)) return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { error: srvMsg("srv.adminsSetAppleId") }));
     const apple = require(`${__hooks}/pinn-apple.js`);
-    const body = e.requestInfo().body;
+    const body = require(`${__hooks}/pinn-routes.js`).input(e);
     const appleId = apple.cleanAppleId(body.appleId);
     const appPassword = apple.cleanAppPassword(body.appPassword);
     const invalid = apple.validateInput(appleId, appPassword);
-    if (invalid) return e.json(200, { error: invalid });
+    if (invalid) return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { error: invalid }));
     const familyId = lib.familyOf(e);
     let calendars = [];
     try {
         calendars = require(`${__hooks}/calendar-sync.js`).discoverCalendars(appleId, appPassword);
     } catch (err) {
-        return e.json(200, { error: "Anmeldung bei iCloud fehlgeschlagen: " + err.message });
+        return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { error: srvMsg("srv.icloudLoginFailed", { error: err.message }) }));
     }
     try {
         apple.saveCredentials(familyId, appleId, appPassword);
     } catch (err) {
-        return e.json(200, { error: "Speichern fehlgeschlagen: " + err.message });
+        return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { error: srvMsg("srv.saveFailed", { error: err.message }) }));
     }
-    console.log("[Apple-Zugang] Zugangsdaten für Familie " + familyId + " gespeichert.");
-    return e.json(200, { success: true, calendars: calendars });
-}, $apis.requireAuth("benutzer"));
+    console.log("[Apple access] Credentials saved for family " + familyId + ".");
+    return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { success: true, calendars: calendars }));
+}, $apis.requireAuth("profiles")));
 
 // Remove the own family's credentials (events of a connected Google account stay).
-routerAdd("POST", "/api/pinn/apple-zugang/loeschen", (e) => {
-    const lib = require(`${__hooks}/pinn-benutzer.js`);
+["/api/pinn/apple/access/delete", "/api/pinn/apple-zugang/loeschen"].forEach((path) => routerAdd("POST", path, (e) => {
+    const srvMsg = require(`${__hooks}/pinn-messages.js`).msg;
+    const lib = require(`${__hooks}/pinn-users.js`);
     const denied = lib.calendarDenied(e);
-    if (denied) return e.json(200, { error: denied });
-    if (!lib.isAdmin(e)) return e.json(200, { error: "Nur Admins deiner Familie können die Apple-ID entfernen." });
+    if (denied) return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { error: denied }));
+    if (!lib.isAdmin(e)) return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { error: srvMsg("srv.adminsRemoveAppleId") }));
     const familyId = lib.familyOf(e);
     try {
         require(`${__hooks}/pinn-apple.js`).deleteCredentials(familyId);
@@ -128,8 +130,8 @@ routerAdd("POST", "/api/pinn/apple-zugang/loeschen", (e) => {
         const calendarSync = require(`${__hooks}/calendar-sync.js`);
         try { calendarSync.syncFamily(familyId); } catch (err) { calendarSync.writeEmptyCalendar(familyId); }
     } catch (err) {
-        return e.json(200, { error: err.message });
+        return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { error: err.message }));
     }
-    console.log("[Apple-Zugang] Zugangsdaten für Familie " + familyId + " entfernt.");
-    return e.json(200, { success: true });
-}, $apis.requireAuth("benutzer"));
+    console.log("[Apple access] Credentials removed for family " + familyId + ".");
+    return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { success: true }));
+}, $apis.requireAuth("profiles")));

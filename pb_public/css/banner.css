@@ -1,5 +1,5 @@
 /* pinn. – Calm banners for Health and Pets (css/banner.css, since 1.162.0, js/banner.js)
-   Plain CSS, no build step; linked in src/rahmen.html right before css/dunkelfarbe.css.
+   Plain CSS, no build step; linked in src/frame.html right before css/darkcolors.css.
    Base: .fam-band.pn-band = soft gradient from the colour of the person / pet (--fz) to a tint (--pn-tint),
    blurred light circles (.pn-blob), a fine dot grid (.pn-dots), line icons as watermark (.pn-ico) and fine
    topic lines (.pn-art). Only the light circles and the waves drift - very slowly, and only with class hs-anim. */
@@ -82,7 +82,7 @@ html.dark .fam-band.pn-band { --pn-a: color-mix(in srgb, var(--fz, var(--c-pine)
 @keyframes bwcBubble { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-40px); opacity: 0; } }
 @keyframes bwcHop { from { margin-bottom: 0; } to { margin-bottom: 3px; } }
 
-/* ---------- Own banners (js/bannerwahl.js, since 1.173.0) ---------- */
+/* ---------- Own banners (js/bannerpicker.js, since 1.173.0) ---------- */
 .bw-slot { position: relative; }
 .fam-band.bw-photo { background-color: #DCE3E0; background-size: cover; background-repeat: no-repeat; }
 .fam-band.bw-empty { display: grid; place-items: center; background: repeating-linear-gradient(45deg, rgba(37,35,31,0.05) 0 8px, transparent 8px 16px), #F4F1EA; color: rgba(37,35,31,0.35); }

@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" id="themeColorMeta" content="#FFFBFB">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<!-- Not "black-translucent": with it, iOS 26 leaves a strip of status bar height OUTSIDE the
+     web view at the bottom of the home screen app, which no page can fill.
+     "black" = black status bar with white text (fits dark mode), "default" = white.
+     iOS only takes this setting when the app is added to the home screen, not dynamically. -->
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>pinn.</title>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<!-- App icons: ?v= makes browsers load the new icon after an update.
+     The home screen icon has no border (iOS rounds the corners itself). -->
+<link rel="icon" href="favicon.ico?v=1.57.0" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=1.57.0">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png?v=1.57.0">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1.57.0">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=1.57.0">
+<link rel="manifest" href="manifest.json">
+<!-- No code from other servers (bank data!): Tailwind as a ready-built CSS file and the PocketBase
+     client are self-hosted on the NAS:
+       pb_public/vendor/pinn.css
+       pb_public/vendor/pocketbase/pocketbase.umd.js
+       pb_public/vendor/pdfjs/pdf.min.mjs + pdf.worker.min.mjs (only loaded for the PDF import)
+       pb_public/vendor/tesseract/tesseract.min.js + worker.min.js, core/ (tesseract-core*.wasm.js),
+         lang/deu.traineddata.gz (text recognition for "Foto einlesen" in recipes, only loaded when needed) -->
+<link rel="stylesheet" href="vendor/pinn.css">
+<link rel="stylesheet" href="css/supplement.css?v={{VERSION}}">
+<!-- ==========================================================
+     Power saving (since 0.99)
+     - Recurring requests (setInterval from 1 second) only run while pinn. is visible;
+       missed runs are caught up once on return (staggered, no load peak).
+     - Idle mode: 3 minutes without interaction (or 1 minute if another window is in front
+       on a Mac/PC) - requests with a 60 s interval at most every 5 minutes, endless animations pause (never SOS).
+       Every touch, mouse or keyboard input wakes pinn. at once and catches up on everything.
+     - Short timers (< 1 s, e.g. the SOS countdown) stay unchanged.
+     ========================================================== -->
+<link rel="stylesheet" href="css/powersave.css?v={{VERSION}}">
+<script src="js/storagemove.js?v={{VERSION}}"></script>
+<script src="js/idlemode.js?v={{VERSION}}"></script>
+<script src="js/textcore.js?v={{VERSION}}"></script>
+<script src="js/languages.js?v={{VERSION}}"></script>
+<script src="js/region.js?v={{VERSION}}"></script>
+<script src="vendor/pocketbase/pocketbase.umd.js"></script>
+<!-- If the file sits somewhere else on the NAS or has another name: try further places -->
+<script>if (!window.PocketBase) document.write('<script src="vendor/pocketbase.umd.js"><\/script>');</script>
+<script>if (!window.PocketBase) document.write('<script src="vendor/pocketbase/pocketbase_umd.js"><\/script>');</script>
+<script>if (!window.PocketBase) document.write('<script src="vendor/pocketbase_umd.js"><\/script>');</script>
+<script>if (!window.PocketBase) document.write('<script src="vendor/pocketbase.umd.min.js"><\/script>');</script>
+<script>if (!window.PocketBase) document.write('<script src="pocketbase.umd.js"><\/script>');</script>
+<script>if (!window.PocketBase) document.write('<script src="pocketbase_umd.js"><\/script>');</script>
+<script>
+  // Start check: if a self-hosted file is missing, a clear notice appears instead of an
+  // empty page with buttons that do nothing.
+  // Parts of the app under pb_public/js/ – every file registers itself in window.PINN_PARTS at its end
+  var PINN_APP_PARTS = [{{PINN_APP_PARTS}}];
+  // Styles of the app under pb_public/css/ (since 1.96) – every file is a <link> at the place of the former
+  // <style> block: almost all in the head of index.html, terminal and glocke (since 1.98) at the end of the page
+  var PINN_APP_STYLES = [{{PINN_APP_STYLES}}];
+  window.addEventListener('DOMContentLoaded', function () {
+    var missing = [];
+    if (!window.PocketBase) missing.push('<b>vendor/pocketbase/pocketbase.umd.js</b> – the PocketBase client (nothing works without it)');
+    var probe = document.createElement('div');
+    probe.className = 'hidden';
+    document.body.appendChild(probe);
+    if (getComputedStyle(probe).display !== 'none') missing.push('<b>vendor/pinn.css</b> – the styles');
+    probe.remove();
+    var loadedParts = window.PINN_PARTS || [];
+    PINN_APP_PARTS.forEach(function (part) {
+      if (loadedParts.indexOf(part) === -1) missing.push('<b>js/' + part + '.js</b> – a part of the app');
+    });
+    // Texts of the chosen language (pb_public/i18n/<code>.i18n.js, since 1.111.0)
+    if (window.PINN_I18N && PINN_I18N.keysMissing) missing.push('<b>' + PINN_I18N.keysMissing + '</b> – the texts of the app');
+    // A CSS file counts as loaded when the browser has taken over its rules (a 404 or a delivered
+    // index.html result in no stylesheet or one without rules)
+    function missingStyles() {
+      var out = [];
+      PINN_APP_STYLES.forEach(function (name) {
+        var link = document.querySelector('link[rel="stylesheet"][href^="css/' + name + '.css"]');
+        var ok = false;
+        try { ok = !!(link && link.sheet && link.sheet.cssRules.length); } catch (e) { ok = false; }
+        if (!ok) out.push('<b>css/' + name + '.css</b> – a part of the app');
+      });
+      return out;
+    }
+    // The browser may still be loading the files at the end of the page (after the js/ files) when DOMContentLoaded
+    // fires – then only check for good after the page has loaded completely (load)
+    if (missingStyles().length && document.readyState !== 'complete') {
+      window.addEventListener('load', function () { report(missing.concat(missingStyles())); });
+      return;
+    }
+    report(missing.concat(missingStyles()));
+    // Show the notice (only if something is missing)
+    function report(missing) {
+      if (!missing.length) return;
+      // Which addresses does the server really deliver? (shows the status of each file, helps with a wrong folder/name)
+      var checks = [
+        'vendor/pinn.css',
+        'vendor/pocketbase/pocketbase.umd.js',
+        'vendor/pocketbase/pocketbase_umd.js',
+        'vendor/pocketbase.umd.js',
+        'vendor/pocketbase_umd.js'
+      ].concat(PINN_APP_STYLES.map(function (name) { return 'css/' + name + '.css'; }))
+        .concat(PINN_APP_PARTS.map(function (part) { return 'js/' + part + '.js'; }))
+        .concat(window.PINN_I18N && PINN_I18N.keysMissing ? [PINN_I18N.keysMissing] : []);
+      var box = document.createElement('div');
+      box.setAttribute('style', 'position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;background:#FFFBFB;font-family:system-ui,sans-serif;color:#25231F;overflow:auto;');
+      box.innerHTML = '<div style="max-width:460px;line-height:1.5">'
+        + '<div style="font-size:20px;font-weight:700;margin-bottom:10px">pinn. cannot start</div>'
+        + '<p style="margin:0 0 10px">Missing on the NAS in the folder <code>pb_public/</code>:</p>'
+        + '<ul style="margin:0 0 14px;padding-left:20px">' + missing.map(function (m) { return '<li>' + m + '</li>'; }).join('') + '</ul>'
+        + '<p style="margin:0 0 6px;font-size:13px;font-weight:600">What the server answers:</p>'
+        + '<div id="pinnStartChecks" style="font-family:ui-monospace,Menlo,monospace;font-size:12px;margin:0 0 14px;word-break:break-all">checking …</div>'
+        + '<p style="margin:0 0 16px;font-size:14px;color:#6b6760">Expected: <code>pb_public/vendor/pinn.css</code>, <code>pb_public/vendor/pocketbase/pocketbase.umd.js</code> and the files in <code>pb_public/js/</code> – in the same <code>pb_public</code> as this <code>index.html</code>. Upper/lower case matters.</p>'
+        + '<button type="button" onclick="location.href=location.pathname+\'?_r=\'+Date.now()" style="padding:10px 16px;border-radius:10px;border:0;background:#00374A;color:#fff;font-size:15px">Reload</button>'
+        + '</div>';
+      document.body.appendChild(box);
+      var out = document.getElementById('pinnStartChecks');
+      var lines = [];
+      function show() { out.innerHTML = lines.join('<br>'); }
+      checks.forEach(function (path, i) {
+        lines[i] = path + ' → …';
+        fetch(path + '?_r=' + Date.now(), { cache: 'no-store' }).then(function (res) {
+          var type = res.headers.get('Content-Type') || '';
+          var okType = /\.css$/.test(path) ? /css/.test(type) : /javascript|ecmascript/.test(type);
+          // For unknown paths PocketBase may deliver index.html - that does not count as found
+          var found = res.ok && okType;
+          lines[i] = (found ? '✅ ' : '❌ ') + path + ' → ' + res.status + (res.ok && !okType ? ' (' + (type.split(';')[0] || 'unknown type') + ', not the file)' : '');
+          show();
+        }).catch(function () {
+          lines[i] = '❌ ' + path + ' → no answer';
+          show();
+        });
+      });
+      show();
+    }
+  });
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css?v={{VERSION}}">
+<link rel="stylesheet" href="css/mobile.css?v={{VERSION}}">
+<link rel="stylesheet" href="css/settings.css?v={{VERSION}}">
+<link rel="stylesheet" href="css/sidebar.css?v={{VERSION}}">
+<link rel="stylesheet" href="css/finance.css?v={{VERSION}}">
+<link rel="stylesheet" href="css/lists.css?v={{VERSION}}">
+<link rel="stylesheet" href="css/cooking.css?v={{VERSION}}">
+<link rel="stylesheet" href="css/contracts.css?v={{VERSION}}">
+<link rel="stylesheet" href="css/vehicles.css?v={{VERSION}}">
+<link rel="stylesheet" href="css/emergency.css?v={{VERSION}}">
+<link rel="stylesheet" href="css/notices.css?v={{VERSION}}">
+<link rel="stylesheet" href="css/family.css?v={{VERSION}}">
+<link rel="stylesheet" href="css/shortcuts.css?v={{VERSION}}">
+<link rel="stylesheet" href="css/documents.css?v={{VERSION}}">
+<link rel="stylesheet" href="css/savings.css?v={{VERSION}}">
+<link rel="stylesheet" href="css/celebrations.css?v={{VERSION}}">
+<link rel="stylesheet" href="css/dashboard.css?v={{VERSION}}">
+<link rel="stylesheet" href="css/overview.css?v={{VERSION}}">
+<link rel="stylesheet" href="css/residence.css?v={{VERSION}}">
+<link rel="stylesheet" href="css/familytile.css?v={{VERSION}}">
+<link rel="stylesheet" href="css/weather.css?v={{VERSION}}">
+<link rel="stylesheet" href="css/weathericons.css?v={{VERSION}}">
+<link rel="stylesheet" href="css/symbolcolors.css?v={{VERSION}}">
+<link rel="stylesheet" href="css/banner.css?v={{VERSION}}">
+<link rel="stylesheet" href="css/tabarrows.css?v={{VERSION}}">
+<link rel="stylesheet" href="css/menubar.css?v={{VERSION}}">
+<link rel="stylesheet" href="css/streaks.css?v={{VERSION}}">
+<link rel="stylesheet" href="css/settingsmenu.css?v={{VERSION}}">
+<link rel="stylesheet" href="css/calendarlanes.css?v={{VERSION}}">
+<link rel="stylesheet" href="css/timewheel.css?v={{VERSION}}">
+<link rel="stylesheet" href="css/darkcolors.css?v={{VERSION}}">
+<link rel="stylesheet" href="css/winterlook.css?v={{VERSION}}">
+</head>
+<body class="font-sans text-ink antialiased">
+
+<!-- @include login.html -->
+
+<!-- @include mainadmin.html -->
+
+<!-- @include dashboard.html -->
+
+<!-- @include app.html -->
+
+<!-- @include search.html -->
+
+<!-- @include popups/expense.html -->
+
+<!-- @include popups/documents.html -->
+
+<!-- @include popups/form-window.html -->
+
+<!-- @include popups/notices.html -->
+
+<!-- Help & tutorial (js/help.js) -->
+<!-- @include popups/help.html -->
+
+<!-- @include popups/family.html -->
+
+<!-- @include popups/contracts.html -->
+
+<!-- @include popups/booking-start.html -->
+
+<!-- @include popups/shopping-finish.html -->
+
+<!-- @include popups/pantry-item.html -->
+
+<!-- @include popups/lists.html -->
+
+
+<!-- @include popups/categories.html -->
+
+<!-- @include popups/seasons.html -->
+
+<!-- @include popups/smarthome.html -->
+
+
+<!-- @include popups/pantry.html -->
+
+<!-- @include popups/shopping-done.html -->
+
+<!-- @include popups/funds.html -->
+
+<!-- @include popups/finance-setup.html -->
+
+<!-- @include popups/savings.html -->
+
+<!-- @include popups/category-move.html -->
+
+<!-- @include popups/calendar.html -->
+
+<!-- @include popups/member.html -->
+
+<!-- @include popups/meal.html -->
+
+<!-- @include popups/task.html -->
+
+<!-- @include popups/event.html -->
+
+<!-- @include popups/recipe.html -->
+
+<script>
+// Texts by key (pb_public/i18n): fill in the HTML above now, before the app scripts run – they may change some
+// of these texts afterwards (js/languages.js only fills in elements it has not done yet when the page is ready)
+if (window.PINN_I18N && PINN_I18N.apply) PINN_I18N.apply(document.body);
+</script>
+<script>
+/* ==========================================================
+   iOS: prevent the double-tap offset
+   ========================================================== */
+// A quick double tap on empty areas makes iOS scroll the document a little. Because
+// #appRoot is fixed, you only see a short jump - but afterwards every touch target
+// is shifted up by exactly this amount. 1) If the document slips, set it back to 0/0 at once.
+// 2) Don't let the second quick tap on non-interactive areas through at all.
+window.addEventListener('scroll', () => {
+  if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
+}, { passive: true });
+
+(function preventIosDoubleTapShift() {
+  let lastTouchEnd = 0;
+  const INTERACTIVE = 'input, textarea, select, button, a, label, [contenteditable], [draggable="true"], [role="button"], [onclick], [data-allow-doubletap]';
+  document.addEventListener('touchend', (e) => {
+    const now = Date.now();
+    const quickSecondTap = now - lastTouchEnd < 350;
+    lastTouchEnd = now;
+    if (!quickSecondTap || e.touches.length > 0) return;
+    if (e.target.closest && e.target.closest(INTERACTIVE)) return;
+    e.preventDefault();
+  }, { passive: false });
+})();
+
+const ICS_URL = '/api/pinn/calendar'; // only available after sign-in (pb_hooks/users.pb.js)
+let familyRecordId = null; // family ID, set once the family data are loaded (js/familysync.js)
+let lastIcsSync = null;
+
+/* ==========================================================
+   App version & update detection (important for use from the home screen on iOS,
+   because such web apps often don't reload their content by themselves)
+   ========================================================== */
+// Current version – comes from src/version.txt (filled in by src/build.js); pb_hooks/pinn-system.js and pinn-maintenance.sh read it here
+const APP_VERSION = '{{VERSION}}';
+
+</script>
+<!-- App parts under pb_public/js/ (classic scripts without a build step, order matters).
+     outlook.js must come last – it starts the app (bootApp). New file: add its line here and its name
+     in pinn-setup.sh – src/build.js fills in the list of the start check (PINN_APP_PARTS) by itself. -->
+<script src="js/weathericons.js?v={{VERSION}}"></script>
+<script src="js/symbols.js?v={{VERSION}}"></script>
+<script src="js/symbols2.js?v={{VERSION}}"></script>
+<script src="js/symbols3.js?v={{VERSION}}"></script>
+<script src="js/scenes.js?v={{VERSION}}"></script>
+<script src="js/banner.js?v={{VERSION}}"></script>
+<script src="js/bannerpicker.js?v={{VERSION}}"></script>
+<script src="js/symbolpicker.js?v={{VERSION}}"></script>
+<script src="js/basics.js?v={{VERSION}}"></script>
+<script src="js/popups.js?v={{VERSION}}"></script>
+<script src="js/timewheel.js?v={{VERSION}}"></script>
+<script src="js/connection.js?v={{VERSION}}"></script>
+<script src="js/user.js?v={{VERSION}}"></script>
+<script src="js/alerts.js?v={{VERSION}}"></script>
+<script src="js/apikeys.js?v={{VERSION}}"></script>
+<script src="js/vocab.js?v={{VERSION}}"></script>
+<script src="js/servermessages.js?v={{VERSION}}"></script>
+<script src="js/serveraccess.js?v={{VERSION}}"></script>
+<script src="js/keyboard.js?v={{VERSION}}"></script>
+<script src="js/tabarrows.js?v={{VERSION}}"></script>
+<script src="js/loginscreen.js?v={{VERSION}}"></script>
+<script src="js/dashboard.js?v={{VERSION}}"></script>
+<script src="js/dashboardbackground.js?v={{VERSION}}"></script>
+<script src="js/profilepicker.js?v={{VERSION}}"></script>
+<script src="js/pinentry.js?v={{VERSION}}"></script>
+<script src="js/dashboardsession.js?v={{VERSION}}"></script>
+<script src="js/dashboardaccount.js?v={{VERSION}}"></script>
+<script src="js/familyadmin.js?v={{VERSION}}"></script>
+<script src="js/setupstart.js?v={{VERSION}}"></script>
+<script src="js/export.js?v={{VERSION}}"></script>
+<script src="js/mainadmin.js?v={{VERSION}}"></script>
+<script src="js/login.js?v={{VERSION}}"></script>
+<script src="js/account.js?v={{VERSION}}"></script>
+<script src="js/profiles.js?v={{VERSION}}"></script>
+<script src="js/state.js?v={{VERSION}}"></script>
+<script src="js/uistate.js?v={{VERSION}}"></script>
+<script src="js/recipeimages.js?v={{VERSION}}"></script>
+<script src="js/merge.js?v={{VERSION}}"></script>
+<script src="js/persist.js?v={{VERSION}}"></script>
+<script src="js/design.js?v={{VERSION}}"></script>
+<script src="js/langsettings.js?v={{VERSION}}"></script>
+<script src="js/standardnames.js?v={{VERSION}}"></script>
+<script src="js/overview.js?v={{VERSION}}"></script>
+<script src="js/familytile.js?v={{VERSION}}"></script>
+<script src="js/birthdayparty.js?v={{VERSION}}"></script>
+<script src="js/weathertile.js?v={{VERSION}}"></script>
+<script src="js/birthdays.js?v={{VERSION}}"></script>
+<script src="js/overviewsettings.js?v={{VERSION}}"></script>
+<script src="js/familysync.js?v={{VERSION}}"></script>
+<script src="js/areas.js?v={{VERSION}}"></script>
+<script src="js/calendarsources.js?v={{VERSION}}"></script>
+<script src="js/icsparser.js?v={{VERSION}}"></script>
+<script src="js/timelayout.js?v={{VERSION}}"></script>
+<script src="js/eventdetails.js?v={{VERSION}}"></script>
+<script src="js/calendarfile.js?v={{VERSION}}"></script>
+<script src="js/weather.js?v={{VERSION}}"></script>
+<script src="js/residence.js?v={{VERSION}}"></script>
+<script src="js/holidays.js?v={{VERSION}}"></script>
+<script src="js/wastecalendar.js?v={{VERSION}}"></script>
+<script src="js/members.js?v={{VERSION}}"></script>
+<script src="js/profilepicture.js?v={{VERSION}}"></script>
+<script src="js/member.js?v={{VERSION}}"></script>
+<script src="js/kidsdata.js?v={{VERSION}}"></script>
+<script src="js/calendarview.js?v={{VERSION}}"></script>
+<script src="js/calendarlanes.js?v={{VERSION}}"></script>
+<script src="js/mealplan.js?v={{VERSION}}"></script>
+<script src="js/recipeparser.js?v={{VERSION}}"></script>
+<script src="js/recipedialog.js?v={{VERSION}}"></script>
+<script src="js/recipeframe.js?v={{VERSION}}"></script>
+<script src="js/recipeamounts.js?v={{VERSION}}"></script>
+<script src="js/shopping.js?v={{VERSION}}"></script>
+<script src="js/shoppinglists.js?v={{VERSION}}"></script>
+<script src="js/receipts.js?v={{VERSION}}"></script>
+<script src="js/recipeplus.js?v={{VERSION}}"></script>
+<script src="js/cookmode.js?v={{VERSION}}"></script>
+<script src="js/shoppinginput.js?v={{VERSION}}"></script>
+<script src="js/recipes.js?v={{VERSION}}"></script>
+<script src="js/recipeactions.js?v={{VERSION}}"></script>
+<script src="js/offline.js?v={{VERSION}}"></script>
+<script src="js/taskextras.js?v={{VERSION}}"></script>
+<script src="js/appbadge.js?v={{VERSION}}"></script>
+<script src="js/trips.js?v={{VERSION}}"></script>
+<script src="js/taskdata.js?v={{VERSION}}"></script>
+<script src="js/household.js?v={{VERSION}}"></script>
+<script src="js/rotation.js?v={{VERSION}}"></script>
+<script src="js/tasks.js?v={{VERSION}}"></script>
+<script src="js/smarthome.js?v={{VERSION}}"></script>
+<script src="js/events.js?v={{VERSION}}"></script>
+<script src="js/views.js?v={{VERSION}}"></script>
+<script src="js/versioncheck.js?v={{VERSION}}"></script>
+<script src="js/backups.js?v={{VERSION}}"></script>
+<script src="js/devices.js?v={{VERSION}}"></script>
+<script src="js/unlock.js?v={{VERSION}}"></script>
+<script src="js/menulock.js?v={{VERSION}}"></script>
+<script src="js/errorlog.js?v={{VERSION}}"></script>
+<script src="js/versionlog.js?v={{VERSION}}"></script>
+<script src="js/settings.js?v={{VERSION}}"></script>
+<script src="js/autodark.js?v={{VERSION}}"></script>
+<script src="js/winterlook.js?v={{VERSION}}"></script>
+<script src="js/calendaraccount.js?v={{VERSION}}"></script>
+<script src="js/finance.js?v={{VERSION}}"></script>
+<script src="js/bankimport.js?v={{VERSION}}"></script>
+<script src="js/funds.js?v={{VERSION}}"></script>
+<script src="js/pantry.js?v={{VERSION}}"></script>
+<script src="js/pantry2.js?v={{VERSION}}"></script>
+<script src="js/savings.js?v={{VERSION}}"></script>
+<script src="js/contracts.js?v={{VERSION}}"></script>
+<script src="js/formwindow.js?v={{VERSION}}"></script>
+<script src="js/documents.js?v={{VERSION}}"></script>
+<script src="js/pdfreader.js?v={{VERSION}}"></script>
+<script src="js/resume.js?v={{VERSION}}"></script>
+<script src="js/appstart.js?v={{VERSION}}"></script>
+<script src="js/lists.js?v={{VERSION}}"></script>
+<script src="js/family.js?v={{VERSION}}"></script>
+<script src="js/timezone.js?v={{VERSION}}"></script>
+<script src="js/shortcuts.js?v={{VERSION}}"></script>
+<script src="js/quickwindows.js?v={{VERSION}}"></script>
+<script src="js/menubar.js?v={{VERSION}}"></script>
+<script src="js/streaks.js?v={{VERSION}}"></script>
+<script src="js/returnkey.js?v={{VERSION}}"></script>
+<script src="js/settingsmenu.js?v={{VERSION}}"></script>
+<script src="js/notices.js?v={{VERSION}}"></script>
+<script src="js/help.js?v={{VERSION}}"></script>
+<script src="js/extensions.js?v={{VERSION}}"></script>
+<script src="js/extensionapi.js?v={{VERSION}}"></script>
+<script src="js/extensioncard.js?v={{VERSION}}"></script>
+<script src="js/oldnames.js?v={{VERSION}}"></script>
+<script src="js/outlook.js?v={{VERSION}}"></script>
+
+<!-- ==========================================================
+     Changelog as a terminal (Settings → System → Versions-Log)
+     Classes "fixed inset-0": the global keyboard logic fits the overlay to the visible
+     area automatically, so the input line is never hidden by the keyboard.
+     ========================================================== -->
+<link rel="stylesheet" href="css/terminal.css?v={{VERSION}}">
+<link rel="stylesheet" href="css/help.css?v={{VERSION}}">
+
+<!-- @include versionlog.html -->
+<link rel="stylesheet" href="css/bell.css?v={{VERSION}}">
+</body>
+</html>

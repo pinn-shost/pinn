@@ -41,11 +41,13 @@ COPY pb_hooks /pb_hooks
 COPY pb_public /pb_public
 COPY docker/entrypoint.sh /usr/local/bin/pinn-start
 # Backup service: the stack starts this image a second time as the service "wartung" with
-# entrypoint ["/bin/sh", "/usr/local/bin/pinn-wartung.sh"] (sqlite, jq, docker-cli … are loaded on its first start)
+# entrypoint ["/bin/sh", "/usr/local/bin/pinn-maintenance.sh"] (sqlite, jq, docker-cli … are loaded on its first start).
+# pinn-wartung.sh is the former name (until 1.193) – stacks set up before 2.0 still start it, it hands over to pinn-maintenance.sh.
+COPY pinn-maintenance.sh /usr/local/bin/pinn-maintenance.sh
 COPY pinn-wartung.sh /usr/local/bin/pinn-wartung.sh
-RUN chmod +x /usr/local/bin/pinn-start /usr/local/bin/pinn-wartung.sh
+RUN chmod +x /usr/local/bin/pinn-start /usr/local/bin/pinn-maintenance.sh /usr/local/bin/pinn-wartung.sh
 
-# Tells the app (and pinn-wartung.sh) that it runs as an image: updates are done in Portainer, backups by the service "wartung"
+# Tells the app (and pinn-maintenance.sh) that it runs as an image: updates are done in Portainer, backups by the service "wartung"
 ENV PINN_BETRIEB=image
 ENV TZ=Europe/Berlin
 

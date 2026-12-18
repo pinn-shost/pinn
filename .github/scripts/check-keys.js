@@ -4,22 +4,25 @@
    Usage:  node .github/scripts/check-keys.js
 
    Errors (exit code 1):
-   1. pb_public/js/textkern.js and pb_hooks/pinn-textkern.js are not byte-identical, or the plural rules disagree
+   1. pb_public/js/textcore.js and pb_hooks/pinn-textcore.js are not byte-identical, or the plural rules disagree
       with the rules of Node.js (Intl.PluralRules) for 0 … 2000 and decimals.
-   2. FILE_VERSION in js/sprachen.js differs from src/version.txt (devices would keep old language files).
+   2. FILE_VERSION in js/languages.js differs from src/version.txt (devices would keep old language files).
    3. A language of PINN_LANGUAGES (not hidden) has no pb_public/i18n/<code>.i18n.js, a file cannot be loaded,
       has not exactly one PINN_I18N.keys("<code>", {…}) call or names the wrong language.
    4. Compared with English (en.i18n.js, the reference): a key is missing (hidden languages: one warning with the
       progress – they are translated step by step, since 1.120.0), a text
-      is empty or no string/plural object, a plural text lacks a form its language needs (js/textkern.js → FORMS)
+      is empty or no string/plural object, a plural text lacks a form its language needs (js/textcore.js → FORMS)
       or has an unknown form, a placeholder {name} is missing or unknown, a "<key>#wg" variant has no plain key.
-   5. A key used in the code – tk('key') in pb_public/js/ and pb_public/*.js, data-tk="key", data-tk-html="key",
+   5. A key used in the code – tk('key') in pb_public/js/ and pb_public/*.js (abT('id') of the outlook = outlook.<id>), data-tk="key", data-tk-html="key",
       data-tk-attr="name:key" in src/, key literals ("push.…") in pb_hooks/ (since 1.117.0: push texts of the
       server, pinn-pushtext.js) – does not exist in English; the English text written inside an element
       with data-tk in src/ differs from en.i18n.js (the HTML keeps the English text, so it stays readable).
-   6. js/sprachen.js does not work as expected in a small simulated page (tk, data-tk, flat share variants,
+   6. js/languages.js does not work as expected in a small simulated page (tk, data-tk, flat share variants,
       hidden languages, every language loads only its i18n file – the old dictionaries in lang/ are gone since 1.119.3;
       an unlocked hidden language also loads English, which fills the keys it does not have yet).
+   7. Server messages (since 2.0.0): pb_public/js/servermessages.js and pb_hooks/pinn-messages.js are not exactly what
+      i18n-keys.js writes from the keys srv.* of en.i18n.js (run  node .github/scripts/i18n-keys.js format), or a hook
+      calls srvMsg("srv.…") with a key that does not exist. srvMsg keys count as used.
    Warnings: keys in en.i18n.js that no code uses, extra keys in a language, texts identical to English. */
 
 'use strict';
@@ -27,21 +30,34 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const { ROOT, rel, read, exists, walk, reporter } = require('./common');
-const { languages, loadKeys, I18N_DIR } = require('./i18n-keys');
+const { languages, loadKeys, I18N_DIR, serverMessagesSource, MSG_APP, MSG_HOOK } = require('./i18n-keys');
 
 const r = reporter('Text keys');
 const warnings = [];
-const KERN_APP = path.join(ROOT, 'pb_public', 'js', 'textkern.js');
-const KERN_HOOK = path.join(ROOT, 'pb_hooks', 'pinn-textkern.js');
-const SPRACHEN = path.join(ROOT, 'pb_public', 'js', 'sprachen.js');
+const CORE_APP = path.join(ROOT, 'pb_public', 'js', 'textcore.js');
+const CORE_HOOK = path.join(ROOT, 'pb_hooks', 'pinn-textcore.js');
+const SPRACHEN = path.join(ROOT, 'pb_public', 'js', 'languages.js');
 const CATS = ['zero', 'one', 'two', 'few', 'many', 'other'];
+
+/* 1a. key table of the API (since 2.0.0): app and server use the same file */
+{
+  const appKeys = path.join(ROOT, 'pb_public', 'js', 'apikeys.js'), hookKeys = path.join(ROOT, 'pb_hooks', 'pinn-apikeys.js');
+  if (exists(appKeys) && exists(hookKeys) && fs.readFileSync(appKeys, 'utf8') !== fs.readFileSync(hookKeys, 'utf8')) {
+    r.fail(rel(hookKeys), 'differs from pb_public/js/apikeys.js – copy the file over');
+  }
+  /* stored vocabulary (since 2.0.0 stage F2): app and server use the same file */
+  const appVocab = path.join(ROOT, 'pb_public', 'js', 'vocab.js'), hookVocab = path.join(ROOT, 'pb_hooks', 'pinn-vocab.js');
+  if (exists(appVocab) && exists(hookVocab) && fs.readFileSync(appVocab, 'utf8') !== fs.readFileSync(hookVocab, 'utf8')) {
+    r.fail(rel(hookVocab), 'differs from pb_public/js/vocab.js – copy the file over');
+  }
+}
 
 /* 1. text core */
 let K = null;
-if (!exists(KERN_APP) || !exists(KERN_HOOK)) r.fail('textkern', 'pb_public/js/textkern.js or pb_hooks/pinn-textkern.js is missing');
+if (!exists(CORE_APP) || !exists(CORE_HOOK)) r.fail('textkern', 'pb_public/js/textcore.js or pb_hooks/pinn-textcore.js is missing');
 else {
-  if (fs.readFileSync(KERN_APP, 'utf8') !== fs.readFileSync(KERN_HOOK, 'utf8')) r.fail(rel(KERN_HOOK), 'differs from pb_public/js/textkern.js – copy the file over');
-  K = require(KERN_HOOK);
+  if (fs.readFileSync(CORE_APP, 'utf8') !== fs.readFileSync(CORE_HOOK, 'utf8')) r.fail(rel(CORE_HOOK), 'differs from pb_public/js/textcore.js – copy the file over');
+  K = require(CORE_HOOK);
   let bad = 0;
   for (const code of Object.keys(K.RULES)) {
     let pr, prDec;
@@ -60,8 +76,8 @@ else {
 /* 2. file version */
 const version = exists(path.join(ROOT, 'src', 'version.txt')) ? read(path.join(ROOT, 'src', 'version.txt')).trim() : '';
 const fv = (/var FILE_VERSION = '([^']+)'/.exec(read(SPRACHEN)) || [])[1];
-if (!fv) r.fail('js/sprachen.js', 'FILE_VERSION not found');
-else if (version && fv !== version) r.fail('js/sprachen.js', "FILE_VERSION is '" + fv + "', src/version.txt says '" + version + "'");
+if (!fv) r.fail('js/languages.js', 'FILE_VERSION not found');
+else if (version && fv !== version) r.fail('js/languages.js', "FILE_VERSION is '" + fv + "', src/version.txt says '" + version + "'");
 
 /* 3. files */
 const langs = languages();
@@ -76,11 +92,11 @@ for (const lang of langs) {
   } catch (e) { r.fail(rel(file), e.message); }
 }
 for (const f of fs.existsSync(I18N_DIR) ? fs.readdirSync(I18N_DIR) : []) {
-  // Translated version logs (versionslog.<code>.js, e.g. versionslog.en.js since 1.119.1) are loaded on demand by
-  // js/versionslog.js – they are not text-key files and are checked by the syntax step only.
-  if (/^versionslog\.[a-z]{2}\.js$/.test(f)) continue;
+  // Translated version logs (versionlog.<code>.js, e.g. versionlog.en.js since 1.119.1, called versionslog.en.js until 1.193) are loaded on demand by
+  // js/versionlog.js – they are not text-key files and are checked by the syntax step only.
+  if (/^versionlog\.[a-z]{2}\.js$/.test(f)) continue;
   const m = /^([a-z]{2})\.i18n\.js$/.exec(f);
-  if (!m || !langs.some(l => l.code === m[1])) r.fail('pb_public/i18n/' + f, 'not a language of PINN_LANGUAGES (js/sprachen.js)');
+  if (!m || !langs.some(l => l.code === m[1])) r.fail('pb_public/i18n/' + f, 'not a language of PINN_LANGUAGES (js/languages.js)');
 }
 
 /* 4. against English */
@@ -135,7 +151,7 @@ else {
 const used = new Map();   // key -> first place
 const note = (key, where) => { if (!used.has(key)) used.set(key, where); };
 const codeFiles = walk(path.join(ROOT, 'pb_public', 'js'), n => n.endsWith('.js'))
-  .concat(['einrichtung.js', 'datenexport.js'].map(n => path.join(ROOT, 'pb_public', n)).filter(exists))
+  .concat(['setupwizard.js', 'dataexport.js'].map(n => path.join(ROOT, 'pb_public', n)).filter(exists))
   // Server: the hooks read the same language files (pinn-pushtext.js → tk(lang, "push.…", …))
   .concat(walk(path.join(ROOT, 'pb_hooks'), n => n.endsWith('.js')));
 for (const file of codeFiles) {
@@ -151,6 +167,31 @@ for (const file of codeFiles) {
   if (!/(?:^|[^\w.$])tk\(/.test(src)) continue;
   let m;
   while ((m = keyLike.exec(src))) if (en && Object.prototype.hasOwnProperty.call(en, m[2])) note(m[2], rel(file));
+}
+// Outlook (since 2.0.0): abT('id') reads tk('outlook.<id>') – a literal abT('…') must exist; in a file using abT() every
+// literal that is the suffix of an outlook key counts as used (IDs handed over through chip(n, 'id', …) and ternaries)
+for (const file of codeFiles) {
+  const src = read(file);
+  if (!/\babT\(/.test(src)) continue;
+  let m;
+  const reAb = /\babT\(\s*(['"])([A-Za-z][A-Za-z0-9]*)\1/g;
+  while ((m = reAb.exec(src))) note('outlook.' + m[2], rel(file));
+  const reLit = /(['"])([A-Za-z][A-Za-z0-9]*)\1/g;
+  while ((m = reLit.exec(src))) if (en && Object.prototype.hasOwnProperty.call(en, 'outlook.' + m[2])) note('outlook.' + m[2], rel(file));
+}
+// Server messages: srvMsg("srv.…") in pb_hooks/ (since 2.0.0)
+for (const file of walk(path.join(ROOT, 'pb_hooks'), n => n.endsWith('.js'))) {
+  const src = read(file);
+  const re = /\bsrvMsg\(\s*(['"])(srv\.[A-Za-z0-9.]+)\1/g;
+  let m;
+  while ((m = re.exec(src))) note(m[2], rel(file));
+}
+if (en) {
+  const want = serverMessagesSource(en);
+  for (const f of [MSG_APP, MSG_HOOK]) {
+    if (!exists(f)) r.fail(rel(f), 'missing – run  node .github/scripts/i18n-keys.js format');
+    else if (read(f) !== want) r.fail(rel(f), 'does not match the keys srv.* of en.i18n.js – run  node .github/scripts/i18n-keys.js format');
+  }
 }
 const htmlFiles = walk(path.join(ROOT, 'src'), n => n.endsWith('.html'));
 const decode = s => s.replace(/&nbsp;/g, '\u00a0').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
@@ -175,7 +216,7 @@ if (en) {
   if (unused.length) warnings.push(unused.length + ' key(s) in en.i18n.js not used by any code: ' + unused.slice(0, 8).join(', ') + (unused.length > 8 ? ' …' : ''));
 }
 
-/* 6. js/sprachen.js in a simulated page */
+/* 6. js/languages.js in a simulated page */
 function simulate(opts) {
   const written = [];
   const store = Object.assign({}, opts.storage || {});
@@ -206,7 +247,7 @@ function simulate(opts) {
   };
   window.window = window;
   const ctx = Object.assign(window, { location: { reload() {} }, Set, Map, WeakMap, WeakSet, Object, Array, String, RegExp, JSON });
-  vm.runInNewContext(read(SPRACHEN), ctx, { filename: 'sprachen.js', timeout: 5000 });
+  vm.runInNewContext(read(SPRACHEN), ctx, { filename: 'languages.js', timeout: 5000 });
   const api = ctx.PINN_I18N;
   const src = written.map(w => (/src="([^"?]+)/.exec(w) || [])[1]).filter(Boolean);
   for (const s of src) {
@@ -218,38 +259,38 @@ function simulate(opts) {
 if (K && en && data.de) {
   try {
     const key = Object.keys(en).find(k => !k.includes('#') && typeof en[k] === 'string' && !/\{/.test(en[k]));
-    const de = simulate({ storage: { 'pinn.sprache': 'de' }, elements: [{ attrs: { 'data-tk': key, 'data-tk-attr': 'title:' + key }, text: en[key] }] });
-    if (de.src[0] !== 'i18n/de.i18n.js') r.fail('js/sprachen.js', 'German does not load i18n/de.i18n.js first (got ' + JSON.stringify(de.src) + ')');
-    if (de.src.length !== 1) r.fail('js/sprachen.js', 'German should load only its key file, got ' + JSON.stringify(de.src));
-    if (de.ctx.tk(key) !== data.de[key]) r.fail('js/sprachen.js', 'tk("' + key + '") does not return the German text');
-    if (de.els[0].textContent !== data.de[key] || de.els[0].attrs.title !== data.de[key]) r.fail('js/sprachen.js', 'data-tk / data-tk-attr not applied');
-    if (de.waiting) r.fail('js/sprachen.js', 'the page stays hidden after the texts are in place (German)');
-    if (de.ctx.tk('no.such.key') !== 'no.such.key') r.fail('js/sprachen.js', 'a missing key should show the key itself');
-    const fr = simulate({ storage: { 'pinn.sprache': 'fr' } });
-    if (fr.src[0] !== 'i18n/fr.i18n.js' || fr.src.length !== 1) r.fail('js/sprachen.js', 'French should load only i18n/fr.i18n.js (got ' + JSON.stringify(fr.src) + ')');
-    if (fr.waiting) r.fail('js/sprachen.js', 'the page stays hidden after the texts are in place (French)');
-    if (fr.src.concat(de.src).some(s => /(^|\/)lang\//.test(s))) r.fail('js/sprachen.js', 'still loads an old dictionary from lang/ (removed in 1.119.3)');
+    const de = simulate({ storage: { 'pinn.language': 'de' }, elements: [{ attrs: { 'data-tk': key, 'data-tk-attr': 'title:' + key }, text: en[key] }] });
+    if (de.src[0] !== 'i18n/de.i18n.js') r.fail('js/languages.js', 'German does not load i18n/de.i18n.js first (got ' + JSON.stringify(de.src) + ')');
+    if (de.src.length !== 1) r.fail('js/languages.js', 'German should load only its key file, got ' + JSON.stringify(de.src));
+    if (de.ctx.tk(key) !== data.de[key]) r.fail('js/languages.js', 'tk("' + key + '") does not return the German text');
+    if (de.els[0].textContent !== data.de[key] || de.els[0].attrs.title !== data.de[key]) r.fail('js/languages.js', 'data-tk / data-tk-attr not applied');
+    if (de.waiting) r.fail('js/languages.js', 'the page stays hidden after the texts are in place (German)');
+    if (de.ctx.tk('no.such.key') !== 'no.such.key') r.fail('js/languages.js', 'a missing key should show the key itself');
+    const fr = simulate({ storage: { 'pinn.language': 'fr' } });
+    if (fr.src[0] !== 'i18n/fr.i18n.js' || fr.src.length !== 1) r.fail('js/languages.js', 'French should load only i18n/fr.i18n.js (got ' + JSON.stringify(fr.src) + ')');
+    if (fr.waiting) r.fail('js/languages.js', 'the page stays hidden after the texts are in place (French)');
+    if (fr.src.concat(de.src).some(s => /(^|\/)lang\//.test(s))) r.fail('js/languages.js', 'still loads an old dictionary from lang/ (removed in 1.119.3)');
     for (const h of langs.filter(l => l.hidden)) {
-      const s = simulate({ storage: { 'pinn.sprache': h.code }, device: [h.code] });
-      if (s.api.current === h.code) r.fail('js/sprachen.js', 'hidden language ' + h.code + ' can be chosen');
-      if (s.api.available().some(l => l.code === h.code)) r.fail('js/sprachen.js', 'hidden language ' + h.code + ' is offered');
-      const all = simulate({ storage: { 'pinn.sprache': h.code, 'pinn.sprachen.alle': '1' } });
-      if (all.api.current !== h.code) r.fail('js/sprachen.js', 'hidden language ' + h.code + ' cannot be unlocked for testing');
+      const s = simulate({ storage: { 'pinn.language': h.code }, device: [h.code] });
+      if (s.api.current === h.code) r.fail('js/languages.js', 'hidden language ' + h.code + ' can be chosen');
+      if (s.api.available().some(l => l.code === h.code)) r.fail('js/languages.js', 'hidden language ' + h.code + ' is offered');
+      const all = simulate({ storage: { 'pinn.language': h.code, 'pinn.languages.all': '1' } });
+      if (all.api.current !== h.code) r.fail('js/languages.js', 'hidden language ' + h.code + ' cannot be unlocked for testing');
       else {
-        if (all.src[0] !== 'i18n/' + h.code + '.i18n.js' || all.src[1] !== 'i18n/en.i18n.js' || all.src.length !== 2) r.fail('js/sprachen.js', 'unlocked hidden language ' + h.code + ' should load its own file, then English (got ' + JSON.stringify(all.src) + ')');
+        if (all.src[0] !== 'i18n/' + h.code + '.i18n.js' || all.src[1] !== 'i18n/en.i18n.js' || all.src.length !== 2) r.fail('js/languages.js', 'unlocked hidden language ' + h.code + ' should load its own file, then English (got ' + JSON.stringify(all.src) + ')');
         const own = data[h.code] || {};
         const hasOwn = Object.keys(own).find(k => !k.includes('#') && typeof own[k] === 'string' && !/\{/.test(own[k]));
         const gap = Object.keys(en).find(k => !k.includes('#') && !(k in own) && typeof en[k] === 'string' && !/\{/.test(en[k]));
-        if (hasOwn && all.ctx.tk(hasOwn) !== own[hasOwn]) r.fail('js/sprachen.js', 'unlocked hidden language ' + h.code + ': tk("' + hasOwn + '") does not return its own text');
-        if (gap && all.ctx.tk(gap) !== en[gap]) r.fail('js/sprachen.js', 'unlocked hidden language ' + h.code + ': a key it does not have yet (' + gap + ') should show the English text');
+        if (hasOwn && all.ctx.tk(hasOwn) !== own[hasOwn]) r.fail('js/languages.js', 'unlocked hidden language ' + h.code + ': tk("' + hasOwn + '") does not return its own text');
+        if (gap && all.ctx.tk(gap) !== en[gap]) r.fail('js/languages.js', 'unlocked hidden language ' + h.code + ': a key it does not have yet (' + gap + ') should show the English text');
       }
     }
     const wgKey = Object.keys(data.de).find(k => /#wg$/.test(k));
     if (wgKey) {
-      const wg = simulate({ storage: { 'pinn.sprache': 'de', 'pinn.wohnform': 'wg' } });
-      if (wg.ctx.tk(wgKey.slice(0, -3)) !== data.de[wgKey]) r.fail('js/sprachen.js', 'flat share variant ' + wgKey + ' not used');
+      const wg = simulate({ storage: { 'pinn.language': 'de', 'pinn.livingType': 'wg' } });
+      if (wg.ctx.tk(wgKey.slice(0, -3)) !== data.de[wgKey]) r.fail('js/languages.js', 'flat share variant ' + wgKey + ' not used');
     }
-  } catch (e) { r.fail('js/sprachen.js', 'simulation failed: ' + e.message); }
+  } catch (e) { r.fail('js/languages.js', 'simulation failed: ' + e.message); }
 }
 
 const keyCount = en ? Object.keys(en).filter(k => !k.includes('#')).length : 0;

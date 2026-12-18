@@ -1,6 +1,6 @@
 // pb_hooks/pinn-dashboard.js
 // Not a *.pb.js -> NOT loaded as a hook automatically, only included via require()
-// (routes in dashboard.pb.js, setup via pinn-benutzer.js -> ensureSchema).
+// (routes in dashboard.pb.js, setup via pinn-users.js -> ensureSchema).
 //
 // Family dashboard (e.g. an iPad in the kitchen):
 //  - An admin of the family sets up a device as a dashboard. The device gets a random key for it.
@@ -8,7 +8,7 @@
 //    (reachable only via the routes; deleting the family deletes it as well).
 //  - If the same device is set up as a dashboard again (e.g. because the key was missing on the
 //    device after an app update), the existing entry only gets a new key - no second device is
-//    created. It is recognised by the device cookie (pinn-sitzungen.js), otherwise by the same name
+//    created. It is recognised by the device cookie (pinn-sessions.js), otherwise by the same name
 //    + the same device type/browser (without version numbers), never by the network address.
 //    Duplicate dashboard devices from earlier versions are merged when the server starts.
 //  - With this key the device shows the profiles of its family without a login and opens a profile
@@ -41,22 +41,25 @@
 // Style and stamp of the background are also kept in memory, so that opening the dashboard does not
 // read the big picture from the database every time.
 
-const GERAETE = "dashboard_geraete";
+// English message for the app, translated there (since 2.0.0, pinn-messages.js)
+function srvMsg(key, vals) { return require(`${__hooks}/pinn-messages.js`).msg(key, vals); }
+const DEVICES = "dashboard_devices";
 const PIN_FIELD = "dashboard_pin";
 const MAX_FAILS = 5;
-const LOCK_PREFIX = "pinnPinSperre:";
-const HINTERGRUND = "dashboard_hintergruende";
-const BG_CACHE_PREFIX = "pinnDashBg:";
+const LOCK_PREFIX = "pinnPinLock:";
+const BACKGROUND = "dashboard_backgrounds";
+const BG_CACHE_PREFIX = "e2:pinnDashBg:";
 const BG_MAX_CHARS = 2600000;          // image data (Base64) at most about 1.9 MB
-const BG_ARTEN = ["standard", "farbe", "verlauf", "bild"];
-const FELDER_KEY = "pinnDashFelder2";
-const NEUE_FELDER = [
-    { name: "kennung", max: 64 },   // device cookie
-    { name: "merkmal", max: 64 },   // device type/browser (checksum)
+// Kinds of the background (English since 2.0.0; former values "farbe", "verlauf", "bild" – pinn-former.js)
+const BG_KINDS = ["standard", "color", "gradient", "image"];
+const FIELDS_KEY = "pinnDashFields2";
+const NEW_FIELDS = [
+    { name: "device_cookie", max: 64 },   // device cookie
+    { name: "device_hash", max: 64 },   // device type/browser (checksum)
 ];
 
 function base() {
-    return require(`${__hooks}/pinn-benutzer.js`);
+    return require(`${__hooks}/pinn-users.js`);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -75,80 +78,80 @@ function hasField(col, name) {
 }
 // Adds missing newer fields (once per server start)
 function ensureDeviceFields() {
-    try { if ($app.store().get(FELDER_KEY) === "1") return true; } catch (e) { /* check */ }
-    const col = base().findCol(GERAETE);
+    try { if ($app.store().get(FIELDS_KEY) === "1") return true; } catch (e) { /* check */ }
+    const col = base().findCol(DEVICES);
     if (!col) return false;
     let changed = false;
-    NEUE_FELDER.forEach(f => {
+    NEW_FIELDS.forEach(f => {
         if (hasField(col, f.name)) return;
         try { col.fields.add(new TextField({ name: f.name, max: f.max })); changed = true; }
-        catch (err) { console.log("[Dashboard] Feld \"" + f.name + "\" nicht ergänzbar: " + err.message); }
+        catch (err) { console.log("[Dashboard] Field \"" + f.name + "\" could not be added: " + err.message); }
     });
     if (changed) {
-        try { $app.save(col); console.log("[Dashboard] Sammlung \"" + GERAETE + "\" um Geräte-Erkennung ergänzt."); }
-        catch (err) { console.log("[Dashboard] Felder nicht gespeichert: " + err.message); return false; }
+        try { $app.save(col); console.log("[Dashboard] Collection \"" + DEVICES + "\" extended by the device detection."); }
+        catch (err) { console.log("[Dashboard] Fields not saved: " + err.message); return false; }
     }
-    try { $app.store().set(FELDER_KEY, "1"); } catch (e) { /* ignore */ }
+    try { $app.store().set(FIELDS_KEY, "1"); } catch (e) { /* ignore */ }
     return true;
 }
 
 function ensureDeviceSchema() {
     const lib = base();
-    if (lib.findCol(GERAETE)) { ensureDeviceFields(); return true; }
-    const fam = lib.findCol(lib.FAMILIEN);
+    if (lib.findCol(DEVICES)) { ensureDeviceFields(); return true; }
+    const fam = lib.findCol(lib.FAMILIES);
     if (!fam) return false; // family collection still missing - try again on the next call
     try {
         lib.createCollection({
             type: "base",
-            name: GERAETE,
+            name: DEVICES,
             fields: [
-                { name: "familie", type: "relation", collectionId: fam.id, cascadeDelete: true, maxSelect: 1, minSelect: 0, required: false },
+                { name: "family", type: "relation", collectionId: fam.id, cascadeDelete: true, maxSelect: 1, minSelect: 0, required: false },
                 { name: "name", type: "text", max: 60 },
-                { name: "schluessel", type: "text", max: 128 },
-                { name: "erstellt_von", type: "text", max: 30 },
-                { name: "zuletzt", type: "text", max: 30 },
-                { name: "kennung", type: "text", max: 64 },
-                { name: "merkmal", type: "text", max: 64 },
+                { name: "key", type: "text", max: 128 },
+                { name: "created_by", type: "text", max: 30 },
+                { name: "last_seen", type: "text", max: 30 },
+                { name: "device_cookie", type: "text", max: 64 },
+                { name: "device_hash", type: "text", max: 64 },
                 { name: "created", type: "autodate", onCreate: true, onUpdate: false },
                 { name: "updated", type: "autodate", onCreate: true, onUpdate: true },
             ],
-            indexes: ["CREATE INDEX `idx_dashboard_geraete_schluessel` ON `" + GERAETE + "` (`schluessel`)"],
+            indexes: ["CREATE INDEX `idx_dashboard_devices_key` ON `" + DEVICES + "` (`key`)"],
             listRule: null, viewRule: null, createRule: null, updateRule: null, deleteRule: null,
         });
-        console.log("[Dashboard] Sammlung \"" + GERAETE + "\" angelegt.");
-        try { $app.store().set(FELDER_KEY, "1"); } catch (e) { /* ignore */ }
+        console.log("[Dashboard] Collection \"" + DEVICES + "\" created.");
+        try { $app.store().set(FIELDS_KEY, "1"); } catch (e) { /* ignore */ }
         return true;
     } catch (err) {
-        console.log("[Dashboard] Sammlung \"" + GERAETE + "\" nicht anlegbar: " + err.message);
+        console.log("[Dashboard] Collection \"" + DEVICES + "\" could not be created: " + err.message);
         return false;
     }
 }
 
 function ensureBackgroundSchema() {
     const lib = base();
-    if (lib.findCol(HINTERGRUND)) return true;
-    const fam = lib.findCol(lib.FAMILIEN);
+    if (lib.findCol(BACKGROUND)) return true;
+    const fam = lib.findCol(lib.FAMILIES);
     if (!fam) return false;
     try {
         lib.createCollection({
             type: "base",
-            name: HINTERGRUND,
+            name: BACKGROUND,
             fields: [
-                { name: "familie", type: "relation", collectionId: fam.id, cascadeDelete: true, maxSelect: 1, minSelect: 0, required: false },
-                { name: "stil", type: "json", maxSize: 4000 },
-                { name: "bild", type: "text", max: BG_MAX_CHARS + 100 },
-                { name: "stand", type: "text", max: 30 },
-                { name: "geaendert_von", type: "text", max: 30 },
+                { name: "family", type: "relation", collectionId: fam.id, cascadeDelete: true, maxSelect: 1, minSelect: 0, required: false },
+                { name: "style", type: "json", maxSize: 4000 },
+                { name: "image", type: "text", max: BG_MAX_CHARS + 100 },
+                { name: "revision", type: "text", max: 30 },
+                { name: "changed_by", type: "text", max: 30 },
                 { name: "created", type: "autodate", onCreate: true, onUpdate: false },
                 { name: "updated", type: "autodate", onCreate: true, onUpdate: true },
             ],
-            indexes: ["CREATE INDEX `idx_dashboard_hintergruende_familie` ON `" + HINTERGRUND + "` (`familie`)"],
+            indexes: ["CREATE INDEX `idx_dashboard_backgrounds_family` ON `" + BACKGROUND + "` (`family`)"],
             listRule: null, viewRule: null, createRule: null, updateRule: null, deleteRule: null,
         });
-        console.log("[Dashboard] Sammlung \"" + HINTERGRUND + "\" angelegt.");
+        console.log("[Dashboard] Collection \"" + BACKGROUND + "\" created.");
         return true;
     } catch (err) {
-        console.log("[Dashboard] Sammlung \"" + HINTERGRUND + "\" nicht anlegbar: " + err.message);
+        console.log("[Dashboard] Collection \"" + BACKGROUND + "\" could not be created: " + err.message);
         return false;
     }
 }
@@ -170,16 +173,16 @@ function findSameDevice(familyId, name, opts) {
     const o = opts || {};
     if (!ensureDeviceFields()) return null;
     if (o.kennung && !o.kennungNeu) {
-        try { return $app.findFirstRecordByFilter(GERAETE, "familie = {:f} && kennung = {:k}", { f: familyId, k: o.kennung }); } catch (e) { /* go on */ }
+        try { return $app.findFirstRecordByFilter(DEVICES, "family = {:f} && device_cookie = {:k}", { f: familyId, k: o.kennung }); } catch (e) { /* go on */ }
     }
     if (!o.merkmal) return null;
     let recs = [];
-    try { recs = $app.findRecordsByFilter(GERAETE, "familie = {:f} && merkmal = {:m}", "-zuletzt", 50, 0, { f: familyId, m: o.merkmal }); } catch (e) { recs = []; }
+    try { recs = $app.findRecordsByFilter(DEVICES, "family = {:f} && device_hash = {:m}", "-last_seen", 50, 0, { f: familyId, m: o.merkmal }); } catch (e) { recs = []; }
     const n = name.toLowerCase();
     for (let i = 0; i < recs.length; i++) {
         const r = recs[i];
         if (r.getString("name").toLowerCase() !== n) continue;
-        const k = r.getString("kennung");
+        const k = r.getString("device_cookie");
         if (k && o.kennung && k !== o.kennung && !o.kennungNeu) continue;
         return r;
     }
@@ -188,24 +191,24 @@ function findSameDevice(familyId, name, opts) {
 
 // Sets up a dashboard device. If the same device is already registered, it only gets a new key
 // (no second device). The key is returned in plain text only here, once.
-// opts: { kennung, kennungNeu, merkmal } from pinn-sitzungen.js (optional)
+// opts: { kennung, kennungNeu, merkmal } from pinn-sessions.js (optional)
 function newDevice(familyId, name, userId, opts) {
-    if (!familyId) throw new Error("Dein Profil gehört zu keiner Familie.");
-    if (!ensureDeviceSchema()) throw new Error("Die Sammlung \"" + GERAETE + "\" fehlt.");
+    if (!familyId) throw new Error(srvMsg("srv.profileNoFamily"));
+    if (!ensureDeviceSchema()) throw new Error(srvMsg("srv.collectionMissing", { name: DEVICES }));
     const o = opts || {};
     const cleanName = cleanDeviceName(name) || "Dashboard";
     const key = $security.randomString(48);
     let rec = findSameDevice(String(familyId), cleanName, o);
     if (!rec) {
-        rec = new Record($app.findCollectionByNameOrId(GERAETE));
-        rec.set("familie", familyId);
+        rec = new Record($app.findCollectionByNameOrId(DEVICES));
+        rec.set("family", familyId);
     }
     rec.set("name", cleanName);
-    rec.set("schluessel", hashKey(key));
-    rec.set("erstellt_von", String(userId || ""));
-    rec.set("zuletzt", new Date().toISOString());
-    if (o.kennung) rec.set("kennung", String(o.kennung));
-    if (o.merkmal) rec.set("merkmal", String(o.merkmal));
+    rec.set("key", hashKey(key));
+    rec.set("created_by", String(userId || ""));
+    rec.set("last_seen", new Date().toISOString());
+    if (o.kennung) rec.set("device_cookie", String(o.kennung));
+    if (o.merkmal) rec.set("device_hash", String(o.merkmal));
     $app.save(rec);
     return { id: rec.id, key: key, name: rec.getString("name") };
 }
@@ -219,32 +222,32 @@ function msOf(v) {
     const t = Date.parse(s.replace(" ", "T"));
     return isFinite(t) ? t : 0;
 }
-function aktivMs(r) {
-    return Math.max(msOf(r.getString("zuletzt")), msOf(r.getString("created")));
+function activeMs(r) {
+    return Math.max(msOf(r.getString("last_seen")), msOf(r.getString("created")));
 }
-function doppelteZusammenfuehren() {
-    if (!base().findCol(GERAETE)) return 0;
+function mergeDuplicates() {
+    if (!base().findCol(DEVICES)) return 0;
     ensureDeviceFields();
     let recs = [];
-    try { recs = $app.findRecordsByFilter(GERAETE, "id != ''", "", 0, 0); } catch (e) { recs = []; }
+    try { recs = $app.findRecordsByFilter(DEVICES, "id != ''", "", 0, 0); } catch (e) { recs = []; }
     if (recs.length < 2) return 0;
-    const gruppen = {};
+    const groups = {};
     recs.forEach(r => {
-        const key = r.getString("familie") + "|" + r.getString("name").toLowerCase();
-        (gruppen[key] = gruppen[key] || []).push(r);
+        const key = r.getString("family") + "|" + r.getString("name").toLowerCase();
+        (groups[key] = groups[key] || []).push(r);
     });
     let n = 0;
-    Object.keys(gruppen).forEach(key => {
-        const g = gruppen[key];
+    Object.keys(groups).forEach(key => {
+        const g = groups[key];
         if (g.length < 2) return;
-        g.sort((a, b) => aktivMs(b) - aktivMs(a));
-        const keepSeit = msOf(g[0].getString("created"));
+        g.sort((a, b) => activeMs(b) - activeMs(a));
+        const keepSince = msOf(g[0].getString("created"));
         for (let i = 1; i < g.length; i++) {
-            if (!keepSeit || aktivMs(g[i]) >= keepSeit) continue; // still used in parallel
+            if (!keepSince || activeMs(g[i]) >= keepSince) continue; // still used in parallel
             try { $app.delete(g[i]); n++; } catch (e) { /* already gone */ }
         }
     });
-    if (n) console.log("[Dashboard] " + n + " doppelte Dashboard-Geräte zusammengeführt.");
+    if (n) console.log("[Dashboard] " + n + " duplicate dashboard devices merged.");
     return n;
 }
 
@@ -252,9 +255,9 @@ function doppelteZusammenfuehren() {
 function findDevice(key) {
     const k = String(key || "");
     if (k.length < 20 || k.length > 200) return null;
-    if (!base().findCol(GERAETE)) return null;
+    if (!base().findCol(DEVICES)) return null;
     try {
-        return $app.findFirstRecordByFilter(GERAETE, "schluessel = {:h}", { h: hashKey(k) });
+        return $app.findFirstRecordByFilter(DEVICES, "key = {:h}", { h: hashKey(k) });
     } catch (e) {
         return null;
     }
@@ -263,20 +266,20 @@ function findDevice(key) {
 // Stores "last used" at most once a day
 function touchDevice(rec) {
     const now = new Date().toISOString();
-    if (rec.getString("zuletzt").slice(0, 10) === now.slice(0, 10)) return;
+    if (rec.getString("last_seen").slice(0, 10) === now.slice(0, 10)) return;
     try {
-        rec.set("zuletzt", now);
+        rec.set("last_seen", now);
         $app.save(rec);
     } catch (e) { /* ignore */ }
 }
 
 function listDevices(familyId) {
-    if (!familyId || !base().findCol(GERAETE)) return [];
+    if (!familyId || !base().findCol(DEVICES)) return [];
     try {
-        return $app.findRecordsByFilter(GERAETE, "familie = {:f}", "-created", 0, 0, { f: String(familyId) }).map(r => ({
+        return $app.findRecordsByFilter(DEVICES, "family = {:f}", "-created", 0, 0, { f: String(familyId) }).map(r => ({
             id: r.id,
             name: r.getString("name"),
-            zuletzt: r.getString("zuletzt"),
+            lastSeen: r.getString("last_seen"),
             created: r.getString("created"),
         }));
     } catch (e) {
@@ -286,10 +289,10 @@ function listDevices(familyId) {
 
 // Removes a device of the own family. If it is already gone, that counts as done.
 function removeDevice(familyId, id) {
-    if (!base().findCol(GERAETE)) return;
+    if (!base().findCol(DEVICES)) return;
     let rec = null;
-    try { rec = $app.findRecordById(GERAETE, String(id || "")); } catch (e) { return; }
-    if (rec.getString("familie") !== String(familyId || "")) throw new Error("Dieses Gerät gehört zu einer anderen Familie.");
+    try { rec = $app.findRecordById(DEVICES, String(id || "")); } catch (e) { return; }
+    if (rec.getString("family") !== String(familyId || "")) throw new Error(srvMsg("srv.deviceOtherFamily"));
     $app.delete(rec);
 }
 
@@ -300,22 +303,26 @@ function cleanHex(v) {
     const s = String(v || "").trim();
     return /^#[0-9a-fA-F]{6}$/.test(s) ? s.toUpperCase() : "";
 }
-// Only takes known, simple values
+// Only takes known, simple values. Input with English or former keys/values (the app sends the former ones until
+// former addresses) -> { kind, color, gradient, dim } (stored like this since 2.0.0)
 function cleanStyle(input) {
-    const src = (input && typeof input === "object" && !Array.isArray(input)) ? input : {};
-    let art = String(src.art || "standard");
-    if (BG_ARTEN.indexOf(art) < 0) art = "standard";
-    let dim = parseInt(src.abdunkeln, 10);
+    const src = require(`${__hooks}/pinn-former.js`).toNew("background", (input && typeof input === "object" && !Array.isArray(input)) ? input : {});
+    let kind = String(src.kind || "standard");
+    if (BG_KINDS.indexOf(kind) < 0) kind = "standard";
+    let dim = parseInt(src.dim, 10);
     if (!isFinite(dim)) dim = 25;
     dim = Math.max(0, Math.min(70, dim));
-    const verlauf = String(src.verlauf || "").replace(/[^a-z0-9_-]/gi, "").slice(0, 20);
+    const gradient = String(src.gradient || "").replace(/[^a-z0-9_-]/gi, "").slice(0, 20);
     return {
-        art: art,
-        farbe: cleanHex(src.farbe) || "#2F4B41",
-        verlauf: verlauf || "morgen",
-        abdunkeln: dim,
+        kind: kind,
+        color: cleanHex(src.color) || "#2F4B41",
+        gradient: require(`${__hooks}/pinn-vocab.js`).value("gradient", gradient) || "dawn",
+        dim: dim,
     };
 }
+// The style with the former keys ({ art, farbe, verlauf, abdunkeln } with the former kinds) – for former route addresses
+// The style with the former keys and values (answers through a former route address, pinn-routes.js)
+function styleForApp(style) { return require(`${__hooks}/pinn-former.js`).toFormer("background", style); }
 // Checks image data: only JPEG/PNG/WebP as Base64, not too big. "" = invalid.
 function cleanImage(v) {
     const s = String(v || "");
@@ -328,9 +335,9 @@ function cleanImage(v) {
 }
 
 function backgroundRecord(familyId) {
-    if (!familyId || !base().findCol(HINTERGRUND)) return null;
+    if (!familyId || !base().findCol(BACKGROUND)) return null;
     try {
-        return $app.findFirstRecordByFilter(HINTERGRUND, "familie = {:f}", { f: String(familyId) });
+        return $app.findFirstRecordByFilter(BACKGROUND, "family = {:f}", { f: String(familyId) });
     } catch (e) {
         return null;
     }
@@ -338,17 +345,17 @@ function backgroundRecord(familyId) {
 function parseStyle(rec) {
     let raw = {};
     try {
-        raw = require(`${__hooks}/calendar-sync.js`).parseRecordData(rec.get("stil")) || {};
+        raw = require(`${__hooks}/calendar-sync.js`).parseRecordData(rec.get("style")) || {};
     } catch (e) { raw = {}; }
     return cleanStyle(raw);
 }
-// Small description (without the picture) of a record
+// Small description (without the picture) of a record – for the app
 function metaOf(rec) {
-    if (!rec) return { stil: cleanStyle({}), stand: "", bild: false };
-    const stil = parseStyle(rec);
-    const hasImage = rec.getString("bild").length > 0;
-    if (stil.art === "bild" && !hasImage) stil.art = "standard";
-    return { stil: stil, stand: rec.getString("stand"), bild: hasImage };
+    if (!rec) return { style: cleanStyle({}), revision: "", image: false };
+    const style = parseStyle(rec);
+    const hasImage = rec.getString("image").length > 0;
+    if (style.kind === "image" && !hasImage) style.kind = "standard";
+    return { style: style, revision: rec.getString("revision"), image: hasImage };
 }
 function cacheMeta(familyId, meta) {
     try { $app.store().set(BG_CACHE_PREFIX + familyId, JSON.stringify(meta)); } catch (e) { /* ignore */ }
@@ -369,34 +376,34 @@ function backgroundMeta(familyId) {
 function backgroundFull(familyId) {
     const rec = backgroundRecord(familyId);
     const meta = metaOf(rec);
-    return { stil: meta.stil, stand: meta.stand, bild: rec ? rec.getString("bild") : "" };
+    return { style: meta.style, revision: meta.revision, image: rec ? rec.getString("image") : "" };
 }
 // Saves. bild: undefined = leave unchanged, "" / null = remove, otherwise new image data.
-function saveBackground(familyId, userId, stil, bild) {
-    if (!familyId) throw new Error("Dein Profil gehört zu keiner Familie.");
-    if (!ensureBackgroundSchema()) throw new Error("Die Sammlung \"" + HINTERGRUND + "\" fehlt.");
+function saveBackground(familyId, userId, style, image) {
+    if (!familyId) throw new Error(srvMsg("srv.profileNoFamily"));
+    if (!ensureBackgroundSchema()) throw new Error(srvMsg("srv.collectionMissing", { name: BACKGROUND }));
     let rec = backgroundRecord(familyId);
     if (!rec) {
-        rec = new Record($app.findCollectionByNameOrId(HINTERGRUND));
-        rec.set("familie", familyId);
-        rec.set("bild", "");
+        rec = new Record($app.findCollectionByNameOrId(BACKGROUND));
+        rec.set("family", familyId);
+        rec.set("image", "");
     }
-    const clean = cleanStyle(stil);
-    if (bild !== undefined) {
-        if (bild === null || bild === "") {
-            rec.set("bild", "");
+    const clean = cleanStyle(style);
+    if (image !== undefined) {
+        if (image === null || image === "") {
+            rec.set("image", "");
         } else {
-            const img = cleanImage(bild);
-            if (!img) throw new Error("Das Bild ist ungültig oder zu groß.");
-            rec.set("bild", img);
+            const img = cleanImage(image);
+            if (!img) throw new Error(srvMsg("srv.imageInvalid"));
+            rec.set("image", img);
         }
     }
-    if (clean.art === "bild" && !rec.getString("bild")) throw new Error("Bitte zuerst ein Bild auswählen.");
-    rec.set("stil", clean);
-    rec.set("stand", String(Date.now()));
-    rec.set("geaendert_von", String(userId || ""));
+    if (clean.kind === "image" && !rec.getString("image")) throw new Error(srvMsg("srv.pickImageFirst"));
+    rec.set("style", clean);
+    rec.set("revision", String(Date.now()));
+    rec.set("changed_by", String(userId || ""));
     $app.save(rec);
-    const meta = { stil: clean, stand: rec.getString("stand"), bild: rec.getString("bild").length > 0 };
+    const meta = { style: clean, revision: rec.getString("revision"), image: rec.getString("image").length > 0 };
     cacheMeta(String(familyId), meta);
     return meta;
 }
@@ -404,12 +411,12 @@ function saveBackground(familyId, userId, stil, bild) {
 // ---------------------------------------------------------------------------------------------
 // Kids' page only (since 1.134.0)
 // ---------------------------------------------------------------------------------------------
-// Family members (only the "mitglieder" area, the rest of the family data is not loaded)
+// Family members (only the "members" area, the rest of the family data is not loaded)
 function membersOf(familyId) {
     const fid = String(familyId || "");
     if (!fid) return [];
     try {
-        const area = require(`${__hooks}/pinn-bereiche.js`).readMany(fid, ["mitglieder"]);
+        const area = require(`${__hooks}/pinn-areas.js`).readMany(fid, ["members"]);
         if (area && Array.isArray(area.members)) return area.members;
     } catch (e) { /* not moved yet - read the family data */ }
     try {
@@ -426,11 +433,11 @@ function memberKidsOnly(m) {
 // true = this profile is a kid with "kids' page only" (never admins, guests or the main admin)
 function kidsOnlyProfile(rec, members) {
     if (!rec) return false;
-    const role = rec.getString("rolle") || "mitglied";
-    if (role !== "mitglied") return false;
-    const mid = rec.getString("mitglied");
+    const role = rec.getString("role") || "member";
+    if (role !== "member") return false;
+    const mid = rec.getString("member");
     if (!mid) return false;
-    const list = Array.isArray(members) ? members : membersOf(rec.getString("familie"));
+    const list = Array.isArray(members) ? members : membersOf(rec.getString("family"));
     return list.some(m => m && m.id === mid && memberKidsOnly(m));
 }
 
@@ -441,20 +448,20 @@ function profilesFor(familyId) {
     const lib = base();
     let recs = [];
     try {
-        recs = $app.findRecordsByFilter(lib.USERS, "familie = {:f}", "", 0, 0, { f: String(familyId || "") });
+        recs = $app.findRecordsByFilter(lib.USERS, "family = {:f}", "", 0, 0, { f: String(familyId || "") });
     } catch (e) {
         recs = [];
     }
     const members = membersOf(familyId);
     return recs
-        .filter(r => r.getString("rolle") !== "hauptadmin")
+        .filter(r => r.getString("role") !== "main_admin")
         .map(r => ({
             id: r.id,
             username: r.getString("username"),
-            rolle: r.getString("rolle") || "mitglied",
-            mitglied: r.getString("mitglied"),
+            role: r.getString("role") || "member",
+            member: r.getString("member"),
             pin: pinLength(r),
-            kinderseite: kidsOnlyProfile(r, members),
+            kidsPage: kidsOnlyProfile(r, members),
         }))
         .sort((a, b) => a.username.localeCompare(b.username));
 }
@@ -469,7 +476,7 @@ function countsEnabled(familyId) {
     const fid = String(familyId || "");
     if (!fid) return false;
     try {
-        const area = require(`${__hooks}/pinn-bereiche.js`).readMany(fid, ["einstellungen"]);
+        const area = require(`${__hooks}/pinn-areas.js`).readMany(fid, ["settings"]);
         if (area && typeof area === "object") return area.dashboardCounts !== false;
     } catch (e) { /* not moved yet - read the family data */ }
     try {
@@ -489,16 +496,16 @@ function attachCounts(familyId, profiles) {
     try {
         tasks = require(`${__hooks}/pinn-push.js`).openTaskCountsForFamily(fid, membersOf(fid));
     } catch (e) { tasks = {}; }
-    const chatIds = profiles.filter(p => p.rolle !== "gast" && !p.kinderseite).map(p => p.id);
+    const chatIds = profiles.filter(p => p.role !== "guest" && !p.kidsPage).map(p => p.id);
     let chats = {};
     try {
         // unread chat messages - only while the add-on "chat" is installed and switched on (since 1.172.0)
-        const chat = require(`${__hooks}/pinn-erweiterungen.js`).serverModule("chat");
+        const chat = require(`${__hooks}/pinn-addons.js`).serverModule("chat");
         if (chat && typeof chat.unreadCountsForFamily === "function") chats = chat.unreadCountsForFamily(fid, chatIds);
     } catch (e) { chats = {}; }
     profiles.forEach(p => {
-        if (p.rolle === "gast") return;
-        if (p.mitglied) p.offen = tasks[p.mitglied] || 0;
+        if (p.role === "guest") return;
+        if (p.member) p.open = tasks[p.member] || 0;
         if (chatIds.indexOf(p.id) >= 0) p.chats = chats[p.id] || 0;
     });
     return true;
@@ -511,11 +518,11 @@ function wasteFor(familyId) {
     if (!fid) return null;
     let on = true;
     try {
-        const area = require(`${__hooks}/pinn-bereiche.js`).readMany(fid, ["einstellungen"]);
+        const area = require(`${__hooks}/pinn-areas.js`).readMany(fid, ["settings"]);
         if (area && typeof area === "object") on = area.dashboardWaste !== false;
     } catch (e) { on = true; }
     if (!on) return null;
-    try { return require(`${__hooks}/pinn-muell.js`).naechsteTage(fid); } catch (e) { return []; }
+    try { return require(`${__hooks}/pinn-waste.js`).nextDays(fid); } catch (e) { return []; }
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -524,9 +531,9 @@ function wasteFor(familyId) {
 // true = the family has at least one dashboard device -> every profile needs a PIN
 function pinRequired(familyId) {
     const f = String(familyId || "");
-    if (!f || !base().findCol(GERAETE)) return false;
+    if (!f || !base().findCol(DEVICES)) return false;
     try {
-        return $app.findRecordsByFilter(GERAETE, "familie = {:f}", "", 1, 0, { f: f }).length > 0;
+        return $app.findRecordsByFilter(DEVICES, "family = {:f}", "", 1, 0, { f: f }).length > 0;
     } catch (e) {
         return false;
     }
@@ -534,8 +541,8 @@ function pinRequired(familyId) {
 // Profiles that must have a PIN: everyone except guests (no known password), the main admin and
 // kids with "kids' page only"
 function needsPin(rec) {
-    const role = rec ? rec.getString("rolle") : "";
-    return !!rec && role !== "gast" && role !== "hauptadmin" && !kidsOnlyProfile(rec);
+    const role = rec ? rec.getString("role") : "";
+    return !!rec && role !== "guest" && role !== "main_admin" && !kidsOnlyProfile(rec);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -568,7 +575,7 @@ function setPin(rec, pin) {
         rec.set(PIN_FIELD, "");
         return;
     }
-    if (!validPinFormat(p)) throw new Error("Die PIN muss aus 4 oder 6 Ziffern bestehen.");
+    if (!validPinFormat(p)) throw new Error(require(`${__hooks}/pinn-messages.js`).msg("srv.pinFormat"));
     const salt = $security.randomString(16);
     rec.set(PIN_FIELD, p.length + "$" + salt + "$" + hashPin(salt, p));
 }
@@ -615,15 +622,21 @@ function clearFails(id) {
 }
 function waitText(seconds) {
     const s = Math.max(1, Math.round(seconds));
-    if (s < 60) return s + " Sekunden";
-    const m = Math.ceil(s / 60);
-    return m === 1 ? "einer Minute" : m + " Minuten";
+    if (s < 60) return srvMsg("srv.waitSeconds", { n: s });
+    return srvMsg("srv.waitMinutes", { n: Math.ceil(s / 60) });
 }
 
 module.exports = {
-    GERAETE, PIN_FIELD, HINTERGRUND,
-    ensureSchema, newDevice, findDevice, doppelteZusammenfuehren, touchDevice, listDevices, removeDevice, cleanDeviceName,
+    DEVICES, PIN_FIELD, BACKGROUND,
+    ensureSchema, newDevice, findDevice, mergeDuplicates, touchDevice, listDevices, removeDevice, cleanDeviceName,
     profilesFor, countsEnabled, attachCounts, wasteFor, pinLength, setPin, checkPin, validPinFormat, pinRequired, needsPin, membersOf, memberKidsOnly, kidsOnlyProfile,
     lockedFor, registerFail, clearFails, waitText,
-    backgroundMeta, backgroundFull, saveBackground,
+    backgroundMeta, backgroundFull, saveBackground, cleanStyle, styleForApp,
 };
+
+// Former German export names, kept so that add-ons written before 1.193.0 keep working (see GLOSSARY.md).
+Object.assign(module.exports, {
+    GERAETE: module.exports.DEVICES,
+    HINTERGRUND: module.exports.BACKGROUND,
+    doppelteZusammenfuehren: module.exports.mergeDuplicates
+});

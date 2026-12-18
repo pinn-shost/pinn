@@ -2,30 +2,35 @@
 // Not a *.pb.js file -> it is NOT loaded automatically as a hook, only pulled in via require().
 // Personal design settings per profile (across devices).
 //
-// Stored in the profile (collection "benutzer") in the hidden JSON field "design_einstellungen":
-//   { werte: { schluessel: wert, ... }, stand: <timestamp in ms> }
-// "stand" is the time of the last change on the device. The server always keeps the
+// Stored in the profile (collection "profiles") in the hidden JSON field "design_settings":
+//   { values: { key: value, ... }, revision: <timestamp in ms> }   (until 2.0.0 { werte, stand } – read as well;
+//   a former route address answers with the former keys, readDesign() offers them to add-ons as well)
+// The values have English keys since 2.0.0 stage F2c (language, country, moneySymbol, emergencyPolice … – pinn-vocab.js
+// DESIGN); the former ones (sprache, land, geldSym, notrufPolizei …) are understood and readable as hidden getters.
+// "revision" is the time of the last change on the device. The server always keeps the
 // newer state - so a device that submits old settings after being offline does not overwrite any
 // newer changes from another device.
 
-const FIELD = "design_einstellungen";
+// English message for the app, translated there (since 2.0.0, pinn-messages.js)
+function srvMsg(key, vals) { return require(`${__hooks}/pinn-messages.js`).msg(key, vals); }
+const FIELD = "design_settings";
 const MAX_KEYS = 60;
 const MAX_KEY_LEN = 40;
 const MAX_STRING_LEN = 300;
 
 // Make sure the field exists in the profile. true = present.
 function ensureField() {
-    const lib = require(`${__hooks}/pinn-benutzer.js`);
+    const lib = require(`${__hooks}/pinn-users.js`);
     const col = lib.findCol(lib.USERS);
     if (!col) return false;
     if (lib.hasField(col, FIELD)) return true;
     try {
         col.fields.add(lib.makeField({ name: FIELD, type: "json", maxSize: 20000, hidden: true }));
         $app.save(col);
-        console.log("[Design] Feld \"" + FIELD + "\" im Profil angelegt.");
+        console.log("[Design] Field \"" + FIELD + "\" created in the profiles.");
         return true;
     } catch (err) {
-        console.log("[Design] Feld \"" + FIELD + "\" nicht anlegbar: " + err.message);
+        console.log("[Design] Field \"" + FIELD + "\" could not be created: " + err.message);
         return false;
     }
 }
@@ -49,24 +54,24 @@ function cleanValue(v) {
 }
 
 function cleanDesign(input) {
-    const src = (input && typeof input === "object") ? input : {};
-    const rawWerte = (src.werte && typeof src.werte === "object" && !Array.isArray(src.werte)) ? src.werte : {};
-    const werte = {};
+    const src = require(`${__hooks}/pinn-former.js`).toNew("design", (input && typeof input === "object" && !Array.isArray(input)) ? input : {});
+    const rawValues = (src.values && typeof src.values === "object" && !Array.isArray(src.values)) ? src.values : {};
+    const values = {};
     let n = 0;
-    Object.keys(rawWerte).forEach(k => {
+    Object.keys(rawValues).forEach(k => {
         if (n >= MAX_KEYS) return;
         if (!/^[A-Za-z0-9_.-]+$/.test(k) || k.length > MAX_KEY_LEN) return;
-        const v = cleanValue(rawWerte[k]);
+        const v = cleanValue(rawValues[k]);
         if (v === undefined) return;
-        werte[k] = v;
+        values[k] = v;
         n++;
     });
-    let stand = parseInt(src.stand, 10);
-    if (!isFinite(stand) || stand < 0) stand = 0;
+    let revision = parseInt(src.revision, 10);
+    if (!isFinite(revision) || revision < 0) revision = 0;
     // Do not take over a device time that lies far in the future
-    const maxStand = Date.now() + 24 * 60 * 60 * 1000;
-    if (stand > maxStand) stand = maxStand;
-    return { werte: werte, stand: stand };
+    const maxRevision = Date.now() + 24 * 60 * 60 * 1000;
+    if (revision > maxRevision) revision = maxRevision;
+    return { values: values, revision: revision };
 }
 
 function readDesign(userRec) {
@@ -74,28 +79,32 @@ function readDesign(userRec) {
     try {
         raw = require(`${__hooks}/calendar-sync.js`).parseRecordData(userRec.get(FIELD)) || {};
     } catch (err) { raw = {}; }
-    return cleanDesign(raw);
+    const design = cleanDesign(raw);
+    require(`${__hooks}/pinn-vocab.js`).designGetters(design.values);
+    return require(`${__hooks}/pinn-former.js`).withFormer("design", design);
 }
+// The design with the former keys { werte, stand } (answers through a former address; kept for add-ons)
+function forApp(design) { return require(`${__hooks}/pinn-former.js`).toFormer("design", design || {}); }
 
-// Saves if the new state is not older. Returns { design, uebernommen, fehler }.
+// Saves if the new state is not older. Returns { design, applied, error }.
 function saveDesign(userId, input) {
     const incoming = cleanDesign(input);
-    if (!incoming.stand) incoming.stand = Date.now();
+    if (!incoming.revision) incoming.revision = Date.now();
     ensureField();
-    const rec = $app.findRecordById("benutzer", userId);
+    const rec = $app.findRecordById("profiles", userId);
     const current = readDesign(rec);
-    if (current.stand > incoming.stand) {
+    if (current.revision > incoming.revision) {
         // Changed later on another device -> that state applies
-        return { design: current, uebernommen: false, fehler: "" };
+        return { design: current, applied: false, error: "" };
     }
     rec.set(FIELD, incoming);
     $app.save(rec);
     let saved = incoming;
-    try { saved = readDesign($app.findRecordById("benutzer", userId)); } catch (err) { saved = incoming; }
+    try { saved = readDesign($app.findRecordById("profiles", userId)); } catch (err) { saved = incoming; }
     if (JSON.stringify(saved) !== JSON.stringify(incoming)) {
-        return { design: saved, uebernommen: false, fehler: "Design wurde nicht gespeichert (Feld \"" + FIELD + "\" fehlt im Profil)." };
+        return { design: saved, applied: false, error: srvMsg("srv.designNotSaved", { field: FIELD }) };
     }
-    return { design: saved, uebernommen: true, fehler: "" };
+    return { design: saved, applied: true, error: "" };
 }
 
-module.exports = { FIELD, ensureField, cleanDesign, readDesign, saveDesign };
+module.exports = { FIELD, ensureField, cleanDesign, readDesign, saveDesign, forApp };

@@ -129,7 +129,7 @@ Everything you can register:
 | `shortcuts` `[{ id, label(), c: [colour, colour], g: '<svg paths>', view, group, available(), run(), sheet(), sheetWire(root, close), badge(), open(), guests }]` | shortcuts (with an optional quick window); since pinn. 1.178.0 also `badge()` = small text under the icon, `open()` = button "Open" of the quick window, `guests: false` = not for guest accounts; a shortcut with a `group` of pinn. stands with that group |
 | `search(words, q)` → `[{ icon, title, sub, hay, run }]` | hits of the search |
 | `notices()` → `[{ key, icon, title, text, when, run }]` | entries of the bell |
-| `settings` `[{ id, icon, title(), subtitle(), admin, render(body), group, section, keywords }]` | own cards in the settings. Since pinn. 1.184.0 the settings page is a menu: `group` = where the card stands (one of `pinnAddon.settingsGroups`: `profil`, `aussehen`, `start`, `mitteilungen`, `familie`, `alltag`, `haus`, `verwaltung`, `hilfe`; without it: "More add-ons"), `section` = sub heading (text or function; the same text as a heading of pinn. shares it), `keywords` = `[words]` for the search of the settings page. `pinnAddon.openSettings('paSet_<id>_<card id>')` opens the page at your card (`after` is no longer needed); since 1.189.0, called from your page, the way back of the settings (button, phone, browser) leads to your page again |
+| `settings` `[{ id, icon, title(), subtitle(), admin, render(body), group, section, keywords }]` | own cards in the settings. Since pinn. 1.184.0 the settings page is a menu: `group` = where the card stands (one of `pinnAddon.settingsGroups`: `profile`, `appearance`, `start`, `notifications`, `family`, `everyday`, `tech`, `admin`, `help` – English since pinn. 2.0.0, the former German IDs `profil`, `aussehen`, `mitteilungen`, `familie`, `alltag`, `haus`, `verwaltung`, `hilfe` still work; without it: "More add-ons"), `section` = sub heading (text or function; the same text as a heading of pinn. shares it), `keywords` = `[words]` for the search of the settings page. `pinnAddon.openSettings('paSet_<id>_<card id>')` opens the page at your card (`after` is no longer needed); since 1.189.0, called from your page, the way back of the settings (button, phone, browser) leads to your page again |
 | `lockSubs` `[[area id, label()]]` | parts of the page that can be locked (menu lock) |
 | `taskAction(task)` → `{ run }` \| `null` | "tick off with an input" for tasks the add-on created |
 | `link(params)` → `true` when handled | deep links (`client.links`) |
@@ -194,8 +194,8 @@ files – is written to the error log of the app (Settings → System → Error 
 `apiFetch(url, opts)` (signed-in requests), `isCurrentUserGuest()`, `childLockActive()`, `finShowToast(text)`, since 1.190.0 appointments in a
 calendar of the family with an own UID `pinn-<id>-<…>` – `calWritableCalendars()`, `calAddonEventSave(uid, payload)`, `calAddonEventDelete(uid)`
 (`js/offline.js`, through the queue of pinn., also offline; example `baby`), the popups and form helpers of
-`js/formfenster.js` (`fzOpenModal2(html, onReady)`, `fzCloseModal2()`, `fzIn`, `fzSel`, `fzVal`, `fzShowErr`, `fzCard` …) and the banners
-`bwBand(key, html)` (`js/bannerwahl.js`). Elements of pinn. with `data-addon-only="<id>"` are only shown while your add-on is on.
+`js/formwindow.js` (`fzOpenModal2(html, onReady)`, `fzCloseModal2()`, `fzIn`, `fzSel`, `fzVal`, `fzShowErr`, `fzCard` …) and the banners
+`bwBand(key, html)` (`js/bannerpicker.js`). Elements of pinn. with `data-addon-only="<id>"` are only shown while your add-on is on.
 
 Places of pinn. that several add-ons may fill at the same time (pinn. asks all of them with `callAll`, since 1.175.0):
 
@@ -244,7 +244,7 @@ onBootstrap((e) => {
 
 cronAdd("pinnGarten", "*/10 * * * *", () => {
     try {
-        if (!require(`${__hooks}/pinn-erweiterungen.js`).isOn("garten")) return;   // quiet while switched off
+        if (!require(`${__hooks}/pinn-addons.js`).isOn("garten")) return;   // quiet while switched off
         require(`${__hooks}/pinn-garten.js`).runCron();
     } catch (err) { console.log("[Garten] Schedule error: " + err.message); }
 });
@@ -254,13 +254,13 @@ cronAdd("pinnGarten", "*/10 * * * *", () => {
   Public routes answer "switched off" while the add-on is off.
 - `server.module` in the manifest: pinn. may call these exported functions of your module – `afterAreaSave(area, familyId, saved, userId)`
   (a data area of yours was saved) and `bellAfterSave(oldData, newData, ctx)` (entries for the bell). Times of reminders always in the time
-  zone of the user: `require(`${__hooks}/pinn-zeit.js`).clockOfUser(profileId, familyId).wall()`.
+  zone of the user: `require(`${__hooks}/pinn-time.js`).clockOfUser(profileId, familyId).wall()`.
 - After new or changed hooks pinn. restarts PocketBase by itself when the add-on is installed or updated.
-- **Interface of the core for hooks** (since 1.192.0, `pb_hooks/pinn-schnittstelle.js`) – use it instead of the inner modules of pinn.:
+- **Interface of the core for hooks** (since 1.192.0, `pb_hooks/pinn-addonapi.js`) – use it instead of the inner modules of pinn.:
 
 ```js
 routerAdd("GET", "/api/pinn/garten/beete", (e) => {
-    const api = require(`${__hooks}/pinn-schnittstelle.js`).forAddon("garten");
+    const api = require(`${__hooks}/pinn-addonapi.js`).forAddon("garten");
     if (!api.isOn()) return api.off(e);
     const u = api.user(e);                     // { id, name, familyId, memberId, role, admin, mainAdmin, guest, child, kidsOnly, lang }
     if (!u) return api.deny(e, 401);
@@ -279,7 +279,7 @@ routerAdd("GET", "/api/pinn/garten/beete", (e) => {
 
 - An add-on **never changes a file of pinn.** and never wraps a function of pinn. If you need something new from the core, open an issue
   or a pull request for the interface first.
-- Comments in English. Every input field must stay visible when the on-screen keyboard opens – `js/tastatur.js` of pinn. does that for every
+- Comments in English. Every input field must stay visible when the on-screen keyboard opens – `js/keyboard.js` of pinn. does that for every
   ordinary field inside a scrolling container; check it on a phone if you build your own layouts.
 - Data that pinn. itself loads and saves stays declared in pinn. – switching an add-on off only hides it.
 - After **every** change of a file of the add-on:
@@ -346,7 +346,7 @@ Datenbereiche, Browser-Speicher – für „Daten löschen“, immer mit Sicheru
 
 **3. In der App anmelden** – am Ende des Skripts `pinnAddon.register({ … })` (Beispiel und Tabelle aller Felder oben). pinn. ruft nie eine Funktion
 des Add-ons beim Namen auf, sondern fragt das Add-on an den passenden Stellen; jeder Aufruf ist abgesichert. Nutzbare Bausteine von pinn.:
-`tk`, `escapeHtml`, `setView`, `currentUser()`, `members`, `persistState()`, `apiFetch`, die Fenster und Formular-Helfer aus `js/formfenster.js`
+`tk`, `escapeHtml`, `setView`, `currentUser()`, `members`, `persistState()`, `apiFetch`, die Fenster und Formular-Helfer aus `js/formwindow.js`
 (`fzOpenModal2`, `fzIn`, `fzSel` …) und die Banner (`bwBand`). Elemente von pinn. mit `data-addon-only="<id>"` erscheinen nur, solange das Add-on an ist.
 Stellen, die mehrere Add-ons zugleich füllen dürfen (seit 1.175.0, `pinnAddon.callAll`): `sos.below(where)` / `sos.belowWire(box, where)` = eigener
 Inhalt direkt unter dem SOS-Knopf (z. B. Notfallnummern aus den Kontakten; `where`: `"family"` oder `"shortcut"`), `sos.data` / `sos.applied` /
@@ -361,7 +361,8 @@ Kalender der Familie mit eigener UID `pinn-<id>-<…>`, über die Warteschlange 
 Seit 1.189.0 (Schnittstelle 9): `calendar.yearMarks(jahr)` = Tage der Jahresansicht einfärben (`fill` = runder Hintergrund in den Farben, `dots` = höchstens drei
 Punkte unter der Zahl); `pinnAddon.openSettings` von der eigenen Seite aus: „Zurück“ in den Einstellungen führt wieder auf diese Seite.
 Seit 1.184.0 (Schnittstelle 7): Die Einstellungen sind ein Menü – eigene Einstellungs-Karten (`settings`) sagen mit `group` (einer von
-`pinnAddon.settingsGroups`: `profil`, `aussehen`, `start`, `mitteilungen`, `familie`, `alltag`, `haus`, `verwaltung`, `hilfe`; ohne Angabe
+`pinnAddon.settingsGroups`: `profile`, `appearance`, `start`, `notifications`, `family`, `everyday`, `tech`, `admin`, `help` – seit 2.0.0 englisch, die
+früheren deutschen IDs gelten weiter; ohne Angabe
 „Weitere Add-ons“), `section` (Zwischenüberschrift) und `keywords` (Suchwörter), wo sie stehen; `pinnAddon.openSettings('paSet_<id>_<karte>')` öffnet
 die Seite bei der Karte. Die Zurück-Taste des Handys und des Browsers verwaltet pinn. selbst: Ebenen der eigenen Seite meldet das Add-on mit
 `back.depth()` (Anzahl offener Ebenen) und `back.step()` (eine zurück) über `provides`; solange `pinnAddon.backButton()` wahr ist, keine eigenen
@@ -397,7 +398,7 @@ Mehrzahlformen je Sprache beachten; Datum mit `PINN_I18N.language.locale`, Uhrze
 **5. Server-Teil (optional)** – Routen, Crons und Hooks in `<name>.pb.js` (keine Deklarationen auf oberster Ebene), gemeinsamer Code im Modul
 `pinn-<name>.js`. Eigene Sammlungen im eigenen `onBootstrap` anlegen (auch ausgeschaltet), Crons fragen `isOn("<id>")` und bleiben sonst ruhig.
 Routen unter `/api/pinn/<id>/…`, mit Anmelde- und Familienprüfung. Über `server.module` darf pinn. `afterAreaSave` und `bellAfterSave` aufrufen.
-Seit 1.192.0 gibt es für Hooks `require(`${__hooks}/pinn-schnittstelle.js`).forAddon("<id>")` mit `isOn`, `user(e)`, `family`, `clock`,
+Seit 1.192.0 gibt es für Hooks `require(`${__hooks}/pinn-addonapi.js`).forAddon("<id>")` mit `isOn`, `user(e)`, `family`, `clock`,
 `familyClock`, `lang`, `notify`/`notifyFamily` (Recht `push`), `smarthome()` (Recht `smarthome`), `log`, `deny`, `off` – Beispiel oben in Teil 5.
 
 **6. Regeln und Prüfungen** – ein Add-on ändert **nie** eine Datei von pinn. und umhüllt keine Funktion; was fehlt, zuerst als Issue oder Pull

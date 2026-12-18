@@ -5,20 +5,22 @@
 //
 // Every push of the server goes through pinn-push.js#notifyUserDetailed. There each message is rewritten once per
 // recipient with localize(userId, msg) – before it goes into the queue for the phone and under the 🔔 bell.
-// The modules (location, board, funds, contracts …) keep building their texts in German; this file recognises
-// them by fixed patterns per kind of message (tag of the message, e.g. "sos-…", "termin-…").
+// Since 2.0.0 the modules of pinn. build their texts in ENGLISH with text(key, values) of this file (the English text of a
+// "push.…" key). For every recipient the English text is recognised again by patterns that are made from the English texts
+// of the same keys, and rewritten in the recipient's language (German too). The German patterns of the old texts stay
+// (DE_GROUPS) for add-ons and older modules that still send German texts.
 //
-// Since 1.117.0 the translations are no longer in this file: every pattern names a text key ("push.…") and the
-// texts come from the same language files as the app (pb_public/i18n/<code>.i18n.js). Plural forms and
-// placeholders are filled by pinn-textkern.js – the same table the app uses. A flat share uses the variant
-// "<key>#wg" of the language file (created by .github/scripts/i18n-keys.js from the TERMS of js/sprachen.js).
+// The texts are in the same language files as the app (pb_public/i18n/<code>.i18n.js, since 1.117.0). Plural forms and
+// placeholders are filled by pinn-textcore.js – the same table the app uses. A flat share uses the variant
+// "<key>#wg" of the language file (created by .github/scripts/i18n-keys.js from the TERMS of js/languages.js).
 //
 //  - Language: from the profile (personal design, value "sprache": de, en, fr, es, it, pt, zh, ja, ko, ru, nl, tr, pl, uk, cs, sv, da, nb, fi, hu). Without one: German.
-//  - Household type: from the family settings (field "wohnform": 'familie' or 'wg'). Only this one field is read
+//  - Household type: from the family settings (key "housing": 'family' or 'shared_flat'; until 2.0.0 "wohnform":
+//    'familie' or 'wg'). Only this one field is read
 //    via SQL (json_extract), not the big family data; the result stays cached until the family data changes.
 //  - Freely entered content (names, event titles, note texts, addresses) stays unchanged. Whatever matches no
-//    pattern stays as it is (German, or already translated by the module itself) – an unknown message is never lost.
-//    For a flat share such texts still get the flat share terms (applyTerms, same rules as TERMS in js/sprachen.js).
+//    pattern stays as it is (English, German, or already translated by the module itself) – an unknown message is never lost.
+//    For a flat share such texts still get the flat share terms (applyTerms, same rules as TERMS in js/languages.js).
 
 const LANGS = ["de", "en", "fr", "es", "it", "pt", "zh", "ja", "ko", "ru", "nl", "tr", "pl", "uk", "cs", "sv", "da", "nb", "fi", "hu"];
 
@@ -27,8 +29,8 @@ const LANGS = ["de", "en", "fr", "es", "it", "pt", "zh", "ja", "ko", "ru", "nl",
 // ---------------------------------------------------------------------------------------------
 function langOfUser(userRec) {
     try {
-        const w = require(`${__hooks}/pinn-design.js`).readDesign(userRec).werte || {};
-        const c = String(w.sprache || "").slice(0, 2).toLowerCase();
+        const w = require(`${__hooks}/pinn-design.js`).readDesign(userRec).values || {};
+        const c = String(w.language || "").slice(0, 2).toLowerCase();
         return LANGS.indexOf(c) >= 0 ? c : (c ? "en" : "de");
     } catch (e) { return "de"; }
 }
@@ -44,40 +46,42 @@ function langOfFamily(familyId) {
     } catch (e) { /* read again */ }
     let lang = "de";
     try {
-        const recs = $app.findRecordsByFilter("benutzer", "familie = {:f} && rolle = 'admin'", "created", 1, 0, { f: String(familyId) });
+        const recs = $app.findRecordsByFilter("profiles", "family = {:f} && role = 'admin'", "created", 1, 0, { f: String(familyId) });
         if (recs && recs.length) lang = langOfUser(recs[0]);
     } catch (e) { lang = "de"; }
     try { $app.store().set(FL_KEY + familyId, JSON.stringify({ l: lang, t: Date.now() })); } catch (e) { /* no cache */ }
     return lang;
 }
 
-const WF_KEY = "pinnWohnform:";
-function wohnformOf(familyId) {
-    if (!familyId) return "familie";
+const WF_KEY = "pinnLivingType:";
+// -> "family" | "shared_flat"
+function livingTypeOf(familyId) {
+    if (!familyId) return "family";
     let stamp = "";
-    try { stamp = require(`${__hooks}/pinn-benutzer.js`).familyDataStamp(familyId); } catch (e) { stamp = ""; }
+    try { stamp = require(`${__hooks}/pinn-users.js`).familyDataStamp(familyId); } catch (e) { stamp = ""; }
     try {
         const raw = $app.store().get(WF_KEY + familyId);
         if (raw) {
             const c = JSON.parse(String(raw));
-            if (c && c.s === stamp && stamp) return c.w === "wg" ? "wg" : "familie";
+            if (c && c.s === stamp && stamp) return c.w === "shared_flat" ? "shared_flat" : "family";
         }
     } catch (e) { /* read again */ }
     let w = "";
     try {
-        // In the area "einstellungen" (pinn-bereiche.js)
-        w = require(`${__hooks}/pinn-bereiche.js`).fieldText(familyId, "einstellungen", "wohnform");
+        // In the area "settings" (pinn-areas.js); data not rewritten yet still has the former key
+        const areas = require(`${__hooks}/pinn-areas.js`);
+        w = areas.fieldText(familyId, "settings", "housing") || areas.fieldText(familyId, "settings", "wohnform");
     } catch (e) {
         // SQLite without JSON functions (should not exist): read the family data once
-        try { w = String((require(`${__hooks}/pinn-benutzer.js`).loadFamilyDataFor(familyId) || {}).wohnform || ""); } catch (e2) { w = ""; }
+        try { w = String((require(`${__hooks}/pinn-users.js`).loadFamilyDataFor(familyId) || {}).housing || ""); } catch (e2) { w = ""; }
     }
-    w = w === "wg" ? "wg" : "familie";
+    w = require(`${__hooks}/pinn-former.js`).value("housing", w) === "shared_flat" ? "shared_flat" : "family";
     try { $app.store().set(WF_KEY + familyId, JSON.stringify({ s: stamp, w: w })); } catch (e) { /* never mind */ }
     return w;
 }
 
 // ---------------------------------------------------------------------------------------------
-// Flat share terms for texts without a text key (same rules as the app: js/sprachen.js → TERMS)
+// Flat share terms for texts without a text key (same rules as the app: js/languages.js → TERMS)
 // ---------------------------------------------------------------------------------------------
 function cap(up, s) { return up ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
 const FAM_EMOJI = /\uD83D\uDC68\u200D\uD83D\uDC69\u200D\uD83D\uDC67(?:\u200D\uD83D\uDC66)?/g;
@@ -386,7 +390,7 @@ function applyTerms(s, lang) {
 // ---------------------------------------------------------------------------------------------
 // Language files (pb_public/i18n/<code>.i18n.js) – only the keys "push.…" are kept
 // ---------------------------------------------------------------------------------------------
-const KERN = require(`${__hooks}/pinn-textkern.js`);
+const CORE = require(`${__hooks}/pinn-textcore.js`);
 const PREFIX = "push.";
 // Inside the container pb_public is /pb_public; next to the hooks for tests and other set-ups
 const I18N_DIRS = ["/pb_public/i18n", `${__hooks}/../pb_public/i18n`];
@@ -434,6 +438,7 @@ function texts(code) {
 // Forget the cached texts (after an update of the language files without a restart, and for tests)
 function resetTexts() {
     LOADED = {};
+    EN_CACHE = null;
     for (let i = 0; i < LANGS.length; i++) { try { $app.store().remove(STORE_KEY + LANGS[i]); } catch (e) { /* never mind */ } }
 }
 
@@ -444,13 +449,13 @@ function tk(code, key, vals, wg) {
     for (let i = 0; i < order.length; i++) {
         const t = texts(order[i]);
         const e = wg && t[key + "#wg"] !== undefined ? t[key + "#wg"] : t[key];
-        if (e !== undefined) return KERN.text(e, order[i], vals || {});
+        if (e !== undefined) return CORE.text(e, order[i], vals || {});
     }
     return null;
 }
 
 // ---------------------------------------------------------------------------------------------
-// Patterns of the German texts
+// Patterns of the German texts (before 2.0.0 the modules sent German; add-ons may still do so)
 // A rule is [pattern, key, values] – values name the placeholders of the text:
 //   "<n>" = part n unchanged (names, titles …) · "{n}" = part n, translated as well (if a pattern fits)
 //   "[n]" = part n as a list of names („A, B und C“) · a number = fixed value (e.g. n: 1)
@@ -497,19 +502,19 @@ const SHARED = [
 ];
 
 // Patterns per kind of message (tag)
-const GROUPS = [
+const DE_GROUPS = [
     // --- Test message (Settings → Notifications) ---
     { tag: /^test$/, rules: [
         [/^Hallo (.+)! 👋$/, "push.test.hello", { name: "<1>" }],
         [/^Benachrichtigungen von pinn\. kommen auf diesem Gerät an\.$/, "push.test.arrives", {}],
     ] },
     // --- Event reminder ---
-    { tag: /^termin-/, rules: [
+    { tag: /^event-/, rules: [
         [/^(.+) um (\d\d:\d\d)$/, "push.event.at", { title: "<1>", time: "<2>" }],
         [/^mit ([^·]+)$/, "push.event.with", { names: "[1]" }],
     ] },
     // --- Daily summary ---
-    { tag: /^tagesuebersicht-/, rules: [
+    { tag: /^daily-/, rules: [
         [/^Guten Morgen, (.+)!$/, "push.daily.morning", { name: "<1>" }],
         [/^Hallo, (.+)!$/, "push.daily.hello", { name: "<1>" }],
         [/^Guten Abend, (.+)!$/, "push.daily.evening", { name: "<1>" }],
@@ -519,14 +524,14 @@ const GROUPS = [
         [/^Abend: ([^·]+)$/, "push.daily.dinner", { meal: "{1}" }],
     ] },
     // --- New assignment (event/task) ---
-    { tag: /^zuweisung-/, rules: [
+    { tag: /^assignment-/, rules: [
         [/^Neue Aufgabe für dich$/, "push.assign.task", {}],
         [/^Neuer Termin für dich$/, "push.assign.event", {}],
         [/^fällig ([^·]+)$/, "push.assign.due", { when: "{1}" }],
         [/^von ([^·]+)$/, "push.assign.from", { name: "<1>" }],
     ] },
     // --- Children: task done / everything done ---
-    { tag: /^kind-/, rules: [
+    { tag: /^child-/, rules: [
         [/^(.+) hat eine Aufgabe erledigt ✅$/, "push.kid.taskDone", { name: "<1>" }],
         [/^(.+) hat alles geschafft! 🏆$/, "push.kid.allDone", { name: "<1>" }],
         [/^Alle Aufgaben bis jetzt sind erledigt\.$/, "push.kid.allSoFar", {}],
@@ -535,7 +540,7 @@ const GROUPS = [
         [/^Alle Aufgaben für (heute Morgen|heute Mittag|heute Nachmittag|heute Abend) sind erledigt – zuletzt „([\s\S]*)“\.$/, "push.kid.allPeriodLast", { period: "{1}", task: "<2>" }],
     ] },
     // --- Someone has done all tasks ---
-    { tag: /^alle-erledigt-/, rules: [
+    { tag: /^all-done-/, rules: [
         [/^(.+) hat alle Aufgaben erledigt 🎉$/, "push.allDone.title", { name: "<1>" }],
         [/^Alle Aufgaben bis jetzt sind abgehakt – zuletzt „([\s\S]*)“\.$/, "push.allDone.lastChecked", { task: "<1>" }],
     ] },
@@ -583,7 +588,7 @@ const GROUPS = [
         [/^(.+) hat „(.+)“ verlassen\.$/, "push.place.left", { name: "<1>", place: "<2>" }],
     ] },
     // --- Location: shopping checked off automatically at the shop ---
-    { tag: /^einkauf-/, rules: [
+    { tag: /^shopping-/, rules: [
         [/^Einkauf abgehakt$/, "push.shop.checked", {}],
         [/^(.+) ist erledigt \((\d+) Min\. bei (.+)\)\. Tippe hier, um den Betrag einzutragen\.$/, "push.shop.doneTap", { task: "{1}", min: "<2>", shop: "<3>" }],
     ] },
@@ -626,7 +631,7 @@ const GROUPS = [
         [/^Neuer Countdown von (.+)$/, "push.board.countdownFrom", { name: "<1>" }],
     ] },
     // --- Documents: expiry, manufacturer's warranty, statutory warranty ---
-    { tag: /^dokument-/, rules: [
+    { tag: /^document-/, rules: [
         [/^Läuft ab: (.+)$/, "push.doc.expires", { title: "<1>" }],
         [/^Garantie endet: (.+)$/, "push.doc.warrantyEnds", { title: "<1>" }],
         [/^Gewährleistung endet: (.+)$/, "push.doc.statWarrantyEnds", { title: "<1>" }],
@@ -635,7 +640,7 @@ const GROUPS = [
         [/^Die gesetzliche Gewährleistung endet am (\S+) \((.+?)\)\. Mängel vorher beim Händler reklamieren\.$/, "push.doc.statWarranty", { date: "{1}", when: "{2}" }],
     ] },
     // --- Contracts: notice period, end of contract, own reminder ---
-    { tag: /^vertrag-/, rules: [
+    { tag: /^contract-/, rules: [
         [/^Letzte Chance: (.+) kündigen$/, "push.contract.lastChance", { name: "<1>" }],
         [/^Kündigungsfrist: (.+)$/, "push.contract.notice", { name: "<1>" }],
         [/^Vertrag endet: (.+)$/, "push.contract.ends", { name: "<1>" }],
@@ -644,8 +649,8 @@ const GROUPS = [
         [/^Der Vertrag endet am (\S+) \((.+?)\)\.$/, "push.contract.endsOn", { date: "{1}", when: "{2}" }],
         [/^Erinnerung zu diesem Vertrag$/, "push.contract.reminder", {}],
     ] },
-    // --- Pantry: best-before date (pinn-vorrat.js) ---
-    { tag: /^vorrat-/, rules: [
+    // --- Pantry: best-before date (pinn-pantry.js) ---
+    { tag: /^pantry-/, rules: [
         [/^Läuft heute ab: (.+)$/, "push.pantry.today", { item: "<1>" }],
         [/^Läuft morgen ab: (.+)$/, "push.pantry.tomorrow", { item: "<1>" }],
         [/^Läuft bald ab: (.+)$/, "push.pantry.soon", { item: "<1>" }],
@@ -659,18 +664,18 @@ const GROUPS = [
         [/^Tippe hier für Rezeptideen mit dem, was da ist\.$/, "push.pantry.tapIdeas", {}],
     ] },
     // --- Extra reminder for tasks (pinn-push.js) – the task title stays unchanged ---
-    { tag: /^aufgabe-erinnerung-/, rules: [
+    { tag: /^task-reminder-/, rules: [
         [/^Heute fällig – du bist dran\.$/, "push.task.dueYourTurn", {}],
         [/^Heute fällig\.$/, "push.task.due", {}],
     ] },
     // --- Bin collection the day before (pinn-push.js) – the waste types stay as in the calendar ---
-    { tag: /^muell-/, rules: [
+    { tag: /^waste-/, rules: [
         [/^Morgen ist Müllabfuhr$/, "push.waste.tomorrow", {}],
         [/^Du bist dran: (.+)$/, "push.waste.yourTurn", { bins: "<1>" }],
         [/^Dran: (.+)$/, "push.waste.turn", { names: "<1>" }],
     ] },
-    // --- Security: profile locked after too many wrong passwords (pinn-sitzungen.js) ---
-    { tag: /^sicherheit-/, rules: [
+    // --- Security: profile locked after too many wrong passwords (pinn-sessions.js) ---
+    { tag: /^security-/, rules: [
         [/^🔒 Anmeldung gesperrt$/, "push.security.locked", {}],
         [/^Zu viele falsche Passwörter für „(.+)“\. Das Profil ist vorübergehend gesperrt – die Sperre lässt sich unter Konto → Profile verwalten aufheben\.$/, "push.security.tooMany", { name: "<1>" }],
         // since 1.152.0: security warnings with the visitor details (pinn-alarm.js)
@@ -688,7 +693,7 @@ const GROUPS = [
         [/^Alle Angaben im Fehlerprotokoll \(Sicherheit\)\.$/, "push.security.seeLog", {}],
     ] },
     // --- Funds: settlement recorded / added to a fund ---
-    { tag: /^ausgleich-/, rules: [
+    { tag: /^settlement-/, rules: [
         [/^Ausgleich: (.+)$/, "push.settle.title", { text: "<1>" }],
         [/^([\s\S]+) wurde für dich eingetragen\.$/, "push.settle.recorded", { what: "{1}" }],
     ] },
@@ -709,40 +714,181 @@ const GROUPS = [
         [/^Du kannst jetzt den Termin festlegen\.$/, "push.poll.completeText", {}],
         [/^Termin steht: (.+)$/, "push.poll.decidedTitle", { title: "<1>" }],
     ] },
-    { tag: /^kasse-/, rules: [
+    { tag: /^fund-/, rules: [
         [/^(.+) hat dich zur Kasse „(.+)“ hinzugefügt\.$/, "push.fund.added", { name: "{1}", fund: "<2>" }],
         [/^(.+) hat dich zur Kasse „(.+)“ hinzugefügt\. Ausgaben werden geteilt\.$/, "push.fund.addedShared", { name: "{1}", fund: "<2>" }],
     ] },
 ];
 
 // ---------------------------------------------------------------------------------------------
+// English source texts (since 2.0.0)
+// ---------------------------------------------------------------------------------------------
+// The English text of a key – what the modules send. Unknown key: the key itself (never an empty message).
+function text(key, vals) {
+    const r = tk("en", key, vals || {}, false);
+    return r === null ? String(key) : r;
+}
+// A list of names: "A, B and C" (recognised again by the patterns, every language writes its own list)
+function names(list) {
+    const l = (list || []).map(x => String(x || "")).filter(Boolean);
+    if (l.length <= 1) return l.join("");
+    return text("push.namesAnd", { a: l.slice(0, -1).join(", "), b: l[l.length - 1] });
+}
+
+// Patterns made from the English texts. Every German rule names its key and how each placeholder is handled; the English
+// rule of the same key uses the same handling. Extra rules for keys without a German pattern: EN_EXTRA (tag → [key, spec]).
+// Placeholders with numbers or times only match numbers or times, so that a general text cannot swallow a whole message.
+const NUM_SLOTS = { n: 1, d: 1, m: 1, y: 1, h: 1, min: 1, ml: 1, goal: 1, count: 1, uv: 1, lat: 1, lon: 1, age: 1 };
+const EMPTY_SLOTS = { rest: 1, accuracy: 1 };
+// Parts of a message are joined with " · " and line breaks – a placeholder never runs across them, so that e.g.
+// "Lunch: A · Dinner: B" is two parts. Exception: "where" of the SOS texts, which contains " · " itself.
+const WIDE_SLOTS = { where: 1 };
+function slotPattern(name) {
+    if (name === "time") return "(\\d{1,2}:\\d\\d)";
+    if (NUM_SLOTS[name]) return "(-?[\\d.,]+)";
+    if (WIDE_SLOTS[name]) return "([\\s\\S]+?)";
+    if (EMPTY_SLOTS[name]) return "((?:(?! · )[^\\n])*?)";
+    return "((?:(?! · )[^\\n])+?)";
+}
+function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+// modes: { name: "<" | "{" | "[" } · fixed: values that are not part of the text (e.g. n: 1 of a singular form)
+function templateRules(key, modes, fixed) {
+    const entry = texts("en")[key];
+    if (entry === undefined || entry === null) return [];
+    const forms = typeof entry === "string" ? [entry] : Object.keys(entry).map(f => entry[f]).filter(x => typeof x === "string");
+    const out = [];
+    forms.forEach(tpl => {
+        const order = [];
+        let re = "^", last = 0, literal = 0;
+        const slot = /\{(\w+)\}/g;
+        let m;
+        while ((m = slot.exec(tpl))) {
+            re += escapeRe(tpl.slice(last, m.index));
+            literal += m.index - last;
+            re += slotPattern(m[1]);
+            order.push(m[1]);
+            last = m.index + m[0].length;
+        }
+        re += escapeRe(tpl.slice(last)) + "$";
+        literal += tpl.length - last;
+        if (!literal) return; // a text that is only placeholders would match everything
+        const spec = {};
+        for (const f in (fixed || {})) spec[f] = fixed[f];
+        order.forEach((name, i) => {
+            const mode = (modes || {})[name] || "<";
+            spec[name] = mode === "{" ? "{" + (i + 1) + "}" : mode === "[" ? "[" + (i + 1) + "]" : "<" + (i + 1) + ">";
+        });
+        // plural text without {n} (e.g. "… for one month"): n = 1
+        if (typeof entry !== "string" && order.indexOf("n") < 0 && spec.n === undefined) spec.n = 1;
+        let rx;
+        try { rx = new RegExp(re); } catch (e) { return; }
+        out.push({ rule: [rx, key, spec], literal: literal });
+    });
+    return out;
+}
+function modesOf(spec) {
+    const modes = {}, fixed = {};
+    for (const name in (spec || {})) {
+        const v = spec[name];
+        if (typeof v === "number") { fixed[name] = v; continue; }
+        const c = String(v).charAt(0);
+        modes[name] = c === "{" || c === "[" ? c : "<";
+    }
+    return { modes: modes, fixed: fixed };
+}
+function buildRules(list) {
+    let all = [];
+    const seen = {};
+    list.forEach(([key, spec]) => {
+        if (seen[key]) return;
+        seen[key] = true;
+        const mf = modesOf(spec);
+        delete mf.fixed.n;  // the English text says the number itself
+        all = all.concat(templateRules(key, mf.modes, mf.fixed));
+    });
+    all.sort((a, b) => b.literal - a.literal);
+    return all.map(x => x.rule);
+}
+// Rules without a German pattern (texts that were never German, or new in 2.0.0)
+const EN_EXTRA = [
+    { tag: /^birthday-/, rules: [
+        ["push.birthday.one", { name: "<" }], ["push.birthday.oneAge", { name: "<", age: "<" }],
+        ["push.birthday.many", { names: "[" }], ["push.birthday.congrats", {}],
+    ] },
+    { tag: /^outlook-/, rules: [
+        ["push.outlook.weekTitle", {}], ["push.outlook.weekText", { range: "<" }],
+        ["push.outlook.financeTitle", { month: "<" }], ["push.outlook.financeText", { next: "<", prev: "<" }],
+    ] },
+    { tag: /^packing-list-/, rules: [
+        ["push.packing.title", { name: "<" }], ["push.packing.text", { n: "<" }], ["push.packing.textDone", {}],
+    ] },
+    { tag: /^test$/, rules: [["push.test.title", {}]] },
+];
+const EN_SHARED_SPEC = [
+    ["push.date.weekdayTime", { wd: "{" }], ["push.date.weekday", { wd: "{" }], ["push.date.full", {}], ["push.time", {}],
+    ["push.inMinutes", {}], ["push.inHours", {}], ["push.tomorrowComma", { when: "{" }], ["push.inDays", {}],
+    ["push.durHM", {}], ["push.durMin", {}],
+];
+let EN_CACHE = null;
+function enTables() {
+    if (EN_CACHE) return EN_CACHE;
+    const groups = DE_GROUPS.map(g => ({ tag: g.tag, rules: buildRules(g.rules.filter(r => typeof r[1] === "string").map(r => [r[1], r[2]])) }));
+    EN_EXTRA.forEach(x => {
+        const extra = buildRules(x.rules);
+        const g = groups.find(y => String(y.tag) === String(x.tag));
+        if (g) g.rules = g.rules.concat(extra); else groups.push({ tag: x.tag, rules: extra });
+    });
+    const exact = {};
+    Object.keys(EXACT).map(k => EXACT[k]).concat(Object.keys(WEEKDAYS).map(k => WEEKDAYS[k])).forEach(key => {
+        const t = tk("en", key, {}, false);
+        if (t !== null && !Object.prototype.hasOwnProperty.call(exact, t)) exact[t] = key;
+    });
+    EN_CACHE = { groups: groups, shared: buildRules(EN_SHARED_SPEC), exact: exact };
+    return EN_CACHE;
+}
+
+// ---------------------------------------------------------------------------------------------
 // Translator
 // ---------------------------------------------------------------------------------------------
 const LETTER = /[A-Za-zÄÖÜäöüßÀ-ÿ0-9]/;
 // Edges without letters (emojis, ❗, spaces) that are cut off for the second attempt
-const EDGE = /^([^A-Za-zÄÖÜäöüßÀ-ÿ0-9„"(¡¿]*)([\s\S]*?)([^A-Za-zÄÖÜäöüßÀ-ÿ0-9“"').!?…]*)$/;
+const EDGE = /^([^A-Za-zÄÖÜäöüßÀ-ÿ0-9„"“(¡¿]*)([\s\S]*?)([^A-Za-zÄÖÜäöüßÀ-ÿ0-9“”"').!?…]*)$/;
 
-function groupFor(tag) {
+// The tag as sent, in English and in its former spelling (add-ons not adapted to 2.0 still send former tags; the
+// groups of add-ons keep the tags of their add-on)
+function groupIn(list, tag) {
     const t = String(tag || "");
-    for (let i = 0; i < GROUPS.length; i++) if (GROUPS[i].tag.test(t)) return GROUPS[i];
+    let V = null;
+    try { V = require(`${__hooks}/pinn-vocab.js`); } catch (e) { V = null; }
+    const forms = V ? [t, V.tag(t), V.formerTag(t)] : [t];
+    for (let i = 0; i < list.length; i++) if (forms.some(f => list[i].tag.test(f))) return list[i];
     return null;
 }
+function groupFor(tag) { return groupIn(DE_GROUPS, tag); }
 
-function makeTranslator(lang, group, wg) {
-    const rules = (group ? group.rules : []).concat(SHARED);
+// German patterns are only needed when the text may be German and the recipient does not read the German original:
+// every language except German, and German in a flat share (other terms).
+function makeTranslator(lang, tag, wg) {
+    const en = enTables();
+    const useDe = lang !== "de" || wg;
+    const enGroup = groupIn(en.groups, tag);
+    const deGroup = useDe ? groupFor(tag) : null;
+    const enRules = (enGroup ? enGroup.rules : []).concat(en.shared);
+    const rules = (enGroup ? enGroup.rules : []).concat(deGroup ? deGroup.rules : [], en.shared, useDe ? SHARED : []);
     const k = (key, vals) => {
         const r = tk(lang, key, vals, wg);
         return r === null ? null : r;
     };
-    // „A, B und C“ → the list of names of the language
-    const names = s => {
-        const i = s.lastIndexOf(" und ");
+    // „A, B und C“ / "A, B and C" → the list of names of the language
+    const listOf = s => {
+        let i = s.lastIndexOf(" and "), len = 5;
+        if (i < 0) { i = s.lastIndexOf(" und "); len = 5; }
         if (i < 0) return s;
-        const r = k("push.namesAnd", { a: s.slice(0, i), b: s.slice(i + 5) });
+        const r = k("push.namesAnd", { a: s.slice(0, i), b: s.slice(i + len) });
         return r === null ? s : r;
     };
     function fill(rule, g, depth) {
-        const h = { k: (key, vals) => k(key, vals), t: v => valueOf(v, depth), names: names };
+        const h = { k: (key, vals) => k(key, vals), t: v => valueOf(v, depth), names: listOf };
         if (typeof rule[1] === "function") return rule[1](g, h);
         const spec = rule[2] || {};
         const vals = {};
@@ -752,27 +898,30 @@ function makeTranslator(lang, group, wg) {
             const m = /^([<{[])(\d)[>}\]]$/.exec(String(s));
             if (!m) { vals[name] = s; continue; }
             const part = g[+m[2]] || "";
-            vals[name] = m[1] === "{" ? h.t(part) : m[1] === "[" ? names(part) : part;
+            vals[name] = m[1] === "{" ? h.t(part) : m[1] === "[" ? listOf(part) : part;
         }
         return k(rule[1], vals);
     }
-    function core(s, depth) {
+    // onlyEn: only the English patterns (their placeholders never run across " · ")
+    function core(s, depth, onlyEn) {
         if (!s || !LETTER.test(s)) return null;
-        if (Object.prototype.hasOwnProperty.call(EXACT, s)) return k(EXACT[s], {});
-        for (let i = 0; i < rules.length; i++) {
-            const m = rules[i][0].exec(s);
-            if (m) return fill(rules[i], m, depth + 1);
+        if (Object.prototype.hasOwnProperty.call(en.exact, s)) return k(en.exact[s], {});
+        if (!onlyEn && useDe && Object.prototype.hasOwnProperty.call(EXACT, s)) return k(EXACT[s], {});
+        const list = onlyEn ? enRules : rules;
+        for (let i = 0; i < list.length; i++) {
+            const m = list[i][0].exec(s);
+            if (m) return fill(list[i], m, depth + 1);
         }
         return null;
     }
     // Whole text, otherwise without emojis/signs at the edges
-    function loose(s, depth) {
+    function loose(s, depth, onlyEn) {
         if (depth > 6) return null;
-        const r = core(s, depth);
+        const r = core(s, depth, onlyEn);
         if (r !== null) return r;
         const m = EDGE.exec(s);
         if (m && (m[1] || m[3]) && m[2]) {
-            const c = core(m[2], depth);
+            const c = core(m[2], depth, onlyEn);
             if (c !== null) return m[1] + c + m[3];
         }
         return null;
@@ -784,34 +933,43 @@ function makeTranslator(lang, group, wg) {
     }
     // Whole message text: as a whole, otherwise line by line and part by part („ · “).
     // Pieces without a pattern keep their text (flat share: with the flat share terms).
-    function text(s, depth) {
+    function whole(s, depth) {
+        // Lines are always separate parts; parts joined with " · " too, when every part is known on its own
+        // (otherwise a pattern of the whole text may still fit, e.g. the SOS text with "place · time")
+        if (s.indexOf("\n") >= 0) return s.split("\n").map(x => whole(x, depth + 1)).join("\n");
+        if (s.indexOf(" · ") >= 0 && depth < 6) {
+            const e = loose(s, depth, true);
+            if (e !== null) return e;
+            const parts = s.split(" · ").map(x => loose(x, depth + 1));
+            if (parts.every(x => x !== null)) return parts.join(" · ");
+        }
         const r = loose(s, depth);
         if (r !== null) return r;
-        if (s.indexOf("\n") >= 0) return s.split("\n").map(x => text(x, depth + 1)).join("\n");
-        if (s.indexOf(" · ") >= 0) return s.split(" · ").map(x => text(x, depth + 1)).join(" · ");
+        if (s.indexOf("\n") >= 0) return s.split("\n").map(x => whole(x, depth + 1)).join("\n");
+        if (s.indexOf(" · ") >= 0) return s.split(" · ").map(x => whole(x, depth + 1)).join(" · ");
         return wg ? applyTerms(s, lang) : s;
     }
-    return s => text(String(s || ""), 0);
+    return s => whole(String(s || ""), 0);
 }
 
-function translateFor(lang, wohnform, msg) {
+function translateFor(lang, livingType, msg) {
     const out = Object.assign({}, msg);
-    const wg = wohnform === "wg";
-    const tr = makeTranslator(LANGS.indexOf(lang) >= 0 ? lang : "en", groupFor(msg.tag), wg);
-    if (msg.titel) out.titel = tr(msg.titel);
+    const wg = livingType === "shared_flat" || livingType === "wg";
+    const tr = makeTranslator(LANGS.indexOf(lang) >= 0 ? lang : "en", msg.tag, wg);
+    if (msg.title) out.title = tr(msg.title);
+    if (msg.titel) out.titel = tr(msg.titel);   // former key (a message that did not pass pinn-vocab.js pushToNew)
     if (msg.text) out.text = tr(msg.text);
     return out;
 }
 
-// Rewrite a message for a profile. Errors never change anything: then the German text stays.
+// Rewrite a message for a profile. Errors never change anything: then the original text stays.
 function localize(userId, msg) {
     if (!msg || !userId) return msg;
     try {
-        const user = $app.findRecordById("benutzer", String(userId));
+        const user = $app.findRecordById("profiles", String(userId));
         const lang = langOfUser(user);
-        const wohnform = wohnformOf(user.getString("familie"));
-        if (lang === "de" && wohnform !== "wg") return msg;
-        return translateFor(lang, wohnform, msg);
+        const livingType = livingTypeOf(user.getString("family"));
+        return translateFor(lang, livingType, msg);
     } catch (e) {
         console.log("[Push] Text not translated: " + e.message);
         return msg;
@@ -822,12 +980,21 @@ function localize(userId, msg) {
 // woken up but the message can no longer be fetched
 function fallbackForEndpoint(endpoint) {
     try {
-        const abo = $app.findFirstRecordByFilter("push_abos", "endpoint = {:e}", { e: String(endpoint || "") });
-        const user = $app.findRecordById("benutzer", abo.getString("benutzer"));
+        const subscription = $app.findFirstRecordByFilter("push_subscriptions", "endpoint = {:e}", { e: String(endpoint || "") });
+        const user = $app.findRecordById("profiles", subscription.getString("profile"));
         const lang = langOfUser(user);
-        const text = tk(lang, "push.fallback", {}, wohnformOf(user.getString("familie")) === "wg");
-        return { tag: "pinn-allgemein", url: "/", titel: "pinn.", text: text || "Es gibt Neuigkeiten in pinn." };
+        const t = tk(lang, "push.fallback", {}, livingTypeOf(user.getString("family")) === "shared_flat");
+        return { tag: "pinn-allgemein", url: "/", title: "pinn.", text: t || text("push.fallback") };
     } catch (e) { return null; }
 }
 
-module.exports = { localize, translateFor, fallbackForEndpoint, wohnformOf, langOfUser, langOfFamily, applyTerms, tk, resetTexts, GROUPS, SHARED, EXACT };
+module.exports = { localize, translateFor, fallbackForEndpoint, livingTypeOf, langOfUser, langOfFamily, applyTerms, tk, text, names, resetTexts, DE_GROUPS, SHARED, EXACT, EN_EXTRA, enTables };
+
+// GROUPS = the German patterns (name before 2.0.0)
+module.exports.GROUPS = DE_GROUPS;
+
+// Former German export names, kept so that add-ons written before 1.193.0 keep working (see GLOSSARY.md).
+// wohnformOf answers with the former values ('familie' | 'wg').
+Object.assign(module.exports, {
+    wohnformOf: (familyId) => require(`${__hooks}/pinn-former.js`).formerValue("housing", module.exports.livingTypeOf(familyId))
+});

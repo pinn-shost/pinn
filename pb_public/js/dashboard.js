@@ -18,21 +18,21 @@
      child lock rules.
    - Everyone else opens their profile with one tap – or after entering their PIN, if they set
      one under Account (4 or 6 digits, like on the iPhone).
-   - Guest accounts (role "gast") open without a PIN; finances, documents and settings are locked for them.
+   - Guest accounts (role "guest") open without a PIN; finances, documents and settings are locked for them.
    - An opened profile only counts while the app is open; after the set time without
      interaction it automatically goes back to the profile selection.
    - A dashboard device gets no personal push notifications.
    ========================================================== */
-const LS_DASHBOARD = 'pinn.dashboard';      // { key, id, name, familie, familyName, timeout }
+const LS_DASHBOARD = 'pinn.dashboard';      // { key, id, name, family, familyName, timeout }
 const SS_DASH_ACTIVE = 'pinn.dashSession';  // profile was opened via the dashboard
 const SS_DASH_FOREIGN = 'pinn.dashForeign'; // password login of a profile from ANOTHER family on this dashboard device (normal session)
 const SS_DASH_KID = 'pinn.dashKid';         // kid profile: member whose kids' page is open
 const DASH_DEFAULT_TIMEOUT = 5;             // minutes without interaction until the profile selection
-const GUEST_BLOCKED_VIEWS = ['finanzen', 'dokumente', 'haus', 'einstellungen']; // always locked for guests (settings: only "Logged in as", see settingsFullAccess)
+const GUEST_BLOCKED_VIEWS = ['finance', 'documents', 'haus', 'settings']; // always locked for guests (settings: only "Logged in as", see settingsFullAccess)
 // menus an admin can additionally hide for guests (without the always locked ones)
-const GUEST_SELECTABLE_VIEWS = ['uebersicht', 'termine', 'aufgaben', 'rezepte', 'vorrat', 'einkauf', 'familie'];
+const GUEST_SELECTABLE_VIEWS = ['overview', 'calendar', 'tasks', 'recipes', 'pantry', 'lists', 'family'];
 // child lock (per family member): these menus are locked, deleting is not possible
-const CHILD_BLOCKED_VIEWS = ['finanzen', 'dokumente', 'haus'];
+const CHILD_BLOCKED_VIEWS = ['finance', 'documents', 'haus'];
 // Most recently built overview: was the calendar hidden in it for the guest? (null = not built yet)
 let lastOverviewCalendarHidden = null;
 
@@ -63,14 +63,14 @@ function isDashboardDevice() { return !!readDashboardConfig(); }
 function isOtherFamilyThanDashboard(user) {
   const cfg = readDashboardConfig();
   const u = user || currentUser();
-  return !!(cfg && cfg.familie && u && u.familie && u.familie !== cfg.familie);
+  return !!(cfg && cfg.family && u && u.family && u.family !== cfg.family);
 }
 function isDashboardSession() { return isDashboardDevice() && ssGet(SS_DASH_ACTIVE) === '1'; }
 function dashboardKidMemberId() { return isDashboardSession() ? (ssGet(SS_DASH_KID) || '') : ''; }
 function isDashboardKidSession() { return !!dashboardKidMemberId(); }
 function isCurrentUserGuest() {
   const u = currentUser();
-  return !!(u && u.rolle === 'gast');
+  return !!(u && u.role === 'guest');
 }
 // "Kids' page only" for a member: kids' page switched on and not explicitly switched off
 // (kidsOnly: false). Older data without the field counts as kids' page only. Same rule on the server
@@ -82,7 +82,7 @@ function memberKidsOnly(m) {
 function kidsOnlyActive() {
   try {
     const u = currentUser();
-    if (!u || u.rolle === 'gast' || isCurrentUserAdmin()) return false;
+    if (!u || u.role === 'guest' || isCurrentUserAdmin()) return false;
     return memberKidsOnly(currentMember());
   } catch (e) { return false; }
 }
@@ -91,7 +91,7 @@ function kidsOnlyActive() {
 function childLockActive() {
   try {
     const u = currentUser();
-    if (!u || u.rolle === 'gast' || isCurrentUserAdmin()) return false;
+    if (!u || u.role === 'guest' || isCurrentUserAdmin()) return false;
     const m = currentMember();
     return !!(m && (m.childLock || memberKidsOnly(m)));
   } catch (e) { return false; }
@@ -104,9 +104,13 @@ function childLockTaskVisible(a) {
   return getAssignedMembersForEvent({ description: a.notes != null ? a.notes : a.description }).some(m => m.id === me.id);
 }
 let childLockTasksState = null; // most recently applied state (to rebuild on a change)
+// Page IDs are English since 2.0.0 (stage F3a). A former ID ("einkauf", "finanzen" … – add-ons not adapted to 2.0, stored
+// settings, links) becomes the English one here; IDs of add-on pages stay as they are (js/vocab.js, kind "view").
+function viewNew(view) { return typeof view === 'string' && window.PINN_VOCAB ? PINN_VOCAB.value('view', view) : view; }
 function isViewAllowed(view) {
-  if (view === 'haushalt') view = 'aufgaben'; // household is part of "Aufgaben"
-  if (view === 'konto' || view === 'einstellungen') return true;
+  view = viewNew(view);
+  if (view === 'household') view = 'tasks'; // household is part of "Tasks"
+  if (view === 'account' || view === 'settings') return true;
   // a page that is neither part of pinn. nor of a switched-on add-on (e.g. the board while its add-on is off, since 1.172.0)
   if (typeof paUnknownView === 'function' && paUnknownView(view)) return false; // settings page: guests only see "Logged in as" (settingsFullAccess)
   // Chat on the dashboard: allowed since 1.143.0 once a profile is opened with its PIN (guests stay locked out via GUEST_BLOCKED_VIEWS, kids' page only has no menu)
@@ -190,10 +194,10 @@ const CHILD_LOCK_EDIT_SELECTOR = [
   '#saveDocCategoryBtn', '#saveExpenseBtn', '#saveFinAllowanceBtn', '#saveFinDepotBtn', '#saveFinGoalBtn', '#saveFinImportBtn',
   '#saveFinPocketBtn', '#saveFinScopeBtn', '#saveFinanceSettingsBtn', '#saveGuestModal', '#saveMeal', '#saveMember',
   '#savePantryItemBtn', '#savePantrySettingsBtn', '#savePinboardNoteBtn', '#saveRecipeBtn', '#saveRoom', '#saveRoomSchedule',
-  '#saveShoppingListBtn', '#saveShoppingStammBtn', '#saveSmartDevice', '#saveTask', '#saveTrashBin', '#settingsSaveLastName',
+  '#saveShoppingListBtn', '#saveShoppingMainShopBtn', '#saveSmartDevice', '#saveTask', '#saveTrashBin', '#settingsSaveLastName',
   '#ccSaveBtn', '#checkoutSaveBtn', '#dashBgSaveBtn', '#finSaveAllBtn', '#finSaveDepositBtn', '#finSaveRateBtn',
-  '#finSaveUnassigned', '#finSaveWithdrawBtn', '#fzaSave', '#fzdSave', '#fzlSave', '#fzvSave', '#kasseEditSaveBtn',
-  '#kasseSettleSaveBtn', '#lsItemSaveBtn', '#lsListSaveBtn', '#pinnCalGClientSave', '#pinnCalSaveBtn', '#planDoneSaveBtn',
+  '#finSaveUnassigned', '#finSaveWithdrawBtn', '#fzaSave', '#fzdSave', '#fzlSave', '#fzvSave', '#fundEditSaveBtn',
+  '#fundSettleSaveBtn', '#lsItemSaveBtn', '#lsListSaveBtn', '#pinnCalGClientSave', '#pinnCalSaveBtn', '#planDoneSaveBtn',
   '#addRoomScheduleCategoryBtn', '#addSmartActionBtn', '#addSmartDeviceBtn', '#addContractCategoryBtn', '#addDocCategoryBtn',
 ];
 // simple selectors (without :has) to intercept clicks and input
@@ -252,7 +256,7 @@ window.addEventListener('DOMContentLoaded', function wrapEditorsForChildLock() {
 });
 // If the calendar is hidden for guests, it is also missing in the overview (only meals and tasks there)
 function isCalendarHiddenForGuest() {
-  return isCurrentUserGuest() && !isViewAllowed('termine');
+  return isCurrentUserGuest() && !isViewAllowed('calendar');
 }
 // Since 1.164.0 the account is part of the settings page: everybody may open it, but guests only see the
 // "Logged in as" card – all other settings stay locked for them
@@ -261,10 +265,10 @@ function settingsFullAccess() {
 }
 // First allowed view (for guests possibly not the overview; if everything is hidden: the account)
 function firstAllowedView() {
-  return ['uebersicht', ...GUEST_SELECTABLE_VIEWS].find(isViewAllowed) || 'konto';
+  return ['overview', ...GUEST_SELECTABLE_VIEWS].find(isViewAllowed) || 'account';
 }
-function roleLabel(rolle) {
-  return tk(rolle === 'admin' ? 'common.admin' : rolle === 'gast' ? 'dashboard.guest' : 'common.member');
+function roleLabel(role) {
+  return tk(role === 'admin' ? 'common.admin' : role === 'guest' ? 'dashboard.guest' : 'common.member');
 }
 // iPad (also in Safari's desktop mode) and large screens - not the phone
 function canBeDashboardDevice() {
@@ -278,7 +282,7 @@ function dashboardTimeoutMinutes() {
 }
 // Back to the profile selection. Changes not yet sent stay saved on the device and
 // are sent with the next opened profile (same family). The opened page is noted first, so the profile
-// continues there when it is opened again (js/fortsetzen.js).
+// continues there when it is opened again (js/resume.js).
 function returnToDashboard() {
   try { resumeRemember(); } catch (e) { /* start at the overview next time */ }
   ssSet(SS_DASH_ACTIVE, null);

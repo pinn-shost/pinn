@@ -2,23 +2,27 @@
 // Backups, restore and updates at the push of a button – shared functions for system.pb.js.
 // Not a *.pb.js -> only included via require().
 //
-// Working together with the container „wartung“ (pinn-wartung.sh in the project folder):
+// Working together with the container „wartung“ (pinn-maintenance.sh in the project folder):
 //  - The folder /pinn_wartung (on the NAS: <project>/wartung) is mounted in both containers.
-//  - pinn. only writes the job:  auftrag.json  { id, art: sichern|wiederherstellen|update, datei, umfang, tag, vorab }
+//  - pinn. only writes the job:  job.json  { id, time, kind: backup|restore|update, file, scope: data|all, tag, prerelease }
 //  - wartung reads it, works through it and writes:
-//      status.json   state of the last job { id, art, zustand, schritt, fehler, meldung, … }
-//      backups.json  list of backups (newest first)
-//      lebt.json     sign of life every 2 minutes (+ whether Docker is reachable, time, retention)
+//      status.json   state of the last job { id, kind, state: waiting|running|done|error, step, error, message, … }
+//      backups.json  list of backups (newest first) { file, kind: auto|manual|pre-update|pre-restore, size, time }
+//      alive.json    sign of life every 2 minutes (+ whether Docker is reachable, time of the backup, retention)
 //      update.log    output of pinn-setup.sh during the last update
-//  - pinn. itself also writes vorab.json when a pre-release is installed ({ tag, version, zeit, url }),
+//  - pinn. itself also writes prerelease.json when a pre-release is installed ({ tag, version, time, url, before }),
 //    so the app can show "you are running a pre-release" afterwards.
+//  Until 2.0.0 (stage F2c) the files had German names and keys (auftrag.json { art, datei, umfang, vorab }, lebt.json,
+//  vorab.json, values like sichern/laeuft/fertig). Both are read: a maintenance script of an older version keeps running
+//  until it notices that it was renewed – while it is alive, its job is written as auftrag.json with the former names
+//  (sign of life lebt.json), and its status is understood (pinn-vocab.js, kinds "maintenance" and "errorCode").
 //  - Restore and updates stop PocketBase for a moment or restart it – meanwhile the app asks for the
 //    state via /api/pinn/system/status (no sign-in, only the state without details).
 //
-// Permissions: admins may view backups and use „Jetzt sichern“. Restore and updates affect the whole
+// Permissions: admins may view backups and use „Back up now“. Restore and updates affect the whole
 // server – allowed for the main admin, for a family admin as long as there is exactly one family on the
-// server, and for every family admin the main admin gave the right to (hidden profile field „systemrechte“;
-// main admin → families → „🛟 darf Updates & Wiederherstellung“).
+// server, and for every family admin the main admin gave the right to (hidden profile field „system_rights“;
+// main admin → families → „🛟 may update & restore“).
 //
 // New versions: GitHub API (releases/latest) of the repository pinn-shost/pinn, at most every 6 hours
 // (or on request), result kept in PocketBase's memory – no schedule, no load. releases/latest never
@@ -30,24 +34,29 @@
 // /releases – the newest pre-release that is newer than the installed version and not yet superseded
 // by a finished version. Convention: pre-release tags like v1.67.0-beta.1 with the same APP_VERSION.
 
+// English message for the app, translated there (since 2.0.0, pinn-messages.js)
+function srvMsg(key, vals) { return require(`${__hooks}/pinn-messages.js`).msg(key, vals); }
 const DIR = "/pinn_wartung";
-const F_AUFTRAG = DIR + "/auftrag.json";
+const F_JOB = DIR + "/job.json";
+const F_JOB_FORMER = DIR + "/auftrag.json";     // job for a maintenance script of a version before 2.0.0
 const F_STATUS = DIR + "/status.json";
-const F_LISTE = DIR + "/backups.json";
-const F_LEBT = DIR + "/lebt.json";
+const F_LIST = DIR + "/backups.json";
+const F_ALIVE = DIR + "/alive.json";
+const F_ALIVE_FORMER = DIR + "/lebt.json";      // sign of life of a maintenance script of a version before 2.0.0
 const F_UPDATE_LOG = DIR + "/update.log";
 const INDEX_HTML = "/pb_public/index.html";
 const STANDARD_REPO = "pinn-shost/pinn";
 const RELEASE_KEY = "pinnSystemRelease";
 const VERSION_KEY = "pinnSystemVersion";
 const RELEASE_TTL = 6 * 3600 * 1000;
-const VORAB_KEY = "pinnSystemVorab";
-const VORAB_TTL = 5 * 60 * 1000;   // pre-release search: only on request, short cache against double taps
-const F_VORAB = DIR + "/vorab.json";
+const PRERELEASE_KEY = "pinnSystemPrerelease";
+const PRERELEASE_TTL = 5 * 60 * 1000;   // pre-release search: only on request, short cache against double taps
+const F_PRERELEASE = DIR + "/prerelease.json";
+const F_PRERELEASE_FORMER = DIR + "/vorab.json";   // until 2.0.0 { tag, version, zeit, url, vorher }
 // Version tags: 1.2 / v1.2.3 / v1.2.3.4, optionally with a pre-release suffix like -beta.1 / -rc2
 const TAG_RE = /^v?\d+(\.\d+){1,3}(-[0-9A-Za-z][0-9A-Za-z.]*)?$/;
-const LEBT_MAX = 6 * 60;         // seconds: the sign of life may be this old
-const LAEUFT_MAX = 2 * 3600;     // seconds: "running" for longer = stuck
+const ALIVE_MAX = 6 * 60;         // seconds: the sign of life may be this old
+const RUNNING_MAX = 2 * 3600;     // seconds: "running" for longer = stuck
 
 // ---------------------------------------------------------------------------------------------
 // Small helpers
@@ -82,11 +91,20 @@ function storeSet(key, val) {
     try { if (s) s.set(key, val); } catch (e) { /* ignore */ }
 }
 function nowSec() { return Math.floor(Date.now() / 1000); }
+function V() { return require(`${__hooks}/pinn-vocab.js`); }
+// Value of a fixed set: English (a former value of an older maintenance script or stored file is understood)
+function maint(v) { return String(V().value("maintenance", String(v || ""))); }
+function code(v) { return String(V().value("errorCode", String(v || ""))); }
+// First defined of several keys (English key first, then the former one)
+function pick(o, keys) {
+    for (let i = 0; i < keys.length; i++) if (o && o[keys[i]] !== undefined && o[keys[i]] !== null) return o[keys[i]];
+    return undefined;
+}
 function repo() {
     const r = env("PINN_REPO");
     return /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(r) ? r : STANDARD_REPO;
 }
-function fehler(code, text) {
+function error(code, text) {
     const e = new Error(text);
     e.pinnCode = code;
     return e;
@@ -94,7 +112,7 @@ function fehler(code, text) {
 
 // Compare versions: "1.24.0" vs "v1.23" → 1 / 0 / -1. A pre-release suffix ranks below the same
 // version without suffix (1.67.0-beta.1 < 1.67.0); suffixes are compared part by part (beta.2 < beta.10).
-function teile(v) {
+function parts(v) {
     return String(v || "").replace(/^v/i, "").split("-")[0].split(/[.+]/).slice(0, 4).map(x => parseInt(x, 10) || 0);
 }
 function suffix(v) {
@@ -102,7 +120,7 @@ function suffix(v) {
     const i = s.indexOf("-");
     return i < 0 ? "" : s.slice(i + 1).split("+")[0];
 }
-function vergleicheSuffix(a, b) {
+function compareSuffix(a, b) {
     if (a === b) return 0;
     if (!a) return 1;           // no suffix = finished version = newer
     if (!b) return -1;
@@ -117,119 +135,133 @@ function vergleicheSuffix(a, b) {
     }
     return 0;
 }
-function vergleiche(a, b) {
-    const x = teile(a), y = teile(b);
+function compareVersions(a, b) {
+    const x = parts(a), y = parts(b);
     for (let i = 0; i < 4; i++) {
         const d = (x[i] || 0) - (y[i] || 0);
         if (d) return d > 0 ? 1 : -1;
     }
-    return vergleicheSuffix(suffix(a), suffix(b));
+    return compareSuffix(suffix(a), suffix(b));
 }
-function istVorab(v) { return !!suffix(v); }
+function isPrerelease(v) { return !!suffix(v); }
 
 // ---------------------------------------------------------------------------------------------
 // Installed version (from pb_public/index.html, cached)
 // ---------------------------------------------------------------------------------------------
-function installierteVersion() {
+function installedVersion() {
     let stamp = "";
     try { stamp = String($os.stat(INDEX_HTML).modTime().unix()); } catch (e) { stamp = ""; }
     const c = storeGet(VERSION_KEY);
     if (c && c.v && stamp && c.stamp === stamp) return c.v;
-    if (c && c.v && !stamp && Date.now() - (c.zeit || 0) < 600000) return c.v;
+    if (c && c.v && !stamp && Date.now() - (c.time || 0) < 600000) return c.v;
     const html = readText(INDEX_HTML);
     const m = html.match(/const APP_VERSION = '([^']+)'/);
     const v = m ? m[1] : "";
-    storeSet(VERSION_KEY, { v, stamp, zeit: Date.now() });
+    storeSet(VERSION_KEY, { v, stamp, time: Date.now() });
     return v;
 }
 
 // ---------------------------------------------------------------------------------------------
 // Container „wartung“
 // ---------------------------------------------------------------------------------------------
-function ordnerOk() {
+function folderOk() {
     if (!exists(DIR)) return false;
     try {
-        $os.writeFile(DIR + "/.schreibtest", "ok", 384);
-        $os.remove(DIR + "/.schreibtest");
+        $os.writeFile(DIR + "/.writetest", "ok", 384);
+        $os.remove(DIR + "/.writetest");
         return true;
     } catch (e) { return false; }
 }
-function wartung() {
-    const eingerichtet = exists(DIR);
-    const l = readJson(F_LEBT) || {};
-    const zeit = Number(l.zeit) || 0;
+// Sign of life of the maintenance script: { time, docker, clock, days, weeks, former }. A script of a version before
+// 2.0.0 writes lebt.json { zeit, docker, uhrzeit, tage, wochen } – the newer of both files counts.
+function alive() {
+    const n = readJson(F_ALIVE) || {}, f = readJson(F_ALIVE_FORMER) || {};
+    const tn = Number(n.time) || 0, tf = Number(f.zeit) || 0;
+    if (tf > tn) return { time: tf, docker: f.docker === true, clock: String(f.uhrzeit || ""), days: Number(f.tage) || 0, weeks: Number(f.wochen) || 0, former: true };
+    return { time: tn, docker: n.docker === true, clock: String(n.clock || ""), days: Number(n.days) || 0, weeks: Number(n.weeks) || 0, former: false };
+}
+function maintenance() {
+    const configured = exists(DIR);
+    const l = alive();
+    const time = l.time;
     // No sign of life arrives during a long job – a fresh job status counts as well
     const j = job();
-    const arbeitet = !!(j && (j.zustand === "laeuft" || j.zustand === "wartet"));
-    const aktiv = eingerichtet && ((zeit > 0 && nowSec() - zeit < LEBT_MAX) || arbeitet);
+    const working = !!(j && (j.state === "running" || j.state === "waiting"));
+    const active = configured && ((time > 0 && nowSec() - time < ALIVE_MAX) || working);
     return {
         // Since 1.151.0: pinn. runs as a ready-made image (Portainer stack). Updates are done in Portainer; backups and
         // restore run as usual through the "wartung" service of the stack (same image). Without it the app shows a note.
         image: env("PINN_BETRIEB") === "image",
-        eingerichtet,
-        aktiv,
-        docker: aktiv && l.docker === true,
-        zuletzt: zeit,
-        uhrzeit: String(l.uhrzeit || "03:30"),
-        tage: Number(l.tage) || 7,
-        wochen: Number(l.wochen) || 4,
+        configured: configured,
+        active: active,
+        docker: active && l.docker === true,
+        lastSeen: time,
+        clock: l.clock || "03:30",
+        days: l.days || 7,
+        weeks: l.weeks || 4,
     };
 }
-function liste() {
-    const l = readJson(F_LISTE);
+function list() {
+    const l = readJson(F_LIST);
     if (!Array.isArray(l)) return [];
-    return l.filter(b => b && typeof b.datei === "string" && /^pinn_[A-Za-z0-9_.-]+\.tar\.gz$/.test(b.datei))
-        .map(b => ({ datei: b.datei, art: String(b.art || "auto"), groesse: Number(b.groesse) || 0, zeit: Number(b.zeit) || 0 }))
-        .sort((a, b) => b.zeit - a.zeit);
+    return l.map(b => (b && typeof b === "object") ? {
+        file: String(pick(b, ["file", "datei"]) || ""),
+        kind: maint(pick(b, ["kind", "art"]) || "auto"),
+        size: Number(pick(b, ["size", "groesse"])) || 0,
+        time: Number(pick(b, ["time", "zeit"])) || 0,
+    } : null).filter(b => b && /^pinn_[A-Za-z0-9_.-]+\.tar\.gz$/.test(b.file))
+        .sort((a, b) => b.time - a.time);
 }
+// State of the last job (status.json; keys and values of an older maintenance script are understood)
 function job() {
     const s = readJson(F_STATUS);
     if (!s || typeof s !== "object") return null;
     const out = {
-        id: String(s.id || ""), art: String(s.art || ""), zustand: String(s.zustand || ""),
-        schritt: String(s.schritt || ""), fehler: String(s.fehler || ""), meldung: String(s.meldung || "").slice(0, 400),
-        datei: String(s.datei || ""), version: String(s.version || ""), umfang: String(s.umfang || ""),
-        start: Number(s.start) || 0, zeit: Number(s.zeit) || 0,
+        id: String(s.id || ""), kind: maint(pick(s, ["kind", "art"])), state: maint(pick(s, ["state", "zustand"])),
+        step: maint(pick(s, ["step", "schritt"])), error: code(pick(s, ["error", "fehler"])),
+        message: String(pick(s, ["message", "meldung"]) || "").slice(0, 400),
+        file: String(pick(s, ["file", "datei"]) || ""), version: String(s.version || ""), scope: maint(pick(s, ["scope", "umfang"])),
+        start: Number(s.start) || 0, time: Number(pick(s, ["time", "zeit"])) || 0,
     };
     // Is a job stuck (container removed halfway)? Then stop reporting it as "running".
-    if ((out.zustand === "laeuft" || out.zustand === "wartet") && out.zeit && nowSec() - out.zeit > LAEUFT_MAX) {
-        out.zustand = "fehler"; out.fehler = "abbruch";
+    if ((out.state === "running" || out.state === "waiting") && out.time && nowSec() - out.time > RUNNING_MAX) {
+        out.state = "error"; out.error = "aborted";
     }
     return out;
 }
 // Is a job running or waiting right now?
-function beschaeftigt() {
-    if (exists(F_AUFTRAG)) return true;
+function busy() {
+    if (exists(F_JOB) || exists(F_JOB_FORMER)) return true;
     const j = job();
-    return !!(j && (j.zustand === "laeuft" || j.zustand === "wartet"));
+    return !!(j && (j.state === "running" || j.state === "waiting"));
 }
 
 // ---------------------------------------------------------------------------------------------
 // Permissions
 // ---------------------------------------------------------------------------------------------
-function familienAnzahl() {
-    try { return $app.countRecords("familien"); } catch (e) { return 0; }
+function familiesCount() {
+    try { return $app.countRecords("families"); } catch (e) { return 0; }
 }
-// { admin, darf, grund }
-function rechte(e) {
-    const b = require(`${__hooks}/pinn-benutzer.js`);
+// { admin, allowed, reason: "" | "admin" | "main_admin" } (until 2.0.0 { admin, darf, grund }, reason "hauptadmin")
+function rights(e) {
+    const b = require(`${__hooks}/pinn-users.js`);
     const admin = b.isAdmin(e);
-    if (!admin) return { admin: false, darf: false, grund: "admin" };
-    if (b.isMainAdmin(e)) return { admin: true, darf: true, grund: "" };
-    if (familienAnzahl() <= 1) return { admin: true, darf: true, grund: "" };
-    let erlaubt = false;
-    try { erlaubt = e.auth.getBool("systemrechte"); } catch (err) { erlaubt = false; }
-    if (erlaubt) return { admin: true, darf: true, grund: "" };
-    return { admin: true, darf: false, grund: "hauptadmin" };
+    if (!admin) return { admin: false, allowed: false, reason: "admin" };
+    if (b.isMainAdmin(e)) return { admin: true, allowed: true, reason: "" };
+    if (familiesCount() <= 1) return { admin: true, allowed: true, reason: "" };
+    let allowed = false;
+    try { allowed = e.auth.getBool("system_rights"); } catch (err) { allowed = false; }
+    if (allowed) return { admin: true, allowed: true, reason: "" };
+    return { admin: true, allowed: false, reason: "main_admin" };
 }
 
 // ---------------------------------------------------------------------------------------------
 // New version on GitHub
 // ---------------------------------------------------------------------------------------------
-function releasePruefen(erzwingen) {
+function checkRelease(force) {
     const c = storeGet(RELEASE_KEY);
-    if (!erzwingen && c && Date.now() - (c.geprueft || 0) < RELEASE_TTL) return c;
-    const out = { geprueft: Date.now(), fehler: "", keine: false, tag: "", version: "", titel: "", notizen: "", datum: "", url: "" };
+    if (!force && c && Date.now() - (c.checked || 0) < RELEASE_TTL) return c;
+    const out = { checked: Date.now(), error: "", none: false, tag: "", version: "", title: "", notes: "", date: "", url: "" };
     try {
         const res = $http.send({
             url: "https://api.github.com/repos/" + repo() + "/releases/latest",
@@ -238,56 +270,56 @@ function releasePruefen(erzwingen) {
             timeout: 15,
         });
         if (res.statusCode === 404) {
-            out.keine = true;
+            out.none = true;
         } else if (res.statusCode !== 200) {
-            out.fehler = res.statusCode === 403 || res.statusCode === 429 ? "limit" : "github";
+            out.error = res.statusCode === 403 || res.statusCode === 429 ? "limit" : "github";
         } else {
             let j = res.json;
             if (!j || typeof j !== "object") { try { j = JSON.parse(textOf(res.body)); } catch (e2) { j = null; } }
             if (!j || !j.tag_name) {
-                out.fehler = "github";
+                out.error = "github";
             } else {
                 out.tag = String(j.tag_name).slice(0, 40);
                 out.version = out.tag.replace(/^v/i, "");
-                out.titel = String(j.name || "").slice(0, 200);
-                out.notizen = String(j.body || "").slice(0, 6000);
-                out.datum = String(j.published_at || "");
+                out.title = String(j.name || "").slice(0, 200);
+                out.notes = String(j.body || "").slice(0, 6000);
+                out.date = String(j.published_at || "");
                 out.url = String(j.html_url || "");
-                if (!TAG_RE.test(out.tag)) { out.fehler = "tag"; }
+                if (!TAG_RE.test(out.tag)) { out.error = "tag"; }
             }
         }
     } catch (err) {
-        out.fehler = "netz";
+        out.error = "network";
     }
     // On an error keep what was found successfully last time
-    if (out.fehler && c && c.tag && !c.fehler) {
-        const alt = Object.assign({}, c);
-        alt.fehler = out.fehler;
-        alt.geprueft = out.geprueft;
-        storeSet(RELEASE_KEY, alt);
-        return alt;
+    if (out.error && c && c.tag && !c.error) {
+        const old = Object.assign({}, c);
+        old.error = out.error;
+        old.checked = out.checked;
+        storeSet(RELEASE_KEY, old);
+        return old;
     }
     storeSet(RELEASE_KEY, out);
     return out;
 }
-function updateInfo(erzwingen) {
-    const r = releasePruefen(!!erzwingen);
-    const v = installierteVersion();
-    let neuer = !!(r.tag && r.version && v) && vergleiche(r.version, v) > 0;
+function updateInfo(force) {
+    const r = checkRelease(!!force);
+    const v = installedVersion();
+    let newer = !!(r.tag && r.version && v) && compareVersions(r.version, v) > 0;
     // Running a pre-release whose APP_VERSION has no suffix (e.g. 1.67.0 from v1.67.0-beta.1): the finished
     // v1.67.0 still counts as newer, compared with the pre-release tag
-    const vs = vorabStand();
-    if (!neuer && vs && r.tag && r.tag !== vs.tag && vergleiche(r.version, vs.tag) > 0) neuer = true;
-    return Object.assign({}, r, { installiert: v, neuer });
+    const vs = prereleaseState();
+    if (!newer && vs && r.tag && r.tag !== vs.tag && compareVersions(r.version, vs.tag) > 0) newer = true;
+    return Object.assign({}, r, { installed: v, newer: newer });
 }
 
 // ---------------------------------------------------------------------------------------------
 // Pre-releases (developer area) – only on explicit request
 // ---------------------------------------------------------------------------------------------
-function vorabPruefen(erzwingen) {
-    const c = storeGet(VORAB_KEY);
-    if (!erzwingen && c && Date.now() - (c.geprueft || 0) < VORAB_TTL) return c;
-    const out = { geprueft: Date.now(), fehler: "", keine: false, tag: "", version: "", titel: "", notizen: "", datum: "", url: "" };
+function checkPrerelease(force) {
+    const c = storeGet(PRERELEASE_KEY);
+    if (!force && c && Date.now() - (c.checked || 0) < PRERELEASE_TTL) return c;
+    const out = { checked: Date.now(), error: "", none: false, tag: "", version: "", title: "", notes: "", date: "", url: "" };
     try {
         const res = $http.send({
             url: "https://api.github.com/repos/" + repo() + "/releases?per_page=30",
@@ -296,14 +328,14 @@ function vorabPruefen(erzwingen) {
             timeout: 15,
         });
         if (res.statusCode === 404) {
-            out.keine = true;
+            out.none = true;
         } else if (res.statusCode !== 200) {
-            out.fehler = res.statusCode === 403 || res.statusCode === 429 ? "limit" : "github";
+            out.error = res.statusCode === 403 || res.statusCode === 429 ? "limit" : "github";
         } else {
             let list = res.json;
             if (!Array.isArray(list)) { try { list = JSON.parse(textOf(res.body)); } catch (e2) { list = null; } }
             if (!Array.isArray(list)) {
-                out.fehler = "github";
+                out.error = "github";
             } else {
                 // newest pre-release by version number (drafts and odd tags are skipped)
                 let best = null;
@@ -311,52 +343,60 @@ function vorabPruefen(erzwingen) {
                     if (!j || j.draft || !j.prerelease || !j.tag_name) return;
                     const tag = String(j.tag_name).slice(0, 40);
                     if (!TAG_RE.test(tag)) return;
-                    if (!best || vergleiche(tag, best.tag_name) > 0) best = j;
+                    if (!best || compareVersions(tag, best.tag_name) > 0) best = j;
                 });
                 if (!best) {
-                    out.keine = true;
+                    out.none = true;
                 } else {
                     out.tag = String(best.tag_name).slice(0, 40);
                     out.version = out.tag.replace(/^v/i, "");
-                    out.titel = String(best.name || "").slice(0, 200);
-                    out.notizen = String(best.body || "").slice(0, 6000);
-                    out.datum = String(best.published_at || best.created_at || "");
+                    out.title = String(best.name || "").slice(0, 200);
+                    out.notes = String(best.body || "").slice(0, 6000);
+                    out.date = String(best.published_at || best.created_at || "");
                     out.url = String(best.html_url || "");
                 }
             }
         }
     } catch (err) {
-        out.fehler = "netz";
+        out.error = "network";
     }
-    storeSet(VORAB_KEY, out);
+    storeSet(PRERELEASE_KEY, out);
     return out;
 }
 // Pre-release found + is it worth offering? (newer than installed, not superseded by a finished version)
-function vorabInfo(erzwingen) {
-    const r = vorabPruefen(!!erzwingen);
-    const v = installierteVersion();
-    const stabil = releasePruefen(false);
-    const ueberholt = !!(r.tag && stabil && stabil.tag && !stabil.fehler && vergleiche(stabil.version, r.version) >= 0);
+function prereleaseInfo(force) {
+    const r = checkPrerelease(!!force);
+    const v = installedVersion();
+    const stable = checkRelease(false);
+    const outdated = !!(r.tag && stable && stable.tag && !stable.error && compareVersions(stable.version, r.version) >= 0);
     return Object.assign({}, r, {
-        installiert: v,
-        ueberholt,
-        neuer: !!(r.tag && r.version && v) && !ueberholt && vergleiche(r.version, v) > 0,
+        installed: v,
+        superseded: outdated,
+        newer: !!(r.tag && r.version && v) && !outdated && compareVersions(r.version, v) > 0,
     });
 }
+// Marker of the last pre-release job { tag, version, time, url, before } (vorab.json { …, zeit, vorher } until 2.0.0)
+function prereleaseMarker() {
+    const m = readJson(F_PRERELEASE);
+    if (m && typeof m === "object") return m;
+    const f = readJson(F_PRERELEASE_FORMER);
+    if (!f || typeof f !== "object") return null;
+    return { tag: f.tag, version: f.version, time: f.zeit, url: f.url, before: f.vorher };
+}
 // Is a pre-release installed right now? (marker from the last pre-release job, or a version with suffix)
-function vorabStand() {
-    const v = installierteVersion();
-    const m = readJson(F_VORAB);
+function prereleaseState() {
+    const v = installedVersion();
+    const m = prereleaseMarker();
     // Marked when the installed version is the pre-release's version – or, if its APP_VERSION has no
     // suffix, when the version changed since the job and has the same number (1.67.0 from v1.67.0-beta.1)
-    const markiert = !!(m && m.version && (String(m.version) === v
-        || (m.vorher && m.vorher !== v && teile(m.version).join(".") === teile(v).join("."))));
-    if (!markiert && !istVorab(v)) return null;
+    const marked = !!(m && m.version && (String(m.version) === v
+        || (m.before && m.before !== v && parts(m.version).join(".") === parts(v).join("."))));
+    if (!marked && !isPrerelease(v)) return null;
     return {
         version: v,
-        tag: markiert ? String(m.tag || "") : "v" + v,
-        url: markiert ? String(m.url || "") : "",
-        seit: markiert ? Number(m.zeit) || 0 : 0,
+        tag: marked ? String(m.tag || "") : "v" + v,
+        url: marked ? String(m.url || "") : "",
+        since: marked ? Number(m.time) || 0 : 0,
     };
 }
 
@@ -367,95 +407,125 @@ function vorabStand() {
 function schemaStatus() {
     try { return require(`${__hooks}/pinn-schema.js`).status(); } catch (e) { return null; }
 }
-function status(e, pruefen, vorab) {
-    const r = rechte(e);
-    const w = wartung();
+function status(e, check, prerelease) {
+    const r = rights(e);
+    const w = maintenance();
     const j = job();
     const out = {
         admin: r.admin,
-        darf: r.darf,
-        grund: r.grund,
-        version: installierteVersion(),
-        wartung: w,
-        backups: liste(),
+        allowed: r.allowed,
+        reason: r.reason,
+        version: installedVersion(),
+        maintenance: w,
+        backups: list(),
         job: j,
-        update: updateInfo(pruefen),
+        update: updateInfo(check),
         repo: repo(),
-        vorabStand: vorabStand(),
+        prereleaseState: prereleaseState(),
         schema: schemaStatus(),
-        auto: autoAnsicht(),
+        auto: autoView(),
     };
     // Pre-release search only when the developer area asks for it
-    if (vorab) out.vorab = vorabInfo(true);
-    if (r.darf && j && j.art === "update" && j.zustand === "fehler") {
+    if (prerelease) out.prerelease = prereleaseInfo(true);
+    if (r.allowed && j && j.kind === "update" && j.state === "error") {
         out.updateLog = readText(F_UPDATE_LOG).replace(/\x1b\[[0-9;]*m/g, "").split("\n").filter(Boolean).slice(-40);
     }
     return out;
 }
 // Without sign-in (while pinn. restarts): only the state of the job
-function kurzStatus() {
+function shortStatus() {
     const j = job();
     return {
-        version: installierteVersion(),
-        job: j ? { id: j.id, art: j.art, zustand: j.zustand, schritt: j.schritt, fehler: j.fehler, version: j.version, zeit: j.zeit } : null,
+        version: installedVersion(),
+        job: j ? { id: j.id, kind: j.kind, state: j.state, step: j.step, error: j.error, version: j.version, time: j.time } : null,
     };
 }
+// Answer for a former route address or an app window of a version before 2.0.0 (pinn-routes.js former()): the values
+// of the maintenance (kind, state, step, scope, rhythm, result) and the error codes (error, code, reason) as before.
+// The keys are renamed by pinn-routes.js answer() (pinn-apikeys.js) – the day of the weekly plan was "tag" (FORMER_MORE).
+const FORMER_VALUE_KEYS = { kind: "maintenance", state: "maintenance", step: "maintenance", scope: "maintenance",
+    rhythm: "maintenance", result: "maintenance", error: "errorCode", code: "errorCode", reason: "errorCode" };
+function toFormer(v) {
+    if (Array.isArray(v)) return v.map(toFormer);
+    if (!v || typeof v !== "object") return v;
+    const out = {};
+    Object.keys(v).forEach(k => {
+        const x = v[k];
+        out[k] = (typeof x === "string" && FORMER_VALUE_KEYS[k]) ? V().former(FORMER_VALUE_KEYS[k], x) : toFormer(x);
+    });
+    return out;
+}
+const FORMER_MORE = { day: "tag" };
 
 // ---------------------------------------------------------------------------------------------
 // Jobs
 // ---------------------------------------------------------------------------------------------
-function auftrag(daten) {
-    if (!exists(DIR)) throw fehler("ordner", "Der Ordner „wartung“ ist nicht eingebunden – bitte einmal sudo sh pinn-setup.sh ausführen.");
-    if (!ordnerOk()) throw fehler("ordner", "Der Ordner „wartung“ ist schreibgeschützt.");
-    if (beschaeftigt()) throw fehler("beschaeftigt", "Es läuft gerade schon eine Sicherung oder ein Update.");
-    const w = wartung();
-    if (!w.aktiv) throw fehler("wartung", "Der Container „wartung“ läuft nicht – bitte einmal sudo sh pinn-setup.sh ausführen.");
+// The job for the maintenance script. A script of a version before 2.0.0 (its sign of life is lebt.json) only reads
+// auftrag.json with the former keys and values – it keeps running until it notices that it was renewed.
+function currentJob(data) {
+    if (!exists(DIR)) throw error("folder", srvMsg("srv.maintNotMounted"));
+    if (!folderOk()) throw error("folder", srvMsg("srv.maintReadOnly"));
+    if (busy()) throw error("busy", srvMsg("srv.maintBusy"));
+    const w = maintenance();
+    if (!w.active) throw error("maintenance", srvMsg("srv.maintNotRunning"));
     // Image (Portainer stack): updates only through Portainer ("Update the stack" with "Re-pull image")
-    if (daten.art === "update" && w.image) throw fehler("image", "pinn. läuft als fertiges Image – Updates bitte in Portainer.");
-    if ((daten.art === "wiederherstellen" || daten.art === "update") && !w.docker) {
-        throw fehler("docker", "Der Container „wartung“ hat keinen Zugriff auf Docker.");
+    if (data.kind === "update" && w.image) throw error("image", srvMsg("srv.maintImage"));
+    if ((data.kind === "restore" || data.kind === "update") && !w.docker) {
+        throw error("docker", srvMsg("srv.maintNoDocker"));
     }
     const id = $security.randomString(12);
-    const a = Object.assign({ id, zeit: nowSec() }, daten);
-    const tmp = F_AUFTRAG + ".neu";
-    $os.writeFile(tmp, JSON.stringify(a), 384);
-    $os.rename(tmp, F_AUFTRAG);
-    return { id, art: daten.art };
-}
-function sichern() {
-    return auftrag({ art: "sichern" });
-}
-function wiederherstellen(datei, umfang) {
-    datei = String(datei || "");
-    if (!/^pinn_[A-Za-z0-9_.-]+\.tar\.gz$/.test(datei) || !liste().some(b => b.datei === datei)) {
-        throw fehler("datei", "Diese Sicherung gibt es nicht (mehr).");
+    let a = Object.assign({ id, time: nowSec() }, data);
+    let target = F_JOB;
+    if (alive().former) {
+        target = F_JOB_FORMER;
+        a = { id, zeit: a.time, art: V().former("maintenance", data.kind) };
+        if (data.file) a.datei = data.file;
+        if (data.scope) a.umfang = V().former("maintenance", data.scope);
+        if (data.tag) a.tag = data.tag;
+        if (data.prerelease) a.vorab = true;
     }
-    return auftrag({ art: "wiederherstellen", datei, umfang: umfang === "alles" ? "alles" : "daten" });
+    const tmp = target + ".new";
+    $os.writeFile(tmp, JSON.stringify(a), 384);
+    $os.rename(tmp, target);
+    return { id, kind: data.kind };
 }
-function update(vorab) {
-    if (vorab) {
+function backup() {
+    return currentJob({ kind: "backup" });
+}
+// scope "data" (default) or "all" – the former values "daten"/"alles" are understood
+function restore(file, scope) {
+    file = String(file || "");
+    if (!/^pinn_[A-Za-z0-9_.-]+\.tar\.gz$/.test(file) || !list().some(b => b.file === file)) {
+        throw error("file", srvMsg("srv.backupGone"));
+    }
+    return currentJob({ kind: "restore", file: file, scope: maint(scope) === "all" ? "all" : "data" });
+}
+function update(prerelease) {
+    if (prerelease) {
         // Pre-release: only on explicit request; the backup before the update is made by wartung as usual
-        const v = vorabInfo(true);
-        if (v.fehler && !v.tag) throw fehler("github", "GitHub ist gerade nicht erreichbar.");
-        if (!v.tag) throw fehler("aktuell", "Es gibt zurzeit keine Vorabversion.");
-        if (v.ueberholt) throw fehler("aktuell", "Diese Vorabversion ist schon als fertige Version erschienen – bitte das normale Update nutzen.");
-        if (!v.neuer) throw fehler("aktuell", "Die Vorabversion ist nicht neuer als die installierte Version.");
-        const r = auftrag({ art: "update", tag: v.tag, vorab: true });
+        const v = prereleaseInfo(true);
+        if (v.error && !v.tag) throw error("github", srvMsg("srv.githubDown"));
+        if (!v.tag) throw error("up_to_date", srvMsg("srv.noBeta"));
+        if (v.superseded) throw error("up_to_date", srvMsg("srv.betaReleased"));
+        if (!v.newer) throw error("up_to_date", srvMsg("srv.betaNotNewer"));
+        const r = currentJob({ kind: "update", tag: v.tag, prerelease: true });
         try {
-            const tmp = F_VORAB + ".neu";
-            $os.writeFile(tmp, JSON.stringify({ tag: v.tag, version: v.version, zeit: nowSec(), url: v.url, vorher: installierteVersion() }), 384);
-            $os.rename(tmp, F_VORAB);
+            const tmp = F_PRERELEASE + ".new";
+            $os.writeFile(tmp, JSON.stringify({ tag: v.tag, version: v.version, time: nowSec(), url: v.url, before: installedVersion() }), 384);
+            $os.rename(tmp, F_PRERELEASE);
+            if (exists(F_PRERELEASE_FORMER)) $os.remove(F_PRERELEASE_FORMER);
         } catch (err) { /* only used for the notice in the app */ }
         r.version = v.version;
-        r.vorab = true;
+        r.prerelease = true;
         return r;
     }
     const u = updateInfo(true);
-    if (u.fehler && !u.tag) throw fehler("github", "GitHub ist gerade nicht erreichbar.");
-    if (!u.tag || !u.neuer) throw fehler("aktuell", "Es gibt keine neuere Version.");
-    const r = auftrag({ art: "update", tag: u.tag });
+    if (u.error && !u.tag) throw error("github", srvMsg("srv.githubDown"));
+    if (!u.tag || !u.newer) throw error("up_to_date", srvMsg("srv.noNewerVersion"));
+    const r = currentJob({ kind: "update", tag: u.tag });
     // A finished version replaces a pre-release: forget the marker
-    try { if (exists(F_VORAB)) $os.remove(F_VORAB); } catch (err) { /* ignore */ }
+    try { if (exists(F_PRERELEASE)) $os.remove(F_PRERELEASE); } catch (err) { /* ignore */ }
+    try { if (exists(F_PRERELEASE_FORMER)) $os.remove(F_PRERELEASE_FORMER); } catch (err) { /* ignore */ }
     r.version = u.version;
     return r;
 }
@@ -465,35 +535,37 @@ function update(vorab) {
 // Automatic updates (since 1.138.0)
 // ---------------------------------------------------------------------------------------------
 // Setting and last result are kept in pb_data/pinn_autoupdate.json:
-//   { an, rhythmus: "taeglich" | "woechentlich", tag: 0-6 (0 = Sunday), zeit: "HH:MM", gespeichert: ms, letzter: {...} | null }
-//   gespeichert (since 1.144.2): moment of the last save. A planned time that was already over at that moment does not run
+//   { on, rhythm: "daily" | "weekly", day: 0-6 (0 = Sunday), time: "HH:MM", saved: ms, last: {...} | null }
+//   saved (since 1.144.2): moment of the last save. A planned time that was already over at that moment does not run
 //   on that day any more – but a time later the same day does, even if a check already ran today (so a new plan can be tested
 //   right away).
-//   letzter: { datum: "YYYY-MM-DD" (day finished, "" = still trying), zeit: ms, ergebnis: keine | gestartet | ok | fehler,
-//              version, code, jobId }
+//   last: { date: "YYYY-MM-DD" (day finished, "" = still trying), time: ms, result: none | started | ok | error,
+//           version, code, jobId }
+//   Until 2.0.0 (stage F2c) the file had German keys and values ({ an, rhythmus: "taeglich", tag, zeit, gespeichert,
+//   wechsel, bis, letzter: { datum, zeit, ergebnis: "keine" … } }) – autoClean() reads both, the next save writes English.
 // The cron job runs every 5 minutes. A run is due from the chosen time on for 3 hours (but not past midnight) and
 // only once per day; if the container „wartung“ is busy the next 5-minute tick tries again.
 // Time zone (fixed in 1.144.1): the PocketBase container has no TZ and runs in UTC, so the local Date methods
 // (getHours, getDay …) were one to two hours off and the chosen time did not match the clock in the app.
 // Since 1.146.0 the time is the wall clock of the region of the admin who saved the plan: the app sends the time zone
 // of the device (e.g. America/New_York) together with a small table of its UTC offsets for the next years
-//   zone: "America/New_York", wechsel: [[utc seconds, offset minutes], …] (first row = offset from then on, then every
-//   change between summer and winter time), bis: utc seconds (end of the table)
+//   zone: "America/New_York", transitions: [[utc seconds, offset minutes], …] (first row = offset from then on, then every
+//   change between summer and winter time), until: utc seconds (end of the table)
 // because the JavaScript engine of PocketBase has no time zone database. Past the end of the table the same date one
 // year earlier is used (the app renews the table whenever an admin opens the settings). Plans without a table (saved
 // before 1.146.0) keep Europe/Berlin.
-//   letzter.ergebnis "wartet" (since 1.146.0): due, but a backup or another update was running – tried again every 5 minutes.
+//   last.result "waiting" (since 1.146.0): due, but a backup or another update was running – tried again every 5 minutes.
 const F_AUTO = "/pb_data/pinn_autoupdate.json";
-const AUTO_FENSTER_MIN = 180;
-const AUTO_ZEIT_RE = /^([01]\d|2[0-3]):([0-5]\d)$/;
+const AUTO_WINDOW_MIN = 180;
+const AUTO_TIME_RE = /^([01]\d|2[0-3]):([0-5]\d)$/;
 function autoStandard() {
-    return { an: false, rhythmus: "taeglich", tag: 1, zeit: "04:30", gespeichert: 0, letzter: null };
+    return { on: false, rhythm: "daily", day: 1, time: "04:30", saved: 0, last: null };
 }
 const AUTO_ZONE_RE = /^[A-Za-z][A-Za-z0-9_+\-]*(\/[A-Za-z0-9_+\-]+){0,3}$/;
 // Time zone table from the app – checked strictly; anything odd is dropped (then Europe/Berlin applies)
 function autoZone(r) {
     const zone = String(r.zone || "");
-    const t = r.wechsel;
+    const t = r.transitions || r.wechsel;   // English since 2.0.0, former in a file stored before
     if (!AUTO_ZONE_RE.test(zone) || zone.length > 64 || !Array.isArray(t) || !t.length || t.length > 60) return null;
     const out = [];
     for (let i = 0; i < t.length; i++) {
@@ -504,209 +576,219 @@ function autoZone(r) {
         if (out.length && sec <= out[out.length - 1][0]) return null;
         out.push([sec, min]);
     }
-    let bis = Math.floor(Number(r.bis) || 0);
-    if (bis < out[out.length - 1][0]) bis = out[out.length - 1][0];
-    return { zone, wechsel: out, bis };
+    let until = Math.floor(Number(r.until !== undefined ? r.until : r.bis) || 0);
+    if (until < out[out.length - 1][0]) until = out[out.length - 1][0];
+    return { zone, transitions: out, until: until };
 }
-function autoBereinigen(raw) {
+// Clean setting – English keys and values; a file stored before 2.0.0 (an, rhythmus, tag, zeit, gespeichert, letzter …)
+// is understood
+function autoClean(raw) {
     const c = autoStandard();
     const r = (raw && typeof raw === "object") ? raw : {};
-    c.an = r.an === true;
-    c.rhythmus = r.rhythmus === "woechentlich" ? "woechentlich" : "taeglich";
-    const tag = parseInt(r.tag, 10);
-    c.tag = (tag >= 0 && tag <= 6) ? tag : 1;
-    c.zeit = AUTO_ZEIT_RE.test(String(r.zeit || "")) ? String(r.zeit) : "04:30";
-    c.gespeichert = Math.max(0, Number(r.gespeichert) || 0);
+    c.on = pick(r, ["on", "an"]) === true;
+    c.rhythm = maint(pick(r, ["rhythm", "rhythmus"])) === "weekly" ? "weekly" : "daily";
+    const day = parseInt(pick(r, ["day", "tag"]), 10);
+    c.day = (day >= 0 && day <= 6) ? day : 1;
+    const time = String(pick(r, ["time", "zeit"]) || "");
+    c.time = AUTO_TIME_RE.test(time) ? time : "04:30";
+    c.saved = Math.max(0, Number(pick(r, ["saved", "gespeichert"])) || 0);
     const z = autoZone(r);
-    if (z) { c.zone = z.zone; c.wechsel = z.wechsel; c.bis = z.bis; }
-    const l = r.letzter;
+    if (z) { c.zone = z.zone; c.transitions = z.transitions; c.until = z.until; }
+    const l = pick(r, ["last", "letzter"]);
     if (l && typeof l === "object") {
-        const erg = ["keine", "gestartet", "ok", "fehler", "wartet"].indexOf(l.ergebnis) >= 0 ? l.ergebnis : "";
-        if (erg) {
-            c.letzter = {
-                datum: /^\d{4}-\d{2}-\d{2}$/.test(String(l.datum || "")) ? String(l.datum) : "",
-                zeit: Number(l.zeit) || 0, ergebnis: erg,
-                version: String(l.version || "").slice(0, 40), code: String(l.code || "").slice(0, 30), jobId: String(l.jobId || "").slice(0, 40),
+        const result = maint(pick(l, ["result", "ergebnis"]));
+        const res = ["none", "started", "ok", "error", "waiting"].indexOf(result) >= 0 ? result : "";
+        if (res) {
+            const date = String(pick(l, ["date", "datum"]) || "");
+            c.last = {
+                date: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : "",
+                time: Number(pick(l, ["time", "zeit"])) || 0, result: res,
+                version: String(l.version || "").slice(0, 40), code: code(l.code).slice(0, 30), jobId: String(l.jobId || "").slice(0, 40),
             };
         }
     }
     return c;
 }
-function autoLesen() {
-    return autoBereinigen(readJson(F_AUTO));
+function autoRead() {
+    return autoClean(readJson(F_AUTO));
 }
-function autoSchreiben(cfg) {
+function autoWrite(cfg) {
     try {
-        const tmp = F_AUTO + ".neu";
+        const tmp = F_AUTO + ".new";
         $os.writeFile(tmp, JSON.stringify(cfg), 0o644);
         $os.rename(tmp, F_AUTO);
         return true;
     } catch (e) {
-        console.log("[System] " + F_AUTO + " nicht schreibbar: " + e.message);
+        console.log("[System] " + F_AUTO + " not writable: " + e.message);
         return false;
     }
 }
-function zweiStellig(n) { return (n < 10 ? "0" : "") + n; }
+function twoDigit(n) { return (n < 10 ? "0" : "") + n; }
 // Wall clock of Europe/Berlin, independent of the time zone of the container (plans without a time zone table)
-function letzterSonntagUtc(jahr, monat) {
-    const last = new Date(Date.UTC(jahr, monat + 1, 0));
-    return Date.UTC(jahr, monat, last.getUTCDate() - last.getUTCDay(), 1, 0, 0);
+function lastSundayUtc(year, month) {
+    const last = new Date(Date.UTC(year, month + 1, 0));
+    return Date.UTC(year, month, last.getUTCDate() - last.getUTCDay(), 1, 0, 0);
 }
 function berlinOffsetMs(utcMs) {
     const y = new Date(utcMs).getUTCFullYear();
-    return (utcMs >= letzterSonntagUtc(y, 2) && utcMs < letzterSonntagUtc(y, 9)) ? 7200000 : 3600000;
+    return (utcMs >= lastSundayUtc(y, 2) && utcMs < lastSundayUtc(y, 9)) ? 7200000 : 3600000;
 }
 // Offset of the plan's time zone at this moment (ms); table from the app, otherwise Berlin
-const JAHR_S = 31556952;   // average year in seconds (365.2425 days)
+const YEAR_S = 31556952;   // average year in seconds (365.2425 days)
 function offsetMs(cfg, utcMs) {
-    const t = cfg && cfg.wechsel;
+    const t = cfg && cfg.transitions;
     if (!Array.isArray(t) || !t.length) return berlinOffsetMs(utcMs);
     let s = Math.floor(utcMs / 1000);
-    const bis = Math.max(Number(cfg.bis) || 0, t[t.length - 1][0]);
-    if (s > bis) s -= Math.ceil((s - bis) / JAHR_S) * JAHR_S;
+    const until = Math.max(Number(cfg.until) || 0, t[t.length - 1][0]);
+    if (s > until) s -= Math.ceil((s - until) / YEAR_S) * YEAR_S;
     let off = t[0][1];
     for (let i = 0; i < t.length && t[i][0] <= s; i++) off = t[i][1];
     return off * 60000;
 }
 // { y, m (0-11), d, wd (0 = Sunday), min (minutes since midnight), iso }
-function wand(jetzt, cfg) {
-    const ms = jetzt && typeof jetzt.getTime === "function" ? jetzt.getTime() : Number(jetzt) || Date.now();
+function wall(now, cfg) {
+    const ms = now && typeof now.getTime === "function" ? now.getTime() : Number(now) || Date.now();
     const w = new Date(ms + offsetMs(cfg, ms));
     const y = w.getUTCFullYear(), m = w.getUTCMonth(), d = w.getUTCDate();
-    return { y, m, d, wd: w.getUTCDay(), min: w.getUTCHours() * 60 + w.getUTCMinutes(), iso: y + "-" + zweiStellig(m + 1) + "-" + zweiStellig(d) };
+    return { y, m, d, wd: w.getUTCDay(), min: w.getUTCHours() * 60 + w.getUTCMinutes(), iso: y + "-" + twoDigit(m + 1) + "-" + twoDigit(d) };
 }
 // Wall clock of the plan's time zone → moment (ms since 1970)
-function wandZuMs(y, m, d, minuten, cfg) {
-    const lokal = Date.UTC(y, m, d, 0, minuten, 0, 0);
-    return lokal - offsetMs(cfg, lokal - offsetMs(cfg, lokal));
+function wallToMs(y, m, d, minutes, cfg) {
+    const local = Date.UTC(y, m, d, 0, minutes, 0, 0);
+    return local - offsetMs(cfg, local - offsetMs(cfg, local));
 }
-function datumKey(jetzt, cfg) { return wand(jetzt, cfg).iso; }
-function minutenVon(zeit) {
-    const m = AUTO_ZEIT_RE.exec(String(zeit || ""));
+function dateKey(now, cfg) { return wall(now, cfg).iso; }
+function minutesFrom(time) {
+    const m = AUTO_TIME_RE.exec(String(time || ""));
     return m ? parseInt(m[1], 10) * 60 + parseInt(m[2], 10) : 270;
 }
 // Is a run due at this moment? (pure function, tested in check-hooks.js)
-function autoFaellig(cfg, jetzt) {
-    if (!cfg || !cfg.an) return false;
-    const w = wand(jetzt, cfg);
-    if (cfg.letzter && cfg.letzter.datum === w.iso) return false;
-    if (cfg.rhythmus === "woechentlich" && w.wd !== cfg.tag) return false;
-    const soll = minutenVon(cfg.zeit);
-    const fenster = Math.min(AUTO_FENSTER_MIN, 1440 - soll);
-    if (!(w.min >= soll && w.min < soll + fenster)) return false;
+function autoDue(cfg, now) {
+    if (!cfg || !cfg.on) return false;
+    const w = wall(now, cfg);
+    if (cfg.last && cfg.last.date === w.iso) return false;
+    if (cfg.rhythm === "weekly" && w.wd !== cfg.day) return false;
+    const target = minutesFrom(cfg.time);
+    const timeWindow = Math.min(AUTO_WINDOW_MIN, 1440 - target);
+    if (!(w.min >= target && w.min < target + timeWindow)) return false;
     // Time already over when the plan was saved: not today, only from the next day on
-    if (cfg.gespeichert && wandZuMs(w.y, w.m, w.d, soll, cfg) < cfg.gespeichert) return false;
+    if (cfg.saved && wallToMs(w.y, w.m, w.d, target, cfg) < cfg.saved) return false;
     return true;
 }
 // Next planned run (Date) – for the display in the app
-function autoNaechste(cfg, jetzt) {
-    if (!cfg || !cfg.an) return null;
-    const soll = minutenVon(cfg.zeit);
-    const w = wand(jetzt, cfg);
-    const ms = jetzt && typeof jetzt.getTime === "function" ? jetzt.getTime() : Date.now();
+function autoNext(cfg, now) {
+    if (!cfg || !cfg.on) return null;
+    const target = minutesFrom(cfg.time);
+    const w = wall(now, cfg);
+    const ms = now && typeof now.getTime === "function" ? now.getTime() : Date.now();
     for (let i = 0; i < 8; i++) {
-        const tag = new Date(Date.UTC(w.y, w.m, w.d + i));
-        if (cfg.rhythmus === "woechentlich" && tag.getUTCDay() !== cfg.tag) continue;
-        const t = wandZuMs(tag.getUTCFullYear(), tag.getUTCMonth(), tag.getUTCDate(), soll, cfg);
+        const day = new Date(Date.UTC(w.y, w.m, w.d + i));
+        if (cfg.rhythm === "weekly" && day.getUTCDay() !== cfg.day) continue;
+        const t = wallToMs(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate(), target, cfg);
         if (t <= ms) continue;
         // Already checked today: the next run is on another day
-        if (i === 0 && cfg.letzter && cfg.letzter.datum === w.iso) continue;
+        if (i === 0 && cfg.last && cfg.last.date === w.iso) continue;
         return new Date(t);
     }
     return null;
 }
-function autoSetzen(daten) {
-    const d = (daten && typeof daten === "object") ? daten : {};
-    const alt = autoLesen();
+function autoSet(data) {
+    // English keys from the app since 2.0.0 (on, rhythm, day, time, zoneOnly …); former keys (an, rhythmus, tag, zeit) and
+    // values (taeglich, woechentlich) are accepted as well
+    const d = require(`${__hooks}/pinn-apikeys.js`).toNew((data && typeof data === "object") ? data : {});
+    const old = autoRead();
     const z = autoZone(d);
     // Only renew the time zone table (the app does this quietly when it runs short) – the plan itself stays as it is
-    if (d.nurZone === true) {
-        if (!z) throw fehler("zone", "Unbekannte Zeitzone.");
-        if (alt.zone && alt.zone !== z.zone) return autoAnsicht(alt);
-        const neu = autoBereinigen(Object.assign({}, alt, z));
-        if (!autoSchreiben(neu)) throw fehler("speichern", "Die Einstellung konnte nicht gespeichert werden.");
-        return autoAnsicht(neu);
+    if (d.zoneOnly === true) {
+        if (!z) throw error("zone", srvMsg("srv.unknownTimeZone"));
+        if (old.zone && old.zone !== z.zone) return autoView(old);
+        const isNew = autoClean(Object.assign({}, old, z));
+        if (!autoWrite(isNew)) throw error("save", srvMsg("srv.settingNotSaved"));
+        return autoView(isNew);
     }
-    const neu = autoBereinigen(Object.assign({}, alt, {
-        an: d.an === true,
-        rhythmus: d.rhythmus !== undefined ? d.rhythmus : alt.rhythmus,
-        tag: d.tag !== undefined ? d.tag : alt.tag,
-        zeit: d.zeit !== undefined ? d.zeit : alt.zeit,
+    const day = pick(d, ["day", "tag"]);
+    const rhythm = d.rhythm !== undefined ? maint(d.rhythm) : undefined;
+    const isNew = autoClean(Object.assign({}, old, {
+        on: d.on === true,
+        rhythm: rhythm !== undefined ? rhythm : old.rhythm,
+        day: day !== undefined ? day : old.day,
+        time: d.time !== undefined ? d.time : old.time,
     }, z || {}));
-    if (d.zeit !== undefined && !AUTO_ZEIT_RE.test(String(d.zeit))) throw fehler("zeit", "Bitte eine Uhrzeit wie 04:30 angeben.");
-    if (d.rhythmus !== undefined && d.rhythmus !== "taeglich" && d.rhythmus !== "woechentlich") throw fehler("rhythmus", "Unbekannter Rhythmus.");
-    // Every save may run again today, as long as the chosen time is still ahead (see autoFaellig) – unless an update
-    // is running right now. A "gestartet" that never finished (job gone) does not block the day any more either.
-    neu.gespeichert = Date.now();
-    if (neu.letzter && !beschaeftigt()) {
-        if (neu.letzter.ergebnis === "gestartet") autoAbschliessen(neu);
-        neu.letzter.datum = "";
+    if (d.time !== undefined && !AUTO_TIME_RE.test(String(d.time))) throw error("time", srvMsg("srv.enterTimeLike"));
+    if (rhythm !== undefined && rhythm !== "daily" && rhythm !== "weekly") throw error("rhythm", srvMsg("srv.unknownRhythm"));
+    // Every save may run again today, as long as the chosen time is still ahead (see autoDue) – unless an update
+    // is running right now. A "started" that never finished (job gone) does not block the day any more either.
+    isNew.saved = Date.now();
+    if (isNew.last && !busy()) {
+        if (isNew.last.result === "started") autoComplete(isNew);
+        isNew.last.date = "";
     }
-    if (!exists("/pb_data")) throw fehler("ordner", "Der Datenordner ist nicht erreichbar.");
-    if (!autoSchreiben(neu)) throw fehler("speichern", "Die Einstellung konnte nicht gespeichert werden.");
-    return autoAnsicht(neu);
+    if (!exists("/pb_data")) throw error("folder", srvMsg("srv.dataFolderUnreachable"));
+    if (!autoWrite(isNew)) throw error("save", srvMsg("srv.settingNotSaved"));
+    return autoView(isNew);
 }
-function autoAnsicht(cfg) {
-    const c = cfg || autoLesen();
-    const n = autoNaechste(c, new Date());
-    const out = Object.assign({}, c, { naechste: n ? Math.floor(n.getTime() / 1000) : 0, zone: c.zone || "", bis: c.bis || 0 });
-    delete out.wechsel;   // the app only needs the name and the end of the table
+function autoView(cfg) {
+    const c = cfg || autoRead();
+    const n = autoNext(c, new Date());
+    const out = Object.assign({}, c, { next: n ? Math.floor(n.getTime() / 1000) : 0, zone: c.zone || "", until: c.until || 0 });
+    delete out.transitions;   // the app only needs the name and the end of the table
     return out;
 }
 // A started automatic update: once the job is over, remember the result (the cron job also runs in the new
 // PocketBase after the restart of the update)
-function autoAbschliessen(cfg) {
-    const l = cfg.letzter;
-    if (!l || l.ergebnis !== "gestartet") return false;
+function autoComplete(cfg) {
+    const l = cfg.last;
+    if (!l || l.result !== "started") return false;
     const j = job();
     if (!j || !l.jobId || j.id !== l.jobId) {
         // Status overwritten by a later job (or deleted): decide by the installed version
-        const v = installierteVersion();
-        if (v && l.version && vergleiche(v, l.version) >= 0) { l.ergebnis = "ok"; autoSchreiben(cfg); return true; }
+        const v = installedVersion();
+        if (v && l.version && compareVersions(v, l.version) >= 0) { l.result = "ok"; autoWrite(cfg); return true; }
         return false;
     }
-    if (j.zustand === "fertig") { l.ergebnis = "ok"; autoSchreiben(cfg); return true; }
-    if (j.zustand === "fehler") {
-        l.ergebnis = "fehler"; l.code = j.fehler || "installieren"; autoSchreiben(cfg);
-        try { require(`${__hooks}/pinn-protokoll.js`).fehler("system", "Automatisches Update auf " + l.version + " fehlgeschlagen (" + (j.schritt || "?") + ": " + (j.fehler || "?") + ")" + (j.meldung ? " – " + j.meldung : "")); } catch (e) { /* ignore */ }
+    if (j.state === "done") { l.result = "ok"; autoWrite(cfg); return true; }
+    if (j.state === "error") {
+        l.result = "error"; l.code = j.error || "install"; autoWrite(cfg);
+        try { require(`${__hooks}/pinn-errorlog.js`).error("system", "Automatic update to " + l.version + " failed (" + (j.step || "?") + ": " + (j.error || "?") + ")" + (j.message ? " – " + j.message : "")); } catch (e) { /* ignore */ }
         return true;
     }
     return false;
 }
-// Called every 5 minutes by the cron job in system.pb.js. Returns what happened (for the log / tests).
-function autoPruefen(jetzt) {
-    jetzt = jetzt || new Date();
-    const cfg = autoLesen();
-    autoAbschliessen(cfg);
+// Called every 5 minutes by the cron job in system.pb.js. Returns what happened (for the log / tests):
+// { action: "nothing" | "none" | "started" | "busy" | "github" | "error", version, code }
+function autoCheck(now) {
+    now = now || new Date();
+    const cfg = autoRead();
+    autoComplete(cfg);
     // Image (Portainer stack): no automatic updates – they are done in Portainer
-    if (env("PINN_BETRIEB") === "image") return { aktion: "nichts" };
-    if (!autoFaellig(cfg, jetzt)) return { aktion: "nichts" };
-    const heute = datumKey(jetzt, cfg);
-    const merke = (ergebnis, extra, endgueltig) => {
-        const neu = Object.assign({ datum: endgueltig ? heute : "", zeit: Date.now(), ergebnis, version: "", code: "", jobId: "" }, extra || {});
-        const alt = cfg.letzter;
+    if (env("PINN_BETRIEB") === "image") return { action: "nothing" };
+    if (!autoDue(cfg, now)) return { action: "nothing" };
+    const today = dateKey(now, cfg);
+    const remember = (result, extra, final) => {
+        const isNew = Object.assign({ date: final ? today : "", time: Date.now(), result: result, version: "", code: "", jobId: "" }, extra || {});
+        const old = cfg.last;
         // Retrying: write only when something changed, so the file is not rewritten every 5 minutes
-        if (!endgueltig && alt && alt.ergebnis === neu.ergebnis && alt.code === neu.code && alt.datum === neu.datum) return neu;
-        cfg.letzter = neu;
-        autoSchreiben(cfg);
-        return neu;
+        if (!final && old && old.result === isNew.result && old.code === isNew.code && old.date === isNew.date) return isNew;
+        cfg.last = isNew;
+        autoWrite(cfg);
+        return isNew;
     };
     // A backup or another update is running: note it (the app shows "waiting") and try again in 5 minutes
-    if (beschaeftigt()) { merke("wartet", { code: "beschaeftigt" }, false); return { aktion: "beschaeftigt" }; }
+    if (busy()) { remember("waiting", { code: "busy" }, false); return { action: "busy" }; }
     let u = null;
     try { u = updateInfo(true); } catch (e) { u = null; }
-    if (!u || (u.fehler && !u.tag)) { merke("fehler", { code: "github" }, false); return { aktion: "github" }; }
-    if (!u.tag || !u.neuer) { merke("keine", {}, true); return { aktion: "keine" }; }
+    if (!u || (u.error && !u.tag)) { remember("error", { code: "github" }, false); return { action: "github" }; }
+    if (!u.tag || !u.newer) { remember("none", {}, true); return { action: "none" }; }
     try {
         const r = update(false);
-        merke("gestartet", { version: r.version || u.version, jobId: r.id }, true);
-        return { aktion: "gestartet", version: r.version || u.version };
+        remember("started", { version: r.version || u.version, jobId: r.id }, true);
+        return { action: "started", version: r.version || u.version };
     } catch (err) {
-        const code = err.pinnCode || "fehler";
-        if (code === "beschaeftigt") { merke("wartet", { code: "beschaeftigt" }, false); return { aktion: "beschaeftigt" }; }
-        merke("fehler", { code }, true);
-        try { require(`${__hooks}/pinn-protokoll.js`).fehler("system", "Automatisches Update nicht gestartet: " + err.message); } catch (e) { /* ignore */ }
-        return { aktion: "fehler", code };
+        const c = err.pinnCode || "error";
+        if (c === "busy") { remember("waiting", { code: "busy" }, false); return { action: "busy" }; }
+        remember("error", { code: c }, true);
+        try { require(`${__hooks}/pinn-errorlog.js`).error("system", "Automatic update not started: " + err.message); } catch (e) { /* ignore */ }
+        return { action: "error", code: c };
     }
 }
 
@@ -715,25 +797,25 @@ function autoPruefen(jetzt) {
 // ---------------------------------------------------------------------------------------------
 function ensureSchema() {
     try {
-        const b = require(`${__hooks}/pinn-benutzer.js`);
+        const b = require(`${__hooks}/pinn-users.js`);
         const col = b.findCol(b.USERS);
-        if (!col || b.hasField(col, "systemrechte")) return;
-        col.fields.add(b.makeField({ name: "systemrechte", type: "bool", hidden: true }));
+        if (!col || b.hasField(col, "system_rights")) return;
+        col.fields.add(b.makeField({ name: "system_rights", type: "bool", hidden: true }));
         $app.save(col);
-        console.log("[System] Feld \"systemrechte\" im Profil ergänzt.");
+        console.log("[System] Field \"system_rights\" added to the profiles.");
     } catch (err) {
-        console.log("[System] Feld \"systemrechte\" nicht anlegbar: " + err.message);
+        console.log("[System] Field \"system_rights\" could not be created: " + err.message);
     }
 }
-function setzeRechte(userId, an) {
+function setRights(userId, on) {
     ensureSchema();
-    const b = require(`${__hooks}/pinn-benutzer.js`);
+    const b = require(`${__hooks}/pinn-users.js`);
     let rec = null;
-    try { rec = $app.findRecordById(b.USERS, String(userId || "")); } catch (err) { throw fehler("profil", "Profil nicht gefunden."); }
-    if (rec.getString("rolle") !== "admin") throw fehler("rolle", "Das geht nur bei Admins einer Familie.");
-    rec.set("systemrechte", !!an);
+    try { rec = $app.findRecordById(b.USERS, String(userId || "")); } catch (err) { throw error("profile", srvMsg("srv.profileNotFound")); }
+    if (rec.getString("role") !== "admin") throw error("role", srvMsg("srv.familyAdminsOnly"));
+    rec.set("system_rights", !!on);
     $app.save(rec);
-    return { success: true, id: rec.id, systemrechte: !!an };
+    return { success: true, id: rec.id, systemRights: !!on };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -745,61 +827,91 @@ function setzeRechte(userId, an) {
 //    simply about the newest one,
 //  - and one card in the bell that is refreshed daily: dismissed today, it comes back tomorrow until the
 //    update is installed. Tapping either opens Settings → System with the update popup (/?system=update).
-// Remembered per profile in pb_data/pinn_update_hinweis.json ({ <profile id>: <version last pushed> }).
-const F_UPDATE_HINWEIS = "/pb_data/pinn_update_hinweis.json";
-function berechtigteAdmins() {
-    const b = require(`${__hooks}/pinn-benutzer.js`);
+// Remembered per profile in pb_data/pinn_update_notice.json ({ <profile id>: <version last pushed> }; until 2.0.0
+// pinn_update_hinweis.json – read once and taken over).
+const F_UPDATE_NOTICE = "/pb_data/pinn_update_notice.json";
+const F_UPDATE_NOTICE_FORMER = "/pb_data/pinn_update_hinweis.json";
+function authorizedAdmins() {
+    const b = require(`${__hooks}/pinn-users.js`);
     let recs = [];
-    try { recs = $app.findRecordsByFilter(b.USERS, "rolle = 'hauptadmin' || rolle = 'admin'", "", 0, 0); } catch (e) { recs = []; }
-    const eine = familienAnzahl() <= 1;
+    // Roles are English since 2.0.0 (stage D2) – "main_admin" (until then "hauptadmin")
+    try { recs = $app.findRecordsByFilter(b.USERS, "role = 'main_admin' || role = 'hauptadmin' || role = 'admin'", "", 0, 0); } catch (e) { recs = []; }
+    const one = familiesCount() <= 1;
     return recs.filter(r => {
-        const rolle = r.getString("rolle");
-        if (rolle === "hauptadmin") return true;
-        if (!r.getString("familie")) return false;
-        if (eine) return true;
-        try { return r.getBool("systemrechte"); } catch (e) { return false; }
+        const role = r.getString("role");
+        if (role === "main_admin" || role === "hauptadmin") return true;
+        if (!r.getString("family")) return false;
+        if (one) return true;
+        try { return r.getBool("system_rights"); } catch (e) { return false; }
     });
 }
-function updateHinweise() {
+function updateNotices() {
     const info = updateInfo(false);
-    const hinweise = require(`${__hooks}/pinn-hinweise.js`);
-    if (!info.neuer || !info.version) {
-        try { hinweise.updateNoticeClear(); } catch (e) { /* bell not ready */ }
-        return { neuer: false, push: 0, glocke: 0 };
+    const notices = require(`${__hooks}/pinn-notices.js`);
+    if (!info.newer || !info.version) {
+        try { notices.updateNoticeClear(); } catch (e) { /* bell not ready */ }
+        return { newer: false, push: 0, bell: 0 };
     }
     const push = require(`${__hooks}/pinn-push.js`);
     let text = {};
-    try { text = JSON.parse(readText(F_UPDATE_HINWEIS) || "{}") || {}; } catch (e) { text = {}; }
-    let geaendert = false, pushes = 0, karten = 0;
-    berechtigteAdmins().forEach(u => {
+    const formerFile = !exists(F_UPDATE_NOTICE) && exists(F_UPDATE_NOTICE_FORMER);
+    try { text = JSON.parse(readText(formerFile ? F_UPDATE_NOTICE_FORMER : F_UPDATE_NOTICE) || "{}") || {}; } catch (e) { text = {}; }
+    let changed = formerFile, pushes = 0, cards = 0;
+    authorizedAdmins().forEach(u => {
         const msg = {
-            titel: "🆕 pinn. " + info.version + " ist da",
-            text: "Installiert ist " + (info.installiert || "?") + ". Antippen, um das Update unter Einstellungen → System zu installieren.",
-            url: "/?system=update", tag: "update-" + info.version, hinweis: false,
+            title: "🆕 " + require(`${__hooks}/pinn-pushtext.js`).text("push.update.title", { version: info.version }),
+            text: require(`${__hooks}/pinn-pushtext.js`).text("push.update.text", { installed: info.installed || "?" }),
+            url: "/?system=update", tag: "update-" + info.version, notice: false,
         };
         let will = true;
         try { will = push.readSettings(u).updates !== false; } catch (e) { will = true; }
         if (will && text[u.id] !== info.version) {
-            try { if (push.notifyUser(u.id, msg) > 0) pushes++; } catch (e) { console.log("[System] Update-Push fehlgeschlagen: " + e.message); }
+            try { if (push.notifyUser(u.id, msg) > 0) pushes++; } catch (e) { console.log("[System] Update push failed: " + e.message); }
             text[u.id] = info.version;
-            geaendert = true;
+            changed = true;
         }
         try {
-            let lokal = msg;
-            try { lokal = require(`${__hooks}/pinn-pushtext.js`).localize(u.id, msg); } catch (e) { lokal = msg; }
-            if (hinweise.updateNotice(u.id, lokal)) karten++;
-        } catch (e) { console.log("[System] Update-Hinweis für die Glocke nicht gespeichert: " + e.message); }
+            let local = msg;
+            try { local = require(`${__hooks}/pinn-pushtext.js`).localize(u.id, msg); } catch (e) { local = msg; }
+            if (notices.updateNotice(u.id, local)) cards++;
+        } catch (e) { console.log("[System] Update notice for the bell not saved: " + e.message); }
     });
-    if (geaendert) {
-        try { $os.writeFile(F_UPDATE_HINWEIS, JSON.stringify(text), 0o644); } catch (e) { console.log("[System] " + F_UPDATE_HINWEIS + " nicht schreibbar: " + e.message); }
+    if (changed) {
+        try {
+            $os.writeFile(F_UPDATE_NOTICE, JSON.stringify(text), 0o644);
+            if (formerFile) $os.remove(F_UPDATE_NOTICE_FORMER);
+        } catch (e) { console.log("[System] " + F_UPDATE_NOTICE + " not writable: " + e.message); }
     }
-    return { neuer: true, version: info.version, push: pushes, glocke: karten };
+    return { newer: true, version: info.version, push: pushes, bell: cards };
 }
 
 module.exports = {
-    updateHinweise,
-    autoLesen, autoSetzen, autoFaellig, autoNaechste, autoPruefen, autoBereinigen, autoAnsicht,
-    ensureSchema, setzeRechte,
-    status, kurzStatus, rechte, sichern, wiederherstellen, update, installierteVersion, vergleiche, releasePruefen,
-    vorabPruefen, vorabInfo, vorabStand,
+    updateNotices,
+    autoRead, autoSet, autoDue, autoNext, autoCheck, autoClean, autoView,
+    ensureSchema, setRights,
+    status, shortStatus, rights, backup, restore, update, installedVersion, compareVersions, checkRelease,
+    checkPrerelease, prereleaseInfo, prereleaseState, toFormer, FORMER_MORE,
 };
+
+// Former German export names, kept so that add-ons written before 1.193.0 keep working (see GLOSSARY.md).
+Object.assign(module.exports, {
+    updateHinweise: module.exports.updateNotices,
+    autoLesen: module.exports.autoRead,
+    autoSetzen: module.exports.autoSet,
+    autoFaellig: module.exports.autoDue,
+    autoNaechste: module.exports.autoNext,
+    autoPruefen: module.exports.autoCheck,
+    autoBereinigen: module.exports.autoClean,
+    autoAnsicht: module.exports.autoView,
+    setzeRechte: module.exports.setRights,
+    kurzStatus: module.exports.shortStatus,
+    rechte: module.exports.rights,
+    sichern: module.exports.backup,
+    wiederherstellen: module.exports.restore,
+    installierteVersion: module.exports.installedVersion,
+    vergleiche: module.exports.compareVersions,
+    releasePruefen: module.exports.checkRelease,
+    vorabPruefen: module.exports.checkPrerelease,
+    vorabInfo: module.exports.prereleaseInfo,
+    vorabStand: module.exports.prereleaseState
+});

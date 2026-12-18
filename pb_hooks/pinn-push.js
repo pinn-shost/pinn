@@ -3,7 +3,7 @@
 // Personal push notifications for pinn.:
 //  - Event reminders (lead time adjustable per profile)
 //  - Daily overview at the desired time (own events, tasks, the day's meals) - tasks come
-//    from the PocketBase collection "aufgaben" (pinn-aufgaben.js), no longer from the calendar
+//    from the PocketBase collection "aufgaben" (pinn-tasks.js), no longer from the calendar
 //  - Notice when someone assigns you an event / a task
 //  - Notice when someone has completed all tasks that are due so far
 //  - Notice when a child has completed a task (kids' page or task list) or all of them
@@ -14,7 +14,7 @@
 //    message comes again.
 //  - Language and living arrangement: every message is rewritten for the recipient before sending
 //    (language of their profile, family/flat share from the family data) - translations in pinn-pushtext.js.
-//  - Every message additionally appears under the recipient's 🔔 bell (pinn-hinweise.js#pushMirror),
+//  - Every message additionally appears under the recipient's 🔔 bell (pinn-notices.js#pushMirror),
 //    with a link to the matching place (?termin=, ?aufgabe= ...) - event reminders and daily overview
 //    disappear there again once they are over.
 // Assignment works via the "Zugewiesen: ..." line of the events and the link
@@ -23,7 +23,7 @@
 // Technology: standard web push (VAPID, ES256). The signature is computed here in plain JavaScript,
 // because PocketBase has no built-in function for it. Only a content-free
 // "wake-up call" is sent; the service worker (pb_public/sw.js) then fetches the text itself
-// via /api/pinn/push/abholen. This removes the complex payload encryption and
+// via /api/pinn/push/fetch. This removes the complex payload encryption and
 // no content lies with Apple/Google.
 // Times: calendar times are treated as Central European Time (CET/CEST).
 // Restart/update: device registrations (collection push_abos) and the key (pb_data) are
@@ -31,9 +31,11 @@
 // of the event reminders are backed up in pb_data, so that nothing is lost after a restart,
 // nothing comes twice and reminders from the downtime (up to 30 min.) are made up for.
 // If a device swaps its push address, the service worker reports this via
-// /api/pinn/push/abo-erneuern - the device thus stays registered without activating again.
+// /api/pinn/push/subscription-renew - the device thus stays registered without activating again.
 
 // --- P-256 / ES256 (reines JavaScript, BigInt) ---
+// Meal of the day of a meal plan entry: "breakfast" | "lunch" | "dinner" (until 2.0.0 "fruehstueck" | "mittag" | "abend")
+function mealOf(m) { return require(`${__hooks}/pinn-vocab.js`).value("mealType", (m && m.mealType) || ""); }
 function big(v) { return BigInt(v); }
 const EC_P = big("0xffffffff00000001000000000000000000000000ffffffffffffffffffffffff");
 const EC_N = big("0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551");
@@ -130,17 +132,17 @@ function ecdsaSign(hashHex, d, randHex) {
         if (s === B0) continue;
         return hexToBytes(hex64(r)).concat(hexToBytes(hex64(s)));
     }
-    throw new Error("Signatur fehlgeschlagen");
+    throw new Error("Signing failed");
 }
 
 // --- Time & calendar ---
-// --- Time (since 1.150.3 on the clock of the person, pinn-zeit.js; Europe/Berlin without a stored time zone) ---
+// --- Time (since 1.150.3 on the clock of the person, pinn-time.js; Europe/Berlin without a stored time zone) ---
 // "Wall time" = UTC milliseconds shifted by the offset of the zone, so getUTC...() gives the local date and time.
 // clock = clockOfUser(userId, familyId) / clockOfFamily(familyId); without one: Europe/Berlin.
 const MIN_MS = 60000, HOUR_MS = 3600000, DAY_MS = 86400000;
-function zeitModul() { return require(`${__hooks}/pinn-zeit.js`); }
-function utcToWall(utcMs, clock) { return utcMs + (clock || zeitModul().berlinClock()).offsetMs(utcMs); }
-function wallToUtc(wall, clock) { const c = clock || zeitModul().berlinClock(); return wall - c.offsetMs(wall - c.offsetMs(wall)); }
+function timeModule() { return require(`${__hooks}/pinn-time.js`); }
+function utcToWall(utcMs, clock) { return utcMs + (clock || timeModule().berlinClock()).offsetMs(utcMs); }
+function wallToUtc(wall, clock) { const c = clock || timeModule().berlinClock(); return wall - c.offsetMs(wall - c.offsetMs(wall)); }
 function pad2(n) { return (n < 10 ? "0" : "") + n; }
 function wallParts(wall) { const d = new Date(wall); return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(), h: d.getUTCHours(), mi: d.getUTCMinutes(), wd: d.getUTCDay() }; }
 function wallIsoDate(wall) { const p = wallParts(wall); return p.y + "-" + pad2(p.m) + "-" + pad2(p.d); }
@@ -185,7 +187,7 @@ function parseIcsEvents(text) {
             else if (name === "STATUS") ev.status = value.trim().toUpperCase();
             else if (name === "X-PINN-CALNAME") ev.calName = value.trim();
             else if (name === "X-PINN-HREF") ev.href = value.trim();
-            else if (name === "X-PINN-OWNER") ev.owner = value.trim(); // private own calendar (pinn-kalender.js)
+            else if (name === "X-PINN-OWNER") ev.owner = value.trim(); // private own calendar (pinn-calendars.js)
             else if (name === "EXDATE") value.split(",").forEach(x => { const d = parseIcsDate(x, params); if (d) ev.exdates[d.allDay ? wallIsoDate(d.wall) : String(d.wall)] = true; });
         });
         if (ev.start && ev.title) events.push(ev);
@@ -275,9 +277,9 @@ function occurrencesInRange(ev, fromWall, toWall) {
 // =============================================================================================
 // Web push: keys, sending, queue
 // =============================================================================================
-const PUSH_ABOS = "push_abos";
-const PUSH_NACHRICHTEN = "push_nachrichten";
-const PINN_USERS_P = "benutzer";
+const PUSH_SUBSCRIPTIONS = "push_subscriptions";
+const PUSH_MESSAGES = "push_messages";
+const PINN_USERS_P = "profiles";
 const VAPID_FILE = "/pb_data/pinn_push_vapid.json";
 const HEX = "0123456789abcdef";
 
@@ -289,7 +291,7 @@ function findCollectionOrNull(name) {
 // New collection in the format of the PocketBase JavaScript environment (new Collection({...})).
 function newBaseCollection(def) {
     if (typeof Collection === "function") return new Collection(Object.assign({ type: "base" }, def));
-    throw new Error("Diese PocketBase-Version kann aus Hooks keine Sammlungen anlegen.");
+    throw new Error("This PocketBase version cannot create collections from hooks.");
 }
 function hasFieldNamed(col, name) {
     try { return !!col.fields.getByName(name); } catch (e) { return false; }
@@ -297,14 +299,14 @@ function hasFieldNamed(col, name) {
 // Make sure the field "push_einstellungen" exists in the profile - otherwise time & co. are not saved
 function ensureSettingsField() {
     let users = findCollectionOrNull(PINN_USERS_P);
-    if (!users || hasFieldNamed(users, "push_einstellungen")) return;
+    if (!users || hasFieldNamed(users, "push_settings")) return;
     let field = null;
     try {
-        if (typeof JSONField === "function") field = new JSONField({ name: "push_einstellungen", maxSize: 20000, hidden: true });
+        if (typeof JSONField === "function") field = new JSONField({ name: "push_settings", maxSize: 20000, hidden: true });
     } catch (e) { field = null; }
     if (!field) {
-        const tmp = newBaseCollection({ name: "pinn_tmp_feld", fields: [{ name: "push_einstellungen", type: "json", maxSize: 20000, hidden: true }] });
-        field = tmp.fields.getByName("push_einstellungen");
+        const tmp = newBaseCollection({ name: "pinn_tmp_feld", fields: [{ name: "push_settings", type: "json", maxSize: 20000, hidden: true }] });
+        field = tmp.fields.getByName("push_settings");
     }
     users.fields.add(field);
     $app.save(users);
@@ -312,98 +314,124 @@ function ensureSettingsField() {
 }
 function ensurePushCollections() {
     const users = findCollectionOrNull(PINN_USERS_P);
-    if (!users) throw new Error("Sammlung \"" + PINN_USERS_P + "\" fehlt.");
-    try { ensureSettingsField(); } catch (e) { console.log("[Push] Feld push_einstellungen nicht anlegbar: " + e.message); }
+    if (!users) throw new Error("Collection \"" + PINN_USERS_P + "\" is missing.");
+    try { ensureSettingsField(); } catch (e) { console.log("[Push] Field push_einstellungen could not be created: " + e.message); }
     const closed = { listRule: null, viewRule: null, createRule: null, updateRule: null, deleteRule: null };
 
-    let abos = findCollectionOrNull(PUSH_ABOS);
-    if (!abos) {
+    let subscriptions = findCollectionOrNull(PUSH_SUBSCRIPTIONS);
+    if (!subscriptions) {
         const build = withIndex => newBaseCollection(Object.assign({
-            name: PUSH_ABOS,
+            name: PUSH_SUBSCRIPTIONS,
             fields: [
-                { name: "benutzer", type: "relation", collectionId: users.id, cascadeDelete: true, maxSelect: 1, minSelect: 0, required: true },
+                { name: "profile", type: "relation", collectionId: users.id, cascadeDelete: true, maxSelect: 1, minSelect: 0, required: true },
                 { name: "endpoint", type: "text", required: true, max: 2000 },
-                { name: "geraet", type: "text", max: 200 },
+                { name: "device", type: "text", max: 200 },
                 { name: "created", type: "autodate", onCreate: true, onUpdate: false },
                 { name: "updated", type: "autodate", onCreate: true, onUpdate: true },
             ],
-            indexes: withIndex ? ["CREATE UNIQUE INDEX `idx_pinn_push_abos_endpoint` ON `" + PUSH_ABOS + "` (`endpoint`)"] : [],
+            indexes: withIndex ? ["CREATE UNIQUE INDEX `idx_push_subscriptions_endpoint` ON `" + PUSH_SUBSCRIPTIONS + "` (`endpoint`)"] : [],
         }, closed));
         try {
             $app.save(build(true));
         } catch (e1) {
-            console.log("[Push] push_abos mit Index nicht anlegbar (" + e1.message + "), versuche ohne Index.");
-            try { $app.save(build(false)); } catch (e2) { throw new Error("Sammlung \"" + PUSH_ABOS + "\" konnte nicht angelegt werden: " + e2.message); }
+            console.log("[Push] push_abos could not be created with an index (" + e1.message + "), trying without.");
+            try { $app.save(build(false)); } catch (e2) { throw new Error("Collection \"" + PUSH_SUBSCRIPTIONS + "\" could not be created: " + e2.message); }
         }
-        abos = findCollectionOrNull(PUSH_ABOS);
-        if (!abos) throw new Error("Sammlung \"" + PUSH_ABOS + "\" konnte nicht angelegt werden.");
-        console.log("[Push] Sammlung \"" + PUSH_ABOS + "\" angelegt.");
+        subscriptions = findCollectionOrNull(PUSH_SUBSCRIPTIONS);
+        if (!subscriptions) throw new Error("Collection \"" + PUSH_SUBSCRIPTIONS + "\" could not be created.");
+        console.log("[Push] Sammlung \"" + PUSH_SUBSCRIPTIONS + "\" angelegt.");
     }
 
-    if (!findCollectionOrNull(PUSH_NACHRICHTEN)) {
+    if (!findCollectionOrNull(PUSH_MESSAGES)) {
         try {
             $app.save(newBaseCollection(Object.assign({
-                name: PUSH_NACHRICHTEN,
+                name: PUSH_MESSAGES,
                 fields: [
-                    { name: "abo", type: "relation", collectionId: abos.id, cascadeDelete: true, maxSelect: 1, minSelect: 0, required: true },
-                    { name: "titel", type: "text", max: 200 },
+                    { name: "subscription", type: "relation", collectionId: subscriptions.id, cascadeDelete: true, maxSelect: 1, minSelect: 0, required: true },
+                    { name: "title", type: "text", max: 200 },
                     { name: "text", type: "text", max: 1000 },
                     { name: "url", type: "text", max: 300 },
                     { name: "tag", type: "text", max: 200 },
-                    { name: "bild", type: "text", max: 300 },
+                    { name: "image", type: "text", max: 300 },
                     { name: "created", type: "autodate", onCreate: true, onUpdate: false },
                 ],
             }, closed)));
-            console.log("[Push] Sammlung \"" + PUSH_NACHRICHTEN + "\" angelegt.");
+            console.log("[Push] Sammlung \"" + PUSH_MESSAGES + "\" angelegt.");
         } catch (e) {
-            throw new Error("Sammlung \"" + PUSH_NACHRICHTEN + "\" konnte nicht angelegt werden: " + e.message);
+            throw new Error("Collection \"" + PUSH_MESSAGES + "\" could not be created: " + e.message);
         }
     }
     // 1.127.4: optional image of a notification (photo preview in the chat when the family chat is not end-to-end encrypted)
     try {
-        const nm = findCollectionOrNull(PUSH_NACHRICHTEN);
-        if (nm && !hasFieldNamed(nm, "bild")) {
+        const nm = findCollectionOrNull(PUSH_MESSAGES);
+        if (nm && !hasFieldNamed(nm, "image")) {
             let field = null;
-            try { if (typeof TextField === "function") field = new TextField({ name: "bild", max: 300 }); } catch (e) { field = null; }
-            if (!field) field = newBaseCollection({ name: "pinn_tmp_feld", fields: [{ name: "bild", type: "text", max: 300 }] }).fields.getByName("bild");
+            try { if (typeof TextField === "function") field = new TextField({ name: "image", max: 300 }); } catch (e) { field = null; }
+            if (!field) field = newBaseCollection({ name: "pinn_tmp_feld", fields: [{ name: "image", type: "text", max: 300 }] }).fields.getByName("image");
             nm.fields.add(field);
             $app.save(nm);
-            console.log("[Push] Feld \"bild\" in \"" + PUSH_NACHRICHTEN + "\" angelegt.");
+            console.log("[Push] Feld \"bild\" in \"" + PUSH_MESSAGES + "\" angelegt.");
         }
-    } catch (e) { console.log("[Push] Feld bild nicht anlegbar: " + e.message); }
-    return abos;
+    } catch (e) { console.log("[Push] Field bild could not be created: " + e.message); }
+    return subscriptions;
 }
 
-// Admin error log (pinn-protokoll.js) - if the file is missing, it stays with the Docker log
-function plog(art, bereich, meldung, opts) {
-    try { require(`${__hooks}/pinn-protokoll.js`)[art](bereich, meldung, opts || {}); } catch (e) { /* log not available */ }
+// Admin error log (pinn-errorlog.js) - if the file is missing, it stays with the Docker log
+function plog(kind, area, message, opts) {
+    // kind: "error" | "warning" | "fixed" (names of the log functions)
+    const fn = { fehler: "error", warnung: "warning", behoben: "fixed" }[kind] || kind;
+    try { require(`${__hooks}/pinn-errorlog.js`)[fn](area, message, opts || {}); } catch (e) { /* log not available */ }
 }
 
 const STATUS_FILE = "/pb_data/pinn_push_status.json";
+// Keys of the status file: { dailySummary, taskReminder, waste: { <profile ID or key>: "YYYY-MM-DD" } }.
+// Until 2.0.0 (stage F2c) they were German (tagesuebersicht, aufgabenErinnerung, muell) – taken over when read.
+const STATUS_FORMER = { tagesuebersicht: "dailySummary", aufgabenErinnerung: "taskReminder", muell: "waste" };
 function loadPushStatus() {
-    try {
-        const s = JSON.parse(readTextFile(STATUS_FILE));
-        return (s && typeof s === "object") ? s : {};
-    } catch (e) { return {}; }
+    let s = {};
+    try { s = JSON.parse(readTextFile(STATUS_FILE)); } catch (e) { s = {}; }
+    if (!s || typeof s !== "object" || Array.isArray(s)) return {};
+    Object.keys(STATUS_FORMER).forEach(old => {
+        if (!s[old] || typeof s[old] !== "object") { delete s[old]; return; }
+        const k = STATUS_FORMER[old];
+        s[k] = Object.assign({}, s[old], s[k] && typeof s[k] === "object" ? s[k] : {});
+        delete s[old];
+    });
+    return s;
 }
 function savePushStatus(s) {
-    try { $os.writeFile(STATUS_FILE, JSON.stringify(s)); } catch (e) { console.log("[Push] Status nicht speicherbar: " + e.message); plog("fehler", "push", "Push-Status konnte nicht gespeichert werden (pb_data).", { details: e.message }); }
+    try { $os.writeFile(STATUS_FILE, JSON.stringify(s)); } catch (e) { console.log("[Push] Status could not be saved: " + e.message); plog("error", "push", "The push status could not be saved (pb_data).", { details: e.message }); }
 }
 
 // --- Persistent backup (survives restarts and updates) ---
-const DELAYED_FILE = "/pb_data/pinn_push_verzoegert.json";
-const SENT_FILE = "/pb_data/pinn_push_gesendet.json";
-const WINDOW_FILE = "/pb_data/pinn_push_fenster.json";
-const SENT_KEY = "pinnPushGesendet";
+// English file names since 2.0.0 (stage F2c3); the former files are read once and then removed
+const DELAYED_FILE = "/pb_data/pinn_push_delayed.json";
+const SENT_FILE = "/pb_data/pinn_push_sent.json";
+const WINDOW_FILE = "/pb_data/pinn_push_window.json";
+const FORMER_FILES = {
+    [DELAYED_FILE]: "/pb_data/pinn_push_verzoegert.json",
+    [SENT_FILE]: "/pb_data/pinn_push_gesendet.json",
+    [WINDOW_FILE]: "/pb_data/pinn_push_fenster.json",
+};
+const SENT_KEY = "pinnPushSent";
 const SENT_MAX_AGE = 3 * 86400000;
 function readJsonFile(path) {
     try {
         const o = JSON.parse(readTextFile(path));
+        if (o && typeof o === "object") return o;
+    } catch (e) { /* not there - maybe the former file */ }
+    const former = FORMER_FILES[path];
+    if (!former || fileExists(path)) return null;
+    try {
+        const o = JSON.parse(readTextFile(former));
         return (o && typeof o === "object") ? o : null;
     } catch (e) { return null; }
 }
 function writeJsonFile(path, obj) {
-    try { $os.writeFile(path, JSON.stringify(obj), 420); } catch (e) { console.log("[Push] " + path + " nicht speicherbar: " + e.message); plog("fehler", "push", "Push: Datei " + path + " nicht speicherbar.", { details: e.message }); }
+    try {
+        $os.writeFile(path, JSON.stringify(obj), 420);
+        if (FORMER_FILES[path] && fileExists(FORMER_FILES[path])) { try { $os.remove(FORMER_FILES[path]); } catch (e) { /* next time */ } }
+    } catch (e) { console.log("[Push] " + path + " could not be saved: " + e.message); plog("error", "push", "Push: file " + path + " could not be saved.", { details: e.message }); }
 }
 function pruneSent(map) {
     const cutoff = Date.now() - SENT_MAX_AGE;
@@ -413,45 +441,57 @@ function pruneSent(map) {
 // On start: load backed-up queued entries, locks and time windows into the cache
 function restorePersisted() {
     const store = $app.store();
-    const info = { verzoegert: 0, gesendet: 0, fenster: false };
-    const delayed = readJsonFile(DELAYED_FILE);
+    const info = { delayed: 0, sent: 0, window: false };
+    // former file names (until 2.0.0): write the new file right away, the former one goes
+    Object.keys(FORMER_FILES).forEach(path => {
+        if (fileExists(path) || !fileExists(FORMER_FILES[path])) return;
+        const o = readJsonFile(path);
+        if (o) writeJsonFile(path, path === DELAYED_FILE ? (delayedNew(o) || {}) : o);
+    });
+    const delayed = delayedNew(readJsonFile(DELAYED_FILE));
     if (delayed && Object.keys(delayed).length) {
-        try { store.set(DELAY_KEY, JSON.stringify(delayed)); info.verzoegert = Object.keys(delayed).length; } catch (e) { /* ignore */ }
+        try { store.set(DELAY_KEY, JSON.stringify(delayed)); info.delayed = Object.keys(delayed).length; } catch (e) { /* ignore */ }
     }
     const sent = pruneSent(readJsonFile(SENT_FILE) || {});
-    try { store.set(SENT_KEY, JSON.stringify(sent)); info.gesendet = Object.keys(sent).length; } catch (e) { /* ignore */ }
-    const win = readJsonFile(WINDOW_FILE);
-    if (win && typeof win.bis === "number") {
-        try { store.set(WINDOW_KEY, win.bis); info.fenster = true; } catch (e) { /* ignore */ }
+    try { store.set(SENT_KEY, JSON.stringify(sent)); info.sent = Object.keys(sent).length; } catch (e) { /* ignore */ }
+    const until = windowUntil(readJsonFile(WINDOW_FILE));
+    if (until !== null) {
+        try { store.set(WINDOW_KEY, until); info.window = true; } catch (e) { /* ignore */ }
     }
     return info;
 }
+// End of the last time window from the backup file { until } (until 2.0.0 { bis })
+function windowUntil(win) {
+    if (!win) return null;
+    if (typeof win.until === "number") return win.until;
+    return typeof win.bis === "number" ? win.bis : null;
+}
 function countSubscriptions() {
-    try { return $app.findAllRecords(PUSH_ABOS).length; } catch (e) { return 0; }
+    try { return $app.findAllRecords(PUSH_SUBSCRIPTIONS).length; } catch (e) { return 0; }
 }
 
 // The service worker reports a new push address of its device (the browser swapped it).
 // Only whoever knows the old, secret address can replace it - i.e. only the device itself.
 function renewSubscription(oldEndpoint, newEndpoint) {
-    const alt = String(oldEndpoint || ""), neu = String(newEndpoint || "");
-    if (!alt || !/^https:\/\//i.test(neu) || neu.length > 2000) return { ok: false, grund: "Ungültige Geräte-Adresse." };
-    if (alt === neu) return { ok: true };
+    const old = String(oldEndpoint || ""), isNew = String(newEndpoint || "");
+    if (!old || !/^https:\/\//i.test(isNew) || isNew.length > 2000) return { ok: false, reason: require(`${__hooks}/pinn-messages.js`).msg("srv.pushBadEndpoint") };
+    if (old === isNew) return { ok: true };
     let rec = null;
-    try { rec = $app.findFirstRecordByFilter(PUSH_ABOS, "endpoint = {:e}", { e: alt }); } catch (e) { rec = null; }
-    if (!rec) return { ok: false, grund: "Altes Gerät unbekannt." };
+    try { rec = $app.findFirstRecordByFilter(PUSH_SUBSCRIPTIONS, "endpoint = {:e}", { e: old }); } catch (e) { rec = null; }
+    if (!rec) return { ok: false, reason: "Unknown old device." };
     let existing = null;
-    try { existing = $app.findFirstRecordByFilter(PUSH_ABOS, "endpoint = {:e}", { e: neu }); } catch (e) { existing = null; }
+    try { existing = $app.findFirstRecordByFilter(PUSH_SUBSCRIPTIONS, "endpoint = {:e}", { e: isNew }); } catch (e) { existing = null; }
     if (existing) {
-        if (existing.getString("benutzer") !== rec.getString("benutzer")) {
-            existing.set("benutzer", rec.getString("benutzer"));
+        if (existing.getString("profile") !== rec.getString("profile")) {
+            existing.set("profile", rec.getString("profile"));
             $app.save(existing);
         }
         $app.delete(rec);
     } else {
-        rec.set("endpoint", neu);
+        rec.set("endpoint", isNew);
         $app.save(rec);
     }
-    console.log("[Push] Push-Adresse eines Geräts wurde erneuert.");
+    console.log("[Push] The push address of a device was renewed.");
     return { ok: true };
 }
 
@@ -487,13 +527,15 @@ function engineSupportsPush() {
 //  - a backup copy (VAPID_BACKUP) is kept next to it and restores a damaged key file;
 //  - the key is kept in memory once it was read and checked;
 //  - a newly made key while devices are registered is reported in the error log.
-const VAPID_BACKUP = "/pb_data/pinn_push_vapid.sicherung.json";
-const VAPID_STORE_KEY = "pinnVapidSchluessel";
+const VAPID_BACKUP = "/pb_data/pinn_push_vapid.backup.json";
+// until 2.0.0 the backup was pinn_push_vapid.sicherung.json - still read, never deleted (spare copy)
+const VAPID_BACKUP_FORMER = "/pb_data/pinn_push_vapid.sicherung.json";
+const VAPID_STORE_KEY = "pinnVapidKey";
 function fileExists(path) {
     try { $os.stat(path); return true; } catch (e) { return false; }
 }
 function writeFileSafely(path, text) {
-    const tmp = path + ".neu";
+    const tmp = path + ".new";
     $os.writeFile(tmp, text, 384);
     $os.rename(tmp, path);
 }
@@ -511,7 +553,7 @@ function readVapidFile(path) {
 function writeVapid(v) {
     const text = JSON.stringify(v);
     writeFileSafely(VAPID_FILE, text);
-    try { writeFileSafely(VAPID_BACKUP, text); } catch (e) { console.log("[Push] Sicherung des Schlüssels nicht speicherbar: " + e.message); }
+    try { writeFileSafely(VAPID_BACKUP, text); } catch (e) { console.log("[Push] Backup of the key could not be saved: " + e.message); }
     try { $app.store().set(VAPID_STORE_KEY, text); } catch (e) { /* ignore */ }
 }
 function loadVapid(createIfMissing) {
@@ -532,17 +574,17 @@ function loadVapid(createIfMissing) {
         }
         return v;
     }
-    // 3. backup copy: restores a damaged or missing key file
-    v = readVapidFile(VAPID_BACKUP);
+    // 3. backup copy (or its former name): restores a damaged or missing key file
+    v = readVapidFile(VAPID_BACKUP) || readVapidFile(VAPID_BACKUP_FORMER);
     if (v) {
         try { writeVapid(v); } catch (e) { try { $app.store().set(VAPID_STORE_KEY, JSON.stringify(v)); } catch (e2) { /* ignore */ } }
-        console.log("[Push] Schlüsseldatei aus der Sicherung wiederhergestellt.");
-        plog("warnung", "push", "Push-Schlüssel war nicht lesbar und wurde aus der Sicherung wiederhergestellt – alle Geräte bleiben angemeldet.");
+        console.log("[Push] Key file restored from the backup.");
+        plog("warning", "push", "The push key was not readable and was restored from the backup – all devices stay registered.");
         return v;
     }
     // 4. a file exists but cannot be read: never replace it (that would sign out every device)
-    if (fileExists(VAPID_FILE) || fileExists(VAPID_BACKUP)) {
-        console.log("[Push] Schlüsseldatei vorhanden, aber gerade nicht lesbar - wird nicht ersetzt.");
+    if (fileExists(VAPID_FILE) || fileExists(VAPID_BACKUP) || fileExists(VAPID_BACKUP_FORMER)) {
+        console.log("[Push] Key file exists but cannot be read right now – it is not replaced.");
         return null;
     }
     if (!createIfMissing) return null;
@@ -550,10 +592,10 @@ function loadVapid(createIfMissing) {
     const d = randomScalar(randHex());
     v = { privateHex: hex64(d), publicKey: b64url(publicKeyBytes(d)), subject: "" };
     writeVapid(v);
-    console.log("[Push] Neues VAPID-Schlüsselpaar erzeugt.");
-    let abos = 0;
-    try { abos = $app.findAllRecords(PUSH_ABOS).length; } catch (e) { abos = 0; }
-    if (abos) plog("warnung", "push", "Push: Ein neuer Schlüssel wurde erzeugt, obwohl " + abos + " Gerät(e) angemeldet waren – auf diesen Geräten Benachrichtigungen einmal neu einschalten.");
+    console.log("[Push] New VAPID key pair created.");
+    let subscriptions = 0;
+    try { subscriptions = $app.findAllRecords(PUSH_SUBSCRIPTIONS).length; } catch (e) { subscriptions = 0; }
+    if (subscriptions) plog("warning", "push", "Push: a new key was created although " + subscriptions + " device(s) were registered – switch notifications on again once on these devices.");
     return v;
 }
 // Apple (web.push.apple.com) rejects the wake-up call with "403 BadJwtToken" if the sender (sub)
@@ -589,7 +631,7 @@ function saveVapidSubject(subject) {
     if (!v || v.subject === subject) return;
     v.subject = subject;
     writeVapid(v);
-    console.log("[Push] Absender für Push-Dienste: " + subject);
+    console.log("[Push] Sender for push services: " + subject);
 }
 // Remembers the public address of pinn. from an app request (Origin or proxy header)
 function rememberSubjectFromRequest(e) {
@@ -615,17 +657,17 @@ function vapidSubject(v) {
 
 // Self-test on start: generate/load the key, sign and verify the signature again.
 function selfTest() {
-    if (!engineSupportsPush()) return { ok: false, message: "Die JavaScript-Umgebung von PocketBase unterstützt kein BigInt - Push ist mit dieser PocketBase-Version nicht möglich." };
+    if (!engineSupportsPush()) return { ok: false, message: "The JavaScript engine of PocketBase does not support BigInt – push is not possible with this PocketBase version." };
     try {
         const v = loadVapid(true);
-        if (!v) return { ok: false, message: "VAPID-Schlüsseldatei ist gerade nicht lesbar (" + VAPID_FILE + ") – bitte später erneut versuchen." };
+        if (!v) return { ok: false, message: "The VAPID key file cannot be read right now (" + VAPID_FILE + ") – please try again later." };
         const d = big("0x" + v.privateHex);
         const pubBytes = publicKeyBytes(d);
-        if (b64url(pubBytes) !== v.publicKey) return { ok: false, message: "VAPID-Schlüsseldatei ist beschädigt (" + VAPID_FILE + " löschen, dann wird neu erzeugt)." };
+        if (b64url(pubBytes) !== v.publicKey) return { ok: false, message: "The VAPID key file is damaged (delete " + VAPID_FILE + ", then a new one is created)." };
         const hash = $security.sha256("pinn-push-selbsttest");
         const sig = ecdsaSign(hash, d, randHex);
         const pubPoint = [big("0x" + bytesToHex(pubBytes.slice(1, 33))), big("0x" + bytesToHex(pubBytes.slice(33)))];
-        if (!ecdsaVerify(hash, sig, pubPoint)) return { ok: false, message: "Signatur-Selbsttest fehlgeschlagen." };
+        if (!ecdsaVerify(hash, sig, pubPoint)) return { ok: false, message: "Signature self-test failed." };
         return { ok: true, message: "bereit" };
     } catch (e) {
         return { ok: false, message: "Push-Selbsttest: " + e.message };
@@ -637,7 +679,7 @@ function vapidAuthHeader(endpoint) {
     const aud = m ? m[1] : endpoint;
     const store = $app.store();
     const v = loadVapid(true);
-    if (!v) throw new Error("Push-Schlüssel gerade nicht lesbar");
+    if (!v) throw new Error("Push key cannot be read right now");
     const sub = vapidSubject(v);
     const cacheKey = "pinnVapidJwt:" + aud + "|" + sub + "|" + v.publicKey;
     const nowSec = Math.floor(Date.now() / 1000);
@@ -655,7 +697,7 @@ function vapidAuthHeader(endpoint) {
 }
 
 // Sends a (content-free) wake-up call to a device. The service worker then fetches the actual
-// text itself via /api/pinn/push/abholen - so no payload encryption is needed.
+// text itself via /api/pinn/push/fetch - so no payload encryption is needed.
 function sendWakeup(endpoint, urgency) {
     const res = $http.send({
         url: endpoint,
@@ -678,75 +720,79 @@ function pushServiceName(endpoint) {
     if (/googleapis|fcm/i.test(e)) return "Google";
     if (/mozilla/i.test(e)) return "Mozilla";
     if (/windows|notify\.live/i.test(e)) return "Microsoft";
-    return "Push-Dienst";
+    return "push";
 }
 function describeFailure(endpoint, status, body) {
     let reason = "";
     try { reason = (JSON.parse(body) || {}).reason || ""; } catch (e) { reason = String(body || "").trim(); }
-    let text = pushServiceName(endpoint) + " lehnt ab (Status " + status + (reason ? ", " + reason : "") + ")";
-    if (/BadJwtToken/i.test(reason)) text += " - Absender der Anmeldung wird nicht akzeptiert (aktuell: " + vapidSubject(loadVapid(true)) + ")";
-    else if (/VapidPkHashMismatch|BadWebPushTopic/i.test(reason) || status === 403) text += " - bitte auf dem Gerät deaktivieren und neu aktivieren";
+    let text = pushServiceName(endpoint) + " refuses (status " + status + (reason ? ", " + reason : "") + ")";
+    if (/BadJwtToken/i.test(reason)) text += " – the sender of the registration is not accepted (currently: " + vapidSubject(loadVapid(true)) + ")";
+    else if (/VapidPkHashMismatch|BadWebPushTopic/i.test(reason) || status === 403) text += " – please switch notifications off and on again on the device";
     return text;
 }
 
 // Puts the message into the queue for each device of the profile and wakes the device.
 // Result: { sent, geraete, fehler: [text, ...] }
+// msg: { title, text, url, tag, until? (ms, bell), image?, raw?, notice?, dk?, urgency? } - add-ons not adapted to 2.0 may
+// still send the former keys (titel, bis, bild, roh, hinweis) and former links/tags: pinn-vocab.js pushToNew takes them over.
+// -> { sent, devices, errors }
 function notifyUserDetailed(userId, msg) {
-    const result = { sent: 0, geraete: 0, fehler: [] };
+    const result = { sent: 0, devices: 0, errors: [] };
+    msg = require(`${__hooks}/pinn-vocab.js`).pushToNew(msg || {});
     // Text in the recipient's language and matching the living arrangement (family/flat share) - see pinn-pushtext.js.
     // Applies to the phone and the 🔔 bell; on an error, the German text stays.
-    // msg.roh = true: text typed by a person (chat without end-to-end encryption) - is never translated
-    if (!(msg && msg.roh === true)) {
+    // msg.raw = true: text typed by a person (chat without end-to-end encryption) - is never translated
+    if (!(msg && msg.raw === true)) {
         try { msg = require(`${__hooks}/pinn-pushtext.js`).localize(userId, msg); }
-        catch (e) { console.log("[Push] Übersetzung nicht verfügbar: " + e.message); }
+        catch (e) { console.log("[Push] Translation not available: " + e.message); }
     }
     // Every message additionally appears as a notice under the recipient's 🔔 bell (even without a
-    // registered device). msg.hinweis = false prevents this (e.g. test message).
-    if (msg && msg.hinweis !== false) {
-        try { require(`${__hooks}/pinn-hinweise.js`).pushMirror(userId, msg); }
-        catch (e) { console.log("[Push] Hinweis für die Glocke nicht gespeichert: " + e.message); }
+    // registered device). msg.notice = false prevents this (e.g. test message).
+    if (msg && msg.notice !== false) {
+        try { require(`${__hooks}/pinn-notices.js`).pushMirror(userId, msg); }
+        catch (e) { console.log("[Push] Notice for the bell not saved: " + e.message); }
     }
-    let abos = [];
-    try { abos = $app.findRecordsByFilter(PUSH_ABOS, "benutzer = {:u}", "", 0, 0, { u: userId }); } catch (e) { result.fehler.push("Sammlung \"" + PUSH_ABOS + "\" nicht lesbar: " + e.message); return result; }
-    result.geraete = abos.length;
-    if (!abos.length) return result;
+    let subscriptions = [];
+    try { subscriptions = $app.findRecordsByFilter(PUSH_SUBSCRIPTIONS, "profile = {:u}", "", 0, 0, { u: userId }); } catch (e) { result.errors.push("Collection \"" + PUSH_SUBSCRIPTIONS + "\" not readable: " + e.message); return result; }
+    result.devices = subscriptions.length;
+    if (!subscriptions.length) return result;
     let msgCol = null;
-    try { msgCol = $app.findCollectionByNameOrId(PUSH_NACHRICHTEN); } catch (e) { result.fehler.push("Sammlung \"" + PUSH_NACHRICHTEN + "\" fehlt."); return result; }
-    abos.forEach(abo => {
+    try { msgCol = $app.findCollectionByNameOrId(PUSH_MESSAGES); } catch (e) { result.errors.push("Collection \"" + PUSH_MESSAGES + "\" is missing."); return result; }
+    subscriptions.forEach(subscription => {
         let rec = null;
         try {
             rec = new Record(msgCol);
-            rec.set("abo", abo.id);
-            rec.set("titel", String(msg.titel || "pinn.").slice(0, 200));
+            rec.set("subscription", subscription.id);
+            rec.set("title", String(msg.title || "pinn.").slice(0, 200));
             rec.set("text", String(msg.text || "").slice(0, 1000));
             rec.set("url", String(msg.url || "/").slice(0, 300));
             rec.set("tag", String(msg.tag || "").slice(0, 200));
-            if (msg.bild) { try { rec.set("bild", String(msg.bild).slice(0, 300)); } catch (e4) { /* old installation without the field */ } }
+            if (msg.image) { try { rec.set("image", String(msg.image).slice(0, 300)); } catch (e4) { /* old installation without the field */ } }
             $app.save(rec);
-            const endpoint = abo.getString("endpoint");
+            const endpoint = subscription.getString("endpoint");
             const r = sendWakeup(endpoint, msg.urgency);
             const status = r.status;
             if (status === 404 || status === 410) {
-                console.log("[Push] Gerät abgemeldet (Status " + status + "), Abo wird entfernt.");
-                result.fehler.push("Gerät ist beim " + pushServiceName(endpoint) + "-Dienst nicht mehr angemeldet - bitte neu aktivieren");
-                $app.delete(abo);
+                console.log("[Push] Device unregistered (status " + status + "), subscription is removed.");
+                result.errors.push("The device is no longer registered with the " + pushServiceName(endpoint) + " service – please switch notifications on again");
+                $app.delete(subscription);
                 try { $app.delete(rec); } catch (e2) { /* ignore */ }
                 // The device's session no longer points to the dead address (otherwise the nightly clean-up
                 // could take the new address of the same device for a leftover and remove it)
-                try { require(`${__hooks}/pinn-sitzungen.js`).vergissPush(endpoint); } catch (e2) { /* ignore */ }
+                try { require(`${__hooks}/pinn-sessions.js`).forgetPush(endpoint); } catch (e2) { /* ignore */ }
             } else if (status < 200 || status >= 300) {
                 const text = describeFailure(endpoint, status, r.body);
-                console.log("[Push] Versand fehlgeschlagen: " + text + " | Antwort: " + r.body);
-                plog("fehler", "push", "Push-Versand fehlgeschlagen: " + text, { benutzer: userId, details: r.body });
-                result.fehler.push(text);
+                console.log("[Push] Sending failed: " + text + " | Answer: " + r.body);
+                plog("error", "push", "Sending a push failed: " + text, { user: userId, details: r.body });
+                result.errors.push(text);
                 try { $app.delete(rec); } catch (e2) { /* ignore */ }
             } else {
                 result.sent++;
             }
         } catch (e) {
-            console.log("[Push] Fehler beim Versand: " + e.message);
-            plog("fehler", "push", "Push-Dienst nicht erreichbar: " + e.message, { benutzer: userId });
-            result.fehler.push("Server erreicht den Push-Dienst nicht: " + e.message);
+            console.log("[Push] Error while sending: " + e.message);
+            plog("error", "push", "Push service not reachable: " + e.message, { user: userId });
+            result.errors.push("The server cannot reach the push service: " + e.message);
             if (rec) { try { $app.delete(rec); } catch (e3) { /* ignore */ } }
         }
     });
@@ -764,21 +810,21 @@ function notifyUser(userId, msg) {
 const STALE_MS = 6 * HOUR_MS;
 function pbDate(ms) { return new Date(ms).toISOString().replace("T", " "); }
 function takeMessage(endpoint) {
-    let abo = null;
-    try { abo = $app.findFirstRecordByFilter(PUSH_ABOS, "endpoint = {:e}", { e: String(endpoint || "") }); } catch (e) { return null; }
+    let subscription = null;
+    try { subscription = $app.findFirstRecordByFilter(PUSH_SUBSCRIPTIONS, "endpoint = {:e}", { e: String(endpoint || "") }); } catch (e) { return null; }
     // Discard outdated messages of this device
     try {
-        $app.findRecordsByFilter(PUSH_NACHRICHTEN, "abo = {:a} && created < {:c}", "", 200, 0, { a: abo.id, c: pbDate(Date.now() - STALE_MS) })
+        $app.findRecordsByFilter(PUSH_MESSAGES, "subscription = {:a} && created < {:c}", "", 200, 0, { a: subscription.id, c: pbDate(Date.now() - STALE_MS) })
             .forEach(r => { try { $app.delete(r); } catch (e) { /* ignore */ } });
     } catch (e) { /* ignore */ }
     let recs = [];
-    try { recs = $app.findRecordsByFilter(PUSH_NACHRICHTEN, "abo = {:a}", "-created", 1, 0, { a: abo.id }); } catch (e) { recs = []; }
+    try { recs = $app.findRecordsByFilter(PUSH_MESSAGES, "subscription = {:a}", "-created", 1, 0, { a: subscription.id }); } catch (e) { recs = []; }
     if (!recs.length) return null;
     const r = recs[0];
-    const out = { titel: r.getString("titel"), text: r.getString("text"), url: r.getString("url") || "/", tag: r.getString("tag") };
+    const out = { title: r.getString("title"), text: r.getString("text"), url: r.getString("url") || "/", tag: r.getString("tag") };
     let picture = "";
-    try { picture = r.getString("bild"); } catch (e) { picture = ""; }
-    if (picture) out.bild = picture;
+    try { picture = r.getString("image"); } catch (e) { picture = ""; }
+    if (picture) { out.image = picture; out.bild = picture; }   // "bild" for service workers before 2.0.0
     try { $app.delete(r); } catch (e) { /* ignore */ }
     return out;
 }
@@ -795,30 +841,30 @@ function openTaskCountsForFamily(familyId, members) {
     const list = Array.isArray(members) ? members : [];
     list.forEach(m => { if (m && m.id) out[m.id] = 0; });
     if (!familyId || !list.length) return out;
-    const nowWall = utcToWall(Date.now(), zeitModul().clockOfFamily(familyId));
+    const nowWall = utcToWall(Date.now(), timeModule().clockOfFamily(familyId));
     const today = wallIsoDate(nowWall), hm = wallHHMM(nowWall);
     let recs = [];
     try {
-        recs = $app.findRecordsByFilter("aufgaben", "familie = {:f} && erledigt = false && faellig != '' && faellig <= {:d}", "", 0, 0, { f: familyId, d: today });
+        recs = $app.findRecordsByFilter("tasks", "family = {:f} && done = false && due != '' && due <= {:d}", "", 0, 0, { f: familyId, d: today });
     } catch (e) { return out; }
     recs.forEach(r => {
-        const due = r.getString("faellig").slice(0, 10);
+        const due = r.getString("due").slice(0, 10);
         if (!due || due > today) return;
-        const von = r.getString("von");
-        if (due === today && von && von > hm) return;
-        const assign = assigneesFromText(r.getString("notizen"), list);
+        const from = r.getString("time_from");
+        if (due === today && from && from > hm) return;
+        const assign = assigneesFromText(r.getString("notes"), list);
         assign.memberIds.forEach(id => { if (Object.prototype.hasOwnProperty.call(out, id)) out[id]++; });
     });
     return out;
 }
 function openTaskCountForUser(userRec) {
     if (!userRec) return 0;
-    const familyId = userRec.getString("familie");
-    const memberId = userRec.getString("mitglied");
+    const familyId = userRec.getString("family");
+    const memberId = userRec.getString("member");
     if (!familyId || !memberId) return 0;
     let members = [];
     try {
-        const data = require(`${__hooks}/pinn-benutzer.js`).loadFamilyDataFor(familyId) || {};
+        const data = require(`${__hooks}/pinn-users.js`).loadFamilyDataFor(familyId) || {};
         members = data.members || [];
     } catch (e) { members = []; }
     if (!members.length) return 0;
@@ -827,8 +873,8 @@ function openTaskCountForUser(userRec) {
 // Number for the device with this push address; null if unknown (then the worker leaves it as it is)
 function badgeForEndpoint(endpoint) {
     try {
-        const abo = $app.findFirstRecordByFilter(PUSH_ABOS, "endpoint = {:e}", { e: String(endpoint || "") });
-        const userId = abo.getString("benutzer");
+        const subscription = $app.findFirstRecordByFilter(PUSH_SUBSCRIPTIONS, "endpoint = {:e}", { e: String(endpoint || "") });
+        const userId = subscription.getString("profile");
         if (!userId) return null;
         const user = $app.findRecordById(PINN_USERS_P, userId);
         return openTaskCountForUser(user);
@@ -839,45 +885,50 @@ function badgeForEndpoint(endpoint) {
 
 function cleanupOldMessages() {
     try {
-        const old = $app.findRecordsByFilter(PUSH_NACHRICHTEN, "created < {:c}", "", 200, 0, { c: pbDate(Date.now() - STALE_MS) });
+        const old = $app.findRecordsByFilter(PUSH_MESSAGES, "created < {:c}", "", 200, 0, { c: pbDate(Date.now() - STALE_MS) });
         old.forEach(r => { try { $app.delete(r); } catch (e) { /* ignore */ } });
     } catch (e) { /* ignore */ }
 }
 
 // =============================================================================================
-// Personal settings
+// Personal settings (field push_settings; English keys since 2.0.0 – the former key in brackets is read as well,
+// a former route address gets the former keys, readSettings() offers them to add-ons not adapted to 2.0)
 // =============================================================================================
-// alleErledigt: notice when someone (not a child) has completed all tasks that are due so far
-// kindAufgabe:  notice when a child has completed a task (kids' page or task list)
-// tagesHaushalt: include household tasks (rotation/cleaning plan) in the daily overview (default: yes)
-// kindAlle:     notice when a child has completed all tasks
-// animation:    celebration animation in the app when you have completed all tasks yourself (no push)
-// pwAlle:       pinboard - new note for the whole family
-// pwMich:       pinboard - notes to me, thank-yous to me and important notes
-// pwAntworten:  pinboard - replies, reactions and votes on my notes
-// pwErinnerung: pinboard - reminders attached to a note
-// vorrat:       pantry - items expire soon (best-before date, pinn-vorrat.js)
-// muell:        waste collection - reminder on the day before at the time muellZeit (waste calendar, since 1.31)
-const DEFAULT_SETTINGS = { termine: true, vorlauf: 30, ohneZuweisung: true, tagesuebersicht: true, uhrzeit: "07:00", tagesHaushalt: true, zuweisungen: true, alleErledigt: true, kindAufgabe: true, kindAlle: true, animation: true, pwAlle: true, pwMich: true, pwAntworten: true, pwErinnerung: true, chat: true, vorrat: true, muell: true, muellZeit: "18:00", updates: true };
-const BOOL_SETTINGS = ["termine", "ohneZuweisung", "tagesuebersicht", "tagesHaushalt", "zuweisungen", "alleErledigt", "kindAufgabe", "kindAlle", "animation", "pwAlle", "pwMich", "pwAntworten", "pwErinnerung", "chat", "vorrat", "muell", "updates"];
+// events (termine):           reminders of events, lead (vorlauf) minutes before
+// unassigned (ohneZuweisung): also events without an assignment
+// dailySummary (tagesuebersicht): daily overview at summaryTime (uhrzeit)
+// dailyHousehold (tagesHaushalt): include household tasks (rotation/cleaning plan) in the daily overview (default: yes)
+// assignments (zuweisungen):  notice when someone assigns you a task
+// allDone (alleErledigt):     notice when someone (not a child) has completed all tasks that are due so far
+// kidTask (kindAufgabe):      notice when a child has completed a task (kids' page or task list)
+// kidAllDone (kindAlle):      notice when a child has completed all tasks
+// animation:                  celebration animation in the app when you have completed all tasks yourself (no push)
+// boardAll (pwAlle):          pinboard - new note for the whole family
+// boardMe (pwMich):           pinboard - notes to me, thank-yous to me and important notes
+// boardReplies (pwAntworten): pinboard - replies, reactions and votes on my notes
+// boardReminder (pwErinnerung): pinboard - reminders attached to a note
+// pantry (vorrat):            pantry - items expire soon (best-before date, pinn-pantry.js)
+// waste (muell):              waste collection - reminder on the day before at wasteTime (muellZeit) (waste calendar, since 1.31)
+const DEFAULT_SETTINGS = { events: true, lead: 30, unassigned: true, dailySummary: true, summaryTime: "07:00", dailyHousehold: true, assignments: true, allDone: true, kidTask: true, kidAllDone: true, animation: true, boardAll: true, boardMe: true, boardReplies: true, boardReminder: true, chat: true, pantry: true, waste: true, wasteTime: "18:00", updates: true };
+const BOOL_SETTINGS = ["events", "unassigned", "dailySummary", "dailyHousehold", "assignments", "allDone", "kidTask", "kidAllDone", "animation", "boardAll", "boardMe", "boardReplies", "boardReminder", "chat", "pantry", "waste", "updates"];
 function normalizeSettings(raw) {
-    const s = Object.assign({}, DEFAULT_SETTINGS, (raw && typeof raw === "object") ? raw : {});
-    const lead = parseInt(s.vorlauf, 10);
-    s.vorlauf = [5, 10, 15, 30, 60, 120, 1440].indexOf(lead) !== -1 ? lead : DEFAULT_SETTINGS.vorlauf;
-    s.uhrzeit = /^([01]\d|2[0-3]):[0-5]\d$/.test(String(s.uhrzeit)) ? String(s.uhrzeit) : DEFAULT_SETTINGS.uhrzeit;
-    s.muellZeit = /^([01]\d|2[0-3]):[0-5]\d$/.test(String(s.muellZeit)) ? String(s.muellZeit) : DEFAULT_SETTINGS.muellZeit;
+    const src = require(`${__hooks}/pinn-former.js`).toNew("push", (raw && typeof raw === "object" && !Array.isArray(raw)) ? raw : {});
+    const s = Object.assign({}, DEFAULT_SETTINGS, src);
+    const lead = parseInt(s.lead, 10);
+    s.lead = [5, 10, 15, 30, 60, 120, 1440].indexOf(lead) !== -1 ? lead : DEFAULT_SETTINGS.lead;
+    s.summaryTime = /^([01]\d|2[0-3]):[0-5]\d$/.test(String(s.summaryTime)) ? String(s.summaryTime) : DEFAULT_SETTINGS.summaryTime;
+    s.wasteTime = /^([01]\d|2[0-3]):[0-5]\d$/.test(String(s.wasteTime)) ? String(s.wasteTime) : DEFAULT_SETTINGS.wasteTime;
     BOOL_SETTINGS.forEach(k => { s[k] = !!s[k]; });
-    return {
-        termine: s.termine, vorlauf: s.vorlauf, ohneZuweisung: s.ohneZuweisung, tagesuebersicht: s.tagesuebersicht, uhrzeit: s.uhrzeit, tagesHaushalt: s.tagesHaushalt, zuweisungen: s.zuweisungen,
-        alleErledigt: s.alleErledigt, kindAufgabe: s.kindAufgabe, kindAlle: s.kindAlle, animation: s.animation,
-        pwAlle: s.pwAlle, pwMich: s.pwMich, pwAntworten: s.pwAntworten, pwErinnerung: s.pwErinnerung, chat: s.chat,
-        vorrat: s.vorrat, muell: s.muell, muellZeit: s.muellZeit, updates: s.updates,
-    };
+    const out = {};
+    Object.keys(DEFAULT_SETTINGS).forEach(k => { out[k] = s[k]; });
+    return out;
 }
 function readSettings(userRec) {
     const calendarSync = require(`${__hooks}/calendar-sync.js`);
-    return normalizeSettings(calendarSync.parseRecordData(userRec.get("push_einstellungen")));
+    return require(`${__hooks}/pinn-former.js`).withFormer("push", normalizeSettings(calendarSync.parseRecordData(userRec.get("push_settings"))));
 }
+// The settings with the former keys (answers through a former address; kept for add-ons)
+function settingsForApp(settings) { return require(`${__hooks}/pinn-former.js`).toFormer("push", settings || {}); }
 
 // =============================================================================================
 // Familie: Mitglieder <-> Profile
@@ -887,16 +938,16 @@ function memberLabelServer(m) { return (m.displayMode === "role" && m.role) ? m.
 // Members and profiles of ONE family including their calendar settings (selection, tasks
 // calendar). Credentials are not needed here and are therefore not decrypted either.
 function loadPeople(familyId) {
-    const lib = require(`${__hooks}/pinn-benutzer.js`);
+    const lib = require(`${__hooks}/pinn-users.js`);
     const data = familyId ? (lib.loadFamilyDataFor(familyId) || {}) : {};
     const config = (data.appleCalendar && typeof data.appleCalendar === "object") ? data.appleCalendar : {};
     const members = data.members || [];
     let users = [];
     if (familyId) {
-        try { users = $app.findRecordsByFilter(PINN_USERS_P, "familie = {:f}", "", 0, 0, { f: familyId }); } catch (e) { users = []; }
+        try { users = $app.findRecordsByFilter(PINN_USERS_P, "family = {:f}", "", 0, 0, { f: familyId }); } catch (e) { users = []; }
     }
     const people = users.map(u => {
-        const mid = u.getString("mitglied");
+        const mid = u.getString("member");
         const m = mid ? members.find(x => x.id === mid) : null;
         return {
             userId: u.id,
@@ -908,10 +959,10 @@ function loadPeople(familyId) {
     return { familyId: familyId || "", data: data, config: config, members: members, people: people };
 }
 
-// Reads the assignment line ("Zugewiesen: ..." in any language, table in pinn-textkern.js since 1.185.1).
+// Reads the assignment line ("Zugewiesen: ..." in any language, table in pinn-textcore.js since 1.185.1).
 // Result: { line: bool, all: bool, memberIds: [] }
 function assigneesFromText(text, members) {
-    const a = require(`${__hooks}/pinn-textkern.js`).assign.parse(text);
+    const a = require(`${__hooks}/pinn-textcore.js`).assign.parse(text);
     if (!a.found) return { line: false, all: false, memberIds: [] };
     const names = a.names;
     if (a.all) return { line: true, all: true, memberIds: members.map(m => m.id) };
@@ -919,7 +970,7 @@ function assigneesFromText(text, members) {
     return { line: true, all: false, memberIds: ids };
 }
 function isRelevantFor(person, assign) {
-    if (!assign.line) return person.settings.ohneZuweisung;
+    if (!assign.line) return person.settings.unassigned;
     if (assign.all) return true;
     return !!person.memberId && assign.memberIds.indexOf(person.memberId) !== -1;
 }
@@ -938,14 +989,14 @@ const DONE_PREFIX = "\u2705 ";
 // Events from the calendar file of ONE family
 function loadCalendarEvents(familyId) {
     const calendarSync = require(`${__hooks}/calendar-sync.js`);
-    const path = calendarSync.kalenderPfad(familyId);
+    const path = calendarSync.calendarPath(familyId);
     if (!path) return [];
     let text = "";
     try { text = readTextFile(path); } catch (e) { text = ""; }
     // The family's own calendars (shared and private - private ones only for their profile, X-PINN-OWNER)
-    try { text += "\n" + require(`${__hooks}/pinn-kalender.js`).icsAllForFamily(familyId); } catch (e) { /* does not exist */ }
+    try { text += "\n" + require(`${__hooks}/pinn-calendars.js`).icsAllForFamily(familyId); } catch (e) { /* does not exist */ }
     // times with "Z" are converted to the wall clock of the family
-    parseClock = zeitModul().clockOfFamily(familyId);
+    parseClock = timeModule().clockOfFamily(familyId);
     const events = parseIcsEvents(text).filter(ev => ev.status !== "CANCELLED");
     // Individually edited events of a series (RECURRENCE-ID) replace the series event
     const overrides = {};
@@ -960,19 +1011,19 @@ function loadCalendarEvents(familyId) {
     return events;
 }
 
-const WEEKDAY_SHORT = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
-function fmtWallDate(wall) {
+// Push texts are written in English (since 2.0.0); pinn-pushtext.js rewrites them for every recipient
+function pushText(key, vals) { return require(`${__hooks}/pinn-pushtext.js`).text(key, vals); }
+function joinNames(list) { return require(`${__hooks}/pinn-pushtext.js`).names(list); }
+const WEEKDAY_KEYS = ["push.wd.sun", "push.wd.mon", "push.wd.tue", "push.wd.wed", "push.wd.thu", "push.wd.fri", "push.wd.sat"];
+function fmtWallDate(wall, time) {
     const d = new Date(wall);
-    return WEEKDAY_SHORT[d.getUTCDay()] + ", " + pad2(d.getUTCDate()) + "." + pad2(d.getUTCMonth() + 1) + ".";
-}
-function joinNames(list) {
-    if (list.length <= 1) return list.join("");
-    return list.slice(0, -1).join(", ") + " und " + list[list.length - 1];
+    const vals = { wd: pushText(WEEKDAY_KEYS[d.getUTCDay()]), d: d.getUTCDate(), m: d.getUTCMonth() + 1, time: time || "" };
+    return pushText(time ? "push.date.weekdayTime" : "push.date.weekday", vals);
 }
 function leadText(min) {
-    if (min >= 1440) return "Morgen";
-    if (min >= 60) return "In " + (min / 60) + (min === 60 ? " Stunde" : " Stunden");
-    return "In " + min + " Minuten";
+    if (min >= 1440) return pushText("push.word.tomorrowCap");
+    if (min >= 60) return pushText("push.inHours", { n: min / 60 });
+    return pushText("push.inMinutes", { n: min });
 }
 
 // =============================================================================================
@@ -988,13 +1039,12 @@ function runPushCron() {
     try { last = store.get(WINDOW_KEY); } catch (e) { last = null; }
     if (typeof last !== "number") {
         // Cache empty (e.g. after a restart) -> use the backed-up time window
-        const win = readJsonFile(WINDOW_FILE);
-        last = win && typeof win.bis === "number" ? win.bis : null;
+        last = windowUntil(readJsonFile(WINDOW_FILE));
     }
     if (typeof last !== "number" || last < now - 30 * 60000 || last > now + 10 * 60000) last = now - HALF_STEP;
     const until = now + HALF_STEP;
     try { store.set(WINDOW_KEY, until); } catch (e) { /* ignore */ }
-    writeJsonFile(WINDOW_FILE, { bis: until });
+    writeJsonFile(WINDOW_FILE, { until: until });
     if (until <= last) return;
 
     cleanupOldMessages();
@@ -1002,7 +1052,7 @@ function runPushCron() {
 
     let subscribed = {};
     try {
-        $app.findAllRecords(PUSH_ABOS).forEach(a => { subscribed[a.getString("benutzer")] = true; });
+        $app.findAllRecords(PUSH_SUBSCRIPTIONS).forEach(a => { subscribed[a.getString("profile")] = true; });
     } catch (e) { return; }
     const subscribedIds = Object.keys(subscribed);
     if (!subscribedIds.length) return;
@@ -1011,7 +1061,7 @@ function runPushCron() {
     const families = {};
     subscribedIds.forEach(id => {
         try {
-            const fam = $app.findRecordById(PINN_USERS_P, id).getString("familie");
+            const fam = $app.findRecordById(PINN_USERS_P, id).getString("family");
             if (fam) families[fam] = true;
         } catch (e) { /* profile deleted */ }
     });
@@ -1019,7 +1069,7 @@ function runPushCron() {
     if (!familyIds.length) return;
 
     const status = loadPushStatus();
-    status.tagesuebersicht = status.tagesuebersicht || {};
+    status.dailySummary = status.dailySummary || {};
     let statusChanged = false;
 
     familyIds.forEach(familyId => {
@@ -1030,8 +1080,8 @@ function runPushCron() {
             const events = loadCalendarEvents(familyId); // each family has its own calendar file
             if (runFamilyReminders(ctx, people, events, last, until, now, status)) statusChanged = true;
         } catch (e) {
-            console.log("[Push] Fehler bei einer Familie: " + e.message);
-            plog("fehler", "push", "Erinnerungen konnten nicht geprüft werden: " + e.message, { familie: familyId });
+            console.log("[Push] Error in one family: " + e.message);
+            plog("error", "push", "Reminders could not be checked: " + e.message, { family: familyId });
         }
     });
     if (statusChanged) savePushStatus(status);
@@ -1043,12 +1093,12 @@ function runFamilyReminders(ctx, people, events, last, until, now, status) {
     const taskCal = ctx.config.taskCalendarName || "";
 
     // --- Event reminders ---
-    const reminderPeople = people.filter(p => p.settings.termine);
+    const reminderPeople = people.filter(p => p.settings.events);
     if (reminderPeople.length && events.length) try {
         // every person on the own clock: a floating time such as 10:00 means 10:00 where the person is
         reminderPeople.forEach(p => {
-            const clk = zeitModul().clockOfUser(p.userId, ctx.familyId);
-            const lead = p.settings.vorlauf * 60000;
+            const clk = timeModule().clockOfUser(p.userId, ctx.familyId);
+            const lead = p.settings.lead * 60000;
             const fromWall = utcToWall(last, clk) - HALF_STEP;
             const toWall = utcToWall(until + lead, clk) + HALF_STEP;
             events.forEach(ev => {
@@ -1062,23 +1112,23 @@ function runFamilyReminders(ctx, people, events, last, until, now, status) {
                     const fireAt = startUtc - lead;
                     if (fireAt <= last || fireAt > until) return;
                     const others = otherNames(p, assign, ctx.members);
-                    const parts = [leadText(p.settings.vorlauf) + (p.settings.vorlauf >= 1440 ? ", " + fmtWallDate(w) : "")];
+                    const parts = [p.settings.lead >= 1440 ? pushText("push.tomorrowComma", { when: fmtWallDate(w) }) : leadText(p.settings.lead)];
                     if (ev.location) parts.push(ev.location);
-                    if (others.length) parts.push("mit " + joinNames(others));
+                    if (others.length) parts.push(pushText("push.event.with", { names: joinNames(others) }));
                     notifyUser(p.userId, {
-                        titel: ev.title + " um " + wallHHMM(w),
+                        title: pushText("push.event.at", { title: ev.title, time: wallHHMM(w) }),
                         text: parts.join(" · "),
-                        url: "/?termin=" + wallIsoDate(w),
-                        tag: "termin-" + (ev.uid || ev.title) + "-" + w,
+                        url: "/?event=" + wallIsoDate(w),
+                        tag: "event-" + (ev.uid || ev.title) + "-" + w,
                         urgency: "high",
-                        bis: startUtc + HOUR_MS, // in the bell only until one hour after the start
+                        until: startUtc + HOUR_MS, // in the bell only until one hour after the start
                     });
                 });
             });
         });
     } catch (e) {
-        console.log("[Push] Terminerinnerungen fehlgeschlagen: " + e.message);
-        plog("fehler", "push", "Terminerinnerungen fehlgeschlagen: " + e.message, { familie: ctx && ctx.familyId ? ctx.familyId : "" });
+        console.log("[Push] Event reminders failed: " + e.message);
+        plog("error", "push", "Event reminders failed: " + e.message, { family: ctx && ctx.familyId ? ctx.familyId : "" });
     }
 
     // --- Daily overview ---
@@ -1087,73 +1137,73 @@ function runFamilyReminders(ctx, people, events, last, until, now, status) {
     // Which day has already been sent is stored in pb_data/pinn_push_status.json.
     let changed = false;
     try {
-        people.filter(p => p.settings.tagesuebersicht).forEach(p => {
-            const clk = zeitModul().clockOfUser(p.userId, ctx.familyId);   // clock of this profile
+        people.filter(p => p.settings.dailySummary).forEach(p => {
+            const clk = timeModule().clockOfUser(p.userId, ctx.familyId);   // clock of this profile
             const nowWall = utcToWall(now, clk);
             const todayIso = wallIsoDate(nowWall);
             const tp = todayIso.split("-");
             const dayWall = Date.UTC(+tp[0], +tp[1] - 1, +tp[2]);
-            if (status.tagesuebersicht[p.userId] === todayIso) return;
-            const hm = p.settings.uhrzeit.split(":");
+            if (status.dailySummary[p.userId] === todayIso) return;
+            const hm = p.settings.summaryTime.split(":");
             const fireWall = dayWall + (+hm[0]) * HOUR_MS + (+hm[1]) * MIN_MS;
             if (nowWall + HALF_STEP < fireWall) return;      // not yet time
             if (nowWall - fireWall > 3 * HOUR_MS) return;     // too long ago -> again tomorrow
             const msg = buildDigest(p, ctx, events, taskCal, dayWall, +hm[0], clk);
             const r = notifyUserDetailed(p.userId, msg);
-            if (r.sent > 0 || !r.geraete) {
-                status.tagesuebersicht[p.userId] = todayIso;
+            if (r.sent > 0 || !r.devices) {
+                status.dailySummary[p.userId] = todayIso;
                 changed = true;
-                console.log("[Push] Tagesübersicht für " + p.name + " an " + r.sent + " Gerät(e) gesendet.");
+                console.log("[Push] Daily overview for " + p.name + " sent to " + r.sent + " device(s).");
             } else {
-                console.log("[Push] Tagesübersicht für " + p.name + " nicht zugestellt: " + r.fehler.join(" | "));
-                plog("warnung", "push", "Tagesübersicht für „" + p.name + "“ nicht zugestellt: " + r.fehler.filter((x, i, a) => a.indexOf(x) === i).join(" | "), { benutzer: p.userId });
+                console.log("[Push] Daily overview for " + p.name + " not delivered: " + r.errors.join(" | "));
+                plog("warning", "push", "Daily overview for “" + p.name + "” not delivered: " + r.errors.filter((x, i, a) => a.indexOf(x) === i).join(" | "), { user: p.userId });
             }
         });
     } catch (e) {
-        console.log("[Push] Tagesübersicht fehlgeschlagen: " + e.message);
-        plog("fehler", "push", "Tagesübersicht fehlgeschlagen: " + e.message, { familie: ctx && ctx.familyId ? ctx.familyId : "" });
+        console.log("[Push] Daily overview failed: " + e.message);
+        plog("error", "push", "Daily overview failed: " + e.message, { family: ctx && ctx.familyId ? ctx.familyId : "" });
     }
     // --- Extra reminder for tasks (since 1.57) ---
     try {
         if (runTaskReminders(ctx, people, now, status)) changed = true;
     } catch (e) {
-        console.log("[Push] Aufgaben-Erinnerung fehlgeschlagen: " + e.message);
-        plog("fehler", "push", "Aufgaben-Erinnerung fehlgeschlagen: " + e.message, { familie: ctx && ctx.familyId ? ctx.familyId : "" });
+        console.log("[Push] Task reminder failed: " + e.message);
+        plog("error", "push", "Task reminder failed: " + e.message, { family: ctx && ctx.familyId ? ctx.familyId : "" });
     }
     // --- Waste collection on the day before ---
     try {
-        if (runMuellReminder(ctx, people, now, status)) changed = true;
+        if (runWasteReminder(ctx, people, now, status)) changed = true;
     } catch (e) {
-        console.log("[Push] Müll-Erinnerung fehlgeschlagen: " + e.message);
-        plog("fehler", "push", "Müll-Erinnerung fehlgeschlagen: " + e.message, { familie: ctx && ctx.familyId ? ctx.familyId : "" });
+        console.log("[Push] Waste reminder failed: " + e.message);
+        plog("error", "push", "Waste reminder failed: " + e.message, { family: ctx && ctx.familyId ? ctx.familyId : "" });
     }
     return changed;
 }
 
 // Extra reminder (since 1.57): open tasks with a time in the field "erinnerung" that are due today.
 // Recipients: the assigned ones; for "All" or without assignment all adults (children only if they are
-// explicitly assigned). Once per task, profile and day (status.aufgabenErinnerung);
+// explicitly assigned). Once per task, profile and day (status.taskReminder);
 // made up for up to 3 hours, e.g. after a restart.
 function runTaskReminders(ctx, people, now, status) {
     if (!people.length) return false;
-    const st = status.aufgabenErinnerung = status.aufgabenErinnerung || {};
+    const st = status.taskReminder = status.taskReminder || {};
     let changed = false;
     // entries keep the local date of the profile; anything older than three days is dropped
     const cutoff = new Date(now - 3 * DAY_MS).toISOString().slice(0, 10);
     Object.keys(st).forEach(k => { if (typeof st[k] !== "string" || st[k] < cutoff) { delete st[k]; changed = true; } });
     const lists = {};   // local date -> tasks with a reminder due that day (profiles in other time zones have another date)
     people.forEach(p => {
-        const clk = zeitModul().clockOfUser(p.userId, ctx.familyId);   // clock of this profile
+        const clk = timeModule().clockOfUser(p.userId, ctx.familyId);   // clock of this profile
         const nowWall = utcToWall(now, clk);
         const todayIso = wallIsoDate(nowWall);
         const tp = todayIso.split("-");
         const dayWall = Date.UTC(+tp[0], +tp[1] - 1, +tp[2]);
-        if (!lists[todayIso]) lists[todayIso] = require(`${__hooks}/pinn-aufgaben.js`).remindersDue(ctx.familyId, todayIso);
+        if (!lists[todayIso]) lists[todayIso] = require(`${__hooks}/pinn-tasks.js`).remindersDue(ctx.familyId, todayIso);
         lists[todayIso].forEach(t => {
-            const hm = t.erinnerung.split(":");
+            const hm = t.reminder.split(":");
             const fireWall = dayWall + (+hm[0]) * HOUR_MS + (+hm[1]) * MIN_MS;
             if (nowWall + HALF_STEP < fireWall || nowWall - fireWall > 3 * HOUR_MS) return;
-            const assign = assigneesFromText(t.notizen, ctx.members);
+            const assign = assigneesFromText(t.notes, ctx.members);
             const explicit = assign.line && !assign.all;
             const key = t.id + "|" + p.userId;
             if (st[key] === todayIso) return;
@@ -1162,14 +1212,14 @@ function runTaskReminders(ctx, people, now, status) {
             const mine = explicit && !!p.memberId && assign.memberIds.indexOf(p.memberId) !== -1;
             if (explicit ? !mine : isChild) { st[key] = todayIso; changed = true; return; }
             const r = notifyUserDetailed(p.userId, {
-                titel: "🔔 " + t.titel,
-                text: mine ? "Heute fällig – du bist dran." : "Heute fällig.",
-                url: "/?aufgabe=" + encodeURIComponent(t.id),
-                tag: "aufgabe-erinnerung-" + t.id,
-                bis: wallToUtc(dayWall + DAY_MS, clk),
+                title: "🔔 " + t.title,
+                text: pushText(mine ? "push.task.dueYourTurn" : "push.task.due"),
+                url: "/?task=" + encodeURIComponent(t.id),
+                tag: "task-reminder-" + t.id,
+                until: wallToUtc(dayWall + DAY_MS, clk),
             });
-            if (r.sent > 0 || !r.geraete) { st[key] = todayIso; changed = true; }
-            else plog("warnung", "push", "Aufgaben-Erinnerung für „" + p.name + "“ nicht zugestellt: " + r.fehler.filter((x, i, a) => a.indexOf(x) === i).join(" | "), { benutzer: p.userId });
+            if (r.sent > 0 || !r.devices) { st[key] = todayIso; changed = true; }
+            else plog("warning", "push", "Task reminder for “" + p.name + "” not delivered: " + r.errors.filter((x, i, a) => a.indexOf(x) === i).join(" | "), { user: p.userId });
         });
     });
     return changed;
@@ -1177,61 +1227,61 @@ function runTaskReminders(ctx, people, now, status) {
 
 // Reminder on the day before the waste collection at the own time (setting muellZeit). Adults always
 // get it (if switched on), children only if it is their turn to take it out. Once per profile and day
-// (status.muell); made up for up to 3 hours. If nothing is due tomorrow, the day counts as done.
-function runMuellReminder(ctx, people, now, status) {
-    const list = people.filter(p => p.settings.muell);
+// (status.waste); made up for up to 3 hours. If nothing is due tomorrow, the day counts as done.
+function runWasteReminder(ctx, people, now, status) {
+    const list = people.filter(p => p.settings.waste);
     if (!list.length) return false;
-    status.muell = status.muell || {};
+    status.waste = status.waste || {};
     const own = {};   // per profile: its clock and local date
     const due = list.filter(p => {
-        const clk = zeitModul().clockOfUser(p.userId, ctx.familyId);
+        const clk = timeModule().clockOfUser(p.userId, ctx.familyId);
         const nowWall = utcToWall(now, clk);
         const todayIso = wallIsoDate(nowWall);
         const tp = todayIso.split("-");
         const dayWall = Date.UTC(+tp[0], +tp[1] - 1, +tp[2]);
         own[p.userId] = { clk: clk, todayIso: todayIso };
-        if (status.muell[p.userId] === todayIso) return false;
-        const hm = p.settings.muellZeit.split(":");
+        if (status.waste[p.userId] === todayIso) return false;
+        const hm = p.settings.wasteTime.split(":");
         const fireWall = dayWall + (+hm[0]) * HOUR_MS + (+hm[1]) * MIN_MS;
         return nowWall + HALF_STEP >= fireWall && nowWall - fireWall <= 3 * HOUR_MS;
     });
     if (!due.length) return false;
-    const info = require(`${__hooks}/pinn-aufgaben.js`).muellInfo(ctx.familyId, ctx.data);
+    const info = require(`${__hooks}/pinn-tasks.js`).wasteInfo(ctx.familyId, ctx.data);
     let changed = false;
     due.forEach(p => {
         const todayIso = own[p.userId].todayIso;
-        if (!info.namen.length) { status.muell[p.userId] = todayIso; changed = true; return; }
+        if (!info.names.length) { status.waste[p.userId] = todayIso; changed = true; return; }
         const member = p.memberId ? ctx.members.find(m => m.id === p.memberId) : null;
         const isChild = !!(member && (isChildMember(member) || member.childLock));
         // Whose turn is it? (open waste tasks of today, explicitly assigned)
         const mine = [], others = [];
-        info.aufgaben.filter(a => !a.erledigt).forEach(a => {
-            const as = assigneesFromText(a.notizen, ctx.members);
+        info.tasks.filter(a => !a.done).forEach(a => {
+            const as = assigneesFromText(a.notes, ctx.members);
             if (!as.line || as.all) return;
             if (p.memberId && as.memberIds.indexOf(p.memberId) !== -1) mine.push(a);
             as.memberIds.filter(id => id !== p.memberId).forEach(id => {
                 const m = ctx.members.find(x => x.id === id);
-                if (m) others.push(memberLabelServer(m) + " (" + a.typ + ")");
+                if (m) others.push(memberLabelServer(m) + " (" + a.kind + ")");
             });
         });
-        if (isChild && !mine.length) { status.muell[p.userId] = todayIso; changed = true; return; }
-        const lines = [info.namen.join(" · ")];
-        if (mine.length) lines.push("Du bist dran: " + mine.map(a => a.typ).filter((x, i, arr) => arr.indexOf(x) === i).join(", "));
-        if (others.length) lines.push("Dran: " + others.filter((x, i, arr) => arr.indexOf(x) === i).join(", "));
-        const mw = info.morgen.split("-");
-        const morgenWall = Date.UTC(+mw[0], +mw[1] - 1, +mw[2]);
+        if (isChild && !mine.length) { status.waste[p.userId] = todayIso; changed = true; return; }
+        const lines = [info.names.join(" · ")];
+        if (mine.length) lines.push(pushText("push.waste.yourTurn", { bins: mine.map(a => a.kind).filter((x, i, arr) => arr.indexOf(x) === i).join(", ") }));
+        if (others.length) lines.push(pushText("push.waste.turn", { names: others.filter((x, i, arr) => arr.indexOf(x) === i).join(", ") }));
+        const mw = info.tomorrow.split("-");
+        const tomorrowWall = Date.UTC(+mw[0], +mw[1] - 1, +mw[2]);
         const r = notifyUserDetailed(p.userId, {
-            titel: "🗑️ Morgen ist Müllabfuhr",
+            title: "🗑️ " + pushText("push.waste.tomorrow"),
             text: lines.join("\n"),
-            url: mine.length ? "/?aufgabe=" + encodeURIComponent(mine[0].id) : "/?termin=" + info.morgen,
-            tag: "muell-" + info.morgen,
-            bis: wallToUtc(morgenWall + 12 * HOUR_MS, own[p.userId].clk), // in the bell until the collection
+            url: mine.length ? "/?task=" + encodeURIComponent(mine[0].id) : "/?event=" + info.tomorrow,
+            tag: "waste-" + info.tomorrow,
+            until: wallToUtc(tomorrowWall + 12 * HOUR_MS, own[p.userId].clk), // in the bell until the collection
         });
-        if (r.sent > 0 || !r.geraete) {
-            status.muell[p.userId] = todayIso;
+        if (r.sent > 0 || !r.devices) {
+            status.waste[p.userId] = todayIso;
             changed = true;
         } else {
-            plog("warnung", "push", "Müll-Erinnerung für „" + p.name + "“ nicht zugestellt: " + r.fehler.filter((x, i, a) => a.indexOf(x) === i).join(" | "), { benutzer: p.userId });
+            plog("warning", "push", "Waste reminder for “" + p.name + "” not delivered: " + r.errors.filter((x, i, a) => a.indexOf(x) === i).join(" | "), { user: p.userId });
         }
     });
     return changed;
@@ -1240,7 +1290,7 @@ function runMuellReminder(ctx, people, now, status) {
 function buildDigest(person, ctx, events, taskCal, dayWall, hour, clk) {
     const dayEnd = dayWall + DAY_MS - 1;
     const iso = wallIsoDate(dayWall);
-    const termine = [], aufgaben = [];
+    const eventsValue = [], taskRecords = [];
     // A possibly still configured (old) tasks calendar is not shown as events in the app -
     // the same here, unless "also show as events" is set.
     const hideTaskCal = taskCal && !ctx.config.showTaskCalendarAsEvents;
@@ -1249,7 +1299,7 @@ function buildDigest(person, ctx, events, taskCal, dayWall, hour, clk) {
         const assign = assigneesFromText(ev.description, ctx.members);
         if (ev.owner ? ev.owner !== person.userId : !isRelevantFor(person, assign)) return; // private calendars only for their profile
         occurrencesInRange(ev, dayWall, dayEnd).forEach(w => {
-            termine.push({ w: w, text: (ev.start.allDay ? "" : wallHHMM(w) + " ") + ev.title, allDay: ev.start.allDay });
+            eventsValue.push({ w: w, text: (ev.start.allDay ? "" : wallHHMM(w) + " ") + ev.title, allDay: ev.start.allDay });
         });
     });
     /* ===== COMMENTED OUT: tasks from the tasks calendar =====
@@ -1266,49 +1316,50 @@ function buildDigest(person, ctx, events, taskCal, dayWall, hour, clk) {
     ===== END COMMENTED OUT ===== */
     // Tasks of the day from the database (open ones only)
     let taskRecs = [];
-    if (ctx.familyId) try { taskRecs = $app.findRecordsByFilter("aufgaben", "familie = {:f} && faellig = {:d} && erledigt = false", "von", 0, 0, { f: ctx.familyId, d: iso }); } catch (e) { taskRecs = []; }
+    if (ctx.familyId) try { taskRecs = $app.findRecordsByFilter("tasks", "family = {:f} && due = {:d} && done = false", "time_from", 0, 0, { f: ctx.familyId, d: iso }); } catch (e) { taskRecs = []; }
     taskRecs.forEach(r => {
-        const assign = assigneesFromText(r.getString("notizen"), ctx.members);
+        const assign = assigneesFromText(r.getString("notes"), ctx.members);
         if (!isRelevantFor(person, assign)) return;
-        if (r.getString("haushalt") && !person.settings.tagesHaushalt) return; // household chores only if wanted
-        const missed = r.getInt("verpasst");
-        const von = r.getString("von");
-        aufgaben.push((von ? von + " " : "") + r.getString("titel") + (missed > 0 ? " (" + missed + "x nicht erledigt)" : ""));
+        if (r.getString("household") && !person.settings.dailyHousehold) return; // household chores only if wanted
+        const missed = r.getInt("missed");
+        const from = r.getString("time_from");
+        const label = (from ? from + " " : "") + r.getString("title");
+        taskRecords.push(missed > 0 ? pushText("push.daily.notDone", { task: label, n: missed }) : label);
     });
-    termine.sort((a, b) => (a.allDay === b.allDay ? a.w - b.w : (a.allDay ? -1 : 1)));
+    eventsValue.sort((a, b) => (a.allDay === b.allDay ? a.w - b.w : (a.allDay ? -1 : 1)));
 
-    // Meal plan and recipes have lived in their own records since 1.104 (pinn-bereiche.js) - read only
+    // Meal plan and recipes have lived in their own records since 1.104 (pinn-areas.js) - read only
     // once per family, the recipes only if a meal with a recipe is planned today
     if (ctx.bereichPlan === undefined) {
         ctx.bereichPlan = null;
-        try { ctx.bereichPlan = require(`${__hooks}/pinn-bereiche.js`).readMany(ctx.familyId, ["essensplan"]).mealPlan || null; } catch (e) { ctx.bereichPlan = null; }
+        try { ctx.bereichPlan = require(`${__hooks}/pinn-areas.js`).readMany(ctx.familyId, ["meal_plan"]).mealPlan || null; } catch (e) { ctx.bereichPlan = null; }
     }
     const plan = ctx.bereichPlan || ctx.data.mealPlan || [];
     const todays = plan.filter(m => m && m.date === iso);
     if (ctx.bereichRezepte === undefined && todays.some(m => m.recipeId)) {
         ctx.bereichRezepte = null;
-        try { ctx.bereichRezepte = require(`${__hooks}/pinn-bereiche.js`).readMany(ctx.familyId, ["rezepte"]).recipes || null; } catch (e) { ctx.bereichRezepte = null; }
+        try { ctx.bereichRezepte = require(`${__hooks}/pinn-areas.js`).readMany(ctx.familyId, ["recipes"]).recipes || null; } catch (e) { ctx.bereichRezepte = null; }
     }
     const recipes = ctx.bereichRezepte || ctx.data.recipes || [];
     const meals = todays
-        .sort((a, b) => (a.mealType === b.mealType ? 0 : a.mealType === "mittag" ? -1 : 1))
+        .sort((a, b) => (mealOf(a) === mealOf(b) ? 0 : mealOf(a) === "lunch" ? -1 : 1))
         .map(m => {
             const r = m.recipeId ? recipes.find(x => x.id === m.recipeId) : null;
-            return (m.mealType === "mittag" ? "Mittag: " : "Abend: ") + (r ? r.title : (m.title || "Ohne Titel"));
+            return pushText(mealOf(m) === "lunch" ? "push.daily.lunch" : "push.daily.dinner", { meal: r ? r.title : (m.title || pushText("push.word.untitled")) });
         });
 
-    const greeting = hour < 11 ? "Guten Morgen" : hour < 17 ? "Hallo" : "Guten Abend";
+    const greeting = hour < 11 ? "push.daily.morning" : hour < 17 ? "push.daily.hello" : "push.daily.evening";
     const lines = [];
-    if (termine.length) lines.push("📅 " + termine.map(t => t.text).join(" · "));
-    if (aufgaben.length) lines.push("✅ " + aufgaben.join(" · "));
+    if (eventsValue.length) lines.push("📅 " + eventsValue.map(t => t.text).join(" · "));
+    if (taskRecords.length) lines.push("✅ " + taskRecords.join(" · "));
     if (meals.length) lines.push("🍽 " + meals.join(" · "));
-    if (!termine.length && !aufgaben.length) lines.unshift("Heute steht für dich nichts im Kalender.");
+    if (!eventsValue.length && !taskRecords.length) lines.unshift(pushText("push.daily.nothing"));
     return {
-        titel: greeting + ", " + person.name + "!",
+        title: pushText(greeting, { name: person.name }),
         text: lines.join("\n"),
-        url: "/?termin=" + iso,
-        tag: "tagesuebersicht-" + iso,
-        bis: wallToUtc(dayWall + DAY_MS, clk), // in the bell only until midnight
+        url: "/?event=" + iso,
+        tag: "daily-" + iso,
+        until: wallToUtc(dayWall + DAY_MS, clk), // in the bell only until midnight
     };
 }
 
@@ -1327,15 +1378,15 @@ function assigneesForHref(href, familyId) {
     } catch (e) { return []; }
 }
 
-// Key against duplicate cards in the bell (same as pinn-hinweise.js#termKey)
+// Key against duplicate cards in the bell (same as pinn-notices.js#termKey)
 function termKeyFor(day, title) {
-    try { return require(`${__hooks}/pinn-hinweise.js`).termKey(day, title); } catch (e) { return ""; }
+    try { return require(`${__hooks}/pinn-notices.js`).termKey(day, title); } catch (e) { return ""; }
 }
 function notifyAssignment(body, actorUserId, previousMemberIds) {
     try {
         if (!engineSupportsPush()) return;
         let familyId = "";
-        try { familyId = $app.findRecordById(PINN_USERS_P, actorUserId).getString("familie"); } catch (e) { familyId = ""; }
+        try { familyId = $app.findRecordById(PINN_USERS_P, actorUserId).getString("family"); } catch (e) { familyId = ""; }
         if (!familyId) return;
         const ctx = loadPeople(familyId);
         const assign = assigneesFromText(body.notes, ctx.members);
@@ -1346,25 +1397,27 @@ function notifyAssignment(body, actorUserId, previousMemberIds) {
         const actor = ctx.people.find(p => p.userId === actorUserId);
         const isTask = !!body.isTask || (!!ctx.config.taskCalendarName && body.calendarName === ctx.config.taskCalendarName);
         const dp = String(body.startDate || "").split("-");
-        const when = dp.length === 3 ? fmtWallDate(Date.UTC(+dp[0], +dp[1] - 1, +dp[2])) : "";
+        const dayWall = dp.length === 3 ? Date.UTC(+dp[0], +dp[1] - 1, +dp[2]) : 0;
         ctx.people.forEach(p => {
-            if (p.userId === actorUserId || !p.memberId || !p.settings.zuweisungen) return;
+            if (p.userId === actorUserId || !p.memberId || !p.settings.assignments) return;
             if (assign.memberIds.indexOf(p.memberId) === -1 || before.indexOf(p.memberId) !== -1) return;
             const parts = [String(body.title || "")];
-            if (isTask) parts.push("fällig " + when);
-            else parts.push(when + (!body.allDay && body.startTime ? " " + body.startTime : ""));
-            if (actor) parts.push("von " + actor.name);
+            if (dayWall) {
+                if (isTask) parts.push(pushText("push.assign.due", { when: fmtWallDate(dayWall) }));
+                else parts.push(fmtWallDate(dayWall, !body.allDay && /^\d{1,2}:\d\d$/.test(String(body.startTime || "")) ? String(body.startTime) : ""));
+            }
+            if (actor) parts.push(pushText("push.assign.from", { name: actor.name }));
             notifyUser(p.userId, {
-                titel: isTask ? "Neue Aufgabe für dich" : "Neuer Termin für dich",
+                title: pushText(isTask ? "push.assign.task" : "push.assign.event"),
                 text: parts.join(" · "),
-                url: isTask && body.uid ? "/?aufgabe=" + encodeURIComponent(body.uid) : "/?termin=" + String(body.startDate || "").slice(0, 10),
+                url: isTask && body.uid ? "/?task=" + encodeURIComponent(body.uid) : "/?event=" + String(body.startDate || "").slice(0, 10),
                 dk: isTask ? "" : termKeyFor(body.startDate, body.title),
-                tag: "zuweisung-" + (body.uid || body.title) + "-" + body.startDate,
+                tag: "assignment-" + (body.uid || body.title) + "-" + body.startDate,
             });
         });
     } catch (e) {
-        console.log("[Push] Zuweisungs-Benachrichtigung fehlgeschlagen: " + e.message);
-        plog("fehler", "push", "Benachrichtigung über eine Zuweisung fehlgeschlagen: " + e.message);
+        console.log("[Push] Assignment notification failed: " + e.message);
+        plog("error", "push", "Notification about an assignment failed: " + e.message);
     }
 }
 
@@ -1377,21 +1430,21 @@ function isChildMember(m) {
     if (m.kid && m.kid.enabled) return true;
     return /^(kind|tochter|sohn)$/i.test(String(m.role || "").trim());
 }
-function todayWallIso(familyId) { return wallIsoDate(utcToWall(Date.now(), familyId ? zeitModul().clockOfFamily(familyId) : null)); }
+function todayWallIso(familyId) { return wallIsoDate(utcToWall(Date.now(), familyId ? timeModule().clockOfFamily(familyId) : null)); }
 
 // Profiles of the family with a registered device - lightweight: without loading the large family data,
 // the members are passed along.
 function subscribedPeople(familyId, members) {
     if (!familyId) return [];
     let users = [];
-    try { users = $app.findRecordsByFilter(PINN_USERS_P, "familie = {:f}", "", 0, 0, { f: familyId }); } catch (e) { users = []; }
+    try { users = $app.findRecordsByFilter(PINN_USERS_P, "family = {:f}", "", 0, 0, { f: familyId }); } catch (e) { users = []; }
     if (!users.length) return [];
     const subscribed = {};
     try {
-        $app.findAllRecords(PUSH_ABOS).forEach(a => { subscribed[a.getString("benutzer")] = true; });
+        $app.findAllRecords(PUSH_SUBSCRIPTIONS).forEach(a => { subscribed[a.getString("profile")] = true; });
     } catch (e) { return []; }
     return users.filter(u => subscribed[u.id]).map(u => {
-        const mid = u.getString("mitglied");
+        const mid = u.getString("member");
         const m = mid ? (members || []).find(x => x.id === mid) : null;
         return { userId: u.id, memberId: m ? m.id : "", name: m ? m.name : u.getString("username"), settings: readSettings(u) };
     });
@@ -1413,8 +1466,19 @@ function loadSentMap() {
     try { $app.store().set(SENT_KEY, JSON.stringify(m)); } catch (e) { /* ignore */ }
     return m;
 }
+// Keys of messages already sent (pb_data/pinn_push_sent.json, kept for 3 days). Prefixes English since 2.0.0
+// (stage F2c); a key of an older version still counts as sent.
+const SENT_FORMER = { pinnKidTask: "pinnKindAufgabe", pinnKidAll: "pinnKindAlle", pinnAllDone: "pinnAlleErledigt",
+    pinnKidsPage: "pinnKindSeite", pinnKidsPageAll: "pinnKindSeiteAlle" };
+function formerSentKey(key) {
+    const i = String(key).indexOf(":");
+    const p = i > 0 ? key.slice(0, i) : "";
+    return p && SENT_FORMER[p] ? SENT_FORMER[p] + key.slice(i) : "";
+}
 function alreadySent(key) {
-    return !!loadSentMap()[key];
+    const m = loadSentMap();
+    const f = formerSentKey(key);
+    return !!m[key] || !!(f && m[f]);
 }
 function markSent(key) {
     const m = pruneSent(loadSentMap());
@@ -1425,9 +1489,9 @@ function markSent(key) {
 
 // A child's progress to the other profiles of the family (never to the child themselves).
 // info: { title, emoji, taskKey, allDone, allText, excludeUserId, singleKey, allKey }
-// Result: { sent, empfaenger }
+// Result: { sent, recipients }
 function sendChildProgress(familyId, members, child, info) {
-    const result = { sent: 0, empfaenger: 0 };
+    const result = { sent: 0, recipients: 0 };
     if (!engineSupportsPush() || !child) return result;
     const today = todayWallIso(familyId);
     const people = subscribedPeople(familyId, members)
@@ -1435,38 +1499,38 @@ function sendChildProgress(familyId, members, child, info) {
     const wantAll = !!info.allDone && !alreadySent(info.allKey);
     const wantSingle = !alreadySent(info.singleKey);
     if (!people.length) {
-        console.log("[Push] " + child.name + ": kein anderes Profil der Familie hat Benachrichtigungen auf einem Gerät aktiviert.");
+        console.log("[Push] " + child.name + ": no other profile of the family has notifications switched on on a device.");
         return result;
     }
     const single = {
-        titel: child.name + " hat eine Aufgabe erledigt ✅",
+        title: pushText("push.kid.taskDone", { name: child.name }),
         text: ((info.emoji ? info.emoji + " " : "") + String(info.title || "")).trim(),
-        url: "/?aufgabe=" + encodeURIComponent(info.taskKey || "1"),
-        tag: "kind-" + child.id + "-" + (info.taskKey || info.title) + "-" + today,
+        url: "/?task=" + encodeURIComponent(info.taskKey || "1"),
+        tag: "child-" + child.id + "-" + (info.taskKey || info.title) + "-" + today,
     };
     const all = {
-        titel: child.name + " hat alles geschafft! 🏆",
-        text: info.allText || "Alle Aufgaben bis jetzt sind erledigt.",
-        url: "/?aufgabe=1",
-        tag: "kind-alle-" + child.id + "-" + today,
+        title: pushText("push.kid.allDone", { name: child.name }),
+        text: info.allText || pushText("push.kid.allSoFar"),
+        url: "/?task=1",
+        tag: "child-all-" + child.id + "-" + today,
         urgency: "high",
     };
     let sentSingle = 0, sentAll = 0;
     people.forEach(p => {
         let msg = null;
-        if (wantAll && p.settings.kindAlle) msg = all;
-        else if (wantSingle && p.settings.kindAufgabe) msg = single;
+        if (wantAll && p.settings.kidAllDone) msg = all;
+        else if (wantSingle && p.settings.kidTask) msg = single;
         if (!msg) return;
-        result.empfaenger++;
+        result.recipients++;
         const r = notifyUserDetailed(p.userId, msg);
         if (msg === all) sentAll += r.sent; else sentSingle += r.sent;
-        if (!r.sent) console.log("[Push] " + child.name + " -> " + p.name + " nicht zugestellt: " + (r.fehler.join(" | ") || "kein Gerät"));
+        if (!r.sent) console.log("[Push] " + child.name + " -> " + p.name + " not delivered: " + (r.errors.join(" | ") || "no device"));
     });
     // Remember as sent as soon as at least one device was reached (or nobody wanted it)
-    if (wantSingle && (sentSingle > 0 || sentAll > 0 || !result.empfaenger)) markSent(info.singleKey);
-    if (wantAll && (sentAll > 0 || !result.empfaenger)) markSent(info.allKey);
+    if (wantSingle && (sentSingle > 0 || sentAll > 0 || !result.recipients)) markSent(info.singleKey);
+    if (wantAll && (sentAll > 0 || !result.recipients)) markSent(info.allKey);
     result.sent = sentSingle + sentAll;
-    console.log("[Push] " + child.name + ": \"" + info.title + "\" erledigt" + (info.allDone ? " (alles erledigt)" : "") + " -> " + result.sent + " Gerät(e) benachrichtigt.");
+    console.log("[Push] " + child.name + ": \"" + info.title + "\" done" + (info.allDone ? " (everything done)" : "") + " -> " + result.sent + " device(s) notified.");
     return result;
 }
 
@@ -1488,57 +1552,57 @@ function notifyTaskDone(ctx) {
                 title: ctx.task.title,
                 taskKey: ctx.task.id,
                 allDone: c.allDone,
-                allText: "Alle Aufgaben bis jetzt sind erledigt – zuletzt „" + ctx.task.title + "“.",
+                allText: pushText("push.kid.allSoFarLast", { task: ctx.task.title }),
                 excludeUserId: ctx.actorUserId,
-                singleKey: "pinnKindAufgabe:" + child.id + ":" + ctx.task.id + ":" + (ctx.task.stamp || today),
-                allKey: "pinnKindAlle:" + child.id + ":" + today + ":" + c.signature,
+                singleKey: "pinnKidTask:" + child.id + ":" + ctx.task.id + ":" + (ctx.task.stamp || today),
+                allKey: "pinnKidAll:" + child.id + ":" + today + ":" + c.signature,
             });
         });
 
         // "All completed" for adults
         const actor = ctx.actorMemberId ? members.find(m => m.id === ctx.actorMemberId) : null;
         if (!actor || isChildMember(actor) || !ctx.taskIsOwn || !ctx.allDone) return;
-        const key = "pinnAlleErledigt:" + actor.id + ":" + today + ":" + ctx.allSignature;
+        const key = "pinnAllDone:" + actor.id + ":" + today + ":" + ctx.allSignature;
         if (alreadySent(key)) return;
         const people = subscribedPeople(ctx.familyId, members)
-            .filter(p => p.userId !== ctx.actorUserId && p.memberId !== actor.id && p.settings.alleErledigt);
+            .filter(p => p.userId !== ctx.actorUserId && p.memberId !== actor.id && p.settings.allDone);
         let sent = 0;
         people.forEach(p => {
             sent += notifyUser(p.userId, {
-                titel: actor.name + " hat alle Aufgaben erledigt 🎉",
-                text: "Alle Aufgaben bis jetzt sind abgehakt – zuletzt „" + ctx.task.title + "“.",
-                url: "/?aufgabe=" + encodeURIComponent((ctx.task && ctx.task.id) || "1"),
-                tag: "alle-erledigt-" + actor.id + "-" + today,
+                title: pushText("push.allDone.title", { name: actor.name }),
+                text: pushText("push.allDone.lastChecked", { task: ctx.task.title }),
+                url: "/?task=" + encodeURIComponent((ctx.task && ctx.task.id) || "1"),
+                tag: "all-done-" + actor.id + "-" + today,
             });
         });
         if (sent > 0 || !people.length) markSent(key);
-        console.log("[Push] " + actor.name + " hat alle Aufgaben erledigt -> " + sent + " Gerät(e) benachrichtigt.");
+        console.log("[Push] " + actor.name + " has finished all tasks -> " + sent + " device(s) notified.");
     } catch (e) {
-        console.log("[Push] Hinweis \"Aufgabe erledigt\" fehlgeschlagen: " + e.message);
-        plog("fehler", "push", "Hinweis „Aufgabe erledigt“ fehlgeschlagen: " + e.message);
+        console.log("[Push] Notice \"task done\" failed: " + e.message);
+        plog("error", "push", "Notice “task done” failed: " + e.message);
     }
 }
 
-const KID_PERIOD_LABELS = { morgens: "heute Morgen", mittags: "heute Mittag", nachmittags: "heute Nachmittag", abends: "heute Abend" };
+const KID_PERIOD_LABELS = { morgens: "push.word.thisMorning", mittags: "push.word.thisLunchtime", nachmittags: "push.word.thisAfternoon", abends: "push.word.thisEvening" };
 // After ticking off on the kids' page. body: { memberId, taskId, allDone, period }
 // The kids' page mostly runs on mum's/dad's device - therefore the
 // signed-in profile gets the notice here as well (on its other devices anyway).
 function notifyKidPage(familyId, members, body) {
-    if (!engineSupportsPush()) return { ok: false, grund: "Push auf dem Server nicht verfügbar" };
+    if (!engineSupportsPush()) return { ok: false, reason: "Push is not available on the server" };
     const child = (members || []).find(m => m.id === String(body.memberId || ""));
-    if (!child) return { ok: false, grund: "Mitglied nicht gefunden" };
-    if (!child.kid || !child.kid.enabled) return { ok: false, grund: "Kinderseite für " + child.name + " nicht aktiviert" };
+    if (!child) return { ok: false, reason: "Member not found" };
+    if (!child.kid || !child.kid.enabled) return { ok: false, reason: "Kids' page is not switched on for " + child.name };
     const task = (child.kid.tasks || []).find(t => t && t.id === String(body.taskId || ""));
-    if (!task) return { ok: false, grund: "Aufgabe nicht (mehr) auf der Kinderseite" };
+    if (!task) return { ok: false, reason: "Task is no longer on the kids' page" };
     const today = todayWallIso(familyId);
     const period = KID_PERIOD_LABELS[body.period] ? body.period : "";
     const r = sendChildProgress(familyId, members, child, {
         title: task.title, emoji: task.emoji, taskKey: task.id, allDone: !!body.allDone,
-        allText: "Alle Aufgaben " + (period ? "für " + KID_PERIOD_LABELS[period] : "für jetzt") + " sind erledigt – zuletzt „" + task.title + "“.",
-        singleKey: "pinnKindSeite:" + child.id + ":" + task.id + ":" + today + (body.stamp ? ":" + body.stamp : ""),
-        allKey: "pinnKindSeiteAlle:" + child.id + ":" + today + ":" + period + (body.stamp ? ":" + body.stamp : ""),
+        allText: period ? pushText("push.kid.allPeriodLast", { period: pushText(KID_PERIOD_LABELS[period]), task: task.title }) : pushText("push.kid.allNowLast", { task: task.title }),
+        singleKey: "pinnKidsPage:" + child.id + ":" + task.id + ":" + today + (body.stamp ? ":" + body.stamp : ""),
+        allKey: "pinnKidsPageAll:" + child.id + ":" + today + ":" + period + (body.stamp ? ":" + body.stamp : ""),
     });
-    return { ok: true, sent: r.sent, empfaenger: r.empfaenger };
+    return { ok: true, sent: r.sent, recipients: r.recipients };
 }
 
 // =============================================================================================
@@ -1546,19 +1610,38 @@ function notifyKidPage(familyId, members, body) {
 // =============================================================================================
 // When ticking off, the message is only queued. If the tick is removed again within the 10 seconds,
 // it is discarded. It is sent as soon as the app asks after the time has passed
-// (/api/pinn/push/faellige) - at the latest by the per-minute schedule (app closed).
+// (/api/pinn/push/due) - at the latest by the per-minute schedule (app closed).
 // The queued entries live in the cache and are additionally backed up in pb_data. After
 // a restart they are sent by the per-minute schedule (older than 30 minutes: discarded).
-const DELAY_KEY = "pinnPushVerzoegert";
+const DELAY_KEY = "pinnPushDelayed";
 const DELAY_MS = 10000;
 const DELAY_MAX_AGE = 30 * 60000;
 
+// Queued entries { <key>: { type, familyId, … } }: type "task" | "kids_page", key "task:<ID>" | "kids-page:<member>:<task>".
+// Until 2.0.0 (stage F2c) "aufgabe" / "kinderseite" – an entry of an older version is taken over.
+const DELAY_FORMER_TYPES = { aufgabe: "task", kinderseite: "kids_page" };
+const DELAY_FORMER_KEYS = { aufgabe: "task", kinderseite: "kids-page" };
+function delayedNew(map) {
+    if (!map || typeof map !== "object") return map;
+    let out = null;
+    Object.keys(map).forEach(k => {
+        const e = map[k];
+        const i = k.indexOf(":");
+        const nk = i > 0 && DELAY_FORMER_KEYS[k.slice(0, i)] ? DELAY_FORMER_KEYS[k.slice(0, i)] + k.slice(i) : k;
+        const ne = e && typeof e === "object" && DELAY_FORMER_TYPES[e.type] ? Object.assign({}, e, { type: DELAY_FORMER_TYPES[e.type] }) : e;
+        if (nk === k && ne === e) return;
+        out = out || Object.assign({}, map);
+        delete out[k];
+        if (!out[nk]) out[nk] = ne;
+    });
+    return out || map;
+}
 function loadDelayed() {
     try {
         const raw = $app.store().get(DELAY_KEY);
         if (raw) {
             const o = JSON.parse(String(raw));
-            if (o && typeof o === "object") return o;
+            if (o && typeof o === "object") return delayedNew(o);
         }
     } catch (e) { /* ignore */ }
     return {};
@@ -1579,10 +1662,12 @@ function queueDelayed(key, entry) {
     saveDelayed(map);
 }
 // Discard a queued entry. adjust(entry) may adjust other queued entries and then returns true.
+// The key may still be one of an add-on not adapted to 2.0 ("aufgabe:<ID>").
 function cancelDelayed(key, adjust) {
     const map = loadDelayed();
     let changed = false;
-    if (map[key]) { delete map[key]; changed = true; }
+    const k = Object.keys(delayedNew({ [key]: true }))[0];
+    if (map[k]) { delete map[k]; changed = true; }
     if (adjust) Object.keys(map).forEach(k => { if (adjust(map[k])) changed = true; });
     if (changed) saveDelayed(map);
 }
@@ -1606,17 +1691,17 @@ function runDelayed(familyId) {
     let processed = 0;
     due.forEach(e => {
         try {
-            if (e.type === "aufgabe") {
-                if (require(`${__hooks}/pinn-aufgaben.js`).notifyDoneDelayed(e)) processed++;
-            } else if (e.type === "kinderseite") {
-                const members = require(`${__hooks}/pinn-aufgaben.js`).familyMembers(e.familyId);
+            if (e.type === "task") {
+                if (require(`${__hooks}/pinn-tasks.js`).notifyDoneDelayed(e)) processed++;
+            } else if (e.type === "kids_page") {
+                const members = require(`${__hooks}/pinn-tasks.js`).familyMembers(e.familyId);
                 const r = notifyKidPage(e.familyId, members, e.body || {});
                 if (r.ok) processed++;
-                else console.log("[Push] Kinderseite: kein Hinweis - " + (r.grund || "unbekannt"));
+                else console.log("[Push] Kids' page: no notice - " + (r.reason || "unknown"));
             }
         } catch (err) {
-            console.log("[Push] Verzögerte Meldung fehlgeschlagen: " + err.message);
-            plog("fehler", "push", "Verzögerte Meldung fehlgeschlagen: " + err.message, { familie: e && e.familyId ? e.familyId : "" });
+            console.log("[Push] Delayed notification failed: " + err.message);
+            plog("error", "push", "Delayed notification failed: " + err.message, { family: e && e.familyId ? e.familyId : "" });
         }
     });
     return processed;
@@ -1628,19 +1713,19 @@ function queueKidPage(familyId, body) {
     const memberId = String(body.memberId || "");
     const taskId = String(body.taskId || "");
     if (!familyId || !memberId || !taskId) return false;
-    const key = "kinderseite:" + memberId + ":" + taskId;
+    const key = "kids-page:" + memberId + ":" + taskId;
     if (body.done === false) {
         // Tick removed: discard the message and, for the other queued tasks of this
         // child, take back "all done"
         cancelDelayed(key, e => {
-            if (!e || e.type !== "kinderseite" || !e.body || e.body.memberId !== memberId || !e.body.allDone) return false;
+            if (!e || e.type !== "kids_page" || !e.body || e.body.memberId !== memberId || !e.body.allDone) return false;
             e.body.allDone = false;
             return true;
         });
         return true;
     }
     queueDelayed(key, {
-        type: "kinderseite",
+        type: "kids_page",
         familyId: familyId,
         body: { memberId: memberId, taskId: taskId, allDone: !!body.allDone, period: String(body.period || ""), stamp: String(Date.now()) },
     });
@@ -1652,8 +1737,14 @@ module.exports = {
     restorePersisted, renewSubscription, countSubscriptions,
     engineSupportsPush, selfTest, ensurePushCollections, loadPushStatus, savePushStatus, loadVapid, saveVapidSubject, rememberSubjectFromRequest, subjectFromOrigin,
     notifyUser, notifyUserDetailed, takeMessage, badgeForEndpoint, openTaskCountForUser, openTaskCountsForFamily,
-    normalizeSettings, readSettings, runPushCron, assigneesForHref, notifyAssignment,
+    normalizeSettings, readSettings, settingsForApp, runPushCron, assigneesForHref, notifyAssignment,
     assigneesFromText, isChildMember, notifyTaskDone, notifyKidPage,
     subscribedPeople,
-    PUSH_ABOS, PUSH_NACHRICHTEN,
+    PUSH_SUBSCRIPTIONS, PUSH_MESSAGES,
 };
+
+// Former German export names, kept so that add-ons written before 1.193.0 keep working (see GLOSSARY.md).
+Object.assign(module.exports, {
+    PUSH_ABOS: module.exports.PUSH_SUBSCRIPTIONS,
+    PUSH_NACHRICHTEN: module.exports.PUSH_MESSAGES
+});

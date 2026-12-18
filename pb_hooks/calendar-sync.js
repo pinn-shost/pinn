@@ -6,13 +6,15 @@
 // (pinn-apple.js), see getAppleCredentials() further below.
 // In addition, each family can connect a Google account (Android calendar) (pinn-google.js, collection
 // "google_zugaenge"). The account functions (appleAccount, createEventInAccount ...) are also used by
-// pinn-kalender.js for private "only for me" calendars that are linked to the personal iCloud/Google
-// account of a profile (pinn-kalender-konten.js).
+// pinn-calendars.js for private "only for me" calendars that are linked to the personal iCloud/Google
+// account of a profile (pinn-calendar-accounts.js).
 // Google speaks CalDAV as well - so all event functions work with
 // an "account" object (see the section "Accounts" further below), whether iCloud or Google.
 // Since 1.182.0 also own CalDAV servers (Baïkal, Radicale, Nextcloud …, pinn-caldav.js): such an account
 // carries "dav" - every request of it goes through pinn-caldav.js (allow list PINN_CALDAV_HOSTS, Basic/Digest).
 
+// English message for the app, translated there (since 2.0.0, pinn-messages.js)
+function srvMsg(key, vals) { return require(`${__hooks}/pinn-messages.js`).msg(key, vals); }
 function base64Encode(input) {
     const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
     let str = String(input);
@@ -21,7 +23,7 @@ function base64Encode(input) {
          str.charAt(i | 0) || (map = '=', i % 1);
          output += map.charAt(63 & (block >> (8 - (i % 1) * 8)))) {
         charCode = str.charCodeAt(i += 3 / 4);
-        if (charCode > 0xFF) throw new Error("base64Encode: nur ASCII-Zeichen unterstützt");
+        if (charCode > 0xFF) throw new Error("base64Encode: only ASCII characters are supported");
         block = (block << 8) | charCode;
     }
     return output;
@@ -50,10 +52,10 @@ function resolveHref(host, href) {
     } else if (h.charAt(0) === "/" && h.charAt(1) !== "/" && !/[\\\s]/.test(h)) {
         url = host + h;
     } else {
-        throw new Error("Ungültige Kalender-Adresse.");
+        throw new Error(srvMsg("srv.invalidCalendarAddress"));
     }
     const name = hostnameOf(url);
-    if (!name || !(name === hostnameOf(host) || CALENDAR_HOSTS.test(name))) throw new Error("Ungültige Kalender-Adresse.");
+    if (!name || !(name === hostnameOf(host) || CALENDAR_HOSTS.test(name))) throw new Error(srvMsg("srv.invalidCalendarAddress"));
     return url;
 }
 
@@ -67,9 +69,9 @@ function resolveHref(host, href) {
 // The calendar discovery (3 requests to iCloud) practically never changes, but ran several times on EVERY
 // operation (ticking off, editing, creating, sync). The result is therefore kept for 10 minutes in the shared
 // PocketBase app store. The settings page ("Load calendars") always asks afresh.
-// The generated calendar files (one per family, see kalenderPfad()) live in pb_data (not
-// public) and are only delivered to the family itself through the signed-in route /api/pinn/kalender
-// (benutzer.pb.js).
+// The generated calendar files (one per family, see calendarPath()) live in pb_data (not
+// public) and are only delivered to the family itself through the signed-in route /api/pinn/calendar
+// (users.pb.js).
 
 // Convert a byte array (e.g. from $os.readFile) into text: natively if possible, otherwise via JavaScript.
 function bytesToText(raw) {
@@ -117,14 +119,14 @@ function discoverAllCollectionsUncached(email, password) {
         body: '<d:propfind xmlns:d="DAV:"><d:prop><d:current-user-principal/></d:prop></d:propfind>',
     });
     if (principalRes.statusCode === 401) {
-        throw new Error("Anmeldung fehlgeschlagen (401) - E-Mail oder App-spezifisches Passwort falsch.");
+        throw new Error(srvMsg("srv.appleLogin401"));
     }
     if (principalRes.statusCode !== 207 && principalRes.statusCode !== 200) {
-        throw new Error("Unerwarteter Status bei der Anmeldung: " + principalRes.statusCode);
+        throw new Error(srvMsg("srv.loginUnexpectedStatus", { status: principalRes.statusCode }));
     }
     const principalMatch = (principalRes.raw || "").match(/<[^>]*current-user-principal[^>]*>\s*<[^>]*href[^>]*>(.*?)<\/[^>]*href[^>]*>/s);
     if (!principalMatch) {
-        throw new Error("current-user-principal nicht in der Antwort gefunden.");
+        throw new Error(srvMsg("srv.davAnswerIncomplete", { what: "current-user-principal" }));
     }
     const principalPath = principalMatch[1];
 
@@ -137,11 +139,11 @@ function discoverAllCollectionsUncached(email, password) {
         body: '<d:propfind xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav"><d:prop><c:calendar-home-set/></d:prop></d:propfind>',
     });
     if (homeSetRes.statusCode !== 207 && homeSetRes.statusCode !== 200) {
-        throw new Error("calendar-home-set konnte nicht geladen werden (Status " + homeSetRes.statusCode + ").");
+        throw new Error(srvMsg("srv.davLoadFailed", { what: "calendar-home-set", status: homeSetRes.statusCode }));
     }
     const homeSetMatch = (homeSetRes.raw || "").match(/<[^>]*calendar-home-set[^>]*>\s*<[^>]*href[^>]*>(.*?)<\/[^>]*href[^>]*>/s);
     if (!homeSetMatch) {
-        throw new Error("calendar-home-set nicht in der Antwort gefunden.");
+        throw new Error(srvMsg("srv.davAnswerIncomplete", { what: "calendar-home-set" }));
     }
     const calendarHomeUrl = resolveHref(ENTRY_HOST, homeSetMatch[1]);
     const hostMatch = calendarHomeUrl.match(/^https?:\/\/[^\/]+/);
@@ -158,7 +160,7 @@ function discoverAllCollectionsUncached(email, password) {
               '<d:prop><d:displayname/><c:supported-calendar-component-set/></d:prop></d:propfind>',
     });
     if (calRes.statusCode !== 207 && calRes.statusCode !== 200) {
-        throw new Error("Sammlungsliste konnte nicht geladen werden (Status " + calRes.statusCode + ").");
+        throw new Error(srvMsg("srv.davLoadFailed", { what: "calendar list", status: calRes.statusCode }));
     }
     const segments = (calRes.raw || "").split(/<\/?[^>]*response[^>]*>/);
     const collections = [];
@@ -179,7 +181,7 @@ function discoverAllCollectionsUncached(email, password) {
             });
         }
     }
-    console.log("[Sammlungen-Diagnose] " + collections.length + " gefunden: " + JSON.stringify(collections.map(c => ({ name: c.name, href: c.href, vevent: c.supportsVevent, vtodo: c.supportsVtodo }))));
+    console.log("[Collections diagnosis] " + collections.length + " found: " + JSON.stringify(collections.map(c => ({ name: c.name, href: c.href, vevent: c.supportsVevent, vtodo: c.supportsVtodo }))));
     return { host: realHost, xmlHeaders, collections };
 }
 
@@ -225,7 +227,7 @@ function downloadCalendarEvents(host, xmlHeaders, href, acc) {
               '</c:calendar-query>',
     });
     if (icsRes.statusCode !== 207 && icsRes.statusCode !== 200) {
-        const err = new Error("Termine konnten nicht geladen werden (Status " + icsRes.statusCode + ").");
+        const err = new Error(srvMsg("srv.eventsLoadFailed", { status: icsRes.statusCode }));
         err.status = icsRes.statusCode;
         err.body = String(resText(icsRes)).slice(0, 2000);
         throw err;
@@ -282,7 +284,7 @@ function collectAccountBlocks(acc, selectedNames, result) {
                 if (e.body && google.isApiDisabled(e.body)) throw new Error(google.CALDAV_DISABLED_MESSAGE);
                 if (e.status === 403 || e.status === 404 || e.status === 405) {
                     result.skipped.push(cal.name);
-                    console.log("[Kalender-Sync] Google-Kalender \"" + cal.name + "\" übersprungen (Status " + e.status + ").");
+                    console.log("[Calendar sync] Google calendar \"" + cal.name + "\" skipped (status " + e.status + ").");
                     return;
                 }
             }
@@ -343,7 +345,7 @@ function appleAccount(email, password, forceFresh) {
 }
 function appleAccountForFamily(familyId) {
     const creds = getAppleCredentials(familyId);
-    if (!creds.configured) throw new Error(creds.error || MISSING_CREDENTIALS_MESSAGE);
+    if (!creds.configured) throw new Error(creds.error || SYNC_MSG.missingCredentials);
     return appleAccount(creds.email, creds.appPassword);
 }
 function googleAccountForFamily(familyId, forceFresh) {
@@ -360,7 +362,7 @@ function accountForCalendar(familyId, calendarName) {
 
 function calendarIn(acc, name) {
     const cal = acc.calendars.find(c => c.name === name);
-    if (!cal) throw new Error('Kalender "' + name + '" wurde nicht gefunden.');
+    if (!cal) throw new Error(srvMsg("srv.calendarNotFound", { name: name }));
     return cal;
 }
 function collectionUrl(acc, cal) {
@@ -433,7 +435,7 @@ function createEventInAccount(acc, calendarName, ev) {
     try {
         putIcs(acc, resourceUrlFor(acc, cal, uid), icsBody);
     } catch (e) {
-        throw new Error(e.status ? "Anlegen in " + providerLabel(acc) + " fehlgeschlagen (Status " + e.status + ")." : e.message);
+        throw new Error(e.status ? srvMsg("srv.createInFailed", { provider: providerLabel(acc), status: e.status }) : e.message);
     }
     return { uid: uid };
 }
@@ -445,10 +447,10 @@ function fetchRawEventInAccount(acc, href) {
         headers: { "Authorization": acc.xmlHeaders.Authorization },
     });
     if (res.statusCode !== 200) {
-        throw new Error("Termin konnte nicht geladen werden (Status " + res.statusCode + ").");
+        throw new Error(srvMsg("srv.eventLoadFailed", { status: res.statusCode }));
     }
     const raw = resText(res);
-    console.log("[Termin-Rohtext] " + providerLabel(acc) + " - Status: " + res.statusCode + " - Länge: " + raw.length + " - Anfang: " + raw.slice(0, 150));
+    console.log("[Event raw text] " + providerLabel(acc) + " - status: " + res.statusCode + " - length: " + raw.length + " - start: " + raw.slice(0, 150));
     return raw;
 }
 
@@ -460,9 +462,9 @@ function deleteEventInAccount(acc, eventHref) {
     // 404/410 = already gone -> a success for us as well (the goal "it is gone" is reached)
     if (res.statusCode !== 204 && res.statusCode !== 200 && res.statusCode !== 404 && res.statusCode !== 410) {
         if (acc.kind === "google" && googleLib().isApiDisabled(resText(res))) throw new Error(googleLib().CALDAV_DISABLED_MESSAGE);
-        throw new Error("Löschen in " + providerLabel(acc) + " fehlgeschlagen (Status " + res.statusCode + ").");
+        throw new Error(srvMsg("srv.deleteInFailed", { provider: providerLabel(acc), status: res.statusCode }));
     }
-    console.log("[Kalender-Loeschen] Erfolgreich gelöscht.");
+    console.log("[Calendar delete] Deleted.");
     return true;
 }
 
@@ -481,7 +483,7 @@ function updateEventAcrossAccounts(src, dst, eventHref, uid, ev) {
         try {
             putIcs(dst, oldFullUrl, icsBody);
         } catch (e) {
-            throw new Error(e.status ? "Aktualisieren in " + providerLabel(dst) + " fehlgeschlagen (Status " + e.status + ")." : e.message);
+            throw new Error(e.status ? srvMsg("srv.updateInFailed", { provider: providerLabel(dst), status: e.status }) : e.message);
         }
         return true;
     }
@@ -493,12 +495,12 @@ function updateEventAcrossAccounts(src, dst, eventHref, uid, ev) {
     try {
         putIcs(dst, newUrl, icsBody);
     } catch (e) {
-        throw new Error(e.status ? "Verschieben fehlgeschlagen (Anlegen im neuen Kalender, Status " + e.status + ")." : e.message);
+        throw new Error(e.status ? srvMsg("srv.moveCreateFailed", { status: e.status }) : e.message);
     }
     if (sameAccount && normUrl(newUrl) === normUrl(oldFullUrl)) return true; // Safety net: never delete the event that was just written
     const deleteRes = sendDelete(src, oldFullUrl);
     if (deleteRes.statusCode !== 204 && deleteRes.statusCode !== 200 && deleteRes.statusCode !== 404 && deleteRes.statusCode !== 410) {
-        throw new Error("Verschieben nur teilweise gelungen: im neuen Kalender angelegt, aber die alte Version im ursprünglichen Kalender konnte nicht gelöscht werden (Status " + deleteRes.statusCode + "). Bitte den alten Termin manuell im " + (src.kind === "google" ? "Google" : src.kind === "caldav" ? "CalDAV" : "Apple") + "-Kalender löschen.");
+        throw new Error(srvMsg("srv.movePartial", { status: deleteRes.statusCode, provider: src.kind === "google" ? "Google" : src.kind === "caldav" ? "CalDAV" : "Apple" }));
     }
     return true;
 }
@@ -514,7 +516,7 @@ function updateEventForFamily(familyId, eventHref, uid, ev) {
     return updateEventAcrossAccounts(src, dst, eventHref, uid, ev);
 }
 function deleteEventForFamily(familyId, eventHref) {
-    console.log("[Kalender-Loeschen] Angefragt für href: " + eventHref);
+    console.log("[Calendar delete] Requested for href: " + eventHref);
     return deleteEventInAccount(accountForHref(familyId, eventHref), eventHref);
 }
 function fetchRawEventForFamily(familyId, href) {
@@ -531,33 +533,36 @@ function discoverCalendarsForFamily(familyId) {
     if (creds.configured) {
         anyAccount = true;
         try { discoverCalendars(creds.email, creds.appPassword).forEach(n => names.push(n)); }
-        catch (e) { problems.push("iCloud: " + e.message); }
+        catch (e) { problems.push(srvMsg("srv.icloudProblem", { error: e.message })); }
     } else if (creds.error) {
-        problems.push("iCloud: " + creds.error);
+        problems.push(srvMsg("srv.icloudProblem", { error: creds.error }));
     }
     let google = null;
     try { google = googleLib(); } catch (e) { google = null; }
     if (google && google.hasCredentials(familyId)) {
         anyAccount = true;
         try { google.discoverCalendarNames(familyId).forEach(n => names.push(n)); }
-        catch (e) { problems.push("Google: " + e.message); }
+        catch (e) { problems.push(srvMsg("srv.googleProblem", { error: e.message })); }
     }
-    if (!anyAccount) return { calendars: [], error: problems.length ? problems.join(" ") : NO_ACCOUNT_MESSAGE };
-    if (!names.length) return { calendars: [], error: problems.length ? problems.join(" ") : "Keine Kalender gefunden." };
-    return { calendars: names, warning: problems.join(" ") };
+    if (!anyAccount) return { calendars: [], error: problems.length ? problems.join("\n") : srvMsg("srv.noCalendarConnected") };
+    if (!names.length) return { calendars: [], error: problems.length ? problems.join("\n") : srvMsg("srv.noCalendars") };
+    return { calendars: names, warning: problems.join("\n") };
 }
 
 /* ===== COMMENTED OUT: tasks via the Apple tasks calendar =====
-   Tasks now live in the PocketBase collection "aufgaben" (pinn-aufgaben.js).
+   Tasks now live in the PocketBase collection "aufgaben" (pinn-tasks.js).
    This block is only kept for safety in case the calendar variant is still needed.
 // Common waste types (mirrored from the app, since both sides run independently) - "keywords" serve
 // to recognise collection dates by their title in the synchronised calendar.
+// Stored vocabulary (pinn-vocab.js): a former value (e.g. waste kind "papier", weekday "mo") -> the English one
+function vocabValue(kind, v) { return require(`${__hooks}/pinn-vocab.js`).value(kind, v); }
+function wasteId(id) { return vocabValue("wasteKind", id); }
 const WASTE_TYPE_KEYWORDS_SERVER = [
-    { id: 'restmuell', label: 'Restmüll', icon: '\ud83d\uddd1\ufe0f', taskLabel: 'Restmüll', keywords: ['restmüll', 'restabfall', 'restmülltonne', 'hausmüll'] },
-    { id: 'biomuell', label: 'Biomüll', icon: '\ud83c\udf42', taskLabel: 'Biomüll', keywords: ['biomüll', 'bioabfall', 'biotonne'] },
-    { id: 'papier', label: 'Papier/Pappe', icon: '\ud83d\udce6', taskLabel: 'Papiermüll', keywords: ['papier', 'pappe', 'papiertonne'] },
-    { id: 'gelbersack', label: 'Gelber Sack / Verpackungen', icon: '\u267b\ufe0f', taskLabel: 'Gelber Sack', keywords: ['gelber sack', 'gelbe tonne', 'verpackung', 'wertstoff'] },
-    { id: 'glas', label: 'Glas', icon: '\ud83c\udf7e', taskLabel: 'Altglas', keywords: ['glas', 'altglas'] },
+    { id: 'general', label: 'Restmüll', icon: '\ud83d\uddd1\ufe0f', taskLabel: 'Restmüll', keywords: ['restmüll', 'restabfall', 'restmülltonne', 'hausmüll'] },
+    { id: 'organic', label: 'Biomüll', icon: '\ud83c\udf42', taskLabel: 'Biomüll', keywords: ['biomüll', 'bioabfall', 'biotonne'] },
+    { id: 'paper', label: 'Papier/Pappe', icon: '\ud83d\udce6', taskLabel: 'Papiermüll', keywords: ['papier', 'pappe', 'papiertonne'] },
+    { id: 'recycling', label: 'Gelber Sack / Verpackungen', icon: '\u267b\ufe0f', taskLabel: 'Gelber Sack', keywords: ['gelber sack', 'gelbe tonne', 'verpackung', 'wertstoff'] },
+    { id: 'glass', label: 'Glas', icon: '\ud83c\udf7e', taskLabel: 'Altglas', keywords: ['glas', 'altglas'] },
 ];
 
 // Extracts title+date of NON-recurring events from raw VEVENT blocks (for simple events
@@ -624,7 +629,7 @@ function getHouseholdProgress() {
 }
 
 /* ===== COMMENTED OUT: tasks via the Apple tasks calendar =====
-   Tasks now live in the PocketBase collection "aufgaben" (pinn-aufgaben.js).
+   Tasks now live in the PocketBase collection "aufgaben" (pinn-tasks.js).
    This block is only kept for safety in case the calendar variant is still needed.
 const DONE_EMOJI_SERVER = "\u2705 ";
 function stripDoneEmojiServer(title) {
@@ -780,23 +785,23 @@ function runTrashDetection(veventBlocks, config, rooms, trashBins, allTasks, mem
     });
     if (!matchedWasteTypeIds.size) return;
 
-    const relevantBins = trashBins.filter(b => matchedWasteTypeIds.has(b.wasteType));
+    const relevantBins = trashBins.filter(b => matchedWasteTypeIds.has(wasteId(b.wasteType)));
     if (!relevantBins.length) return;
 
     relevantBins.forEach(bin => {
         const room = rooms.find(r => r.id === bin.roomId);
-        const wt = WASTE_TYPE_KEYWORDS_SERVER.find(w => w.id === bin.wasteType);
+        const wt = WASTE_TYPE_KEYWORDS_SERVER.find(w => w.id === wasteId(bin.wasteType));
         const baseTitle = (wt ? wt.icon : "\ud83d\uddd1\ufe0f") + " " + (wt ? wt.taskLabel : "Muell") + " rausbringen: " + (room ? room.name : "Unbekannt");
         const notes = buildAssignedNotesServer(bin.assignedMemberIds, membersList);
         processHouseholdSchedule(config, allTasks, baseTitle, todayIso, notes);
     });
 }
 
-const WEEKDAY_IDS_SERVER = ["so", "mo", "di", "mi", "do", "fr", "sa"]; // index corresponds to JS Date.getDay() (0 = Sunday)
+const WEEKDAY_IDS_SERVER = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"]; // index corresponds to JS Date.getDay() (0 = Sunday)
 
 function isScheduleDueToday(sched, todayIso, todayMidnight, todayWeekday) {
     if (sched.scheduleType === "weekdays") {
-        return (sched.weekdays || []).indexOf(todayWeekday) !== -1;
+        return (sched.weekdays || []).map(w => vocabValue("weekday", w)).indexOf(todayWeekday) !== -1;
     }
     if (sched.scheduleType === "interval" && sched.intervalDays) {
         const refDateStr = sched.createdDate || todayIso;
@@ -858,7 +863,7 @@ function runTrashBinScheduleDetection(config, roomsList, trashBins, allTasks, me
 
     binsDueToday.forEach(bin => {
         const room = roomsList.find(r => r.id === bin.roomId);
-        const wt = WASTE_TYPE_KEYWORDS_SERVER.find(w => w.id === bin.wasteType);
+        const wt = WASTE_TYPE_KEYWORDS_SERVER.find(w => w.id === wasteId(bin.wasteType));
         const baseTitle = (wt ? wt.icon : "\ud83d\uddd1\ufe0f") + " " + (wt ? wt.taskLabel : "Muell") + " rausbringen: " + (room ? room.name : "Unbekannt");
         const notes = buildAssignedNotesServer(bin.assignedMemberIds, membersList);
         processHouseholdSchedule(config, allTasks, baseTitle, todayIso, notes);
@@ -872,7 +877,7 @@ function runTrashBinScheduleDetection(config, roomsList, trashBins, allTasks, me
 // of it (that would be a larger, separate feature). The app warns the user beforehand.
 // (Only for iCloud with fixed credentials - the endpoints use deleteEventForFamily.)
 function deleteCalendarEvent(email, password, eventHref) {
-    console.log("[Kalender-Loeschen] Angefragt für href: " + eventHref);
+    console.log("[Calendar delete] Requested for href: " + eventHref);
     return deleteEventInAccount(appleAccount(email, password), eventHref);
 }
 
@@ -942,31 +947,33 @@ function parseRecordData(raw) {
 // ---------------------------------------------------------------------------------------------
 // Apple credentials PER FAMILY. They are stored encrypted in the locked collection
 // "apple_zugaenge" (see pinn-apple.js) - never in familien_daten, never in the browser.
-// Each family has its own calendar file (pb_data/pinn_kalender_<family ID>.ics).
+// Each family has its own calendar file (pb_data/pinn_calendar_<family ID>.ics; until 2.0.0 pinn_kalender_<family ID>.ics,
+// taken over once - pinn-datafiles.js).
 // ---------------------------------------------------------------------------------------------
-const LEGACY_KALENDER_FILE_PATH = "/pb_data/pinn_kalender.ics"; // previous shared file (is removed on start)
+const LEGACY_CALENDAR_FILE_PATH = "/pb_data/pinn_kalender.ics"; // previous shared file (is removed on start)
 const EMPTY_ICS = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nEND:VCALENDAR\r\n";
 
 // Path of a family's calendar file ("" for an invalid ID - then nothing is written)
-function kalenderPfad(familyId) {
+function calendarPath(familyId) {
     const id = String(familyId || "");
-    return /^[a-z0-9]{15}$/.test(id) ? "/pb_data/pinn_kalender_" + id + ".ics" : "";
+    if (!/^[a-z0-9]{15}$/.test(id)) return "";
+    try { return require(`${__hooks}/pinn-datafiles.js`).prefixed("pinn_calendar_", id); } catch (e) { return "/pb_data/pinn_calendar_" + id + ".ics"; }
 }
 
 // Calendar file of a family as text ("" if it does not exist yet)
 function readCalendarText(familyId) {
-    const path = kalenderPfad(familyId);
+    const path = calendarPath(familyId);
     if (!path) return "";
     try { return bytesToText($os.readFile(path)); } catch (e) { return ""; }
 }
 
 function writeEmptyCalendar(familyId) {
-    const path = kalenderPfad(familyId);
+    const path = calendarPath(familyId);
     if (path) $os.writeFile(path, EMPTY_ICS, 420);
 }
 
 function removeCalendarFile(familyId) {
-    const path = kalenderPfad(familyId);
+    const path = calendarPath(familyId);
     if (path) try { $os.remove(path); } catch (e) { /* does not exist */ }
 }
 
@@ -995,14 +1002,14 @@ function loadAppleConfig(familyId) {
     let data = {};
     try {
         if (familyId) {
-            const record = $app.findFirstRecordByFilter("familien_daten", "familie = {:f}", { f: String(familyId) });
+            const record = $app.findFirstRecordByFilter("family_data", "family = {:f}", { f: String(familyId) });
             data = parseRecordData(record.get("data")) || {};
         }
     } catch (e) { data = {}; }
-    // From 1.108, family members live in the area "mitglieder"; tasks, household and the calendar selection
-    // (appleCalendar) from 1.109 in "aufgaben", "haushalt" and "kalender" (pinn-bereiche.js) - only added for reading
+    // From 1.108, family members live in the area "members"; tasks, household and the calendar selection
+    // (appleCalendar) from 1.109 in "aufgaben", "haushalt" and "kalender" (pinn-areas.js) - only added for reading
     if (familyId) {
-        try { require(`${__hooks}/pinn-bereiche.js`).overlay(familyId, data, ["mitglieder", "aufgaben", "haushalt", "kalender"]); } catch (e) { /* without areas yet */ }
+        try { require(`${__hooks}/pinn-areas.js`).overlay(familyId, data, ["members", "tasks", "household", "calendar"]); } catch (e) { /* without areas yet */ }
     }
     const creds = getAppleCredentials(familyId);
     const stored = (data && data.appleCalendar && typeof data.appleCalendar === "object") ? data.appleCalendar : {};
@@ -1010,8 +1017,11 @@ function loadAppleConfig(familyId) {
     return { data: data, config: config, configured: creds.configured, error: creds.error || "" };
 }
 
-const MISSING_CREDENTIALS_MESSAGE = "Für deine Familie ist noch keine Apple-ID hinterlegt (Einstellungen → Kalender → Bearbeiten).";
-const NO_ACCOUNT_MESSAGE = "Für deine Familie ist noch kein Kalender verbunden – unter Einstellungen → Kalender → Bearbeiten eine Apple-ID hinterlegen oder ein Google-Konto verbinden.";
+// Messages for the app (pinn-messages.js) – getters, the text is made when it is used
+const SYNC_MSG = {
+    get missingCredentials() { return srvMsg("srv.appleNoFamilyId"); },
+    get noAccount() { return srvMsg("srv.noCalendarConnected"); },
+};
 
 // Result of the last sync per family - in the shared server memory (applies to all hook environments),
 // for the status display in the settings.
@@ -1051,14 +1061,14 @@ function maskEmail(email) {
 // Rewrite the calendar file of ONE family - from iCloud AND Google (depending on what is connected and
 // selected), or empty it if nothing is connected or no calendars are selected.
 // If the retrieval fails, the previous file stays in place. The household detection does not run
-// here (see pinn-aufgaben.js).
-// Admin error log (pinn-protokoll.js) - if the file is missing, it stays with the Docker log
-function plog(art, bereich, meldung, opts) {
-    try { require(`${__hooks}/pinn-protokoll.js`)[art](bereich, meldung, opts || {}); } catch (e) { /* log not available */ }
+// here (see pinn-tasks.js).
+// Admin error log (pinn-errorlog.js) - if the file is missing, it stays with the Docker log
+function plog(kind, area, message, opts) {
+    try { require(`${__hooks}/pinn-errorlog.js`)[kind](area, message, opts || {}); } catch (e) { /* log not available */ }
 }
 
 function syncFamily(familyId) {
-    const path = kalenderPfad(familyId);
+    const path = calendarPath(familyId);
     if (!path) return;
     try {
         const { config, configured, error } = loadAppleConfig(familyId);
@@ -1066,19 +1076,19 @@ function syncFamily(familyId) {
         let googleConnected = false;
         try { google = googleLib(); googleConnected = google.hasCredentials(familyId); } catch (e) { googleConnected = false; }
         const selected = (config.selectedCalendars || []).slice();
-        // COMMENTED OUT: tasks no longer run via the tasks calendar (see pinn-aufgaben.js).
+        // COMMENTED OUT: tasks no longer run via the tasks calendar (see pinn-tasks.js).
         // const hasTaskCalendar = config.taskCalendarName;
 
         if (!configured && !googleConnected) {
             // No account connected: empty the calendar file instead of leaving outdated events in place.
             $os.writeFile(path, EMPTY_ICS, 420);
-            setLastSync(familyId, false, error || MISSING_CREDENTIALS_MESSAGE);
+            setLastSync(familyId, false, error || SYNC_MSG.missingCredentials);
             return;
         }
         if (!selected.length) {
             // No calendars selected (e.g. after "Reset selection")
             $os.writeFile(path, EMPTY_ICS, 420);
-            setLastSync(familyId, true, "Keine Kalender ausgewählt.");
+            setLastSync(familyId, true, srvMsg("srv.noCalendarsSelected"));
             return;
         }
 
@@ -1087,25 +1097,26 @@ function syncFamily(familyId) {
         const result = { blocks: [], synced: [], skipped: [] };
 
         if (configured && appleNames.length) {
-            console.log("[Kalender-Sync] Familie " + familyId + " (iCloud " + maskEmail(config.email) + "): " + appleNames.join(", "));
+            console.log("[Calendar sync] Family " + familyId + " (iCloud " + maskEmail(config.email) + "): " + appleNames.join(", "));
             collectAccountBlocks(appleAccount(config.email, config.appPassword), appleNames, result);
         }
         if (googleConnected && googleNames.length) {
-            console.log("[Kalender-Sync] Familie " + familyId + " (Google): " + googleNames.join(", "));
+            console.log("[Calendar sync] Family " + familyId + " (Google): " + googleNames.join(", "));
             collectAccountBlocks(google.account(familyId), googleNames, result);
         }
 
         const finalIcs = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\n" + result.blocks.join("\r\n") + "\r\nEND:VCALENDAR\r\n";
         $os.writeFile(path, finalIcs, 420);
-        let msg = result.blocks.length + " Termine aus " + result.synced.length + " Kalender(n)";
-        if (result.skipped.length) msg += " – nicht lesbar: " + result.skipped.join(", ");
+        const msg = result.skipped.length
+            ? srvMsg("srv.syncDoneSkipped", { count: result.blocks.length, cals: result.synced.length, list: result.skipped.join(", ") })
+            : srvMsg("srv.syncDone", { count: result.blocks.length, cals: result.synced.length });
         setLastSync(familyId, true, msg);
         if (googleConnected && googleNames.length) { try { google.clearError(familyId); } catch (e) { /* does not matter */ } }
-        console.log("[Kalender-Sync] Familie " + familyId + " erfolgreich: " + result.synced.join(", ") + " (" + result.blocks.length + " Termine)");
-        plog("behoben", "sync", familyId);
-        if (result.skipped.length) plog("warnung", "sync", "Kalender-Sync: nicht lesbar und übersprungen: " + result.skipped.join(", "), { familie: familyId });
+        console.log("[Calendar sync] Family " + familyId + " done: " + result.synced.join(", ") + " (" + result.blocks.length + " events)");
+        plog("fixed", "sync", familyId);
+        if (result.skipped.length) plog("warning", "sync", "Calendar sync: not readable and skipped: " + result.skipped.join(", "), { family: familyId });
 
-        /* ===== COMMENTED OUT: household detection via the tasks calendar (now pinn-aufgaben.js) =====
+        /* ===== COMMENTED OUT: household detection via the tasks calendar (now pinn-tasks.js) =====
         try {
             let allTasks = [];
             if (hasTaskCalendar) {
@@ -1156,8 +1167,8 @@ function syncFamily(familyId) {
         ===== END COMMENTED OUT ===== */
     } catch (e) {
         setLastSync(familyId, false, e.message);
-        console.log("[Kalender-Sync] Familie " + familyId + " - Fehler: " + e.message);
-        plog("fehler", "sync", "Kalender-Sync fehlgeschlagen: " + e.message, { familie: familyId, details: e.body ? String(e.body).slice(0, 1500) : "" });
+        console.log("[Calendar sync] Family " + familyId + " - error: " + e.message);
+        plog("error", "sync", "Calendar sync failed: " + e.message, { family: familyId, details: e.body ? String(e.body).slice(0, 1500) : "" });
     }
 }
 
@@ -1179,7 +1190,7 @@ function runCronSync(familyId) {
         googleLib().familiesWithCredentials().forEach(id => { if (withCreds.indexOf(id) === -1) withCreds.push(id); });
     } catch (e) { /* Google not set up */ }
     let all = [];
-    try { all = $app.findRecordsByFilter("familien", "", "", 0, 0).map(f => f.id); } catch (e) { all = []; }
+    try { all = $app.findRecordsByFilter("families", "", "", 0, 0).map(f => f.id); } catch (e) { all = []; }
     all.forEach(id => {
         if (withCreds.indexOf(id) !== -1) {
             syncFamily(id);
@@ -1275,7 +1286,7 @@ function updateCalendarEvent(email, password, eventHref, uid, ev) {
 // normal (second) calendar instead of via reminders - see createCalendarEvent/updateCalendarEvent.
 
 /* ===== COMMENTED OUT: tasks via the Apple tasks calendar =====
-   Tasks now live in the PocketBase collection "aufgaben" (pinn-aufgaben.js).
+   Tasks now live in the PocketBase collection "aufgaben" (pinn-tasks.js).
    This block is only kept for safety in case the calendar variant is still needed.
 // Deletes ALL tasks automatically generated by the household feature (cleanings/tidying/
 // taking out bins) from the tasks calendar - recognised by the title prefix. Normal, manually
@@ -1364,14 +1375,21 @@ function deleteHouseholdTasks(email, password, taskCalendarName, cleaningCategor
 
 module.exports = {
     resolveHref, discoverCalendars, syncSelectedCalendars, runCronSync, syncCalendarFileOnly, syncFamily, deleteCalendarEvent, createCalendarEvent, updateCalendarEvent, fetchRawEvent, parseRecordData, bytesToText,
-    kalenderPfad, readCalendarText, writeEmptyCalendar, removeCalendarFile, LEGACY_KALENDER_FILE_PATH, EMPTY_ICS,
+    calendarPath, readCalendarText, writeEmptyCalendar, removeCalendarFile, LEGACY_CALENDAR_FILE_PATH, EMPTY_ICS,
     getHouseholdProgress,
     // AUSGEKLAMMERT (Aufgaben-Kalender): deleteHouseholdTasks, deleteTodayHouseholdTask,
-    getAppleCredentials, loadAppleConfig, stripAppleSecrets, getAppleStatus, getLastSync, MISSING_CREDENTIALS_MESSAGE, NO_ACCOUNT_MESSAGE,
+    getAppleCredentials, loadAppleConfig, stripAppleSecrets, getAppleStatus, getLastSync,
+    get MISSING_CREDENTIALS_MESSAGE() { return SYNC_MSG.missingCredentials; }, get NO_ACCOUNT_MESSAGE() { return SYNC_MSG.noAccount; },
     // iCloud + Google (Android)
     isGoogleHref, isGoogleCalendarName, createEventForFamily, updateEventForFamily, deleteEventForFamily,
     fetchRawEventForFamily, discoverCalendarsForFamily,
-    // Account functions for personal accounts (private "only for me" calendars, pinn-kalender.js)
+    // Account functions for personal accounts (private "only for me" calendars, pinn-calendars.js)
     appleAccount, downloadCalendarEvents, createEventInAccount, updateEventAcrossAccounts, deleteEventInAccount,
     fetchRawEventInAccount, resourceUrlFor, collectionUrl, normUrl,
 };
+
+// Former German export names, kept so that add-ons written before 1.193.0 keep working (see GLOSSARY.md).
+Object.assign(module.exports, {
+    kalenderPfad: module.exports.calendarPath,
+    LEGACY_KALENDER_FILE_PATH: module.exports.LEGACY_CALENDAR_FILE_PATH
+});

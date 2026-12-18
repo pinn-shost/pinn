@@ -1,5 +1,5 @@
 /* pinn. – Calm banners for Health and Pets (js/banner.js, since 1.162.0)
-   Classic script, no build step: loaded after js/szenen.js (the load order is listed in src/rahmen.html and in pinn-setup.sh).
+   Classic script, no build step: loaded after js/scenes.js (the load order is listed in src/frame.html and in pinn-setup.sh).
    What it does: builds the banner at the top of the health pages (pnHealthBandHtml) and of the pet pages
    (pnPetBandHtml for one pet, pnPetsBandHtml for the list of all pets). They replace the animated scenes of
    1.138.0 / 1.150.5 (hopping figures, beating heart, floating things).
@@ -98,7 +98,7 @@ const PN_PET = {
   },
   reptil: {
     icon: 'turtle', tint: '#9AC86A',
-    art: () => '', // drawn by pnReptilArt (scale pattern that fades out to the left)
+    art: () => '', // drawn by pnReptileKind (scale pattern that fades out to the left)
     extra: () => '',
   },
   pferd: {
@@ -115,7 +115,7 @@ const PN_PET = {
   },
 };
 // Scale pattern of reptiles, fading out to the left
-function pnReptilArt() {
+function pnReptileKind() {
   return '<defs><pattern id="pnScale" width="28" height="48.5" patternUnits="userSpaceOnUse" patternTransform="scale(.75)">'
     + '<path d="M14 0L28 8V24L14 32L0 24V8Z M14 32V48.5M0 24L-14 32M28 24L42 32"/></pattern>'
     + '<linearGradient id="pnScaleFade" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".55" stop-color="#fff" stop-opacity=".9"/></linearGradient>'
@@ -126,10 +126,10 @@ function pnReptilArt() {
 // Banner of one pet: colour of the pet, art of its species
 function pnPetBandHtml(species, color) {
   const def = PN_PET[species] || PN_PET.sonstiges;
-  const art = species === 'reptil' ? pnReptilArt() : def.art();
+  const kind = species === 'reptil' ? pnReptileKind() : def.art();
   return `<div class="fam-band pn-band pn-pet pn-sp-${famAttr(PN_PET[species] ? species : 'sonstiges')}" style="--fz:${famAttr(color || '#B5651D')};--pn-tint:${def.tint}" aria-hidden="true">
       <i class="pn-blob b1 hs-anim"></i><i class="pn-blob b2 hs-anim"></i><i class="pn-dots"></i>
-      <svg class="pn-art" viewBox="0 0 400 92" preserveAspectRatio="xMidYMid slice">${art}</svg>
+      <svg class="pn-art" viewBox="0 0 400 92" preserveAspectRatio="xMidYMid slice">${kind}</svg>
       ${def.extra()}
       ${pnIco(def.icon, 112, 'right:8px;bottom:-26px', { rot: species === 'fisch' ? 0 : -6 })}
     </div>`;
@@ -150,7 +150,7 @@ function pnPetsBandHtml(list) {
     </div>`;
 }
 
-/* ---------- Classic banners (since 1.173.0, chosen per banner in js/bannerwahl.js) ----------
+/* ---------- Classic banners (since 1.173.0, chosen per banner in js/bannerpicker.js) ----------
    Re-drawn from the animated scenes of earlier versions: the health scene of 1.150.5 – 1.161.x (sun or stars, water
    with waves and bubbles that stands higher the more was drunk, heartbeat line, beating heart, floating things) and
    the meadow of the pets page of 1.138.0 – 1.161.x (sky, meadow with fence, the animals of the family walk past).
@@ -178,7 +178,7 @@ function pnClassicHealthHtml(level, color) {
       </div>
     </div>`;
 }
-// Species of pinn. -> animal of the scene (js/szenen.js scPet)
+// Species of pinn. -> animal of the scene (js/scenes.js scPet)
 const PN_CLASSIC_PET = { hund: 'dog', katze: 'cat', kaninchen: 'rabbit', meerschweinchen: 'hamster', hamster: 'hamster', vogel: 'bird', fisch: 'butterfly', reptil: 'turtle', pferd: 'horse', sonstiges: 'dog' };
 function pnClassicPetsHtml(list) {
   const night = pnNight();
@@ -205,7 +205,7 @@ function pnClassicPetHtml(species) {
   return pnClassicPetsHtml([{ species: species }, { species: species }]);
 }
 
-// Night for the scenes of the banners (vehicle, home …): after sunset and before sunrise of the home weather (js/wetter.js),
+// Night for the scenes of the banners (vehicle, home …): after sunset and before sunrise of the home weather (js/weather.js),
 // without weather fixed times (until 1.178 this rule was hsIsNight in js/zuhause.js – Home is the add-on "zuhause" since 1.179.0)
 function fzSceneIsNight() {
   const now = new Date();
@@ -213,7 +213,7 @@ function fzSceneIsNight() {
   try {
     const d0 = weatherDaily && Array.isArray(weatherDaily.days) ? weatherDaily.days.find(d => d.date === isoDate(now)) : null;
     const t = s => /^\d{2}:\d{2}$/.test(s || '') ? Number(s.slice(0, 2)) * 60 + Number(s.slice(3)) : null;
-    if (d0 && t(d0.auf) != null && t(d0.unter) != null) return hm < t(d0.auf) - 15 || hm > t(d0.unter) + 25;
+    if (d0 && t(d0.sunrise) != null && t(d0.sunset) != null) return hm < t(d0.sunrise) - 15 || hm > t(d0.sunset) + 25;
   } catch (e) { /* without weather: fixed times */ }
   return hm >= 20 * 60 || hm < 6 * 60;
 }

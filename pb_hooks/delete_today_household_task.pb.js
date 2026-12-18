@@ -2,19 +2,20 @@
 // Deletes - if present - TODAY's household task of a rule (title = rule key).
 // Called when a household rule is changed or deleted. Expects a POST with
 // {title: "..."} in the body.
-// NEW: tasks live in the PocketBase collection "aufgaben" (pinn-aufgaben.js), no longer in the
+// NEW: tasks live in the PocketBase collection "aufgaben" (pinn-tasks.js), no longer in the
 // Apple tasks calendar. The previous calendar variant is commented out below.
 
 routerAdd("POST", "/api/delete-today-household-task", (e) => {
-    const body = e.requestInfo().body;
-    if (!body.title) return e.json(400, { error: "title fehlt." });
+    const srvMsg = require(`${__hooks}/pinn-messages.js`).msg;
+    const body = require(`${__hooks}/pinn-routes.js`).input(e);
+    if (!body.title) return e.json(400, require(`${__hooks}/pinn-routes.js`).answer(e, { error: srvMsg("srv.fieldMissing", { field: "title" }) }));
     try {
-        const deleted = require(`${__hooks}/pinn-aufgaben.js`).deleteTodayHouseholdTask(e.auth.getString("familie"), body.title);
-        return e.json(200, { success: true, deleted: deleted });
+        const deleted = require(`${__hooks}/pinn-tasks.js`).deleteTodayHouseholdTask(e.auth.getString("family"), body.title, body.titles);
+        return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { success: true, deleted: deleted }));
     } catch (err) {
-        return e.json(200, { error: err.message });
+        return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { error: err.message }));
     }
-}, $apis.requireAuth("benutzer"));
+}, $apis.requireAuth("profiles"));
 
 /* ===== COMMENTED OUT: previous variant via the Apple tasks calendar =====
 // pb_hooks/delete_today_household_task.pb.js
@@ -27,7 +28,7 @@ routerAdd("POST", "/api/delete-today-household-task", (e) => {
 routerAdd("POST", "/api/delete-today-household-task", (e) => {
     const body = e.requestInfo().body;
     const title = body.title;
-    if (!title) return e.json(400, { error: "title fehlt." });
+    if (!title) return e.json(400, { error: srvMsg("srv.fieldMissing", { field: "title" }) });
 
     try {
         const calendarSync = require(`${__hooks}/calendar-sync.js`);

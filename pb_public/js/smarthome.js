@@ -16,7 +16,7 @@
    Settings → Smart home and Household → house icon open the same popup (tabs Devices | Apple | Home Assistant).
    - smartDevices (family record): [{ id, name, icon, type, system: 'shortcut'|'ha', statusEntity,
        actions: [{ id, label, minutes, shortcut, ha: { entity, service, data, dataText, color, brightness } }] }]
-   - Cleaning tasks (roomSchedules) and bins (trashBins): smart = { start: [IDs], done: ID, auto: { action, time, abhaken } }
+   - Cleaning tasks (roomSchedules) and bins (trashBins): smart = { start: [IDs], done: ID, auto: { action, time, tickOff } } (until 2.0.0 "abhaken")
    - Apple: the button starts the shortcut in the Shortcuts app; automation via the shortcut "pinn Automatik".
    - Home Assistant: the pinn. server calls the services – button on every device (Android too),
      automation and "On check-off" run without further action (schedule every minute). With a status entity
@@ -26,14 +26,14 @@
 // key = text key of the type name; de = German name of earlier versions (device names may still be exactly that);
 // actions = suggested actions: text key + robot vacuum mode / mower service (no longer guessed from the translated name)
 const SMART_DEVICE_TYPES = [
-  { id: 'sauger', key: 'smart.type.vacuum', de: 'Saugroboter', icon: '🤖', actions: [{ key: 'smart.action.vacuum', mode: 'vac' }, { key: 'smart.action.mop', mode: 'mop' }, { key: 'smart.action.vacuumMop', mode: 'vacmop' }] },
-  { id: 'maeher', key: 'smart.type.mower', de: 'Mähroboter', icon: '🌱', actions: [{ key: 'smart.action.mow', mower: 'lawn_mower.start_mowing' }, { key: 'smart.action.dock', mower: 'lawn_mower.dock' }] },
-  { id: 'bewaesserung', key: 'smart.type.watering', de: 'Bewässerung', icon: '💦', actions: [{ key: 'smart.action.water' }] },
-  { id: 'futter', key: 'smart.type.feeder', de: 'Futterautomat', icon: '🍽️', actions: [{ key: 'smart.action.feed' }] },
-  { id: 'licht', key: 'smart.type.light', de: 'Licht / LED', icon: '💡', actions: [{ key: 'smart.action.remind' }, { key: 'smart.action.off' }] },
-  { id: 'steckdose', key: 'smart.type.plug', de: 'Steckdose', icon: '🔌', actions: [{ key: 'smart.action.on' }, { key: 'smart.action.off' }] },
-  { id: 'lautsprecher', key: 'smart.type.speaker', de: 'Lautsprecher', icon: '🔊', actions: [{ key: 'smart.action.announce' }] },
-  { id: 'sonstiges', key: 'smart.type.other', de: 'Sonstiges', icon: '⚙️', actions: [{ key: 'smart.action.start' }] },
+  { id: 'vacuum', key: 'smart.type.vacuum', de: 'Saugroboter', icon: '🤖', actions: [{ key: 'smart.action.vacuum', mode: 'vac' }, { key: 'smart.action.mop', mode: 'mop' }, { key: 'smart.action.vacuumMop', mode: 'vacmop' }] },
+  { id: 'mower', key: 'smart.type.mower', de: 'Mähroboter', icon: '🌱', actions: [{ key: 'smart.action.mow', mower: 'lawn_mower.start_mowing' }, { key: 'smart.action.dock', mower: 'lawn_mower.dock' }] },
+  { id: 'watering', key: 'smart.type.watering', de: 'Bewässerung', icon: '💦', actions: [{ key: 'smart.action.water' }] },
+  { id: 'feeder', key: 'smart.type.feeder', de: 'Futterautomat', icon: '🍽️', actions: [{ key: 'smart.action.feed' }] },
+  { id: 'light', key: 'smart.type.light', de: 'Licht / LED', icon: '💡', actions: [{ key: 'smart.action.remind' }, { key: 'smart.action.off' }] },
+  { id: 'plug', key: 'smart.type.plug', de: 'Steckdose', icon: '🔌', actions: [{ key: 'smart.action.on' }, { key: 'smart.action.off' }] },
+  { id: 'speaker', key: 'smart.type.speaker', de: 'Lautsprecher', icon: '🔊', actions: [{ key: 'smart.action.announce' }] },
+  { id: 'other', key: 'smart.type.other', de: 'Sonstiges', icon: '⚙️', actions: [{ key: 'smart.action.start' }] },
 ];
 SMART_DEVICE_TYPES.forEach(t => Object.defineProperty(t, 'label', { get() { return tk(this.key); } }));
 const SMART_ICONS = ['🤖', '🧽', '🌱', '💦', '💡', '🌈', '🔌', '🔊', '🌀', '🪟', '🧺', '🍽️', '🌡️', '⚙️'];
@@ -145,13 +145,18 @@ function smartOffServiceFor(svc) {
 }
 // Mower (1.62): default service from the action name
 function smartMowerService(label) { return /station|dock|basis|base|parken|park|zur[üu]ck/i.test(String(label || '')) ? 'lawn_mower.dock' : 'lawn_mower.start_mowing'; }
+// Type of a device: English ID since 2.0.0 stage F2c (until then 'sauger', 'maeher' … – js/vocab.js smartType)
+function smartTypeId(type) {
+  const id = window.PINN_VOCAB ? PINN_VOCAB.value('smartType', type) : type;
+  return SMART_DEVICE_TYPES.some(t => t.id === id) ? id : 'other';
+}
 function normalizeSmartDevices(list) {
   if (!Array.isArray(list)) return [];
   return list.filter(d => d && d.id && d.name).map(d => ({
     id: String(d.id),
     name: String(d.name),
     icon: d.icon || '⚙️',
-    type: SMART_DEVICE_TYPES.some(t => t.id === d.type) ? d.type : 'sonstiges',
+    type: smartTypeId(d.type),
     system: d.system === 'ha' ? 'ha' : 'shortcut',
     statusEntity: String(d.statusEntity || ''),
     actions: (Array.isArray(d.actions) ? d.actions : []).filter(a => a && a.id && a.label)
@@ -175,19 +180,21 @@ function smartHitReady(hit) {
   return !!hit.action.shortcut;
 }
 
-/* ---------- Task → cleaning/bin (via the title generated by the server) ---------- */
+/* ---------- Task → cleaning/bin (via the title generated by the server; English since 2.0.0, the German title of
+   tasks created before counts as well – js/textcore.js taskTitle) ---------- */
 function householdRuleForTask(task) {
   const title = String((task && task.title) || '').trim();
   if (!title) return null;
+  const T = PINN_TEXTKERN.taskTitle;
   for (const s of roomSchedules) {
     const room = rooms.find(r => r.id === s.roomId);
     const cat = cleaningCategoryById(s.category);
-    if (title === (cat ? cat.label : 'Reinigung') + ': ' + (room ? room.name : 'Unbekannt')) return { rule: s, room };
+    if (T.cleaningBoth(cat ? cat.label : '', room ? room.name : '').includes(title)) return { rule: s, room };
   }
   for (const b of trashBins) {
     const room = rooms.find(r => r.id === b.roomId);
     const wt = wasteTypeById(b.wasteType);
-    if (title === (wt ? wt.icon : '🗑️') + ' ' + (wt ? wt.taskLabel : 'Müll') + ' rausbringen: ' + (room ? room.name : 'Unbekannt')) return { rule: b, room };
+    if (T.wasteBoth(wt ? wt.icon : '🗑️', wt ? wt.id : '', room ? room.name : '').includes(title)) return { rule: b, room };
   }
   return null;
 }
@@ -209,7 +216,7 @@ function smartAutoForTask(task) {
   const auto = hit && hit.rule.smart && hit.rule.smart.auto;
   if (!auto || !auto.time) return null;
   const a = smartActionById(auto.action);
-  return a ? { ...a, time: auto.time, abhaken: !!auto.abhaken } : null;
+  return a ? { ...a, time: auto.time, tickOff: !!(auto.tickOff || auto.abhaken) } : null;
 }
 function smartInputForTask(task) {
   const hit = householdRuleForTask(task);
@@ -273,11 +280,11 @@ function smartCanRun(hit, quiet) {
 }
 // Tell the automation that the app started an Apple shortcut itself (otherwise it starts twice).
 // Waits only briefly - after that the device switches to the Shortcuts app.
-async function smartReportRun(taskId, art, actionId) {
+async function smartReportRun(taskId, kind, actionId) {
   if (!taskId || String(taskId).startsWith('tmp')) return;
-  const req = apiFetch('/api/pinn/smart/gemeldet', {
+  const req = apiFetch('/api/pinn/smart/reported', {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
-    body: JSON.stringify({ taskId, art, actionId: actionId || '' }),
+    body: JSON.stringify({ taskId, kind: kind, actionId: actionId || '' }),
   }).catch(() => null);
   await Promise.race([req, new Promise(r => setTimeout(r, 700))]);
 }
@@ -290,10 +297,10 @@ function runSmartShortcut(action, inputText) {
 }
 
 /* ---------- Home Assistant via the pinn. server ---------- */
-async function smartHaRun(taskId, hit, art) {
-  const res = await apiFetch('/api/pinn/smart/ha/ausfuehren', {
+async function smartHaRun(taskId, hit, kind) {
+  const res = await apiFetch('/api/pinn/smart/ha/execute', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ taskId: taskId && !String(taskId).startsWith('tmp') ? taskId : '', actionId: hit.action.id, art }),
+    body: JSON.stringify({ taskId: taskId && !String(taskId).startsWith('tmp') ? taskId : '', actionId: hit.action.id, kind: kind }),
   });
   const body = await res.json().catch(() => ({}));
   if (!res.ok || body.error) throw new Error(body.error || tk('smart.serverNoAnswer'));
@@ -307,10 +314,10 @@ async function runSmartActionForTask(task, hit) {
   if (smartSystem(hit.device) === 'ha') {
     try {
       const r = await smartHaRun(task.id, hit, 'start');
-      if (r.eingereiht) {
+      if (r.queued) {
         showSmartBar({
           title: hit.device.icon + ' ' + tk('smart.queued', { action: hit.action.label }),
-          text: tk('smart.busyQueued', { device: hit.device.name, busyWith: r.belegtMit ? ' (' + r.belegtMit + ')' : '', earliest: r.ab ? tk('smart.earliest', { time: r.ab }) : '' }),
+          text: tk('smart.busyQueued', { device: hit.device.name, busyWith: r.busyWith ? ' (' + r.busyWith + ')' : '', earliest: r.from ? tk('smart.earliest', { time: r.from }) : '' }),
           ms: 8000,
         });
       } else {
@@ -359,7 +366,7 @@ async function smartRunDone(task, hit) {
 /* ---------- Link in cleaning task / bin ---------- */
 let pendingSmartStart = [];
 let pendingSmartDone = '';
-let pendingSmartAuto = { action: '', time: '10:00', abhaken: false };
+let pendingSmartAuto = { action: '', time: '10:00', tickOff: false };
 let smartPickerContainerId = '';
 function smartPickerLoad(smart, containerId) {
   if (!smartStatus && smartDevices.length) loadSmartStatus().then(() => renderSmartLinkPicker());
@@ -371,7 +378,7 @@ function smartPickerLoad(smart, containerId) {
   pendingSmartAuto = {
     action: auto && smartActionById(auto.action) ? auto.action : '',
     time: auto && /^\d{2}:\d{2}$/.test(auto.time || '') ? auto.time : defTime,
-    abhaken: !!(auto && auto.abhaken),
+    tickOff: !!(auto && (auto.tickOff || auto.abhaken)),
   };
   smartPickerContainerId = containerId;
   renderSmartLinkPicker();
@@ -381,7 +388,7 @@ function smartPickerValue() {
   return {
     start: pendingSmartStart.filter(id => smartActionById(id)),
     done: smartActionById(pendingSmartDone) ? pendingSmartDone : '',
-    auto: autoOk ? { action: pendingSmartAuto.action, time: pendingSmartAuto.time || '10:00', abhaken: !!pendingSmartAuto.abhaken } : null,
+    auto: autoOk ? { action: pendingSmartAuto.action, time: pendingSmartAuto.time || '10:00', tickOff: !!pendingSmartAuto.tickOff } : null,
   };
 }
 function renderSmartLinkPicker() {
@@ -390,7 +397,7 @@ function renderSmartLinkPicker() {
   const all = smartAllActions();
   if (!all.length) {
     wrap.innerHTML = `<p class="text-[11px] text-ink/40">${escapeHtml(tk('smart.noDevicesSetUp'))} <button type="button" class="smart-open-setup text-pine underline">${escapeHtml(tk('smart.setUp'))}</button></p>`;
-    wrap.querySelector('.smart-open-setup').addEventListener('click', () => openSmartHomeModal('geraete'));
+    wrap.querySelector('.smart-open-setup').addEventListener('click', () => openSmartHomeModal('devices'));
     return;
   }
   const multi = smartDevices.length > 1;
@@ -404,9 +411,9 @@ function renderSmartLinkPicker() {
   let autoHint = '';
   if (autoHit) {
     if (smartSystem(autoHit.device) === 'ha') {
-      autoHint = escapeHtml(tk('smart.autoHintHa', { extra: '' })) + (smartStatus && smartStatus.ha && !smartStatus.ha.verbunden ? ` <span class="sh-missing">${escapeHtml(tk('smart.haNotConnected'))}</span>` : '');
+      autoHint = escapeHtml(tk('smart.autoHintHa', { extra: '' })) + (smartStatus && smartStatus.ha && !smartStatus.ha.connected ? ` <span class="sh-missing">${escapeHtml(tk('smart.haNotConnected'))}</span>` : '');
     } else {
-      autoHint = escapeHtml(tk('smart.autoHintApple', { extra: '' })) + (smartStatus && !smartStatus.aktiv ? ` <span class="sh-missing">${escapeHtml(tk('smart.appleAutoNotSet'))}</span>` : '');
+      autoHint = escapeHtml(tk('smart.autoHintApple', { extra: '' })) + (smartStatus && !smartStatus.active ? ` <span class="sh-missing">${escapeHtml(tk('smart.appleAutoNotSet'))}</span>` : '');
     }
     autoHint += ' ' + escapeHtml(tk('smart.autoHintQueue'));
   }
@@ -421,7 +428,7 @@ function renderSmartLinkPicker() {
       <input type="time" class="smart-auto-time ${autoHit ? '' : 'hidden'} w-28 shrink-0 rounded-lg border border-ink/15 px-2 py-2 text-base" aria-label="${escapeHtml(tk('smart.time'))}" />
     </div>
     <label class="smart-auto-done ${autoHit ? 'flex' : 'hidden'} items-center gap-2 text-xs text-ink/60 mt-2 cursor-pointer">
-      <input type="checkbox" class="w-4 h-4" ${pendingSmartAuto.abhaken ? 'checked' : ''} /> ${escapeHtml(tk('smart.autoCheckOff'))}
+      <input type="checkbox" class="w-4 h-4" ${pendingSmartAuto.tickOff ? 'checked' : ''} /> ${escapeHtml(tk('smart.autoCheckOff'))}
     </label>
     ${autoHint ? `<p class="text-[11px] text-ink/40 mt-1.5">${autoHint}</p>` : ''}
     ${all.some(x => !smartHitReady(x)) ? `<p class="text-[11px] sh-missing mt-1.5">${escapeHtml(tk('smart.missingLegend'))}</p>` : ''}`;
@@ -434,7 +441,7 @@ function renderSmartLinkPicker() {
   autoTime.value = pendingSmartAuto.time;
   autoSel.addEventListener('change', () => { pendingSmartAuto.action = autoSel.value; renderSmartLinkPicker(); });
   autoTime.addEventListener('change', () => { if (autoTime.value) pendingSmartAuto.time = autoTime.value; });
-  wrap.querySelector('.smart-auto-done input').addEventListener('change', (e) => { pendingSmartAuto.abhaken = e.target.checked; });
+  wrap.querySelector('.smart-auto-done input').addEventListener('change', (e) => { pendingSmartAuto.tickOff = e.target.checked; });
   wrap.querySelectorAll('.sh-chip').forEach(chip => chip.addEventListener('click', () => {
     const id = chip.dataset.id;
     pendingSmartStart = pendingSmartStart.includes(id) ? pendingSmartStart.filter(x => x !== id) : [...pendingSmartStart, id];
@@ -469,12 +476,18 @@ let smartStatus = null;
 async function loadSmartStatus() {
   try {
     const res = await apiFetch('/api/pinn/smart/status');
-    smartStatus = res.ok ? await res.json() : { aktiv: false, ha: { verbunden: false }, error: tk('smart.noAnswer') };
+    smartStatus = res.ok ? await res.json() : { active: false, ha: { connected: false }, error: tk('smart.noAnswer') };
   } catch (e) {
-    smartStatus = { aktiv: false, ha: { verbunden: false }, offline: true };
+    smartStatus = { active: false, ha: { connected: false }, offline: true };
   }
   try { paCall('house.smartPlants', smartStatus); } catch (e) { /* ignore */ } // add-on "zuhause" (since 1.179.0): soil moisture of the plants
   return smartStatus;
+}
+// Stored error of the server (one message per line since 2.0.0) – each line translated, joined with " · "
+function smartErrorText(text) {
+  const t = String(text || '');
+  if (typeof serverMessageText !== 'function') return t;
+  return t.split('\n').map(x => serverMessageText(x)).join(' · ');
 }
 function smartServerProblemHtml(st) {
   if (!st || !(st.offline || st.error)) return '';
@@ -482,26 +495,26 @@ function smartServerProblemHtml(st) {
 }
 function smartBusyHtml(st) {
   if (!st) return '';
-  const rows = Object.entries(st.belegt || {}).map(([id, b]) => {
+  const rows = Object.entries(st.busy || {}).map(([id, b]) => {
     const d = smartDevices.find(x => x.id === id);
     if (!d || !b) return '';
-    const until = b.bis > Date.now() ? tk('smart.busyUntil', { time: new Date(b.bis).toLocaleTimeString(sysLocale(), { hour: '2-digit', minute: '2-digit' }) }) : (b.status ? tk('smart.busyStatus') : '');
-    return `<p class="text-[11px] text-ink/60 mb-1">${escapeHtml(tk('smart.busy', { icon: d.icon, device: d.name, until, extra: b.aktion ? ' (' + b.aktion + ')' : '' }))}</p>`;
+    const until = b.until > Date.now() ? tk('smart.busyUntil', { time: new Date(b.until).toLocaleTimeString(sysLocale(), { hour: '2-digit', minute: '2-digit' }) }) : (b.status ? tk('smart.busyStatus') : '');
+    return `<p class="text-[11px] text-ink/60 mb-1">${escapeHtml(tk('smart.busy', { icon: d.icon, device: d.name, until, extra: b.action ? ' (' + b.action + ')' : '' }))}</p>`;
   }).join('');
-  const waiting = (st.wartend || []).map(w => `<p class="text-[11px] text-ink/50 mb-1">${escapeHtml(tk('smart.waiting', { action: w.aktion }))}${w.aufgabe ? ' – ' + escapeHtml(w.aufgabe) : ''}</p>`).join('');
+  const waiting = (st.waiting || []).map(w => `<p class="text-[11px] text-ink/50 mb-1">${escapeHtml(tk('smart.waiting', { action: w.action }))}${w.task ? ' – ' + escapeHtml(w.task) : ''}</p>`).join('');
   return rows || waiting ? `<div class="mb-3">${rows}${waiting}</div>` : '';
 }
 
 /* ---------- Popup: tabs ---------- */
-let smartHomeTab = 'geraete';
+let smartHomeTab = 'devices';
 function setSmartHomeTab(tab) {
-  smartHomeTab = ['geraete', 'apple', 'ha'].includes(tab) ? tab : 'geraete';
+  smartHomeTab = ['devices', 'apple', 'ha'].includes(tab) ? tab : 'devices';
   document.querySelectorAll('#smartHomeTabs [data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === smartHomeTab));
-  ['geraete', 'apple', 'ha'].forEach(t => document.getElementById('smartPanel_' + t).classList.toggle('hidden', t !== smartHomeTab));
+  ['devices', 'apple', 'ha'].forEach(t => document.getElementById('smartPanel_' + t).classList.toggle('hidden', t !== smartHomeTab));
   renderSmartHomePanels();
 }
 function renderSmartHomePanels() {
-  if (smartHomeTab === 'geraete') renderSmartDeviceList();
+  if (smartHomeTab === 'devices') renderSmartDeviceList();
   if (smartHomeTab === 'apple') renderSmartAutoSection();
   if (smartHomeTab === 'ha') renderSmartHaSection();
 }
@@ -533,7 +546,7 @@ function renderSmartDeviceList() {
 
 /* ---------- Tab "Apple Shortcuts": automation ---------- */
 function smartAutoUrl() {
-  return smartStatus && smartStatus.token ? location.origin + '/api/pinn/smart/automatik?token=' + smartStatus.token : '';
+  return smartStatus && smartStatus.token ? location.origin + '/api/pinn/smart/automatic?token=' + smartStatus.token : '';
 }
 // Room order as on the household page (decides the queue at the same time)
 function smartRuleOrder(r) {
@@ -576,17 +589,17 @@ function renderSmartAutoSection() {
   if (!box) return;
   const st = smartStatus;
   if (!st) { box.innerHTML = `<p class="text-xs text-ink/40">${escapeHtml(tk('common.loading'))}</p>`; return; }
-  if (st.gesperrt) { box.innerHTML = `<p class="text-xs text-ink/40">${escapeHtml(tk('smart.notForGuests'))}</p>`; return; }
+  if (st.locked) { box.innerHTML = `<p class="text-xs text-ink/40">${escapeHtml(tk('smart.notForGuests'))}</p>`; return; }
   if (st.offline || st.error) { box.innerHTML = smartServerProblemHtml(st); return; }
-  if (!st.aktiv) {
+  if (!st.active) {
     box.innerHTML = `<p class="text-xs text-ink/60 mb-3">${escapeHtml(tk('smart.autoIntro'))}</p>
       <button type="button" id="smartAutoSetupBtn" class="px-3 py-2 rounded-lg bg-pine text-white text-sm font-medium hover:bg-pine/90 transition">${escapeHtml(tk('smart.autoSetup'))}</button>`;
-    box.querySelector('#smartAutoSetupBtn').addEventListener('click', () => smartAutoAction('einrichten'));
+    box.querySelector('#smartAutoSetupBtn').addEventListener('click', () => smartAutoAction('set-up'));
     return;
   }
   const times = smartAutoTimes();
-  const last = st.abruf ? new Date(st.abruf) : null;
-  const lastTxt = last ? tk('cal.timeAt', { time: last.toLocaleString(sysLocale(), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) }) + (st.abrufAnzahl ? ' · ' + tk('smart.startedN', { n: st.abrufAnzahl }) : '') : tk('smart.never');
+  const last = st.fetched ? new Date(st.fetched) : null;
+  const lastTxt = last ? tk('cal.timeAt', { time: last.toLocaleString(sysLocale(), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) }) + (st.fetchCount ? ' · ' + tk('smart.startedN', { n: st.fetchCount }) : '') : tk('smart.never');
   box.innerHTML = `
     <p class="text-[11px] text-ink/50 mb-1">${escapeHtml(tk('smart.autoLinkSecret'))}</p>
     <div class="flex items-center gap-2 mb-2">
@@ -629,10 +642,10 @@ function renderSmartAutoSection() {
     runSmartShortcut({ shortcut: 'pinn Automatik' }, '');
   });
   box.querySelector('#smartAutoRenewBtn').addEventListener('click', () => {
-    if (confirm(tk('smart.confirmNewLink'))) smartAutoAction('einrichten');
+    if (confirm(tk('smart.confirmNewLink'))) smartAutoAction('set-up');
   });
   box.querySelector('#smartAutoOffBtn').addEventListener('click', () => {
-    if (confirm(tk('smart.confirmAutoOff'))) smartAutoAction('ausschalten');
+    if (confirm(tk('smart.confirmAutoOff'))) smartAutoAction('turn-off');
   });
 }
 async function smartPost(path, body) {
@@ -659,21 +672,21 @@ function renderSmartHaSection() {
   if (!box) return;
   const st = smartStatus;
   if (!st) { box.innerHTML = `<p class="text-xs text-ink/40">${escapeHtml(tk('common.loading'))}</p>`; return; }
-  if (st.gesperrt) { box.innerHTML = `<p class="text-xs text-ink/40">${escapeHtml(tk('smart.notForGuests'))}</p>`; return; }
+  if (st.locked) { box.innerHTML = `<p class="text-xs text-ink/40">${escapeHtml(tk('smart.notForGuests'))}</p>`; return; }
   if (st.offline || st.error) { box.innerHTML = smartServerProblemHtml(st); return; }
-  const ha = st.ha || { verbunden: false };
-  if (!ha.verbunden || smartHaEditing) {
+  const ha = st.ha || { connected: false };
+  if (!ha.connected || smartHaEditing) {
     box.innerHTML = `
       <p class="text-xs text-ink/60 mb-3">${escapeHtml(tk('smart.haIntro'))}</p>
       <label class="block text-xs uppercase tracking-wide text-ink/40 mb-1" for="smartHaUrl">${escapeHtml(tk('smart.haAddress'))}</label>
       <input id="smartHaUrl" type="text" inputmode="url" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="next" placeholder="${escapeHtml(tk('smart.haAddressPh'))}" value="${escapeHtml(ha.url || '')}" class="w-full rounded-lg border border-ink/15 px-3 py-2 text-base mb-1" />
       <p class="text-[11px] text-ink/40 mb-3">${escapeHtml(tk('smart.haAddressHint'))}</p>
       <label class="block text-xs uppercase tracking-wide text-ink/40 mb-1" for="smartHaToken">${escapeHtml(tk('smart.haToken'))}</label>
-      <input id="smartHaToken" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="${escapeHtml(ha.verbunden ? tk('smart.haTokenKeep') : tk('smart.haTokenPaste'))}" class="w-full rounded-lg border border-ink/15 px-3 py-2 text-base mb-1" />
+      <input id="smartHaToken" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="${escapeHtml(ha.connected ? tk('smart.haTokenKeep') : tk('smart.haTokenPaste'))}" class="w-full rounded-lg border border-ink/15 px-3 py-2 text-base mb-1" />
       <p class="text-[11px] text-ink/40 mb-3">${escapeHtml(tk('smart.haTokenHint'))}</p>
       <p id="smartHaStatus" class="text-xs text-red-600 mb-2"></p>
       <div class="flex justify-end gap-2">
-        ${ha.verbunden ? `<button type="button" id="smartHaCancelBtn" class="px-3 py-2 rounded-lg text-sm text-ink/60 hover:text-ink">${escapeHtml(tk('common.cancel'))}</button>` : ''}
+        ${ha.connected ? `<button type="button" id="smartHaCancelBtn" class="px-3 py-2 rounded-lg text-sm text-ink/60 hover:text-ink">${escapeHtml(tk('common.cancel'))}</button>` : ''}
         <button type="button" id="smartHaConnectBtn" class="px-4 py-2 rounded-lg bg-pine text-white text-sm font-medium hover:bg-pine/90 transition">${escapeHtml(tk('smart.haConnect'))}</button>
       </div>`;
     const cancel = box.querySelector('#smartHaCancelBtn');
@@ -687,7 +700,7 @@ function renderSmartHaSection() {
       e.target.textContent = tk('smart.haSearching');
       status.textContent = '';
       try {
-        smartStatus = await smartPost('ha/verbinden', { url, token });
+        smartStatus = await smartPost('ha/connect', { url, token });
         smartHaEditing = false;
         smartHaEntities = null;
         renderSmartHaSection();
@@ -700,19 +713,19 @@ function renderSmartHaSection() {
     });
     return;
   }
-  const lauf = ha.lauf ? tk('cal.timeAt', { time: new Date(ha.lauf).toLocaleString(sysLocale(), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) }) + (ha.laufInfo ? ' – ' + ha.laufInfo : '') : '';
-  const fehler = ha.fehler && ha.fehler.at && Date.now() - Date.parse(ha.fehler.at) < 24 * 3600000 ? ha.fehler : null;
+  const run = ha.run ? tk('cal.timeAt', { time: new Date(ha.run).toLocaleString(sysLocale(), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) }) + (ha.runInfo ? ' – ' + ha.runInfo : '') : '';
+  const error = ha.error && ha.error.at && Date.now() - Date.parse(ha.error.at) < 24 * 3600000 ? ha.error : null;
   const haDevices = smartDevices.filter(d => smartSystem(d) === 'ha');
   box.innerHTML = `
     <div class="flex items-start gap-3 rounded-xl border border-ink/10 px-3 py-2.5 mb-3">
       <span class="text-xl shrink-0">🏠</span>
       <div class="flex-1 min-w-0">
-        <p class="text-sm font-medium truncate">${escapeHtml(ha.ort ? tk('smart.haConnectedTo', { place: ha.ort }) : tk('smart.haConnected'))}</p>
+        <p class="text-sm font-medium truncate">${escapeHtml(ha.location ? tk('smart.haConnectedTo', { place: ha.location }) : tk('smart.haConnected'))}</p>
         <p class="text-[11px] text-ink/50 truncate">${escapeHtml(ha.url)}${ha.version ? ' · ' + escapeHtml(tk('smart.version', { version: ha.version })) : ''}</p>
       </div>
     </div>
-    ${lauf ? `<p class="text-[11px] text-ink/50 mb-2">${escapeHtml(tk('smart.lastAutoRun', { when: lauf }))}</p>` : ''}
-    ${fehler ? `<p class="text-[11px] text-red-600 mb-2">${escapeHtml(tk('smart.errorAt', { time: new Date(fehler.at).toLocaleTimeString(sysLocale(), { hour: '2-digit', minute: '2-digit' }), error: fehler.text }))}</p>` : ''}
+    ${run ? `<p class="text-[11px] text-ink/50 mb-2">${escapeHtml(tk('smart.lastAutoRun', { when: run }))}</p>` : ''}
+    ${error ? `<p class="text-[11px] text-red-600 mb-2">${escapeHtml(tk('smart.errorAt', { time: new Date(error.at).toLocaleTimeString(sysLocale(), { hour: '2-digit', minute: '2-digit' }), error: smartErrorText(error.text) }))}</p>` : ''}
     ${smartBusyHtml(st)}
     <p class="text-xs mb-3 ${haDevices.length ? 'text-ink/60' : 'text-ink/40 italic'}">${escapeHtml(haDevices.length ? tk('smart.haDevices', { list: haDevices.map(d => d.icon + ' ' + d.name).join(', ') }) : tk('smart.haNoDevices'))}</p>
     <div class="rounded-xl bg-ink/5 p-3 mb-3">
@@ -732,7 +745,7 @@ function renderSmartHaSection() {
   box.querySelector('#smartHaEditBtn').addEventListener('click', () => { smartHaEditing = true; renderSmartHaSection(); });
   box.querySelector('#smartHaOffBtn').addEventListener('click', async () => {
     if (!confirm(tk('smart.confirmHaOff'))) return;
-    try { smartStatus = await smartPost('ha/trennen'); } catch (e) { alert(tk('smart.failedMsg', { error: e.message })); }
+    try { smartStatus = await smartPost('ha/disconnect'); } catch (e) { alert(tk('smart.failedMsg', { error: e.message })); }
     smartHaEntities = null;
     renderSmartHaSection();
     renderSettingsSmartStatus();
@@ -746,10 +759,10 @@ async function loadSmartHaEntities(force) {
   if (smartHaEntities && !force) return smartHaEntities;
   smartHaEntitiesError = '';
   try {
-    const res = await apiFetch('/api/pinn/smart/ha/entitaeten');
+    const res = await apiFetch('/api/pinn/smart/ha/entities');
     const body = await res.json().catch(() => ({}));
     if (!res.ok || body.error) throw new Error(body.error || tk('smart.serverNoAnswer'));
-    smartHaEntities = Array.isArray(body.entitaeten) ? body.entitaeten : [];
+    smartHaEntities = Array.isArray(body.entities) ? body.entities : [];
   } catch (e) {
     smartHaEntitiesError = e.message;
     smartHaEntities = null;
@@ -783,7 +796,7 @@ function closeSmartHomeModal() {
   refreshOpenSmartPicker();
   renderSettingsSmartStatus();
 }
-document.getElementById('openSmartHomeBtn').addEventListener('click', () => openSmartHomeModal('geraete'));
+document.getElementById('openSmartHomeBtn').addEventListener('click', () => openSmartHomeModal('devices'));
 document.getElementById('closeSmartHomeBtn').addEventListener('click', closeSmartHomeModal);
 document.getElementById('doneSmartHomeBtn').addEventListener('click', closeSmartHomeModal);
 document.getElementById('smartHomeModal').addEventListener('click', (e) => { if (e.target.id === 'smartHomeModal') closeSmartHomeModal(); });
@@ -798,8 +811,8 @@ function renderSettingsSmartStatus() {
   const n = smartDevices.length;
   const parts = [n ? tk('smart.devicesN', { n }) : tk('smart.noDevicesShort')];
   if (st && !st.offline && !st.error) {
-    parts.push(st.aktiv ? tk('smart.appleAutoOn') : tk('smart.appleAutoOff'));
-    parts.push(st.ha && st.ha.verbunden ? tk('smart.haOn') : tk('smart.haOff'));
+    parts.push(st.active ? tk('smart.appleAutoOn') : tk('smart.appleAutoOff'));
+    parts.push(st.ha && st.ha.connected ? tk('smart.haOn') : tk('smart.haOff'));
   }
   el.textContent = parts.join(' · ');
 }
@@ -814,7 +827,7 @@ document.getElementById('settingsSmartHomeAccordion').addEventListener('toggle',
 
 /* ---------- Create / edit device ---------- */
 let editingSmartDeviceId = null;
-let smartEditType = 'sauger';
+let smartEditType = 'vacuum';
 let smartEditIcon = '🤖';
 let smartEditSystem = 'shortcut';
 let smartEditStatusEntity = '';
@@ -881,10 +894,10 @@ function smartDefaultActions(typeId, system) {
 // spec (suggested actions only): robot vacuum mode and mower service, otherwise guessed from the name
 function smartNewAction(label, typeId, system, spec) {
   const ha = normalizeSmartHa(null);
-  if (typeId === 'sauger' && system === 'ha') { ha.kind = 'segments'; ha.mode = spec && spec.mode ? spec.mode : smartVacModeOf(label); }
-  if (typeId === 'maeher' && spec && spec.mower) ha.mowerService = spec.mower;
-  if (typeId === 'bewaesserung') ha.offAfter = true;
-  return { id: smartNewId('sa'), label: label || '', shortcut: '', minutes: typeId === 'bewaesserung' ? 15 : 0, ha };
+  if (typeId === 'vacuum' && system === 'ha') { ha.kind = 'segments'; ha.mode = spec && spec.mode ? spec.mode : smartVacModeOf(label); }
+  if (typeId === 'mower' && spec && spec.mower) ha.mowerService = spec.mower;
+  if (typeId === 'watering') ha.offAfter = true;
+  return { id: smartNewId('sa'), label: label || '', shortcut: '', minutes: typeId === 'watering' ? 15 : 0, ha };
 }
 function smartActionsConfigured() {
   // Mower defaults filled in automatically (1.62) do not count as "set up by hand"
@@ -892,7 +905,7 @@ function smartActionsConfigured() {
 }
 function renderSmartSystemPicker() {
   const wrap = document.getElementById('smartDeviceSystemPicker');
-  const haOk = !!(smartStatus && smartStatus.ha && smartStatus.ha.verbunden);
+  const haOk = !!(smartStatus && smartStatus.ha && smartStatus.ha.connected);
   wrap.innerHTML = SMART_SYSTEMS.map(s => `<button type="button" class="sh-chip${s.id === smartEditSystem ? ' active' : ''}" data-system="${s.id}">${s.id === 'ha' ? '🏠' : '📱'} ${escapeHtml(s.label)}</button>`).join('') +
     (smartEditSystem === 'ha' && !haOk ? `<p class="w-full text-[11px] sh-missing mt-1">${escapeHtml(tk('smart.haConnectFirst'))}</p>` : '') +
     (smartEditSystem === 'shortcut' ? `<p class="w-full text-[11px] text-ink/40 mt-1">${escapeHtml(tk('smart.shortcutSystemHint'))}</p>` : '');
@@ -915,7 +928,7 @@ function renderSmartTypePicker() {
     smartEditType = type.id;
     const notSetUp = !smartActionsConfigured();
     // 1.62: a robot (vacuum/mower) as status only fits its own device type
-    if (/^(vacuum|lawn_mower)\./.test(smartEditStatusEntity) && !['sauger', 'maeher'].includes(type.id)) smartEditStatusEntity = '';
+    if (/^(vacuum|lawn_mower)\./.test(smartEditStatusEntity) && !['vacuum', 'mower'].includes(type.id)) smartEditStatusEntity = '';
     // Change the icon along with it as long as it is still the default icon of the previous type
     if (!prevType || smartEditIcon === prevType.icon) smartEditIcon = type.icon;
     // Suggest actions as long as nothing has been set up yet
@@ -945,7 +958,7 @@ function smartActionTargetHtml(a) {
       </div>`;
   }
   if (!a.ha) a.ha = normalizeSmartHa(null);
-  if (smartEditType === 'sauger') {
+  if (smartEditType === 'vacuum') {
     const kindChips = `<div class="flex flex-wrap gap-1.5 mb-2">
       <button type="button" class="sh-chip${a.ha.kind === 'segments' ? ' active' : ''}" data-kind="segments">${escapeHtml(tk('smart.roomCleaning'))}</button>
       <button type="button" class="sh-chip${a.ha.kind !== 'segments' ? ' active' : ''}" data-kind="">${escapeHtml(tk('smart.entityButton'))}</button>
@@ -960,7 +973,7 @@ function smartVacCurrent() {
 }
 function smartVacRoomList(a) {
   const info = smartVacCurrent();
-  if (info && info.raeume && info.raeume.length) return info.raeume;
+  if (info && info.rooms && info.rooms.length) return info.rooms;
   const map = (a && a.ha && a.ha.roomMap) || {};
   return Object.keys(map).map(k => ({ id: parseInt(k, 10), name: map[k], map: '' }));
 }
@@ -988,7 +1001,7 @@ function smartVacActionHtml(a) {
   let roomHint = '';
   if (loading && !list.length) roomHint = `<p class="text-[11px] text-ink/40 mt-1">${escapeHtml(tk('smart.roomsLoading'))}</p>`;
   else if (!list.length) {
-    roomHint = `<p class="text-[11px] sh-missing mt-1">${escapeHtml((smartVacInfo && smartVacInfo.entity === smartEditStatusEntity && (smartVacInfo.raeumeFehler || smartVacInfo.error)) || tk('smart.noRooms'))}</p>
+    roomHint = `<p class="text-[11px] sh-missing mt-1">${escapeHtml((smartVacInfo && smartVacInfo.entity === smartEditStatusEntity && (smartVacInfo.roomsError || smartVacInfo.error)) || tk('smart.noRooms'))}</p>
       <input data-field="roomIds" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" value="${taskMode ? '' : escapeHtml(ha.rooms.join(', '))}" placeholder="${escapeHtml(tk('smart.roomIdsPh'))}" class="w-full mt-1 rounded-lg border border-ink/15 px-2.5 py-1.5 text-base" aria-label="${escapeHtml(tk('smart.roomIds'))}" />`;
   }
   if (taskMode && list.length) {
@@ -1051,7 +1064,7 @@ function smartHaGenericHtml(a) {
 function renderSmartActionEditor() {
   const wrap = document.getElementById('smartDeviceActions');
   const statusWrap = document.getElementById('smartDeviceStatusWrap');
-  const isVac = smartEditSystem === 'ha' && smartEditType === 'sauger';
+  const isVac = smartEditSystem === 'ha' && smartEditType === 'vacuum';
   // Robot vacuum: if there is only one, take it right away
   if (isVac && !smartEditStatusEntity && smartHaEntities) {
     const vacs = smartHaEntities.filter(e => e.domain === 'vacuum');
@@ -1064,7 +1077,7 @@ function renderSmartActionEditor() {
       <select id="smartDeviceStatusEntity" class="w-full rounded-lg border border-ink/15 px-3 py-2 text-sm bg-white mb-1">${haEntityOptions(smartEditStatusEntity, ['vacuum'], tk('smart.pickVacuum'))}</select>
       <p class="text-[11px] text-ink/40 mb-2">${escapeHtml(tk('smart.vacStatusHint'))}</p>
       <div class="mb-4">${smartVacInfoHtml()}</div>`;
-  } else if (smartEditSystem === 'ha' && smartEditType === 'maeher') {
+  } else if (smartEditSystem === 'ha' && smartEditType === 'mower') {
     // Mower (1.62): the mower entity is the status as well – a single one is taken right away
     if (!smartEditStatusEntity && smartHaEntities) {
       const mowers = smartHaEntities.filter(e => e.domain === 'lawn_mower');
@@ -1168,18 +1181,18 @@ function renderSmartActionEditor() {
         runSmartShortcut(a, 'Test');
         return;
       }
-      if (smartEditType === 'sauger' && a.ha.kind === 'segments') {
+      if (smartEditType === 'vacuum' && a.ha.kind === 'segments') {
         if (!/^vacuum\./.test(smartEditStatusEntity)) { alert(tk('smart.pickVacuumFirstShort')); return; }
         const list = smartVacRoomList(a);
-        let raum = '';
+        let room = '';
         if (!Array.isArray(a.ha.rooms)) {
-          raum = prompt(tk('smart.testWhichRoom') + (list.length ? '\n' + tk('smart.roomsList', { rooms: list.map(r => r.name).join(', ') }) : ''), list.length ? list[0].name : '');
-          if (!raum) return;
+          room = prompt(tk('smart.testWhichRoom') + (list.length ? '\n' + tk('smart.roomsList', { rooms: list.map(r => r.name).join(', ') }) : ''), list.length ? list[0].name : '');
+          if (!room) return;
         }
         const btn = e.currentTarget;
         btn.disabled = true;
         try {
-          await smartPost('ha/test', { ha: smartVacPayload(a), raum: raum.trim() });
+          await smartPost('ha/test', { ha: smartVacPayload(a), room: room.trim() });
           btn.textContent = tk('smart.startedCheck');
         } catch (err) {
           alert('Home Assistant: ' + err.message);
@@ -1213,10 +1226,10 @@ async function smartVacLoad(entity, force) {
   smartReadActionInputs();
   renderSmartActionEditor();
   try {
-    const info = await smartPost('ha/sauger', { entity });
+    const info = await smartPost('ha/vacuum', { entity });
     smartVacInfo = { ...info, entity };
   } catch (err) {
-    smartVacInfo = { entity, error: err.message, raeume: [] };
+    smartVacInfo = { entity, error: err.message, rooms: [] };
   }
   smartVacLoading = '';
   if (!document.getElementById('smartDeviceModal').classList.contains('hidden')) {
@@ -1232,15 +1245,15 @@ function smartVacInfoHtml() {
   if (!info) return reload;
   if (info.error) return `<p class="text-[11px] text-red-600">${escapeHtml(info.error)}</p>${reload}`;
   const parts = [];
-  if (info.akku !== null && info.akku !== undefined) parts.push('🔋 ' + escapeHtml(String(info.akku)) + ' %');
+  if (info.battery !== null && info.battery !== undefined) parts.push('🔋 ' + escapeHtml(String(info.battery)) + ' %');
   if (info.state) parts.push(escapeHtml(info.state));
-  parts.push(escapeHtml(tk('smart.roomsN', { n: (info.raeume || []).length })));
-  const sensoren = info.sensoren || [];
+  parts.push(escapeHtml(tk('smart.roomsN', { n: (info.rooms || []).length })));
+  const sensors = info.sensors || [];
   return `<div class="rounded-xl bg-ink/5 px-3 py-2">
       <div class="flex items-center gap-2 text-[11px] text-ink/60"><span class="flex-1 min-w-0 truncate">${parts.join(' · ')}</span>${reload}</div>
-      ${sensoren.length ? `<details class="mt-1">
-        <summary class="text-[11px] text-ink/40 cursor-pointer">${escapeHtml(tk('smart.sensors', { n: sensoren.length }))}</summary>
-        <div class="mt-1 space-y-0.5 max-h-48 overflow-y-auto">${sensoren.map(x => `<div class="flex gap-2 text-[11px]"><span class="flex-1 min-w-0 truncate text-ink/60">${escapeHtml(x.name)}</span><span class="shrink-0">${escapeHtml(x.state)}${x.unit ? ' ' + escapeHtml(x.unit) : ''}</span></div>`).join('')}</div>
+      ${sensors.length ? `<details class="mt-1">
+        <summary class="text-[11px] text-ink/40 cursor-pointer">${escapeHtml(tk('smart.sensors', { n: sensors.length }))}</summary>
+        <div class="mt-1 space-y-0.5 max-h-48 overflow-y-auto">${sensors.map(x => `<div class="flex gap-2 text-[11px]"><span class="flex-1 min-w-0 truncate text-ink/60">${escapeHtml(x.name)}</span><span class="shrink-0">${escapeHtml(x.state)}${x.unit ? ' ' + escapeHtml(x.unit) : ''}</span></div>`).join('')}</div>
       </details>` : ''}
     </div>`;
 }
@@ -1254,9 +1267,9 @@ function smartVacPayload(a) {
   ha.dataText = '';
   const info = smartVacCurrent();
   if (info) {
-    if (info.raeume && info.raeume.length) {
+    if (info.rooms && info.rooms.length) {
       ha.roomMap = {};
-      info.raeume.slice(0, 60).forEach(r => { ha.roomMap[String(r.id)] = String(r.name); });
+      info.rooms.slice(0, 60).forEach(r => { ha.roomMap[String(r.id)] = String(r.name); });
     }
     ha.waterEntity = info.water ? info.water.id : '';
     ha.mopModeEntity = info.mopMode ? info.mopMode.id : '';
@@ -1268,8 +1281,8 @@ function smartVacPayload(a) {
 async function openSmartDeviceModal(existingId) {
   editingSmartDeviceId = existingId || null;
   const d = existingId ? smartDevices.find(x => x.id === existingId) : null;
-  const type = SMART_DEVICE_TYPES.find(t => t.id === (d ? d.type : 'sauger'));
-  const haOk = !!(smartStatus && smartStatus.ha && smartStatus.ha.verbunden);
+  const type = SMART_DEVICE_TYPES.find(t => t.id === (d ? smartTypeId(d.type) : 'vacuum'));
+  const haOk = !!(smartStatus && smartStatus.ha && smartStatus.ha.connected);
   smartEditType = type.id;
   smartEditIcon = d ? d.icon : type.icon;
   // New device: suggest Home Assistant if it is connected
@@ -1297,9 +1310,9 @@ document.getElementById('cancelSmartDevice').addEventListener('click', () => att
 wireModalOutsideClick('smartDeviceModal', closeSmartDeviceModal);
 document.getElementById('addSmartActionBtn').addEventListener('click', () => {
   smartReadActionInputs();
-  const neu = smartNewAction('', smartEditType, smartEditSystem);
-  const id = neu.id;
-  smartEditActions.push(neu);
+  const isNew = smartNewAction('', smartEditType, smartEditSystem);
+  const id = isNew.id;
+  smartEditActions.push(isNew);
   renderSmartActionEditor();
   const input = document.querySelector(`#smartDeviceActions [data-aid="${id}"] [data-field="label"]`);
   if (input) input.focus();
@@ -1316,7 +1329,7 @@ document.getElementById('saveSmartDevice').addEventListener('click', async () =>
   try {
     actions = named.map(a => {
       let ha = normalizeSmartHa(a.ha);
-      if (smartEditSystem === 'ha' && smartEditType === 'sauger' && ha.kind === 'segments') {
+      if (smartEditSystem === 'ha' && smartEditType === 'vacuum' && ha.kind === 'segments') {
         if (!/^vacuum\./.test(smartEditStatusEntity)) throw new Error(tk('smart.actionPickVacuum', { action: a.label }));
         ha = smartVacPayload(a);
       } else {

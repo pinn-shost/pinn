@@ -61,7 +61,7 @@ function isPopupOverlay(el) {
     && el.id !== 'appRoot' && !el.classList.contains('hidden');
 }
 function resetPopupScroll(overlay) {
-  if (overlay.hasAttribute('data-keep-scroll')) return; // e.g. the time wheel (js/zeitrad.js) keeps its own positions
+  if (overlay.hasAttribute('data-keep-scroll')) return; // e.g. the time wheel (js/timewheel.js) keeps its own positions
   if (overlay.scrollTop) overlay.scrollTop = 0;
   overlay.querySelectorAll('*').forEach(el => { if (el.scrollTop) el.scrollTop = 0; });
 }

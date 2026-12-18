@@ -1,49 +1,50 @@
 // pb_hooks/export.pb.js
 // Data export: complete family (or flat share) as a ZIP - data + documents.
 // Settings → Data → "Export family" (admins) or main admin → Families.
-// The logic lives in pinn-export.js, the ZIP is built by the app itself (pb_public/datenexport.js).
+// The logic lives in pinn-export.js, the ZIP is built by the app itself (pb_public/dataexport.js).
 //
-//  GET /api/pinn/export/uebersicht?familie=<id>                      content, count, size
-//  GET /api/pinn/export/sammlung?familie=<id>&name=<collection>      records of a collection + file list
-//  GET /api/pinn/export/datei?familie=<id>&sammlung=<s>&datensatz=<id>&name=<file>   one file
+//  GET /api/pinn/export/overview?family=<id>                      content, count, size
+//  GET /api/pinn/export/collection?family=<id>&name=<collection>    records of a collection + file list
+//  GET /api/pinn/export/file?family=<id>&collection=<c>&record=<id>&name=<file>   one file
+// (the former parameter names ?familie=, ?sammlung=, ?datensatz= still work – pinn-params.js)
 //
-// "familie" is only needed for the main admin (family admins always export their own family).
+// "family" is only needed for the main admin (family admins always export their own family).
 // No schedule - something only runs when someone starts an export.
 
 // Note: PocketBase runs every handler in isolation - helpers therefore live in the handler itself
 // or in pinn-export.js.
 
-routerAdd("GET", "/api/pinn/export/uebersicht", (e) => {
+["/api/pinn/export/overview", "/api/pinn/export/uebersicht"].forEach((path) => routerAdd("GET", path, (e) => {
     e.response.header().set("Cache-Control", "no-store");
-    const q = (n) => { try { return String((e.requestInfo().query || {})[n] || ""); } catch (err) { return ""; } };
+    const q = (n) => require(`${__hooks}/pinn-params.js`).get(e, n);
     try {
-        return e.json(200, require(`${__hooks}/pinn-export.js`).uebersicht(e, q("familie")));
+        return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, require(`${__hooks}/pinn-export.js`).overview(e, q("family"))));
     } catch (err) {
-        if (!err.pinnStatus) console.log("[Export] Übersicht: " + err.message);
-        return e.json(err.pinnStatus || 500, { error: err.message, code: err.pinnCode || "fehler" });
+        if (!err.pinnStatus) console.log("[Export] Overview: " + err.message);
+        return e.json(err.pinnStatus || 500, require(`${__hooks}/pinn-routes.js`).answer(e, { error: err.message, code: err.pinnCode || "error" }));
     }
-}, $apis.requireAuth("benutzer"));
+}, $apis.requireAuth("profiles")));
 
-routerAdd("GET", "/api/pinn/export/sammlung", (e) => {
+["/api/pinn/export/collection", "/api/pinn/export/sammlung"].forEach((path) => routerAdd("GET", path, (e) => {
     e.response.header().set("Cache-Control", "no-store");
-    const q = (n) => { try { return String((e.requestInfo().query || {})[n] || ""); } catch (err) { return ""; } };
+    const q = (n) => require(`${__hooks}/pinn-params.js`).get(e, n);
     try {
-        return e.json(200, require(`${__hooks}/pinn-export.js`).sammlung(e, q("familie"), q("name")));
+        return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, require(`${__hooks}/pinn-export.js`).collection(e, q("family"), q("name"))));
     } catch (err) {
-        if (!err.pinnStatus) console.log("[Export] Sammlung " + q("name") + ": " + err.message);
-        return e.json(err.pinnStatus || 500, { error: err.message, code: err.pinnCode || "fehler" });
+        if (!err.pinnStatus) console.log("[Export] Collection " + q("name") + ": " + err.message);
+        return e.json(err.pinnStatus || 500, require(`${__hooks}/pinn-routes.js`).answer(e, { error: err.message, code: err.pinnCode || "error" }));
     }
-}, $apis.requireAuth("benutzer"));
+}, $apis.requireAuth("profiles")));
 
-routerAdd("GET", "/api/pinn/export/datei", (e) => {
+["/api/pinn/export/file", "/api/pinn/export/datei"].forEach((path) => routerAdd("GET", path, (e) => {
     e.response.header().set("Cache-Control", "no-store");
-    const q = (n) => { try { return String((e.requestInfo().query || {})[n] || ""); } catch (err) { return ""; } };
+    const q = (n) => require(`${__hooks}/pinn-params.js`).get(e, n);
     try {
-        const out = require(`${__hooks}/pinn-export.js`).datei(e, q("familie"), q("sammlung"), q("datensatz"), q("name"));
+        const out = require(`${__hooks}/pinn-export.js`).file(e, q("family"), q("collection"), q("record"), q("name"));
         if (out === true) return;
         return out;
     } catch (err) {
         if (!err.pinnStatus) console.log("[Export] Datei: " + err.message);
-        return e.json(err.pinnStatus || 500, { error: err.message, code: err.pinnCode || "fehler" });
+        return e.json(err.pinnStatus || 500, require(`${__hooks}/pinn-routes.js`).answer(e, { error: err.message, code: err.pinnCode || "error" }));
     }
-}, $apis.requireAuth("benutzer"));
+}, $apis.requireAuth("profiles")));

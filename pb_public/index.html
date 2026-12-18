@@ -31,7 +31,7 @@
        pb_public/vendor/tesseract/tesseract.min.js + worker.min.js, core/ (tesseract-core*.wasm.js),
          lang/deu.traineddata.gz (text recognition for "Foto einlesen" in recipes, only loaded when needed) -->
 <link rel="stylesheet" href="vendor/pinn.css">
-<link rel="stylesheet" href="css/ergaenzung.css?v=1.192.2">
+<link rel="stylesheet" href="css/supplement.css?v=2.0.0">
 <!-- ==========================================================
      Power saving (since 0.99)
      - Recurring requests (setInterval from 1 second) only run while pinn. is visible;
@@ -41,11 +41,12 @@
        Every touch, mouse or keyboard input wakes pinn. at once and catches up on everything.
      - Short timers (< 1 s, e.g. the SOS countdown) stay unchanged.
      ========================================================== -->
-<link rel="stylesheet" href="css/energiesparen.css?v=1.192.2">
-<script src="js/ruhemodus.js?v=1.192.2"></script>
-<script src="js/textkern.js?v=1.192.2"></script>
-<script src="js/sprachen.js?v=1.192.2"></script>
-<script src="js/region.js?v=1.192.2"></script>
+<link rel="stylesheet" href="css/powersave.css?v=2.0.0">
+<script src="js/storagemove.js?v=2.0.0"></script>
+<script src="js/idlemode.js?v=2.0.0"></script>
+<script src="js/textcore.js?v=2.0.0"></script>
+<script src="js/languages.js?v=2.0.0"></script>
+<script src="js/region.js?v=2.0.0"></script>
 <script src="vendor/pocketbase/pocketbase.umd.js"></script>
 <!-- If the file sits somewhere else on the NAS or has another name: try further places -->
 <script>if (!window.PocketBase) document.write('<script src="vendor/pocketbase.umd.js"><\/script>');</script>
@@ -58,10 +59,10 @@
   // Start check: if a self-hosted file is missing, a clear notice appears instead of an
   // empty page with buttons that do nothing.
   // Parts of the app under pb_public/js/ – every file registers itself in window.PINN_PARTS at its end
-  var PINN_APP_PARTS = ['ruhemodus', 'textkern', 'sprachen', 'region', 'wetterlogos', 'symbole', 'symbole2', 'symbole3', 'szenen', 'banner', 'bannerwahl', 'symbolwahl', 'grundlagen', 'popups', 'zeitrad', 'verbindung', 'benutzer', 'mitteilungen', 'serverzugriff', 'tastatur', 'tabpfeile', 'anmeldemaske', 'dashboard', 'dashboardhintergrund', 'profilauswahl', 'pineingabe', 'dashboardsitzung', 'dashboardkonto', 'familienverwalten', 'einrichten', 'exportieren', 'hauptadminseite', 'anmeldung', 'konto', 'profilverwaltung', 'zustand', 'bedienzustand', 'rezeptbilder', 'zusammenfuehren', 'speichern', 'design', 'sprache', 'standardnamen', 'uebersicht', 'familienkachel', 'geburtstagsfeier', 'wetterkachel', 'geburtstage', 'uebersichteinstellungen', 'familiensync', 'bereiche', 'kalenderquellen', 'icsparser', 'zeitleiste', 'termindetails', 'kalenderdatei', 'wetter', 'wohnort', 'feiertage', 'muellkalender', 'mitglieder', 'profilbild', 'mitglied', 'kinderdaten', 'kalenderansicht', 'kalenderbahnen', 'essenplanen', 'rezeptparser', 'rezeptdialog', 'rezeptbild', 'rezeptmengen', 'einkauf', 'einkaufslisten', 'kassenbon', 'rezeptplus', 'kochmodus', 'einkaufseingabe', 'rezepte', 'rezeptaktionen', 'offline', 'aufgabenextras', 'appbadge', 'reisen', 'aufgabendaten', 'haushalt', 'reihum', 'aufgaben', 'smarthome', 'termine', 'ansichten', 'versionspruefung', 'sicherungen', 'geraete', 'entsperren', 'menuesperre', 'fehlerprotokoll', 'versionslog', 'einstellungen', 'dunkelzeit', 'winterzeit', 'kalenderkonto', 'finanzen', 'buchungsimport', 'kassen', 'vorrat', 'vorrat2', 'sparen', 'vertraege', 'formfenster', 'dokumente', 'pdflesen', 'fortsetzen', 'appstart', 'listen', 'familie', 'zeit', 'kurzbefehle', 'kurzfenster', 'menueleiste', 'serien', 'zuruecktaste', 'einstellungsmenue', 'hinweise', 'hilfe', 'erweiterungen', 'schnittstelle', 'erweiterungskarte', 'ausblick'];
+  var PINN_APP_PARTS = ['storagemove', 'idlemode', 'textcore', 'languages', 'region', 'weathericons', 'symbols', 'symbols2', 'symbols3', 'scenes', 'banner', 'bannerpicker', 'symbolpicker', 'basics', 'popups', 'timewheel', 'connection', 'user', 'alerts', 'apikeys', 'vocab', 'servermessages', 'serveraccess', 'keyboard', 'tabarrows', 'loginscreen', 'dashboard', 'dashboardbackground', 'profilepicker', 'pinentry', 'dashboardsession', 'dashboardaccount', 'familyadmin', 'setupstart', 'export', 'mainadmin', 'login', 'account', 'profiles', 'state', 'uistate', 'recipeimages', 'merge', 'persist', 'design', 'langsettings', 'standardnames', 'overview', 'familytile', 'birthdayparty', 'weathertile', 'birthdays', 'overviewsettings', 'familysync', 'areas', 'calendarsources', 'icsparser', 'timelayout', 'eventdetails', 'calendarfile', 'weather', 'residence', 'holidays', 'wastecalendar', 'members', 'profilepicture', 'member', 'kidsdata', 'calendarview', 'calendarlanes', 'mealplan', 'recipeparser', 'recipedialog', 'recipeframe', 'recipeamounts', 'shopping', 'shoppinglists', 'receipts', 'recipeplus', 'cookmode', 'shoppinginput', 'recipes', 'recipeactions', 'offline', 'taskextras', 'appbadge', 'trips', 'taskdata', 'household', 'rotation', 'tasks', 'smarthome', 'events', 'views', 'versioncheck', 'backups', 'devices', 'unlock', 'menulock', 'errorlog', 'versionlog', 'settings', 'autodark', 'winterlook', 'calendaraccount', 'finance', 'bankimport', 'funds', 'pantry', 'pantry2', 'savings', 'contracts', 'formwindow', 'documents', 'pdfreader', 'resume', 'appstart', 'lists', 'family', 'timezone', 'shortcuts', 'quickwindows', 'menubar', 'streaks', 'returnkey', 'settingsmenu', 'notices', 'help', 'extensions', 'extensionapi', 'extensioncard', 'oldnames', 'outlook'];
   // Styles of the app under pb_public/css/ (since 1.96) – every file is a <link> at the place of the former
   // <style> block: almost all in the head of index.html, terminal and glocke (since 1.98) at the end of the page
-  var PINN_APP_STYLES = ['ergaenzung', 'energiesparen', 'basis', 'mobil', 'einstellungen', 'seitenleiste', 'finanzen', 'listen', 'kochen', 'vertraege', 'fahrzeuge', 'notfall', 'hinweise', 'familie', 'kurzbefehle', 'dokumente', 'sparen', 'kinderaufgaben', 'dashboard', 'uebersicht', 'wohnort', 'familienkachel', 'haustierewetter', 'wetterlogos', 'symbolfarbe', 'banner', 'tabpfeile', 'menueleiste', 'serien', 'einstellungsmenue', 'kalenderbahnen', 'zeitrad', 'dunkelfarbe', 'winterzeit', 'terminal', 'hilfe', 'glocke'];
+  var PINN_APP_STYLES = ['supplement', 'powersave', 'base', 'mobile', 'settings', 'sidebar', 'finance', 'lists', 'cooking', 'contracts', 'vehicles', 'emergency', 'notices', 'family', 'shortcuts', 'documents', 'savings', 'celebrations', 'dashboard', 'overview', 'residence', 'familytile', 'weather', 'weathericons', 'symbolcolors', 'banner', 'tabarrows', 'menubar', 'streaks', 'settingsmenu', 'calendarlanes', 'timewheel', 'darkcolors', 'winterlook', 'terminal', 'help', 'bell'];
   window.addEventListener('DOMContentLoaded', function () {
     var missing = [];
     if (!window.PocketBase) missing.push('<b>vendor/pocketbase/pocketbase.umd.js</b> – the PocketBase client (nothing works without it)');
@@ -78,7 +79,7 @@
     if (window.PINN_I18N && PINN_I18N.keysMissing) missing.push('<b>' + PINN_I18N.keysMissing + '</b> – the texts of the app');
     // A CSS file counts as loaded when the browser has taken over its rules (a 404 or a delivered
     // index.html result in no stylesheet or one without rules)
-    function fehlendeStyles() {
+    function missingStyles() {
       var out = [];
       PINN_APP_STYLES.forEach(function (name) {
         var link = document.querySelector('link[rel="stylesheet"][href^="css/' + name + '.css"]');
@@ -90,13 +91,13 @@
     }
     // The browser may still be loading the files at the end of the page (after the js/ files) when DOMContentLoaded
     // fires – then only check for good after the page has loaded completely (load)
-    if (fehlendeStyles().length && document.readyState !== 'complete') {
-      window.addEventListener('load', function () { melden(missing.concat(fehlendeStyles())); });
+    if (missingStyles().length && document.readyState !== 'complete') {
+      window.addEventListener('load', function () { report(missing.concat(missingStyles())); });
       return;
     }
-    melden(missing.concat(fehlendeStyles()));
+    report(missing.concat(missingStyles()));
     // Show the notice (only if something is missing)
-    function melden(missing) {
+    function report(missing) {
       if (!missing.length) return;
       // Which addresses does the server really deliver? (shows the status of each file, helps with a wrong folder/name)
       var checks = [
@@ -143,38 +144,38 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/basis.css?v=1.192.2">
-<link rel="stylesheet" href="css/mobil.css?v=1.192.2">
-<link rel="stylesheet" href="css/einstellungen.css?v=1.192.2">
-<link rel="stylesheet" href="css/seitenleiste.css?v=1.192.2">
-<link rel="stylesheet" href="css/finanzen.css?v=1.192.2">
-<link rel="stylesheet" href="css/listen.css?v=1.192.2">
-<link rel="stylesheet" href="css/kochen.css?v=1.192.2">
-<link rel="stylesheet" href="css/vertraege.css?v=1.192.2">
-<link rel="stylesheet" href="css/fahrzeuge.css?v=1.192.2">
-<link rel="stylesheet" href="css/notfall.css?v=1.192.2">
-<link rel="stylesheet" href="css/hinweise.css?v=1.192.2">
-<link rel="stylesheet" href="css/familie.css?v=1.192.2">
-<link rel="stylesheet" href="css/kurzbefehle.css?v=1.192.2">
-<link rel="stylesheet" href="css/dokumente.css?v=1.192.2">
-<link rel="stylesheet" href="css/sparen.css?v=1.192.2">
-<link rel="stylesheet" href="css/kinderaufgaben.css?v=1.192.2">
-<link rel="stylesheet" href="css/dashboard.css?v=1.192.2">
-<link rel="stylesheet" href="css/uebersicht.css?v=1.192.2">
-<link rel="stylesheet" href="css/wohnort.css?v=1.192.2">
-<link rel="stylesheet" href="css/familienkachel.css?v=1.192.2">
-<link rel="stylesheet" href="css/haustierewetter.css?v=1.192.2">
-<link rel="stylesheet" href="css/wetterlogos.css?v=1.192.2">
-<link rel="stylesheet" href="css/symbolfarbe.css?v=1.192.2">
-<link rel="stylesheet" href="css/banner.css?v=1.192.2">
-<link rel="stylesheet" href="css/tabpfeile.css?v=1.192.2">
-<link rel="stylesheet" href="css/menueleiste.css?v=1.192.2">
-<link rel="stylesheet" href="css/serien.css?v=1.192.2">
-<link rel="stylesheet" href="css/einstellungsmenue.css?v=1.192.2">
-<link rel="stylesheet" href="css/kalenderbahnen.css?v=1.192.2">
-<link rel="stylesheet" href="css/zeitrad.css?v=1.192.2">
-<link rel="stylesheet" href="css/dunkelfarbe.css?v=1.192.2">
-<link rel="stylesheet" href="css/winterzeit.css?v=1.192.2">
+<link rel="stylesheet" href="css/base.css?v=2.0.0">
+<link rel="stylesheet" href="css/mobile.css?v=2.0.0">
+<link rel="stylesheet" href="css/settings.css?v=2.0.0">
+<link rel="stylesheet" href="css/sidebar.css?v=2.0.0">
+<link rel="stylesheet" href="css/finance.css?v=2.0.0">
+<link rel="stylesheet" href="css/lists.css?v=2.0.0">
+<link rel="stylesheet" href="css/cooking.css?v=2.0.0">
+<link rel="stylesheet" href="css/contracts.css?v=2.0.0">
+<link rel="stylesheet" href="css/vehicles.css?v=2.0.0">
+<link rel="stylesheet" href="css/emergency.css?v=2.0.0">
+<link rel="stylesheet" href="css/notices.css?v=2.0.0">
+<link rel="stylesheet" href="css/family.css?v=2.0.0">
+<link rel="stylesheet" href="css/shortcuts.css?v=2.0.0">
+<link rel="stylesheet" href="css/documents.css?v=2.0.0">
+<link rel="stylesheet" href="css/savings.css?v=2.0.0">
+<link rel="stylesheet" href="css/celebrations.css?v=2.0.0">
+<link rel="stylesheet" href="css/dashboard.css?v=2.0.0">
+<link rel="stylesheet" href="css/overview.css?v=2.0.0">
+<link rel="stylesheet" href="css/residence.css?v=2.0.0">
+<link rel="stylesheet" href="css/familytile.css?v=2.0.0">
+<link rel="stylesheet" href="css/weather.css?v=2.0.0">
+<link rel="stylesheet" href="css/weathericons.css?v=2.0.0">
+<link rel="stylesheet" href="css/symbolcolors.css?v=2.0.0">
+<link rel="stylesheet" href="css/banner.css?v=2.0.0">
+<link rel="stylesheet" href="css/tabarrows.css?v=2.0.0">
+<link rel="stylesheet" href="css/menubar.css?v=2.0.0">
+<link rel="stylesheet" href="css/streaks.css?v=2.0.0">
+<link rel="stylesheet" href="css/settingsmenu.css?v=2.0.0">
+<link rel="stylesheet" href="css/calendarlanes.css?v=2.0.0">
+<link rel="stylesheet" href="css/timewheel.css?v=2.0.0">
+<link rel="stylesheet" href="css/darkcolors.css?v=2.0.0">
+<link rel="stylesheet" href="css/winterlook.css?v=2.0.0">
 </head>
 <body class="font-sans text-ink antialiased">
 
@@ -243,7 +244,7 @@
     <input id="loginNewPassword" type="password" autocomplete="new-password" class="w-full rounded-lg border border-ink/15 px-3 py-2 text-sm mb-3" />
     <label data-tk="login.role" class="block text-xs uppercase tracking-wide text-ink/40 mb-1" for="loginNewRole">Role</label>
     <select id="loginNewRole" class="w-full rounded-lg border border-ink/15 px-3 py-2 text-sm mb-3 bg-white">
-      <option data-tk="common.member" value="mitglied" selected>Member</option>
+      <option data-tk="common.member" value="member" selected>Member</option>
       <option data-tk="common.admin" value="admin">Admin</option>
     </select>
     <p id="loginCreateError" class="hidden text-xs text-red-500 mb-3"></p>
@@ -294,7 +295,7 @@
       </div>
     </div>
 
-    <!-- Setup open or restart pending (pb_public/einrichtung.js) -->
+    <!-- Setup open or restart pending (pb_public/setupwizard.js) -->
     <div id="mainAdminSetupBanner" class="hidden rounded-xl border border-ink/10 p-4 mb-6 bg-pine/5" data-no-i18n>
       <p id="mainAdminSetupBannerText" class="text-sm mb-3"></p>
       <button type="button" id="mainAdminSetupBannerBtn" class="w-full px-4 py-2 rounded-lg bg-pine text-white text-sm font-medium hover:bg-pine/90 transition"></button>
@@ -306,8 +307,8 @@
       <input id="mainAdminNewFamily" type="text" autocomplete="off" autocapitalize="words" class="w-full rounded-lg border border-ink/15 px-3 py-2 text-sm mb-3" />
       <p data-tk="mainAdmin.householdType" class="block text-xs text-ink/50 mb-1">Household type</p>
       <div class="flex items-center gap-1 bg-ink/5 rounded-full p-1 text-xs w-fit mb-1" role="group" aria-label="Household type" data-tk-attr="aria-label:mainAdmin.householdType">
-        <button data-tk="mainAdmin.family" type="button" data-ma-wohnform="familie" class="ma-wohnform-btn active px-3 py-1.5 rounded-full transition">👨‍👩‍👧 Family</button>
-        <button data-tk="mainAdmin.flatshare" type="button" data-ma-wohnform="wg" class="ma-wohnform-btn px-3 py-1.5 rounded-full transition">🧑‍🤝‍🧑 Flatshare</button>
+        <button data-tk="mainAdmin.family" type="button" data-ma-housing="family" class="ma-housing-btn active px-3 py-1.5 rounded-full transition">👨‍👩‍👧 Family</button>
+        <button data-tk="mainAdmin.flatshare" type="button" data-ma-housing="shared_flat" class="ma-housing-btn px-3 py-1.5 rounded-full transition">🧑‍🤝‍🧑 Flatshare</button>
       </div>
       <p data-tk="mainAdmin.flatshareHint" class="text-[11px] text-ink/40 mb-3">In a flatshare, family members are called “flatmates” and child features are hidden. Can be changed later under Settings → Family members.</p>
       <label data-tk="mainAdmin.adminName" class="block text-xs text-ink/50 mb-1" for="mainAdminNewAdmin">Name of the family admin</label>
@@ -335,7 +336,7 @@
       </div>
       <div id="dashClock" class="dash-clock"></div>
     </div>
-    <!-- Waste collection today / tomorrow (js/profilauswahl.js renderDashWaste, since 1.186.0) -->
+    <!-- Waste collection today / tomorrow (js/profilepicker.js renderDashWaste, since 1.186.0) -->
     <div id="dashWaste" class="dash-waste hidden" aria-live="polite"></div>
     <div class="dash-main">
       <p data-tk="dashboard.whoIsStarting" id="dashQuestion" class="text-sm text-ink/50 mb-5 text-center">Who wants to get started? Tap your picture.</p>
@@ -354,7 +355,7 @@
   <div id="dashBusy" class="hidden dash-busy"><span data-tk="dashboard.opening" id="dashBusyText">Opening …</span></div>
 </div>
 
-<!-- Password of a profile without a PIN (dashboard, since 1.118.4) - "fixed inset-0" so that js/tastatur.js
+<!-- Password of a profile without a PIN (dashboard, since 1.118.4) - "fixed inset-0" so that js/keyboard.js
      moves it above the on-screen keyboard -->
 <div id="dashPwOverlay" class="hidden fixed inset-0" role="dialog" aria-modal="true" aria-label="Password" data-tk-attr="aria-label:common.password">
   <form id="dashPwForm" class="dash-pw-box" autocomplete="off" novalidate>
@@ -407,18 +408,18 @@
     <nav class="w-64 h-full flex flex-col pt-6">
       <!-- Menu items: scroll if the window is too low (the footer with settings/search stays at the bottom) -->
       <div id="sidebarScroll" class="sidebar-scroll flex flex-col">
-      <button data-tk="nav.overview" data-view="uebersicht" class="nav-item text-left px-6 py-3.5 text-sm border-l-4 border-transparent hover:bg-white/10 transition">Overview</button>
+      <button data-tk="nav.overview" data-view="overview" class="nav-item text-left px-6 py-3.5 text-sm border-l-4 border-transparent hover:bg-white/10 transition">Overview</button>
       <div class="nav-divider mx-6 my-3 border-t border-white/25" aria-hidden="true"></div>
-      <button data-tk="nav.calendar" data-view="termine" class="nav-item text-left px-6 py-3.5 text-sm border-l-4 border-transparent hover:bg-white/10 transition">Calendar</button>
-      <button data-tk="nav.tasks" data-view="aufgaben" class="nav-item text-left px-6 py-3.5 text-sm border-l-4 border-transparent hover:bg-white/10 transition">Tasks</button>
-      <button data-tk="nav.family" data-view="familie" class="nav-item text-left px-6 py-3.5 text-sm border-l-4 border-transparent hover:bg-white/10 transition">Family</button>
+      <button data-tk="nav.calendar" data-view="calendar" class="nav-item text-left px-6 py-3.5 text-sm border-l-4 border-transparent hover:bg-white/10 transition">Calendar</button>
+      <button data-tk="nav.tasks" data-view="tasks" class="nav-item text-left px-6 py-3.5 text-sm border-l-4 border-transparent hover:bg-white/10 transition">Tasks</button>
+      <button data-tk="nav.family" data-view="family" class="nav-item text-left px-6 py-3.5 text-sm border-l-4 border-transparent hover:bg-white/10 transition">Family</button>
       <div class="nav-divider mx-6 my-3 border-t border-white/25" aria-hidden="true"></div>
-      <button data-tk="nav.recipes" data-view="rezepte" class="nav-item text-left px-6 py-3.5 text-sm border-l-4 border-transparent hover:bg-white/10 transition">Recipes</button>
-      <button data-tk="nav.pantry" data-view="vorrat" class="nav-item text-left px-6 py-3.5 text-sm border-l-4 border-transparent hover:bg-white/10 transition">Pantry</button>
-      <button data-tk="nav.lists" data-view="einkauf" class="nav-item text-left px-6 py-3.5 text-sm border-l-4 border-transparent hover:bg-white/10 transition">Lists</button>
+      <button data-tk="nav.recipes" data-view="recipes" class="nav-item text-left px-6 py-3.5 text-sm border-l-4 border-transparent hover:bg-white/10 transition">Recipes</button>
+      <button data-tk="nav.pantry" data-view="pantry" class="nav-item text-left px-6 py-3.5 text-sm border-l-4 border-transparent hover:bg-white/10 transition">Pantry</button>
+      <button data-tk="nav.lists" data-view="lists" class="nav-item text-left px-6 py-3.5 text-sm border-l-4 border-transparent hover:bg-white/10 transition">Lists</button>
       <div class="nav-divider mx-6 my-3 border-t border-white/25" aria-hidden="true"></div>
-      <button data-tk="nav.finance" data-view="finanzen" class="nav-item text-left px-6 py-3.5 text-sm border-l-4 border-transparent hover:bg-white/10 transition">Finance</button>
-      <button data-tk="nav.documents" data-view="dokumente" class="nav-item text-left px-6 py-3.5 text-sm border-l-4 border-transparent hover:bg-white/10 transition">Documents</button>
+      <button data-tk="nav.finance" data-view="finance" class="nav-item text-left px-6 py-3.5 text-sm border-l-4 border-transparent hover:bg-white/10 transition">Finance</button>
+      <button data-tk="nav.documents" data-view="documents" class="nav-item text-left px-6 py-3.5 text-sm border-l-4 border-transparent hover:bg-white/10 transition">Documents</button>
       <div class="nav-divider mx-6 my-3 border-t border-white/25" aria-hidden="true"></div>
       <!-- Place of "Home" (add-on "zuhause" since 1.179.0): add-ons whose menu entry goes "before": "haus" (Vehicles) or the Home entry
            itself come in right above this mark; the divider above is hidden while nothing stands below it (navUpdateDividers) -->
@@ -426,7 +427,7 @@
       </div>
 
       <div class="sidebar-foot mt-auto flex items-center gap-2 px-6 pt-4 pb-3 border-t border-white/10">
-        <button data-view="einstellungen" class="nav-item sidebar-icon-btn p-2 rounded-lg border-l-4 border-transparent hover:bg-white/10 transition" aria-label="Settings" title="Settings" data-tk-attr="aria-label:nav.settings;title:nav.settings">
+        <button data-view="settings" class="nav-item sidebar-icon-btn p-2 rounded-lg border-l-4 border-transparent hover:bg-white/10 transition" aria-label="Settings" title="Settings" data-tk-attr="aria-label:nav.settings;title:nav.settings">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 13a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V19a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 17.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 13 1.65 1.65 0 0 0 3.09 12H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 7a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
         </button>
         <button id="globalSearchBtn" type="button" class="sidebar-icon-btn p-2 rounded-lg border-l-4 border-transparent hover:bg-white/10 transition" aria-label="Search" title="Search" data-tk-attr="aria-label:nav.search;title:nav.search">
@@ -482,9 +483,9 @@
   <!-- Mobile switch calendar/recipes (only in the overview on narrow screens) -->
   <div id="mobileSectionTabs" class="hidden shrink-0 border-b border-ink/10 bg-paper">
     <div class="flex">
-      <button data-tk="app.tab.calendar" type="button" data-section="kalender" class="mobile-section-tab flex-1 py-2.5 text-sm font-medium text-center border-b-2 border-pine text-pine">Calendar</button>
-      <button data-tk="app.tab.meals" type="button" data-section="rezepte" class="mobile-section-tab flex-1 py-2.5 text-sm font-medium text-center border-b-2 border-transparent text-ink/40">Meals</button>
-      <button data-tk="app.tab.tasks" type="button" data-section="aufgaben" class="mobile-section-tab flex-1 py-2.5 text-sm font-medium text-center border-b-2 border-transparent text-ink/40">Tasks</button>
+      <button data-tk="app.tab.calendar" type="button" data-section="calendar" class="mobile-section-tab flex-1 py-2.5 text-sm font-medium text-center border-b-2 border-pine text-pine">Calendar</button>
+      <button data-tk="app.tab.meals" type="button" data-section="recipes" class="mobile-section-tab flex-1 py-2.5 text-sm font-medium text-center border-b-2 border-transparent text-ink/40">Meals</button>
+      <button data-tk="app.tab.tasks" type="button" data-section="tasks" class="mobile-section-tab flex-1 py-2.5 text-sm font-medium text-center border-b-2 border-transparent text-ink/40">Tasks</button>
     </div>
   </div>
 
@@ -506,8 +507,8 @@
             <div id="calendarModeToggle" class="hidden items-center gap-1 bg-ink/5 rounded-full p-1 text-xs shrink-0">
               <button data-tk="cal.day" type="button" data-mode="day" class="mode-btn px-2.5 py-1 rounded-full transition">Day</button>
               <button data-tk="cal.week" type="button" data-mode="week" class="mode-btn px-2.5 py-1 rounded-full transition">Week</button>
-              <button data-tk="cal.month" type="button" data-mode="month" class="mode-btn termine-only-mode px-2.5 py-1 rounded-full transition">Month</button>
-              <button data-tk="cal.year" type="button" data-mode="year" class="mode-btn termine-only-mode px-2.5 py-1 rounded-full transition">Year</button>
+              <button data-tk="cal.month" type="button" data-mode="month" class="mode-btn calendar-only-mode px-2.5 py-1 rounded-full transition">Month</button>
+              <button data-tk="cal.year" type="button" data-mode="year" class="mode-btn calendar-only-mode px-2.5 py-1 rounded-full transition">Year</button>
             </div>
             <button id="dayListToggleBtn" type="button" data-cln-mode="timeline" class="cln-modebtn w-9 h-9 rounded-full border border-ink/15 transition grid place-items-center text-sm" title="View: Calendar – tap to switch" aria-label="View: Calendar – tap to switch">🗓</button>
             <span id="calLayerSlot" class="contents"></span>
@@ -544,8 +545,8 @@
           </div>
         </div>
         <div id="recipeSourceToggle" class="hidden items-center gap-1 bg-ink/5 rounded-full p-1 text-xs w-fit mt-2.5">
-          <button data-tk="recipe.own" type="button" data-source="eigene" class="recipe-source-btn px-3 py-1 rounded-full transition">Custom</button>
-          <button data-tk="recipe.public" type="button" data-source="oeffentlich" class="recipe-source-btn px-3 py-1 rounded-full transition">🌍 Public</button>
+          <button data-tk="recipe.own" type="button" data-source="own" class="recipe-source-btn px-3 py-1 rounded-full transition">Custom</button>
+          <button data-tk="recipe.public" type="button" data-source="public" class="recipe-source-btn px-3 py-1 rounded-full transition">🌍 Public</button>
         </div>
         <div id="recipeFilterBar" class="hidden">
           <div class="flex items-center gap-2 mt-3">
@@ -554,13 +555,13 @@
           </div>
           <div class="flex items-center gap-2 mt-2 mb-2 flex-wrap">
             <select data-tk-attr="aria-label:recipe.sorting" id="recipeSort" class="min-w-0 flex-1 sm:flex-none rounded-lg border border-ink/15 px-2 py-1.5 text-xs bg-white" aria-label="Sorting">
-              <option data-tk="recipe.sort.recent" value="hinzugefuegt">Recently added</option>
-              <option data-tk="recipe.sort.title" value="titel">Title (A–Z)</option>
-              <option data-tk="recipe.sort.fastest" value="schnellste">Fastest first</option>
-              <option data-tk="recipe.sort.planned" value="geplant">Planned this week first</option>
-              <option data-tk="rp.sort.rated" value="beliebt">Best rated first</option>
-              <option data-tk="rp.sort.longAgo" value="lange">Not cooked for a long time</option>
-              <option data-tk="rp.sort.cheap" value="guenstig">Cheapest per serving</option>
+              <option data-tk="recipe.sort.recent" value="added">Recently added</option>
+              <option data-tk="recipe.sort.title" value="title">Title (A–Z)</option>
+              <option data-tk="recipe.sort.fastest" value="fastest">Fastest first</option>
+              <option data-tk="recipe.sort.planned" value="planned">Planned this week first</option>
+              <option data-tk="rp.sort.rated" value="rated">Best rated first</option>
+              <option data-tk="rp.sort.longAgo" value="longAgo">Not cooked for a long time</option>
+              <option data-tk="rp.sort.cheap" value="cheapest">Cheapest per serving</option>
             </select>
             <select data-tk-attr="aria-label:recipe.category" id="recipeCategoryFilter" class="min-w-0 flex-1 sm:flex-none rounded-lg border border-ink/15 px-2 py-1.5 text-xs bg-white" aria-label="Category"></select>
             <select data-tk-attr="aria-label:rp.collection" id="rpCollectionFilter" class="hidden min-w-0 flex-1 sm:flex-none rounded-lg border border-ink/15 px-2 py-1.5 text-xs bg-white" aria-label="Collection"></select>
@@ -591,7 +592,7 @@
         <div class="px-6 py-4">
           <div id="recipeList" class="flex flex-col gap-3"></div>
           <p data-tk="recipe.empty" id="emptyRecipes" class="text-sm text-ink/40 italic mt-2">No recipes yet – add one.</p>
-          <!-- Recycle bin: deleted recipes for 7 days (js/rezeptaktionen.js, since 1.118.3) -->
+          <!-- Recycle bin: deleted recipes for 7 days (js/recipeactions.js, since 1.118.3) -->
           <button type="button" id="recipeTrashBtn" class="hidden mt-4 px-3 py-1.5 rounded-lg border border-ink/15 text-xs text-ink/50 hover:text-pine hover:border-pine transition"></button>
         </div>
       </div>
@@ -611,7 +612,7 @@
           <div id="recipeDetailMeta" class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink/50 mb-3"></div>
           <div id="recipeDetailCategories" class="flex flex-wrap gap-1.5 mb-4"></div>
           <p id="recipeDetailSource" class="hidden text-xs text-ink/50 -mt-2 mb-4"></p>
-          <!-- Ratings, price, cooking history, diet, collections (js/rezeptplus.js, since 1.170.0) -->
+          <!-- Ratings, price, cooking history, diet, collections (js/recipeplus.js, since 1.170.0) -->
           <div id="rpDetailInfo" class="mb-4"></div>
           <button id="recipeDetailCookBtn" type="button" class="w-full mb-4 px-4 py-3 rounded-xl bg-pine text-white text-sm font-semibold hover:bg-pine/90 transition"><span aria-hidden="true">👩‍🍳</span> <span data-tk="cook.start">Start cooking mode</span></button>
 
@@ -659,8 +660,8 @@
           <button id="openTaskModalBtn" class="px-3 py-1.5 rounded-lg bg-pine text-white text-xs font-medium hover:bg-pine/90 transition whitespace-nowrap shrink-0" data-tk-attr="title:tasks.add" title="Add task">+<span class="hidden sm:inline"> <span data-tk="tasks.add">Add task</span></span></button>
         </div>
         <div class="ls-tabs task-kind-tabs mt-3 is-off" role="tablist" data-tk-attr="aria-label:tasks.tabsLabel" aria-label="Tasks or household" id="taskKindTabsMain">
-          <button data-tk="tasks.tabTasks" type="button" class="ls-tab" data-task-kind="aufgaben" role="tab">✅ Tasks</button>
-          <button data-tk="tasks.tabHousehold" type="button" class="ls-tab" data-task-kind="haushalt" role="tab">🧹 Household</button>
+          <button data-tk="tasks.tabTasks" type="button" class="ls-tab" data-task-kind="tasks" role="tab">✅ Tasks</button>
+          <button data-tk="tasks.tabHousehold" type="button" class="ls-tab" data-task-kind="household" role="tab">🧹 Household</button>
         </div>
         <div class="flex items-center gap-2 flex-wrap mt-2">
           <div id="memberChipsTasks" class="flex items-center gap-2 flex-wrap"></div>
@@ -740,8 +741,8 @@
           </div>
         </div>
         <div class="ls-tabs task-kind-tabs mt-3" role="tablist" data-tk-attr="aria-label:tasks.tabsLabel" aria-label="Tasks or household">
-          <button data-tk="tasks.tabTasks" type="button" class="ls-tab" data-task-kind="aufgaben" role="tab">✅ Tasks</button>
-          <button data-tk="tasks.tabHousehold" type="button" class="ls-tab" data-task-kind="haushalt" role="tab">🧹 Household</button>
+          <button data-tk="tasks.tabTasks" type="button" class="ls-tab" data-task-kind="tasks" role="tab">✅ Tasks</button>
+          <button data-tk="tasks.tabHousehold" type="button" class="ls-tab" data-task-kind="household" role="tab">🧹 Household</button>
         </div>
         <div id="householdFilterBar" class="hidden">
           <div class="flex items-center gap-2 mt-3 flex-wrap">
@@ -758,7 +759,7 @@
       </div>
     </section>
 
-    <section id="einkaufSection" class="hidden min-h-0 flex-col bg-white/40">
+    <section id="shoppingSection" class="hidden min-h-0 flex-col bg-white/40">
       <!-- Overview: all shopping lists as large cards -->
       <div id="shoppingOverview" class="flex flex-1 min-h-0 flex-col">
         <div class="px-4 sm:px-6 pt-4 pb-3 border-b border-ink/10 shrink-0">
@@ -895,7 +896,7 @@
             <button data-tk="pantry.sortCategory" type="button" data-pgroup="category" class="pantry-group-btn px-3 py-1 rounded-md text-xs text-ink/60 transition">Category</button>
             <button data-tk="pantry.sortPlace" type="button" data-pgroup="location" class="pantry-group-btn px-3 py-1 rounded-md text-xs text-ink/60 transition">Place</button>
             <button type="button" data-pgroup="alpha" class="pantry-group-btn px-3 py-1 rounded-md text-xs text-ink/60 transition">A–Z</button>
-            <button data-tk="pantry.sortBestBefore" type="button" data-pgroup="mhd" class="pantry-group-btn px-3 py-1 rounded-md text-xs text-ink/60 transition">Best before</button>
+            <button data-tk="pantry.sortBestBefore" type="button" data-pgroup="expiry" class="pantry-group-btn px-3 py-1 rounded-md text-xs text-ink/60 transition">Best before</button>
           </div>
           <select id="pantryLocationFilter" class="min-w-0 flex-1 sm:flex-none rounded-lg border border-ink/15 px-2 py-1.5 text-xs bg-white"></select>
           <select id="pantryCategoryFilter" class="min-w-0 flex-1 sm:flex-none rounded-lg border border-ink/15 px-2 py-1.5 text-xs bg-white"></select>
@@ -917,7 +918,7 @@
         <div class="flex items-center justify-between gap-3">
           <div class="min-w-0">
             <h2 data-tk="nav.finance" class="font-head text-lg leading-tight">Finance</h2>
-            <button id="kassePillFin" type="button" class="kasse-sub hidden" aria-label="Switch fund" data-tk-attr="aria-label:fin.switchFund"></button>
+            <button id="fundPillFin" type="button" class="fund-sub hidden" aria-label="Switch fund" data-tk-attr="aria-label:fin.switchFund"></button>
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <button id="openFinanceSettingsBtn" type="button" class="w-9 h-9 rounded-lg border border-ink/15 text-ink/60 hover:text-pine hover:border-pine transition grid place-items-center" aria-label="Budget &amp; categories" title="Budget &amp; categories" data-tk-attr="aria-label:fin.settings.title;title:fin.settings.title">
@@ -928,10 +929,10 @@
         </div>
         <!-- Switch: expenses / savings / pocket money / contracts -->
         <div class="flex items-center gap-1 bg-ink/5 rounded-full p-1 text-xs mt-3 w-full sm:w-fit" role="tablist" aria-label="Finance section" data-tk-attr="aria-label:fin.financeSection">
-          <button data-tk="fin.expenses" type="button" data-fintab="ausgaben" class="fin-tab-btn flex-1 sm:flex-none px-4 py-1.5 rounded-full transition" role="tab">Expenses</button>
-          <button data-tk="fin.savings" type="button" data-fintab="sparen" class="fin-tab-btn flex-1 sm:flex-none px-4 py-1.5 rounded-full transition" role="tab">Savings</button>
-          <button data-tk="depot.pocketMoney" type="button" id="finTabTaschengeldBtn" data-fintab="taschengeld" class="fin-tab-btn flex-1 sm:flex-none px-4 py-1.5 rounded-full transition" role="tab">Pocket money</button>
-          <button data-tk="contract.contracts" type="button" data-fintab="vertraege" class="fin-tab-btn flex-1 sm:flex-none px-4 py-1.5 rounded-full transition" role="tab">Contracts</button>
+          <button data-tk="fin.expenses" type="button" data-fintab="expenses" class="fin-tab-btn flex-1 sm:flex-none px-4 py-1.5 rounded-full transition" role="tab">Expenses</button>
+          <button data-tk="fin.savings" type="button" data-fintab="savings" class="fin-tab-btn flex-1 sm:flex-none px-4 py-1.5 rounded-full transition" role="tab">Savings</button>
+          <button data-tk="depot.pocketMoney" type="button" id="finTabAllowanceBtn" data-fintab="allowance" class="fin-tab-btn flex-1 sm:flex-none px-4 py-1.5 rounded-full transition" role="tab">Pocket money</button>
+          <button data-tk="contract.contracts" type="button" data-fintab="contracts" class="fin-tab-btn flex-1 sm:flex-none px-4 py-1.5 rounded-full transition" role="tab">Contracts</button>
         </div>
         <div id="finPeriodBar" class="flex items-center gap-2 mt-3 flex-wrap">
           <div class="inline-flex rounded-lg border border-ink/15 p-0.5 shrink-0">
@@ -964,24 +965,24 @@
             <div class="flex items-center gap-2 ml-auto min-w-0 flex-1 justify-end">
               <select id="contractCategoryFilter" class="min-w-0 flex-1 rounded-lg border border-ink/15 px-2 py-1.5 text-xs bg-white" aria-label="Category" data-tk-attr="aria-label:account.manage.category"></select>
               <select id="contractSortSelect" class="shrink-0 rounded-lg border border-ink/15 px-2 py-1.5 text-xs bg-white" aria-label="Sorting" data-tk-attr="aria-label:pantry.sorting">
-                <option data-tk="fin.byDeadline" value="frist">By deadline</option>
+                <option data-tk="fin.byDeadline" value="deadline">By deadline</option>
                 <option data-tk="fin.byName" value="name">By name</option>
-                <option data-tk="fin.byCost" value="kosten">By cost</option>
+                <option data-tk="fin.byCost" value="cost">By cost</option>
               </select>
             </div>
           </div>
         </div>
       </div>
       <div id="financeScroll" class="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 py-4">
-        <div id="finPaneAusgaben" class="max-w-3xl mx-auto flex flex-col gap-4">
+        <div id="finPaneExpenses" class="max-w-3xl mx-auto flex flex-col gap-4">
           <div id="finBudgetCard"></div>
           <div id="finSplitCard"></div>
           <div id="finTrendCard"></div>
           <div id="finExpenseListCard" class="scroll-mt-4"></div>
         </div>
-        <div id="finPaneSparen" class="hidden max-w-3xl mx-auto flex flex-col gap-4"></div>
-        <div id="finPaneTaschengeld" class="hidden max-w-3xl mx-auto flex flex-col gap-4"></div>
-        <div id="finPaneVertraege" class="hidden max-w-3xl mx-auto flex flex-col gap-4"></div>
+        <div id="finPaneSavings" class="hidden max-w-3xl mx-auto flex flex-col gap-4"></div>
+        <div id="finPaneAllowance" class="hidden max-w-3xl mx-auto flex flex-col gap-4"></div>
+        <div id="finPaneContracts" class="hidden max-w-3xl mx-auto flex flex-col gap-4"></div>
       </div>
     </section>
 
@@ -1032,7 +1033,7 @@
         </div>
         <!-- Switch: overview / school & daycare / pets / location / health (with the emergency passes) -->
         <div data-tk-attr="aria-label:family.familyArea" id="famTabs" class="flex items-center gap-1 bg-ink/5 rounded-full p-1 text-xs mt-3 w-full sm:w-fit overflow-x-auto" role="tablist" aria-label="Family area">
-          <button data-tk="nav.overview" type="button" data-famtab="uebersicht" class="fam-tab-btn flex-1 sm:flex-none px-2.5 sm:px-4 py-1.5 rounded-full transition" role="tab">Overview</button>
+          <button data-tk="nav.overview" type="button" data-famtab="overview" class="fam-tab-btn flex-1 sm:flex-none px-2.5 sm:px-4 py-1.5 rounded-full transition" role="tab">Overview</button>
           <button data-tk="school.title" type="button" data-addon-only="schule" data-famtab="schule" class="fam-tab-btn flex-1 sm:flex-none px-2.5 sm:px-4 py-1.5 rounded-full transition" role="tab">School &amp; daycare</button>
           <button data-tk="pet.pets4" type="button" data-addon-only="haustiere" data-famtab="tiere" class="fam-tab-btn flex-1 sm:flex-none px-2.5 sm:px-4 py-1.5 rounded-full transition" role="tab">Pets</button>
           <button data-tk="family.location3" type="button" data-addon-only="ortung" data-famtab="ortung" class="fam-tab-btn flex-1 sm:flex-none px-2.5 sm:px-4 py-1.5 rounded-full transition" role="tab">Location</button>
@@ -1090,7 +1091,7 @@
           <span data-tk="rotation.toggle">🔄 Take turns</span>
         </label>
         <select id="trashBinRotateMode" class="hidden mt-2 w-full rounded-lg border border-ink/15 px-3 py-2 text-sm bg-white">
-          <option data-tk="rotation.inOrder" value="reihum">In order</option>
+          <option data-tk="rotation.inOrder" value="round_robin">In order</option>
           <option data-tk="rotation.fair" value="fair">Fair – whoever did the least lately</option>
         </select>
         <p data-tk="rotation.hint" class="text-[11px] text-ink/40 mt-1">Only one person is up each time. Whoever misses their task stays up. “⚖️ Who does how much?” on the household page shows who did what.</p>
@@ -1209,7 +1210,7 @@
           <span data-tk="rotation.toggle">🔄 Take turns</span>
         </label>
         <select id="roomScheduleRotateMode" class="hidden mt-2 w-full rounded-lg border border-ink/15 px-3 py-2 text-sm bg-white">
-          <option data-tk="rotation.inOrder" value="reihum">In order</option>
+          <option data-tk="rotation.inOrder" value="round_robin">In order</option>
           <option data-tk="rotation.fair" value="fair">Fair – whoever did the least lately</option>
         </select>
         <p data-tk="rotation.hint" class="text-[11px] text-ink/40 mt-1">Only one person is up each time. Whoever misses their task stays up. “⚖️ Who does how much?” on the household page shows who did what.</p>
@@ -1259,7 +1260,7 @@
       <div id="profileManageMemberFields">
         <label data-tk="account.manage.category" class="block text-xs uppercase tracking-wide text-ink/40 mb-1" for="profileManageRole">Category</label>
         <select id="profileManageRole" class="w-full rounded-lg border border-ink/15 px-3 py-2 text-sm bg-white mb-4">
-          <option data-tk="common.member" value="mitglied">Member</option>
+          <option data-tk="common.member" value="member">Member</option>
           <option data-tk="common.admin" value="admin">Admin</option>
         </select>
 
@@ -1294,8 +1295,8 @@
     </div>
   </div>
 
-  <!-- Settings view (since 1.184.0): a menu with groups, sub headings and a search over the real cards below (js/einstellungsmenue.js,
-       css/einstellungsmenue.css). The cards stay where they are and are only shown or hidden; parts of a card carry data-set-part. -->
+  <!-- Settings view (since 1.184.0): a menu with groups, sub headings and a search over the real cards below (js/settingsmenu.js,
+       css/settingsmenu.css). The cards stay where they are and are only shown or hidden; parts of a card carry data-set-part. -->
   <div id="settingsView" class="hidden flex-1 min-h-0 bg-white/40">
     <div class="setm-head px-4 sm:px-6 pt-4 pb-3 border-b border-ink/10 shrink-0">
       <h2 data-tk="settings.title" class="font-head text-lg">Settings</h2>
@@ -1310,9 +1311,9 @@
     <div id="settingsScroll" class="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 py-4">
       <div id="setmList" class="setm-list"></div>
       <div class="set-pane max-w-3xl mx-auto">
-    <!-- Signed-in profile: always open, full width on top – the only card guests see (js/konto.js) -->
+    <!-- Signed-in profile: always open, full width on top – the only card guests see (js/account.js) -->
     <div id="accountCard" class="set-card set-wide">
-      <div data-set-part="konto" class="acc-hero-row">
+      <div data-set-part="account" class="acc-hero-row">
         <div id="accountAvatar" class="acc-avatar"></div>
         <div class="min-w-0 flex-1">
           <p data-tk="account.signedInAs" class="acc-hero-label">Logged in as</p>
@@ -1320,12 +1321,12 @@
           <p id="accountFamily" class="text-xs text-ink/50"></p>
         </div>
       </div>
-      <div data-set-part="konto" class="acc-hero-actions">
+      <div data-set-part="account" class="acc-hero-actions">
         <button data-tk="account.changePassword" type="button" id="openChangePasswordBtn" class="px-3 py-2 rounded-lg bg-pine text-white text-sm hover:bg-pine/90 transition">Change password</button>
         <button data-tk="common.logOut" type="button" id="logoutBtn" class="px-3 py-2 rounded-lg border border-ink/15 text-sm text-red-500 hover:border-red-500 transition">Log out</button>
       </div>
-      <p data-set-part="konto" data-tk="account.guestHint" id="accountGuestHint" class="hidden text-xs text-ink/40 px-4 pb-4 -mt-1">You are using a guest account. It has no password and only opens via the family dashboard – finance, documents and settings are not available to guests.</p>
-      <!-- Signed-in devices (own profile) – pb_hooks/sitzungen.pb.js -->
+      <p data-set-part="account" data-tk="account.guestHint" id="accountGuestHint" class="hidden text-xs text-ink/40 px-4 pb-4 -mt-1">You are using a guest account. It has no password and only opens via the family dashboard – finance, documents and settings are not available to guests.</p>
+      <!-- Signed-in devices (own profile) – pb_hooks/sessions.pb.js -->
       <details class="set-nest acc-nest" id="devicesSection">
         <summary class="set-nest-sum">
           <span class="set-ico">📱</span>
@@ -1349,8 +1350,8 @@
         <svg class="accordion-chevron w-3.5 h-3.5 text-ink/30 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="set-body">
-        <p data-set-part="dunkel farben ansicht" data-tk="settings.display.profileOnly" class="text-xs text-ink/50 mb-4">Applies only to your profile – on all devices you are logged in on.</p>
-        <label data-set-part="dunkel" class="flex items-center gap-3 cursor-pointer w-fit mb-5">
+        <p data-set-part="dark colors view" data-tk="settings.display.profileOnly" class="text-xs text-ink/50 mb-4">Applies only to your profile – on all devices you are logged in on.</p>
+        <label data-set-part="dark" class="flex items-center gap-3 cursor-pointer w-fit mb-5">
           <span data-tk="settings.display.darkMode" class="text-sm">Dark mode</span>
           <span class="relative inline-block w-11 h-6">
             <input id="darkModeToggle" type="checkbox" class="peer sr-only" />
@@ -1359,13 +1360,13 @@
           </span>
         </label>
 
-        <!-- Automatic dark mode (js/dunkelzeit.js) -->
-        <div data-set-part="dunkel" class="mb-5">
+        <!-- Automatic dark mode (js/autodark.js) -->
+        <div data-set-part="dark" class="mb-5">
           <p data-tk="settings.display.darkAuto" class="text-xs uppercase tracking-wide text-ink/40 mb-2">Automatic dark mode</p>
           <select id="darkAutoSelect" class="w-full max-w-xs rounded-lg border border-ink/15 px-3 py-2 text-sm">
-            <option data-tk="settings.display.darkAutoOff" value="aus">Off – switch manually</option>
-            <option data-tk="settings.display.darkAutoTime" value="zeit">By time of day</option>
-            <option data-tk="settings.display.darkAutoSun" value="sonne">Sunset to sunrise</option>
+            <option data-tk="settings.display.darkAutoOff" value="off">Off – switch manually</option>
+            <option data-tk="settings.display.darkAutoTime" value="time">By time of day</option>
+            <option data-tk="settings.display.darkAutoSun" value="sun">Sunset to sunrise</option>
           </select>
           <div id="darkAutoTimes" class="hidden flex flex-wrap items-center gap-2 mt-2 text-sm">
             <span data-tk="settings.display.darkFrom">Dark from</span>
@@ -1377,7 +1378,7 @@
           <p id="darkAutoNote" data-tk="settings.display.darkAutoNote" class="hidden text-[11px] text-ink/45 mt-1 leading-snug">If you switch dark mode by hand, that applies until the next automatic change.</p>
         </div>
 
-        <!-- Seasons: winter & Christmas look, parts and periods (js/winterzeit.js, popup popups/jahreszeiten.html) -->
+        <!-- Seasons: winter & Christmas look, parts and periods (js/winterlook.js, popup popups/seasons.html) -->
         <details id="seasonDetails" class="mb-5 rounded-xl border border-ink/10 bg-white/60 px-3 py-2.5">
           <summary class="flex items-center justify-between gap-2 cursor-pointer select-none">
             <span data-tk="settings.season.title" class="text-sm font-medium">🗓️ Seasons</span>
@@ -1409,8 +1410,8 @@
           </div>
         </details>
 
-        <p data-set-part="farben" data-tk="settings.display.customColors" class="text-xs uppercase tracking-wide text-ink/40 mb-2">Custom colours</p>
-        <div data-set-part="farben" class="flex flex-wrap items-center gap-5 mb-6">
+        <p data-set-part="colors" data-tk="settings.display.customColors" class="text-xs uppercase tracking-wide text-ink/40 mb-2">Custom colours</p>
+        <div data-set-part="colors" class="flex flex-wrap items-center gap-5 mb-6">
           <label class="flex items-center gap-2 text-sm">
             <span data-tk="settings.display.background">Background</span>
             <input id="colorPaper" type="color" class="w-9 h-9 rounded-full border border-ink/15 cursor-pointer p-0 bg-transparent" />
@@ -1426,35 +1427,35 @@
           <button data-tk="common.reset" id="resetThemeColorsBtn" class="text-xs text-ink/40 hover:text-pine transition">Reset</button>
         </div>
 
-        <div data-set-part="ansicht" class="flex items-center gap-1.5 mb-2">
+        <div data-set-part="view" class="flex items-center gap-1.5 mb-2">
           <p data-tk="settings.display.defaultView" class="text-xs uppercase tracking-wide text-ink/40">Default view for events</p>
           <button type="button" class="info-btn w-4 h-4 rounded-full border border-ink/30 text-ink/40 text-[10px] leading-none grid place-items-center hover:border-pine hover:text-pine transition shrink-0" data-info="Determines whether events are shown as a calendar, a list, a timeline (one row per person) or a split view (one column per person) by default – set separately for iPad/desktop and for phone, as both have different amounts of space. “Applies to&quot; also determines whether the default applies only in the overview, only in the events tab, or in both." data-tk-attr="data-info:settings.display.defaultViewInfo">i</button>
         </div>
 
-        <p data-set-part="ansicht" data-tk="settings.display.ipadDesktop" class="text-xs font-medium text-ink/70 mb-2">🖥 iPad / desktop</p>
-        <div data-set-part="ansicht" class="flex flex-wrap items-center gap-1 bg-ink/5 rounded-2xl p-1 text-xs w-fit mb-3">
+        <p data-set-part="view" data-tk="settings.display.ipadDesktop" class="text-xs font-medium text-ink/70 mb-2">🖥 iPad / desktop</p>
+        <div data-set-part="view" class="flex flex-wrap items-center gap-1 bg-ink/5 rounded-2xl p-1 text-xs w-fit mb-3">
           <button data-tk="settings.display.calendar" type="button" data-default-view-mode="timeline" class="default-view-mode-btn-desktop px-3 py-1.5 rounded-full transition">🗓 Calendar</button>
           <button data-tk="settings.display.list" type="button" data-default-view-mode="list" class="default-view-mode-btn-desktop px-3 py-1.5 rounded-full transition">📋 List</button>
           <button data-tk="settings.display.rows" type="button" data-default-view-mode="rows" class="default-view-mode-btn-desktop px-3 py-1.5 rounded-full transition">🛤 Timeline</button>
           <button data-tk="settings.display.split" type="button" data-default-view-mode="split" class="default-view-mode-btn-desktop px-3 py-1.5 rounded-full transition">🎛 Split view</button>
         </div>
-        <select data-set-part="ansicht" id="defaultViewScopeSelectDesktop" class="w-full max-w-xs rounded-lg border border-ink/15 px-3 py-2 text-sm mb-5">
+        <select data-set-part="view" id="defaultViewScopeSelectDesktop" class="w-full max-w-xs rounded-lg border border-ink/15 px-3 py-2 text-sm mb-5">
           <option data-tk="settings.display.scopeBoth" value="both">Applies to overview and events</option>
-          <option data-tk="settings.display.scopeOverview" value="uebersicht">Applies only to overview</option>
-          <option data-tk="settings.display.scopeEvents" value="termine">Applies only to events</option>
+          <option data-tk="settings.display.scopeOverview" value="overview">Applies only to overview</option>
+          <option data-tk="settings.display.scopeEvents" value="calendar">Applies only to events</option>
         </select>
 
-        <p data-set-part="ansicht" data-tk="settings.display.phone" class="text-xs font-medium text-ink/70 mb-2">📱 Phone</p>
-        <div data-set-part="ansicht" class="flex flex-wrap items-center gap-1 bg-ink/5 rounded-2xl p-1 text-xs w-fit mb-3">
+        <p data-set-part="view" data-tk="settings.display.phone" class="text-xs font-medium text-ink/70 mb-2">📱 Phone</p>
+        <div data-set-part="view" class="flex flex-wrap items-center gap-1 bg-ink/5 rounded-2xl p-1 text-xs w-fit mb-3">
           <button data-tk="settings.display.calendar" type="button" data-default-view-mode="timeline" class="default-view-mode-btn-mobile px-3 py-1.5 rounded-full transition">🗓 Calendar</button>
           <button data-tk="settings.display.list" type="button" data-default-view-mode="list" class="default-view-mode-btn-mobile px-3 py-1.5 rounded-full transition">📋 List</button>
           <button data-tk="settings.display.rows" type="button" data-default-view-mode="rows" class="default-view-mode-btn-mobile px-3 py-1.5 rounded-full transition">🛤 Timeline</button>
           <button data-tk="settings.display.split" type="button" data-default-view-mode="split" class="default-view-mode-btn-mobile px-3 py-1.5 rounded-full transition">🎛 Split view</button>
         </div>
-        <select data-set-part="ansicht" id="defaultViewScopeSelectMobile" class="w-full max-w-xs rounded-lg border border-ink/15 px-3 py-2 text-sm">
+        <select data-set-part="view" id="defaultViewScopeSelectMobile" class="w-full max-w-xs rounded-lg border border-ink/15 px-3 py-2 text-sm">
           <option data-tk="settings.display.scopeBoth" value="both">Applies to overview and events</option>
-          <option data-tk="settings.display.scopeOverview" value="uebersicht">Applies only to overview</option>
-          <option data-tk="settings.display.scopeEvents" value="termine">Applies only to events</option>
+          <option data-tk="settings.display.scopeOverview" value="overview">Applies only to overview</option>
+          <option data-tk="settings.display.scopeEvents" value="calendar">Applies only to events</option>
         </select>
       </div>
     </details>
@@ -1465,9 +1466,9 @@
         <svg class="accordion-chevron w-3.5 h-3.5 text-ink/30 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="set-body">
-        <p data-set-part="sprache region" class="text-xs text-ink/50 mb-4" data-tk="settings.profileOnly">Applies only to your profile – on all devices you are logged in on.</p>
+        <p data-set-part="language region" class="text-xs text-ink/50 mb-4" data-tk="settings.profileOnly">Applies only to your profile – on all devices you are logged in on.</p>
         <div class="region-grid">
-          <div data-set-part="sprache" class="region-field">
+          <div data-set-part="language" class="region-field">
             <span class="region-lbl" data-tk="settings.region.language">Language</span>
             <div class="lang-dd" id="langDropdown" data-no-i18n>
               <button type="button" id="langDdBtn" class="lang-dd-btn" aria-haspopup="listbox" aria-expanded="false">
@@ -1504,10 +1505,10 @@
           </label>
         </div>
         <div data-set-part="region" id="regionPreview" class="region-preview" data-no-i18n></div>
-        <div data-set-part="sprache region" class="flex items-center gap-3 mt-4">
+        <div data-set-part="language region" class="flex items-center gap-3 mt-4">
           <button type="button" id="langSaveBtn" class="px-3 py-2 rounded-lg bg-pine text-white text-sm hover:bg-pine/90" data-tk="common.save">Save</button>
         </div>
-        <p data-set-part="sprache region" id="langStatus" class="text-xs text-ink/50 mt-2 min-h-[1em]"></p>
+        <p data-set-part="language region" id="langStatus" class="text-xs text-ink/50 mt-2 min-h-[1em]"></p>
       </div>
     </details>
     <details class="settings-accordion set-card">
@@ -1534,14 +1535,14 @@
         <svg class="accordion-chevron w-3.5 h-3.5 text-ink/30 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="set-body">
-        <p data-set-part="kzreihen kzapps" data-tk="settings.shortcuts.hint" class="text-xs text-ink/50 mb-2">Choose which apps appear on the Shortcuts tile – a tap opens the function, a long press opens a quick window. You show or hide the tile itself under Overview. Applies only to your profile.</p>
-        <div data-set-part="kzreihen" class="kz-layout mb-3">
+        <p data-set-part="shortcutrows shortcutapps" data-tk="settings.shortcuts.hint" class="text-xs text-ink/50 mb-2">Choose which apps appear on the Shortcuts tile – a tap opens the function, a long press opens a quick window. You show or hide the tile itself under Overview. Applies only to your profile.</p>
+        <div data-set-part="shortcutrows" class="kz-layout mb-3">
           <p data-tk="settings.shortcuts.layout" class="text-sm font-medium mb-1">Layout</p>
           <div id="kzLayoutBox"></div>
           <p data-tk="settings.shortcuts.layoutHint" class="text-xs text-ink/40 mt-1">One row: swipe sideways to see more shortcuts. Several rows: all your shortcuts, filled downwards.</p>
         </div>
-        <p data-set-part="kzapps" id="kzSettingsNone" data-tk="settings.shortcuts.none" class="text-xs text-ink/40 mb-2">No app chosen yet.</p>
-        <div data-set-part="kzapps" id="kzSettingsList"></div>
+        <p data-set-part="shortcutapps" id="kzSettingsNone" data-tk="settings.shortcuts.none" class="text-xs text-ink/40 mb-2">No app chosen yet.</p>
+        <div data-set-part="shortcutapps" id="kzSettingsList"></div>
       </div>
     </details>
     <details class="settings-accordion set-card hidden" id="settingsNavBarAccordion">
@@ -1550,7 +1551,7 @@
         <span class="set-head"><span data-tk="navbar.title" class="sa-title">Menu bar</span><small data-tk="navbar.subtitle">Your menus at the bottom of the screen</small></span>
         <svg class="accordion-chevron w-3.5 h-3.5 text-ink/30 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
-      <!-- Drawn by js/menueleiste.js (nbRenderSettings, since 1.181.0); only for profiles with full settings, not for guests -->
+      <!-- Drawn by js/menubar.js (nbRenderSettings, since 1.181.0); only for profiles with full settings, not for guests -->
       <div class="set-body"><div id="nbSettingsBox"></div></div>
     </details>
     <details class="settings-accordion set-card hidden" id="settingsStreakAccordion">
@@ -1559,10 +1560,10 @@
         <span class="set-head"><span data-tk="sr.title" class="sa-title">Streaks &amp; medals</span><small data-tk="sr.subtitle">Medals for days in a row</small></span>
         <svg class="accordion-chevron w-3.5 h-3.5 text-ink/30 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
-      <!-- Drawn by js/serien.js (srRenderSettings, since 1.186.0); only for signed-in profiles, not for guests -->
+      <!-- Drawn by js/streaks.js (srRenderSettings, since 1.186.0); only for signed-in profiles, not for guests -->
       <div class="set-body"><div id="srSettingsBox"></div></div>
     </details>
-    <details class="settings-accordion set-card" id="settingsAusblickAccordion">
+    <details class="settings-accordion set-card" id="settingsOutlookAccordion">
       <summary class="set-sum">
         <span class="set-ico">🔭</span>
         <span class="set-head"><span data-tk="settings.outlook.title" class="sa-title">Outlook</span><small data-tk="settings.outlook.subtitle">Weekly preview, monthly finance outlook and year in review</small></span>
@@ -1607,7 +1608,7 @@
         <p id="abSetStatus" class="text-xs text-ink/50 mt-2 min-h-[1em]"></p>
       </div>
     </details>
-    <!-- Push notifications (personal for each profile, js/mitteilungen.js) -->
+    <!-- Push notifications (personal for each profile, js/alerts.js) -->
     <details class="settings-accordion set-card" id="pushSection">
       <summary class="set-sum">
         <span class="set-ico">🔔</span>
@@ -1615,35 +1616,35 @@
         <svg class="accordion-chevron w-3.5 h-3.5 text-ink/30 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="set-body">
-      <p data-set-part="geraet" id="pushWhoText" class="text-sm text-ink/70 mb-1"></p>
-      <p data-set-part="geraet" id="pushStatus" class="text-xs text-ink/50 mb-3"></p>
-      <p data-set-part="geraet" data-tk="account.push.iosHint" id="pushIosHint" class="hidden text-xs text-mustard mb-3">On iPhone and iPad, notifications only work if pinn. was added via “Share → Add to Home Screen” and is opened from there (iOS 16.4 or later).</p>
+      <p data-set-part="device" id="pushWhoText" class="text-sm text-ink/70 mb-1"></p>
+      <p data-set-part="device" id="pushStatus" class="text-xs text-ink/50 mb-3"></p>
+      <p data-set-part="device" data-tk="account.push.iosHint" id="pushIosHint" class="hidden text-xs text-mustard mb-3">On iPhone and iPad, notifications only work if pinn. was added via “Share → Add to Home Screen” and is opened from there (iOS 16.4 or later).</p>
       <!-- Android: notes on browser, app installation and power saving -->
-      <p data-set-part="geraet" data-tk="account.push.androidBrowserHint" id="pushAndroidBrowserHint" class="hidden text-xs text-mustard mb-3">On Android phones, notifications work in Chrome, Samsung Internet, Edge or Firefox – not in the built-in browser of other apps (e.g. WhatsApp, Mail). Please open the pinn. address there.</p>
-      <div data-set-part="geraet" id="pushAndroidInstallBox" class="hidden mb-3">
+      <p data-set-part="device" data-tk="account.push.androidBrowserHint" id="pushAndroidBrowserHint" class="hidden text-xs text-mustard mb-3">On Android phones, notifications work in Chrome, Samsung Internet, Edge or Firefox – not in the built-in browser of other apps (e.g. WhatsApp, Mail). Please open the pinn. address there.</p>
+      <div data-set-part="device" id="pushAndroidInstallBox" class="hidden mb-3">
         <p data-tk="account.push.androidInstallTip" class="text-xs text-ink/60 mb-2">Tip for Android: add pinn. to the home screen as an app – it then opens without an address bar and notifications come with the pinn. icon.</p>
         <button data-tk="account.push.androidInstallButton" type="button" id="pushAndroidInstallBtn" class="hidden px-3 py-2 rounded-lg border border-ink/15 text-sm text-ink/70 hover:text-pine hover:border-pine transition">📲 Install pinn. as an app</button>
         <p data-tk="account.push.androidInstallManual" id="pushAndroidInstallManual" class="hidden text-xs text-ink/50">In Chrome, tap ⋮ at the top right → “Install app” or “Add to Home screen”.</p>
       </div>
-      <p data-set-part="geraet" data-tk="account.push.androidBatteryHint" id="pushAndroidBatteryHint" class="hidden text-xs text-ink/50 mb-3">Do notifications arrive late or not at all on Android when the phone has been idle for a while? Under Settings → Apps → Chrome (or pinn.) → Battery choose “Unrestricted” and check that everything is allowed under Notifications.</p>
-      <div data-set-part="geraet" class="flex flex-wrap items-center gap-2 mb-5">
+      <p data-set-part="device" data-tk="account.push.androidBatteryHint" id="pushAndroidBatteryHint" class="hidden text-xs text-ink/50 mb-3">Do notifications arrive late or not at all on Android when the phone has been idle for a while? Under Settings → Apps → Chrome (or pinn.) → Battery choose “Unrestricted” and check that everything is allowed under Notifications.</p>
+      <div data-set-part="device" class="flex flex-wrap items-center gap-2 mb-5">
         <button data-tk="account.push.enable" type="button" id="pushEnableBtn" class="hidden px-3 py-2 rounded-lg bg-pine text-white text-sm hover:bg-pine/90 transition">Activate on this device</button>
         <button data-tk="account.push.disable" type="button" id="pushDisableBtn" class="hidden px-3 py-2 rounded-lg border border-ink/15 text-sm text-ink/60 hover:text-red-500 hover:border-red-500 transition">Deactivate on this device</button>
         <button data-tk="account.push.sendTest" type="button" id="pushTestBtn" class="hidden px-3 py-2 rounded-lg border border-ink/15 text-sm text-ink/60 hover:text-pine hover:border-pine transition">Send test</button>
       </div>
 
       <div id="pushSettingsBox" class="hidden flex flex-col gap-4">
-        <p data-set-part="termine zuweisungen aufgaben pinnwand chat updates vorrat muell" data-tk="account.push.allDevices" class="text-xs text-ink/40 -mb-1">Applies to all devices you are logged in on.</p>
-        <div data-set-part="termine" class="flex flex-wrap items-center gap-3">
+        <p data-set-part="events assignments tasks board chat updates pantry waste" data-tk="account.push.allDevices" class="text-xs text-ink/40 -mb-1">Applies to all devices you are logged in on.</p>
+        <div data-set-part="events" class="flex flex-wrap items-center gap-3">
           <label class="flex items-center gap-3 cursor-pointer w-fit">
             <span class="relative inline-block w-11 h-6">
-              <input id="pushOptTermine" type="checkbox" class="push-opt peer sr-only" />
+              <input id="pushOptEvents" type="checkbox" class="push-opt peer sr-only" />
               <span class="absolute inset-0 rounded-full bg-ink/20 peer-checked:bg-pine transition"></span>
               <span class="absolute left-0.5 top-0.5 w-5 h-5 rounded-full bg-white transition peer-checked:translate-x-5"></span>
             </span>
             <span data-tk="account.push.eventReminder" class="text-sm">Event reminder</span>
           </label>
-          <select id="pushOptVorlauf" class="push-opt rounded-lg border border-ink/15 px-2 py-1.5 text-sm bg-white">
+          <select id="pushOptLead" class="push-opt rounded-lg border border-ink/15 px-2 py-1.5 text-sm bg-white">
             <option data-tk="account.push.before5" value="5">5 min before</option>
             <option data-tk="account.push.before10" value="10">10 min before</option>
             <option data-tk="account.push.before15" value="15">15 min before</option>
@@ -1653,73 +1654,73 @@
             <option data-tk="account.push.before1440" value="1440">1 day before</option>
           </select>
         </div>
-        <div data-set-part="termine" class="flex flex-wrap items-center gap-3">
+        <div data-set-part="events" class="flex flex-wrap items-center gap-3">
           <label class="flex items-center gap-3 cursor-pointer w-fit">
             <span class="relative inline-block w-11 h-6">
-              <input id="pushOptTages" type="checkbox" class="push-opt peer sr-only" />
+              <input id="pushOptDailySummary" type="checkbox" class="push-opt peer sr-only" />
               <span class="absolute inset-0 rounded-full bg-ink/20 peer-checked:bg-pine transition"></span>
               <span class="absolute left-0.5 top-0.5 w-5 h-5 rounded-full bg-white transition peer-checked:translate-x-5"></span>
             </span>
             <span data-tk="account.push.dailyAt" class="text-sm">Daily summary at</span>
           </label>
-          <input id="pushOptUhrzeit" type="time" step="300" class="push-opt rounded-lg border border-ink/15 px-2 py-1.5 text-sm bg-white" />
+          <input id="pushOptSummaryTime" type="time" step="300" class="push-opt rounded-lg border border-ink/15 px-2 py-1.5 text-sm bg-white" />
         </div>
-        <label data-set-part="termine" class="flex items-center gap-3 cursor-pointer w-fit ml-6">
+        <label data-set-part="events" class="flex items-center gap-3 cursor-pointer w-fit ml-6">
           <span class="relative inline-block w-11 h-6 shrink-0">
-            <input id="pushOptTagesHaushalt" type="checkbox" class="push-opt peer sr-only" />
+            <input id="pushOptDailyHousehold" type="checkbox" class="push-opt peer sr-only" />
             <span class="absolute inset-0 rounded-full bg-ink/20 peer-checked:bg-pine transition"></span>
             <span class="absolute left-0.5 top-0.5 w-5 h-5 rounded-full bg-white transition peer-checked:translate-x-5"></span>
           </span>
           <span data-tk="account.push.dailyHousehold" class="text-sm">Include household chores in the daily summary</span>
         </label>
-        <label data-set-part="zuweisungen" class="flex items-center gap-3 cursor-pointer w-fit">
+        <label data-set-part="assignments" class="flex items-center gap-3 cursor-pointer w-fit">
           <span class="relative inline-block w-11 h-6">
-            <input id="pushOptZuweisungen" type="checkbox" class="push-opt peer sr-only" />
+            <input id="pushOptAssignments" type="checkbox" class="push-opt peer sr-only" />
             <span class="absolute inset-0 rounded-full bg-ink/20 peer-checked:bg-pine transition"></span>
             <span class="absolute left-0.5 top-0.5 w-5 h-5 rounded-full bg-white transition peer-checked:translate-x-5"></span>
           </span>
           <span data-tk="account.push.assigned" class="text-sm">When someone assigns me an event or a task</span>
         </label>
-        <label data-set-part="zuweisungen" class="flex items-center gap-3 cursor-pointer w-fit">
+        <label data-set-part="assignments" class="flex items-center gap-3 cursor-pointer w-fit">
           <span class="relative inline-block w-11 h-6">
-            <input id="pushOptOhneZuweisung" type="checkbox" class="push-opt peer sr-only" />
+            <input id="pushOptUnassigned" type="checkbox" class="push-opt peer sr-only" />
             <span class="absolute inset-0 rounded-full bg-ink/20 peer-checked:bg-pine transition"></span>
             <span class="absolute left-0.5 top-0.5 w-5 h-5 rounded-full bg-white transition peer-checked:translate-x-5"></span>
           </span>
           <span data-tk="account.push.unassigned" class="text-sm">Also events without assignment (for the whole family)</span>
         </label>
-        <h4 data-set-part="aufgaben" data-tk="account.push.completedTitle" class="text-xs uppercase tracking-wide text-ink/40 mt-2 -mb-1">Completed tasks</h4>
-        <label data-set-part="aufgaben" class="flex items-center gap-3 cursor-pointer w-fit">
+        <h4 data-set-part="tasks" data-tk="account.push.completedTitle" class="text-xs uppercase tracking-wide text-ink/40 mt-2 -mb-1">Completed tasks</h4>
+        <label data-set-part="tasks" class="flex items-center gap-3 cursor-pointer w-fit">
           <span class="relative inline-block w-11 h-6 shrink-0">
-            <input id="pushOptAlleErledigt" type="checkbox" class="push-opt peer sr-only" />
+            <input id="pushOptAllDone" type="checkbox" class="push-opt peer sr-only" />
             <span class="absolute inset-0 rounded-full bg-ink/20 peer-checked:bg-pine transition"></span>
             <span class="absolute left-0.5 top-0.5 w-5 h-5 rounded-full bg-white transition peer-checked:translate-x-5"></span>
           </span>
           <span data-tk="account.push.allDone" class="text-sm">When someone has done all tasks so far</span>
         </label>
-        <label data-set-part="aufgaben" id="pushKidAufgabeRow" class="flex items-center gap-3 cursor-pointer w-fit">
+        <label data-set-part="tasks" id="pushKidTaskRow" class="flex items-center gap-3 cursor-pointer w-fit">
           <span class="relative inline-block w-11 h-6 shrink-0">
-            <input id="pushOptKindAufgabe" type="checkbox" class="push-opt peer sr-only" />
+            <input id="pushOptKidTask" type="checkbox" class="push-opt peer sr-only" />
             <span class="absolute inset-0 rounded-full bg-ink/20 peer-checked:bg-pine transition"></span>
             <span class="absolute left-0.5 top-0.5 w-5 h-5 rounded-full bg-white transition peer-checked:translate-x-5"></span>
           </span>
           <span data-tk="account.push.kidTask" class="text-sm">When a child completes a task</span>
         </label>
-        <label data-set-part="aufgaben" id="pushKidAlleRow" class="flex items-center gap-3 cursor-pointer w-fit">
+        <label data-set-part="tasks" id="pushKidAllDoneRow" class="flex items-center gap-3 cursor-pointer w-fit">
           <span class="relative inline-block w-11 h-6 shrink-0">
-            <input id="pushOptKindAlle" type="checkbox" class="push-opt peer sr-only" />
+            <input id="pushOptKidAllDone" type="checkbox" class="push-opt peer sr-only" />
             <span class="absolute inset-0 rounded-full bg-ink/20 peer-checked:bg-pine transition"></span>
             <span class="absolute left-0.5 top-0.5 w-5 h-5 rounded-full bg-white transition peer-checked:translate-x-5"></span>
           </span>
           <span data-tk="account.push.kidAll" class="text-sm">When a child has done all tasks</span>
         </label>
-        <p data-set-part="aufgaben" data-tk="account.push.kidHint" id="pushKidHint" class="text-[11px] text-ink/40 -mt-2">Children are members with a kids' page or the role “Child”. You also get the notifications when someone else checks off a child's task.</p>
-        <!-- only with the add-on "pinnwand" (js/erweiterungen.js, since 1.172.0) -->
-        <div data-set-part="pinnwand" data-addon-only="pinnwand" class="flex flex-col gap-4">
+        <p data-set-part="tasks" data-tk="account.push.kidHint" id="pushKidHint" class="text-[11px] text-ink/40 -mt-2">Children are members with a kids' page or the role “Child”. You also get the notifications when someone else checks off a child's task.</p>
+        <!-- only with the add-on "pinnwand" (js/extensions.js, since 1.172.0) -->
+        <div data-set-part="board" data-addon-only="pinnwand" class="flex flex-col gap-4">
           <h4 data-tk="nav.board" class="text-xs uppercase tracking-wide text-ink/40 mt-2 -mb-1">Board</h4>
           <label class="flex items-center gap-3 cursor-pointer w-fit">
             <span class="relative inline-block w-11 h-6 shrink-0">
-              <input id="pushOptPwMich" type="checkbox" class="push-opt peer sr-only" />
+              <input id="pushOptBoardMe" type="checkbox" class="push-opt peer sr-only" />
               <span class="absolute inset-0 rounded-full bg-ink/20 peer-checked:bg-pine transition"></span>
               <span class="absolute left-0.5 top-0.5 w-5 h-5 rounded-full bg-white transition peer-checked:translate-x-5"></span>
             </span>
@@ -1727,7 +1728,7 @@
           </label>
           <label class="flex items-center gap-3 cursor-pointer w-fit">
             <span class="relative inline-block w-11 h-6 shrink-0">
-              <input id="pushOptPwAlle" type="checkbox" class="push-opt peer sr-only" />
+              <input id="pushOptBoardAll" type="checkbox" class="push-opt peer sr-only" />
               <span class="absolute inset-0 rounded-full bg-ink/20 peer-checked:bg-pine transition"></span>
               <span class="absolute left-0.5 top-0.5 w-5 h-5 rounded-full bg-white transition peer-checked:translate-x-5"></span>
             </span>
@@ -1735,7 +1736,7 @@
           </label>
           <label class="flex items-center gap-3 cursor-pointer w-fit">
             <span class="relative inline-block w-11 h-6 shrink-0">
-              <input id="pushOptPwAntworten" type="checkbox" class="push-opt peer sr-only" />
+              <input id="pushOptBoardReplies" type="checkbox" class="push-opt peer sr-only" />
               <span class="absolute inset-0 rounded-full bg-ink/20 peer-checked:bg-pine transition"></span>
               <span class="absolute left-0.5 top-0.5 w-5 h-5 rounded-full bg-white transition peer-checked:translate-x-5"></span>
             </span>
@@ -1743,7 +1744,7 @@
           </label>
           <label class="flex items-center gap-3 cursor-pointer w-fit">
             <span class="relative inline-block w-11 h-6 shrink-0">
-              <input id="pushOptPwErinnerung" type="checkbox" class="push-opt peer sr-only" />
+              <input id="pushOptBoardReminder" type="checkbox" class="push-opt peer sr-only" />
               <span class="absolute inset-0 rounded-full bg-ink/20 peer-checked:bg-pine transition"></span>
               <span class="absolute left-0.5 top-0.5 w-5 h-5 rounded-full bg-white transition peer-checked:translate-x-5"></span>
             </span>
@@ -1751,7 +1752,7 @@
           </label>
           <p data-tk="account.push.boardHint" class="text-[11px] text-ink/40 -mt-2">The message arrives about half a minute after pinning – several reactions are combined. Your own notes and replies never notify yourself.</p>
         </div>
-        <!-- only with the add-on "chat" (js/erweiterungen.js, since 1.172.0) -->
+        <!-- only with the add-on "chat" (js/extensions.js, since 1.172.0) -->
         <div data-set-part="chat" data-addon-only="chat" class="flex flex-col gap-4">
           <h4 data-tk="nav.chat" class="text-xs uppercase tracking-wide text-ink/40 mt-2 -mb-1">Chat</h4>
           <label class="flex items-center gap-3 cursor-pointer w-fit">
@@ -1775,36 +1776,36 @@
         </label>
         <p data-tk="account.push.updatesHint" class="text-[11px] text-ink/40 -mt-2">Only for admins who may install updates: one message per new version. The bell shows the update every day until it is installed.</p>
         </div>
-        <h4 data-set-part="vorrat" data-tk="nav.pantry" class="text-xs uppercase tracking-wide text-ink/40 mt-2 -mb-1">Pantry</h4>
-        <label data-set-part="vorrat" class="flex items-center gap-3 cursor-pointer w-fit">
+        <h4 data-set-part="pantry" data-tk="nav.pantry" class="text-xs uppercase tracking-wide text-ink/40 mt-2 -mb-1">Pantry</h4>
+        <label data-set-part="pantry" class="flex items-center gap-3 cursor-pointer w-fit">
           <span class="relative inline-block w-11 h-6 shrink-0">
-            <input id="pushOptVorrat" type="checkbox" class="push-opt peer sr-only" />
+            <input id="pushOptPantry" type="checkbox" class="push-opt peer sr-only" />
             <span class="absolute inset-0 rounded-full bg-ink/20 peer-checked:bg-pine transition"></span>
             <span class="absolute left-0.5 top-0.5 w-5 h-5 rounded-full bg-white transition peer-checked:translate-x-5"></span>
           </span>
           <span data-tk="account.push.pantryExpiry" class="text-sm">Pantry expiring (best-before date)</span>
         </label>
-        <p data-set-part="vorrat" data-tk="account.push.pantryHint" class="text-[11px] text-ink/40 -mt-2">One combined message in the morning when pantry items are about to expire – how many days before is set on the pantry page (slider icon).</p>
-        <h4 data-set-part="muell" data-tk="account.push.wasteTitle" class="text-xs uppercase tracking-wide text-ink/40 mt-2 -mb-1">Bin collection</h4>
-        <div data-set-part="muell" class="flex flex-wrap items-center gap-3">
+        <p data-set-part="pantry" data-tk="account.push.pantryHint" class="text-[11px] text-ink/40 -mt-2">One combined message in the morning when pantry items are about to expire – how many days before is set on the pantry page (slider icon).</p>
+        <h4 data-set-part="waste" data-tk="account.push.wasteTitle" class="text-xs uppercase tracking-wide text-ink/40 mt-2 -mb-1">Bin collection</h4>
+        <div data-set-part="waste" class="flex flex-wrap items-center gap-3">
           <label class="flex items-center gap-3 cursor-pointer w-fit">
             <span class="relative inline-block w-11 h-6 shrink-0">
-              <input id="pushOptMuell" type="checkbox" class="push-opt peer sr-only" />
+              <input id="pushOptWaste" type="checkbox" class="push-opt peer sr-only" />
               <span class="absolute inset-0 rounded-full bg-ink/20 peer-checked:bg-pine transition"></span>
               <span class="absolute left-0.5 top-0.5 w-5 h-5 rounded-full bg-white transition peer-checked:translate-x-5"></span>
             </span>
             <span data-tk="account.push.wasteRemind" class="text-sm">Remind me the day before at</span>
           </label>
-          <input id="pushOptMuellZeit" type="time" step="300" class="push-opt rounded-lg border border-ink/15 px-2 py-1.5 text-sm bg-white" />
+          <input id="pushOptWasteTime" type="time" step="300" class="push-opt rounded-lg border border-ink/15 px-2 py-1.5 text-sm bg-white" />
         </div>
-        <p data-set-part="muell" data-tk="account.push.wasteHint" class="text-[11px] text-ink/40 -mt-2">Only arrives if the waste calendar (Settings → Calendar) shows a collection the next day – with the bins and whose turn it is to take them out. Children only get it when it’s their own turn.</p>
-        <p data-set-part="geraet termine zuweisungen aufgaben pinnwand chat updates vorrat muell" id="pushSettingsStatus" class="text-xs text-ink/40"></p>
+        <p data-set-part="waste" data-tk="account.push.wasteHint" class="text-[11px] text-ink/40 -mt-2">Only arrives if the waste calendar (Settings → Calendar) shows a collection the next day – with the bins and whose turn it is to take them out. Children only get it when it’s their own turn.</p>
+        <p data-set-part="device events assignments tasks board chat updates pantry waste" id="pushSettingsStatus" class="text-xs text-ink/40"></p>
       </div>
       </div>
     </details>
     <!-- Unlock & lock: ONE PIN of the profile (stored on the server) and Face ID / Touch ID of this device. Both are used by
-         the family dashboard (PIN only), the lock when opening pinn. and the menu lock (js/dashboardkonto.js, js/entsperren.js,
-         js/menuesperre.js) -->
+         the family dashboard (PIN only), the lock when opening pinn. and the menu lock (js/dashboardaccount.js, js/unlock.js,
+         js/menulock.js) -->
     <details class="settings-accordion set-card" id="settingsLockAccordion">
       <summary class="set-sum">
         <span class="set-ico">🔐</span>
@@ -1812,7 +1813,7 @@
         <svg class="accordion-chevron w-3.5 h-3.5 text-ink/30 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="set-body">
-        <p data-set-part="pin appsperre menuesperre" data-tk="lockc.intro" class="text-xs text-ink/50 mb-4">Set up your PIN and Face ID once – they open the family dashboard (PIN only), pinn. itself and locked menus.</p>
+        <p data-set-part="pin applock menulock" data-tk="lockc.intro" class="text-xs text-ink/50 mb-4">Set up your PIN and Face ID once – they open the family dashboard (PIN only), pinn. itself and locked menus.</p>
         <!-- PIN of the profile -->
         <div data-set-part="pin" id="dashPinSection">
           <p data-tk="lockc.pinTitle" class="set-sub-title">PIN</p>
@@ -1833,7 +1834,7 @@
           <p data-tk="account.bio.hint" class="text-[11px] text-ink/40 mt-2">Applies to this device only. The device itself checks your face or finger – pinn. never sees it. If it ever does not work, simply sign in again with your password.</p>
         </div>
         <!-- Lock pinn. when it is opened -->
-        <div data-set-part="appsperre" id="appLockSub" class="set-sub hidden">
+        <div data-set-part="applock" id="appLockSub" class="set-sub hidden">
           <p data-tk="lockc.appTitle" class="set-sub-title">Lock pinn.</p>
           <label class="flex items-center gap-3 cursor-pointer w-fit">
             <span class="relative inline-block w-11 h-6 shrink-0">
@@ -1855,12 +1856,12 @@
           <p id="bioStatus" class="text-xs text-ink/50 mt-2"></p>
         </div>
         <!-- Lock single menus -->
-        <div data-set-part="menuesperre" id="settingsMenuLockAccordion" class="set-sub hidden">
+        <div data-set-part="menulock" id="settingsMenuLockAccordion" class="set-sub hidden">
           <p data-tk="mlock.title" class="set-sub-title">Lock menus</p>
           <div id="mlsBody"></div>
         </div>
-        <p data-set-part="appsperre menuesperre" id="lockNeedMethod" class="hidden text-xs text-mustard mt-3"></p>
-        <p data-set-part="menuesperre" data-tk="mlock.hint" id="lockHint" class="hidden text-[11px] text-ink/40 mt-3">This is a lock inside the app for this device – it does not replace the device's own screen lock.</p>
+        <p data-set-part="applock menulock" id="lockNeedMethod" class="hidden text-xs text-mustard mt-3"></p>
+        <p data-set-part="menulock" data-tk="mlock.hint" id="lockHint" class="hidden text-[11px] text-ink/40 mt-3">This is a lock inside the app for this device – it does not replace the device's own screen lock.</p>
       </div>
     </details>
     <details class="settings-accordion set-card">
@@ -1871,21 +1872,21 @@
       </summary>
       <div class="set-body">
         <!-- Living situation: family or flat share – adapts the terms of the whole app (the data stays the same) -->
-        <div data-set-part="wohnform" class="mb-4" data-no-term>
+        <div data-set-part="housing" class="mb-4" data-no-term>
           <h4 data-tk="settings.household.householdType" class="text-sm font-medium mb-2">Household type</h4>
           <div class="flex items-center gap-1 bg-ink/5 rounded-full p-1 text-xs w-fit" role="group" aria-label="Household type" data-tk-attr="aria-label:settings.household.householdType">
-            <button data-tk="settings.household.family" type="button" data-household-type="familie" class="household-type-btn px-3 py-1.5 rounded-full transition">👨‍👩‍👧 Family</button>
-            <button data-tk="settings.household.flatshare" type="button" data-household-type="wg" class="household-type-btn px-3 py-1.5 rounded-full transition">🧑‍🤝‍🧑 Flatshare</button>
+            <button data-tk="settings.household.family" type="button" data-household-type="family" class="household-type-btn px-3 py-1.5 rounded-full transition">👨‍👩‍👧 Family</button>
+            <button data-tk="settings.household.flatshare" type="button" data-household-type="shared_flat" class="household-type-btn px-3 py-1.5 rounded-full transition">🧑‍🤝‍🧑 Flatshare</button>
           </div>
           <p data-tk="settings.household.hint" class="text-[11px] text-ink/40 mt-2">In a flatshare, family members are called “flatmates” and the family becomes the “flatshare” – throughout the app and for all profiles. All data is kept. Only admins can switch.</p>
         </div>
-        <div data-set-part="wohnform" class="flex items-center gap-2 mb-4">
+        <div data-set-part="housing" class="flex items-center gap-2 mb-4">
           <input id="settingsLastName" type="text" class="rounded-lg border border-ink/15 px-3 py-2 text-sm w-52" placeholder="Last name" data-tk-attr="placeholder:settings.members.lastName" />
           <button data-tk="common.save" id="settingsSaveLastName" class="px-3 py-2 rounded-lg bg-pine text-white text-sm hover:bg-pine/90">Save</button>
         </div>
-        <div data-set-part="mitglieder" id="settingsMemberList" class="flex flex-col gap-2 mb-3"></div>
-        <button data-set-part="mitglieder" data-tk="settings.members.addMember" id="settingsAddMember" class="px-3 py-2 rounded-lg border border-dashed border-ink/30 text-sm text-ink/60 hover:text-pine hover:border-pine transition">+ Add member</button>
-        <p data-set-part="mitglieder" data-tk="settings.members.childLockHint" id="childLockHint" class="text-[11px] text-ink/40 mt-2">👤 Adult: no restrictions. 🔒 Child: child lock – the profile cannot add, edit or delete anything (checking off works), only views everything in the settings, only sees their own tasks (incl. “All”) and has no access to finance, documents and vehicles; at the dashboard with a PIN like everyone else. ⭐ Kids' page only: the child only sees their kids' page and opens it at the dashboard with a tap – no password, no PIN. Admins cannot be restricted.</p>
+        <div data-set-part="members" id="settingsMemberList" class="flex flex-col gap-2 mb-3"></div>
+        <button data-set-part="members" data-tk="settings.members.addMember" id="settingsAddMember" class="px-3 py-2 rounded-lg border border-dashed border-ink/30 text-sm text-ink/60 hover:text-pine hover:border-pine transition">+ Add member</button>
+        <p data-set-part="members" data-tk="settings.members.childLockHint" id="childLockHint" class="text-[11px] text-ink/40 mt-2">👤 Adult: no restrictions. 🔒 Child: child lock – the profile cannot add, edit or delete anything (checking off works), only views everything in the settings, only sees their own tasks (incl. “All”) and has no access to finance, documents and vehicles; at the dashboard with a PIN like everyone else. ⭐ Kids' page only: the child only sees their kids' page and opens it at the dashboard with a tap – no password, no PIN. Admins cannot be restricted.</p>
       </div>
     </details>
     <details class="settings-accordion set-card" id="homeSettingsAccordion">
@@ -1918,10 +1919,10 @@
         <svg class="accordion-chevron w-3.5 h-3.5 text-ink/30 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="set-body">
-        <div data-set-part="kalender" class="flex justify-end -mt-1 mb-2">
+        <div data-set-part="calendars" class="flex justify-end -mt-1 mb-2">
           <button type="button" class="info-btn w-4 h-4 rounded-full border border-ink/30 text-ink/40 text-[10px] leading-none grid place-items-center hover:border-pine hover:text-pine transition shrink-0" data-info="Each profile signs in with its own iCloud or Google account and ticks the calendars from it: “For me” is only seen by your own profile, “Family” is seen and used by everyone in your family. The others only see which account a family calendar comes from – obscured, e.g. m**l@g***l.com. Events can be created, edited, moved and queued offline as usual and go directly to iCloud or Google (and thus to the phone). Sync every 15 minutes or with “Update now”. Without an account, a calendar on your pinn. server only also works. Reminders and daily summary by push: private events only to you." data-tk-attr="data-info:settings.calendar.info">i</button>
         </div>
-        <div data-set-part="kalender" id="pinnCalSettings">
+        <div data-set-part="calendars" id="pinnCalSettings">
           <div id="pinnCalAccounts" class="pinn-cal-accs"></div>
           <ul id="pinnCalList" class="pinn-cal-list"></ul>
           <div id="pinnCalFamily" class="pinn-cal-fam hidden"></div>
@@ -1941,7 +1942,7 @@
           <p data-tk="common.notLoadedYet" id="icsSyncStatus" class="home-status hidden">Not loaded yet</p>
           <p id="pinnCalStatus" class="home-status"></p>
         </div>
-        <div data-set-part="feiertage" class="set-sub">
+        <div data-set-part="holidays" class="set-sub">
           <p data-tk="settings.holidays.title" class="set-sub-title">Public holidays &amp; school holidays</p>
           <div id="homeCalHint" class="set-hint hidden"></div>
           <div id="homeCalOptions">
@@ -1968,56 +1969,56 @@
           </div>
           <p id="homeCalStatus" class="home-status"></p>
         </div>
-        <div data-set-part="muellkalender" class="set-sub" id="muellSettings">
+        <div data-set-part="wastecalendar" class="set-sub" id="wasteSettings">
           <div class="flex items-center justify-between gap-2">
             <p data-tk="settings.waste.title" class="set-sub-title">Waste calendar</p>
             <button type="button" class="info-btn w-4 h-4 rounded-full border border-ink/30 text-ink/40 text-[10px] leading-none grid place-items-center hover:border-pine hover:text-pine transition shrink-0 -mt-2" data-info="Your waste collector's collection dates (general waste, organic, paper, recycling …) appear in the calendar – exactly one waste calendar per family; a new one replaces the old one. The AI searches for the iCal file using your address, the pinn. server downloads and checks it itself. The server updates calendars with a link every week by itself. Alternatively: paste the link to the .ics file or upload the file." data-tk-attr="data-info:settings.waste.info">i</button>
           </div>
           <p data-tk="settings.waste.tasksHint" class="text-[11px] text-ink/45 mb-2">For every collection, pinn. creates a task for the matching bin the day before (Tasks → Household) and checks it off by itself after the collection. Everyone sets the reminder for the day before under Notifications.</p>
-          <div id="muellHint" class="set-hint hidden"></div>
-          <div id="muellCard" class="home-card hidden"></div>
-          <div id="muellOptions" class="hidden">
+          <div id="wasteHint" class="set-hint hidden"></div>
+          <div id="wasteCard" class="home-card hidden"></div>
+          <div id="wasteOptions" class="hidden">
             <label class="home-row cursor-pointer">
               <span><span data-tk="settings.waste.showCalendar">Show in calendar</span><small data-tk="settings.waste.wholeFamily">applies to the whole family</small></span>
               <span class="relative inline-block w-11 h-6 shrink-0">
-                <input id="muellShowToggle" type="checkbox" class="peer sr-only" />
+                <input id="wasteShowToggle" type="checkbox" class="peer sr-only" />
                 <span class="absolute inset-0 rounded-full bg-ink/20 peer-checked:bg-pine transition"></span>
                 <span class="absolute left-0.5 top-0.5 w-5 h-5 rounded-full bg-white transition peer-checked:translate-x-5"></span>
               </span>
             </label>
-            <div id="muellTypes" class="muell-types"></div>
-            <div class="home-btns" id="muellCardBtns">
-              <button data-tk="common.updateNow" type="button" id="muellRefreshBtn" class="home-btn">Update now</button>
-              <button data-tk="common.remove" type="button" id="muellRemoveBtn" class="home-btn danger">Remove</button>
+            <div id="wasteTypes" class="waste-types"></div>
+            <div class="home-btns" id="wasteCardBtns">
+              <button data-tk="common.updateNow" type="button" id="wasteRefreshBtn" class="home-btn">Update now</button>
+              <button data-tk="common.remove" type="button" id="wasteRemoveBtn" class="home-btn danger">Remove</button>
             </div>
           </div>
-          <div id="muellEditBox" class="hidden">
-            <p data-tk="settings.waste.search" id="muellEditTitle" class="home-sect">Search waste calendar</p>
-            <div id="muellHomeLine" class="muell-addr hidden"></div>
-            <div id="muellManualBox" class="muell-manual hidden">
-              <input id="muellStreetInput" type="text" class="home-input" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next" placeholder="Street and house number (optional)" data-tk-attr="placeholder:settings.waste.street" />
-              <input id="muellPlaceInput" type="text" class="home-input" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" placeholder="Postcode and town, e.g. SW1A 1AA London" data-tk-attr="placeholder:settings.waste.place" />
+          <div id="wasteEditBox" class="hidden">
+            <p data-tk="settings.waste.search" id="wasteEditTitle" class="home-sect">Search waste calendar</p>
+            <div id="wasteHomeLine" class="waste-addr hidden"></div>
+            <div id="wasteManualBox" class="waste-manual hidden">
+              <input id="wasteStreetInput" type="text" class="home-input" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next" placeholder="Street and house number (optional)" data-tk-attr="placeholder:settings.waste.street" />
+              <input id="wastePlaceInput" type="text" class="home-input" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" placeholder="Postcode and town, e.g. SW1A 1AA London" data-tk-attr="placeholder:settings.waste.place" />
             </div>
             <div class="home-btns">
-              <button data-tk="settings.waste.searchAi" type="button" id="muellSearchBtn" class="home-btn primary">🔎 Search with AI</button>
-              <button data-tk="settings.waste.otherAddress" type="button" id="muellManualToggle" class="home-btn hidden">Other address</button>
+              <button data-tk="settings.waste.searchAi" type="button" id="wasteSearchBtn" class="home-btn primary">🔎 Search with AI</button>
+              <button data-tk="settings.waste.otherAddress" type="button" id="wasteManualToggle" class="home-btn hidden">Other address</button>
             </div>
-            <div id="muellProgress" class="muell-progress hidden"><span class="muell-spin"></span><span data-tk="settings.waste.aiSearching" id="muellProgressText">The AI is searching …</span></div>
-            <div id="muellResults" class="muell-results"></div>
-            <details id="muellManualDetails" class="muell-own">
+            <div id="wasteProgress" class="waste-progress hidden"><span class="waste-spin"></span><span data-tk="settings.waste.aiSearching" id="wasteProgressText">The AI is searching …</span></div>
+            <div id="wasteResults" class="waste-results"></div>
+            <details id="wasteManualDetails" class="waste-own">
               <summary data-tk="settings.waste.ownSource">Enter link or file yourself</summary>
-              <p data-tk="settings.waste.ownSourceHint" class="muell-own-txt">Your waste collector's website usually offers “iCal”, “Export calendar” or “.ics”. Paste the link here – or upload the downloaded file.</p>
-              <input id="muellLinkInput" type="url" class="home-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="https://… or webcal://…" data-tk-attr="placeholder:settings.waste.linkPlaceholder" />
+              <p data-tk="settings.waste.ownSourceHint" class="waste-own-txt">Your waste collector's website usually offers “iCal”, “Export calendar” or “.ics”. Paste the link here – or upload the downloaded file.</p>
+              <input id="wasteLinkInput" type="url" class="home-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="https://… or webcal://…" data-tk-attr="placeholder:settings.waste.linkPlaceholder" />
               <div class="home-btns">
-                <button data-tk="settings.waste.applyLink" type="button" id="muellLinkBtn" class="home-btn">Apply link</button>
-                <button data-tk="settings.waste.uploadIcsFile" type="button" id="muellFileBtn" class="home-btn">📄 Upload .ics file</button>
-                <input id="muellFileInput" type="file" accept=".ics,.ical,.icalendar,text/calendar" class="hidden" />
+                <button data-tk="settings.waste.applyLink" type="button" id="wasteLinkBtn" class="home-btn">Apply link</button>
+                <button data-tk="settings.waste.uploadIcsFile" type="button" id="wasteFileBtn" class="home-btn">📄 Upload .ics file</button>
+                <input id="wasteFileInput" type="file" accept=".ics,.ical,.icalendar,text/calendar" class="hidden" />
               </div>
             </details>
           </div>
-          <p id="muellStatus" class="home-status"></p>
+          <p id="wasteStatus" class="home-status"></p>
         </div>
-        <div data-set-part="geburtstage" class="set-sub">
+        <div data-set-part="birthdays" class="set-sub">
         <p data-tk="settings.birthdays.title" class="set-sub-title">Birthdays</p>
         <select id="overviewBdayDaysSelect" class="w-full max-w-xs rounded-lg border border-ink/15 px-3 py-2 text-sm mb-3">
           <option data-tk="settings.birthdays.next7" value="7">Show next 7 days</option>
@@ -2049,33 +2050,33 @@
         <svg class="accordion-chevron w-3.5 h-3.5 text-ink/30 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="set-body">
-        <div data-set-part="stammladen" class="flex justify-end -mt-1 mb-2">
+        <div data-set-part="mainshop" class="flex justify-end -mt-1 mb-2">
           <button type="button" class="info-btn w-4 h-4 rounded-full border border-ink/30 text-ink/40 text-[10px] leading-none grid place-items-center hover:border-pine hover:text-pine transition shrink-0" data-info="Main shop: the ingredients of the meal plan go here (manual, mirrored or direct). Special lists: ingredients with certain keywords (e.g. mince, schnitzel, bacon) go to another list instead, e.g. to the butcher. Applies to all devices of the family." data-tk-attr="data-info:settings.shopping.info">i</button>
         </div>
-        <label data-set-part="stammladen" data-tk="settings.shopping.mainShop" class="block text-xs uppercase tracking-wide text-ink/40 mb-1.5">Main shop</label>
-        <div data-set-part="stammladen" class="flex items-center gap-3 rounded-xl border border-ink/10 bg-white px-3 py-2.5 mb-5">
-          <div id="settingsStammLogo" class="shrink-0"></div>
+        <label data-set-part="mainshop" data-tk="settings.shopping.mainShop" class="block text-xs uppercase tracking-wide text-ink/40 mb-1.5">Main shop</label>
+        <div data-set-part="mainshop" class="flex items-center gap-3 rounded-xl border border-ink/10 bg-white px-3 py-2.5 mb-5">
+          <div id="settingsMainShopLogo" class="shrink-0"></div>
           <div class="flex-1 min-w-0">
-            <div id="settingsStammName" class="text-sm font-medium truncate"></div>
-            <div id="settingsStammMode" class="text-[11px] text-ink/50 truncate"></div>
+            <div id="settingsMainShopName" class="text-sm font-medium truncate"></div>
+            <div id="settingsMainShopMode" class="text-[11px] text-ink/50 truncate"></div>
           </div>
-          <button data-tk="common.change" id="settingsStammBtn" type="button" class="shrink-0 px-3 py-1.5 rounded-lg border border-ink/15 text-xs text-ink/60 hover:text-pine hover:border-pine transition">Change</button>
+          <button data-tk="common.change" id="settingsMainShopBtn" type="button" class="shrink-0 px-3 py-1.5 rounded-lg border border-ink/15 text-xs text-ink/60 hover:text-pine hover:border-pine transition">Change</button>
         </div>
 
-        <label data-set-part="sonderlisten" data-tk="settings.shopping.specialLists" class="block text-xs uppercase tracking-wide text-ink/40 mb-1">Special lists for ingredients</label>
-        <p data-set-part="sonderlisten" data-tk="settings.shopping.specialListsHint" class="text-[11px] text-ink/45 mb-2.5 leading-snug">Ingredients from the meal plan that match a keyword end up on the chosen list instead of the main shop – e.g. everything from Tesco, only the mince from the butcher. They remain visible on the meal plan (with a note).</p>
-        <div data-set-part="sonderlisten" id="settingsIngredientRules" class="flex flex-col gap-3 mb-3"></div>
-        <div data-set-part="sonderlisten" class="flex flex-wrap gap-2">
+        <label data-set-part="speciallists" data-tk="settings.shopping.specialLists" class="block text-xs uppercase tracking-wide text-ink/40 mb-1">Special lists for ingredients</label>
+        <p data-set-part="speciallists" data-tk="settings.shopping.specialListsHint" class="text-[11px] text-ink/45 mb-2.5 leading-snug">Ingredients from the meal plan that match a keyword end up on the chosen list instead of the main shop – e.g. everything from Tesco, only the mince from the butcher. They remain visible on the meal plan (with a note).</p>
+        <div data-set-part="speciallists" id="settingsIngredientRules" class="flex flex-col gap-3 mb-3"></div>
+        <div data-set-part="speciallists" class="flex flex-wrap gap-2">
           <button data-tk="settings.shopping.addButcher" id="settingsAddMeatRuleBtn" type="button" class="px-3 py-2 rounded-lg border border-dashed border-ink/30 text-sm text-ink/60 hover:text-pine hover:border-pine transition">+ 🥩 Butcher (meat &amp; sausage)</button>
           <button data-tk="settings.shopping.addCustom" id="settingsAddCustomRuleBtn" type="button" class="px-3 py-2 rounded-lg border border-dashed border-ink/30 text-sm text-ink/60 hover:text-pine hover:border-pine transition">+ Custom special list</button>
         </div>
 
-        <div data-set-part="kategorien" class="flex items-center justify-between gap-2 mt-6 mb-1">
+        <div data-set-part="categories" class="flex items-center justify-between gap-2 mt-6 mb-1">
           <label data-tk="settings.shopping.categories" class="block text-xs uppercase tracking-wide text-ink/40">Categories on the shopping lists</label>
           <button data-tk="common.reset" id="settingsShopCatReset" type="button" class="shrink-0 px-2.5 py-1 rounded-lg border border-ink/15 text-[11px] text-ink/60 hover:text-pine hover:border-pine transition">Reset</button>
         </div>
-        <p data-set-part="kategorien" data-tk="settings.shopping.categoriesHint" class="text-[11px] text-ink/45 mb-2.5 leading-snug">Items are sorted into categories automatically. Put the categories in the order in which you walk through your shop – applies to all lists and devices of the family. To change a wrongly detected category, long-press the item.</p>
-        <div data-set-part="kategorien" id="settingsShopCategories" class="flex flex-col gap-1.5"></div>
+        <p data-set-part="categories" data-tk="settings.shopping.categoriesHint" class="text-[11px] text-ink/45 mb-2.5 leading-snug">Items are sorted into categories automatically. Put the categories in the order in which you walk through your shop – applies to all lists and devices of the family. To change a wrongly detected category, long-press the item.</p>
+        <div data-set-part="categories" id="settingsShopCategories" class="flex flex-col gap-1.5"></div>
       </div>
     </details>
     <details class="settings-accordion set-card">
@@ -2087,7 +2088,7 @@
       <div class="set-body flex flex-col gap-5">
 
         <!-- Household tasks -->
-        <div data-set-part="haushalt">
+        <div data-set-part="household">
           <div class="flex items-center justify-between gap-2 mb-2">
             <h4 data-tk="settings.tasks.householdTasks" class="text-sm font-medium">Household tasks</h4>
             <button type="button" class="info-btn w-4 h-4 rounded-full border border-ink/30 text-ink/40 text-[10px] leading-none grid place-items-center hover:border-pine hover:text-pine transition shrink-0" data-info="Only affects tasks created automatically by the household section (cleaning/tidying/taking out bins) – normal, self-created tasks are not affected." data-tk-attr="data-info:settings.tasks.householdInfo">i</button>
@@ -2100,7 +2101,7 @@
         </div>
 
         <!-- Delete completed tasks -->
-        <div data-set-part="aufraeumen" class="pt-4 border-t border-ink/10">
+        <div data-set-part="cleanup" class="pt-4 border-t border-ink/10">
           <div class="flex items-center justify-between gap-2 mb-2">
             <h4 data-tk="settings.tasks.cleanup" class="text-sm font-medium">Delete completed tasks</h4>
             <button type="button" class="info-btn w-4 h-4 rounded-full border border-ink/30 text-ink/40 text-[10px] leading-none grid place-items-center hover:border-pine hover:text-pine transition shrink-0" data-info="Determines how long a checked-off task is kept before it is deleted automatically (checked once per hour). With &quot;Immediately&quot; it disappears from the list right away; completed household tasks from today are only deleted the following day - so they are not created again the same day." data-tk-attr="data-info:settings.tasks.cleanupInfo">i</button>
@@ -2138,7 +2139,7 @@
       <div class="set-body">
         <p id="settingsSmartStatus" class="text-xs text-ink/50 mb-3"></p>
         <div class="flex flex-col gap-2">
-          <button type="button" data-smart-open="geraete" class="flex items-center gap-3 w-full text-left px-3 py-2.5 rounded-xl border border-ink/10 bg-white hover:border-pine transition">
+          <button type="button" data-smart-open="devices" class="flex items-center gap-3 w-full text-left px-3 py-2.5 rounded-xl border border-ink/10 bg-white hover:border-pine transition">
             <span class="text-xl shrink-0">🤖</span>
             <span class="flex-1 min-w-0"><span data-tk="settings.smartHome.devices" class="block text-sm font-medium">Devices &amp; actions</span><span data-tk="settings.smartHome.devicesHint" class="block text-[11px] text-ink/50">Robot vacuum, light/LED, sockets … with duration and test</span></span>
             <span class="text-ink/30 shrink-0">›</span>
@@ -2157,7 +2158,7 @@
         <p data-tk="settings.smartHome.footer" class="text-[11px] text-ink/40 mt-3">You set which action belongs to which task on the household page in the respective cleaning task or on the bin.</p>
       </div>
     </details>
-    <!-- Add-ons: admins only, switches apply to the whole installation (js/erweiterungskarte.js, since 1.171.0) -->
+    <!-- Add-ons: admins only, switches apply to the whole installation (js/extensioncard.js, since 1.171.0) -->
     <details class="settings-accordion set-card hidden" id="settingsAddonsAccordion">
       <summary class="set-sum">
         <span class="set-ico">🧩</span>
@@ -2168,7 +2169,7 @@
         <div id="paCardBody"><p data-tk="addon.loading" class="text-xs text-ink/50">Loading …</p></div>
       </div>
     </details>
-    <!-- Admins only (js/konto.js): profiles, security, system and the family dashboard, each collapsible -->
+    <!-- Admins only (js/account.js): profiles, security, system and the family dashboard, each collapsible -->
     <details class="settings-accordion set-card hidden" id="profileAdminSection">
       <summary class="set-sum">
         <span class="set-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7.5" r="3.5"></circle><path d="M2.5 20c0-3.6 2.9-6.5 6.5-6.5 1.3 0 2.5.4 3.5 1"></path><path d="M17.5 12.5l4 1.5v3c0 2.4-1.7 4.1-4 4.8-2.3-.7-4-2.4-4-4.8v-3z"></path><path d="M15.9 17.1l1.2 1.2 2.1-2.3"></path></svg></span>
@@ -2230,30 +2231,30 @@
           </div>
 
           <!-- Backups (only visible for admins) – container "wartung", pb_hooks/system.pb.js -->
-          <div data-set-part="sicherungen" id="sysBackupSub" class="set-sub hidden">
+          <div data-set-part="backups" id="sysBackupSub" class="set-sub hidden">
             <p data-tk="settings.system.backups" class="set-sub-title">Backups</p>
             <p data-tk="common.loading" id="sysBackupSummary" class="text-xs text-ink/50 mb-2 leading-snug">Loading …</p>
             <button data-tk="settings.system.backupsButton" id="openSysMaintBtn" type="button" class="px-3 py-1.5 rounded-lg border border-ink/15 text-sm text-ink/60 hover:text-pine hover:border-pine transition">🛟 Backups &amp; restore</button>
           </div>
 
-          <!-- Error log (only visible for admins) – pb_hooks/protokoll.pb.js -->
-          <div data-set-part="protokoll" id="errLogSub" class="set-sub hidden">
+          <!-- Error log (only visible for admins) – pb_hooks/errorlog.pb.js -->
+          <div data-set-part="errorlog" id="errLogSub" class="set-sub hidden">
             <p data-tk="settings.system.errorLog" class="set-sub-title">Error log</p>
             <p data-tk="common.loading" id="errLogSummary" class="text-xs text-ink/50 mb-2 leading-snug">Loading …</p>
             <button id="openErrLogBtn" type="button" class="px-3 py-1.5 rounded-lg border border-ink/15 text-sm text-ink/60 hover:text-pine hover:border-pine transition"><span data-tk="settings.system.errorLogButton">🧾 Error log</span><span id="errLogBadge" class="el-badge hidden" data-no-i18n></span></button>
           </div>
 
-          <!-- Access from outside (only visible for admins) – pb_hooks/netz.pb.js, check in js/fehlerprotokoll.js -->
-          <div data-set-part="netz" id="netCheckSub" class="set-sub hidden">
+          <!-- Access from outside (only visible for admins) – pb_hooks/network.pb.js, check in js/errorlog.js -->
+          <div data-set-part="network" id="netCheckSub" class="set-sub hidden">
             <p data-tk="sys.access.title" class="set-sub-title">Access from outside</p>
             <p data-tk="sys.access.hint" class="text-xs text-ink/50 mb-2 leading-snug">Checks whether pinn. recognises access from the internet. Check it once on the phone without Wi-Fi (mobile data) – there it has to say “Internet”.</p>
             <button data-tk="sys.access.check" id="netCheckBtn" type="button" class="px-3 py-1.5 rounded-lg border border-ink/15 text-sm text-ink/60 hover:text-pine hover:border-pine transition">Check now</button>
             <div id="netCheckResult" class="hidden mt-2 text-xs leading-snug"></div>
           </div>
 
-          <div data-set-part="daten" class="set-sub">
+          <div data-set-part="data" class="set-sub">
             <p data-tk="settings.system.data" class="set-sub-title">Data</p>
-            <!-- Data export (only visible for admins) – pb_public/datenexport.js, pb_hooks/export.pb.js -->
+            <!-- Data export (only visible for admins) – pb_public/dataexport.js, pb_hooks/export.pb.js -->
             <div id="dataExportSub" class="hidden mb-4" data-no-i18n data-no-term>
               <p id="dataExportText" class="text-xs text-ink/50 mb-2 leading-snug"></p>
               <button id="dataExportBtn" type="button" class="px-3 py-1.5 rounded-lg border border-ink/15 text-sm text-ink/60 hover:text-pine hover:border-pine transition"></button>
@@ -2263,7 +2264,7 @@
           </div>
           </div>
         </details>
-        <!-- Family dashboard: devices, background, numbers, guests (js/dashboardkonto.js, js/dashboardsitzung.js) -->
+        <!-- Family dashboard: devices, background, numbers, guests (js/dashboardaccount.js, js/dashboardsession.js) -->
         <details class="set-nest" id="settingsDashboardNest">
           <summary class="set-nest-sum">
             <span class="set-ico">🖥️</span>
@@ -2338,11 +2339,11 @@
                   </div>
                 </div>
               </div>
-              <div id="dashBgArtButtons" class="flex flex-wrap gap-2 mt-3">
-                <button data-tk="account.dashBg.standard" type="button" class="dash-bg-art-btn" data-bg-art="standard">Default</button>
-                <button data-tk="account.dashBg.color" type="button" class="dash-bg-art-btn" data-bg-art="farbe">Colour</button>
-                <button data-tk="account.dashBg.gradient" type="button" class="dash-bg-art-btn" data-bg-art="verlauf">Colour gradient</button>
-                <button data-tk="account.dashBg.ownImage" type="button" class="dash-bg-art-btn" data-bg-art="bild">Custom image</button>
+              <div id="dashBgStyleButtons" class="flex flex-wrap gap-2 mt-3">
+                <button data-tk="account.dashBg.standard" type="button" class="dash-bg-style-btn" data-bg-style="standard">Default</button>
+                <button data-tk="account.dashBg.color" type="button" class="dash-bg-style-btn" data-bg-style="color">Colour</button>
+                <button data-tk="account.dashBg.gradient" type="button" class="dash-bg-style-btn" data-bg-style="gradient">Colour gradient</button>
+                <button data-tk="account.dashBg.ownImage" type="button" class="dash-bg-style-btn" data-bg-style="image">Custom image</button>
               </div>
               <div id="dashBgColorBox" class="hidden flex flex-wrap items-center gap-2 mt-3">
                 <div id="dashBgColorList" class="flex flex-wrap items-center gap-2"></div>
@@ -2425,7 +2426,7 @@
         </details>
       </div>
     </details>
-    <!-- Help & tutorial: short guides per menu and the first-steps tutorial (js/hilfe.js) -->
+    <!-- Help & tutorial: short guides per menu and the first-steps tutorial (js/help.js) -->
     <details class="settings-accordion set-card" id="settingsHelpAccordion">
       <summary class="set-sum">
         <span class="set-ico">💡</span>
@@ -2440,7 +2441,7 @@
         </div>
       </div>
     </details>
-    <!-- GitHub: project page and voluntary support (links in PINN_GITHUB, js/versionspruefung.js) -->
+    <!-- GitHub: project page and voluntary support (links in PINN_GITHUB, js/versioncheck.js) -->
     <details class="settings-accordion set-card" id="settingsGithubAccordion">
       <summary class="set-sum">
         <span class="set-ico">⭐</span>
@@ -2490,7 +2491,7 @@
         <div id="sysMaintMain">
           <section class="sm-sec">
             <div class="sm-sec-head"><span data-tk="settings.system.updates" class="sm-sec-title">Updates</span><span class="sm-mono" data-no-i18n>v<span id="sysMaintVersion"></span></span></div>
-            <div id="sysVorabActive" class="set-hint sm-pre hidden"><span>🧪</span><span class="flex-1 min-w-0"><span id="sysVorabActiveText" data-no-i18n></span> <span data-tk="maint.preReleaseReport">Noticed something? Please report it as a bug on GitHub.</span></span><a data-tk="maint.reportBug" id="sysVorabActiveIssue" href="https://github.com/pinn-shost/pinn/issues/new" target="_blank" rel="noopener" class="set-hint-btn">Report a bug ↗</a></div>
+            <div id="sysPreReleaseActive" class="set-hint sm-pre hidden"><span>🧪</span><span class="flex-1 min-w-0"><span id="sysPreReleaseActiveText" data-no-i18n></span> <span data-tk="maint.preReleaseReport">Noticed something? Please report it as a bug on GitHub.</span></span><a data-tk="maint.reportBug" id="sysPreReleaseActiveIssue" href="https://github.com/pinn-shost/pinn/issues/new" target="_blank" rel="noopener" class="set-hint-btn">Report a bug ↗</a></div>
             <p id="sysUpdState" class="text-sm text-ink/70 leading-snug" data-no-i18n></p>
             <div id="sysUpdRelease" class="sm-release hidden">
               <div class="sm-rel-head"><span id="sysUpdRelTitle" class="font-medium text-sm" data-no-i18n></span><span id="sysUpdRelDate" class="text-[11px] text-ink/45" data-no-i18n></span></div>
@@ -2509,8 +2510,8 @@
               <div id="sysAutoBody" class="hidden mt-2">
                 <div class="flex flex-wrap items-center gap-2 text-sm">
                   <select id="sysAutoRhythm" class="rounded-lg border border-ink/15 px-2 py-1.5 text-sm">
-                    <option data-tk="maint.auto.daily" value="taeglich">Every day</option>
-                    <option data-tk="maint.auto.weekly" value="woechentlich">Once a week</option>
+                    <option data-tk="maint.auto.daily" value="daily">Every day</option>
+                    <option data-tk="maint.auto.weekly" value="weekly">Once a week</option>
                   </select>
                   <select id="sysAutoDay" class="hidden rounded-lg border border-ink/15 px-2 py-1.5 text-sm" data-no-i18n></select>
                   <span data-tk="maint.auto.at">at</span>
@@ -2564,8 +2565,8 @@
             <span data-tk="maint.restoreTitle" class="sm-sec-title">Restore backup</span>
             <p id="sysRestoreWhen" class="text-sm font-medium mt-1.5" data-no-i18n></p>
             <p id="sysRestoreMeta" class="text-[11px] text-ink/45 mb-3"></p>
-            <label class="sm-opt"><input type="radio" name="sysRestoreScope" value="daten" checked><span><span class="sm-opt-title"><span data-tk="maint.scopeData">Data only</span><span data-tk="maint.recommended" class="sm-tag">recommended</span></span><small data-tk="maint.scopeDataHint">Events, lists, recipes, finance, documents, photos and profiles – the app stays at its current version.</small></span></label>
-            <label class="sm-opt"><input type="radio" name="sysRestoreScope" value="alles"><span><span data-tk="maint.scopeAll" class="sm-opt-title">Everything</span><small data-tk="maint.scopeAllHint">Also app files and setup exactly as at the time of the backup – e.g. after a failed update.</small></span></label>
+            <label class="sm-opt"><input type="radio" name="sysRestoreScope" value="data" checked><span><span class="sm-opt-title"><span data-tk="maint.scopeData">Data only</span><span data-tk="maint.recommended" class="sm-tag">recommended</span></span><small data-tk="maint.scopeDataHint">Events, lists, recipes, finance, documents, photos and profiles – the app stays at its current version.</small></span></label>
+            <label class="sm-opt"><input type="radio" name="sysRestoreScope" value="all"><span><span data-tk="maint.scopeAll" class="sm-opt-title">Everything</span><small data-tk="maint.scopeAllHint">Also app files and setup exactly as at the time of the backup – e.g. after a failed update.</small></span></label>
             <div class="set-hint mt-2"><span>⚠️</span><span data-tk="maint.restoreWarning">Everything entered since this backup will be lost – for all families on this server. The current state is backed up automatically first, so you can always go back. pinn. is unavailable for about a minute.</span></div>
             <label class="sm-check"><input type="checkbox" id="sysRestoreConfirm"><span data-tk="maint.restoreConfirm">Yes, I want to bring back this state.</span></label>
             <div class="flex flex-wrap gap-2 mt-3">
@@ -2587,7 +2588,7 @@
     </div>
   </div>
 
-  <!-- Devices & sign-in of a profile (admins, main admin) – pb_hooks/sitzungen.pb.js -->
+  <!-- Devices & sign-in of a profile (admins, main admin) – pb_hooks/sessions.pb.js -->
   <div id="devModal" class="hidden fixed inset-0 bg-ink/30 backdrop-blur-sm z-[400] grid place-items-center" role="dialog" aria-modal="true" aria-labelledby="devModalTitle">
     <div class="sm-box bg-paper rounded-2xl shadow-xl w-full fade-in">
       <div class="sm-head">
@@ -2612,7 +2613,7 @@
     </div>
   </div>
 
-  <!-- Error log (admins, main admin) – pb_hooks/protokoll.pb.js -->
+  <!-- Error log (admins, main admin) – pb_hooks/errorlog.pb.js -->
   <div id="errLogModal" class="hidden fixed inset-0 bg-ink/30 backdrop-blur-sm z-[400] grid place-items-center" role="dialog" aria-modal="true" aria-labelledby="errLogTitle">
     <div class="sm-box el-box bg-paper rounded-2xl shadow-xl w-full fade-in">
       <div class="sm-head">
@@ -2744,23 +2745,23 @@
       </div>
 
       <!-- Kassen: which Kasse purchases from this list are booked to -->
-      <div id="shoppingListKasseBlock" class="hidden rounded-xl border border-ink/10 bg-ink/[0.03] px-3 py-3 mb-4">
-        <label data-tk="shop.list.fund" class="block text-sm font-medium mb-1.5" for="shoppingListKasseSelect">💶 Fund for shopping</label>
-        <select id="shoppingListKasseSelect" class="w-full rounded-lg border border-ink/15 px-2.5 py-2 text-sm bg-white mb-1.5"></select>
+      <div id="shoppingListFundBlock" class="hidden rounded-xl border border-ink/10 bg-ink/[0.03] px-3 py-3 mb-4">
+        <label data-tk="shop.list.fund" class="block text-sm font-medium mb-1.5" for="shoppingListFundSelect">💶 Fund for shopping</label>
+        <select id="shoppingListFundSelect" class="w-full rounded-lg border border-ink/15 px-2.5 py-2 text-sm bg-white mb-1.5"></select>
         <p data-tk="shop.list.fundHint" class="text-[11px] text-ink/45 leading-snug">When completing a shopping trip, the amount goes into this fund. If “Split expenses” is on there (e.g. shared flat), it is distributed among the members – private items can be deducted.</p>
       </div>
 
       <!-- Main shop: ingredients from the meal planning land on this list automatically -->
       <div class="rounded-xl border border-ink/10 bg-ink/[0.03] px-3 py-3 mb-4">
         <label class="flex items-start gap-2.5 cursor-pointer select-none">
-          <input id="shoppingListStammCheck" type="checkbox" class="shrink-0 w-4 h-4 mt-0.5" />
+          <input id="shoppingListMainShopCheck" type="checkbox" class="shrink-0 w-4 h-4 mt-0.5" />
           <span class="min-w-0">
             <span data-tk="shop.list.setMain" class="block text-sm font-medium">⭐ Set as main shop</span>
             <span data-tk="shop.list.setMainHint" class="block text-[11px] text-ink/45 leading-snug">This is where you normally shop for the meal plan – the recipe ingredients can then automatically end up on this list.</span>
           </span>
         </label>
-        <div id="shoppingListStammModeBlock" class="hidden mt-3">
-          <div id="shoppingListStammModes" class="flex flex-col gap-1.5"></div>
+        <div id="shoppingListMainShopModeBlock" class="hidden mt-3">
+          <div id="shoppingListMainShopModes" class="flex flex-col gap-1.5"></div>
         </div>
       </div>
 
@@ -2774,25 +2775,25 @@
   </div>
 
   <!-- Set the main shop (from the list "Essensplanung") -->
-  <div id="shoppingStammModal" class="hidden fixed inset-0 bg-ink/30 backdrop-blur-sm z-[300] grid place-items-center p-6">
+  <div id="shoppingMainShopModal" class="hidden fixed inset-0 bg-ink/30 backdrop-blur-sm z-[300] grid place-items-center p-6">
     <div class="relative bg-white rounded-2xl shadow-xl max-w-md w-full p-5 max-h-[90vh] overflow-y-auto fade-in">
-      <button data-tk-attr="aria-label:common.close" id="closeShoppingStammModalBtn" type="button" class="absolute top-3 right-3 w-7 h-7 rounded-full text-ink/40 hover:text-ink hover:bg-ink/5 transition grid place-items-center text-lg leading-none select-none" aria-label="Close">×</button>
+      <button data-tk-attr="aria-label:common.close" id="closeShoppingMainShopModalBtn" type="button" class="absolute top-3 right-3 w-7 h-7 rounded-full text-ink/40 hover:text-ink hover:bg-ink/5 transition grid place-items-center text-lg leading-none select-none" aria-label="Close">×</button>
       <h3 data-tk="shop.main.title" class="font-head text-lg mb-1 pr-6">⭐ Main shop</h3>
       <p data-tk="shop.main.hint" class="text-xs text-ink/50 mb-4">The shop where you normally shop for the meal plan. The ingredients of the planned recipes can then automatically end up on its list.</p>
 
       <label data-tk="shop.list.shop" class="block text-xs uppercase tracking-wide text-ink/40 mb-2">Shop</label>
-      <div id="shoppingStammListPicker" class="grid grid-cols-3 gap-2 mb-4"></div>
-      <p id="shoppingStammNoLists" class="hidden text-sm text-ink/50 italic mb-4"><span data-tk="shop.main.noLists">There is no list for a shop yet.</span> <button data-tk="shop.main.createOne" type="button" id="shoppingStammNewListBtn" class="underline text-pine not-italic">Create one now</button></p>
+      <div id="shoppingMainShopListPicker" class="grid grid-cols-3 gap-2 mb-4"></div>
+      <p id="shoppingMainShopNoLists" class="hidden text-sm text-ink/50 italic mb-4"><span data-tk="shop.main.noLists">There is no list for a shop yet.</span> <button data-tk="shop.main.createOne" type="button" id="shoppingMainShopNewListBtn" class="underline text-pine not-italic">Create one now</button></p>
 
-      <div id="shoppingStammModeWrap" class="hidden">
+      <div id="shoppingMainShopModeWrap" class="hidden">
         <label data-tk="shop.main.ingredients" class="block text-xs uppercase tracking-wide text-ink/40 mb-2">Meal plan ingredients</label>
-        <div id="shoppingStammModes" class="flex flex-col gap-1.5 mb-4"></div>
+        <div id="shoppingMainShopModes" class="flex flex-col gap-1.5 mb-4"></div>
       </div>
 
       <div class="flex items-center gap-2 mt-2">
         <div class="flex-1"></div>
-        <button data-tk="common.cancel" id="cancelShoppingStammBtn" type="button" class="px-3 py-2 rounded-lg border border-ink/15 text-sm text-ink/60 hover:bg-ink/5 transition">Cancel</button>
-        <button data-tk="common.save" id="saveShoppingStammBtn" type="button" class="px-4 py-2 rounded-lg bg-pine text-white text-sm font-medium hover:bg-pine/90 transition">Save</button>
+        <button data-tk="common.cancel" id="cancelShoppingMainShopBtn" type="button" class="px-3 py-2 rounded-lg border border-ink/15 text-sm text-ink/60 hover:bg-ink/5 transition">Cancel</button>
+        <button data-tk="common.save" id="saveShoppingMainShopBtn" type="button" class="px-4 py-2 rounded-lg bg-pine text-white text-sm font-medium hover:bg-pine/90 transition">Save</button>
       </div>
     </div>
   </div>
@@ -2986,18 +2987,18 @@
         <input id="docDateInput" type="date" class="w-full rounded-lg border border-ink/15 px-2.5 py-2 text-sm" />
       </div>
     </div>
-    <!-- Visibility: family / only me / chosen people (field "sichtbar", see pinn-dokumente.js) -->
-    <div id="docKasseWrap" class="hidden mb-3">
-      <label data-tk="contract.fund" class="block text-xs uppercase tracking-wide text-ink/40 mb-1" for="docKasseSelect">🔒 Fund</label>
-      <select id="docKasseSelect" class="w-full rounded-lg border border-ink/15 px-2.5 py-2 text-sm bg-white"></select>
-      <p id="docKasseInfo" class="text-[11px] text-ink/45 mt-1"></p>
+    <!-- Visibility: family / only me / chosen people (field "sichtbar", see pinn-documents.js) -->
+    <div id="docFundWrap" class="hidden mb-3">
+      <label data-tk="contract.fund" class="block text-xs uppercase tracking-wide text-ink/40 mb-1" for="docFundSelect">🔒 Fund</label>
+      <select id="docFundSelect" class="w-full rounded-lg border border-ink/15 px-2.5 py-2 text-sm bg-white"></select>
+      <p id="docFundInfo" class="text-[11px] text-ink/45 mt-1"></p>
     </div>
     <div id="docVisWrap" class="hidden mb-3">
       <span data-tk="doc.visible" class="block text-xs uppercase tracking-wide text-ink/40 mb-1.5">🔒 Visible to</span>
       <div class="inline-flex rounded-lg border border-ink/15 p-0.5 w-full">
-        <button data-tk="doc.wholeFamily4" type="button" data-docvis="familie" class="doc-vis-btn flex-1 px-2 py-1.5 rounded-md text-xs text-ink/60 transition">Whole family</button>
-        <button data-tk="fund.onlyMe" type="button" data-docvis="ich" class="doc-vis-btn flex-1 px-2 py-1.5 rounded-md text-xs text-ink/60 transition">Only me</button>
-        <button data-tk="doc.selected" type="button" data-docvis="auswahl" class="doc-vis-btn flex-1 px-2 py-1.5 rounded-md text-xs text-ink/60 transition">Selected</button>
+        <button data-tk="doc.wholeFamily4" type="button" data-docvis="family" class="doc-vis-btn flex-1 px-2 py-1.5 rounded-md text-xs text-ink/60 transition">Whole family</button>
+        <button data-tk="fund.onlyMe" type="button" data-docvis="me" class="doc-vis-btn flex-1 px-2 py-1.5 rounded-md text-xs text-ink/60 transition">Only me</button>
+        <button data-tk="doc.selected" type="button" data-docvis="selection" class="doc-vis-btn flex-1 px-2 py-1.5 rounded-md text-xs text-ink/60 transition">Selected</button>
       </div>
       <div id="docVisPeople" class="hidden rounded-xl border border-ink/10 px-3 py-1 mt-2"></div>
       <p id="docVisInfo" class="text-[11px] text-ink/45 mt-1"></p>
@@ -3122,7 +3123,7 @@
   <button data-tk-attr="aria-label:common.close" id="fileViewerCloseBtn" type="button" class="viewer-close-btn" aria-label="Close">✕</button>
 </div>
 
-<!-- Shared popups of pinn. (js/formfenster.js, since 1.174.0; until 1.173 part of Vehicles): #fzModal and #fzModal2 on top of it - the content comes from the script -->
+<!-- Shared popups of pinn. (js/formwindow.js, since 1.174.0; until 1.173 part of Vehicles): #fzModal and #fzModal2 on top of it - the content comes from the script -->
 <div id="fzModal" data-i18n-ctx="fz" class="hidden fixed inset-0 bg-ink/30 backdrop-blur-sm z-[300] grid place-items-center p-4 sm:p-6">
   <div class="relative bg-white rounded-2xl shadow-xl max-w-lg w-full p-5 max-h-[90vh] overflow-y-auto fade-in">
     <button data-tk-attr="aria-label:common.close" id="fzModalClose" type="button" class="absolute top-3 right-3 w-7 h-7 rounded-full text-ink/40 hover:text-ink hover:bg-ink/5 transition grid place-items-center text-lg leading-none select-none" aria-label="Close">×</button>
@@ -3153,8 +3154,8 @@
   </div>
 </div>
 
-<!-- Help & tutorial (js/hilfe.js) -->
-<!-- Help: short guides per menu, quick or in detail (content built by js/hilfe.js) -->
+<!-- Help & tutorial (js/help.js) -->
+<!-- Help: short guides per menu, quick or in detail (content built by js/help.js) -->
 <div id="hlpOverlay" class="hidden" role="dialog" aria-modal="true" aria-label="Help" data-tk-attr="aria-label:help.title">
   <div class="hlp-sheet">
     <div class="hlp-head">
@@ -3172,7 +3173,7 @@
   </div>
 </div>
 
-<!-- Tutorial for the first steps: a card over the page, one step after the other (content built by js/hilfe.js) -->
+<!-- Tutorial for the first steps: a card over the page, one step after the other (content built by js/help.js) -->
 <div id="hlpTour" class="hidden" role="dialog" aria-modal="true" aria-label="Help" data-tk-attr="aria-label:help.title">
   <div class="hlp-card">
     <div class="hlp-card-top">
@@ -3229,10 +3230,10 @@
   <div class="relative bg-white rounded-2xl shadow-xl max-w-lg w-full p-5 max-h-[90vh] overflow-y-auto fade-in">
     <button id="closeContractModalBtn" type="button" class="absolute top-3 right-3 w-7 h-7 rounded-full text-ink/40 hover:text-ink hover:bg-ink/5 transition grid place-items-center text-lg leading-none select-none" aria-label="Close" data-tk-attr="aria-label:common.close">×</button>
     <h3 data-tk="contract.newContract" id="contractModalTitle" class="font-head text-lg mb-3 pr-6">New contract</h3>
-    <div id="cfKasseWrap" class="hidden mb-3">
-      <label data-tk="contract.fund" class="block text-xs uppercase tracking-wide text-ink/40 mb-1" for="cfKasse">🔒 Fund</label>
-      <select id="cfKasse" class="w-full rounded-lg border border-ink/15 px-2.5 py-2 text-sm bg-white"></select>
-      <p id="cfKasseInfo" class="text-[11px] text-ink/45 mt-1"></p>
+    <div id="cfFundWrap" class="hidden mb-3">
+      <label data-tk="contract.fund" class="block text-xs uppercase tracking-wide text-ink/40 mb-1" for="cfFund">🔒 Fund</label>
+      <select id="cfFund" class="w-full rounded-lg border border-ink/15 px-2.5 py-2 text-sm bg-white"></select>
+      <p id="cfFundInfo" class="text-[11px] text-ink/45 mt-1"></p>
     </div>
 
     <label data-tk="contract.docType.doc" class="block text-xs uppercase tracking-wide text-ink/40 mb-1" for="cfName">Contract</label>
@@ -3543,9 +3544,9 @@
         <select id="checkoutPaidBySelect" class="w-full rounded-lg border border-ink/15 px-2.5 py-2 text-sm bg-white"></select>
       </div>
     </div>
-    <div id="checkoutKasseWrap" class="hidden mb-3">
-      <label data-tk="shop.complete.fund" class="block text-xs uppercase tracking-wide text-ink/40 mb-1" for="checkoutKasseSelect">Fund</label>
-      <select id="checkoutKasseSelect" class="w-full rounded-lg border border-ink/15 px-2.5 py-2 text-sm bg-white"></select>
+    <div id="checkoutFundWrap" class="hidden mb-3">
+      <label data-tk="shop.complete.fund" class="block text-xs uppercase tracking-wide text-ink/40 mb-1" for="checkoutFundSelect">Fund</label>
+      <select id="checkoutFundSelect" class="w-full rounded-lg border border-ink/15 px-2.5 py-2 text-sm bg-white"></select>
     </div>
     <div id="checkoutSplitWrap" class="hidden mb-3 rounded-xl border border-ink/10 bg-ink/[0.03] px-3 py-3">
       <span data-tk="shop.complete.splitAmong" class="block text-xs uppercase tracking-wide text-ink/40 mb-1.5">⚖️ Split among</span>
@@ -3806,7 +3807,7 @@
     <div class="mb-6">
       <div class="flex items-center justify-between gap-3 mb-2">
         <h4 data-tk="cat.categories" class="text-xs uppercase tracking-wide text-ink/40">Categories</h4>
-        <button data-tk="cat.addCategory" type="button" data-cat-add="rezepte" class="cat-editor-add-btn px-2.5 py-1 rounded-lg border border-ink/15 text-xs text-ink/60 hover:text-pine hover:border-pine transition">+ Category</button>
+        <button data-tk="cat.addCategory" type="button" data-cat-add="recipes" class="cat-editor-add-btn px-2.5 py-1 rounded-lg border border-ink/15 text-xs text-ink/60 hover:text-pine hover:border-pine transition">+ Category</button>
       </div>
       <div id="recipeCategoryEditor" class="flex flex-col gap-2"></div>
       <p data-tk="recipe.settings.catsHint" class="text-[11px] text-ink/40 mt-2">Switched-off categories no longer appear for new recipes and in the filter – handy e.g. if you don't separate lunch and dinner.</p>
@@ -3814,7 +3815,7 @@
     <div class="mb-5">
       <div class="flex items-center justify-between gap-3 mb-2">
         <h4 data-tk="recipe.tools" class="text-xs uppercase tracking-wide text-ink/40">Kitchen appliances</h4>
-        <button data-tk="recipe.settings.addTool" type="button" data-cat-add="geraete" class="cat-editor-add-btn px-2.5 py-1 rounded-lg border border-ink/15 text-xs text-ink/60 hover:text-pine hover:border-pine transition">+ Device</button>
+        <button data-tk="recipe.settings.addTool" type="button" data-cat-add="devices" class="cat-editor-add-btn px-2.5 py-1 rounded-lg border border-ink/15 text-xs text-ink/60 hover:text-pine hover:border-pine transition">+ Device</button>
       </div>
       <div id="kitchenToolEditor" class="flex flex-col gap-2"></div>
       <p data-tk="recipe.settings.toolsHint" class="text-[11px] text-ink/40 mt-2">For selection when creating recipes and as a filter in the recipe list.</p>
@@ -3833,7 +3834,7 @@
     <div class="mb-5">
       <div class="flex items-center justify-between gap-3 mb-2">
         <h4 data-tk="cat.categories" class="text-xs uppercase tracking-wide text-ink/40">Categories</h4>
-        <button data-tk="cat.addCategory" type="button" data-cat-add="haushalt" class="cat-editor-add-btn px-2.5 py-1 rounded-lg border border-ink/15 text-xs text-ink/60 hover:text-pine hover:border-pine transition">+ Category</button>
+        <button data-tk="cat.addCategory" type="button" data-cat-add="household" class="cat-editor-add-btn px-2.5 py-1 rounded-lg border border-ink/15 text-xs text-ink/60 hover:text-pine hover:border-pine transition">+ Category</button>
       </div>
       <div id="cleaningCategoryEditor" class="flex flex-col gap-2"></div>
       <p data-tk="household.categoriesHint" class="text-[11px] text-ink/40 mt-2">For room cleaning, e.g. “Cleaning” or “Tidying”. Switched-off categories are no longer available for new cleaning tasks.</p>
@@ -3844,7 +3845,7 @@
   </div>
 </div>
 
-<!-- Seasons: period and parts of the winter or Christmas look (js/winterzeit.js) -->
+<!-- Seasons: period and parts of the winter or Christmas look (js/winterlook.js) -->
 <div id="seasonModal" class="hidden fixed inset-0 bg-ink/30 backdrop-blur-sm z-[310] grid place-items-center p-6">
   <div class="bg-white rounded-2xl p-6 w-full max-w-sm fade-in max-h-[90vh] overflow-y-auto">
     <h3 id="seasonModalTitle" class="font-head text-lg mb-4" data-no-i18n></h3>
@@ -3901,12 +3902,12 @@
     <h3 data-tk="settings.smartHome.title" class="font-head text-lg mb-1 pr-6">Smart home</h3>
     <p data-tk="smart.popupIntro" class="text-xs text-ink/50 mb-3">Devices and their actions – via Apple Shortcuts or Home Assistant. Linked to a cleaning task or a bin, the task gets start buttons and optionally an automation.</p>
     <div id="smartHomeTabs" class="flex gap-1.5 flex-wrap mb-4" role="tablist">
-      <button data-tk="smart.devices" type="button" class="sh-chip active" data-tab="geraete" role="tab">Devices</button>
+      <button data-tk="smart.devices" type="button" class="sh-chip active" data-tab="devices" role="tab">Devices</button>
       <button data-tk="smart.tabApple" type="button" class="sh-chip" data-tab="apple" role="tab">📱 Apple Shortcuts</button>
       <button type="button" class="sh-chip" data-tab="ha" role="tab">🏠 Home Assistant</button>
     </div>
 
-    <div id="smartPanel_geraete">
+    <div id="smartPanel_devices">
       <div class="flex items-center justify-between gap-3 mb-2">
         <h4 data-tk="smart.devices" class="text-xs uppercase tracking-wide text-ink/40">Devices</h4>
         <button id="addSmartDeviceBtn" type="button" class="px-2.5 py-1 rounded-lg border border-ink/15 text-xs text-ink/60 hover:text-pine hover:border-pine transition" data-tk="smart.addDevice">+ Device</button>
@@ -3992,9 +3993,9 @@
     </div>
     <div class="mb-5">
       <h4 data-tk="pantry.settings.bestBefore" class="text-xs uppercase tracking-wide text-ink/40 mb-2">Best-before dates</h4>
-      <label class="flex items-center justify-between gap-3 text-sm" for="pantryMhdDaysSelect">
+      <label class="flex items-center justify-between gap-3 text-sm" for="pantryExpiryDaysSelect">
         <span data-tk="pantry.settings.remind">Remind me before something expires</span>
-        <select id="pantryMhdDaysSelect" class="rounded-lg border border-ink/15 px-2 py-1.5 text-sm bg-white">
+        <select id="pantryExpiryDaysSelect" class="rounded-lg border border-ink/15 px-2 py-1.5 text-sm bg-white">
           <option data-tk="pantry.settings.before1" value="1">1 day before</option>
           <option data-tk="pantry.settings.before2" value="2">2 days before</option>
           <option data-tk="pantry.settings.before3" value="3">3 days before</option>
@@ -4097,70 +4098,70 @@
 </div>
 
 <!-- Kassen: selection -->
-<div id="kassenModal" class="hidden fixed inset-0 bg-ink/30 backdrop-blur-sm z-[310] grid place-items-center p-4 sm:p-6">
+<div id="fundsModal" class="hidden fixed inset-0 bg-ink/30 backdrop-blur-sm z-[310] grid place-items-center p-4 sm:p-6">
   <div class="relative bg-white rounded-2xl shadow-xl max-w-md w-full p-5 max-h-[90vh] overflow-y-auto fade-in">
-    <button id="closeKassenModalBtn" type="button" class="absolute top-3 right-3 w-7 h-7 rounded-full text-ink/40 hover:text-ink hover:bg-ink/5 transition grid place-items-center text-lg leading-none select-none" aria-label="Close" data-tk-attr="aria-label:common.close">×</button>
+    <button id="closeFundsModalBtn" type="button" class="absolute top-3 right-3 w-7 h-7 rounded-full text-ink/40 hover:text-ink hover:bg-ink/5 transition grid place-items-center text-lg leading-none select-none" aria-label="Close" data-tk-attr="aria-label:common.close">×</button>
     <h3 data-tk="fund.funds2" class="font-head text-lg mb-1 pr-6">💶 Funds</h3>
     <p data-tk="fund.eachFundHasIts" class="text-xs text-ink/50 mb-4 leading-snug">Each fund has its own transactions, budget, savings, pocket money, contracts, documents and vehicles. What is in a fund is only seen by its members.</p>
-    <div id="kassenList" class="flex flex-col gap-2 mb-3"></div>
-    <button data-tk="fund.newFund2" id="kasseNewBtn" type="button" class="w-full px-3 py-2.5 rounded-xl border border-dashed border-ink/20 text-sm text-ink/60 hover:text-pine hover:border-pine transition">+ New fund</button>
+    <div id="fundsList" class="flex flex-col gap-2 mb-3"></div>
+    <button data-tk="fund.newFund2" id="fundNewBtn" type="button" class="w-full px-3 py-2.5 rounded-xl border border-dashed border-ink/20 text-sm text-ink/60 hover:text-pine hover:border-pine transition">+ New fund</button>
     <p data-tk="fund.withSplitExpensesFund" class="text-[11px] text-ink/40 mt-3 leading-snug">With “Split expenses”, a fund calculates who owes whom how much – e.g. for shared flats, holidays or as a couple. Shopping lists can be assigned to a fund under Lists → Edit list. “Family (all)” automatically belongs to everyone and holds contracts without their own fund.</p>
   </div>
 </div>
 
 <!-- Kassen: create / set up -->
-<div id="kasseEditModal" class="hidden fixed inset-0 bg-ink/30 backdrop-blur-sm z-[320] grid place-items-center p-4 sm:p-6">
+<div id="fundEditModal" class="hidden fixed inset-0 bg-ink/30 backdrop-blur-sm z-[320] grid place-items-center p-4 sm:p-6">
   <div class="relative bg-white rounded-2xl shadow-xl max-w-md w-full p-5 max-h-[90vh] overflow-y-auto fade-in">
-    <button id="closeKasseEditBtn" type="button" class="absolute top-3 right-3 w-7 h-7 rounded-full text-ink/40 hover:text-ink hover:bg-ink/5 transition grid place-items-center text-lg leading-none select-none" aria-label="Close" data-tk-attr="aria-label:common.close">×</button>
-    <h3 data-tk="shop.complete.fund" id="kasseEditTitle" class="font-head text-lg mb-2 pr-6">Fund</h3>
-    <div id="kasseEditBody"></div>
-    <p id="kasseEditError" class="hidden text-xs text-red-500 mt-3"></p>
+    <button id="closeFundEditBtn" type="button" class="absolute top-3 right-3 w-7 h-7 rounded-full text-ink/40 hover:text-ink hover:bg-ink/5 transition grid place-items-center text-lg leading-none select-none" aria-label="Close" data-tk-attr="aria-label:common.close">×</button>
+    <h3 data-tk="shop.complete.fund" id="fundEditTitle" class="font-head text-lg mb-2 pr-6">Fund</h3>
+    <div id="fundEditBody"></div>
+    <p id="fundEditError" class="hidden text-xs text-red-500 mt-3"></p>
     <div class="flex items-center gap-2 flex-wrap mt-4">
-      <button data-tk="common.delete" id="kasseEditDeleteBtn" type="button" class="hidden px-3 py-2 rounded-lg border border-red-300 text-sm text-red-500 hover:bg-red-50 transition">Delete</button>
-      <button data-tk="fund.leave" id="kasseEditLeaveBtn" type="button" class="hidden px-3 py-2 rounded-lg border border-ink/15 text-sm text-ink/60 hover:text-red-500 hover:border-red-300 transition">Leave</button>
+      <button data-tk="common.delete" id="fundEditDeleteBtn" type="button" class="hidden px-3 py-2 rounded-lg border border-red-300 text-sm text-red-500 hover:bg-red-50 transition">Delete</button>
+      <button data-tk="fund.leave" id="fundEditLeaveBtn" type="button" class="hidden px-3 py-2 rounded-lg border border-ink/15 text-sm text-ink/60 hover:text-red-500 hover:border-red-300 transition">Leave</button>
       <div class="flex-1"></div>
-      <button data-tk="common.cancel" id="kasseEditCancelBtn" type="button" class="px-3 py-2 rounded-lg border border-ink/15 text-sm text-ink/60 hover:bg-ink/5 transition">Cancel</button>
-      <button data-tk="common.save" id="kasseEditSaveBtn" type="button" class="px-4 py-2 rounded-lg bg-pine text-white text-sm font-medium hover:bg-pine/90 transition">Save</button>
+      <button data-tk="common.cancel" id="fundEditCancelBtn" type="button" class="px-3 py-2 rounded-lg border border-ink/15 text-sm text-ink/60 hover:bg-ink/5 transition">Cancel</button>
+      <button data-tk="common.save" id="fundEditSaveBtn" type="button" class="px-4 py-2 rounded-lg bg-pine text-white text-sm font-medium hover:bg-pine/90 transition">Save</button>
     </div>
   </div>
 </div>
 
 <!-- Kassen: enter a settlement -->
-<div id="kasseSettleModal" class="hidden fixed inset-0 bg-ink/30 backdrop-blur-sm z-[330] grid place-items-center p-4 sm:p-6">
+<div id="fundSettleModal" class="hidden fixed inset-0 bg-ink/30 backdrop-blur-sm z-[330] grid place-items-center p-4 sm:p-6">
   <div class="relative bg-white rounded-2xl shadow-xl max-w-sm w-full p-5 max-h-[90vh] overflow-y-auto fade-in">
-    <button id="closeKasseSettleBtn" type="button" class="absolute top-3 right-3 w-7 h-7 rounded-full text-ink/40 hover:text-ink hover:bg-ink/5 transition grid place-items-center text-lg leading-none select-none" aria-label="Close" data-tk-attr="aria-label:common.close">×</button>
+    <button id="closeFundSettleBtn" type="button" class="absolute top-3 right-3 w-7 h-7 rounded-full text-ink/40 hover:text-ink hover:bg-ink/5 transition grid place-items-center text-lg leading-none select-none" aria-label="Close" data-tk-attr="aria-label:common.close">×</button>
     <h3 data-tk="fund.settlement3" class="font-head text-lg mb-1 pr-6">💸 Settlement</h3>
     <p data-tk="fund.moneyWasPaidBack" class="text-xs text-ink/50 mb-4">Money was paid back (cash, transfer …). Does not count as an expense.</p>
     <div class="grid grid-cols-2 gap-3 mb-3">
       <div class="min-w-0">
-        <label data-tk="fund.whoPays" class="block text-xs uppercase tracking-wide text-ink/40 mb-1" for="kasseSettleFrom">Who pays</label>
-        <select id="kasseSettleFrom" class="w-full rounded-lg border border-ink/15 px-2.5 py-2 text-sm bg-white"></select>
+        <label data-tk="fund.whoPays" class="block text-xs uppercase tracking-wide text-ink/40 mb-1" for="fundSettleFrom">Who pays</label>
+        <select id="fundSettleFrom" class="w-full rounded-lg border border-ink/15 px-2.5 py-2 text-sm bg-white"></select>
       </div>
       <div class="min-w-0">
-        <label data-tk="fund.whom" class="block text-xs uppercase tracking-wide text-ink/40 mb-1" for="kasseSettleTo">To whom</label>
-        <select id="kasseSettleTo" class="w-full rounded-lg border border-ink/15 px-2.5 py-2 text-sm bg-white"></select>
+        <label data-tk="fund.whom" class="block text-xs uppercase tracking-wide text-ink/40 mb-1" for="fundSettleTo">To whom</label>
+        <select id="fundSettleTo" class="w-full rounded-lg border border-ink/15 px-2.5 py-2 text-sm bg-white"></select>
       </div>
     </div>
-    <label data-tk="depot.amount" class="block text-xs uppercase tracking-wide text-ink/40 mb-1" for="kasseSettleAmount">Amount</label>
+    <label data-tk="depot.amount" class="block text-xs uppercase tracking-wide text-ink/40 mb-1" for="fundSettleAmount">Amount</label>
     <div class="fin-amount-field flex items-baseline gap-2 rounded-xl border border-ink/15 px-4 py-2.5 mb-3">
-      <input id="kasseSettleAmount" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" data-cur-zero class="flex-1 min-w-0 bg-transparent border-0 p-0 text-2xl font-semibold tracking-tight" />
+      <input id="fundSettleAmount" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" data-cur-zero class="flex-1 min-w-0 bg-transparent border-0 p-0 text-2xl font-semibold tracking-tight" />
       <span class="cur-sym text-xl text-ink/40">€</span>
     </div>
     <div class="grid grid-cols-2 gap-3 mb-3">
       <div class="min-w-0">
-        <label data-tk="fin.csv.date" class="block text-xs uppercase tracking-wide text-ink/40 mb-1" for="kasseSettleDate">Date</label>
-        <input id="kasseSettleDate" type="date" class="w-full rounded-lg border border-ink/15 px-2.5 py-2 text-sm" />
+        <label data-tk="fin.csv.date" class="block text-xs uppercase tracking-wide text-ink/40 mb-1" for="fundSettleDate">Date</label>
+        <input id="fundSettleDate" type="date" class="w-full rounded-lg border border-ink/15 px-2.5 py-2 text-sm" />
       </div>
       <div class="min-w-0">
-        <label data-tk="fin.csv.note" class="block text-xs uppercase tracking-wide text-ink/40 mb-1" for="kasseSettleNote">Note</label>
-        <input id="kasseSettleNote" type="text" maxlength="200" autocomplete="off" placeholder="optional" class="w-full rounded-lg border border-ink/15 px-2.5 py-2 text-base"  data-tk-attr="placeholder:lists.item.notePlaceholder"/>
+        <label data-tk="fin.csv.note" class="block text-xs uppercase tracking-wide text-ink/40 mb-1" for="fundSettleNote">Note</label>
+        <input id="fundSettleNote" type="text" maxlength="200" autocomplete="off" placeholder="optional" class="w-full rounded-lg border border-ink/15 px-2.5 py-2 text-base"  data-tk-attr="placeholder:lists.item.notePlaceholder"/>
       </div>
     </div>
-    <p id="kasseSettleError" class="hidden text-xs text-red-500 mb-3"></p>
+    <p id="fundSettleError" class="hidden text-xs text-red-500 mb-3"></p>
     <div class="flex items-center gap-2">
       <div class="flex-1"></div>
-      <button data-tk="common.cancel" id="kasseSettleCancelBtn" type="button" class="px-3 py-2 rounded-lg border border-ink/15 text-sm text-ink/60 hover:bg-ink/5 transition">Cancel</button>
-      <button data-tk="fund.enter" id="kasseSettleSaveBtn" type="button" class="px-4 py-2 rounded-lg bg-pine text-white text-sm font-medium hover:bg-pine/90 transition">Enter</button>
+      <button data-tk="common.cancel" id="fundSettleCancelBtn" type="button" class="px-3 py-2 rounded-lg border border-ink/15 text-sm text-ink/60 hover:bg-ink/5 transition">Cancel</button>
+      <button data-tk="fund.enter" id="fundSettleSaveBtn" type="button" class="px-4 py-2 rounded-lg bg-pine text-white text-sm font-medium hover:bg-pine/90 transition">Enter</button>
     </div>
   </div>
 </div>
@@ -4171,11 +4172,11 @@
     <button id="closeFinanceSettingsBtn" type="button" class="absolute top-3 right-3 w-7 h-7 rounded-full text-ink/40 hover:text-ink hover:bg-ink/5 transition grid place-items-center text-lg leading-none select-none" aria-label="Close" data-tk-attr="aria-label:common.close">×</button>
     <h3 data-tk="fin.setUpFinance" class="font-head text-lg mb-4 pr-6">Set up finance</h3>
 
-    <button id="finSettingsKassenBtn" type="button" class="w-full flex items-center gap-3 rounded-xl border border-ink/10 px-3 py-2.5 mb-5 text-left hover:border-pine transition">
+    <button id="finSettingsFundsBtn" type="button" class="w-full flex items-center gap-3 rounded-xl border border-ink/10 px-3 py-2.5 mb-5 text-left hover:border-pine transition">
       <span class="w-9 h-9 rounded-full bg-pine/10 grid place-items-center text-lg shrink-0">💶</span>
       <span class="flex-1 min-w-0">
         <span data-tk="fund.funds" class="block text-sm font-medium">Funds</span>
-        <span data-tk="fin.switchCreateNewFund" id="finSettingsKassenInfo" class="block text-[11px] text-ink/45 truncate">Switch, create a new fund, set up members</span>
+        <span data-tk="fin.switchCreateNewFund" id="finSettingsFundsInfo" class="block text-[11px] text-ink/45 truncate">Switch, create a new fund, set up members</span>
       </span>
       <span class="text-ink/30 text-lg shrink-0">›</span>
     </button>
@@ -4711,8 +4712,8 @@
       <div id="memberLoginSetup" class="hidden">
         <p data-tk="member.eachFamilyMemberNeeds" class="text-xs text-ink/50 mb-2">Each family member needs their own profile to log in.</p>
         <div class="flex items-center gap-1 bg-ink/5 rounded-full p-1 text-xs w-fit mb-3">
-          <button data-tk="member.newProfile" type="button" data-login-mode="neu" class="member-login-mode-btn px-3 py-1 rounded-full transition">New profile</button>
-          <button data-tk="member.existingProfile" type="button" data-login-mode="bestehend" class="member-login-mode-btn px-3 py-1 rounded-full transition">Existing profile</button>
+          <button data-tk="member.newProfile" type="button" data-login-mode="new" class="member-login-mode-btn px-3 py-1 rounded-full transition">New profile</button>
+          <button data-tk="member.existingProfile" type="button" data-login-mode="existing" class="member-login-mode-btn px-3 py-1 rounded-full transition">Existing profile</button>
         </div>
         <div id="memberLoginNew">
           <label data-tk="member.username" class="block text-xs uppercase tracking-wide text-ink/40 mb-1" for="memberLoginUsername">Username</label>
@@ -4721,7 +4722,7 @@
           <input id="memberLoginPassword" type="password" autocomplete="new-password" class="w-full rounded-lg border border-ink/15 px-3 py-2 text-sm mb-3" />
           <label data-tk="account.manage.category" class="block text-xs uppercase tracking-wide text-ink/40 mb-1" for="memberLoginRole">Category</label>
           <select id="memberLoginRole" class="w-full rounded-lg border border-ink/15 px-3 py-2 text-sm bg-white mb-1">
-            <option data-tk="common.member" value="mitglied">Member</option>
+            <option data-tk="common.member" value="member">Member</option>
             <option data-tk="common.admin" value="admin">Admin</option>
           </select>
           <p data-tk="member.personalPasswordMustSet" class="text-xs text-ink/40">A personal password must be set on first login.</p>
@@ -4749,9 +4750,9 @@
     <input id="mealModalDate" type="date" class="w-full rounded-lg border border-ink/15 px-3 py-2 text-sm mb-4" />
     <label data-tk="meal.slot" class="block text-xs uppercase tracking-wide text-ink/40 mb-2">Meal</label>
     <div class="flex items-center gap-1 bg-ink/5 rounded-full p-1 text-xs w-fit mb-4">
-      <button data-tk="meal.breakfast" type="button" data-meal="fruehstueck" class="meal-type-btn px-3 py-1.5 rounded-full transition">🌅 Breakfast</button>
-      <button data-tk="meal.lunch" type="button" data-meal="mittag" class="meal-type-btn px-3 py-1.5 rounded-full transition">☀️ Lunch</button>
-      <button data-tk="meal.dinner" type="button" data-meal="abend" class="meal-type-btn px-3 py-1.5 rounded-full transition">🌙 Evening</button>
+      <button data-tk="meal.breakfast" type="button" data-meal="breakfast" class="meal-type-btn px-3 py-1.5 rounded-full transition">🌅 Breakfast</button>
+      <button data-tk="meal.lunch" type="button" data-meal="lunch" class="meal-type-btn px-3 py-1.5 rounded-full transition">☀️ Lunch</button>
+      <button data-tk="meal.dinner" type="button" data-meal="dinner" class="meal-type-btn px-3 py-1.5 rounded-full transition">🌙 Evening</button>
     </div>
     <label data-tk="meal.recipe" class="block text-xs uppercase tracking-wide text-ink/40 mb-1">Recipe</label>
     <div class="relative mb-3">
@@ -4778,7 +4779,7 @@
   </div>
 </div>
 
-<!-- Actions of a planned meal: long press on a card of the week slider (js/rezeptaktionen.js, since 1.118.3) -->
+<!-- Actions of a planned meal: long press on a card of the week slider (js/recipeactions.js, since 1.118.3) -->
 <div id="mealActionsModal" class="hidden fixed inset-0 bg-ink/30 backdrop-blur-sm z-[200] grid place-items-center p-6">
   <div class="bg-white rounded-2xl w-full max-w-xs fade-in overflow-hidden">
     <div class="flex items-center gap-3 px-4 pt-4 pb-3 border-b border-ink/10">
@@ -4974,13 +4975,13 @@
     <div class="flex items-center justify-between gap-3 mb-4">
       <h3 data-tk="recipe.edit.newTitle" id="recipeModalTitle" class="font-head text-lg">New recipe</h3>
       <div class="flex items-center gap-1 bg-ink/5 rounded-full p-1 text-xs shrink-0">
-        <button data-tk="recipe.edit.freeText" type="button" data-mode="freitext" class="recipe-input-mode-btn px-3 py-1 rounded-full transition">Free text</button>
-        <button data-tk="recipe.edit.structured" type="button" data-mode="strukturiert" class="recipe-input-mode-btn px-3 py-1 rounded-full transition">Structured</button>
+        <button data-tk="recipe.edit.freeText" type="button" data-mode="freetext" class="recipe-input-mode-btn px-3 py-1 rounded-full transition">Free text</button>
+        <button data-tk="recipe.edit.structured" type="button" data-mode="structured" class="recipe-input-mode-btn px-3 py-1 rounded-full transition">Structured</button>
       </div>
     </div>
 
-    <div id="freitextBlock" class="mb-4">
-      <p class="text-xs text-ink/50 mb-2"><span data-tk="recipe.edit.importHint">Paste recipe text e.g. from the Notes app as free text, read a photo (cookbook, magazine, recipe card) or a recipe as PDF – title, ingredients and method are recognised automatically and sorted into the right fields.</span> <span data-tk="recipe.edit.importAiHint" id="recipeKiHint" style="display:none">With AI, a link to a recipe page also works.</span> <span data-tk="recipe.edit.importAfter">Afterwards you go straight to the detail view to check and complete.</span></p>
+    <div id="freeTextBlock" class="mb-4">
+      <p class="text-xs text-ink/50 mb-2"><span data-tk="recipe.edit.importHint">Paste recipe text e.g. from the Notes app as free text, read a photo (cookbook, magazine, recipe card) or a recipe as PDF – title, ingredients and method are recognised automatically and sorted into the right fields.</span> <span data-tk="recipe.edit.importAiHint" id="recipeAiHint" style="display:none">With AI, a link to a recipe page also works.</span> <span data-tk="recipe.edit.importAfter">Afterwards you go straight to the detail view to check and complete.</span></p>
       <textarea id="importText" rows="7"
         class="w-full rounded-xl border border-ink/15 bg-white p-3 text-sm leading-relaxed resize-none focus:border-pine"
         data-tk-attr="placeholder:recipe.edit.importPlaceholder" placeholder="Pasta carbonara&#10;Ingredients:&#10;- 200g spaghetti&#10;- 2 eggs&#10;- 100g bacon&#10;Method:&#10;1. Boil water and cook the spaghetti in it.&#10;2. Fry the bacon, whisk the eggs, mix everything."></textarea>
@@ -4997,8 +4998,8 @@
         </div>
         <button data-tk="recipe.edit.analyse" type="button" id="analyzeBtn" class="px-3 py-1.5 rounded-lg bg-pine text-white text-xs font-medium hover:bg-pine/90 transition">Analyse text</button>
       </div>
-      <label id="recipeKiToggleWrap" class="items-start gap-2 mt-3 rounded-xl border border-ink/10 bg-ink/[0.03] px-3 py-2 cursor-pointer" style="display:none">
-        <input id="recipeKiToggle" type="checkbox" class="w-4 h-4 mt-0.5 shrink-0" style="accent-color: var(--c-pine);" />
+      <label id="recipeAiToggleWrap" class="items-start gap-2 mt-3 rounded-xl border border-ink/10 bg-ink/[0.03] px-3 py-2 cursor-pointer" style="display:none">
+        <input id="recipeAiToggle" type="checkbox" class="w-4 h-4 mt-0.5 shrink-0" style="accent-color: var(--c-pine);" />
         <span class="min-w-0">
           <span data-tk="recipe.edit.useAi" class="block text-xs font-medium">✨ Analyse with AI (Google Gemini)</span>
           <span data-tk="recipe.edit.aiHint" class="block text-[11px] text-ink/50 mt-0.5">Text, photos, PDF or recipe link go via the pinn. server to Google and come back sorted – with servings, times, categories and kitchen appliances, also translated. Without the tick or without a connection, pinn. analyses on the device itself as before.</span>
@@ -5098,7 +5099,7 @@
   </div>
 </div>
 
-<!-- Recycle bin of the recipes: restore or delete for good (js/rezeptaktionen.js, since 1.118.3) -->
+<!-- Recycle bin of the recipes: restore or delete for good (js/recipeactions.js, since 1.118.3) -->
 <div id="recipeTrashModal" class="hidden fixed inset-0 bg-ink/30 backdrop-blur-sm z-[200] grid place-items-center p-6">
   <div class="bg-white rounded-2xl p-6 w-full max-w-md fade-in overflow-hidden flex flex-col" style="max-height: 85vh;">
     <div class="flex items-center justify-between gap-3 mb-1">
@@ -5117,7 +5118,7 @@
 
 <script>
 // Texts by key (pb_public/i18n): fill in the HTML above now, before the app scripts run – they may change some
-// of these texts afterwards (js/sprachen.js only fills in elements it has not done yet when the page is ready)
+// of these texts afterwards (js/languages.js only fills in elements it has not done yet when the page is ready)
 if (window.PINN_I18N && PINN_I18N.apply) PINN_I18N.apply(document.body);
 </script>
 <script>
@@ -5145,153 +5146,157 @@ window.addEventListener('scroll', () => {
   }, { passive: false });
 })();
 
-const ICS_URL = '/api/pinn/kalender'; // only available after sign-in (pb_hooks/benutzer.pb.js)
-let familyRecordId = null; // family ID, set once the family data are loaded (js/familiensync.js)
+const ICS_URL = '/api/pinn/calendar'; // only available after sign-in (pb_hooks/users.pb.js)
+let familyRecordId = null; // family ID, set once the family data are loaded (js/familysync.js)
 let lastIcsSync = null;
 
 /* ==========================================================
    App version & update detection (important for use from the home screen on iOS,
    because such web apps often don't reload their content by themselves)
    ========================================================== */
-// Current version – comes from src/version.txt (filled in by src/build.js); pb_hooks/pinn-system.js and pinn-wartung.sh read it here
-const APP_VERSION = '1.192.2';
+// Current version – comes from src/version.txt (filled in by src/build.js); pb_hooks/pinn-system.js and pinn-maintenance.sh read it here
+const APP_VERSION = '2.0.0';
 
 </script>
 <!-- App parts under pb_public/js/ (classic scripts without a build step, order matters).
-     ausblick.js must come last – it starts the app (bootApp). New file: add its line here and its name
+     outlook.js must come last – it starts the app (bootApp). New file: add its line here and its name
      in pinn-setup.sh – src/build.js fills in the list of the start check (PINN_APP_PARTS) by itself. -->
-<script src="js/wetterlogos.js?v=1.192.2"></script>
-<script src="js/symbole.js?v=1.192.2"></script>
-<script src="js/symbole2.js?v=1.192.2"></script>
-<script src="js/symbole3.js?v=1.192.2"></script>
-<script src="js/szenen.js?v=1.192.2"></script>
-<script src="js/banner.js?v=1.192.2"></script>
-<script src="js/bannerwahl.js?v=1.192.2"></script>
-<script src="js/symbolwahl.js?v=1.192.2"></script>
-<script src="js/grundlagen.js?v=1.192.2"></script>
-<script src="js/popups.js?v=1.192.2"></script>
-<script src="js/zeitrad.js?v=1.192.2"></script>
-<script src="js/verbindung.js?v=1.192.2"></script>
-<script src="js/benutzer.js?v=1.192.2"></script>
-<script src="js/mitteilungen.js?v=1.192.2"></script>
-<script src="js/serverzugriff.js?v=1.192.2"></script>
-<script src="js/tastatur.js?v=1.192.2"></script>
-<script src="js/tabpfeile.js?v=1.192.2"></script>
-<script src="js/anmeldemaske.js?v=1.192.2"></script>
-<script src="js/dashboard.js?v=1.192.2"></script>
-<script src="js/dashboardhintergrund.js?v=1.192.2"></script>
-<script src="js/profilauswahl.js?v=1.192.2"></script>
-<script src="js/pineingabe.js?v=1.192.2"></script>
-<script src="js/dashboardsitzung.js?v=1.192.2"></script>
-<script src="js/dashboardkonto.js?v=1.192.2"></script>
-<script src="js/familienverwalten.js?v=1.192.2"></script>
-<script src="js/einrichten.js?v=1.192.2"></script>
-<script src="js/exportieren.js?v=1.192.2"></script>
-<script src="js/hauptadminseite.js?v=1.192.2"></script>
-<script src="js/anmeldung.js?v=1.192.2"></script>
-<script src="js/konto.js?v=1.192.2"></script>
-<script src="js/profilverwaltung.js?v=1.192.2"></script>
-<script src="js/zustand.js?v=1.192.2"></script>
-<script src="js/bedienzustand.js?v=1.192.2"></script>
-<script src="js/rezeptbilder.js?v=1.192.2"></script>
-<script src="js/zusammenfuehren.js?v=1.192.2"></script>
-<script src="js/speichern.js?v=1.192.2"></script>
-<script src="js/design.js?v=1.192.2"></script>
-<script src="js/sprache.js?v=1.192.2"></script>
-<script src="js/standardnamen.js?v=1.192.2"></script>
-<script src="js/uebersicht.js?v=1.192.2"></script>
-<script src="js/familienkachel.js?v=1.192.2"></script>
-<script src="js/geburtstagsfeier.js?v=1.192.2"></script>
-<script src="js/wetterkachel.js?v=1.192.2"></script>
-<script src="js/geburtstage.js?v=1.192.2"></script>
-<script src="js/uebersichteinstellungen.js?v=1.192.2"></script>
-<script src="js/familiensync.js?v=1.192.2"></script>
-<script src="js/bereiche.js?v=1.192.2"></script>
-<script src="js/kalenderquellen.js?v=1.192.2"></script>
-<script src="js/icsparser.js?v=1.192.2"></script>
-<script src="js/zeitleiste.js?v=1.192.2"></script>
-<script src="js/termindetails.js?v=1.192.2"></script>
-<script src="js/kalenderdatei.js?v=1.192.2"></script>
-<script src="js/wetter.js?v=1.192.2"></script>
-<script src="js/wohnort.js?v=1.192.2"></script>
-<script src="js/feiertage.js?v=1.192.2"></script>
-<script src="js/muellkalender.js?v=1.192.2"></script>
-<script src="js/mitglieder.js?v=1.192.2"></script>
-<script src="js/profilbild.js?v=1.192.2"></script>
-<script src="js/mitglied.js?v=1.192.2"></script>
-<script src="js/kinderdaten.js?v=1.192.2"></script>
-<script src="js/kalenderansicht.js?v=1.192.2"></script>
-<script src="js/kalenderbahnen.js?v=1.192.2"></script>
-<script src="js/essenplanen.js?v=1.192.2"></script>
-<script src="js/rezeptparser.js?v=1.192.2"></script>
-<script src="js/rezeptdialog.js?v=1.192.2"></script>
-<script src="js/rezeptbild.js?v=1.192.2"></script>
-<script src="js/rezeptmengen.js?v=1.192.2"></script>
-<script src="js/einkauf.js?v=1.192.2"></script>
-<script src="js/einkaufslisten.js?v=1.192.2"></script>
-<script src="js/kassenbon.js?v=1.192.2"></script>
-<script src="js/rezeptplus.js?v=1.192.2"></script>
-<script src="js/kochmodus.js?v=1.192.2"></script>
-<script src="js/einkaufseingabe.js?v=1.192.2"></script>
-<script src="js/rezepte.js?v=1.192.2"></script>
-<script src="js/rezeptaktionen.js?v=1.192.2"></script>
-<script src="js/offline.js?v=1.192.2"></script>
-<script src="js/aufgabenextras.js?v=1.192.2"></script>
-<script src="js/appbadge.js?v=1.192.2"></script>
-<script src="js/reisen.js?v=1.192.2"></script>
-<script src="js/aufgabendaten.js?v=1.192.2"></script>
-<script src="js/haushalt.js?v=1.192.2"></script>
-<script src="js/reihum.js?v=1.192.2"></script>
-<script src="js/aufgaben.js?v=1.192.2"></script>
-<script src="js/smarthome.js?v=1.192.2"></script>
-<script src="js/termine.js?v=1.192.2"></script>
-<script src="js/ansichten.js?v=1.192.2"></script>
-<script src="js/versionspruefung.js?v=1.192.2"></script>
-<script src="js/sicherungen.js?v=1.192.2"></script>
-<script src="js/geraete.js?v=1.192.2"></script>
-<script src="js/entsperren.js?v=1.192.2"></script>
-<script src="js/menuesperre.js?v=1.192.2"></script>
-<script src="js/fehlerprotokoll.js?v=1.192.2"></script>
-<script src="js/versionslog.js?v=1.192.2"></script>
-<script src="js/einstellungen.js?v=1.192.2"></script>
-<script src="js/dunkelzeit.js?v=1.192.2"></script>
-<script src="js/winterzeit.js?v=1.192.2"></script>
-<script src="js/kalenderkonto.js?v=1.192.2"></script>
-<script src="js/finanzen.js?v=1.192.2"></script>
-<script src="js/buchungsimport.js?v=1.192.2"></script>
-<script src="js/kassen.js?v=1.192.2"></script>
-<script src="js/vorrat.js?v=1.192.2"></script>
-<script src="js/vorrat2.js?v=1.192.2"></script>
-<script src="js/sparen.js?v=1.192.2"></script>
-<script src="js/vertraege.js?v=1.192.2"></script>
-<script src="js/formfenster.js?v=1.192.2"></script>
-<script src="js/dokumente.js?v=1.192.2"></script>
-<script src="js/pdflesen.js?v=1.192.2"></script>
-<script src="js/fortsetzen.js?v=1.192.2"></script>
-<script src="js/appstart.js?v=1.192.2"></script>
-<script src="js/listen.js?v=1.192.2"></script>
-<script src="js/familie.js?v=1.192.2"></script>
-<script src="js/zeit.js?v=1.192.2"></script>
-<script src="js/kurzbefehle.js?v=1.192.2"></script>
-<script src="js/kurzfenster.js?v=1.192.2"></script>
-<script src="js/menueleiste.js?v=1.192.2"></script>
-<script src="js/serien.js?v=1.192.2"></script>
-<script src="js/zuruecktaste.js?v=1.192.2"></script>
-<script src="js/einstellungsmenue.js?v=1.192.2"></script>
-<script src="js/hinweise.js?v=1.192.2"></script>
-<script src="js/hilfe.js?v=1.192.2"></script>
-<script src="js/erweiterungen.js?v=1.192.2"></script>
-<script src="js/schnittstelle.js?v=1.192.2"></script>
-<script src="js/erweiterungskarte.js?v=1.192.2"></script>
-<script src="js/ausblick.js?v=1.192.2"></script>
+<script src="js/weathericons.js?v=2.0.0"></script>
+<script src="js/symbols.js?v=2.0.0"></script>
+<script src="js/symbols2.js?v=2.0.0"></script>
+<script src="js/symbols3.js?v=2.0.0"></script>
+<script src="js/scenes.js?v=2.0.0"></script>
+<script src="js/banner.js?v=2.0.0"></script>
+<script src="js/bannerpicker.js?v=2.0.0"></script>
+<script src="js/symbolpicker.js?v=2.0.0"></script>
+<script src="js/basics.js?v=2.0.0"></script>
+<script src="js/popups.js?v=2.0.0"></script>
+<script src="js/timewheel.js?v=2.0.0"></script>
+<script src="js/connection.js?v=2.0.0"></script>
+<script src="js/user.js?v=2.0.0"></script>
+<script src="js/alerts.js?v=2.0.0"></script>
+<script src="js/apikeys.js?v=2.0.0"></script>
+<script src="js/vocab.js?v=2.0.0"></script>
+<script src="js/servermessages.js?v=2.0.0"></script>
+<script src="js/serveraccess.js?v=2.0.0"></script>
+<script src="js/keyboard.js?v=2.0.0"></script>
+<script src="js/tabarrows.js?v=2.0.0"></script>
+<script src="js/loginscreen.js?v=2.0.0"></script>
+<script src="js/dashboard.js?v=2.0.0"></script>
+<script src="js/dashboardbackground.js?v=2.0.0"></script>
+<script src="js/profilepicker.js?v=2.0.0"></script>
+<script src="js/pinentry.js?v=2.0.0"></script>
+<script src="js/dashboardsession.js?v=2.0.0"></script>
+<script src="js/dashboardaccount.js?v=2.0.0"></script>
+<script src="js/familyadmin.js?v=2.0.0"></script>
+<script src="js/setupstart.js?v=2.0.0"></script>
+<script src="js/export.js?v=2.0.0"></script>
+<script src="js/mainadmin.js?v=2.0.0"></script>
+<script src="js/login.js?v=2.0.0"></script>
+<script src="js/account.js?v=2.0.0"></script>
+<script src="js/profiles.js?v=2.0.0"></script>
+<script src="js/state.js?v=2.0.0"></script>
+<script src="js/uistate.js?v=2.0.0"></script>
+<script src="js/recipeimages.js?v=2.0.0"></script>
+<script src="js/merge.js?v=2.0.0"></script>
+<script src="js/persist.js?v=2.0.0"></script>
+<script src="js/design.js?v=2.0.0"></script>
+<script src="js/langsettings.js?v=2.0.0"></script>
+<script src="js/standardnames.js?v=2.0.0"></script>
+<script src="js/overview.js?v=2.0.0"></script>
+<script src="js/familytile.js?v=2.0.0"></script>
+<script src="js/birthdayparty.js?v=2.0.0"></script>
+<script src="js/weathertile.js?v=2.0.0"></script>
+<script src="js/birthdays.js?v=2.0.0"></script>
+<script src="js/overviewsettings.js?v=2.0.0"></script>
+<script src="js/familysync.js?v=2.0.0"></script>
+<script src="js/areas.js?v=2.0.0"></script>
+<script src="js/calendarsources.js?v=2.0.0"></script>
+<script src="js/icsparser.js?v=2.0.0"></script>
+<script src="js/timelayout.js?v=2.0.0"></script>
+<script src="js/eventdetails.js?v=2.0.0"></script>
+<script src="js/calendarfile.js?v=2.0.0"></script>
+<script src="js/weather.js?v=2.0.0"></script>
+<script src="js/residence.js?v=2.0.0"></script>
+<script src="js/holidays.js?v=2.0.0"></script>
+<script src="js/wastecalendar.js?v=2.0.0"></script>
+<script src="js/members.js?v=2.0.0"></script>
+<script src="js/profilepicture.js?v=2.0.0"></script>
+<script src="js/member.js?v=2.0.0"></script>
+<script src="js/kidsdata.js?v=2.0.0"></script>
+<script src="js/calendarview.js?v=2.0.0"></script>
+<script src="js/calendarlanes.js?v=2.0.0"></script>
+<script src="js/mealplan.js?v=2.0.0"></script>
+<script src="js/recipeparser.js?v=2.0.0"></script>
+<script src="js/recipedialog.js?v=2.0.0"></script>
+<script src="js/recipeframe.js?v=2.0.0"></script>
+<script src="js/recipeamounts.js?v=2.0.0"></script>
+<script src="js/shopping.js?v=2.0.0"></script>
+<script src="js/shoppinglists.js?v=2.0.0"></script>
+<script src="js/receipts.js?v=2.0.0"></script>
+<script src="js/recipeplus.js?v=2.0.0"></script>
+<script src="js/cookmode.js?v=2.0.0"></script>
+<script src="js/shoppinginput.js?v=2.0.0"></script>
+<script src="js/recipes.js?v=2.0.0"></script>
+<script src="js/recipeactions.js?v=2.0.0"></script>
+<script src="js/offline.js?v=2.0.0"></script>
+<script src="js/taskextras.js?v=2.0.0"></script>
+<script src="js/appbadge.js?v=2.0.0"></script>
+<script src="js/trips.js?v=2.0.0"></script>
+<script src="js/taskdata.js?v=2.0.0"></script>
+<script src="js/household.js?v=2.0.0"></script>
+<script src="js/rotation.js?v=2.0.0"></script>
+<script src="js/tasks.js?v=2.0.0"></script>
+<script src="js/smarthome.js?v=2.0.0"></script>
+<script src="js/events.js?v=2.0.0"></script>
+<script src="js/views.js?v=2.0.0"></script>
+<script src="js/versioncheck.js?v=2.0.0"></script>
+<script src="js/backups.js?v=2.0.0"></script>
+<script src="js/devices.js?v=2.0.0"></script>
+<script src="js/unlock.js?v=2.0.0"></script>
+<script src="js/menulock.js?v=2.0.0"></script>
+<script src="js/errorlog.js?v=2.0.0"></script>
+<script src="js/versionlog.js?v=2.0.0"></script>
+<script src="js/settings.js?v=2.0.0"></script>
+<script src="js/autodark.js?v=2.0.0"></script>
+<script src="js/winterlook.js?v=2.0.0"></script>
+<script src="js/calendaraccount.js?v=2.0.0"></script>
+<script src="js/finance.js?v=2.0.0"></script>
+<script src="js/bankimport.js?v=2.0.0"></script>
+<script src="js/funds.js?v=2.0.0"></script>
+<script src="js/pantry.js?v=2.0.0"></script>
+<script src="js/pantry2.js?v=2.0.0"></script>
+<script src="js/savings.js?v=2.0.0"></script>
+<script src="js/contracts.js?v=2.0.0"></script>
+<script src="js/formwindow.js?v=2.0.0"></script>
+<script src="js/documents.js?v=2.0.0"></script>
+<script src="js/pdfreader.js?v=2.0.0"></script>
+<script src="js/resume.js?v=2.0.0"></script>
+<script src="js/appstart.js?v=2.0.0"></script>
+<script src="js/lists.js?v=2.0.0"></script>
+<script src="js/family.js?v=2.0.0"></script>
+<script src="js/timezone.js?v=2.0.0"></script>
+<script src="js/shortcuts.js?v=2.0.0"></script>
+<script src="js/quickwindows.js?v=2.0.0"></script>
+<script src="js/menubar.js?v=2.0.0"></script>
+<script src="js/streaks.js?v=2.0.0"></script>
+<script src="js/returnkey.js?v=2.0.0"></script>
+<script src="js/settingsmenu.js?v=2.0.0"></script>
+<script src="js/notices.js?v=2.0.0"></script>
+<script src="js/help.js?v=2.0.0"></script>
+<script src="js/extensions.js?v=2.0.0"></script>
+<script src="js/extensionapi.js?v=2.0.0"></script>
+<script src="js/extensioncard.js?v=2.0.0"></script>
+<script src="js/oldnames.js?v=2.0.0"></script>
+<script src="js/outlook.js?v=2.0.0"></script>
 
 <!-- ==========================================================
      Changelog as a terminal (Settings → System → Versions-Log)
      Classes "fixed inset-0": the global keyboard logic fits the overlay to the visible
      area automatically, so the input line is never hidden by the keyboard.
      ========================================================== -->
-<link rel="stylesheet" href="css/terminal.css?v=1.192.2">
-<link rel="stylesheet" href="css/hilfe.css?v=1.192.2">
+<link rel="stylesheet" href="css/terminal.css?v=2.0.0">
+<link rel="stylesheet" href="css/help.css?v=2.0.0">
 
 <div id="changelogTerminal" class="hidden fixed inset-0" data-no-term data-no-i18n role="dialog" aria-modal="true" aria-label="Version log">
   <div class="term-window" id="changelogTermWindow">
@@ -5305,8 +5310,8 @@ const APP_VERSION = '1.192.2';
     <div class="term-screen" id="changelogTermScreen" aria-live="polite"></div>
     <div class="term-skip" id="changelogTermSkip">▸ tap to skip</div>
     <div class="term-chips" id="changelogTermChips">
-      <button type="button" class="term-chip" data-cmd="neueste">latest</button>
-      <button type="button" class="term-chip" data-cmd="liste">list</button>
+      <button type="button" class="term-chip" data-cmd="latest">latest</button>
+      <button type="button" class="term-chip" data-cmd="list">list</button>
       <button type="button" class="term-chip" data-cmd="log">log</button>
       <button type="button" class="term-chip" data-cmd="neofetch">neofetch</button>
       <button type="button" class="term-chip" data-cmd="help">help</button>
@@ -5319,6 +5324,6 @@ const APP_VERSION = '1.192.2';
     </div>
   </div>
 </div>
-<link rel="stylesheet" href="css/glocke.css?v=1.192.2">
+<link rel="stylesheet" href="css/bell.css?v=2.0.0">
 </body>
 </html>

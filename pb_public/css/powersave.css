@@ -1,0 +1,21 @@
+/* pinn. – app styles (css/powersave.css)
+   Power saving (since 0.99): in idle mode (class pinn-idle on <html>, set by the idle script in the <head> of
+   index.html) continuous animations pause; with "reduce motion" they are switched off.
+   Former <style> block in the <head> of index.html; linked at exactly the same place. */
+
+html.pinn-idle .fin-goal-reached, html.pinn-idle .fin-piggy, html.pinn-idle .fin-etf-spin,
+html.pinn-idle .fz-hero-band::after, html.pinn-idle .fz-hero-icon > span, html.pinn-idle .fz-empty-car,
+html.pinn-idle .fam-ping, html.pinn-idle .fam-ping::after, html.pinn-idle .fam-dot,
+html.pinn-idle .hw-head::before, html.pinn-idle .hw-walk i, html.pinn-idle .fam-ecg path,
+html.pinn-idle .fm-mk.live .fm-mk-ava::after, html.pinn-idle .fm-mk.live .fm-mk-ava::before,
+html.pinn-idle .kid-money-pig, html.pinn-idle .kid-deco span, html.pinn-idle .kid-avatar,
+html.pinn-idle .kid-empty-emoji, html.pinn-idle .kid-chip-badge, html.pinn-idle .pw-kudos-heart,
+html.pinn-idle .term-window::after, html.pinn-idle .t-cursor,
+html.pinn-idle .ov-fam-live, html.pinn-idle .ov-fam-live::after, html.pinn-idle .ov-fam-item.is-bday .ov-fam-badge,
+html.pinn-idle .ofs-bday-ic, html.pinn-idle .ov-fam-item.is-soon .ov-fam-ava, html.pinn-idle .hs-anim, html.pinn-idle .hs-anim path { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) {
+  .fin-goal-reached, .fin-piggy, .fz-hero-band::after, .fz-hero-icon > span, .fz-empty-car,
+  .hw-head::before, .hw-walk i, .fam-ecg path, .kid-money-pig, .kid-deco span, .kid-avatar,
+  .kid-empty-emoji, .kid-chip-badge, .pw-kudos-heart, .term-window::after, .hs-anim, .hs-anim path { animation: none !important; }
+  .hs-mover.hs-anim, .hs-cloud.hs-anim { display: none; }
+}

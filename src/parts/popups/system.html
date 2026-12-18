@@ -1,0 +1,162 @@
+  <div id="infoPopupModal" class="hidden fixed inset-0 bg-ink/30 backdrop-blur-sm z-[300] grid place-items-center p-6">
+    <div class="bg-paper rounded-2xl shadow-xl max-w-sm w-full p-5">
+      <p id="infoPopupText" class="text-sm text-ink/80 leading-relaxed"></p>
+      <button data-tk="common.close" id="closeInfoPopupBtn" class="mt-4 px-3 py-1.5 rounded-lg border border-ink/15 text-sm hover:bg-ink/5 transition">Close</button>
+    </div>
+  </div>
+
+  <!-- Backups & updates (Settings → System, main admin) – pb_hooks/system.pb.js, container "wartung" -->
+  <div id="sysMaintModal" class="hidden fixed inset-0 bg-ink/30 backdrop-blur-sm z-[400] grid place-items-center" role="dialog" aria-modal="true" aria-labelledby="sysMaintTitle" data-no-term>
+    <div class="sm-box bg-paper rounded-2xl shadow-xl w-full fade-in">
+      <div class="sm-head">
+        <h3 data-tk="maint.title" id="sysMaintTitle" class="font-head text-lg">Backups &amp; updates</h3>
+        <button id="sysMaintClose" type="button" class="sm-x" data-tk-attr="aria-label:common.close" aria-label="Close">×</button>
+      </div>
+      <div class="sm-scroll">
+        <div id="sysMaintNotice" class="set-hint hidden mb-3"><span>⚠️</span><span id="sysMaintNoticeText" class="flex-1 min-w-0"></span></div>
+
+        <div id="sysMaintMain">
+          <section class="sm-sec">
+            <div class="sm-sec-head"><span data-tk="settings.system.updates" class="sm-sec-title">Updates</span><span class="sm-mono" data-no-i18n>v<span id="sysMaintVersion"></span></span></div>
+            <div id="sysPreReleaseActive" class="set-hint sm-pre hidden"><span>🧪</span><span class="flex-1 min-w-0"><span id="sysPreReleaseActiveText" data-no-i18n></span> <span data-tk="maint.preReleaseReport">Noticed something? Please report it as a bug on GitHub.</span></span><a data-tk="maint.reportBug" id="sysPreReleaseActiveIssue" href="https://github.com/pinn-shost/pinn/issues/new" target="_blank" rel="noopener" class="set-hint-btn">Report a bug ↗</a></div>
+            <p id="sysUpdState" class="text-sm text-ink/70 leading-snug" data-no-i18n></p>
+            <div id="sysUpdRelease" class="sm-release hidden">
+              <div class="sm-rel-head"><span id="sysUpdRelTitle" class="font-medium text-sm" data-no-i18n></span><span id="sysUpdRelDate" class="text-[11px] text-ink/45" data-no-i18n></span></div>
+              <div id="sysUpdRelNotes" class="sm-notes" data-no-i18n></div>
+              <a data-tk="maint.viewOnGithub" id="sysUpdRelLink" href="https://github.com/pinn-shost/pinn/releases" target="_blank" rel="noopener" class="text-xs text-pine">View on GitHub ↗</a>
+            </div>
+            <div class="flex flex-wrap gap-2 mt-3">
+              <button data-tk="maint.checkUpdates" id="sysUpdCheckBtn" type="button" class="sm-btn">Check for updates</button>
+              <button data-tk="maint.installNow" id="sysUpdInstallBtn" type="button" class="sm-btn sm-primary hidden">Install now</button>
+            </div>
+            <p data-tk="maint.updateHint" class="text-[11px] text-ink/45 mt-2 leading-snug">pinn. automatically creates a backup before every update. pinn. is unavailable for a few minutes during the update.</p>
+
+            <!-- Automatic updates (since 1.138.0) -->
+            <div id="sysAutoBox" class="sm-auto mt-4 pt-3 border-t border-ink/10">
+              <label class="sm-check"><input type="checkbox" id="sysAutoOn"><span data-tk="maint.auto.enable">Install new versions automatically</span></label>
+              <div id="sysAutoBody" class="hidden mt-2">
+                <div class="flex flex-wrap items-center gap-2 text-sm">
+                  <select id="sysAutoRhythm" class="rounded-lg border border-ink/15 px-2 py-1.5 text-sm">
+                    <option data-tk="maint.auto.daily" value="daily">Every day</option>
+                    <option data-tk="maint.auto.weekly" value="weekly">Once a week</option>
+                  </select>
+                  <select id="sysAutoDay" class="hidden rounded-lg border border-ink/15 px-2 py-1.5 text-sm" data-no-i18n></select>
+                  <span data-tk="maint.auto.at">at</span>
+                  <input id="sysAutoTime" type="time" class="rounded-lg border border-ink/15 px-2 py-1.5 text-sm" />
+                </div>
+                <p id="sysAutoZone" class="text-xs text-ink/60 mt-2 leading-snug" data-no-i18n></p>
+                <p id="sysAutoNext" class="text-xs text-ink/60 mt-1 leading-snug" data-no-i18n></p>
+                <p id="sysAutoLast" class="text-xs text-ink/60 mt-1 leading-snug" data-no-i18n></p>
+                <p data-tk="maint.auto.hint" class="text-[11px] text-ink/45 mt-2 leading-snug">At that time pinn. checks for a new version, creates a backup first and then installs the update. pinn. is unavailable for a few minutes meanwhile. Pre-releases are never installed automatically.</p>
+              </div>
+            </div>
+          </section>
+
+          <details id="sysDevBox" class="sm-sec sm-dev">
+            <summary><span data-tk="maint.dev.title" class="sm-dev-title">🧪 Developer: test pre-releases</span><span class="sm-dev-chev" aria-hidden="true">›</span></summary>
+            <div class="sm-dev-body">
+              <p data-tk="maint.dev.intro" class="text-xs text-ink/60 leading-snug">Pre-releases (on GitHub) are test versions before the finished version. Normal updates never show them – here you can search for them on purpose.</p>
+              <div class="set-hint mt-2"><span>⚠️</span><ul class="sm-dev-warn">
+                <li data-tk="maint.dev.warnBugs">Pre-releases may contain bugs. Features may still change, be unfinished or be removed again.</li>
+                <li data-tk="maint.dev.warnServer">The update applies to the whole server: all families and all devices will use the pre-release afterwards.</li>
+                <li data-tk="maint.dev.warnDaily">Not recommended if you rely on pinn. in everyday life – for example for appointments, reminders or emergency cards.</li>
+                <li data-tk="maint.dev.warnOffline">pinn. is unavailable for a few minutes during the installation.</li>
+              </ul></div>
+              <div class="set-hint ok"><span>🛟</span><span data-tk="maint.dev.safe">Your data is not lost: before the installation pinn. automatically creates a backup (“Before an update”). With “Restore” → “Everything” you can go back to the previous state at any time. As soon as the finished version is out, it is offered as a normal update.</span></div>
+              <div class="set-hint ok"><span>🐞</span><span data-tk="maint.dev.report" class="flex-1 min-w-0">If you notice something, please report it on GitHub – with version, device and what you were doing. Notes from the error log help with that.</span><a data-tk="maint.reportBug" id="sysDevIssueLink" href="https://github.com/pinn-shost/pinn/issues/new" target="_blank" rel="noopener" class="set-hint-btn">Report a bug ↗</a></div>
+              <p id="sysDevState" class="text-sm text-ink/70 leading-snug mt-1" data-no-i18n></p>
+              <div id="sysDevRelease" class="sm-release hidden">
+                <div class="sm-rel-head"><span id="sysDevRelTitle" class="font-medium text-sm" data-no-i18n></span><span id="sysDevRelDate" class="text-[11px] text-ink/45" data-no-i18n></span></div>
+                <div id="sysDevRelNotes" class="sm-notes" data-no-i18n></div>
+                <a data-tk="maint.viewOnGithub" id="sysDevRelLink" href="https://github.com/pinn-shost/pinn/releases" target="_blank" rel="noopener" class="text-xs text-pine">View on GitHub ↗</a>
+              </div>
+              <label id="sysDevConfirmRow" class="sm-check hidden"><input type="checkbox" id="sysDevConfirm"><span data-tk="maint.dev.confirm">I have read the notes and want to test the pre-release on this server.</span></label>
+              <div class="flex flex-wrap gap-2 mt-3">
+                <button data-tk="maint.dev.check" id="sysDevCheckBtn" type="button" class="sm-btn">Search for a pre-release</button>
+                <button data-tk="maint.dev.installButton" id="sysDevInstallBtn" type="button" class="sm-btn sm-danger hidden" disabled>Install pre-release</button>
+              </div>
+            </div>
+          </details>
+
+          <section class="sm-sec">
+            <div class="sm-sec-head"><span data-tk="settings.system.backups" class="sm-sec-title">Backups</span><button data-tk="maint.backupNow" id="sysBackupNowBtn" type="button" class="sm-btn sm-small">Back up now</button></div>
+            <p id="sysBackupInfo" class="text-xs text-ink/55 leading-snug mb-3"></p>
+            <div id="sysBackupList" class="sm-list"></div>
+            <button id="sysBackupMore" type="button" class="sm-more hidden"></button>
+          </section>
+        </div>
+
+        <div id="sysRestorePanel" class="hidden">
+          <button data-tk="maint.back" id="sysRestoreBack" type="button" class="text-xs text-ink/50 hover:text-pine transition mb-3">‹ Back</button>
+          <section class="sm-sec">
+            <span data-tk="maint.restoreTitle" class="sm-sec-title">Restore backup</span>
+            <p id="sysRestoreWhen" class="text-sm font-medium mt-1.5" data-no-i18n></p>
+            <p id="sysRestoreMeta" class="text-[11px] text-ink/45 mb-3"></p>
+            <label class="sm-opt"><input type="radio" name="sysRestoreScope" value="data" checked><span><span class="sm-opt-title"><span data-tk="maint.scopeData">Data only</span><span data-tk="maint.recommended" class="sm-tag">recommended</span></span><small data-tk="maint.scopeDataHint">Events, lists, recipes, finance, documents, photos and profiles – the app stays at its current version.</small></span></label>
+            <label class="sm-opt"><input type="radio" name="sysRestoreScope" value="all"><span><span data-tk="maint.scopeAll" class="sm-opt-title">Everything</span><small data-tk="maint.scopeAllHint">Also app files and setup exactly as at the time of the backup – e.g. after a failed update.</small></span></label>
+            <div class="set-hint mt-2"><span>⚠️</span><span data-tk="maint.restoreWarning">Everything entered since this backup will be lost – for all families on this server. The current state is backed up automatically first, so you can always go back. pinn. is unavailable for about a minute.</span></div>
+            <label class="sm-check"><input type="checkbox" id="sysRestoreConfirm"><span data-tk="maint.restoreConfirm">Yes, I want to bring back this state.</span></label>
+            <div class="flex flex-wrap gap-2 mt-3">
+              <button data-tk="common.cancel" id="sysRestoreCancel" type="button" class="sm-btn">Cancel</button>
+              <button data-tk="maint.restore" id="sysRestoreGo" type="button" class="sm-btn sm-danger" disabled>Restore</button>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <div id="sysMaintProgress" class="sm-progress bg-paper hidden" aria-live="polite">
+        <div id="sysProgSpin" class="sm-spin"></div>
+        <h4 id="sysProgTitle" class="font-head text-lg text-center"></h4>
+        <ol id="sysProgSteps" class="sm-steps"></ol>
+        <p id="sysProgMsg" class="text-xs text-ink/55 text-center leading-snug"></p>
+        <pre id="sysProgLog" class="sm-log hidden" data-no-i18n></pre>
+        <button data-tk="common.close" id="sysProgDone" type="button" class="sm-btn sm-primary hidden">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Devices & sign-in of a profile (admins, main admin) – pb_hooks/sessions.pb.js -->
+  <div id="devModal" class="hidden fixed inset-0 bg-ink/30 backdrop-blur-sm z-[400] grid place-items-center" role="dialog" aria-modal="true" aria-labelledby="devModalTitle">
+    <div class="sm-box bg-paper rounded-2xl shadow-xl w-full fade-in">
+      <div class="sm-head">
+        <div class="min-w-0">
+          <h3 data-tk="devices.modalTitle" id="devModalTitle" class="font-head text-lg">Devices &amp; sign-in</h3>
+          <p id="devModalName" class="text-xs text-ink/50 truncate" data-no-i18n></p>
+        </div>
+        <button id="devModalClose" type="button" class="sm-x" data-tk-attr="aria-label:common.close" aria-label="Close">×</button>
+      </div>
+      <div class="sm-scroll">
+        <div id="devModalLock" class="set-hint hidden"><span>🔒</span><span id="devModalLockText" class="flex-1 min-w-0"></span><button data-tk="devices.unlock" id="devModalUnlockBtn" type="button" class="set-hint-btn hidden">Unlock</button></div>
+        <section class="sm-sec">
+          <div class="sm-sec-head"><span data-tk="devices.title" class="sm-sec-title">Signed-in devices</span><button data-tk="common.refresh" id="devModalReload" type="button" class="sm-btn sm-small">Refresh</button></div>
+          <div id="devModalList" class="sm-list"></div>
+          <div class="flex flex-wrap gap-2 mt-3">
+            <button data-tk="devices.logoutEverywhere" id="devModalAllBtn" type="button" class="sm-btn">Sign out everywhere</button>
+          </div>
+          <p id="devModalStatus" class="text-xs text-ink/55 mt-2"></p>
+          <p data-tk="devices.hint" class="text-[11px] text-ink/45 mt-2 leading-snug">A signed-out device loses access immediately, no longer receives notifications and deletes the pinn. data on the device the next time it is opened.</p>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Error log (admins, main admin) – pb_hooks/errorlog.pb.js -->
+  <div id="errLogModal" class="hidden fixed inset-0 bg-ink/30 backdrop-blur-sm z-[400] grid place-items-center" role="dialog" aria-modal="true" aria-labelledby="errLogTitle">
+    <div class="sm-box el-box bg-paper rounded-2xl shadow-xl w-full fade-in">
+      <div class="sm-head">
+        <h3 data-tk="settings.system.errorLog" id="errLogTitle" class="font-head text-lg">Error log</h3>
+        <button id="errLogClose" type="button" class="sm-x" data-tk-attr="aria-label:common.close" aria-label="Close">×</button>
+      </div>
+      <div class="sm-scroll">
+        <p data-tk="errorLog.hint" class="text-[11px] text-ink/50 leading-snug mb-3">Errors from server tasks – calendar sync, push, waste calendar and sign-in. Identical messages are grouped; once it works again, “ok again” is shown. Entries are kept for 30 days.</p>
+        <div id="errLogFilter" class="el-filter"></div>
+        <div id="errLogList" class="sm-list"></div>
+        <div class="flex flex-wrap gap-2 mt-3">
+          <button data-tk="common.refresh" id="errLogReload" type="button" class="sm-btn sm-small">Refresh</button>
+          <button data-tk="errorLog.clearDone" id="errLogClearDone" type="button" class="sm-btn sm-small">Delete resolved</button>
+          <button data-tk="errorLog.clearAll" id="errLogClearAll" type="button" class="sm-btn sm-small">Delete all</button>
+        </div>
+        <p id="errLogStatus" class="text-xs text-ink/55 mt-2"></p>
+      </div>
+    </div>
+  </div>

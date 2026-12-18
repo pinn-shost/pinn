@@ -1,17 +1,17 @@
 // pb_hooks/delete_household_tasks.pb.js
 // Deletes ALL automatically generated household tasks (cleaning/tidying/taking out the bins).
 // Self-created tasks stay untouched.
-// NEW: tasks live in the PocketBase collection "aufgaben" (pinn-aufgaben.js), no longer in the
+// NEW: tasks live in the PocketBase collection "aufgaben" (pinn-tasks.js), no longer in the
 // Apple tasks calendar. The previous calendar variant is commented out below.
 
 routerAdd("POST", "/api/delete-household-tasks", (e) => {
     try {
-        const deletedCount = require(`${__hooks}/pinn-aufgaben.js`).deleteHouseholdTasks(e.auth.getString("familie"));
-        return e.json(200, { success: true, deletedCount: deletedCount });
+        const deletedCount = require(`${__hooks}/pinn-tasks.js`).deleteHouseholdTasks(e.auth.getString("family"));
+        return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { success: true, deletedCount: deletedCount }));
     } catch (err) {
-        return e.json(200, { error: err.message });
+        return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { error: err.message }));
     }
-}, $apis.requireAuth("benutzer"));
+}, $apis.requireAuth("profiles"));
 
 /* ===== COMMENTED OUT: previous variant via the Apple tasks calendar =====
 // pb_hooks/delete_household_tasks.pb.js

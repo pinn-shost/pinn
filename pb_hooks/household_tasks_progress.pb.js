@@ -6,8 +6,8 @@
 routerAdd("GET", "/api/household-tasks-progress", (e) => {
     try {
         const calendarSync = require(`${__hooks}/calendar-sync.js`);
-        return e.json(200, calendarSync.getHouseholdProgress());
+        return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, calendarSync.getHouseholdProgress()));
     } catch (err) {
-        return e.json(200, { active: false, label: "", total: 0, done: 0, error: err.message });
+        return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { active: false, label: "", total: 0, done: 0, error: err.message }));
     }
-}, $apis.requireAuth("benutzer"));
+}, $apis.requireAuth("profiles"));
