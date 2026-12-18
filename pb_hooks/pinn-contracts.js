@@ -71,6 +71,7 @@ function ensureSchema() {
             console.log("[Contracts] Collection \"familien\" is still missing - documents are set up at the next start.");
             return;
         }
+        const withFunds = !!findCol("funds");
         try {
             $app.save(new Collection({
                 type: "base",
@@ -84,17 +85,20 @@ function ensureSchema() {
                     { name: "size", type: "number" },
                     { name: "created_by", type: "text", max: 30 },
                     { name: "family", type: "relation", collectionId: fam.id, cascadeDelete: true, maxSelect: 1, minSelect: 0, required: false },
+                    // the rules below use "fund" - without it the collection could not be created
+                    { name: "fund", type: "text", max: 30 },
                     { name: "created", type: "autodate", onCreate: true, onUpdate: false },
                     { name: "updated", type: "autodate", onCreate: true, onUpdate: true },
                 ],
                 indexes: [
                     "CREATE INDEX `idx_finance_documents_reference` ON `" + DOCS + "` (`reference`)",
                 ],
-                listRule: DOC_READ_RULE,
-                viewRule: DOC_READ_RULE,
-                createRule: DOC_CREATE_RULE,
-                updateRule: DOC_UPDATE_RULE,
-                deleteRule: DOC_READ_RULE,
+                // fund rules only once "funds" exists (fresh installation: set at a later start)
+                listRule: withFunds ? DOC_READ_RULE : DOC_FALLBACK.listRule,
+                viewRule: withFunds ? DOC_READ_RULE : DOC_FALLBACK.viewRule,
+                createRule: withFunds ? DOC_CREATE_RULE : DOC_FALLBACK.createRule,
+                updateRule: withFunds ? DOC_UPDATE_RULE : DOC_FALLBACK.updateRule,
+                deleteRule: withFunds ? DOC_READ_RULE : DOC_FALLBACK.deleteRule,
             }));
             console.log("[Contracts] Collection \"" + DOCS + "\" created.");
         } catch (err) {

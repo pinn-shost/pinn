@@ -238,7 +238,12 @@ function renameInIndex(sql) {
     const table = own(RENAMED_COLLECTIONS, on[2]) || on[2];
     return on[1] + (text.indexOf("`" + on[2] + "`") >= 0 ? "`" + table + "`" : table) + on[3] + cols;
 }
+// New collections whose content may be dropped when the old one is renamed onto them (only log entries)
+const DISPOSABLE_TARGETS = ["error_log"];
 const RULE_NAMES = ["listRule", "viewRule", "createRule", "updateRule", "deleteRule", "authRule", "manageRule"];
+// Rules of a collection are Go string pointers: in the JS hooks typeof gives "object", not "string" (null = no rule).
+// Read them through ruleText(), otherwise the rules are skipped while the fields are renamed (2.0.0 sign-in bug).
+function ruleText(v) { return (v === null || v === undefined) ? "" : String(v); }
 function countIn(tx, name) {
     try { return tx.countRecords(name); } catch (e) { return -1; }
 }
@@ -256,8 +261,9 @@ function renameToEnglish() {
             let col = find(from);
             const target = find(to);
             if (col && target) {
-                // the new name exists already (e.g. created by a check of an earlier start): only an EMPTY one may go
-                if (countIn(tx, to) !== 0) throw new Error("both \"" + from + "\" and \"" + to + "\" contain data");
+                // the new name exists already (e.g. created by a check of an earlier start): only an EMPTY one may go.
+                // Exception: a new error log – a failed start writes its message there, the old log is kept instead.
+                if (DISPOSABLE_TARGETS.indexOf(to) < 0 && countIn(tx, to) !== 0) throw new Error("both \"" + from + "\" and \"" + to + "\" contain data");
                 tx.delete(target);
             }
             if (!col) col = target;
@@ -274,8 +280,8 @@ function renameToEnglish() {
                 changed = true;
             });
             RULE_NAMES.forEach(r => {
-                const v = col[r];
-                if (typeof v === "string" && v) {
+                const v = ruleText(col[r]);
+                if (v) {
                     const nv = renameInExpression(v);
                     if (nv !== v) { col[r] = nv; changed = true; }
                 }
@@ -293,8 +299,8 @@ function renameToEnglish() {
             if (!col || renamedTo.indexOf(col.name) >= 0 || String(col.name).charAt(0) === "_") return;
             let changed = false;
             RULE_NAMES.forEach(r => {
-                const v = col[r];
-                if (typeof v === "string" && v) {
+                const v = ruleText(col[r]);
+                if (v) {
                     const nv = renameInExpression(v, true);
                     if (nv !== v) { col[r] = nv; changed = true; }
                 }
@@ -368,7 +374,7 @@ function valuesPending() {
     let all = [];
     try { all = $app.findAllCollections(); } catch (e) { all = []; }
     all.forEach(c => {
-        if (c && RULE_NAMES.some(r => typeof c[r] === "string" && c[r] && renameRuleValues(c[r]) !== c[r])) out.push(c.name + " (rules)");
+        if (c && RULE_NAMES.some(r => { const v = ruleText(c[r]); return !!v && renameRuleValues(v) !== v; })) out.push(c.name + " (rules)");
     });
     return out;
 }
@@ -424,8 +430,8 @@ function renameValues() {
         all.forEach(c => {
             let changed = false;
             RULE_NAMES.forEach(r => {
-                const v = c[r];
-                if (typeof v !== "string" || !v) return;
+                const v = ruleText(c[r]);
+                if (!v) return;
                 const nv = renameRuleValues(v);
                 if (nv !== v) { c[r] = nv; changed = true; }
             });
