@@ -1,0 +1,166 @@
+{
+  "id": "lending",
+  "version": "2.0.0",
+  "minCore": "2.0.2",
+  "former": {
+    "id": "ausleihe"
+  },
+  "icon": "🤝",
+  "name": {
+    "de": "Ausleihe",
+    "en": "Lending",
+    "fr": "Prêts",
+    "es": "Préstamos",
+    "it": "Prestiti",
+    "pt": "Empréstimos",
+    "zh": "借还",
+    "ja": "貸し借り",
+    "ko": "대여",
+    "ru": "Одолженное",
+    "nl": "Uitleen",
+    "tr": "Ödünç",
+    "pl": "Pożyczki",
+    "uk": "Позичене",
+    "cs": "Půjčky",
+    "sv": "Utlåning",
+    "da": "Udlån",
+    "nb": "Utlån",
+    "fi": "Lainat",
+    "hu": "Kölcsönzés"
+  },
+  "text": {
+    "de": "Wer hat was von wem? Eigener Reiter unter Listen – mit Rückgabedatum, privaten Einträgen und Erinnerung per Push.",
+    "en": "Who has what from whom? Its own tab under Lists – with return date, private entries and push reminders.",
+    "fr": "Qui a quoi, de la part de qui ? Un onglet à part dans Listes – avec date de retour, entrées privées et rappels push.",
+    "es": "¿Quién tiene qué y de quién? Pestaña propia en Listas, con fecha de devolución, entradas privadas y avisos push.",
+    "it": "Chi ha cosa e da chi? Una scheda propria in Liste – con data di restituzione, voci private e promemoria push.",
+    "pt": "Quem tem o quê e de quem? Separador próprio em Listas – com data de devolução, entradas privadas e lembretes push.",
+    "zh": "谁借了谁的什么？在“清单”中有独立标签页——含归还日期、私人条目和推送提醒。",
+    "ja": "誰が誰から何を借りているか。「リスト」の専用タブ ― 返却日、非公開の項目、プッシュ通知つき。",
+    "ko": "누가 누구에게 무엇을 빌렸는지. ‘목록’의 전용 탭 – 반납일, 비공개 항목, 푸시 알림 포함.",
+    "ru": "Кто что у кого взял? Отдельная вкладка в «Списках» – с датой возврата, личными записями и push-напоминаниями.",
+    "nl": "Wie heeft wat van wie? Eigen tabblad onder Lijsten – met terugdatum, privé-items en push-herinneringen.",
+    "tr": "Kimde ne var, kimden? Listeler altında ayrı sekme – iade tarihi, özel kayıtlar ve anlık bildirimlerle.",
+    "pl": "Kto ma co od kogo? Osobna karta w Listach – z terminem zwrotu, prywatnymi wpisami i przypomnieniami push.",
+    "uk": "Хто що в кого взяв? Окрема вкладка в «Списках» – з датою повернення, приватними записами та push-нагадуваннями.",
+    "cs": "Kdo má co od koho? Vlastní karta v Seznamech – s datem vrácení, soukromými záznamy a push připomenutími.",
+    "sv": "Vem har vad av vem? Egen flik under Listor – med återlämningsdatum, privata poster och push-påminnelser.",
+    "da": "Hvem har hvad af hvem? Egen fane under Lister – med afleveringsdato, private poster og push-påmindelser.",
+    "nb": "Hvem har hva av hvem? Egen fane under Lister – med returdato, private oppføringer og push-påminnelser.",
+    "fi": "Kenellä on mitä keneltä? Oma välilehti Listoissa – palautuspäivä, yksityiset merkinnät ja push-muistutukset.",
+    "hu": "Kinél mi van kitől? Saját fül a Listákban – visszaadási dátummal, privát bejegyzésekkel és push-emlékeztetőkkel."
+  },
+  "client": {
+    "js": [
+      "js/lending.js"
+    ],
+    "i18n": [
+      "lending"
+    ],
+    "links": [
+      "loan",
+      "leihe"
+    ]
+  },
+  "data": {
+    "collections": [],
+    "areas": [
+      "loans"
+    ],
+    "localStorage": []
+  },
+  "files": [
+    {
+      "path": "pb_hooks/lending.pb.js",
+      "sha256": "ba070e358f71746e7540b01d7918526b60eea94c4547e7d7dd5c886be2ee7018"
+    },
+    {
+      "path": "pb_hooks/pinn-lending.js",
+      "sha256": "82d4d717453aebf99bdea03adf428b6df19abceece64730150610d4a9105223f"
+    },
+    {
+      "path": "pb_public/i18n/lending.cs.js",
+      "sha256": "5b35c4cb8406a8a8f5f25d18ebee4608a13dc1039ca556ca34a731c839abda0a"
+    },
+    {
+      "path": "pb_public/i18n/lending.da.js",
+      "sha256": "7d55f008ebd799e065983293fb71d1ba7ac48344967c46f1a552c615c7096bbe"
+    },
+    {
+      "path": "pb_public/i18n/lending.de.js",
+      "sha256": "5b9ca9ad75e6e5d58e803648cedeb01b310df9f87e13bafb4c73e4fb3d0d9953"
+    },
+    {
+      "path": "pb_public/i18n/lending.en.js",
+      "sha256": "cb796bc9d11f4ee30579a700b62cc5820118acf77277f97d1d678e8f2e45761a"
+    },
+    {
+      "path": "pb_public/i18n/lending.es.js",
+      "sha256": "fab8d82d1a09fc8290fe4ccee2f24ebfe51d01ee5b2b0bf1895a071a75d68cd1"
+    },
+    {
+      "path": "pb_public/i18n/lending.fi.js",
+      "sha256": "d92bdbf475d2c24fdf2dcb11ba843a162c86e0a67385a3b8be84650e470ea3dd"
+    },
+    {
+      "path": "pb_public/i18n/lending.fr.js",
+      "sha256": "2642cddc61b76d9ba2f88b758edc460c0b1517bbb1fe96899abad957030527b4"
+    },
+    {
+      "path": "pb_public/i18n/lending.hu.js",
+      "sha256": "504db85f61091dd3264e936d4baf775023729767185e2b2945493178ab3a4cba"
+    },
+    {
+      "path": "pb_public/i18n/lending.it.js",
+      "sha256": "0b299426d7582800d103b6effa6736381b79b3219cd95af48069ababfd79c6a9"
+    },
+    {
+      "path": "pb_public/i18n/lending.ja.js",
+      "sha256": "585f5ccfad62142f160eaf66442ccc4c18b435e7d8bf11d84d2505248a1ad8bb"
+    },
+    {
+      "path": "pb_public/i18n/lending.ko.js",
+      "sha256": "19a6d5ab9905edb644de4ceb12b34a72c7cffd33d6374f9f135efbaed815dd59"
+    },
+    {
+      "path": "pb_public/i18n/lending.nb.js",
+      "sha256": "64cb2c7f01d121053e5d4c726d07fecd6f57804ff2690ce76f56c31549bf9dc7"
+    },
+    {
+      "path": "pb_public/i18n/lending.nl.js",
+      "sha256": "201ec6a1ae02143ad753f93234b64c93d6aa60bd1394b74b0fe68ad08cfc80df"
+    },
+    {
+      "path": "pb_public/i18n/lending.pl.js",
+      "sha256": "ed7c5275b8b89d8a98a6cef4b380d35c4b0dd3cf03ee76c1dd92abf9c0199bf9"
+    },
+    {
+      "path": "pb_public/i18n/lending.pt.js",
+      "sha256": "2e96c64761945ee82dd376f7ad5646f8ffc4e379df63ece2931daa3e66b1ea2a"
+    },
+    {
+      "path": "pb_public/i18n/lending.ru.js",
+      "sha256": "5483b01cb5fb2ec45ed10614a446e547e81706fb683e2e7c9b3a3f1da0f12416"
+    },
+    {
+      "path": "pb_public/i18n/lending.sv.js",
+      "sha256": "8a6943a3643da95c062759be88eddf42dfb9056f8003d06f730552bf70845347"
+    },
+    {
+      "path": "pb_public/i18n/lending.tr.js",
+      "sha256": "8f5da7a6d9d34220509a3df27f0720e0d6ed7c9f90a371c5045cf25144646a93"
+    },
+    {
+      "path": "pb_public/i18n/lending.uk.js",
+      "sha256": "9277061e7f9e461ee86db36aba4f033a1e27d808bebed9278bc06f50b6d626f0"
+    },
+    {
+      "path": "pb_public/i18n/lending.zh.js",
+      "sha256": "bec4a439f685708497cfd3641d40e5c4230d148b24b42a650314c9bc1e590b72"
+    },
+    {
+      "path": "pb_public/js/lending.js",
+      "sha256": "01f547927d01593335f32b68c4fd44a643f9ee3b5dd496c6adbca024f620a8c8"
+    }
+  ]
+}

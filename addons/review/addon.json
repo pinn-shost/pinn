@@ -1,0 +1,166 @@
+{
+  "id": "review",
+  "version": "2.0.0",
+  "minCore": "2.0.2",
+  "former": {
+    "id": "rueckblick"
+  },
+  "icon": "🎁",
+  "name": {
+    "de": "Jahresrückblick",
+    "en": "Year in review",
+    "fr": "Bilan de l’année",
+    "es": "Resumen del año",
+    "it": "Riepilogo dell’anno",
+    "pt": "Retrospectiva do ano",
+    "zh": "年度回顾",
+    "ja": "年間ふりかえり",
+    "ko": "연말 돌아보기",
+    "ru": "Итоги года",
+    "nl": "Jaaroverzicht",
+    "tr": "Yıl özeti",
+    "pl": "Podsumowanie roku",
+    "uk": "Підсумки року",
+    "cs": "Ohlédnutí za rokem",
+    "sv": "Året i korthet",
+    "da": "Året der gik",
+    "nb": "Året som var",
+    "fi": "Vuoden kooste",
+    "hu": "Évértékelő"
+  },
+  "text": {
+    "de": "Ab dem 28. Dezember: Ausgaben und Einnahmen, gekochte Gerichte, Urlaube mit Pinnwand-Fotos, Termine, Aufgaben und Geburtstage des Jahres.",
+    "en": "From 28 December: expenses and income, meals cooked, trips with board photos, appointments, tasks and birthdays of the year.",
+    "fr": "À partir du 28 décembre : dépenses et revenus, plats cuisinés, voyages avec photos du tableau, rendez-vous, tâches et anniversaires de l’année.",
+    "es": "Desde el 28 de diciembre: gastos e ingresos, platos cocinados, viajes con fotos del tablón, citas, tareas y cumpleaños del año.",
+    "it": "Dal 28 dicembre: spese ed entrate, piatti cucinati, viaggi con le foto della bacheca, appuntamenti, attività e compleanni dell’anno.",
+    "pt": "A partir de 28 de dezembro: despesas e receitas, pratos cozinhados, viagens com fotos do mural, compromissos, tarefas e aniversários do ano.",
+    "zh": "12 月 28 日起：全年的支出与收入、做过的菜、带留言板照片的旅行、约会、任务和生日。",
+    "ja": "12月28日から：1年の支出と収入、作った料理、掲示板の写真付き旅行、予定、タスク、誕生日。",
+    "ko": "12월 28일부터: 한 해의 지출과 수입, 만든 요리, 게시판 사진이 있는 여행, 일정, 할 일, 생일.",
+    "ru": "С 28 декабря: расходы и доходы, приготовленные блюда, поездки с фото с доски, встречи, задачи и дни рождения за год.",
+    "nl": "Vanaf 28 december: uitgaven en inkomsten, gekookte gerechten, reizen met prikbordfoto's, afspraken, taken en verjaardagen van het jaar.",
+    "tr": "28 Aralık'tan itibaren: yılın harcamaları ve gelirleri, pişirilen yemekler, pano fotoğraflı geziler, randevular, görevler ve doğum günleri.",
+    "pl": "Od 28 grudnia: wydatki i przychody, ugotowane dania, wyjazdy ze zdjęciami z tablicy, terminy, zadania i urodziny z całego roku.",
+    "uk": "З 28 грудня: витрати й доходи, приготовані страви, подорожі з фото з дошки, зустрічі, завдання та дні народження за рік.",
+    "cs": "Od 28. prosince: výdaje a příjmy, uvařená jídla, výlety s fotkami z nástěnky, termíny, úkoly a narozeniny za celý rok.",
+    "sv": "Från 28 december: årets utgifter och inkomster, lagade rätter, resor med foton från anslagstavlan, möten, uppgifter och födelsedagar.",
+    "da": "Fra 28. december: årets udgifter og indtægter, lavede retter, rejser med fotos fra opslagstavlen, aftaler, opgaver og fødselsdage.",
+    "nb": "Fra 28. desember: årets utgifter og inntekter, lagde retter, reiser med bilder fra oppslagstavlen, avtaler, oppgaver og bursdager.",
+    "fi": "28. joulukuuta alkaen: vuoden menot ja tulot, valmistetut ruoat, matkat ilmoitustaulun kuvineen, tapaamiset, tehtävät ja syntymäpäivät.",
+    "hu": "December 28-tól: az év kiadásai és bevételei, főzött ételek, utazások üzenőfal-fotókkal, időpontok, feladatok és születésnapok."
+  },
+  "client": {
+    "css": [
+      "css/review.css"
+    ],
+    "js": [
+      "js/review.js"
+    ],
+    "i18n": [
+      "review"
+    ],
+    "links": []
+  },
+  "server": {
+    "module": "pinn-review.js"
+  },
+  "data": {
+    "collections": [],
+    "localStorage": []
+  },
+  "files": [
+    {
+      "path": "pb_hooks/pinn-review.js",
+      "sha256": "5b69c6dff1f65dd6c4d641cec196ac11f9485c15af284fdddae46c37127d8c9e"
+    },
+    {
+      "path": "pb_public/css/review.css",
+      "sha256": "e15e73d045d502821ef798b4792d48e9a99437fb02eb3411ad68214b4c963a5b"
+    },
+    {
+      "path": "pb_public/i18n/review.cs.js",
+      "sha256": "898cc2a29063df0475cc9c9888c5c3b78206ac391361caaa54d1bee660426b4e"
+    },
+    {
+      "path": "pb_public/i18n/review.da.js",
+      "sha256": "fe6db5ebf6d92e38449d6f395f7e3239b8fb4199d2d4af60f5dae2305c96d5b3"
+    },
+    {
+      "path": "pb_public/i18n/review.de.js",
+      "sha256": "a69bb06da8d856aa964d24934b6663663cc3319e6a754c35c4128df27e8994b5"
+    },
+    {
+      "path": "pb_public/i18n/review.en.js",
+      "sha256": "dab58ed0fffa4b970048832e060e043abc43f5fec8407bde3aec9112437c28aa"
+    },
+    {
+      "path": "pb_public/i18n/review.es.js",
+      "sha256": "e840145dc8d8e6518cd8a29df530af0f3ede8fcf7b1008256f44f4e7c0d7c404"
+    },
+    {
+      "path": "pb_public/i18n/review.fi.js",
+      "sha256": "19f37f00d05c20cea1f4840f4a6ece28bd846217d719e8d63dcd023266c2999f"
+    },
+    {
+      "path": "pb_public/i18n/review.fr.js",
+      "sha256": "c607d46c0d6a6ff8f57595a67c0eb3379121eba271cddb859bea1316a1cca1d3"
+    },
+    {
+      "path": "pb_public/i18n/review.hu.js",
+      "sha256": "f13051769a80f17259529c540cd788c46b4940159fbb58930429123e24223e3b"
+    },
+    {
+      "path": "pb_public/i18n/review.it.js",
+      "sha256": "39021e58f42d75fdef11fd9c8ba2d4106561102c16dd2929efb50de984575de3"
+    },
+    {
+      "path": "pb_public/i18n/review.ja.js",
+      "sha256": "fc538c4dab852ac25a4de0f538396e52e17fdec8049eac0d115a4471b151d9a1"
+    },
+    {
+      "path": "pb_public/i18n/review.ko.js",
+      "sha256": "d56d86757c661fb7832bbac41be91ed3020812887d83c4e5a741fc338f85b481"
+    },
+    {
+      "path": "pb_public/i18n/review.nb.js",
+      "sha256": "4eaca04eb3aa6891d3f4abee4ff8e8f01c7a67b7fd051284c2c1e2691d09fb7f"
+    },
+    {
+      "path": "pb_public/i18n/review.nl.js",
+      "sha256": "0b6c5267ee813c8a6c247f5b686bed7b5ba880e09986b21d9b2a84831287da05"
+    },
+    {
+      "path": "pb_public/i18n/review.pl.js",
+      "sha256": "32ea219c5a327f5fe7894b76174031ae83d4ecbf08ed8311d98ca464e43d3321"
+    },
+    {
+      "path": "pb_public/i18n/review.pt.js",
+      "sha256": "846e5f9c22c6a95bd415b5ef728d5819bbdc7cd1deef7d0c1d3426ef4d5a2f2e"
+    },
+    {
+      "path": "pb_public/i18n/review.ru.js",
+      "sha256": "5e5103537374361a4b0211bb3ed44e82805a93aca32469586baf6645be018551"
+    },
+    {
+      "path": "pb_public/i18n/review.sv.js",
+      "sha256": "ba648e802d48280a51cef833ed3b0dd2b5e284a9de24209948ed59dd9a0b6307"
+    },
+    {
+      "path": "pb_public/i18n/review.tr.js",
+      "sha256": "8c077a057bdb1d846c2dc241b2f80dc6e9cf00217dbf7d77f6215befa76cb799"
+    },
+    {
+      "path": "pb_public/i18n/review.uk.js",
+      "sha256": "9e11c9eecacf98e87d44dfc7b6c134399193fb8f8349d434ec534c855bb1d859"
+    },
+    {
+      "path": "pb_public/i18n/review.zh.js",
+      "sha256": "a85012d8892279cce3fde2654738af69f28ed94846196af041c25a7c0d833c9f"
+    },
+    {
+      "path": "pb_public/js/review.js",
+      "sha256": "d90472fcda75cbd75498c8658a8b4a3cc246110b59e57b5bafc8a010426f7837"
+    }
+  ]
+}

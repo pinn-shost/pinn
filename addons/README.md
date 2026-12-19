@@ -12,13 +12,13 @@ The add-ons in this folder are real, working examples – read them side by side
 |---|---|
 | [`pinnwand`](pinnwand/) | own page, overview tile, server hooks with an own collection, bell entries, data area |
 | [`chat`](chat/) | own page, menu badge, services for the core (`share.open`), server module the core asks |
-| [`rueckblick`](rueckblick/) | no page of its own – an extra page of the outlook (`outlook`) |
+| [`review`](review/) | no page of its own – an extra page of the outlook (`outlook`) |
 | [`sprache`](sprache/) | a card in the settings, server routes |
 | [`schule`](schule/), [`haustiere`](haustiere/) | a tab inside a page of the core (`family.pane.<tab>`), shortcut with a quick window, crons |
 | [`fahrzeuge`](fahrzeuge/) | own page with a menu position (`before`), "continue where you left off", services the core asks (`vehicles.*`) |
 | [`ortung`](ortung/) | a tab of the family page plus parts of other core pages (family tile, profiles, bell), banners at the top, server module the core asks (`sosExtras`) |
-| [`ausleihe`](ausleihe/) | an own tab on the Lists page (`lists.tabs`), search, a cron with push reminders |
-| [`abstimmung`](abstimmung/) | a button inside a page of the core (`data-addon-only`, `calendar.rendered`), a route the app calls after saving |
+| [`lending`](lending/) | an own tab on the Lists page (`lists.tabs`), search, a cron with push reminders |
+| [`polls`](polls/) | a button inside a page of the core (`data-addon-only`, `calendar.rendered`), a route the app calls after saving |
 | [`kinder`](kinder/) | a full-screen page with its own popups (template in the script), a section of a core popup (`data-addon-only`), services the core asks (`kids.*`) while the core keeps the data – and a safe fallback of the core while the add-on is off or still loading |
 | [`gesundheit`](gesundheit/) | the content of a tab of a core page while the core keeps its own fallback there (`family.pane.gesundheit`), shortcuts with a number under the icon and an own quick window (`badge`, `sheet`, `sheetWire`), a service a core feature asks (`health.travelMeds`), own collection + cron |
 | [`zuhause`](zuhause/) | a former core page as an add-on: own page at the old menu position (`before: "haus"`), the data stays in the core, services for core pages (`house.*`), a card on a core page (`data-addon-only`), shortcut with a quick window, search, task actions |
@@ -56,7 +56,7 @@ addons/<id>/
 {
   "id": "garten",
   "version": "1.0.0",
-  "minCore": "1.174.0",
+  "minCore": "2.0.2",
   "icon": "🌱",
   "name": { "de": "Garten", "en": "Garden", "…": "all 20 languages" },
   "text": { "de": "Beete, Gießplan und Ernte.", "en": "Beds, watering plan and harvest.", "…": "all 20 languages" },
@@ -64,22 +64,27 @@ addons/<id>/
     "css": ["css/garten.css"],
     "js": ["js/garten.js"],
     "i18n": ["garten"],
-    "view": { "id": "garten", "section": "gartenSection", "icon": "🌱", "after": "haus", "guests": false, "kids": true },
+    "view": { "id": "garden", "section": "gardenSection", "icon": "🌱", "after": "home", "guests": false, "kids": true },
     "links": ["garten"]
   },
   "server": { "module": "pinn-garten.js" },
   "data": { "collections": ["garten_fotos"], "areas": [], "localStorage": ["pinn.garten."] },
-  "requires": { "zuhause": "1.0.0" },
+  "requires": { "home": "2.0.0" },
   "permissions": ["tasks", "push"],
   "files": []
 }
 ```
 
 - `minCore`: the oldest pinn. version it runs on. The 20 languages are `de en fr es it pt zh ja ko ru nl tr pl uk cs sv da nb fi hu`.
+- `former` (since pinn. 2.0.2): what the add-on was called before – `{ "id": "<former ID>", "collections": [["<former name>", "<new name>",
+  { "<former field>": "<new field>" }]] }`. pinn. replaces an add-on installed under the former ID by this one on its own (switched on or off
+  as before) and renames those collections with their fields, rules and indexes before the new hooks start. Only needed when an add-on gets
+  a new ID or new collection names; the add-ons of this repository got English IDs in pinn. 2.0 this way (`abstimmung` → `polls` …).
 - `client.js` / `client.css`: loaded in this order after the app has started; `client.i18n`: text files loaded **before** the scripts.
 - `client.view` (only if it has a page): `section` = id of the page container pinn. creates for you; since 1.188.0 `calendar: true` = the page is the calendar of pinn. (every view of it) and `view.show(bar)` draws into the bar above it instead of an own page (example `dienstplan`); `after` / `before` = position in the menu
-  (an id of a page of pinn., e.g. `uebersicht`, `termine`, `rezepte`, `einkauf`, `aufgaben`, `finanzen`, `dokumente`, `familie`; since 1.179.0
-  `before` also finds the menu entry of another add-on and `"haus"` = the end of the menu, where Home stood before it became an add-on);
+  (an id of a page of pinn., e.g. `overview`, `calendar`, `recipes`, `lists`, `tasks`, `finance`, `documents`, `family`; the former German IDs
+  are still understood; `before` also finds the menu entry of another add-on and `"home"` = the end of the menu, where Home stood before it
+  became an add-on);
   `guests` / `kids` = may guest accounts / child profiles open it.
   `icon` = the emoji of the menu entry. Since 1.181.0 the menu bar at the bottom and its "More" grid show menus as line symbols only, so
   the emoji must have one in `pb_public/js/symbole*.js` (`SYM_MAP`) – `check-addons.js` reports an emoji without one.
@@ -204,8 +209,8 @@ Places of pinn. that several add-ons may fill at the same time (pinn. asks all o
 | `sos.below(where)` → html, `sos.belowWire(box, where)` | own content right below the SOS button (`where`: `"family"` = Family → Location or Overview, `"shortcut"` = quick window of the shortcut "SOS") – e.g. emergency numbers from the contacts. Keep it short: it is an emergency. |
 | `sos.data(body)`, `sos.applied()`, `sos.poll()` → `"open"`/`"active"`/`""` | the SOS query of pinn. (`/api/pinn/ortung/sos`) carries more data for add-ons; ask for faster polling while you need it |
 | `view.changed(view)` | a page of pinn. was opened |
-| `lists.tabs()` → `[{ id, icon, label(), intro(), newLabel(), count(), render(el), create() }]` | own tabs on the Lists page next to Packing, Gifts … (since 1.176.0): `count` = number on the tab, `render(el)` draws the tab, `create` = button "+ New". Example: `ausleihe` |
-| `calendar.rendered()` | the calendar was drawn again (since 1.176.0) – e.g. to update a number on an own button. Example: `abstimmung` |
+| `lists.tabs()` → `[{ id, icon, label(), intro(), newLabel(), count(), render(el), create() }]` | own tabs on the Lists page next to Packing, Gifts … (since 1.176.0): `count` = number on the tab, `render(el)` draws the tab, `create` = button "+ New". Example: `lending` |
+| `calendar.rendered()` | the calendar was drawn again (since 1.176.0) – e.g. to update a number on an own button. Example: `polls` |
 | `calendar.events()` → `[event]` | own entries in the calendar (since 1.188.0, interface 8): `{ id, date, time, endTime, title, description, pinnHoliday: 'addon', pinnColor, pinnBadge }` – read only, the assignment line in `description` puts them into the lane of a person. Example: `dienstplan` |
 | `calendar.hide()` → `function(event)` | return `true` for events of the calendar your add-on shows itself (e.g. copies it wrote into a calendar) (since 1.188.0) |
 | `calendar.layers()` → `[{ id, icon, label(), on(), toggle() }]` | a round button next to the view button of the calendar that switches your entries on and off (since 1.188.0); after `toggle` pinn. builds the events again |
@@ -285,12 +290,13 @@ routerAdd("GET", "/api/pinn/garten/beete", (e) => {
 - After **every** change of a file of the add-on:
 
 ```sh
-node .github/scripts/check-addons.js --write   # file list with SHA-256 checksums in addon.json + addons/katalog.json
+node .github/scripts/check-addons.js --write   # file list with SHA-256 checksums in addon.json + addons/catalog.json
 node .github/scripts/check-all.js              # all checks (the same as GitHub Actions "Checks")
 ```
 
 `check-addons.js` checks the manifest, the 20 languages of name and text, the allowed paths, the checksums, `node --check` of every script,
-that every text key you use exists, and the catalogue.
+that every text key you use exists, and the catalogue (`addons/catalog.json`; `addons/katalog.json` is the frozen catalogue of pinn. versions
+before 2.0.2 and is never written again).
 
 ## 7. Compatibility ledger
 
@@ -309,7 +315,7 @@ script – see [`fahrzeuge/COMPATIBILITY.md`](fahrzeuge/COMPATIBILITY.md) for a 
   version x.y" in the card switches back (and keeps the replaced one, so you can switch again). An add-on that came from GitHub stays
   connected: a newer release on GitHub replaces the ZIP version as usual. A new add-on from a ZIP is private.
 - By hand: copy the files of your add-on (same paths) into a test installation of pinn., put `addon.json` there as
-  `pb_hooks/erweiterungen/<id>.json` with `"privat": true` and restart PocketBase. The card "Add-ons" then shows it as "private" and you can
+  `pb_hooks/addons/<id>.json` with `"private": true` and restart PocketBase. The card "Add-ons" then shows it as "private" and you can
   switch it on and off. Private add-ons are never in the catalogue and are not updated from GitHub.
 - Test with the add-on on and off, as admin, guest and child profile, on the phone and the PC, and in at least one other language.
 
@@ -339,7 +345,8 @@ Beispiel ist).
 Dateinamen klein, App-Dateien ohne Bindestrich, nie Wörter, die Werbeblocker sperren (`ad`, `push`, `track`, `analytics` …). Hook-Dateien mit
 Punkt: `garten.pb.js`.
 
-**2. Manifest** – siehe Beispiel oben: `id`, `version`, `minCore` (älteste passende pinn.-Version), `icon`, `name` und `text` in allen 20 Sprachen,
+**2. Manifest** – siehe Beispiel oben: `id`, `version`, `minCore` (älteste passende pinn.-Version), `former` (seit pinn. 2.0.2: frühere ID und
+umbenannte Sammlungen – pinn. ersetzt ein unter der früheren ID installiertes Add-on selbst und benennt die Sammlungen um), `icon`, `name` und `text` in allen 20 Sprachen,
 `client` (Skripte, Styles, Texte, eigene Seite mit Position im Menü `after`/`before`, Gäste/Kinder, Links), `server.module`, `data` (Sammlungen,
 Datenbereiche, Browser-Speicher – für „Daten löschen“, immer mit Sicherung). `files` füllt das Prüfskript. Seit 1.181.0 braucht eine eigene Seite ein Symbol
 (`client.view.icon`), für das pinn. ein Linien-Symbol hat (`SYM_MAP` in `pb_public/js/symbole*.js`) – die Menüleiste unten zeigt nur Symbole.
@@ -351,7 +358,7 @@ des Add-ons beim Namen auf, sondern fragt das Add-on an den passenden Stellen; j
 Stellen, die mehrere Add-ons zugleich füllen dürfen (seit 1.175.0, `pinnAddon.callAll`): `sos.below(where)` / `sos.belowWire(box, where)` = eigener
 Inhalt direkt unter dem SOS-Knopf (z. B. Notfallnummern aus den Kontakten; `where`: `"family"` oder `"shortcut"`), `sos.data` / `sos.applied` /
 `sos.poll` = Daten der SOS-Abfrage, `view.changed(view)` = eine Seite wurde geöffnet; seit 1.176.0 `lists.tabs()` = eigene Reiter in den Listen
-(Beispiel `ausleihe`) und `calendar.rendered()` = der Kalender wurde neu gezeichnet (Beispiel `abstimmung`).
+(Beispiel `lending`) und `calendar.rendered()` = der Kalender wurde neu gezeichnet (Beispiel `polls`).
 Seit 1.188.0 (Schnittstelle 8): `client.view.calendar: true` = die Seite des Add-ons ist der Kalender von pinn. mit allen Ansichten, `view.show(bar)` zeichnet
 nur die Leiste darüber; `calendar.events()` = eigene Einträge im Kalender (nur lesen, mit Zuweisungszeile in der Spur der Person), `calendar.hide()` =
 Funktion, die Termine ausblendet, die das Add-on selbst zeigt, `calendar.layers()` = runder Knopf neben dem Ansicht-Knopf (Beispiel `dienstplan`).
@@ -411,7 +418,7 @@ Request für die Schnittstelle vorschlagen. Kommentare auf Englisch. Nach **jede
 **8. Ausprobieren** – seit 1.192.0 am einfachsten unter Einstellungen → Add-ons → „Privates Add-on hochladen (ZIP)“ (Ordner `addons/<id>/` zippen;
 der Server prüft wie bei einem Download und überschreibt nie Dateien von pinn. oder anderen Add-ons). Seit 1.192.1 aktualisiert oder repariert
 derselbe Knopf auch installierte Add-ons: pinn. vergleicht vorher und zeigt, was sich ändert; die vorherige Version bleibt als Sicherung („Zurück zu
-Version …“), Add-ons von GitHub bleiben mit GitHub verbunden, Daten werden nie angefasst. Von Hand: Dateien in eine Test-Installation kopieren, `addon.json` als `pb_hooks/erweiterungen/<id>.json` mit `"privat": true` ablegen,
+Version …“), Add-ons von GitHub bleiben mit GitHub verbunden, Daten werden nie angefasst. Von Hand: Dateien in eine Test-Installation kopieren, `addon.json` als `pb_hooks/addons/<id>.json` mit `"private": true` ablegen,
 PocketBase neu starten: die Karte „Add-ons“ zeigt es als „privat“. Ein- und ausgeschaltet testen, als Admin, Gast und Kinderprofil, am Handy und
 am PC, in mindestens einer weiteren Sprache.
 

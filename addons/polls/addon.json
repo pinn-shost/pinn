@@ -1,0 +1,166 @@
+{
+  "id": "polls",
+  "version": "2.0.0",
+  "minCore": "2.0.2",
+  "former": {
+    "id": "abstimmung"
+  },
+  "icon": "📊",
+  "name": {
+    "de": "Terminabstimmung",
+    "en": "Date polls",
+    "fr": "Sondages de date",
+    "es": "Votaciones de fecha",
+    "it": "Sondaggi data",
+    "pt": "Votações de data",
+    "zh": "日期投票",
+    "ja": "日程の投票",
+    "ko": "날짜 투표",
+    "ru": "Голосование за дату",
+    "nl": "Datumstemmingen",
+    "tr": "Tarih oylaması",
+    "pl": "Głosowanie nad terminem",
+    "uk": "Голосування за дату",
+    "cs": "Hlasování o termínu",
+    "sv": "Datumomröstning",
+    "da": "Datoafstemning",
+    "nb": "Datoavstemning",
+    "fi": "Päivämääräkysely",
+    "hu": "Időpont-szavazás"
+  },
+  "text": {
+    "de": "Termine vorschlagen, jedes Profil antwortet mit Ja, Nein oder Vielleicht – der beste Termin kommt mit einem Tipp in den Kalender. Im Fenster „+ Termin“ über den Regler „Terminabstimmung“, Push bei neuen Abstimmungen.",
+    "en": "Suggest dates, every profile answers Yes, No or Maybe – the best date goes into the calendar with one tap. In the window \"+ Event\" via the switch \"Date poll\", push for new polls.",
+    "fr": "Proposez des dates, chaque profil répond Oui, Non ou Peut-être – la meilleure date rejoint l’agenda d’un geste. Dans la fenêtre « + Rendez-vous » via le sélecteur « Sondage de date », notification pour chaque nouveau sondage.",
+    "es": "Propón fechas, cada perfil responde Sí, No o Quizá: la mejor fecha pasa al calendario con un toque. En la ventana «+ Evento» con el selector «Votación de fecha», aviso push con cada votación nueva.",
+    "it": "Proponi delle date, ogni profilo risponde Sì, No o Forse – la data migliore entra nel calendario con un tocco. Nella finestra «+ Evento» con il selettore «Sondaggio data», notifica push per ogni nuovo sondaggio.",
+    "pt": "Proponha datas, cada perfil responde Sim, Não ou Talvez – a melhor data vai para o calendário com um toque. Na janela “+ Compromisso” pelo seletor “Votação de data”, aviso push para cada nova votação.",
+    "zh": "提出候选日期，每个成员回答“可以”、“不行”或“也许”——一键把最佳日期放进日历。在“+ 日程”窗口中通过“日期投票”切换，新投票时推送提醒。",
+    "ja": "候補日を出して、各プロフィールが「はい」「いいえ」「たぶん」で回答 ― 一番良い日をワンタップでカレンダーへ。「+ 予定」ウィンドウの「日程の投票」切り替えから、新しい投票はプッシュ通知。",
+    "ko": "날짜를 제안하면 각 프로필이 예, 아니요, 어쩌면으로 답하고 – 가장 좋은 날짜는 한 번에 캘린더로. ‘+ 일정’ 창의 ‘날짜 투표’ 전환에서, 새 투표는 푸시 알림.",
+    "ru": "Предлагайте даты, каждый профиль отвечает «Да», «Нет» или «Может быть» – лучшая дата одним нажатием попадает в календарь. В окне «+ Событие» через переключатель «Голосование за дату», push о новом голосовании.",
+    "nl": "Stel data voor, elk profiel antwoordt Ja, Nee of Misschien – de beste datum gaat met één tik in de agenda. In het venster “+ Afspraak” via de schakelaar “Datumstemming”, push bij een nieuwe stemming.",
+    "tr": "Tarih öner, her profil Evet, Hayır veya Belki ile yanıtlar – en iyi tarih tek dokunuşla takvime girer. “+ Etkinlik” penceresinde “Tarih oylaması” anahtarıyla, yeni oylamada anlık bildirim.",
+    "pl": "Proponuj terminy, każdy profil odpowiada Tak, Nie lub Może – najlepszy termin jednym dotknięciem trafia do kalendarza. W oknie „+ Wydarzenie” przełącznikiem „Głosowanie nad terminem”, push przy nowym głosowaniu.",
+    "uk": "Пропонуйте дати, кожен профіль відповідає «Так», «Ні» або «Можливо» – найкраща дата одним дотиком потрапляє в календар. У вікні «+ Подія» через перемикач «Голосування за дату», push про нове голосування.",
+    "cs": "Navrhněte termíny, každý profil odpoví Ano, Ne nebo Možná – nejlepší termín jedním klepnutím do kalendáře. V okně „+ Událost“ přepínačem „Hlasování o termínu“, push při novém hlasování.",
+    "sv": "Föreslå datum, varje profil svarar Ja, Nej eller Kanske – det bästa datumet hamnar i kalendern med ett tryck. I fönstret ”+ Händelse” via reglaget ”Datumomröstning”, push vid ny omröstning.",
+    "da": "Foreslå datoer, hver profil svarer Ja, Nej eller Måske – den bedste dato kommer i kalenderen med ét tryk. I vinduet »+ Begivenhed« via vælgeren »Datoafstemning«, push ved ny afstemning.",
+    "nb": "Foreslå datoer, hver profil svarer Ja, Nei eller Kanskje – den beste datoen havner i kalenderen med ett trykk. I vinduet «+ Avtale» via bryteren «Datoavstemning», push ved ny avstemning.",
+    "fi": "Ehdota päiviä, jokainen profiili vastaa Kyllä, Ei tai Ehkä – paras päivä kalenteriin yhdellä napautuksella. Ikkunassa ”+ Tapahtuma” valitsimella ”Päivämääräkysely”, push uudesta kyselystä.",
+    "hu": "Javasolj időpontokat, minden profil Igen, Nem vagy Talán választ ad – a legjobb időpont egy koppintással a naptárba kerül. A „+ Esemény” ablakban az „Időpont-szavazás” kapcsolóval, push új szavazásnál."
+  },
+  "client": {
+    "js": [
+      "js/polls.js"
+    ],
+    "i18n": [
+      "polls"
+    ],
+    "links": [
+      "poll",
+      "abstimmung"
+    ]
+  },
+  "data": {
+    "collections": [],
+    "areas": [
+      "polls"
+    ],
+    "localStorage": []
+  },
+  "files": [
+    {
+      "path": "pb_hooks/pinn-polls.js",
+      "sha256": "7e2390bb4b4453b1d939d0923c4b7bdea3d3a2b69c5a3b08c3d7635c4f40c82e"
+    },
+    {
+      "path": "pb_hooks/polls.pb.js",
+      "sha256": "21d4fff8f38a7fc9cf8beade9c04f5d148a38e17e2801cab0676e0c67e14dc5c"
+    },
+    {
+      "path": "pb_public/i18n/polls.cs.js",
+      "sha256": "b222a3d111bfedcd417d40fc0cf249084d20ac0f157c5fa15daa8cade5636030"
+    },
+    {
+      "path": "pb_public/i18n/polls.da.js",
+      "sha256": "95393048d07ada6983de3916ad721e999316a53191f5655204dea05e07f04764"
+    },
+    {
+      "path": "pb_public/i18n/polls.de.js",
+      "sha256": "30414c75263563ccdbd0d5ce4f092bb5ca02d82642522fb7fdafd5d187fb1180"
+    },
+    {
+      "path": "pb_public/i18n/polls.en.js",
+      "sha256": "f865bf8cd40f0896531350feb1de9fc31bf1e3d22c8c2f55c74d22f9338ee4a0"
+    },
+    {
+      "path": "pb_public/i18n/polls.es.js",
+      "sha256": "7489a610e650a6f6afbeade3a6b3cc361229a2ca44a8b388acdf427c7d00d03c"
+    },
+    {
+      "path": "pb_public/i18n/polls.fi.js",
+      "sha256": "dbe48d323a455cac3562db796f2cf37cb0f2e904d6a66bae163c1d132c7aa4a1"
+    },
+    {
+      "path": "pb_public/i18n/polls.fr.js",
+      "sha256": "757b5a1bbbfbd8da46937f30b7b1c2e0eecf07296091c3dd6ba22efcd57a9f22"
+    },
+    {
+      "path": "pb_public/i18n/polls.hu.js",
+      "sha256": "bc343326121af62ea67f998068665a23ac69b5fa7f5b356c8ee26176af4c8940"
+    },
+    {
+      "path": "pb_public/i18n/polls.it.js",
+      "sha256": "65f46bf0d7a768ad0ca374a8c46442fd5b92bcfda805117a1261de2fe65814eb"
+    },
+    {
+      "path": "pb_public/i18n/polls.ja.js",
+      "sha256": "aa1fd329f41d90378a70afc1825889c41c6f4a30ef7e55c4a2a569832bd3adc3"
+    },
+    {
+      "path": "pb_public/i18n/polls.ko.js",
+      "sha256": "cea3c9cb0308a841fd4dbe6fe1956d67e40c2ccd106400e37f2f90d09c58d25b"
+    },
+    {
+      "path": "pb_public/i18n/polls.nb.js",
+      "sha256": "36e40431ade2c94a5f5803fc11264db2e4f1928581203f93a094705382258c3c"
+    },
+    {
+      "path": "pb_public/i18n/polls.nl.js",
+      "sha256": "11167b588c2cf6fd3955d94817c2d2187890fb15f94c41c6b01fdb1261be74d4"
+    },
+    {
+      "path": "pb_public/i18n/polls.pl.js",
+      "sha256": "79155001728ced21182e349b4ebee5969971e435811cf21ed7c4149d0d56ce57"
+    },
+    {
+      "path": "pb_public/i18n/polls.pt.js",
+      "sha256": "1998696459accbc5b9f8002e0ef478c5f86b2a2a40c26d8cee1ac89d8d0d780c"
+    },
+    {
+      "path": "pb_public/i18n/polls.ru.js",
+      "sha256": "1432c9df9e07d686bb5bd3f38b9eada742f00d81c42e7d6ae3c2a08261b03d4c"
+    },
+    {
+      "path": "pb_public/i18n/polls.sv.js",
+      "sha256": "082b752500738d47542a236cc3c25b17215e00b35c4ed4fb7e16b0233c82710f"
+    },
+    {
+      "path": "pb_public/i18n/polls.tr.js",
+      "sha256": "cdb2dce5852e80a968d9e48bd44b9a1d93469e450ac7a993b71f2c84957480ae"
+    },
+    {
+      "path": "pb_public/i18n/polls.uk.js",
+      "sha256": "091ca20a91ae71327d451222f54e8f05ac6b66eb80e642608e05ead2bbd75eab"
+    },
+    {
+      "path": "pb_public/i18n/polls.zh.js",
+      "sha256": "828df4a2a102c67e2fb2073dbf68b6eb26e3000c4d1ecdd93c0feb26afac6b7c"
+    },
+    {
+      "path": "pb_public/js/polls.js",
+      "sha256": "30d41d3e92027d2b887baddff1ed789da4e0df2199ec4c30b124c48075bda5bf"
+    }
+  ]
+}
