@@ -300,6 +300,8 @@ window.PINN_I18N && window.PINN_I18N.keys("nb", {
   "addon.offTitle": "Slå av «{name}»",
   "addon.old": "Eldre versjon som fortsatt laster seg selv. Oppdater den slik at avslåing virker sikkert.",
   "addon.oldLocal": "Eldre versjon som fortsatt laster seg selv. Installer den nye versjonen med sitt eget installasjonsskript.",
+  "addon.notAdapted": "Laget for pinn. før 2.0 – deler av det fungerer kanskje ikke. Det erstattes av den nye versjonen så snart den finnes.",
+  "addon.notAdaptedLocal": "Laget for pinn. før 2.0 – deler av det fungerer kanskje ikke. Be utvikleren om en versjon for pinn. 2.0.",
   "addon.onConfirm": "Slå på",
   "addon.onTitle": "Slå på «{name}»?",
   "addon.perm.calendar": "Lese kalenderen og legge til avtaler",

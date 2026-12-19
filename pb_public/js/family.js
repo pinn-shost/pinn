@@ -47,7 +47,7 @@ function famIsPet(m) { try { return lsIsPet(m); } catch (e) { return false; } }
 function famCanEdit() { return !isCurrentUserGuest() && !childLockActive(); }
 // AI (Gemini) switched on? Used by the add-ons "School & daycare" (photo of a timetable / letter) and Health (photo of a pack)
 function skKiOn() { return !!(typeof recipeKiStatus !== 'undefined' && recipeKiStatus && recipeKiStatus.aktiv); }
-// Location (add-on "ortung", since 1.175.0): only with the add-on and not for guest accounts
+// Location (add-on "location", since 1.175.0): only with the add-on and not for guest accounts
 function famLocationAllowed() { return !isCurrentUserGuest() && typeof paHas === 'function' && paHas('location.devices'); }
 function famNow() { return Date.now() + famSkew; }
 function famMyMemberId() { const m = currentMember(); return m ? m.id : ''; }
@@ -96,7 +96,7 @@ function famCopyFallback(text, done) {
   ta.remove();
 }
 
-/* ---------- Location (add-on "ortung" since 1.175.0) ----------
+/* ---------- Location (add-on "location" since 1.175.0) ----------
    The core asks the add-on only through its services; without it they return nothing. famStartPolling, famStopPolling,
    famRefreshLive and famHomePoint keep their names: other parts of pinn. and the published add-on "Pets" call them. */
 function famStartPolling() { if (typeof paCall === 'function') paCall('location.startPolling'); }
@@ -376,18 +376,18 @@ function famCreateMap(host, opts) {
 function renderFamily() {
   const pane = document.getElementById('famPane');
   if (!pane) return;
-  if ((famTab === 'schule' || famTab === 'tiere' || famTab === 'ortung') && !famAddonTab(famTab)) famTab = 'overview';
+  if ((famTab === 'school' || famTab === 'pets' || famTab === 'location') && !famAddonTab(famTab)) famTab = 'overview';
   if (famDetailId && !memberById(famDetailId)) famDetailId = null;
   document.querySelectorAll('.fam-tab-btn').forEach(b => {
     b.classList.toggle('active', !famDetailId && b.dataset.famtab === famTab);
-    if (b.dataset.famtab === 'ortung') b.classList.toggle('hidden', !famLocationAllowed());
+    if (b.dataset.famtab === 'location') b.classList.toggle('hidden', !famLocationAllowed());
     // "Health" with the add-on, "Emergency" without it (emergency numbers and emergency passes stay in pinn., since 1.178.0)
-    if (b.dataset.famtab === 'gesundheit') {
+    if (b.dataset.famtab === 'health') {
       const key = famHealthOn() ? 'gh.title' : 'family.emergency';
       if (b.dataset.tk !== key) { b.dataset.tk = key; b.textContent = tk(key); }
     }
   });
-  const inLocation = famTab === 'ortung' && !famDetailId;
+  const inLocation = famTab === 'location' && !famDetailId;
   const placesBtn = document.getElementById('famPlacesBtn');
   const setupBtn = document.getElementById('famSetupBtn');
   if (placesBtn) placesBtn.classList.toggle('hidden', !inLocation || !famLocationAllowed() || !famCanEdit());
@@ -397,7 +397,7 @@ function renderFamily() {
   const subLock = (sub) => typeof mlsSubLocked === 'function' && mlsSubLocked('family', sub);
   if (famDetailId) {
     const m = memberById(famDetailId);
-    if (famDetailMode === 'pass' && subLock('gesundheit')) pane.innerHTML = mlsLockedPaneHtml('family', 'gesundheit');
+    if (famDetailMode === 'pass' && subLock('health')) pane.innerHTML = mlsLockedPaneHtml('family', 'health');
     else pane.innerHTML = famDetailMode === 'pass' ? famDetailHtml(m) : famProfileHtml(m);
   } else if (famTab !== 'overview' && subLock(famTab)) {
     pane.innerHTML = mlsLockedPaneHtml('family', famTab);
@@ -405,12 +405,12 @@ function renderFamily() {
     // School & daycare, Pets (add-ons since 1.173.0), Location (since 1.175.0): the add-on draws the tab and wires it itself
     pane.innerHTML = paCall('family.pane.' + famTab) || '';
     paCall('family.shown.' + famTab);
-  } else if (famTab === 'gesundheit') {
-    // Health (since 1.149.0, add-on "gesundheit" since 1.178.0) – without the add-on the tab shows what it was before 1.149:
+  } else if (famTab === 'health') {
+    // Health (since 1.149.0, add-on "health" since 1.178.0) – without the add-on the tab shows what it was before 1.149:
     // emergency numbers, the emergency pass of every person and the emergency passes of the pets
     if (famHealthOn()) {
-      pane.innerHTML = paCall('family.pane.gesundheit') || '';
-      paCall('family.shown.gesundheit');
+      pane.innerHTML = paCall('family.pane.health') || '';
+      paCall('family.shown.health');
     } else {
       pane.innerHTML = famEmergencyPaneHtml();
     }
@@ -791,7 +791,7 @@ function sosBelowWire(root, where) {
 }
 // Family → Overview without the add-on "Location": the SOS button in a card of its own
 function famSosCardHtml() {
-  if (paHas('family.pane.ortung') || !sosEnabled()) return '';
+  if (paHas('family.pane.location') || !sosEnabled()) return '';
   return `<div class="fam-card">
     <div class="fz-h">🆘 ${tk('sos.callForHelp')}</div>
     <p class="text-xs text-ink/55 mb-2">${tk('shortcut.sheet.sosHint')}</p>
@@ -1208,18 +1208,20 @@ function sosStart() {
      The emergency pass itself opens directly from the SOS popup, the "Emergency" tab and the map.
    - Locations are only polled continuously on "Overview", "Location" and in the profile.
    ========================================================== */
-var famTab = 'overview';      // 'overview' | 'schule' | 'tiere' | 'ortung' | 'gesundheit' (until 1.148: 'notfall')
+var famTab = 'overview';      // 'overview' | 'school' | 'pets' | 'location' | 'health' (until 2.0.2 'schule', 'tiere', 'ortung', 'gesundheit'; until 1.148 'notfall')
 var famDetailMode = 'profile';   // 'profile' | 'pass'
 var famPassFrom = '';           // 'profile' = back to the profile, otherwise to the list
-function famPollWanted() { return !!famDetailId || famTab === 'overview' || famTab === 'ortung' || (famTab === 'tiere' && paCall('pets.wantsPolling') === true); }
-// Tab of an add-on (since 1.173.0): 'schule', 'tiere' and 'ortung' (since 1.175.0) only while their add-on is switched on
+function famPollWanted() { return !!famDetailId || famTab === 'overview' || famTab === 'location' || (famTab === 'pets' && paCall('pets.wantsPolling') === true); }
+// Tab of an add-on (since 1.173.0): 'school', 'pets' and 'location' (since 1.175.0) only while their add-on is switched on
+// (the providers "family.pane.<tab>" – js/extensions.js also finds them under the former tab names of add-ons not adapted to 2.0.2)
 // (the location also not for guest accounts)
 function famAddonTab(tab) {
-  if (tab === 'ortung') return famLocationAllowed() && paHas('family.pane.ortung');
-  return (tab === 'schule' || tab === 'tiere') && paHas('family.pane.' + tab);
+  tab = PINN_VOCAB.value('famTab', String(tab || ''));
+  if (tab === 'location') return famLocationAllowed() && paHas('family.pane.location');
+  return (tab === 'school' || tab === 'pets') && paHas('family.pane.' + tab);
 }
 // Health is an add-on since 1.178.0: the tab "gesundheit" stays (it holds the emergency passes), its content comes from the add-on
-function famHealthOn() { return paHas('family.pane.gesundheit'); }
+function famHealthOn() { return paHas('family.pane.health'); }
 // Tab "Emergency" without the add-on "Health": emergency numbers, every person with their emergency pass, the pets' emergency passes
 function famEmergencyPaneHtml() {
   const n = regionEmergencyCall();
@@ -1246,13 +1248,13 @@ function famEmergencyPaneHtml() {
     <p class="text-[11px] text-ink/40 text-center">${tk('family.emergencyCardsAvailableOffline')}</p>`;
 }
 function famSetTab(tab) {
-  if (tab === 'notfall') tab = 'gesundheit'; // old name of the tab (links, notes)
+  tab = PINN_VOCAB.value('famTab', String(tab || '')); // former names of the tabs (links, notes, add-ons not adapted to 2.0.2; until 1.148 'notfall')
   if (tab === 'uebersicht') tab = 'overview'; // name of the tab until 2.0.0 (add-ons not adapted yet)
-  famTab = ['overview', 'gesundheit'].includes(tab) || famAddonTab(tab) ? tab : 'overview';
+  famTab = ['overview', 'health'].includes(tab) || famAddonTab(tab) ? tab : 'overview';
   famDetailId = null;
   paCall('health.reset');
   paCall('pets.reset');
-  if (famTab === 'ortung') paCall('location.resetView');
+  if (famTab === 'location') paCall('location.resetView');
   renderFamily();
   if (famPollWanted()) famStartPolling(); else famStopPolling();
   const sc = document.getElementById('famScroll');
@@ -1275,7 +1277,7 @@ function famHomeHtml() {
     ? `<div id="famGrid" class="fam-grid"></div>`
     : `<div class="fam-card text-center py-6"><div class="text-4xl mb-2">${PINN_I18N.famIcon()}</div><div class="font-head text-lg mb-1">${tk('family.noFamilyMembersYet')}</div><p class="text-sm text-ink/50">${tk('family.adminCreatesMembersUnder')}</p></div>`;
   return `${grid}
-    ${(typeof mlsSubLocked === 'function' && mlsSubLocked('family', 'schule', true)) || !paHas('school.todayCard') ? '' : (paCall('school.todayCard') || '')}
+    ${(typeof mlsSubLocked === 'function' && mlsSubLocked('family', 'school', true)) || !paHas('school.todayCard') ? '' : (paCall('school.todayCard') || '')}
     ${famQuickCardsHtml()}
     ${famSosCardHtml()}
     ${members.length ? ('<p class="text-[11px] text-ink/40 text-center">' + tk('family.tapPersonOpenTheir') + '</p>') : ''}`;
@@ -1284,14 +1286,14 @@ function famQuickCardsHtml() {
   const people = members.filter(m => !famIsPet(m));
   const cards = [];
   const health = famHealthOn();
-  cards.push(`<button type="button" class="fam-quick" data-famtabgo="gesundheit">
+  cards.push(`<button type="button" class="fam-quick" data-famtabgo="health">
       <span class="fam-quick-ic">🩺</span>
       <span class="fam-quick-t">${tk(health ? 'gh.title' : 'family.emergency')}</span>
       <span class="fam-quick-s">${tk(health ? 'gh.quickSub' : 'family.emergencyQuickSub')}</span>
     </button>`);
-  if (famAddonTab('ortung')) cards.push(paCall('location.quickCard') || '');
+  if (famAddonTab('location')) cards.push(paCall('location.quickCard') || '');
   if (paHas('school.profiles') && !(paCall('school.profiles') || []).length && people.length) {
-    cards.push(`<button type="button" class="fam-quick" data-famtabgo="schule">
+    cards.push(`<button type="button" class="fam-quick" data-famtabgo="school">
       <span class="fam-quick-ic">🎒</span>
       <span class="fam-quick-t">${tk('family.schoolDaycare')}</span>
       <span class="fam-quick-s">${tk('family.timetableParentLettersClosure')}</span>
@@ -1334,8 +1336,8 @@ function famProfileHtml(m) {
       </div>
     </div>
     <div id="famDetailLoc">${famDetailLocHtml(m)}</div>
-    ${typeof mlsSubLocked === 'function' && mlsSubLocked('family', 'schule', true) ? '' : school}
-    ${typeof mlsSubLocked === 'function' && mlsSubLocked('family', 'gesundheit', true) ? famPassLockedHtml() : famPassSummaryHtml(m)}`;
+    ${typeof mlsSubLocked === 'function' && mlsSubLocked('family', 'school', true) ? '' : school}
+    ${typeof mlsSubLocked === 'function' && mlsSubLocked('family', 'health', true) ? famPassLockedHtml() : famPassSummaryHtml(m)}`;
 }
 // Health locked (js/menulock.js, since 1.168.0): only a row that leads to the lock card of the emergency pass
 function famPassLockedHtml() {

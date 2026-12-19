@@ -300,6 +300,8 @@ window.PINN_I18N && window.PINN_I18N.keys("en", {
   "addon.offTitle": "Switch off “{name}”",
   "addon.old": "Older version that still loads itself. Please update it so switching it off works reliably.",
   "addon.oldLocal": "Older version that still loads itself. Please install the new version with its own install script.",
+  "addon.notAdapted": "Made for pinn. before 2.0 – parts of it may not work. It is replaced by its new version as soon as there is one.",
+  "addon.notAdaptedLocal": "Made for pinn. before 2.0 – parts of it may not work. Ask its developer for a version for pinn. 2.0.",
   "addon.onConfirm": "Switch on",
   "addon.onTitle": "Switch on “{name}”?",
   "addon.perm.calendar": "Read the calendar and add appointments",

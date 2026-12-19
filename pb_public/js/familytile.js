@@ -49,7 +49,7 @@ function ofsBirthday(m) {
   const age = next.getFullYear() - Number(mm[1]);
   return { diff, today: diff === 0, age: age > 0 && age < 130 ? age : null };
 }
-// kids' page (add-on "kinder" since 1.177.0): only while the add-on is there
+// kids' page (add-on "kids" since 1.177.0): only while the add-on is there
 function ofsKidProgress(m) {
   if (kidPageAddonTakes(m.id)) return null;   // a baby does no tasks: no "0/5", no ring
   if (!kidPageAvailable(m)) return null;
@@ -250,7 +250,7 @@ function ofsSheetHtml(m) {
 
   // Birthday
   if (st.bday && st.bday.today) {
-    const canNote = !isMe && isViewAllowed('pinnwand') && ofsCanAdd() && typeof paHas === 'function' && paHas('board.compose');
+    const canNote = !isMe && isViewAllowed('board') && ofsCanAdd() && typeof paHas === 'function' && paHas('board.compose');
     out.push(`<div class="ofs-bday">
       <span class="ofs-bday-ic">🎂</span>
       <div class="min-w-0 flex-1">
@@ -335,7 +335,7 @@ function ofsSheetHtml(m) {
   // map, "Where are you?", way home (add-on "Location": [key, icon, label])
   if (famLocationAllowed()) (paCall('location.sheetActs', m, st, isMe) || []).forEach(a => { if (Array.isArray(a) && a[0]) act(a[0], a[1], a[2]); });
   if (!pet && ofsCanAdd() && isViewAllowed('tasks')) act('task', '✅', tk('search.type.task'));
-  if (!pet && ofsCanAdd() && isViewAllowed('pinnwand') && typeof paHas === 'function' && paHas('board.compose')) {
+  if (!pet && ofsCanAdd() && isViewAllowed('board') && typeof paHas === 'function' && paHas('board.compose')) {
     act('note', '📝', tk('search.note.note'));
     if (!isMe) act('thanks', '💛', tk('famTile.thanks'));
   }
@@ -414,7 +414,7 @@ function ofsWire(body) {
     else if (k === 'note' || k === 'thanks' || k === 'congratulate') {
       ofsClose();
       const preset = k === 'congratulate' ? tk('famTile.happyBirthday') + ' 🎂🎉' : '';
-      // the board is the add-on "pinnwand" (since 1.172.0): it opens its editor for this member
+      // the board is the add-on "board" (since 1.172.0): it opens its editor for this member
       if (paCall('board.compose', k === 'thanks' ? 'kudos' : 'note', preset, [id], k === 'congratulate' ? { color: 'rosa' } : null)) armModalSnapshot('pinboardEditModal');
     }
     else if (k === 'replay') { ofsClose(); bdayShow(m, ofsBirthday(m)); }

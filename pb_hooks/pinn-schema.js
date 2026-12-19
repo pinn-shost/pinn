@@ -810,6 +810,10 @@ const MIGRATIONS = [
     { version: 9, name: "English index names", up: englishIndexNames },
     // 2.0.0 (stage F3a): English page, tile and shortcut IDs in the personal design and the settings area (pinn-vocab.js)
     { version: 10, name: "English page IDs", up: englishViews },
+    // 2.0.2 (stage G): English IDs of the add-ons – their pages (board, vehicles, shifts, home), the tiles and shortcuts that kept
+    // an ID of the core ("pinnwand" → "board.board", "zettel" → "board.note" …) and the prefix "<add-on>.<id>" of the others,
+    // in the personal design, the settings area and the links of the bell (same rewrite as step 10, the tables of pinn-vocab.js grew)
+    { version: 11, name: "English add-on IDs", up: englishViews },
 ];
 
 function latest() {

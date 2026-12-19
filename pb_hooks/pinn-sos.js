@@ -8,7 +8,7 @@
 //    of the own phone ("Traccar Client"), whichever is more useful.
 //  - The add-on "Location" (pinn-ortung.js) reports distress calls from "Traccar Client" and from GPS trackers with an SOS button
 //    (trigger), supplies the current location of the person while an SOS is running (sosLivePos) and adds the ways home and the
-//    shops nearby to the same query (sosExtras). The core asks it only through pinn-addons.js serverModule("ortung").
+//    shops nearby to the same query (sosExtras). The core asks it only through pinn-addons.js serverModule("location").
 //  - Push to all profiles of the family (except guest accounts), feedback to the person themselves; tag "sos-<ID>", link /?sos=<ID>.
 //    The German texts are translated per profile by pinn-pushtext.js (fixed patterns - do not change them).
 //  - Against duplicate alarms: lock per family, the same report (same time stamp of the position) triggers nothing new,
@@ -62,7 +62,7 @@ function posNew(p) {
 }
 // The add-on "Location" (if installed and switched on): positions of the devices, ways home, shops
 function locationAddon() {
-    try { return require(`${__hooks}/pinn-addons.js`).serverModule("ortung"); } catch (e) { return null; }
+    try { return require(`${__hooks}/pinn-addons.js`).serverModule("location"); } catch (e) { return null; }
 }
 function ext(name) {
     const m = locationAddon();

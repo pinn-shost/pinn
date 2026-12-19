@@ -2,7 +2,7 @@
    Part of the app code that used to be a single block in index.html. Classic script, no build step:
    it is loaded right after the inline script of index.html and before the other files in js/
    (the load order is listed at the bottom of index.html and in pinn-setup.sh).
-   Contents: the dashboard configuration of this device (LS_DASHBOARD, readDashboardConfig, isDashboardDevice, isDashboardSession …), guest and child lock rules (GUEST_ and CHILD_ lists, isCurrentUserGuest, memberKidsOnly, kidsOnlyActive, childLockActive, childLockTaskVisible, isViewAllowed, the delete and edit guards incl. the stylesheet), wrapEditorsForChildLock (runs at DOMContentLoaded, after all files in js/ – it wraps the edit dialogs of the core; since 1.177.0 the routine editor of the add-on "kinder" checks the child lock itself), firstAllowedView, roleLabel, canBeDashboardDevice, dashboardTimeoutMinutes and returnToDashboard. */
+   Contents: the dashboard configuration of this device (LS_DASHBOARD, readDashboardConfig, isDashboardDevice, isDashboardSession …), guest and child lock rules (GUEST_ and CHILD_ lists, isCurrentUserGuest, memberKidsOnly, kidsOnlyActive, childLockActive, childLockTaskVisible, isViewAllowed, the delete and edit guards incl. the stylesheet), wrapEditorsForChildLock (runs at DOMContentLoaded, after all files in js/ – it wraps the edit dialogs of the core; since 1.177.0 the routine editor of the add-on "kids" checks the child lock itself), firstAllowedView, roleLabel, canBeDashboardDevice, dashboardTimeoutMinutes and returnToDashboard. */
 
 /* ==========================================================
    Family dashboard (iPad): profile selection with optional PIN
@@ -28,11 +28,11 @@ const SS_DASH_ACTIVE = 'pinn.dashSession';  // profile was opened via the dashbo
 const SS_DASH_FOREIGN = 'pinn.dashForeign'; // password login of a profile from ANOTHER family on this dashboard device (normal session)
 const SS_DASH_KID = 'pinn.dashKid';         // kid profile: member whose kids' page is open
 const DASH_DEFAULT_TIMEOUT = 5;             // minutes without interaction until the profile selection
-const GUEST_BLOCKED_VIEWS = ['finance', 'documents', 'haus', 'settings']; // always locked for guests (settings: only "Logged in as", see settingsFullAccess)
+const GUEST_BLOCKED_VIEWS = ['finance', 'documents', 'home', 'settings']; // always locked for guests (settings: only "Logged in as", see settingsFullAccess)
 // menus an admin can additionally hide for guests (without the always locked ones)
 const GUEST_SELECTABLE_VIEWS = ['overview', 'calendar', 'tasks', 'recipes', 'pantry', 'lists', 'family'];
 // child lock (per family member): these menus are locked, deleting is not possible
-const CHILD_BLOCKED_VIEWS = ['finance', 'documents', 'haus'];
+const CHILD_BLOCKED_VIEWS = ['finance', 'documents', 'home'];
 // Most recently built overview: was the calendar hidden in it for the guest? (null = not built yet)
 let lastOverviewCalendarHidden = null;
 

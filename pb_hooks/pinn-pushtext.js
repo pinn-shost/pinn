@@ -697,8 +697,8 @@ const DE_GROUPS = [
         [/^Ausgleich: (.+)$/, "push.settle.title", { text: "<1>" }],
         [/^([\s\S]+) wurde für dich eingetragen\.$/, "push.settle.recorded", { what: "{1}" }],
     ] },
-    // --- Lending list (pinn-ausleihe.js): several things in one message are joined with " · " ---
-    { tag: /^ausleihe-/, rules: [
+    // --- Lending list (add-on "lending", pinn-lending.js; tag "ausleihe-" until 2.0.2): several things in one message are joined with " · " ---
+    { tag: /^loan-/, rules: [
         [/^Ausleihe$/, "push.loan.title", {}],
         [/^Morgen zurückgeben: „(.+)“ an (.+)$/, "push.loan.borrowTomorrow", { thing: "<1>", name: "<2>" }],
         [/^Heute zurückgeben: „(.+)“ an (.+)$/, "push.loan.borrowToday", { thing: "<1>", name: "<2>" }],
@@ -706,8 +706,9 @@ const DE_GROUPS = [
         [/^Heute fällig: (.+) gibt „(.+)“ zurück$/, "push.loan.lendToday", { name: "<1>", thing: "<2>" }],
         [/^(.+) hat „(.+)“ noch nicht zurückgegeben$/, "push.loan.lendOverdue", { name: "<1>", thing: "<2>" }],
     ] },
-    // --- Date polls in the calendar (pinn-abstimmung.js); date and time of the decided date are translated piece by piece ---
-    { tag: /^abstimmung-/, rules: [
+    // --- Date polls in the calendar (add-on "polls", pinn-polls.js; tag "abstimmung-" until 2.0.2); date and time of the decided date
+    //     are translated piece by piece ---
+    { tag: /^poll-/, rules: [
         [/^Terminabstimmung: (.+)$/, "push.poll.newTitle", { title: "<1>" }],
         [/^(.+) hat eine Terminabstimmung gestartet – bitte antworte\.$/, "push.poll.newText", { name: "<1>" }],
         [/^Alle haben geantwortet: (.+)$/, "push.poll.completeTitle", { title: "<1>" }],

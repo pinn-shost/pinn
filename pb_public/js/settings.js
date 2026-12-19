@@ -94,7 +94,7 @@ function renderSettings() {
   document.getElementById('defaultViewScopeSelectMobile').value = defaultViewScopeMobile;
 
   renderShoppingSettings();
-  paCall('security.settingsAccess'); // Security: family admins only (add-on "sicherheit" since 1.180.0; the card stays hidden without it)
+  paCall('security.settingsAccess'); // Security: family admins only (add-on "security" since 1.180.0; the card stays hidden without it)
   if (typeof mlsRenderCardAccess === 'function') mlsRenderCardAccess(); // Lock menus: not for guests / dashboard (js/menulock.js)
   if (typeof nbRenderSettings === 'function') nbRenderSettings(); // Menu bar at the bottom: not for guests (js/menubar.js, since 1.181.0)
   if (typeof srRenderSettings === 'function') srRenderSettings(); // Streaks & medals (js/streaks.js, since 1.186.0)

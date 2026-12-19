@@ -11,14 +11,15 @@ if [ -f "$K" ]; then
   fi
 fi
 # Add-ons (since 1.171.0): the files of installed add-ons live in the image only until the container is replaced. pinn. keeps a copy
-# of them on the data volume (/pb_data/pinn_erweiterungen/dateien/<add-on>/pb_hooks|pb_public/…) - put them back before the start.
-A=/pb_data/pinn_erweiterungen/dateien
-if [ -d "$A" ]; then
+# of them on the data volume (/pb_data/pinn_addons/files/<add-on>/pb_hooks|pb_public/…; until 2.0.2 /pb_data/pinn_erweiterungen/dateien,
+# taken over by pinn. at its next start) - put them back before the start.
+for A in /pb_data/pinn_erweiterungen/dateien /pb_data/pinn_addons/files; do
+  [ -d "$A" ] || continue
   for d in "$A"/*/; do
     [ -d "$d" ] || continue
-    case "$(basename "$d")" in _alt) continue ;; esac
+    case "$(basename "$d")" in _alt|_old|_vorher|_previous) continue ;; esac
     [ -d "${d}pb_hooks" ] && cp -R "${d}pb_hooks/." /pb_hooks/ 2>/dev/null
     [ -d "${d}pb_public" ] && cp -R "${d}pb_public/." /pb_public/ 2>/dev/null
   done
-fi
+done
 exec pocketbase serve --http=0.0.0.0:80 --dir=/pb_data --publicDir=/pb_public --hooksDir=/pb_hooks --hooksWatch=false

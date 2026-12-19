@@ -301,6 +301,8 @@ window.PINN_I18N && window.PINN_I18N.keys("cs", {
   "addon.offTitle": "Vypnout „{name}“",
   "addon.old": "Starší verze, která se ještě načítá sama. Aktualizujte ji, aby vypnutí spolehlivě fungovalo.",
   "addon.oldLocal": "Starší verze, která se ještě načítá sama. Nainstalujte novou verzi jejím vlastním instalačním skriptem.",
+  "addon.notAdapted": "Vytvořeno pro pinn. před verzí 2.0 – některé části nemusí fungovat. Jakmile bude k dispozici nová verze, nahradí ho.",
+  "addon.notAdaptedLocal": "Vytvořeno pro pinn. před verzí 2.0 – některé části nemusí fungovat. Požádejte jeho vývojáře o verzi pro pinn. 2.0.",
   "addon.onConfirm": "Zapnout",
   "addon.onTitle": "Zapnout „{name}“?",
   "addon.perm.calendar": "Číst kalendář a přidávat události",

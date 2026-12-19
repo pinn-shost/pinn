@@ -58,7 +58,7 @@ async function fetchWeather() {
         days: (Array.isArray(data.days) ? data.days : []).map(d => ({ ...d, date: String(d.date) })),
         past: (Array.isArray(data.past) ? data.past : []).map(d => ({ date: String(d.date), mm: d.mm, max: d.max, min: d.min })),
       };
-      paCall('house.weatherChanged'); // add-on "zuhause" (since 1.179.0): garden tips and the overview of the home use the weather
+      paCall('house.weatherChanged'); // add-on "home" (since 1.179.0): garden tips and the overview of the home use the weather
       try { localStorage.setItem(LS_WEATHER_DAILY, JSON.stringify(weatherDaily)); } catch (e) { /* full */ }
       weatherNoLocation = false;
     }

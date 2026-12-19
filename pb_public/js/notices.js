@@ -302,7 +302,7 @@ const NT_LOCK_KEYS = {
   'meal': 'recipes', 'recipe': 'recipes', 'task': 'tasks', 'task-done': 'tasks', 'event': 'calendar', 'pantry': 'pantry',
   'emergency-pass': ['family', 'family:gesundheit'],
   'expense': ['finance', 'finance:expenses'], 'settlement': ['finance', 'finance:expenses'], 'contract': ['finance', 'finance:contracts'],
-  'vehicle': 'fahrzeuge', 'vehicle-log': 'fahrzeuge', 'document': 'documents',
+  'vehicle': 'vehicles', 'vehicle-log': 'vehicles', 'document': 'documents',
 };
 function ntActAllowed(a) {
   if (NT_LOCK_KEYS[a.kind] && typeof mlsHidden === 'function' && mlsHidden(NT_LOCK_KEYS[a.kind])) return false;
@@ -330,7 +330,7 @@ function ntActAllowed(a) {
     case 'expense': case 'settlement': case 'contract':
       return !isCurrentUserGuest() && isViewAllowed('finance');
     case 'vehicle': case 'vehicle-log':
-      return !isCurrentUserGuest() && (isViewAllowed('fahrzeuge') || isViewAllowed('finance'));
+      return !isCurrentUserGuest() && (isViewAllowed('vehicles') || isViewAllowed('finance'));
     case 'document': return !isCurrentUserGuest() && isViewAllowed('documents');
     // types that add-ons record (e.g. "pinnwand" of the add-on board, since 1.172.0) - hidden while the add-on is off
     default: return typeof paBellAllowed === 'function' && paBellAllowed(a);
@@ -616,7 +616,7 @@ function ntActText(a) {
       return { ico: '💸', main: ntK('bell.act.settlement', { name: nm, amount: `<b>${escapeHtml(ntEuro(first.b))}</b>` }), sub: escapeHtml(ntFundName(a)), extra: ntFundBalanceHtml(a.target) };
     }
     case 'vehicle-log': {
-      const v = first.f ? paCall('vehicles.get', first.f) : null; // add-on "fahrzeuge" (since 1.174.0)
+      const v = first.f ? paCall('vehicles.get', first.f) : null; // add-on "vehicles" (since 1.174.0)
       return {
         ico: '⛽',
         main: n === 1 ? ntK('bell.act.vehicleLog', { name: nm, title: q(first.t), amount: `<b>${escapeHtml(ntEuro(first.b))}</b>` }) : ntK('bell.act.vehicleLogN', { name: nm, n }),
@@ -751,7 +751,7 @@ function ntOpenLink(url) {
         const x = finServerList.find(e => e.id === id) || expenses.find(e => e.id === id);
         ntSwitchFund((x && x.kasse) || g('fund'));
         const log = paCall('vehicles.logById', id);
-        if (log && isViewAllowed('fahrzeuge')) { paCall('vehicles.open', log.vehicle); return; }
+        if (log && isViewAllowed('vehicles')) { paCall('vehicles.open', log.vehicle); return; }
         setView('finance');
         finSetTab('expenses');
         const y = expenses.find(e => e.id === id);
@@ -763,8 +763,8 @@ function ntOpenLink(url) {
     if (g('vehicle')) {
       if (isCurrentUserGuest()) return true;
       ntSwitchFund(g('fund'));
-      // the add-on "fahrzeuge" opens the vehicle itself (client.links, also right after the start); without it: the bookings
-      if (typeof paEntry === 'function' && paEntry('fahrzeuge')) return true;
+      // the add-on "vehicles" opens the vehicle itself (client.links, also right after the start); without it: the bookings
+      if (typeof paEntry === 'function' && paEntry('vehicles')) return true;
       if (isViewAllowed('finance')) setView('finance');
       return true;
     }

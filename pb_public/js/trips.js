@@ -27,7 +27,7 @@ function tripCalendarEvents() {
       out.push({
         id: 'pinn-trip-' + l.id + '-' + d, date: d, time: '', endTime: null, title, memberId: null, location: where,
         description: hcFmtDate(l.trip.from) + ' – ' + hcFmtDate(to), fullDayFiller: false, pinnHref: '', pinnCalName: '',
-        isRecurring: false, pinnHoliday: 'urlaub', pinnTripList: l.id,
+        isRecurring: false, pinnHoliday: 'trip', pinnTripList: l.id,
       });
       d = addDaysToDateStr(d, 1);
     }

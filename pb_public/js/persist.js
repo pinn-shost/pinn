@@ -89,7 +89,7 @@ function applyFamilyData(data) {
   pantryCategories = (Array.isArray(data.pantryCategories) && data.pantryCategories.length) ? data.pantryCategories.filter(x => x && x.id) : PANTRY_DEFAULT_CATEGORIES.map(c => ({ ...c }));
   pantryLocations = (Array.isArray(data.pantryLocations) && data.pantryLocations.length) ? data.pantryLocations.filter(x => x && x.id) : PANTRY_DEFAULT_LOCATIONS.map(c => ({ ...c }));
   pantrySettings = normalizePantrySettings(data.pantrySettings);
-  // board (add-on "pinnwand" since 1.172.0): the notes stay in the family data - the add-on brings them into shape, without it they stay as they are
+  // board (add-on "board" since 1.172.0): the notes stay in the family data - the add-on brings them into shape, without it they stay as they are
   pinboard = Array.isArray(data.pinboard) ? data.pinboard.filter(n => n && typeof n.id === 'string' && n.id) : [];
   if (typeof paHas === 'function' && paHas('board.normalize')) { const nb = paCall('board.normalize', pinboard); if (Array.isArray(nb)) pinboard = nb; }
   familyLists = normalizeFamilyLists(data.familyLists);

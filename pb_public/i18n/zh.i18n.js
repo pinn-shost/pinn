@@ -298,6 +298,8 @@ window.PINN_I18N && window.PINN_I18N.keys("zh", {
   "addon.offTitle": "关闭“{name}”",
   "addon.old": "旧版本仍会自行加载。请更新，以便可靠地关闭它。",
   "addon.oldLocal": "旧版本仍会自行加载。请使用其自带的安装脚本安装新版本。",
+  "addon.notAdapted": "为 2.0 之前的 pinn. 制作——部分功能可能无法使用。一旦有新版本就会被替换。",
+  "addon.notAdaptedLocal": "为 2.0 之前的 pinn. 制作——部分功能可能无法使用。请向其开发者索取适用于 pinn. 2.0 的版本。",
   "addon.onConfirm": "开启",
   "addon.onTitle": "开启“{name}”？",
   "addon.perm.calendar": "读取日历并添加日程",

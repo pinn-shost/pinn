@@ -19,11 +19,12 @@ const RESUME_SCROLL_DELAY_MS = 700;            // after scrollRecipeDetailToTop(
 // Address parameters that open a place themselves (push messages, widgets, notices, returns from a login).
 // Only these stop the restore – other leftovers in the address do not.
 // English since 2.0.0 (stage F2b; js/vocab.js keeps the former name of a start link as well). gesundheit, haustier,
-// leihe, abstimmung are parameters of add-ons.
+// loan, poll (until 2.0.2 leihe, abstimmung) are parameters of add-ons; the parameters of all add-ons count as well
+// (paLinkParams below).
 const RESUME_URL_TARGETS = ['page', 'sos', 'wayHome', 'notices', 'list', 'fund', 'contract', 'document',
   'family', 'system', 'stars', 'google', 'packingList', 'whereAreYou', 'gesundheit', 'birthday', 'haustier', 'trip',
   'weather', 'outlook', 'expense', 'vehicle', 'member', 'task', 'event', 'recipe', 'meals', 'pantry', 'lists',
-  'shopping', 'account', 'leihe', 'abstimmung'];
+  'shopping', 'account', 'loan', 'poll', 'leihe', 'abstimmung'];
 
 function resumeOnDashboard() {
   try { return isDashboardDevice(); } catch (e) { return false; }
@@ -107,7 +108,7 @@ function resumeSnapshot() {
   try {
     if (currentView === 'lists') s.lists = { tab: listsTab, detail: listsDetailId || '', shop: currentShoppingListId || '' };
   } catch (e) { /* lists not loaded */ }
-  // page of an add-on: its own details (provider "resume.<view>", e.g. the add-on "fahrzeuge" since 1.174.0)
+  // page of an add-on: its own details (provider "resume.<view>", e.g. the add-on "vehicles" since 1.174.0)
   try { if (typeof paViewInfo === 'function' && paViewInfo(currentView)) { const x = paCall('resume.' + currentView); if (x && typeof x === 'object') s.addon = x; } } catch (e) { /* add-on not loaded */ }
   return s;
 }
@@ -184,17 +185,18 @@ function resumeRestore() {
   try { if (['calendar', 'recipes', 'tasks'].includes(mobileTab)) mobileOverviewTab = mobileTab; } catch (e) { /* ignore */ }
   try {
     if (view === 'lists' && s.lists) {
-      if (lsTypes().some(t => t.id === s.lists.tab)) listsTab = s.lists.tab;
+      const tab = PINN_VOCAB.value('listType', String(s.lists.tab || '')); // "leihe" until 2.0.2
+      if (lsTypes().some(t => t.id === tab)) listsTab = tab;
       // tab of an add-on that is not there yet (it loads after the start): taken once it registered (js/lists.js lsAddonTabsChanged)
-      else if (/^[a-z]{2,20}$/.test(String(s.lists.tab || ''))) lsPendingTab = s.lists.tab;
+      else if (/^[a-z]{2,20}$/.test(tab)) lsPendingTab = tab;
       listsDetailId = s.lists.detail && lsGetList(s.lists.detail) ? s.lists.detail : null;
       currentShoppingListId = s.lists.shop && getShoppingList(s.lists.shop) ? s.lists.shop : null;
     }
   } catch (e) { /* lists not ready */ }
   // details of an add-on page: the add-on takes them when its page opens (resumeTake); until 1.173 Vehicles stored them as "vehicles",
-  // until 1.178 Home (add-on "zuhause" since 1.179.0) its tab as "houseTab"
-  const oldHouse = view === 'haus' && typeof s.houseTab === 'string' ? { tab: s.houseTab } : null;
-  resumeAddonState = { view, data: s.addon || (view === 'fahrzeuge' ? s.vehicles : null) || oldHouse || null };
+  // until 1.178 Home (add-on "home" since 1.179.0) its tab as "houseTab"
+  const oldHouse = view === 'home' && typeof s.houseTab === 'string' ? { tab: s.houseTab } : null;
+  resumeAddonState = { view, data: s.addon || (view === 'vehicles' ? s.vehicles : null) || oldHouse || null };
   const changed = view !== 'overview';
   if (changed) setView(view);
   else { try { applyMobileOverviewTab(); } catch (e) { /* ignore */ } }
@@ -208,6 +210,7 @@ function resumeRestore() {
 // The noted details of an add-on page, once (the add-on calls this when its page opens; null = nothing noted)
 let resumeAddonState = null;
 function resumeTake(view) {
+  view = viewNew(view); // former page ID of an add-on not adapted to 2.0.2
   const st = resumeAddonState;
   if (!st || st.view !== view) return null;
   resumeAddonState = null;

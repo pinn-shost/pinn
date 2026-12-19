@@ -2,7 +2,7 @@
 // Not a *.pb.js file -> it is NOT loaded automatically as a hook, only pulled in via require().
 //
 // Outlook: weekly preview (every Sunday from 6 p.m.), monthly finance outlook (on the last day of the
-// month from 6 p.m.) and, since 1.142.0, the year in review (28 December from 6 p.m.; since 1.172.0 the add-on "rueckblick" - its
+// month from 6 p.m.) and, since 1.142.0, the year in review (28 December from 6 p.m.; since 1.172.0 the add-on "review" - its
 // server module pinn-rueckblick.js gives the text of the push, without the add-on there is none). What is in it is calculated by the app itself from the data it has anyway - the
 // server only takes care of
 //   - the push message (once per week, month or year and profile, in the profile's language),
@@ -289,7 +289,7 @@ function runCron() {
     const status = readStatus();
     const membersByFamily = {};
     const out = {};
-    let push = null, dirty = false, yearAddon;
+    let push = null, dirty = false, yearAddon, yearKind = "year";
     allUsers().forEach(u => {
         if (role(u) === "main_admin") return;
         const guest = role(u) === "guest";
@@ -323,16 +323,21 @@ function runCron() {
                 send("month", key, monthMessage(lang, key), "/?outlook=month", "outlook-month-", "month outlook");
             }
         }
-        // year in review: since 1.172.0 the add-on "rueckblick" (its module gives the text; without it there is no year push)
+        // year in review: since 1.172.0 the add-on "review" (its module gives the text; without it there is no year push)
         if (isYearDay && !guest) {
             const key = String(w.y);
             if (st.pushYear && st.year !== key && status.delivered.year[u.id] !== key) {
                 if (yearAddon === undefined) {
-                    try { yearAddon = require(`${__hooks}/pinn-addons.js`).serverModule("rueckblick"); } catch (e) { yearAddon = null; }
+                    try {
+                        const lib = require(`${__hooks}/pinn-addons.js`);
+                        yearAddon = lib.serverModule("review");
+                        // an add-on not adapted to 2.0 still knows the kind of its page as "jahr" (since 2.0.2 "year")
+                        yearKind = lib.adapted(lib.readManifest(lib.installedId("review"))) ? "year" : "jahr";
+                    } catch (e) { yearAddon = null; }
                 }
                 let msg = null;
-                try { msg = yearAddon && typeof yearAddon.outlookPush === "function" ? yearAddon.outlookPush(lang, "jahr", key) : null; } catch (e) { msg = null; }
-                if (msg && msg.title) send("year", key, msg, "/?outlook=jahr", "outlook-year-", "year review");
+                try { msg = yearAddon && typeof yearAddon.outlookPush === "function" ? yearAddon.outlookPush(lang, yearKind, key) : null; } catch (e) { msg = null; }
+                if (msg && msg.title) send("year", key, msg, "/?outlook=year", "outlook-year-", "year review");
             }
         }
     });

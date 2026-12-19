@@ -32,7 +32,7 @@
 #  uses (list OBSOLET below, since 1.102.1) are moved to _alt/<date>/ as well – nothing else is removed.
 #  Functions that left pinn. as add-ons (since 1.172.0: board, chat, year in review, voice & widgets) are installed
 #  from the folder addons/ of the release if the installation had them (block "carved add-ons" below); a copy of
-#  their files goes to pb_data/pinn_erweiterungen/dateien/ (the folder pinn. keeps for its add-ons).
+#  their files goes to pb_data/pinn_addons/files/ (the folder pinn. keeps for its add-ons; until 2.0.2 pinn_erweiterungen/dateien).
 #  Once pinn. is installed, updates also work with a button in the app (Settings → System →
 #  Backups & updates) – the container "wartung" runs exactly this script for that.
 # ─────────────────────────────────────────────────────────────
@@ -267,32 +267,40 @@ einsortieren() {
 # the old file of such a function gets the add-on right away from the same release folder (addons/<id>/) – BEFORE the files of the
 # core are replaced, so nothing is missing for a moment and no download from GitHub is needed. Installed: the files of
 # addons/<id>/pb_hooks and pb_public at the same paths (the old core file goes to _alt/ as usual), the manifest as
-# pb_hooks/erweiterungen/<id>.json and a copy for the Docker image (pb_data/pinn_erweiterungen/dateien/<id>/). pinn. takes the
-# add-on over switched on at its next start. Nothing happens if the add-on is installed already (its manifest is there) –
-# its updates come through Settings → Add-ons. Entries: <id>:<old file of the core>[@<text that file contained>]
-AUSGEGLIEDERT="pinnwand:pb_public/js/pinnwand.js chat:pb_public/js/chat.js sprache:pb_hooks/pinn-sprache.js rueckblick:pb_public/js/ausblick.js@abRenderYear schule:pb_public/js/familie.js@skPaneHtml haustiere:pb_hooks/haustiere.pb.js fahrzeuge:pb_public/js/fahrzeuge.js ortung:pb_hooks/ortung.pb.js ausleihe:pb_hooks/ausleihe.pb.js abstimmung:pb_hooks/abstimmung.pb.js kinder:pb_public/js/sterne.js gesundheit:pb_hooks/gesundheit.pb.js zuhause:pb_public/js/zuhause.js sicherheit:pb_hooks/sicherheit.pb.js"
+# pb_hooks/addons/<id>.json and a copy for the Docker image (pb_data/pinn_addons/files/<id>/). pinn. takes the
+# add-on over switched on at its next start. Nothing happens if the add-on is installed already (its manifest is there, also
+# under its former ID or in the former folder pb_hooks/erweiterungen/) – its updates come through Settings → Add-ons.
+# Entries: <id>[/<former id>]:<old file of the core>[@<text that file contained>] (English IDs since 2.0.2, stage G). The folder of
+# the release is addons/<id>, or addons/<former id> while the add-on is not adapted yet – it is installed under the ID of its folder.
+AUSGEGLIEDERT="board/pinnwand:pb_public/js/pinnwand.js chat:pb_public/js/chat.js voice/sprache:pb_hooks/pinn-sprache.js review/rueckblick:pb_public/js/ausblick.js@abRenderYear school/schule:pb_public/js/familie.js@skPaneHtml pets/haustiere:pb_hooks/haustiere.pb.js vehicles/fahrzeuge:pb_public/js/fahrzeuge.js location/ortung:pb_hooks/ortung.pb.js lending/ausleihe:pb_hooks/ausleihe.pb.js polls/abstimmung:pb_hooks/abstimmung.pb.js kids/kinder:pb_public/js/sterne.js health/gesundheit:pb_hooks/gesundheit.pb.js home/zuhause:pb_public/js/zuhause.js security/sicherheit:pb_hooks/sicherheit.pb.js"
 addons_uebernehmen() {   # addons_uebernehmen <release folder>
   AQ="$1"
   [ -d "$AQ/addons" ] || return 0
   for E in $AUSGEGLIEDERT; do
-    AID=${E%%:*}; AREST=${E#*:}; ADATEI=${AREST%%@*}; AMUSTER=""
+    AIDS=${E%%:*}; AID=${AIDS%%/*}; AALT=${AIDS#*/}; AREST=${E#*:}; ADATEI=${AREST%%@*}; AMUSTER=""
     case "$AREST" in *@*) AMUSTER=${AREST#*@} ;; esac
-    [ -f "$AQ/addons/$AID/addon.json" ] || continue
+    [ -f "pb_hooks/addons/$AID.json" ] && continue
     [ -f "pb_hooks/erweiterungen/$AID.json" ] && continue
+    [ -f "pb_hooks/addons/$AALT.json" ] && continue
+    [ -f "pb_hooks/erweiterungen/$AALT.json" ] && continue
     [ -f "$ADATEI" ] || continue
     if [ -n "$AMUSTER" ]; then grep -q "$AMUSTER" "$ADATEI" 2>/dev/null || continue; fi
+    if [ ! -f "$AQ/addons/$AID/addon.json" ]; then
+      [ -f "$AQ/addons/$AALT/addon.json" ] || continue
+      AID=$AALT
+    fi
     for AT in pb_hooks pb_public; do
       [ -d "$AQ/addons/$AID/$AT" ] || continue
       find "$AQ/addons/$AID/$AT" -type f | sort | while IFS= read -r f; do
         AREL=${f#"$AQ/addons/$AID/"}
         case "$(basename "$AREL")" in .DS_Store|._*|Thumbs.db) continue ;; esac
-        if [ -d pb_data ]; then mkdir -p "pb_data/pinn_erweiterungen/dateien/$AID/$(dirname "$AREL")" && cp "$f" "pb_data/pinn_erweiterungen/dateien/$AID/$AREL"; fi
+        if [ -d pb_data ]; then mkdir -p "pb_data/pinn_addons/files/$AID/$(dirname "$AREL")" && cp "$f" "pb_data/pinn_addons/files/$AID/$AREL"; fi
         uebernehmen "$f" "$AREL" "addons/$AID/$AREL"
       done
     done
-    mkdir -p pb_hooks/erweiterungen
-    cp "$AQ/addons/$AID/addon.json" "pb_hooks/erweiterungen/$AID.json"
-    if [ -d pb_data ]; then mkdir -p "pb_data/pinn_erweiterungen/dateien/$AID/pb_hooks/erweiterungen" && cp "$AQ/addons/$AID/addon.json" "pb_data/pinn_erweiterungen/dateien/$AID/pb_hooks/erweiterungen/$AID.json"; fi
+    mkdir -p pb_hooks/addons
+    cp "$AQ/addons/$AID/addon.json" "pb_hooks/addons/$AID.json"
+    if [ -d pb_data ]; then mkdir -p "pb_data/pinn_addons/files/$AID/pb_hooks/addons" && cp "$AQ/addons/$AID/addon.json" "pb_data/pinn_addons/files/$AID/pb_hooks/addons/$AID.json"; fi
     ok "$(m addon) $AID"
   done
 }

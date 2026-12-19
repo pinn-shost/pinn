@@ -62,7 +62,7 @@ const LIST_TYPES = [
     get doneWord() { return tk('lists.type.done'); }, get hideWord() { return tk('lists.type.hideDone'); },
     get intro() { return tk('lists.type.ideaIntro'); } },
 ];
-// Tabs of add-ons (since 1.176.0, e.g. "Lending" of the add-on "ausleihe"): not lists of items but an own view each. Every switched-on
+// Tabs of add-ons (since 1.176.0, e.g. "Lending" of the add-on "lending"): not lists of items but an own view each. Every switched-on
 // add-on may answer the service "lists.tabs" with [{ id, icon, label(), intro(), newLabel(), count(), render(el), create() }].
 let lsPendingTab = '';   // tab of an add-on that "continue where you left off" asked for before the add-on registered
 function lsAddonTypes() {
@@ -70,6 +70,7 @@ function lsAddonTypes() {
   if (typeof paCallAll !== 'function') return out;
   paCallAll('lists.tabs').forEach(list => (Array.isArray(list) ? list : []).forEach(t => {
     if (!t || !/^[a-z]{2,20}$/.test(String(t.id || '')) || typeof t.render !== 'function') return;
+    t = Object.assign({}, t, { id: PINN_VOCAB.value('listType', String(t.id)) }); // "leihe" of an add-on not adapted to 2.0.2
     if (LIST_TYPES.some(b => b.id === t.id) || out.some(b => b.id === t.id)) return;
     const call = (fn, fb) => { try { return typeof fn === 'function' ? fn() : fb; } catch (e) { return fb; } };
     out.push({
@@ -488,6 +489,7 @@ function renderListsTabs() {
   });
 }
 function listsSetTab(tab) {
+  tab = PINN_VOCAB.value('listType', String(tab || '')); // former tab of an add-on not adapted to 2.0.2 ("leihe")
   if (!lsTypes().some(t => t.id === tab)) tab = 'shopping';
   listsTab = tab;
   lsPendingTab = '';
@@ -2031,7 +2033,7 @@ function gsCollect(q) {
     });
   });
 
-  // Vehicles: since 1.174.0 the add-on "fahrzeuge" (search of the add-on interface)
+  // Vehicles: since 1.174.0 the add-on "vehicles" (search of the add-on interface)
 
   // Household: rooms
   if (allowed('household')) safe(() => {
@@ -2065,7 +2067,7 @@ function gsCollect(q) {
     const lockOf = {
       event: 'calendar', task: 'tasks', recipe: 'recipes', precipe: 'recipes', list: 'lists', item: 'lists', pantry: 'pantry',
       doc: 'documents', contract: ['finance', 'finance:contracts'], recurring: ['finance', 'finance:expenses'],
-      expense: ['finance', 'finance:expenses'], vehicle: 'fahrzeuge', member: 'family', birthday: 'family',
+      expense: ['finance', 'finance:expenses'], vehicle: 'vehicles', member: 'family', birthday: 'family',
     };
     for (let i = out.length - 1; i >= 0; i--) if (lockOf[out[i].type] && mlsHidden(lockOf[out[i].type])) out.splice(i, 1);
   }

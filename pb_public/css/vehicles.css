@@ -6,7 +6,7 @@
    used by the popups of js/formwindow.js and by Health, Family, Lists and the add-ons), the parts of the animated scenes that the
    banners, Vehicles and Home share (sky, sun, moon, stars, clouds, movers), and the unit of pantry items in shopping lists on the phone.
    Since 1.174.0 Vehicles is an add-on: its own styles (tabs, street scene, number plate, calculators) are in
-   addons/fahrzeuge/pb_public/css/fahrzeugseite.css; since 1.179.0 Home is the add-on "zuhause": its own styles (tabs, the parts of the
+   addons/fahrzeuge/pb_public/css/fahrzeugseite.css; since 1.179.0 Home is the add-on "home": its own styles (tabs, the parts of the
    house and city scene, building parts, plants) are in addons/zuhause/pb_public/css/zuhause.css.
    Utility classes (Tailwind) live in vendor/pinn.css, not here. */
 

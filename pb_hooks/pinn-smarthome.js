@@ -137,7 +137,7 @@ function ensureSchema() {
                 ],
                 listRule: null, viewRule: null, createRule: null, updateRule: null, deleteRule: null,
             }));
-            console.log("[Smarthome] Sammlung \"" + COL + "\" angelegt.");
+            console.log("[Smart home] Collection \"" + COL + "\" created.");
         } catch (err) {
             console.log("[Smarthome] Could not create the collection: " + err.message);
         }
@@ -1208,7 +1208,7 @@ function haStateOf(familyId, entity) {
 module.exports = {
     COL, FORMER_KEYS, ensureSchema, automatic, status, setUp, turnOff, reported, haCron,
     haConnect, haDisconnect, haEntities, haTest, haExecute, haVacuum, haStateOf, offServiceFor,
-    // since 1.153.0 also used by pinn-sicherheit.js (security groups; add-on "sicherheit" since 1.180.0)
+    // since 1.153.0 also used by pinn-sicherheit.js (security groups; add-on "security" since 1.180.0)
     haOf, haRequest, haCall,
 };
 

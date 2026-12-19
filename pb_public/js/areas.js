@@ -276,7 +276,7 @@ function areaApplyToApp() {
   try {
     applyFamilyData(composeFamilyState());
     rerenderAfterRemoteChange();
-  } catch (e) { console.warn('Bereiche: Anzeigen fehlgeschlagen', e); }
+  } catch (e) { console.warn('Areas: showing failed', e); }
 }
 
 /* ---------- Saving ---------- */
@@ -367,7 +367,7 @@ async function areasFlush() {
         areasLoad(true);
         continue;
       }
-      console.error('Bereich speichern fehlgeschlagen', name, res.status, body);
+      console.error('Saving the area failed', name, res.status, body);
       setSyncStatus('error');
       areaRetryLater();
       return;

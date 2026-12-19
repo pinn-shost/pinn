@@ -206,7 +206,7 @@ function pnClassicPetHtml(species) {
 }
 
 // Night for the scenes of the banners (vehicle, home …): after sunset and before sunrise of the home weather (js/weather.js),
-// without weather fixed times (until 1.178 this rule was hsIsNight in js/zuhause.js – Home is the add-on "zuhause" since 1.179.0)
+// without weather fixed times (until 1.178 this rule was hsIsNight in js/zuhause.js – Home is the add-on "home" since 1.179.0)
 function fzSceneIsNight() {
   const now = new Date();
   const hm = now.getHours() * 60 + now.getMinutes();

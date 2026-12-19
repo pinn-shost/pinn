@@ -280,7 +280,7 @@ async function docAutofillFromPdf(file) {
   const set = (id, val) => { const el = document.getElementById(id); if (el && !el.value.trim() && val) { el.value = val; return true; } return false; };
   // Category only for new documents and only as long as none has been chosen manually
   // Recognise the vehicle by licence plate or VIN
-  const fzHit = (!isCurrentUserGuest() && finance) ? paCall('vehicles.matchInText', lines.map(l => l.text).join('\n')) : null; // add-on "fahrzeuge"
+  const fzHit = (!isCurrentUserGuest() && finance) ? paCall('vehicles.matchInText', lines.map(l => l.text).join('\n')) : null; // add-on "vehicles"
   if (fzHit && !docDraft.vehTouched && !docDraft.vehicles.includes(fzHit.id)) {
     docDraft.vehicles = [fzHit.id];
     if (docDraft.isNew && !docDraft.catTouched && !r.category) r.category = 'vehicles';

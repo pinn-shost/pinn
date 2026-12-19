@@ -3,7 +3,7 @@
    variables share one global scope with the other files in js/.
 
    What it does: the shared popups and form helpers of pinn. Until 1.173 they lived in js/fahrzeuge.js; since 1.174.0 Vehicles is
-   the add-on "fahrzeuge" and these helpers stay in the core, because Home, Health, Lists, Recipes, receipts, the cooking mode,
+   the add-on "vehicles" and these helpers stay in the core, because Home, Health, Lists, Recipes, receipts, the cooking mode,
    Documents, Contracts and the add-ons (School & daycare, Pets, Vehicles …) use them. The names were kept (fz… = "form"), so
    nothing that calls them had to change.
    - Popups: #fzModal (fzOpenModal / fzCloseModal, state fzModalState) and #fzModal2 on top of it (fzOpenModal2 / fzCloseModal2);
@@ -13,7 +13,7 @@
    - Small building blocks: fzCard, fzTile, fzBarsHtml (bar chart), fzMonthName, tkPair (option pairs with a translated label),
      fzTaskId (fixed task ID from a seed, so two devices never create the same automatic task twice).
    - Decimal numbers in the chosen region: hsDec (read) and hsDecInput (write into a field). Until 1.178 they lived in js/zuhause.js;
-     since 1.179.0 Home is the add-on "zuhause" and the two stay here, because the add-on "schule" (School & daycare) uses them too.
+     since 1.179.0 Home is the add-on "home" and the two stay here, because the add-on "school" (School & daycare) uses them too.
    The night check of the banners (fzSceneIsNight) moved to js/banner.js. */
 
 function fzMonthName(i, style) {

@@ -1118,7 +1118,7 @@ async function triggerFullCalendarResync() {
   try {
     await apiFetch('/api/sync-calendar-now', { method: 'POST' });
   } catch (err) {
-    console.error('Sofort-Sync fehlgeschlagen', err);
+    console.error('Immediate sync failed', err);
   }
   await syncAppleCalendarFile(true);
   refreshAppleServerStatus();

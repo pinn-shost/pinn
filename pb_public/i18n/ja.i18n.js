@@ -295,6 +295,8 @@ window.PINN_I18N && window.PINN_I18N.keys("ja", {
   "addon.offTitle": "「{name}」をオフにする",
   "addon.old": "自分で読み込む旧バージョンです。確実にオフにできるよう更新してください。",
   "addon.oldLocal": "自分で読み込む旧バージョンです。新しいバージョンを専用のインストールスクリプトで入れてください。",
+  "addon.notAdapted": "2.0 より前の pinn. 用です。一部が動かない可能性があります。新しいバージョンが出ればすぐに置き換えられます。",
+  "addon.notAdaptedLocal": "2.0 より前の pinn. 用です。一部が動かない可能性があります。開発者に pinn. 2.0 用のバージョンを依頼してください。",
   "addon.onConfirm": "オンにする",
   "addon.onTitle": "「{name}」をオンにしますか？",
   "addon.perm.calendar": "カレンダーの読み取りと予定の追加",

@@ -62,9 +62,9 @@ function calendarLabel(name) {
 }
 function calendarCount() { return appleCalendar.selectedCalendars.length + pinnCals.length; }
 // School holidays, waste collection, school & daycare (system calendars): shown smaller and always at the very top
-function isMinorCalEvent(ev) { return !!(ev && (ev.pinnHoliday === 'ferien' || ev.pinnHoliday === 'muell' || ev.pinnHoliday === 'schule')); }
+function isMinorCalEvent(ev) { return !!(ev && (ev.pinnHoliday === 'schoolHoliday' || ev.pinnHoliday === 'waste' || ev.pinnHoliday === 'school' || ev.pinnHoliday === 'schule')); }
 // 1.62: trips (packing lists with destination and period) also stand at the very top, in normal size
-function calTopRank(ev) { return isMinorCalEvent(ev) || (ev && ev.pinnHoliday === 'urlaub') ? 1 : 0; }
+function calTopRank(ev) { return isMinorCalEvent(ev) || (ev && ev.pinnHoliday === 'trip') ? 1 : 0; }
 function minorSortWeight(a, b) { return calTopRank(b) - calTopRank(a); }
 // Start time in minutes (-1 = all-day). Robust against spellings like „9:05“, „09:05“ or „0905“.
 function calEventStartMin(ev) {
@@ -93,11 +93,11 @@ function calListCompare(a, b) {
 // Returns the calendar colour assigned to the appointment (fixed in the settings), or
 // the neutral fallback colour if no colour is stored for this calendar (yet).
 function colorForCalendarEvent(ev) {
-  if (ev && ev.pinnHoliday === 'muell') return ev.pinnColor || '#7A6F5A'; // Waste calendar (colour per type of waste)
-  if (ev && ev.pinnHoliday === 'schule') return ev.pinnColor || '#8E5BB5'; // School & daycare (colour of the child)
-  if (ev && ev.pinnHoliday === 'urlaub') return ev.pinnColor || '#D9822B'; // trip (packing list, 1.62)
+  if (ev && ev.pinnHoliday === 'waste') return ev.pinnColor || '#7A6F5A'; // Waste calendar (colour per type of waste)
+  if (ev && (ev.pinnHoliday === 'school' || ev.pinnHoliday === 'schule')) return ev.pinnColor || '#8E5BB5'; // School & daycare (colour of the child)
+  if (ev && ev.pinnHoliday === 'trip') return ev.pinnColor || '#D9822B'; // trip (packing list, 1.62)
   if (ev && ev.pinnHoliday === 'addon') return ev.pinnColor || ICS_EVENT_COLOR; // entries of an add-on (since 1.188.0, e.g. shifts)
-  if (ev && ev.pinnHoliday) return ev.pinnHoliday === 'ferien' ? '#2E9C7A' : '#C0392B'; // School holidays / public holidays (home)
+  if (ev && ev.pinnHoliday) return ev.pinnHoliday === 'schoolHoliday' ? '#2E9C7A' : '#C0392B'; // School holidays / public holidays (home)
   const pc = ev && pinnCalByName(ev.pinnCalName); // own calendar
   if (pc) return pc.farbe || ICS_EVENT_COLOR;
   if (ev && ev.pinnCalName && appleCalendar.calendarColors[ev.pinnCalName]) {

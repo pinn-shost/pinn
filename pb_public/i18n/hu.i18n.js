@@ -301,6 +301,8 @@ window.PINN_I18N && window.PINN_I18N.keys("hu", {
   "addon.offTitle": "„{name}” kikapcsolása",
   "addon.old": "Régebbi verzió, amely még magát tölti be. Frissítsd, hogy a kikapcsolás biztosan működjön.",
   "addon.oldLocal": "Régebbi verzió, amely még magát tölti be. Telepítsd az új verziót a saját telepítőszkriptjével.",
+  "addon.notAdapted": "A 2.0 előtti pinn.-hez készült – egyes részei talán nem működnek. Amint elérhető, az új verziója váltja fel.",
+  "addon.notAdaptedLocal": "A 2.0 előtti pinn.-hez készült – egyes részei talán nem működnek. Kérj a fejlesztőtől pinn. 2.0-hoz készült verziót.",
   "addon.onConfirm": "Bekapcsolás",
   "addon.onTitle": "Bekapcsolod: „{name}”?",
   "addon.perm.calendar": "Naptár olvasása és események felvétele",

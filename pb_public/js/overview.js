@@ -12,7 +12,7 @@
    Order and visibility per profile (stored with the personal design, i.e.
    across devices and sent later when offline). Large tiles: calendar, meals, tasks.
    Small tiles: weather (3 days), shortcuts (since 1.150.0), birthdays (iCloud and Google contacts, pb_hooks/birthdays.pb.js)
-   Since 1.180.0 the tile "Security" (Home Assistant groups) comes from the add-on "sicherheit" (same tile id, saved place kept).
+   Since 1.180.0 the tile "Security" (Home Assistant groups) comes from the add-on "security" (same tile id, saved place kept).
    - Phone / iPad portrait: all visible tiles one below the other in the chosen order.
    - iPad landscape / computer: calendar over the full height on the left (or right, if another large
      tile comes before it), all other tiles next to it one below the other.
@@ -26,7 +26,7 @@ const OVERVIEW_TILES = [
   { id: 'calendar', icon: '📅', get label() { return tk('overview.tile.calendar'); }, get hint() { return tk('overview.tileHint.calendar'); }, big: true },
   { id: 'meals', icon: '🍽️', get label() { return tk('overview.tile.meals'); }, get hint() { return tk('overview.tileHint.meals'); }, big: true },
   { id: 'tasks', icon: '✅', get label() { return tk('overview.tile.tasks'); }, get hint() { return tk('overview.tileHint.tasks'); }, big: true },
-  // 'sicherheit' (Security) comes from the add-on "sicherheit" since 1.180.0 - it adds itself at the end of the default order
+  // 'sicherheit' (Security) comes from the add-on "security" since 1.180.0 - it adds itself at the end of the default order
 ];
 const OVERVIEW_DEFAULT_ORDER = OVERVIEW_TILES.map(t => t.id);
 const OVERVIEW_SECTION_IDS = {

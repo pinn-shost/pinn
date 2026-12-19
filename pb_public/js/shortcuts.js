@@ -204,7 +204,7 @@ function kzOpenPage(id) {
     case 'cleaning': kzGo('household'); break;
     case 'pantry': kzGo('pantry'); break;
     case 'expense': case 'income': case 'finance': kzGo('finance'); break;
-    case 'sos': kzGo('family', () => famSetTab(famAddonTab('ortung') ? 'ortung' : 'overview')); break;
+    case 'sos': kzGo('family', () => famSetTab(famAddonTab('location') ? 'location' : 'overview')); break;
   }
 }
 

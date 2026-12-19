@@ -274,11 +274,11 @@
       </summary>
       <div class="set-body">
         <p data-tk="settings.outlook.intro" class="text-xs text-ink/50 mb-4">Every Sunday from 6 pm there's the weekly preview with everything important for the family in the coming week, and on the last day of the month from 6 pm the outlook on next month's finances. Both appear once as a notice at the top and as a push notification – you can open them again here at any time.</p>
-        <p data-tk="settings.outlook.introYear" data-addon-only="rueckblick" class="text-xs text-ink/50 mb-4">On 28 December from 6 pm the year in review follows: expenses, meals cooked and trips of the year. It stays visible until 10 January and can be opened here at any time.</p>
+        <p data-tk="settings.outlook.introYear" data-addon-only="review" class="text-xs text-ink/50 mb-4">On 28 December from 6 pm the year in review follows: expenses, meals cooked and trips of the year. It stays visible until 10 January and can be opened here at any time.</p>
         <div class="ab-set-btns mb-5">
           <button data-tk="settings.outlook.openWeek" type="button" id="abSetWeekBtn" class="px-3 py-2 rounded-lg bg-pine text-white text-sm hover:bg-pine/90">🗓️ Open weekly preview</button>
           <button data-tk="settings.outlook.openMonth" type="button" id="abSetMonthBtn" class="px-3 py-2 rounded-lg border border-ink/15 text-sm hover:border-pine hover:text-pine transition">💶 Open monthly outlook</button>
-          <button data-tk="settings.outlook.openYear" data-addon-only="rueckblick" type="button" id="abSetYearBtn" class="px-3 py-2 rounded-lg border border-ink/15 text-sm hover:border-pine hover:text-pine transition">🎁 Open year in review</button>
+          <button data-tk="settings.outlook.openYear" data-addon-only="review" type="button" id="abSetYearBtn" class="px-3 py-2 rounded-lg border border-ink/15 text-sm hover:border-pine hover:text-pine transition">🎁 Open year in review</button>
         </div>
         <h4 data-tk="settings.outlook.pushNotifications" class="text-xs uppercase tracking-wide text-ink/40 mb-2">Push notifications</h4>
         <div id="abSetPushRows" class="flex flex-col gap-3">
@@ -298,7 +298,7 @@
             </span>
             <span data-tk="settings.outlook.pushMonth" class="text-sm">Monthly outlook at the end of the month at 6 pm</span>
           </label>
-          <label data-addon-only="rueckblick" class="flex items-center gap-3 cursor-pointer w-fit">
+          <label data-addon-only="review" class="flex items-center gap-3 cursor-pointer w-fit">
             <span class="relative inline-block w-11 h-6 shrink-0">
               <input id="abSetPushYear" type="checkbox" class="peer sr-only" checked />
               <span class="absolute inset-0 rounded-full bg-ink/20 peer-checked:bg-pine transition"></span>
@@ -418,8 +418,8 @@
           <span data-tk="account.push.kidAll" class="text-sm">When a child has done all tasks</span>
         </label>
         <p data-set-part="tasks" data-tk="account.push.kidHint" id="pushKidHint" class="text-[11px] text-ink/40 -mt-2">Children are members with a kids' page or the role “Child”. You also get the notifications when someone else checks off a child's task.</p>
-        <!-- only with the add-on "pinnwand" (js/extensions.js, since 1.172.0) -->
-        <div data-set-part="board" data-addon-only="pinnwand" class="flex flex-col gap-4">
+        <!-- only with the add-on "board" (js/extensions.js, since 1.172.0) -->
+        <div data-set-part="board" data-addon-only="board" class="flex flex-col gap-4">
           <h4 data-tk="nav.board" class="text-xs uppercase tracking-wide text-ink/40 mt-2 -mb-1">Board</h4>
           <label class="flex items-center gap-3 cursor-pointer w-fit">
             <span class="relative inline-block w-11 h-6 shrink-0">
@@ -895,8 +895,8 @@
           </div>
         </details>
         <!-- Security: Home Assistant devices in groups for the dashboard and the overview. Since 1.180.0 the content comes from the
-             add-on "sicherheit" (js/sicherheit.js there); the card stays here, shown only while the add-on is on -->
-        <details class="set-nest hidden" id="settingsSecurityAccordion" data-addon-only="sicherheit">
+             add-on "security" (js/sicherheit.js there); the card stays here, shown only while the add-on is on -->
+        <details class="set-nest hidden" id="settingsSecurityAccordion" data-addon-only="security">
           <summary class="set-nest-sum">
             <span class="set-ico">🛡️</span>
             <span class="set-head"><span data-tk="security.title" class="sa-title">Security</span><small data-tk="security.settingsSubtitle">Windows, doors, locks and cameras from Home Assistant</small></span>

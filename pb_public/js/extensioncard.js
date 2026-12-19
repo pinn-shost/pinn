@@ -1,7 +1,7 @@
 /* pinn. – Card "Settings → Add-ons" (js/extensioncard.js, since 1.171.0)
    Classic script, shares the global scope with the other files in js/. Admins only; the switches apply to the whole installation
    (all families on the server). Data comes from GET /api/pinn/addons (pb_hooks/addons.pb.js):
-   every add-on of the catalogue on GitHub (addons/katalog.json) and every add-on on this server (private ones like Business too).
+   every add-on of the catalogue on GitHub (addons/catalog.json, until 2.0.2 addons/katalog.json) and every add-on on this server (private ones like Business too).
    - switched off = greyed out; the switch downloads and switches on, or hides (files and data stay)
    - switched on: "keep up to date automatically" and, if there is a newer version, "Update now"
    - switching off asks "Keep or delete the data?" (keep is the default); deleting needs a second confirmation and makes a backup
@@ -93,6 +93,8 @@ function paCardRow(x) {
   if ((x.permissions || []).length) html += '<p class="pa-note pa-perms">' + escapeHtml(tk('addon.mayList', { list: x.permissions.map(paPermLabel).join(' · ') })) + '</p>';
   if (x.tooOld) html += '<p class="pa-note pa-warn">' + escapeHtml(tk('addon.coreTooOld', { v: x.minCore })) + '</p>';
   if (x.old) html += '<p class="pa-note pa-warn">' + escapeHtml(tk(x.private ? 'addon.oldLocal' : 'addon.old')) + '</p>';
+  // since 2.0.2: made for a version of pinn. before 2.0 (public ones are replaced by their English version automatically)
+  if (x.notAdapted && !x.old) html += '<p class="pa-note pa-warn">' + escapeHtml(tk(x.private ? 'addon.notAdaptedLocal' : 'addon.notAdapted')) + '</p>';
   if (on && !x.private) {
     html += '<label class="pa-check"><input type="checkbox" data-pa-auto="' + escapeHtml(x.id) + '"' + (x.auto ? ' checked' : '') + (paCard.allowed ? '' : ' disabled') + '><span>' + escapeHtml(tk('addon.auto')) + '</span></label>';
     if (x.new) html += '<button type="button" class="pa-btn primary" data-pa-act="update" data-id="' + escapeHtml(x.id) + '"' + (paCard.allowed && !busy ? '' : ' disabled') + '>' + escapeHtml(tk('addon.updateNow', { v: x.new })) + '</button>';
@@ -248,13 +250,13 @@ async function paCardSwitch(id, on, input) {
   paCardBusy = '';
   await paCardAfter(d);
 }
-// Post; the server still says "needs other add-ons" / "others build on it" (list changed meanwhile): ask once and send again with "mit": true
+// Post; the server still says "needs other add-ons" / "others build on it" (list changed meanwhile): ask once and send again with "withDeps": true
 async function paCardPostDeps(path, body, x, on) {
   try { return await paCardPost(path, body); } catch (e) {
-    const code = String((e && e.code) || '');
-    if ((code === 'abhaengig' || code === 'gebraucht') && !body.withDeps) {
+    const code = PINN_VOCAB.value('errorCode', String((e && e.code) || '')); // until 2.0.2 "abhaengig" / "gebraucht"
+    if ((code === 'needs_bases' || code === 'needed_by') && !body.withDeps) {
       paLoadClose();
-      const off = code === 'gebraucht';
+      const off = code === 'needed_by';
       const ok = await paCardAsk({
         title: tk(off ? 'addon.offDepsTitle' : 'addon.onTitle', { name: paCardName(x) }),
         sections: [{ text: tk(off ? 'addon.offDepsText' : 'addon.needsText'), list: paCardListNames(e.list) }],
@@ -278,7 +280,7 @@ async function paCardDelete(id) {
   });
   if (ok !== 'yes') return;
   paCardBusy = id; paCardRender();
-  try { await paCardPost('delete-data', { id: id, bestaetigt: id }); paCardToast(tk('addon.deleted')); } catch (e) { paCardToast(paCardErr(e), true); }
+  try { await paCardPost('delete-data', { id: id, confirmed: id }); paCardToast(tk('addon.deleted')); } catch (e) { paCardToast(paCardErr(e), true); }
   paCardBusy = '';
   await paCardAfter(null);
 }

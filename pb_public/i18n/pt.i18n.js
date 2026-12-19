@@ -300,6 +300,8 @@ window.PINN_I18N && window.PINN_I18N.keys("pt", {
   "addon.offTitle": "Desativar “{name}”",
   "addon.old": "Versão antiga que ainda se carrega sozinha. Atualize-a para que desativar funcione com segurança.",
   "addon.oldLocal": "Versão antiga que ainda se carrega sozinha. Instale a nova versão com o próprio script de instalação.",
+  "addon.notAdapted": "Feito para o pinn. anterior à 2.0 – algumas partes podem não funcionar. Será substituído pela nova versão assim que ela existir.",
+  "addon.notAdaptedLocal": "Feito para o pinn. anterior à 2.0 – algumas partes podem não funcionar. Peça ao desenvolvedor uma versão para o pinn. 2.0.",
   "addon.onConfirm": "Ativar",
   "addon.onTitle": "Ativar “{name}”?",
   "addon.perm.calendar": "Ler o calendário e adicionar compromissos",

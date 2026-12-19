@@ -30,7 +30,7 @@ var MLS_VIEWS = [
   ['overview', 'nav.overview'], ['calendar', 'nav.calendar'],
   ['tasks', 'nav.tasks'], ['family', 'nav.family'], ['recipes', 'nav.recipes'], ['pantry', 'nav.pantry'],
   ['lists', 'nav.lists'], ['finance', 'nav.finance'], ['documents', 'nav.documents'],
-  // 'haus' (Home) comes from the add-on "zuhause" since 1.179.0 (same view id, its areas through lockSubs)
+  // 'home' (Home) comes from the add-on "home" since 1.179.0 (until 2.0.2 the view "haus"; its areas through lockSubs)
 ];
 var MLS_AWAY_KEY = 'pinn.menuLock.away';
 var mlsOpenUntil = 0;                // unlocked until (timestamps), for "after n minutes"
@@ -41,11 +41,11 @@ var mlsBusy = false;
 // Lockable areas inside a menu (since 1.168.0): view -> [[area id, text key]]
 var MLS_SUBS = {
   // third entry: add-on the area belongs to (since 1.173.0) – only listed while it is switched on
-  family: [['schule', 'school.title', 'schule'], ['tiere', 'pet.pets4', 'haustiere'], ['ortung', 'family.location3', 'ortung'], ['gesundheit', 'gh.title']],
+  family: [['school', 'school.title', 'school'], ['pets', 'pet.pets4', 'pets'], ['location', 'family.location3', 'location'], ['health', 'gh.title']],
   finance: [['expenses', 'fin.expenses'], ['savings', 'fin.savings'], ['allowance', 'depot.pocketMoney'], ['contracts', 'contract.contracts']],
-  // Home is the add-on "zuhause" since 1.179.0: its areas stay listed here, so a stored lock is kept while the add-on loads or is off
-  haus: [['maengel', 'home.module.maengel', 'zuhause'], ['kosten', 'home.module.kosten', 'zuhause'], ['zaehler', 'home.module.zaehler', 'zuhause'],
-    ['wartung', 'home.module.wartung', 'zuhause'], ['garten', 'home.module.gartenTabLabel', 'zuhause']],
+  // Home is the add-on "home" since 1.179.0: its areas stay listed here, so a stored lock is kept while the add-on loads or is off
+  home: [['maengel', 'home.module.maengel', 'home'], ['kosten', 'home.module.kosten', 'home'], ['zaehler', 'home.module.zaehler', 'home'],
+    ['wartung', 'home.module.wartung', 'home'], ['garten', 'home.module.gartenTabLabel', 'home']],
 };
 // Text of a menu or area: a text key, or a function (menus and areas of add-ons, js/extensions.js)
 function mlsLabel(x) {
@@ -69,12 +69,17 @@ function mlsSubName(view, sub) {
 /* ---------- Stored settings ---------- */
 function mlsNormView(view) { view = viewNew(view); return view === 'household' ? 'tasks' : view; }
 // A stored or passed key "<menu>" / "<menu>:<area>" with the IDs until 2.0.0 ("finanzen:vertraege") becomes English
-// ("finance:contracts"); areas of add-ons keep their IDs
+// ("finance:contracts"); the tabs of the family page since 2.0.2 ("familie:ortung" → "family:location")
+function mlsSubNew(view, sub) {
+  if (view === 'finance') return PINN_VOCAB.value('finTab', sub);
+  if (view === 'family') return PINN_VOCAB.value('famTab', sub);
+  return sub;
+}
 function mlsKeyNew(k) {
   var s = String(k || ''), i = s.indexOf(':');
   if (i < 0) return viewNew(s);
   var v = viewNew(s.slice(0, i)), sub = s.slice(i + 1);
-  return v + ':' + (v === 'finance' ? PINN_VOCAB.value('finTab', sub) : sub);
+  return v + ':' + mlsSubNew(v, sub);
 }
 function mlsCfg() {
   var c = null;
@@ -161,7 +166,7 @@ function mlsSubLocked(view, sub, peek) {
   var c = mlsActive();
   if (!c) return false;
   view = viewNew(view);
-  if (view === 'finance') sub = PINN_VOCAB.value('finTab', sub);
+  sub = mlsSubNew(view, sub);
   var key = view + ':' + sub;
   if (!peek && c.after === 0 && mlsOpenView && mlsOpenView !== key && mlsOpenView !== view) mlsOpenView = '';
   if (c.views.indexOf(key) < 0) return false;
@@ -173,7 +178,7 @@ function mlsSubLocked(view, sub, peek) {
 }
 function mlsLockedPaneHtml(view, sub) {
   view = viewNew(view);
-  if (view === 'finance') sub = PINN_VOCAB.value('finTab', sub);
+  sub = mlsSubNew(view, sub);
   var bioOk = lkBioReady(), pinOk = lkHasPin();
   var name = mlsSubName(view, sub);
   var main = 'px-4 py-2.5 rounded-xl bg-pine text-white text-sm font-medium hover:bg-pine/90 transition w-full max-w-xs';
@@ -190,7 +195,7 @@ function mlsRedraw(view) {
   try {
     if (view === 'family' && typeof renderFamily === 'function') renderFamily();
     else if (view === 'finance' && typeof renderFinance === 'function') renderFinance();
-    else if (view === 'haus' && typeof paCall === 'function') paCall('house.render'); // add-on "zuhause" (since 1.179.0)
+    else if (view === 'home' && typeof paCall === 'function') paCall('house.render'); // add-on "home" (since 1.179.0)
   } catch (e) { /* page not built */ }
 }
 async function mlsSubUnlock(box, how) {

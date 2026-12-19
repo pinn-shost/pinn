@@ -459,7 +459,7 @@ function refreshOpenSmartPicker() {
 }
 // Remove references to deleted actions from cleaning tasks and bins
 function stripSmartRefs() {
-  try { paCall('house.smartStrip'); } catch (e) { /* ignore */ } // add-on "zuhause" (since 1.179.0): plants lose the removed devices
+  try { paCall('house.smartStrip'); } catch (e) { /* ignore */ } // add-on "home" (since 1.179.0): plants lose the removed devices
   [...roomSchedules, ...trashBins].forEach(r => {
     if (!r.smart) return;
     const auto = r.smart.auto && smartActionById(r.smart.auto.action) ? r.smart.auto : null;
@@ -480,7 +480,7 @@ async function loadSmartStatus() {
   } catch (e) {
     smartStatus = { active: false, ha: { connected: false }, offline: true };
   }
-  try { paCall('house.smartPlants', smartStatus); } catch (e) { /* ignore */ } // add-on "zuhause" (since 1.179.0): soil moisture of the plants
+  try { paCall('house.smartPlants', smartStatus); } catch (e) { /* ignore */ } // add-on "home" (since 1.179.0): soil moisture of the plants
   return smartStatus;
 }
 // Stored error of the server (one message per line since 2.0.0) – each line translated, joined with " · "

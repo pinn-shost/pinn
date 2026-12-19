@@ -86,7 +86,7 @@ function ensureCollection() {
         }
         if (changed) {
             $app.save(col);
-            console.log("[Kalender-Konten] Sammlung \"" + COL + "\" angepasst (Regeln gesperrt / Feld \"server\").");
+            console.log("[Calendar accounts] Collection \"" + COL + "\" adjusted (rules locked / field \"server\").");
         }
         return col;
     }

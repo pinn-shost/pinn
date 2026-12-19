@@ -45,7 +45,7 @@ const ALL_MENU_TABS = [
   { id: 'family', get icon() { return PINN_I18N.famIcon(); }, key: 'nav.family', get label() { return tk(this.key); } },
   { id: 'finance', icon: '💶', key: 'nav.finance', get label() { return tk(this.key); } },
   { id: 'documents', icon: '🗂️', key: 'nav.documents', get label() { return tk(this.key); } },
-  // 'haus' (Home) is the add-on "zuhause" since 1.179.0 – js/extensions.js adds the menus of add-ons here
+  // 'haus' (Home) is the add-on "home" since 1.179.0 – js/extensions.js adds the menus of add-ons here
 ];
 // Finances: predefined categories (can be changed/extended in the finance settings). IDs English since 2.0.0 (stage F2b);
 // stored former IDs (lebensmittel …) are converted on loading (pinn-vocab.js finCategory)
@@ -190,8 +190,8 @@ function defaultFamilyData() {
     schoolClosures: [],      // family → school & daycare: closing days (shown in the calendar)
     pets: [],                // family → pets (see the „Haustiere“ section)
     petLog: [],              // family → pets: walks, feeding, medication (last 60 days)
-    loans: [],               // lists → lending (add-on "ausleihe", js/ausleihe.js): { id, thing, from, to, date, due, again, back, note, … }
-    eventPolls: [],          // calendar → date polls (add-on "abstimmung", js/terminabstimmung.js): { id, title, options, votes, … }
+    loans: [],               // lists → lending (add-on "lending", js/ausleihe.js): { id, thing, from, to, date, due, again, back, note, … }
+    eventPolls: [],          // calendar → date polls (add-on "polls", js/terminabstimmung.js): { id, title, options, votes, … }
     tasks: [],
     lastName: '',
     housing: 'family',       // 'family' or 'shared_flat' (settings → family members → type of household; until 2.0.0 "wohnform")
@@ -229,7 +229,7 @@ function defaultFamilyData() {
 
 // These variables are only filled with real data after loadFamilyData() (after login).
 let members = [];
-// pin board: the notes of the family (data area "pinnwand"). Since 1.172.0 the board is the add-on "pinnwand" - the notes stay
+// pin board: the notes of the family (data area "pinnwand"). Since 1.172.0 the board is the add-on "board" - the notes stay
 // here in the core, so they are loaded, merged and saved even while the add-on is switched off (nothing is lost).
 let pinboard = [];
 let houseMaintenance = []; // home → maintenance plan (family data, see the „Haus“ section)

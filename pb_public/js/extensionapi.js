@@ -26,7 +26,7 @@
                   message and session
    Every call into an add-on stays guarded: a faulty add-on can only make its own parts disappear. */
 
-const PA_API_VERSION = 12;
+const PA_API_VERSION = 13;
 // Permissions an add-on can ask for in its manifest ("permissions": ["tasks", …]). The texts are shown before switching it on.
 const PA_PERMS = ['tasks', 'calendar', 'shopping', 'push', 'smarthome', 'network'];
 const PA_PERM_KEYS = {
@@ -56,6 +56,7 @@ let paReportCount = 0;
 function paReport(id, where, err) {
   try {
     if (!/^[a-z][a-z0-9]{1,23}$/.test(String(id || ''))) return;
+    id = paIdNew(id);   // former ID of an add-on not adapted to 2.0.2
     const msg = String((err && (err.message || err)) || 'error').slice(0, 300);
     console.warn('[Add-ons] ' + id + ' (' + where + ')', err);
     const key = id + '|' + where + '|' + msg;
@@ -152,6 +153,7 @@ function paNavButtonBadge(id) {
 /* ---------- number or dot at the menu entry of an add-on page ---------- */
 function paSetBadge(aid, value) {
   if (!/^[a-z][a-z0-9]{1,23}$/.test(String(aid || ''))) return false;
+  aid = paIdNew(aid);
   paBadges[aid] = value;
   return paApplyBadge(aid);
 }
@@ -213,8 +215,10 @@ function paFreeze(o) {
 function paApiFor(id) {
   id = String(id || '');
   if (!/^[a-z][a-z0-9]{1,23}$/.test(id)) throw new Error('pinn.: pinnAddon.api needs the id of the add-on');
-  if (paApis[id]) return paApis[id];
+  // the routes of the add-on keep the ID it was called with (an add-on not adapted to 2.0.2 has them under its former ID)
   const base = '/api/pinn/' + id;
+  id = paIdNew(id);
+  if (paApis[base]) return paApis[base];
   const serverCall = async (method, path, body) => {
     path = String(path || '');
     if (path && !/^\/[A-Za-z0-9/_.\-?=&%]*$/.test(path)) throw new Error('pinn.: invalid path "' + path + '"');
@@ -386,8 +390,8 @@ function paApiFor(id) {
       },
     },
   };
-  paApis[id] = paFreeze(api);
-  return paApis[id];
+  paApis[base] = paFreeze(api);
+  return paApis[base];
 }
 
 /* ---------- additions to window.pinnAddon (js/extensions.js) ---------- */

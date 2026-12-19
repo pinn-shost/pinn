@@ -300,6 +300,8 @@ window.PINN_I18N && window.PINN_I18N.keys("da", {
   "addon.offTitle": "Slå “{name}” fra",
   "addon.old": "Ældre version, der stadig indlæser sig selv. Opdater den, så slukning virker pålideligt.",
   "addon.oldLocal": "Ældre version, der stadig indlæser sig selv. Installer den nye version med dens eget installationsscript.",
+  "addon.notAdapted": "Lavet til pinn. før 2.0 – dele af det virker måske ikke. Det erstattes af den nye version, så snart der er en.",
+  "addon.notAdaptedLocal": "Lavet til pinn. før 2.0 – dele af det virker måske ikke. Bed udvikleren om en version til pinn. 2.0.",
   "addon.onConfirm": "Slå til",
   "addon.onTitle": "Slå “{name}” til?",
   "addon.perm.calendar": "Læse kalenderen og tilføje aftaler",

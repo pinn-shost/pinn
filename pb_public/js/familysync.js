@@ -57,7 +57,7 @@ function rerenderAfterRemoteChange() {
     if (currentView === 'family') renderFamily();
     if (typeof paSync === 'function') paSync(); // add-ons (e.g. the board) redraw what they show (since 1.172.0)
     refreshOverviewTiles();
-  } catch (e) { console.warn('Neuzeichnen nach Sync fehlgeschlagen', e); }
+  } catch (e) { console.warn('Redraw after sync failed', e); }
   try { if (typeof ntActFetch === 'function') ntActFetch(false); } catch (e) { /* bell not ready yet */ }
 }
 
@@ -95,7 +95,7 @@ async function loadFamilyData() {
     setSyncStatus(areasHavePending() ? 'pending' : 'ok');
   }
   if (areasHavePending()) setTimeout(() => areasFlush(), 0);
-  setTimeout(() => { shrinkOversizedMemberPhotos().catch(err => console.warn('Profilbilder verkleinern fehlgeschlagen', err)); }, 0);
+  setTimeout(() => { shrinkOversizedMemberPhotos().catch(err => console.warn('Shrinking the profile pictures failed', err)); }, 0);
 }
 
 async function persistState() {

@@ -300,6 +300,8 @@ window.PINN_I18N && window.PINN_I18N.keys("ko", {
   "addon.offTitle": "“{name}” 끄기",
   "addon.old": "아직 스스로 불러오는 이전 버전입니다. 확실히 끌 수 있도록 업데이트하세요.",
   "addon.oldLocal": "아직 스스로 불러오는 이전 버전입니다. 새 버전을 전용 설치 스크립트로 설치하세요.",
+  "addon.notAdapted": "2.0 이전 pinn.용으로 만들어졌습니다. 일부가 작동하지 않을 수 있습니다. 새 버전이 나오면 바로 교체됩니다.",
+  "addon.notAdaptedLocal": "2.0 이전 pinn.용으로 만들어졌습니다. 일부가 작동하지 않을 수 있습니다. 개발자에게 pinn. 2.0용 버전을 요청하세요.",
   "addon.onConfirm": "켜기",
   "addon.onTitle": "“{name}”을(를) 켤까요?",
   "addon.perm.calendar": "캘린더 읽기 및 일정 추가",

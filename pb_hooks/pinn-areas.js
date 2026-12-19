@@ -755,8 +755,9 @@ function afterSave(familyId, name, previous, saved, auth) {
         try { syncPublicRecipes(familyId, saved.kitchenTools); }
         catch (err) { console.log("[Recipes] Matching the public recipes failed: " + err.message); }
     }
-    // Areas of add-ons (since 1.172.0, e.g. the board of the add-on "pinnwand"): the add-on evaluates them itself (push messages)
-    try { require(`${__hooks}/pinn-addons.js`).areaSaved(name, familyId, former().areaDataToFormer(name, saved), auth ? auth.id : ""); }
+    // Areas of add-ons (since 1.172.0, e.g. the board of the add-on "board"): the add-on evaluates them itself (push messages)
+    // (English data; pinn-addons.js converts it for add-ons not adapted to 2.0)
+    try { require(`${__hooks}/pinn-addons.js`).areaSaved(name, familyId, saved, auth ? auth.id : ""); }
     catch (err) { console.log("[Add-ons] Evaluation after saving failed: " + err.message); }
     try {
         // Context areas only where needed (a new meal gets the title of its recipe). A key that was not

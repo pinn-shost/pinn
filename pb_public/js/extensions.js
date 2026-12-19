@@ -56,10 +56,10 @@
                         addons/ortung/COMPATIBILITY.md
      since 1.176.0 (interface version 5), more places for pinnAddon.callAll:
        "lists.tabs"() -> [{ id, icon, label(), intro(), newLabel(), count(), render(el), create() }]   own tabs on the Lists page next to
-                        Packing, Gifts … (js/lists.js; e.g. "leihe" of the add-on "ausleihe"); render draws into #listsExtra,
+                        Packing, Gifts … (js/lists.js; e.g. "leihe" of the add-on "lending"); render draws into #listsExtra,
                         create is the button "+ New"
        "calendar.rendered"()   the calendar was drawn again (js/calendarview.js renderCalendar; e.g. the number on the button of the
-                        add-on "abstimmung")
+                        add-on "polls")
      since 1.178.0 (interface version 6):
        shortcuts[].badge() -> text   small number under the icon of the shortcut (e.g. "1.2 of 2 l" for drinking)
        shortcuts[].guests: false     the shortcut is not offered to guest accounts (also not in Settings → Shortcuts)
@@ -108,6 +108,10 @@
        view.calendarMode() -> 'day'|'week'|'month'|'year'   a calendar page of an add-on opens in this view (on every device)
        calAddonEventSave(uid, payload), calAddonEventDelete(uid), calWritableCalendars()   (js/offline.js) appointments of an
                         add-on in a calendar of the family, found again by an own UID "pinn-<add-on>-<id>"; offline through the queue
+     since 2.0.2 (stage G, interface version 13): the add-ons have English IDs (pinnwand → board, ortung → location …; table
+                        "addon" in js/vocab.js). An add-on that still registers with its former ID, its former page ID, tile and
+                        shortcut IDs or provider names ("family.pane.ortung", "resume.fahrzeuge") is understood: paIdNew / paProvider
+                        below. Tiles and shortcuts that had an ID of the core (legacyId) are "<add-on>.<id>" now.
      Elements of the core that only make sense with an add-on carry data-addon-only="<id>" – they are hidden without it.
    Every call into an add-on is guarded: a faulty add-on can only make its own parts disappear, never break the app. */
 
@@ -132,8 +136,11 @@ function paPick(map) {
   if (!map || typeof map !== 'object') return '';
   return map[paLang()] || map.en || map.de || Object.keys(map).map(k => map[k]).find(Boolean) || '';
 }
-function paEntry(id) { return paList.find(x => x.id === id) || null; }
+// English ID of an add-on (since 2.0.2; an add-on not adapted yet still uses its former one)
+function paIdNew(id) { return typeof id === 'string' && window.PINN_VOCAB ? PINN_VOCAB.value('addon', id) : id; }
+function paEntry(id) { id = paIdNew(id); return paList.find(x => x.id === id) || null; }
 function paName(id) {
+  id = paIdNew(id);
   const d = paDefs[id], e = paEntry(id);
   try { if (d && d.view && typeof d.view.label === 'function') { const l = d.view.label(); if (l) return String(l); } } catch (e2) { /* manifest name below */ }
   return paPick(e && e.name) || id;
@@ -147,8 +154,16 @@ function paSafe(fn, fallback, aid, where) {
 }
 function paReadLs(key, def) { try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : def; } catch (e) { return def; } }
 function paWriteLs(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { /* storage full or blocked */ } }
+// Entries of the load list with the English IDs of the add-on and of its page (an add-on not adapted to 2.0.2 keeps its
+// former ones in its manifest)
 function paCleanList(list) {
-  return (Array.isArray(list) ? list : []).filter(x => x && /^[a-z][a-z0-9]{1,23}$/.test(String(x.id || '')) && x.client && typeof x.client === 'object');
+  return (Array.isArray(list) ? list : []).filter(x => x && /^[a-z][a-z0-9]{1,23}$/.test(String(x.id || '')) && x.client && typeof x.client === 'object')
+    .map(x => {
+      const id = paIdNew(x.id), v = x.client.view;
+      const view = v && typeof v === 'object' && typeof v.id === 'string' && viewNew(v.id) !== v.id ? Object.assign({}, v, { id: viewNew(v.id) }) : v;
+      if (id === x.id && view === v) return x;
+      return Object.assign({}, x, { id: id, client: Object.assign({}, x.client, { view: view }) });
+    });
 }
 function paViewOk(v) { return !!(v && /^[a-z][a-z0-9_]{1,30}$/.test(String(v.id || ''))); }
 function paSectionId(v) { return v.section && /^[A-Za-z][A-Za-z0-9_-]{1,40}$/.test(v.section) ? v.section : 'addonPage_' + v.id; }
@@ -202,7 +217,7 @@ function paMountNav(v, id) {
   if (document.querySelector('.nav-item[data-view="' + v.id + '"]')) return;
   // before (since 1.174.0): the entry goes right in front of that view (e.g. "haus"); after: one view or a list
   // ("pinnwand,uebersicht") - the first one that is in the menu. Since 1.179.0 "before" also finds the entry of an add-on and the
-  // mark of a menu that left the core (<span data-nav-slot="haus">: Home is the add-on "zuhause", Vehicles still goes "before": "haus").
+  // mark of a menu that left the core (<span data-nav-slot="haus">: Home is the add-on "home", Vehicles still goes "before": "haus").
   let before = null;
   String(v.before || '').split(',').filter(Boolean).map(viewNew).some(b => {
     before = document.querySelector('.nav-item[data-view="' + b + '"]') || document.querySelector('#sidebarScroll > [data-nav-slot="' + b + '"]');
@@ -348,6 +363,7 @@ async function paFetch() {
 /* ---------- the interface for the add-ons ---------- */
 function paRegister(def) {
   if (!def || !/^[a-z][a-z0-9]{1,23}$/.test(String(def.id || ''))) return false;
+  def.id = paIdNew(def.id);   // former ID of an add-on not adapted to 2.0.2
   paDefs[def.id] = def;
   paSafe(() => paRegisterTiles(def));
   paSafe(() => paRegisterShortcuts(def));
@@ -385,6 +401,7 @@ function paAfterRegister(def) {
   paSafe(() => { if (Array.isArray(def.navButtons) && def.navButtons.length && typeof nbRefresh === 'function') nbRefresh(); });
 }
 function paViewOf(id) {
+  id = paIdNew(id);
   const k = Object.keys(paViews).find(x => paViews[x].addon === id);
   return k ? paViews[k].v : null;
 }
@@ -435,11 +452,24 @@ function paUnknownView(view) {
 function paAwaiting() {
   return paList.some(e => !paDefs[e.id]) && Date.now() - paStartedAt < 20000;
 }
-// Services of the add-ons (provides)
+// Services of the add-ons (provides). Names with the ID of a page or a tab of the family page in them may come in the former
+// spelling from an add-on not adapted to 2.0.2 ("family.pane.ortung", "resume.fahrzeuge").
+function paProviderFormer(name) {
+  const m = /^(family\.pane|family\.shown|resume)\.([a-z][a-z0-9_]*)$/.exec(String(name || ''));
+  if (!m || !window.PINN_VOCAB) return '';
+  const f = PINN_VOCAB.former(m[1] === 'resume' ? 'view' : 'famTab', m[2]);
+  return f !== m[2] ? m[1] + '.' + f : '';
+}
+function paProvides(p, name) {
+  if (!p) return null;
+  if (typeof p[name] === 'function') return p[name];
+  const f = paProviderFormer(name);
+  return f && typeof p[f] === 'function' ? p[f] : null;
+}
 function paProvider(name) {
   for (const id of Object.keys(paDefs)) {
-    const p = paDefs[id].provides;
-    if (p && typeof p[name] === 'function' && paEntry(id)) return p[name];
+    const fn = paProvides(paDefs[id].provides, name);
+    if (fn && paEntry(id)) return fn;
   }
   return null;
 }
@@ -448,9 +478,9 @@ function paHas(name) { return !!paProvider(name); }
 function paCallAll(name, ...args) {
   const out = [];
   Object.keys(paDefs).forEach(id => {
-    const p = paDefs[id].provides;
-    if (!p || typeof p[name] !== 'function' || !paEntry(id)) return;
-    try { out.push(p[name](...args)); } catch (e) { if (typeof paReport === 'function') paReport(id, name, e); else console.warn('[Add-ons] ' + id + ' ' + name, e); }
+    const fn = paProvides(paDefs[id].provides, name);
+    if (!fn || !paEntry(id)) return;
+    try { out.push(fn(...args)); } catch (e) { if (typeof paReport === 'function') paReport(id, name, e); else console.warn('[Add-ons] ' + id + ' ' + name, e); }
   });
   return out;
 }
@@ -458,7 +488,7 @@ function paCall(name, ...args) {
   const fn = paProvider(name);
   if (!fn) return undefined;
   try { return fn(...args); } catch (e) {
-    const id = Object.keys(paDefs).find(x => paDefs[x].provides && paDefs[x].provides[name] === fn) || '';
+    const id = Object.keys(paDefs).find(x => paProvides(paDefs[x].provides, name) === fn) || '';
     if (id && typeof paReport === 'function') paReport(id, name, e); else console.warn('[Add-ons] ' + name, e);
     return undefined;
   }
@@ -474,7 +504,8 @@ function paOutlookKinds() {
     const o = paDefs[id].outlook;
     if (!o || !paEntry(id) || !/^[a-z]{2,20}$/.test(String(o.art || '')) || o.art === 'woche' || o.art === 'monat' || o.art === 'week' || o.art === 'month') return;
     if (typeof o.render !== 'function' || typeof o.due !== 'function') return;
-    out.push(Object.assign({ addon: id }, o));
+    // the kind of the page in English ("jahr" of an add-on not adapted to 2.0.2 → "year")
+    out.push(Object.assign({ addon: id }, o, { art: PINN_VOCAB.value('outlookLink', String(o.art)) }));
   });
   return out;
 }
@@ -506,7 +537,7 @@ function paBellLink(a, q) {
 }
 
 window.pinnAddon = {
-  version: 9,
+  version: 13,
   register: paRegister,
   isOn: (id) => !!paEntry(id),
   lang: paLang,
@@ -601,7 +632,8 @@ function paRememberResume(view) { if (paViews[view]) paPendingResume = view; }
 
 /* ---------- overview tiles ---------- */
 // Tiles get the id "<add-on>.<tile>" - or the id they had while they were part of the core (legacyId)
-function paTileId(def, t) { return t.legacyId && /^[a-z][a-z0-9]{1,30}$/.test(String(t.legacyId)) ? String(t.legacyId) : def.id + '.' + t.id; }
+// (since 2.0.2 always in the English form: a legacyId of the core and the former ID of the add-on are converted)
+function paTileId(def, t) { return PINN_VOCAB.value('tile', t.legacyId && /^[a-z][a-z0-9]{1,30}$/.test(String(t.legacyId)) ? String(t.legacyId) : def.id + '.' + t.id); }
 // Does the tile id belong to an add-on? (js/overview.js)
 function paIsAddonTile(id) {
   id = String(id || '');
@@ -673,14 +705,14 @@ function paRegisterShortcuts(def) {
   if (!list.length) return;
   list.forEach(s => {
     if (!s || !/^[a-z][a-z0-9]{0,20}$/.test(String(s.id || ''))) return;
-    const id = s.legacyId && /^[a-z][a-z0-9]{1,30}$/.test(String(s.legacyId)) ? String(s.legacyId) : def.id + '.' + s.id;
+    const id = PINN_VOCAB.value('shortcut', s.legacyId && /^[a-z][a-z0-9]{1,30}$/.test(String(s.legacyId)) ? String(s.legacyId) : def.id + '.' + s.id);
     if (KZ_APPS.some(a => a.id === id)) return;
     const v = paViewOf(def.id);
     // group: one of the groups of pinn. (e.g. "everyday"), otherwise the group "Add-ons"
     const group = s.group && KZ_GROUPS.includes(s.group) && s.group !== 'addons' ? s.group : 'addons';
     if (group === 'addons' && !KZ_GROUPS.includes('addons')) KZ_GROUPS.push('addons');
     const app = { id: id, addon: def.id, group: group, c: Array.isArray(s.c) && s.c.length === 2 ? s.c : ['#8A9BA8', '#4E5D6A'], g: String(s.g || '<circle cx="12" cy="12" r="7"/>'),
-      view: s.view || (v ? v.id : 'overview'), label: s.label, run: s.run, available: s.available, sheet: s.sheet, sheetWire: s.sheetWire,
+      view: s.view ? viewNew(s.view) : (v ? v.id : 'overview'), label: s.label, run: s.run, available: s.available, sheet: s.sheet, sheetWire: s.sheetWire,
       badge: typeof s.badge === 'function' ? s.badge : null, open: typeof s.open === 'function' ? s.open : null, notGuest: s.guests === false };
     // with the apps of its group (the tile and Settings → Shortcuts follow the order of KZ_APPS, since 1.178.0)
     const gi = KZ_GROUPS.indexOf(group);
@@ -782,7 +814,7 @@ function paRegisterHelp(def) {
   const id = 'addon-' + def.id;
   if (HLP_CHAPTERS.some(c => c.id === id)) return;
   const v = paViewOf(def.id);
-  const at = HLP_CHAPTERS.findIndex(c => c.id === 'suche');
+  const at = HLP_CHAPTERS.findIndex(c => c.id === 'search');
   const chapter = { id: id, view: v ? v.id : null, icon: h.icon || (v && v.icon) || '🧩', addon: def.id, title: h.title, quick: h.quick, detail: h.detail };
   HLP_CHAPTERS.splice(at >= 0 ? at : HLP_CHAPTERS.length, 0, chapter);
 }

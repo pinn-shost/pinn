@@ -323,8 +323,8 @@ function vtApplyCancelToRecurring(c) {
 function vtAfterChange() {
   Promise.resolve(persistState()).then(vtScheduleServerCheck).catch(() => { /* to be supplied later */ });
   if (currentView === 'finance') renderFinance();
-  paCall('vehicles.render'); // add-on "fahrzeuge" (since 1.174.0)
-  if (currentView === 'haus') paCall('house.render'); // add-on "zuhause" (since 1.179.0)
+  paCall('vehicles.render'); // add-on "vehicles" (since 1.174.0)
+  if (currentView === 'haus') paCall('house.render'); // add-on "home" (since 1.179.0)
   renderFinRecurringEditor();
   refreshOverviewTiles();
 }
@@ -401,7 +401,7 @@ function finDocsChanged() {
     if (vtDetailId && dm && !dm.classList.contains('hidden')) renderContractDetail();
     const em = document.getElementById('expenseModal');
     if (em && !em.classList.contains('hidden')) renderExpenseDocs();
-    paCall('vehicles.docsChanged'); // add-on "fahrzeuge": vehicle page and receipts of an open entry
+    paCall('vehicles.docsChanged'); // add-on "vehicles": vehicle page and receipts of an open entry
   } catch (e) { /* finance not ready yet */ }
 }
 function finDocBaseUrl(path) {
@@ -592,7 +592,7 @@ async function onFinDocFilesChosen(e) {
   finDocPick = null;
   if (!target || !files.length) return;
   if (target.mode === 'fzlog-new') {
-    // New vehicle entry (add-on "fahrzeuge"): receipts are uploaded after saving
+    // New vehicle entry (add-on "vehicles"): receipts are uploaded after saving
     paCall('vehicles.pendingDocs', files);
     return;
   }
@@ -713,7 +713,7 @@ function renderExpenseDocs() {
    ("auto") is "home-rent:<home ID>", "vehicle-tax:<vehicle ID>", "rec:<booking ID>" … (until 2.0.0 "haus-miete:",
    "fz-steuer:" … – js/vocab.js contractAuto, converted when the finance data is loaded).
    Runs idempotently when Finanzen is opened and after saving in House. */
-// Name of a home (same rule as hsName of the add-on "zuhause")
+// Name of a home (same rule as hsName of the add-on "home")
 function vtHomeName(h) { return (h && String(h.name || '').trim()) || tk(h && (h.mode === 'eigentum' || h.mode === 'vermietet') ? 'home.ourHome' : 'home.ourFlat'); }
 const VT_SUBMISSION_RE = /(kfz[- ]?steuer|grundsteuer|hundesteuer|zweitwohnungssteuer|rundfunk|beitragsservice|\bgez\b|kurtaxe|straßenreinigung|abwassergebühr|müllgebühr|abfallgebühr|kirchensteuer)/i;
 function vtAutoLink() {
@@ -755,7 +755,7 @@ function vtAutoLink() {
     }
     changed = true;
   };
-  // House: the homes live in the finance data of pinn. (the page is the add-on "zuhause" since 1.179.0 – the contracts of its fixed
+  // House: the homes live in the finance data of pinn. (the page is the add-on "home" since 1.179.0 – the contracts of its fixed
   // costs are finance and are kept up to date here, also while the add-on is off)
   (Array.isArray(finance.homes) ? finance.homes : []).filter(h => h && h.id).forEach(h => {
     const fix = h.fix || {};

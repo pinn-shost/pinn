@@ -13,9 +13,9 @@
    - Monthly outlook: on the last day of the month from 6 pm – per cash box a short look at the ending
      month and a more detailed one at the next (income, fixed costs, savings plans, what is left, rare
      items, notice periods). Only with access to finances (no guests, no child lock).
-   - Year in review (since 1.142.0): since 1.172.0 the add-on "rueckblick" (addons/rueckblick/). Add-ons can bring pages of their own
+   - Year in review (since 1.142.0): since 1.172.0 the add-on "review" (addons/rueckblick/). Add-ons can bring pages of their own
      (pinnAddon.register({ outlook: { art, due, banner, render … } }), js/extensions.js): this file shows their banner, opens
-     their page and remembers "seen" for them exactly like for the week and the month (server: art "jahr").
+     their page and remembers "seen" for them exactly like for the week and the month (server: kind "year").
    - Banner at the top (like the way-home notice): once per profile – tapping opens the page, × removes
      it. The server remembers "seen" (pinn-outlook.js) so it does not show up again on another device.
      Visible from Sunday 6 pm until Tuesday, or from 6 pm on the last day of the month until the 3rd.
@@ -25,10 +25,10 @@
    Everything is calculated from data pinn. has already loaded – works offline as well.
    Texts come from the text keys outlook.* (pb_public/i18n); categories and the like go through abTx (= i18nT, js/standardnames.js).
    ========================================================== */
-// Kinds of the outlook: 'week', 'month' or the kind of an add-on page (e.g. 'jahr' of the add-on "rueckblick", called
-// 'year' at the server). Links of older versions (?ausblick=woche) are made English by js/vocab.js; abKind() still takes the former kinds.
+// Kinds of the outlook: 'week', 'month' or the kind of an add-on page (e.g. 'year' of the add-on "review"; until 2.0.2 'jahr').
+// Links of older versions (?ausblick=woche) are made English by js/vocab.js; abKind() still takes the former kinds.
 const AB_SERVER_KIND = { jahr: 'year' };
-const AB_FORMER_KIND = { woche: 'week', monat: 'month' };
+const AB_FORMER_KIND = { woche: 'week', monat: 'month', jahr: 'year' };
 function abKind(v) { return AB_FORMER_KIND[v] || v; }
 // Text keys of this page (pb_public/i18n, prefix outlook.) – abT('wTitle') → tk('outlook.wTitle')
 // Former IDs (before 2.0.0) that add-ons still pass (stage G adapts them) -> suffix of the text key
@@ -404,17 +404,17 @@ async function abRenderWeek(body, mondayIso) {
 
   const evAll = canCal ? events.filter(e => e.date >= mondayIso && e.date <= endIso && isEventVisibleAsCalendarEntry(e)) : [];
   const evNormal = evAll.filter(e => !e.pinnHoliday);
-  const evWaste = evAll.filter(e => e.pinnHoliday === 'muell');
-  const evSchool = evAll.filter(e => e.pinnHoliday === 'schule');
-  const evHoliday = evAll.filter(e => e.pinnHoliday === 'feiertag');
+  const evWaste = evAll.filter(e => e.pinnHoliday === 'waste');
+  const evSchool = evAll.filter(e => e.pinnHoliday === 'school' || e.pinnHoliday === 'schule'); // 'schule': add-on not adapted to 2.0.2
+  const evHoliday = evAll.filter(e => e.pinnHoliday === 'publicHoliday');
   // Holidays: once at the top instead of on every day
   const holidays = [];
   if (canCal) {
     const seen = new Set();
-    events.filter(e => e.pinnHoliday === 'ferien' && e.date >= mondayIso && e.date <= endIso).forEach(e => {
+    events.filter(e => e.pinnHoliday === 'schoolHoliday' && e.date >= mondayIso && e.date <= endIso).forEach(e => {
       if (seen.has(e.title)) return;
       seen.add(e.title);
-      const all = events.filter(x => x.pinnHoliday === 'ferien' && x.title === e.title).map(x => x.date).sort();
+      const all = events.filter(x => x.pinnHoliday === 'schoolHoliday' && x.title === e.title).map(x => x.date).sort();
       // find the connected block around this week
       let s = e.date, t = e.date;
       while (all.includes(addDaysToDateStr(s, -1))) s = addDaysToDateStr(s, -1);
@@ -770,7 +770,7 @@ async function abSavePush() {
   if (!acc) return;
   document.getElementById('abSetWeekBtn').addEventListener('click', () => abOpen('week'));
   document.getElementById('abSetMonthBtn').addEventListener('click', () => abOpen('month'));
-  document.getElementById('abSetYearBtn').addEventListener('click', () => abOpen('jahr'));
+  document.getElementById('abSetYearBtn').addEventListener('click', () => abOpen('year'));
   document.getElementById('abSetPushWeek').addEventListener('change', abSavePush);
   document.getElementById('abSetPushMonth').addEventListener('change', abSavePush);
   document.getElementById('abSetPushYear').addEventListener('change', abSavePush);

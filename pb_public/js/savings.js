@@ -88,7 +88,7 @@ function finLinkLabel(link) {
     const d = finDepot(l.id);
     return d ? finDepotLabel(d) : '';
   }
-  if (l.type === 'vehicle') return paCall('vehicles.linkLabel', l.id) || ''; // add-on "fahrzeuge" (since 1.174.0)
+  if (l.type === 'vehicle') return paCall('vehicles.linkLabel', l.id) || ''; // add-on "vehicles" (since 1.174.0)
   const m = memberById(l.id);
   return m ? memberSelfTk(m, 'depot.forName') : '';
 }

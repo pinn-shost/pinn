@@ -114,7 +114,7 @@ function homeCalendarEvents() {
   if (showHol) {
     for (let yy = y - 1; yy <= y + 2; yy++) {
       hcPublicHolidays(yy, bl).forEach(h => out.push(mk('pinn-ft-' + h.date, h.date, h.name,
-        h.regional ? tk('holiday.regional', { state: land }) : tk('holiday.public', { state: land }), 'feiertag')));
+        h.regional ? tk('holiday.regional', { state: land }) : tk('holiday.public', { state: land }), 'publicHoliday')));
     }
   }
   if (showSchool) {
@@ -126,7 +126,7 @@ function homeCalendarEvents() {
       const desc = tk('holiday.school', { state: land, from: hcFmtDate(f.from), to: hcFmtDate(f.until) });
       let d = f.from, guard = 0;
       while (d <= f.until && guard++ < 120) {
-        out.push(mk('pinn-sf-' + d + '-' + sk, d, f.name, desc, 'ferien'));
+        out.push(mk('pinn-sf-' + d + '-' + sk, d, f.name, desc, 'schoolHoliday'));
         d = addDaysToDateStr(d, 1);
       }
     }));

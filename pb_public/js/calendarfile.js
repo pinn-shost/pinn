@@ -28,7 +28,7 @@ async function syncAppleCalendarFile(showErrors) {
     renderCalendar();
     renderTasks();
   } catch (err) {
-    console.error('Apple-Kalender-Import fehlgeschlagen', err);
+    console.error('Import of the Apple calendar failed', err);
     // Without a connection: show the most recently loaded calendar file from the device
     if (!icsCacheText) {
       const cached = await readIcsCache();

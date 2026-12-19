@@ -300,6 +300,8 @@ window.PINN_I18N && window.PINN_I18N.keys("pl", {
   "addon.offTitle": "Wyłącz „{name}”",
   "addon.old": "Starsza wersja, która wciąż ładuje się sama. Zaktualizuj ją, aby wyłączanie działało niezawodnie.",
   "addon.oldLocal": "Starsza wersja, która wciąż ładuje się sama. Zainstaluj nową wersję jej własnym skryptem instalacyjnym.",
+  "addon.notAdapted": "Stworzone dla pinn. sprzed wersji 2.0 – część funkcji może nie działać. Zostanie zastąpione nową wersją, gdy tylko się pojawi.",
+  "addon.notAdaptedLocal": "Stworzone dla pinn. sprzed wersji 2.0 – część funkcji może nie działać. Poproś jego twórcę o wersję dla pinn. 2.0.",
   "addon.onConfirm": "Włącz",
   "addon.onTitle": "Włączyć „{name}”?",
   "addon.perm.calendar": "Odczytywać kalendarz i dodawać terminy",

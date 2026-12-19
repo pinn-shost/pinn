@@ -300,6 +300,8 @@ window.PINN_I18N && window.PINN_I18N.keys("tr", {
   "addon.offTitle": "“{name}” kapatılsın",
   "addon.old": "Kendini hâlâ kendisi yükleyen eski sürüm. Kapatmanın güvenilir çalışması için güncelleyin.",
   "addon.oldLocal": "Kendini hâlâ kendisi yükleyen eski sürüm. Yeni sürümü kendi kurulum betiğiyle yükleyin.",
+  "addon.notAdapted": "2.0 öncesi pinn. için yapıldı – bazı bölümleri çalışmayabilir. Yeni sürümü çıkar çıkmaz onunla değiştirilir.",
+  "addon.notAdaptedLocal": "2.0 öncesi pinn. için yapıldı – bazı bölümleri çalışmayabilir. Geliştiricisinden pinn. 2.0 için bir sürüm isteyin.",
   "addon.onConfirm": "Aç",
   "addon.onTitle": "“{name}” açılsın mı?",
   "addon.perm.calendar": "Takvimi okuma ve randevu ekleme",

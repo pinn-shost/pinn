@@ -244,8 +244,8 @@ function docsChanged() {
     if (currentView === 'documents') renderDocuments();
     const dm = document.getElementById('docDetailModal');
     if (docDetailId && dm && !dm.classList.contains('hidden')) renderDocDetail();
-    paCall('vehicles.docsChanged'); // add-on "fahrzeuge": the open vehicle shows its documents
-    if (currentView === 'haus') paCall('house.render'); // add-on "zuhause" (since 1.179.0)
+    paCall('vehicles.docsChanged'); // add-on "vehicles": the open vehicle shows its documents
+    if (currentView === 'haus') paCall('house.render'); // add-on "home" (since 1.179.0)
   } catch (e) { /* page not ready yet */ }
 }
 
@@ -648,7 +648,7 @@ function docFinRowsHtml(list) {
       </a>`;
   }).join('');
 }
-// Vehicles are the add-on "fahrzeuge" since 1.174.0: these small helpers ask it through the add-on interface
+// Vehicles are the add-on "vehicles" since 1.174.0: these small helpers ask it through the add-on interface
 // (without the add-on: no vehicles, the vehicle parts of the documents stay hidden)
 function docVehList() { return paCall('vehicles.list') || []; }
 function docVehGet(id) { return id ? (paCall('vehicles.get', id) || null) : null; }
@@ -1434,7 +1434,7 @@ async function saveDocFromModal() {
     if (fzType && vehIds.length) fzNotes = paCall('vehicles.applyDoc', vehIds[0], fzType, docWithFormer({ ...fields })) || [];
     if (fzChanged || fzNotes.length) paCall('vehicles.afterChange');
     // House: uploaded at the home, at an invoice or at a defect
-    // add-on "zuhause" (since 1.179.0): link with the home, invoice, defect or project the upload came from
+    // add-on "home" (since 1.179.0): link with the home, invoice, defect or project the upload came from
     if (docDraft.hsRef && paCall('house.linkDoc', docDraft.hsRef, id)) paCall('house.afterChange');
   }
   if (isNew) { docFilterCategory = (docFilterCategory && docFilterCategory !== cat.id) ? '' : docFilterCategory; docOnlyDue = false; }

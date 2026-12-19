@@ -64,7 +64,7 @@ function wasteCalendarEvents() {
     out.push({
       id: 'pinn-mk-' + x.d + '-' + i, date: x.d, time: '', endTime: null, title: x.t, memberId: null, location: '',
       description: tk('waste.collectionOf', { type: x.t }) + source, fullDayFiller: false, pinnHref: '', pinnCalName: '', isRecurring: false,
-      pinnHoliday: 'muell', pinnColor: wasteKindColor(x.t),
+      pinnHoliday: 'waste', pinnColor: wasteKindColor(x.t),
     });
   });
   wasteSig = sig;

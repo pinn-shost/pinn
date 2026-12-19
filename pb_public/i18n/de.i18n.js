@@ -300,6 +300,8 @@ window.PINN_I18N && window.PINN_I18N.keys("de", {
   "addon.offTitle": "„{name}“ ausschalten",
   "addon.old": "Ältere Version, die sich noch selbst lädt. Bitte aktualisieren, damit das Ausschalten sicher wirkt.",
   "addon.oldLocal": "Ältere Version, die sich noch selbst lädt. Bitte die neue Version mit ihrem eigenen Installationsskript einspielen.",
+  "addon.notAdapted": "Für pinn. vor 2.0 gebaut – Teile davon funktionieren vielleicht nicht. Es wird durch seine neue Version ersetzt, sobald es eine gibt.",
+  "addon.notAdaptedLocal": "Für pinn. vor 2.0 gebaut – Teile davon funktionieren vielleicht nicht. Frag seinen Entwickler nach einer Version für pinn. 2.0.",
   "addon.onConfirm": "Einschalten",
   "addon.onTitle": "„{name}“ einschalten?",
   "addon.perm.calendar": "Kalender lesen und Termine eintragen",

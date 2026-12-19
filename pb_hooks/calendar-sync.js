@@ -642,7 +642,7 @@ function getAllTaskCalendarEvents(config) {
     const { host, xmlHeaders, calendars } = discoverCalendarList(config.email, config.appPassword);
     const taskCal = calendars.find(c => c.name === config.taskCalendarName);
     if (!taskCal) {
-        console.log("[Haushalt-Diagnose] Aufgaben-Kalender \"" + config.taskCalendarName + "\" nicht in der Sammlungsliste gefunden.");
+        console.log("[Household diagnosis] Task calendar \"" + config.taskCalendarName + "\" not found in the list of collections.");
         return [];
     }
     const resources = downloadCalendarEvents(host, xmlHeaders, taskCal.href);
@@ -652,7 +652,7 @@ function getAllTaskCalendarEvents(config) {
             result.push({ title: e.title, date: e.date, href: res.href, changedRaw: e.changedRaw });
         });
     });
-    console.log("[Haushalt-Diagnose] Aufgaben-Kalender geladen: " + resources.length + " Ressourcen, " + result.length + " einfache Aufgaben daraus erkannt.");
+    console.log("[Household diagnosis] Task calendar loaded: " + resources.length + " resources, " + result.length + " simple tasks recognised.");
     return result;
 }
 
@@ -701,9 +701,9 @@ function cleanupDoneTasks(config, cleanupDays, allTasks, todayIso) {
             deleteCalendarEvent(config.email, config.appPassword, t.href);
             const idx = allTasks.indexOf(t);
             if (idx !== -1) allTasks.splice(idx, 1);
-            console.log("[Aufgaben-Aufraeumen] Erledigte Aufgabe geloescht: \"" + t.title + "\"");
+            console.log("[Task clean-up] Completed task deleted: \"" + t.title + "\"");
         } catch (e) {
-            console.log("[Aufgaben-Aufraeumen] Konnte \"" + t.title + "\" nicht loeschen: " + e.message);
+            console.log("[Task clean-up] Could not delete \"" + t.title + "\": " + e.message);
         }
     });
     return toDelete.length;
@@ -712,13 +712,13 @@ function cleanupDoneTasks(config, cleanupDays, allTasks, todayIso) {
 function processHouseholdSchedule(config, allTasks, baseTitle, todayIso, notes) {
     bumpHouseholdProgress();
     const matching = allTasks.filter(t => stripDoneEmojiServer(t.title).indexOf(baseTitle) === 0);
-    if (matching.length) console.log("[Haushalt-Diagnose] \"" + baseTitle + "\": " + matching.length + " bereits vorhanden - " + JSON.stringify(matching.map(t => t.date)));
+    if (matching.length) console.log("[Household diagnosis] \"" + baseTitle + "\": " + matching.length + " already there - " + JSON.stringify(matching.map(t => t.date)));
     if (matching.some(t => t.date === todayIso)) return; // a task for today already exists (duplicate protection)
 
     // Emergency brake: should the duplicate protection fail for any reason (currently
     // being investigated), rather create NOTHING more than flood the calendar with dozens of copies.
     if (matching.length >= 3) {
-        console.log("[Haushalt-Diagnose] NOTBREMSE: bereits " + matching.length + " Aufgaben mit dem Titel \"" + baseTitle + "\" vorhanden - lege trotz Fälligkeit keine weitere an, bis das geklärt ist.");
+        console.log("[Household diagnosis] EMERGENCY STOP: " + matching.length + " tasks titled \"" + baseTitle + "\" exist already - no further one is created although it is due, until this is cleared up.");
         return;
     }
 
@@ -739,7 +739,7 @@ function processHouseholdSchedule(config, allTasks, baseTitle, todayIso, notes) 
                 const idx = allTasks.indexOf(last);
                 if (idx !== -1) allTasks.splice(idx, 1); // update the live state so that subsequent rules in the same run see it
             } catch (e) {
-                console.log("[Haushalt-Aufgabe] Konnte ueberfaellige Aufgabe nicht loeschen: " + e.message);
+                console.log("[Household task] Could not delete an overdue task: " + e.message);
             }
         }
         // if it was completed: missCount stays 0, simply create anew as usual
@@ -757,7 +757,7 @@ function processHouseholdSchedule(config, allTasks, baseTitle, todayIso, notes) 
         allTasks.push({ title, date: todayIso, href: null }); // update the live state (href unknown, reloaded on the next real sync)
         console.log("[Haushalt-Aufgabe] Angelegt: " + title);
     } catch (e) {
-        console.log("[Haushalt-Aufgabe] Fehler beim Anlegen (" + title + "): " + e.message);
+        console.log("[Household task] Error while creating (" + title + "): " + e.message);
     }
 }
 
@@ -775,7 +775,7 @@ function runTrashDetection(veventBlocks, config, rooms, trashBins, allTasks, mem
     const tomorrowIso = tomorrow.getFullYear() + "-" + pad(tomorrow.getMonth() + 1) + "-" + pad(tomorrow.getDate());
 
     const tomorrowEvents = extractSimpleEventSummaries(veventBlocks).filter(e => e.date === tomorrowIso);
-    console.log("[Muell-Diagnose] Morgen (" + tomorrowIso + ") gefundene einfache Termine: " + tomorrowEvents.length + (tomorrowEvents.length ? " - Titel: " + JSON.stringify(tomorrowEvents.map(e => e.title)) : ""));
+    console.log("[Waste diagnosis] Simple events found for tomorrow (" + tomorrowIso + "): " + tomorrowEvents.length + (tomorrowEvents.length ? " - titles: " + JSON.stringify(tomorrowEvents.map(e => e.title)) : ""));
     if (!tomorrowEvents.length) return;
 
     const matchedWasteTypeIds = new Set();
@@ -818,7 +818,7 @@ function isScheduleDueToday(sched, todayIso, todayMidnight, todayWeekday) {
 // backlog counter instead of piling up).
 function runCleaningDetection(config, roomsList, roomSchedules, cleaningCategories, allTasks, membersList) {
     if (!config.taskCalendarName || !roomSchedules || !roomSchedules.length) {
-        console.log("[Reinigung-Diagnose] Kein Aufgaben-Kalender oder keine Reinigungen hinterlegt (Reinigungen: " + ((roomSchedules || []).length) + ").");
+        console.log("[Cleaning diagnosis] No task calendar or no cleaning plans (cleaning plans: " + ((roomSchedules || []).length) + ").");
         return;
     }
 
@@ -829,7 +829,7 @@ function runCleaningDetection(config, roomsList, roomSchedules, cleaningCategori
     const todayWeekday = WEEKDAY_IDS_SERVER[todayMidnight.getDay()];
 
     const schedulesDueToday = roomSchedules.filter(sched => isScheduleDueToday(sched, todayIso, todayMidnight, todayWeekday));
-    console.log("[Reinigung-Diagnose] " + roomSchedules.length + " Reinigungen insgesamt, heute (" + todayIso + ", " + todayWeekday + ") faellig: " + schedulesDueToday.length + " - " + JSON.stringify(roomSchedules.map(s => ({ roomId: s.roomId, category: s.category, type: s.scheduleType, weekdays: s.weekdays, intervalDays: s.intervalDays, createdDate: s.createdDate }))));
+    console.log("[Cleaning diagnosis] " + roomSchedules.length + " cleaning plans in total, due today (" + todayIso + ", " + todayWeekday + "): " + schedulesDueToday.length + " - " + JSON.stringify(roomSchedules.map(s => ({ roomId: s.roomId, category: s.category, type: s.scheduleType, weekdays: s.weekdays, intervalDays: s.intervalDays, createdDate: s.createdDate }))));
     if (!schedulesDueToday.length) return;
 
     schedulesDueToday.forEach(sched => {
@@ -847,7 +847,7 @@ function runCleaningDetection(config, roomsList, roomSchedules, cleaningCategori
 function runTrashBinScheduleDetection(config, roomsList, trashBins, allTasks, membersList) {
     const dueBins = (trashBins || []).filter(b => b.schedule);
     if (!config.taskCalendarName || !dueBins.length) {
-        console.log("[Muelleimer-Diagnose] Kein Aufgaben-Kalender oder kein Mülleimer mit manuellem Zeitplan (Mülleimer gesamt: " + ((trashBins || []).length) + ", davon mit Zeitplan: " + dueBins.length + ").");
+        console.log("[Bin diagnosis] No task calendar or no bin with a manual schedule (bins in total: " + ((trashBins || []).length) + ", with a schedule: " + dueBins.length + ").");
         return;
     }
 
@@ -858,7 +858,7 @@ function runTrashBinScheduleDetection(config, roomsList, trashBins, allTasks, me
     const todayWeekday = WEEKDAY_IDS_SERVER[todayMidnight.getDay()];
 
     const binsDueToday = dueBins.filter(bin => isScheduleDueToday(bin.schedule, todayIso, todayMidnight, todayWeekday));
-    console.log("[Muelleimer-Diagnose] " + dueBins.length + " Mülleimer mit Zeitplan, heute (" + todayIso + ", " + todayWeekday + ") faellig: " + binsDueToday.length);
+    console.log("[Bin diagnosis] " + dueBins.length + " bins with a schedule, due today (" + todayIso + ", " + todayWeekday + "): " + binsDueToday.length);
     if (!binsDueToday.length) return;
 
     binsDueToday.forEach(bin => {
@@ -1121,14 +1121,14 @@ function syncFamily(familyId) {
             let allTasks = [];
             if (hasTaskCalendar) {
                 allTasks = getAllTaskCalendarEvents(config);
-                console.log("[Haushalt-Diagnose] Aufgaben-Kalender einmalig geladen: " + allTasks.length + " Aufgaben insgesamt.");
+                console.log("[Household diagnosis] Task calendar loaded once: " + allTasks.length + " tasks in total.");
                 try {
                     const nowC = new Date();
                     const padC = n => String(n).padStart(2, "0");
                     const todayIsoC = nowC.getFullYear() + "-" + padC(nowC.getMonth() + 1) + "-" + padC(nowC.getDate());
                     cleanupDoneTasks(config, data.doneTaskCleanupDays, allTasks, todayIsoC);
                 } catch (eClean) {
-                    console.log("[Aufgaben-Aufraeumen] Fehler: " + eClean.message);
+                    console.log("[Task clean-up] Error: " + eClean.message);
                 }
             }
 
@@ -1156,12 +1156,12 @@ function syncFamily(familyId) {
             // only on the next run.
             try {
                 const result2 = syncSelectedCalendars(config.email, config.appPassword, namesToSync, path);
-                console.log("[Kalender-Sync] Datei nach Haushalts-Erkennung aktualisiert: " + result2.eventCount + " Termine.");
+                console.log("[Calendar sync] File updated after the household detection: " + result2.eventCount + " events.");
             } catch (e2) {
-                console.log("[Kalender-Sync] Fehler beim erneuten Schreiben nach Erkennung: " + e2.message);
+                console.log("[Calendar sync] Error while writing again after the detection: " + e2.message);
             }
         } catch (e) {
-            console.log("[Muell-Erkennung] Fehler: " + e.message);
+            console.log("[Waste detection] Error: " + e.message);
             finishHouseholdProgress("Fehler: " + e.message);
         }
         ===== END COMMENTED OUT ===== */
@@ -1318,7 +1318,7 @@ function deleteTodayHouseholdTask(email, password, taskCalendarName, baseTitle) 
                 });
                 found = true;
             } catch (e2) {
-                console.log("[Haushalt-Aufgabe] Konnte veraltete Aufgabe nicht loeschen: " + e2.message);
+                console.log("[Household task] Could not delete an outdated task: " + e2.message);
             }
         });
     });
@@ -1363,7 +1363,7 @@ function deleteHouseholdTasks(email, password, taskCalendarName, cleaningCategor
             });
             if (delRes.statusCode === 204 || delRes.statusCode === 200 || delRes.statusCode === 404) deletedCount++;
         } catch (e) {
-            console.log("[Haushalt-Aufraeumen] Fehler beim Loeschen von \"" + item.title + "\": " + e.message);
+            console.log("[Household clean-up] Error while deleting \"" + item.title + "\": " + e.message);
         }
         bumpHouseholdProgress();
     });

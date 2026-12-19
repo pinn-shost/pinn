@@ -300,6 +300,8 @@ window.PINN_I18N && window.PINN_I18N.keys("nl", {
   "addon.offTitle": "‘{name}’ uitschakelen",
   "addon.old": "Oudere versie die zichzelf nog laadt. Werk bij zodat uitschakelen betrouwbaar werkt.",
   "addon.oldLocal": "Oudere versie die zichzelf nog laadt. Installeer de nieuwe versie met het eigen installatiescript.",
+  "addon.notAdapted": "Gemaakt voor pinn. vóór 2.0 – delen ervan werken misschien niet. Het wordt vervangen door de nieuwe versie zodra die er is.",
+  "addon.notAdaptedLocal": "Gemaakt voor pinn. vóór 2.0 – delen ervan werken misschien niet. Vraag de ontwikkelaar om een versie voor pinn. 2.0.",
   "addon.onConfirm": "Inschakelen",
   "addon.onTitle": "‘{name}’ inschakelen?",
   "addon.perm.calendar": "Agenda lezen en afspraken toevoegen",

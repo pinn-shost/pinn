@@ -300,6 +300,8 @@ window.PINN_I18N && window.PINN_I18N.keys("sv", {
   "addon.offTitle": "Stäng av ”{name}”",
   "addon.old": "Äldre version som fortfarande laddar sig själv. Uppdatera så att avstängningen fungerar säkert.",
   "addon.oldLocal": "Äldre version som fortfarande laddar sig själv. Installera den nya versionen med dess eget installationsskript.",
+  "addon.notAdapted": "Gjord för pinn. före 2.0 – delar av den kanske inte fungerar. Den ersätts av sin nya version så snart det finns en.",
+  "addon.notAdaptedLocal": "Gjord för pinn. före 2.0 – delar av den kanske inte fungerar. Be utvecklaren om en version för pinn. 2.0.",
   "addon.onConfirm": "Slå på",
   "addon.onTitle": "Slå på ”{name}”?",
   "addon.perm.calendar": "Läsa kalendern och lägga till händelser",

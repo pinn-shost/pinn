@@ -312,6 +312,8 @@ window.PINN_I18N && window.PINN_I18N.keys("fi", {
   "addon.offTitle": "Kytke ”{name}” pois",
   "addon.old": "Vanha versio, joka latautuu vielä itse. Päivitä se, jotta poiskytkentä toimii varmasti.",
   "addon.oldLocal": "Vanha versio, joka latautuu vielä itse. Asenna uusi versio sen omalla asennusskriptillä.",
+  "addon.notAdapted": "Tehty pinn.-versiota 2.0 vanhemmalle – osa siitä ei ehkä toimi. Se korvataan uudella versiolla heti, kun sellainen on.",
+  "addon.notAdaptedLocal": "Tehty pinn.-versiota 2.0 vanhemmalle – osa siitä ei ehkä toimi. Pyydä kehittäjältä versiota pinn. 2.0:lle.",
   "addon.onConfirm": "Kytke päälle",
   "addon.onTitle": "Kytketäänkö ”{name}” päälle?",
   "addon.perm.calendar": "Lukea kalenteria ja lisätä tapahtumia",

@@ -773,7 +773,7 @@ function runHousehold(familyId, data) {
     }
     // Maintenance tasks with the same name would have the same key and share their task - only the first counts
     // (since 1.57 the app renames duplicate entries itself, e.g. "Mow the lawn (2)").
-    // Since 1.179.0 the maintenance plan is edited in the add-on "zuhause" (Home): while it is switched off no new maintenance tasks
+    // Since 1.179.0 the maintenance plan is edited in the add-on "home" (Home): while it is switched off no new maintenance tasks
     // are created (open ones stay and can be ticked off; the plan itself stays in the family data).
     const maintSeen = {};
     const maint = (maintAddonOn() ? (data.houseMaintenance || []) : []).filter(maintActive).filter(m => {
@@ -883,9 +883,9 @@ function remindersDue(familyId, todayIso) {
 // =============================================================================================
 // Maintenance plan (menu "House"): recurring household tasks in months
 // =============================================================================================
-// The add-on "zuhause" (Home) is switched on (or the add-on state cannot be read - then as before 1.179.0)
+// The add-on "home" (Home) is switched on (or the add-on state cannot be read - then as before 1.179.0)
 function maintAddonOn() {
-    try { return require(`${__hooks}/pinn-addons.js`).isOn("zuhause"); } catch (e) { return true; }
+    try { return require(`${__hooks}/pinn-addons.js`).isOn("home"); } catch (e) { return true; }
 }
 function maintActive(m) {
     return !!(m && m.id && m.active !== false && String(m.title || "").trim() && Number(m.months) > 0);

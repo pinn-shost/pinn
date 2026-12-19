@@ -1,6 +1,6 @@
 /* pinn. – Kids: data model, effects and the core side of the kids' page (js/kidsdata.js, since 1.177.0)
    Classic script, no build step: shares the global scope with the other files in js/ (load order: src/frame.html).
-   Since 1.177.0 the kids' page itself, the routine editor and stars & rewards are the add-on "kinder"
+   Since 1.177.0 the kids' page itself, the routine editor and stars & rewards are the add-on "kids"
    (addons/kinder: js/kinderseite.js, js/kinderroutine.js, js/sterne.js). What stays here belongs to the core:
    - the data model of the members (m.kid, m.kidDone, m.kidStarLog, m.kidsOnly) – the core loads and saves it, and
      "kids' page only" profiles and the child lock (security) depend on it: KID_* constants, normalizeKidConfig,
@@ -16,7 +16,7 @@
    - m.kid = { enabled, showAllowance, sunset, times: { morning, midday, afternoon, evening, night }, tasks: [{ id, emoji, title, period, stars }],
      stars: { on, bonus, rewards } }
      English keys since 2.0.0 (stage F2c; until then sonne and times { morgens, mittags, nachmittags, abends, nacht } – read as
-     well and kept readable as hidden getters for the add-on "kinder" until stage G). The period VALUES of the tasks
+     well and kept readable as hidden getters for the add-on "kids" until stage G). The period VALUES of the tasks
      ('ganztags', 'morgens', 'mittags', 'nachmittags', 'abends'; 'nacht' = no tasks) stay as they are until stage G.
    - m.kidDone = { <task ID>: 'YYYY-MM-DD' } - done only counts if the date is today.
    - m.kidStarLog / m.kidStarBase { n, until } (until 2.0.0 { n, bis }) - see normalizeKidStars and the add-on (js/sterne.js). */
@@ -31,7 +31,7 @@ const KID_TASK_GROUPS = [{ id: 'ganztags', get label() { return tk('kid.allDay')
 const KID_TIME_KEYS = ['morning', 'midday', 'afternoon', 'evening', 'night'];
 // Period of the day (value of a task, unchanged until stage G) -> key of its start time in m.kid.times
 const KID_PERIOD_TIME = { morgens: 'morning', mittags: 'midday', nachmittags: 'afternoon', abends: 'evening', nacht: 'night' };
-// The former keys of the start times as hidden getters (add-on "kinder" not adapted to 2.0 reads times.morgens …)
+// The former keys of the start times as hidden getters (add-on "kids" not adapted to 2.0 reads times.morgens …)
 function kidFormerTimeKeys(o) {
   Object.keys(KID_PERIOD_TIME).forEach(f => {
     if (Object.prototype.hasOwnProperty.call(o, f)) return;
@@ -45,7 +45,7 @@ const KID_TIME_LABELS = kidFormerTimeKeys({
 });
 const KID_DEFAULT_TIMES = kidFormerTimeKeys({ morning: '05:00', midday: '11:00', afternoon: '14:00', evening: '17:30', night: '21:00' });
 const LS_KID_SOUND = 'pinn.kidSound';
-// Kids page setting in the open member popup. Every assignment is normalised (English keys): the add-on "kinder" not
+// Kids page setting in the open member popup. Every assignment is normalised (English keys): the add-on "kids" not
 // adapted to 2.0 assigns { ...pendingKidConfig, times, tasks, sonne } with the former key "sonne".
 let kidPendingConfig = null;
 Object.defineProperty(window, 'pendingKidConfig', {
@@ -89,7 +89,7 @@ function normalizeKidConfig(kid) {
   const own = (o, key) => !!o && Object.prototype.propertyIsEnumerable.call(o, key);
   Object.keys(KID_PERIOD_TIME).forEach(f => {
     const key = KID_PERIOD_TIME[f];
-    // a former key was written by the add-on "kinder" (not adapted to 2.0) – it is the newer one
+    // a former key was written by the add-on "kids" (not adapted to 2.0) – it is the newer one
     const v = own(k.times, f) ? k.times[f] : (k.times ? k.times[key] : undefined);
     if (kidToMin(v) !== null) times[key] = v;
   });
@@ -101,7 +101,7 @@ function normalizeKidConfig(kid) {
       }))
     : [];
   const out = { enabled: !!k.enabled, showAllowance: !!k.showAllowance, sunset: !!(own(k, 'sonne') ? k.sonne : k.sunset), times, tasks, stars: normalizeKidStars(k.stars) };
-  // former name for the add-on "kinder" not adapted to 2.0 (reads cfg.sonne)
+  // former name for the add-on "kids" not adapted to 2.0 (reads cfg.sonne)
   try { Object.defineProperty(out, 'sonne', { configurable: true, enumerable: false, get() { return this.sunset; }, set(v) { this.sunset = v; } }); } catch (e) { /* frozen */ }
   return out;
 }
@@ -251,7 +251,7 @@ function scheduleDelayedPush() {
   }, 10500);
 }
 
-/* ---------- Core side of the add-on "kinder" (since 1.177.0) ---------- */
+/* ---------- Core side of the add-on "kids" (since 1.177.0) ---------- */
 // The add-on is there and switched on (it provides the kids' page)
 function kidsAddonOn() { try { return paHas('kids.open'); } catch (e) { return false; } }
 // The kids' page of this member can be opened right now (switched on for the member and the add-on is there).
@@ -259,7 +259,7 @@ function kidsAddonOn() { try { return paHas('kids.open'); } catch (e) { return f
 function kidPageAvailable(m) { return isKidPageEnabled(m) && kidsAddonOn(); }
 // Old names the core and published add-ons call (schule: renderKidPage) - they ask the add-on
 // Since 1.191.0: an add-on can take over the kids' page of a member (the nursery view of the add-on "Baby" for a member that is linked
-// to a baby - also while the add-on "kinder" is off). Services: kidpage.has(id), kidpage.open(id), kidpage.keepOpen(), kidpage.label(id).
+// to a baby - also while the add-on "kids" is off). Services: kidpage.has(id), kidpage.open(id), kidpage.keepOpen(), kidpage.label(id).
 // Without such an add-on paCall gives nothing back and everything stays as before.
 function kidPageAddonTakes(memberId) {
   try { return !!memberId && typeof paCall === 'function' && paCall('kidpage.has', memberId) === true; } catch (e) { return false; }
@@ -274,7 +274,7 @@ function renderKidPage() {
   kidGateUpdate();
 }
 // Section "Kids' page" of the member popup: the core keeps the setting being edited (pendingKidConfig, saved by
-// js/member.js); the add-on draws and wires the section (data-addon-only="kinder" hides it without the add-on)
+// js/member.js); the add-on draws and wires the section (data-addon-only="kids" hides it without the add-on)
 function initMemberKidSection(existing) {
   pendingKidConfig = normalizeKidConfig(existing && existing.kid);
   paCall('kids.memberSection', existing);
@@ -294,7 +294,7 @@ function kidGateUpdate() {
   let el = document.getElementById('kidGate');
   if (!kidGateNeeded()) { if (el) el.remove(); return; }
   // the add-on is there (the family data is still loading) or still on its way: "loading", otherwise "switched off"
-  const waiting = kidsAddonOn() || (!!(window.pinnAddon && window.pinnAddon.isOn('kinder')) && typeof paAwaiting === 'function' && paAwaiting());
+  const waiting = kidsAddonOn() || (!!(window.pinnAddon && window.pinnAddon.isOn('kids')) && typeof paAwaiting === 'function' && paAwaiting());
   if (!el) {
     el = document.createElement('div');
     el.id = 'kidGate';

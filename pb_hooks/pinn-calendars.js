@@ -781,7 +781,7 @@ function buildVEvent(uid, ev) {
 function writableCalendar(e, calendarName) {
     const familyId = userLib().familyOf(e);
     const rec = isPinnCalName(calendarName) ? calRecord(String(calendarName).slice(CAL_PREFIX.length)) : null;
-    if (!rec || !canSee(rec, familyId, userIdOf(e))) throw new Error("Kalender wurde nicht gefunden."); // stays German until stage G: the add-on "dienstplan" (2.2.0) recognises it; the app translates it (SERVER_MESSAGE_KEYS)
+    if (!rec || !canSee(rec, familyId, userIdOf(e))) throw new Error("Kalender wurde nicht gefunden."); // stays German until stage G: the add-on "shifts" (2.2.0) recognises it; the app translates it (SERVER_MESSAGE_KEYS)
     if (isLinked(rec) && rec.getBool("read_only")) throw new Error(srvMsg("srv.calReadOnlyIn", { name: rec.getString("name") || "–", provider: accountsLib().label(rec.getString("source")) }));
     return rec;
 }

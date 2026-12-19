@@ -6,10 +6,11 @@
 //  POST /api/pinn/addons/switch       { id, an }      on = download if needed and switch on, off = hide (files and data stay)
 //  POST /api/pinn/addons/auto           { id, an }      "keep up to date automatically"
 //  POST /api/pinn/addons/update  { id }          install the newest version now
-//  POST /api/pinn/addons/delete-data { id, bestaetigt: id }  back up, then delete the data of the add-on (all families)
+//  POST /api/pinn/addons/delete-data { id, confirmed: id }  back up, then delete the data of the add-on (all families; until 2.0.2 "bestaetigt")
 //  POST /api/pinn/addons/restore { id, datei }  bring back the data of such a backup
-//  since 1.192.0: schalten and aktualisieren take "mit": true = also switch on/update the bases (or switch off the add-ons built on it);
-//                without it they answer 400 with code "abhaengig" / "gebraucht" and the list of add-ons in "liste"
+//  since 1.192.0: switch and update take "withDeps": true = also switch on/update the bases (or switch off the add-ons built on it);
+//                without it they answer 400 with code "needs_bases" / "needed_by" (until 2.0.2 "abhaengig" / "gebraucht") and the list of
+//                add-ons in "list"
 //  POST /api/pinn/addons/private         { manifest, files: [{ path, text }], mit }   private add-on from a ZIP (unpacked by the app)
 //  POST /api/pinn/addons/private-check { manifest, files }   since 1.192.1: what the ZIP would do (new / update / repair / older)
 //  POST /api/pinn/addons/revert        { id }   since 1.192.1: back to the version before the last update
@@ -117,7 +118,7 @@ cronAdd("pinnAddonsRestart", "* * * * *", () => {
     if (!require(`${__hooks}/pinn-system.js`).rights(e).allowed) return e.json(403, require(`${__hooks}/pinn-routes.js`).answer(e, { error: srvMsg("srv.addonsMainAdmin"), code: "rights" }));
     const body = require(`${__hooks}/pinn-routes.js`).input(e) || {};
     const id = String(body.id || "");
-    if (!id || String(body.bestaetigt || "") !== id) return e.json(400, require(`${__hooks}/pinn-routes.js`).answer(e, { error: srvMsg("srv.confirmDelete"), code: "confirm" }));
+    if (!id || String(body.confirmed || body.bestaetigt || "") !== id) return e.json(400, require(`${__hooks}/pinn-routes.js`).answer(e, { error: srvMsg("srv.confirmDelete"), code: "confirm" }));
     try {
         const out = require(`${__hooks}/pinn-addons.js`).deleteData(id);
         console.log("[Add-ons] Data of \"" + id + "\" deleted by " + e.auth.getString("username"));

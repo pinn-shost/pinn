@@ -310,7 +310,7 @@ function ensureSettingsField() {
     }
     users.fields.add(field);
     $app.save(users);
-    console.log("[Push] Feld \"push_einstellungen\" im Profil angelegt.");
+    console.log("[Push] Field \"push_settings\" created in the profile.");
 }
 function ensurePushCollections() {
     const users = findCollectionOrNull(PINN_USERS_P);
@@ -339,7 +339,7 @@ function ensurePushCollections() {
         }
         subscriptions = findCollectionOrNull(PUSH_SUBSCRIPTIONS);
         if (!subscriptions) throw new Error("Collection \"" + PUSH_SUBSCRIPTIONS + "\" could not be created.");
-        console.log("[Push] Sammlung \"" + PUSH_SUBSCRIPTIONS + "\" angelegt.");
+        console.log("[Push] Collection \"" + PUSH_SUBSCRIPTIONS + "\" created.");
     }
 
     if (!findCollectionOrNull(PUSH_MESSAGES)) {
@@ -356,7 +356,7 @@ function ensurePushCollections() {
                     { name: "created", type: "autodate", onCreate: true, onUpdate: false },
                 ],
             }, closed)));
-            console.log("[Push] Sammlung \"" + PUSH_MESSAGES + "\" angelegt.");
+            console.log("[Push] Collection \"" + PUSH_MESSAGES + "\" created.");
         } catch (e) {
             throw new Error("Collection \"" + PUSH_MESSAGES + "\" could not be created: " + e.message);
         }
@@ -370,7 +370,7 @@ function ensurePushCollections() {
             if (!field) field = newBaseCollection({ name: "pinn_tmp_feld", fields: [{ name: "image", type: "text", max: 300 }] }).fields.getByName("image");
             nm.fields.add(field);
             $app.save(nm);
-            console.log("[Push] Feld \"bild\" in \"" + PUSH_MESSAGES + "\" angelegt.");
+            console.log("[Push] Field \"image\" created in \"" + PUSH_MESSAGES + "\".");
         }
     } catch (e) { console.log("[Push] Field bild could not be created: " + e.message); }
     return subscriptions;

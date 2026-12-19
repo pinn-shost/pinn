@@ -79,7 +79,9 @@
       'kind': 'child', 'kind-alle': 'child-all', 'alle-erledigt': 'all-done', 'tagesuebersicht': 'daily', 'muell': 'waste',
       'einkauf': 'shopping', 'belohnung': 'reward', 'vertrag': 'contract', 'dokument': 'document', 'ausgleich': 'settlement',
       'kasse': 'fund', 'geburtstag': 'birthday', 'ausblick-woche': 'outlook-week', 'ausblick-monat': 'outlook-month',
-      'ausblick': 'outlook', 'ausblick-jahr': 'outlook-year', 'vorrat': 'pantry', 'vorrat-ablauf': 'pantry-expiry', 'packliste': 'packing-list', 'sicherheit': 'security' },
+      'ausblick': 'outlook', 'ausblick-jahr': 'outlook-year', 'vorrat': 'pantry', 'vorrat-ablauf': 'pantry-expiry', 'packliste': 'packing-list', 'sicherheit': 'security',
+      // add-ons (stage G, 2.0.2)
+      'abstimmung': 'poll', 'ausleihe': 'loan' },
     // app links "/?<parameter>=<value>": parameters of the core (add-ons keep theirs until they are adapted)
     linkParam: { 'aufgabe': 'task', 'termin': 'event', 'familie': 'family', 'ausblick': 'outlook', 'wobistdu': 'whereAreYou',
       'seite': 'page', 'kasse': 'fund', 'heimweg': 'wayHome', 'liste': 'list', 'hinweise': 'notices', 'hinweis': 'note',
@@ -87,10 +89,12 @@
       'titel': 'title', 'dokument': 'document', 'geburtstag': 'birthday', 'konto': 'account', 'grund': 'reason',
       'privat': 'personal', 'ausgabe': 'expense', 'rezept': 'recipe', 'mitglied': 'member', 'fahrzeug': 'vehicle',
       'von': 'from', 'bis': 'until', 'ort': 'place', 'art': 'kind', 'schluessel': 'key', 'urlaub': 'trip', 'wetter': 'weather',
-      'essen': 'meals', 'listen': 'lists', 'einkauf': 'shopping' },
+      'essen': 'meals', 'listen': 'lists', 'einkauf': 'shopping',
+      // parameters of add-ons (stage G, 2.0.2)
+      'abstimmung': 'poll', 'leihe': 'loan' },
     // values of some link parameters (English parameter name -> kind)
     // (the page "jahr" of the add-on Year review keeps its kind until the add-on is adapted)
-    outlookLink: { 'woche': 'week', 'monat': 'month' },
+    outlookLink: { 'woche': 'week', 'monat': 'month', 'jahr': 'year' },   // 'jahr': page of the add-on Year review (stage G, 2.0.2)
     pantryLink: { 'ablauf': 'expiry' },
     googleLink: { 'verbunden': 'connected', 'fehler': 'error' },
     // dashboard background: gradient presets
@@ -103,7 +107,7 @@
     // household: rotation of a rule ('fair' stays)
     rotate: { 'reihum': 'round_robin' },
     // lists: type of a list (the others were English already)
-    listType: { 'einkauf': 'shopping' },
+    listType: { 'einkauf': 'shopping', 'leihe': 'loans' },   // 'leihe': tab of the add-on Lending (stage G, 2.0.2)
     // meal plan: meal of the day
     mealType: { 'fruehstueck': 'breakfast', 'mittag': 'lunch', 'abend': 'dinner' },
     // pantry + shopping: default categories
@@ -138,6 +142,7 @@
       'wartung': 'maintenance', 'datei': 'file', 'aktuell': 'up_to_date', 'speichern': 'save', 'zeit': 'time',
       'rhythmus': 'rhythm', 'profil': 'profile', 'rolle': 'role', 'an': 'still_on', 'pfad': 'path',
       'pruefsumme': 'checksum', 'gross': 'too_large', 'basisFehlt': 'base_missing', 'keineSicherung': 'no_backup',
+      'abhaengig': 'needs_bases', 'gebraucht': 'needed_by',   // add-ons (stage G, 2.0.2)
       'keine': 'none', 'familie': 'family', 'sammlung': 'collection', 'datensatz': 'record', 'privat': 'private',
       'abbruch': 'aborted', 'defekt': 'corrupt', 'sichern': 'backup', 'entpacken': 'unpack', 'laden': 'download',
       'paket': 'package', 'installieren': 'install', 'hauptadmin': 'main_admin', 'alt': 'old' },
@@ -154,15 +159,30 @@
     // scope of the calendar view, help chapters … (pages of add-ons keep their IDs until the add-ons are adapted)
     view: { 'uebersicht': 'overview', 'termine': 'calendar', 'rezepte': 'recipes', 'vorrat': 'pantry', 'einkauf': 'lists',
       'aufgaben': 'tasks', 'haushalt': 'household', 'finanzen': 'finance', 'dokumente': 'documents', 'familie': 'family',
-      'einstellungen': 'settings', 'konto': 'account' },
-    // tiles of the overview (personal design ovOrder/ovHidden, stage F3a; tiles of add-ons keep their IDs)
+      'einstellungen': 'settings', 'konto': 'account',
+      // pages of add-ons (stage G, 2.0.2; also the mark of a menu that left the core, data-nav-slot)
+      'pinnwand': 'board', 'fahrzeuge': 'vehicles', 'dienste': 'shifts', 'haus': 'home' },
+    // IDs of the add-ons (stage G, 2.0.2): folder addons/<id>, manifest, state of the installation, release tags
+    // addon-<id>-<version>, prefix of the IDs of their tiles and shortcuts ("<add-on>.<id>"). Baby, Chat and Home Assistant
+    // kept their IDs.
+    addon: { 'abstimmung': 'polls', 'ausleihe': 'lending', 'dienstplan': 'shifts', 'fahrzeuge': 'vehicles',
+      'gesundheit': 'health', 'haustiere': 'pets', 'kinder': 'kids', 'ortung': 'location', 'pinnwand': 'board',
+      'rueckblick': 'review', 'schule': 'school', 'sicherheit': 'security', 'sprache': 'voice', 'zuhause': 'home' },
+    // tabs of the family page (famSetTab, provider names "family.pane.<tab>" / "family.shown.<tab>", areas of a menu lock
+    // "family:<tab>"; stage G, 2.0.2)
+    famTab: { 'schule': 'school', 'tiere': 'pets', 'ortung': 'location', 'gesundheit': 'health', 'notfall': 'health' },
+    // tiles of the overview (personal design ovOrder/ovHidden, stage F3a). Tiles of add-ons are "<add-on>.<id>" (the prefix
+    // follows "addon"); the IDs they kept from the core (legacyId) became that form in stage G.
     tile: { 'wetter': 'weather', 'geburtstage': 'birthdays', 'familie': 'family', 'vertraege': 'contracts', 'kalender': 'calendar',
-      'essen': 'meals', 'aufgaben': 'tasks' },
+      'essen': 'meals', 'aufgaben': 'tasks', 'pinnwand': 'board.board', 'sicherheit': 'security.status' },
     // tabs of the finance page (also the areas of a menu lock "finance:<tab>", stage F3a)
     finTab: { 'ausgaben': 'expenses', 'sparen': 'savings', 'taschengeld': 'allowance', 'vertraege': 'contracts' },
     // shortcuts of the overview (personal design ovShortcuts, stage F3a; shortcuts of add-ons keep their IDs)
     shortcut: { 'einkauf': 'shopping', 'aufgabe': 'task', 'termin': 'event', 'kochen': 'cook', 'putzplan': 'cleaning',
-      'vorrat': 'pantry', 'ausgabe': 'expense', 'einnahme': 'income', 'finanzen': 'finance' },
+      'vorrat': 'pantry', 'ausgabe': 'expense', 'einnahme': 'income', 'finanzen': 'finance',
+      // shortcuts of add-ons with the ID they kept from the core (legacyId; stage G: "<add-on>.<id>" like the others)
+      'zettel': 'board.note', 'trinken': 'health.drink', 'haende': 'health.hands', 'medikamente': 'health.meds',
+      'unterwegs': 'location.way', 'dienstplan': 'shifts.app', 'pflanzen': 'home.plants', 'haustier': 'pets.pet' },
     // personal design: automatic dark mode (stage F2c)
     darkAuto: { 'aus': 'off', 'zeit': 'time', 'sonne': 'sun' },
     // smart home: type of a device (area "household" → smartDevices[].type)
@@ -176,6 +196,8 @@
   };
   // kinds whose values are "<prefix>:<rest>" – only the prefix is converted
   var PREFIXED = { contractAuto: true };
+  // kinds whose values may be "<add-on>.<id>": a value that is not in the table gets its prefix converted (stage G)
+  var DOTTED = { tile: true, shortcut: true };
 
   // Values and keys inside the data of family areas: { <area key>: spec }
   //   values: { field: kind } (a list of values: every value)   each: spec of every entry (array) / every value (object)
@@ -253,17 +275,27 @@
   function value(kind, v) {
     if (kind === 'ref') return ref(v);
     if (own(PREFIXED, kind)) return prefixed(VOCAB[kind], v);
-    var m = VOCAB[kind]; return (typeof v === 'string' && own(m, v)) ? m[v] : v;
+    var m = VOCAB[kind];
+    if (typeof v === 'string' && own(m, v)) return m[v];
+    return own(DOTTED, kind) ? dotted(VOCAB.addon, v) : v;
   }
   function former(kind, v) {
     if (kind === 'ref') return formerRef(v);
     if (own(PREFIXED, kind)) return prefixed(INVERSE[kind], v);
-    var m = INVERSE[kind]; return (typeof v === 'string' && own(m, v)) ? m[v] : v;
+    var m = INVERSE[kind];
+    if (typeof v === 'string' && own(m, v)) return m[v];
+    return own(DOTTED, kind) ? dotted(INVERSE.addon, v) : v;
   }
   function changed(kind, v) {
     if (kind === 'ref') return ref(v) !== v;
-    if (own(PREFIXED, kind)) return value(kind, v) !== v;
+    if (own(PREFIXED, kind) || own(DOTTED, kind)) return value(kind, v) !== v;
     return typeof v === 'string' && own(VOCAB[kind], v);
+  }
+  // "<add-on>.<rest>" with the add-on looked up in map
+  function dotted(map, s) {
+    if (typeof s !== 'string') return s;
+    var i = s.indexOf('.');
+    return i > 0 && own(map, s.slice(0, i)) ? map[s.slice(0, i)] + s.slice(i) : s;
   }
   // "<prefix>:<rest>" with the prefix looked up in map
   function prefixed(map, s) {

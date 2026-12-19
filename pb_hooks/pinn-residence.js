@@ -288,7 +288,7 @@ function remove(e) {
 function afterChange(familyId) {
     // the place "Home" lives in the add-on "Location" (since pinn. 1.175.0) - only while it is installed (also when switched off)
     try {
-        const o = require(`${__hooks}/pinn-addons.js`).serverModule("ortung", { evenOff: true });
+        const o = require(`${__hooks}/pinn-addons.js`).serverModule("location", { evenOff: true });
         if (o && typeof o.syncHome === "function") o.syncHome(familyId, get(familyId));
     } catch (err) { console.log("[Home] Location not synced: " + err.message); }
 }

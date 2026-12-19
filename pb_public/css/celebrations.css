@@ -4,7 +4,7 @@
    the rules - and with it the look of the app - is unchanged.
    Contents: household "who does how much?", the confetti and the animations (also used by tasks and birthdays), the
    gate for "kids' page only" profiles and the "all tasks done" celebration. Since 1.177.0 the styles of the kids' page
-   and of stars & rewards are part of the add-on "kinder" (css/kinderseite.css).
+   and of stars & rewards are part of the add-on "kids" (css/kinderseite.css).
    Utility classes (Tailwind) live in vendor/pinn.css, not here. */
 
 /* ---------- Household: who does how much? ---------- */
