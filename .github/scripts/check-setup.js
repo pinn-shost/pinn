@@ -119,13 +119,18 @@ if (!hasSh) {
   const cblock = script.slice(ca, cb);
   const m = /AUSGEGLIEDERT="([^"]*)"/.exec(cblock);
   if (!m) { r.fail('pinn-setup.sh', 'AUSGEGLIEDERT not found in the block "carved add-ons"'); return; }
-  const list = m[1].split(/\s+/).filter(Boolean).map(e => { const id = e.split(':')[0]; const rest = e.slice(id.length + 1); return { id, file: rest.split('@')[0], marker: rest.split('@')[1] || '' }; });
+  // entries "<id>[/<former id>]:<old file>[@<marker>]" (English IDs since 2.0.2; the folder of the release is addons/<id> or addons/<former id>)
+  const list = m[1].split(/\s+/).filter(Boolean).map(e => {
+    const ids = e.split(':')[0]; const rest = e.slice(ids.length + 1); const id = ids.split('/')[0]; const former = ids.split('/')[1] || id;
+    const folder = exists(path.join(ROOT, 'addons', id, 'addon.json')) ? id : former;
+    return { id, former, folder, file: rest.split('@')[0], marker: rest.split('@')[1] || '' };
+  });
   let carved = [];
   try { carved = require(path.join(ROOT, 'pb_hooks', 'pinn-addons.js')).CARVED || []; } catch (e) { r.fail('pb_hooks/pinn-addons.js', 'CARVED could not be read: ' + e.message); return; }
-  const ids = list.map(x => x.id).sort().join(','), want = carved.map(c => c.id).sort().join(',');
+  const ids = list.map(x => x.id + '/' + x.former).sort().join(','), want = carved.map(c => c.id + '/' + (c.former || c.id)).sort().join(',');
   if (ids !== want) r.fail('pinn-setup.sh', 'AUSGEGLIEDERT (' + ids + ') does not match CARVED in pinn-addons.js (' + want + ')');
   list.forEach(x => {
-    if (!exists(path.join(ROOT, 'addons', x.id, 'addon.json'))) r.fail('pinn-setup.sh', 'AUSGEGLIEDERT names "' + x.id + '", but addons/' + x.id + '/addon.json is missing');
+    if (!exists(path.join(ROOT, 'addons', x.folder, 'addon.json'))) r.fail('pinn-setup.sh', 'AUSGEGLIEDERT names "' + x.id + '", but neither addons/' + x.id + '/ nor addons/' + x.former + '/ has an addon.json');
     const c = carved.find(y => y.id === x.id);
     if (c && !x.marker && (c.files || []).indexOf(x.file) < 0) r.fail('pinn-setup.sh', 'old file ' + x.file + ' of "' + x.id + '" is not in the files of its CARVED entry');
     if (!/^pb_(hooks|public)\/[a-z0-9/_.-]+$/.test(x.file)) r.fail('pinn-setup.sh', 'old file "' + x.file + '" is no plain path below pb_hooks/ or pb_public/');
@@ -146,20 +151,26 @@ if (!hasSh) {
   const has = (dir, file) => fs.existsSync(path.join(dir, file));
   const rd = (dir, file) => fs.readFileSync(path.join(dir, file), 'utf8');
   const relPkg = (dir) => { put(dir, 'rel/addons/' + first.id + '/addon.json', '{"id":"' + first.id + '"}'); put(dir, 'rel/addons/' + first.id + '/' + first.file, 'NEW'); put(dir, 'rel/addons/' + first.id + '/pb_hooks/extra-' + first.id + '.js', 'HOOK'); };
+  // the release still has the add-on under its former ID (not adapted yet): installed under that ID
+  const relPkgFormer = (dir) => { put(dir, 'rel/addons/' + first.former + '/addon.json', '{"id":"' + first.former + '"}'); put(dir, 'rel/addons/' + first.former + '/' + first.file, 'NEW'); };
   const cases = [
     ['old file there: add-on installed (files, manifest, copy for the image), old file kept in _alt/', dir => { relPkg(dir); put(dir, first.file, 'OLD'); fs.mkdirSync(path.join(dir, 'pb_data')); },
       (o) => rd(o.dir, first.file) === 'NEW' && rd(o.dir, '_alt/test/' + first.file) === 'OLD' && has(o.dir, 'pb_hooks/extra-' + first.id + '.js') &&
-        has(o.dir, 'pb_hooks/erweiterungen/' + first.id + '.json') && has(o.dir, 'pb_data/pinn_erweiterungen/dateien/' + first.id + '/' + first.file) &&
-        has(o.dir, 'pb_data/pinn_erweiterungen/dateien/' + first.id + '/pb_hooks/erweiterungen/' + first.id + '.json')],
-    ['manifest already there: nothing happens', dir => { relPkg(dir); put(dir, first.file, 'OLD'); put(dir, 'pb_hooks/erweiterungen/' + first.id + '.json', '{}'); },
+        has(o.dir, 'pb_hooks/addons/' + first.id + '.json') && has(o.dir, 'pb_data/pinn_addons/files/' + first.id + '/' + first.file) &&
+        has(o.dir, 'pb_data/pinn_addons/files/' + first.id + '/pb_hooks/addons/' + first.id + '.json')],
+    ['manifest already there: nothing happens', dir => { relPkg(dir); put(dir, first.file, 'OLD'); put(dir, 'pb_hooks/addons/' + first.id + '.json', '{}'); },
       (o) => rd(o.dir, first.file) === 'OLD' && !has(o.dir, '_alt')],
+    ['manifest of the former ID in the former folder: nothing happens', dir => { relPkg(dir); put(dir, first.file, 'OLD'); put(dir, 'pb_hooks/erweiterungen/' + first.former + '.json', '{}'); },
+      (o) => rd(o.dir, first.file) === 'OLD' && !has(o.dir, '_alt')],
+    ['release folder under the former ID: installed under that ID', dir => { relPkgFormer(dir); put(dir, first.file, 'OLD'); },
+      (o) => rd(o.dir, first.file) === 'NEW' && has(o.dir, 'pb_hooks/addons/' + first.former + '.json')],
     ['old file missing (new installation): nothing happens', dir => { relPkg(dir); },
-      (o) => !has(o.dir, first.file) && !has(o.dir, 'pb_hooks/erweiterungen/' + first.id + '.json')],
+      (o) => !has(o.dir, first.file) && !has(o.dir, 'pb_hooks/addons/' + first.id + '.json')],
   ];
   const marked = list.find(x => x.marker);
   if (marked) cases.push(['old file without the marker text: nothing happens', dir => {
     put(dir, 'rel/addons/' + marked.id + '/addon.json', '{"id":"' + marked.id + '"}'); put(dir, 'rel/addons/' + marked.id + '/pb_public/js/x-' + marked.id + '.js', 'NEW'); put(dir, marked.file, 'no marker here');
-  }, (o) => !has(o.dir, 'pb_hooks/erweiterungen/' + marked.id + '.json') && !has(o.dir, 'pb_public/js/x-' + marked.id + '.js')]);
+  }, (o) => !has(o.dir, 'pb_hooks/addons/' + marked.id + '.json') && !has(o.dir, 'pb_public/js/x-' + marked.id + '.js')]);
   cases.forEach(([label, setup, okFn]) => {
     let o, good = false;
     try { o = runC(setup); good = o.res.status === 0 && okFn(o); } catch (e) { good = false; }

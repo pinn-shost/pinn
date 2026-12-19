@@ -3,10 +3,10 @@
 
    Usage:  node .github/scripts/check-addons.js            check only (GitHub Actions, check-all.js)
            node .github/scripts/check-addons.js --write    write the file lists with checksums into addons/<id>/addon.json and
-                                                           rebuild addons/katalog.json (run this after changing an add-on)
+                                                           rebuild addons/catalog.json (run this after changing an add-on)
 
    Every add-on lives in addons/<id>/ with its manifest addon.json and its files below pb_hooks/ and pb_public/ (the same paths
-   they get on the server). The server (pb_hooks/pinn-addons.js) downloads addons/katalog.json from the branch main, then the
+   they get on the server). The server (pb_hooks/pinn-addons.js) downloads addons/catalog.json from the branch main, then the
    manifest and every file of the tag addon-<id>-<version>, and compares the SHA-256 checksums - so the lists here must match the files
    exactly. Checked: id = folder, version, minCore, names and texts in all 20 languages, allowed paths (the same rule as the server),
    every file listed with the right checksum and no file missing from the list, the files of the page (client.js/css) are part of the
@@ -15,7 +15,10 @@
    file; every key the scripts of the add-on use (tk('…'), data-tk="…", data-tk-attr) is in the add-on's English file or in
    pb_public/i18n/en.i18n.js of pinn.; server.module is a file of the add-on; client.view.after names views ("a" or "a,b").
    Since 1.181.0 (menu bar at the bottom) also: an add-on with a page of its own (client.view) has an icon (client.view.icon or icon)
-   for which pinn. has a line symbol (SYM_MAP in pb_public/js/symbols*.js) – the menu bar and its "More" grid show menus by icon only. */
+   for which pinn. has a line symbol (SYM_MAP in pb_public/js/symbols*.js) – the menu bar and its "More" grid show menus by icon only.
+   Since 2.0.2 (stage G, English IDs): the catalogue is addons/catalog.json (versions of pinn. before 2.0.2 read addons/katalog.json –
+   frozen, only checked to be valid). An add-on with an English ID (table "addon" of pb_hooks/pinn-vocab.js) names its former ID in
+   "former": { "id", "collections" } and needs minCore 2.0.2 or newer; its catalogue entry carries "former". */
 
 'use strict';
 const fs = require('fs');
@@ -26,7 +29,16 @@ const { ROOT, reporter } = require('./common');
 
 const WRITE = process.argv.includes('--write');
 const DIR = path.join(ROOT, 'addons');
-const CATALOG = path.join(DIR, 'katalog.json');
+const CATALOG = path.join(DIR, 'catalog.json');
+const FROZEN = path.join(DIR, 'katalog.json');   // catalogue of pinn. before 2.0.2 (former IDs) – never written again
+const ADDON_IDS = require(path.join(ROOT, 'pb_hooks', 'pinn-vocab.js')).VOCAB.addon;   // former ID -> English ID
+const ENGLISH_OF = {};
+Object.keys(ADDON_IDS).forEach(k => { ENGLISH_OF[ADDON_IDS[k]] = k; });
+function cmpVersion(a, b) {
+  const pa = String(a).split(/[.-]/).map(Number), pb = String(b).split(/[.-]/).map(Number);
+  for (let i = 0; i < 3; i++) { if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) > (pb[i] || 0) ? 1 : -1; }
+  return 0;
+}
 const LANGS = ['de', 'en', 'fr', 'es', 'it', 'pt', 'zh', 'ja', 'ko', 'ru', 'nl', 'tr', 'pl', 'uk', 'cs', 'sv', 'da', 'nb', 'fi', 'hu'];
 const VERSION_RE = /^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$/;
 const vm = require('vm');
@@ -53,7 +65,7 @@ function loadKeys(file) {
 }
 const CORE_EN = loadKeys(path.join(ROOT, 'pb_public', 'i18n', 'en.i18n.js')) || {};
 const placeholders = v => JSON.stringify(v).match(/\{[a-zA-Z0-9_]+\}/g) || [];
-const r = { error: (msg) => rep.fail('add-ons', msg) };
+const r = { error: (msg) => rep.fail('add-ons', msg), info: (msg) => rep.info(msg) };
 
 function sha(file) { return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex'); }
 // the same rule as allowedPath() in pb_hooks/pinn-addons.js
@@ -80,9 +92,15 @@ function langMap(m, what, where) {
 const ids = fs.existsSync(DIR) ? fs.readdirSync(DIR).filter(n => fs.statSync(path.join(DIR, n)).isDirectory()).sort() : [];
 let catalog = { format: 1, addons: [] };
 if (fs.existsSync(CATALOG)) {
-  try { catalog = JSON.parse(fs.readFileSync(CATALOG, 'utf8')); } catch (e) { r.error('addons/katalog.json is no valid JSON: ' + e.message); }
+  try { catalog = JSON.parse(fs.readFileSync(CATALOG, 'utf8')); } catch (e) { r.error('addons/catalog.json is no valid JSON: ' + e.message); }
 }
+// the frozen catalogue of older versions of pinn. must stay readable
+try {
+  const old = JSON.parse(fs.readFileSync(FROZEN, 'utf8'));
+  if (!Array.isArray(old.addons) || !old.addons.length) r.error('addons/katalog.json (frozen catalogue for pinn. before 2.0.2) has no add-ons');
+} catch (e) { r.error('addons/katalog.json (frozen catalogue for pinn. before 2.0.2) is missing or no valid JSON: ' + e.message); }
 const wanted = [];
+const notAdapted = [];   // add-ons with their former ID (not adapted to pinn. 2.0 yet)
 let nFiles = 0;
 ids.forEach(id => {
   const where = 'addons/' + id;
@@ -99,6 +117,21 @@ ids.forEach(id => {
   if (fs.existsSync(verFile) && fs.readFileSync(verFile, 'utf8').trim() !== man.version) r.error(where + ': VERSION and addon.json differ');
   langMap(man.name, 'name', where);
   langMap(man.text, 'text', where);
+  // English IDs (since 2.0.2)
+  if (ADDON_IDS[id]) notAdapted.push(id + ' → ' + ADDON_IDS[id]);
+  if (ENGLISH_OF[id]) {
+    const f = man.former || {};
+    if (f.id !== ENGLISH_OF[id]) r.error(where + ': "former.id" must be "' + ENGLISH_OF[id] + '" (the ID before 2.0.2)');
+    if (cmpVersion(man.minCore || '0', '2.0.2') < 0) r.error(where + ': minCore must be 2.0.2 or newer (English IDs)');
+  }
+  if (man.former !== undefined) {
+    const f = man.former;
+    if (!f || typeof f !== 'object' || Array.isArray(f)) r.error(where + ': "former" must be an object { id, collections }');
+    else (Array.isArray(f.collections) ? f.collections : []).forEach(c => {
+      if (!Array.isArray(c) || !/^[a-z][a-z0-9_]{1,40}$/.test(String(c[0] || '')) || !/^[a-z][a-z0-9_]{1,40}$/.test(String(c[1] || ''))) r.error(where + ': former.collections needs entries ["<former name>", "<new name>", { fields }]');
+      else if (!(man.data && Array.isArray(man.data.collections) && man.data.collections.includes(c[1]))) r.error(where + ': former.collections renames to "' + c[1] + '", which is not in data.collections');
+    });
+  }
   // files below pb_hooks/ and pb_public/
   const real = walk(path.join(base, 'pb_hooks'), base, []).concat(walk(path.join(base, 'pb_public'), base, []));
   real.forEach(rel => { if (!allowed(rel)) r.error(where + ': ' + rel + ' is not at an allowed place (pb_hooks/<file>.js or pb_public/js|css|i18n|img/<file>)'); });
@@ -168,22 +201,25 @@ ids.forEach(id => {
     if (res.status !== 0) r.error(where + ': ' + f.path + ' has a syntax error: ' + String(res.stderr || '').split('\n').slice(0, 4).join(' '));
   });
   if (WRITE) fs.writeFileSync(manFile, JSON.stringify(man, null, 2) + '\n');
-  if (!man.privat) {
-    wanted.push({ id: id, version: man.version, tag: 'addon-' + id + '-' + man.version, minCore: man.minCore, icon: man.icon || '🧩', name: man.name, text: man.text, sha256: sha(manFile) });
+  if (!man.privat && !man.private) {
+    const entry = { id: id, version: man.version, tag: 'addon-' + id + '-' + man.version, minCore: man.minCore, icon: man.icon || '🧩', name: man.name, text: man.text, sha256: sha(manFile) };
+    if (man.former && man.former.id) entry.former = man.former.id;
+    wanted.push(entry);
   }
 });
 // catalogue
 if (WRITE) {
   fs.writeFileSync(CATALOG, JSON.stringify({ format: 1, note: 'Written by .github/scripts/check-addons.js --write - do not edit by hand.', addons: wanted }, null, 2) + '\n');
-  console.log('  addons/katalog.json written (' + wanted.length + ' add-on(s))');
+  console.log('  addons/catalog.json written (' + wanted.length + ' add-on(s))');
 } else {
   const have = Array.isArray(catalog.addons) ? catalog.addons : [];
   wanted.forEach(w => {
     const k = have.find(x => x && x.id === w.id);
-    if (!k) { r.error('addons/katalog.json: "' + w.id + '" is missing (run check-addons.js --write)'); return; }
-    ['version', 'tag', 'minCore', 'sha256'].forEach(f => { if (k[f] !== w[f]) r.error('addons/katalog.json: ' + f + ' of "' + w.id + '" is outdated (run check-addons.js --write)'); });
+    if (!k) { r.error('addons/catalog.json: "' + w.id + '" is missing (run check-addons.js --write)'); return; }
+    ['version', 'tag', 'minCore', 'sha256', 'former'].forEach(f => { if (k[f] !== w[f]) r.error('addons/catalog.json: ' + f + ' of "' + w.id + '" is outdated (run check-addons.js --write)'); });
   });
-  have.forEach(k => { if (k && !wanted.some(w => w.id === k.id)) r.error('addons/katalog.json lists "' + (k && k.id) + '", but there is no public add-on of that name'); });
+  have.forEach(k => { if (k && !wanted.some(w => w.id === k.id)) r.error('addons/catalog.json lists "' + (k && k.id) + '", but there is no public add-on of that name'); });
 }
 console.log('  ' + ids.length + ' add-on(s), ' + nFiles + ' file(s), ' + wanted.length + ' in the catalogue');
+if (notAdapted.length) console.log('  not adapted to pinn. 2.0 yet (' + notAdapted.length + '): ' + notAdapted.join(', '));
 rep.done();
