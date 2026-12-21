@@ -1,0 +1,184 @@
+{
+  "id": "security",
+  "version": "2.0.0",
+  "minCore": "2.0.3",
+  "former": {
+    "id": "sicherheit",
+    "collections": [
+      [
+        "sicherheit",
+        "security",
+        {
+          "familie": "family",
+          "einstellungen": "settings",
+          "gesendet": "sent"
+        }
+      ]
+    ]
+  },
+  "icon": "🛡️",
+  "name": {
+    "de": "Sicherheit",
+    "en": "Security",
+    "fr": "Sécurité",
+    "es": "Seguridad",
+    "it": "Sicurezza",
+    "pt": "Segurança",
+    "zh": "安全",
+    "ja": "セキュリティ",
+    "ko": "보안",
+    "ru": "Безопасность",
+    "nl": "Beveiliging",
+    "tr": "Güvenlik",
+    "pl": "Bezpieczeństwo",
+    "uk": "Безпека",
+    "cs": "Zabezpečení",
+    "sv": "Säkerhet",
+    "da": "Sikkerhed",
+    "nb": "Sikkerhet",
+    "fi": "Turvallisuus",
+    "hu": "Biztonság"
+  },
+  "text": {
+    "de": "Fenster, Türen, Schlösser, Kameras, Melder und Alarmanlage aus Home Assistant auf einen Blick: Kachel in der Übersicht, Leiste am Familien-Dashboard, Abend-Check per Push. Braucht die Smart-Home-Anbindung an Home Assistant.",
+    "en": "Windows, doors, locks, cameras, detectors and the alarm system from Home Assistant at a glance: overview tile, bar on the family dashboard, evening check by push. Needs the smart home connection to Home Assistant.",
+    "fr": "Fenêtres, portes, serrures, caméras, détecteurs et alarme de Home Assistant en un coup d'œil : tuile dans l'aperçu, barre sur le tableau de bord familial, contrôle du soir par push. Nécessite la connexion maison connectée à Home Assistant.",
+    "es": "Ventanas, puertas, cerraduras, cámaras, detectores y alarma de Home Assistant de un vistazo: tarjeta en el resumen, barra en el panel familiar, revisión nocturna por push. Requiere la conexión de hogar inteligente con Home Assistant.",
+    "it": "Finestre, porte, serrature, telecamere, rilevatori e allarme da Home Assistant a colpo d'occhio: riquadro nella panoramica, barra sulla dashboard di famiglia, controllo serale via push. Richiede il collegamento smart home a Home Assistant.",
+    "pt": "Janelas, portas, fechaduras, câmaras, detetores e alarme do Home Assistant num relance: cartão na visão geral, barra no painel da família, verificação noturna por push. Requer a ligação de casa inteligente ao Home Assistant.",
+    "zh": "一眼查看来自 Home Assistant 的门窗、门锁、摄像头、探测器和报警系统：概览卡片、家庭看板底栏、晚间推送检查。需要与 Home Assistant 的智能家居连接。",
+    "ja": "Home Assistant の窓・ドア・鍵・カメラ・センサー・警報装置をひと目で：概要のタイル、家族ダッシュボードのバー、プッシュによる夜のチェック。Home Assistant とのスマートホーム連携が必要です。",
+    "ko": "Home Assistant의 창문, 문, 잠금장치, 카메라, 감지기, 경보 시스템을 한눈에: 개요 타일, 가족 대시보드 하단 바, 푸시 저녁 점검. Home Assistant 스마트홈 연결이 필요합니다.",
+    "ru": "Окна, двери, замки, камеры, датчики и сигнализация из Home Assistant с первого взгляда: плитка в обзоре, панель на семейном дашборде, вечерняя проверка по push. Нужно подключение умного дома к Home Assistant.",
+    "nl": "Ramen, deuren, sloten, camera's, melders en alarmsysteem uit Home Assistant in één oogopslag: tegel in het overzicht, balk op het gezinsdashboard, avondcontrole via push. Vereist de smart-home-koppeling met Home Assistant.",
+    "tr": "Home Assistant'tan pencereler, kapılar, kilitler, kameralar, dedektörler ve alarm sistemi tek bakışta: genel bakış kartı, aile panosunda çubuk, anlık bildirimle akşam kontrolü. Home Assistant akıllı ev bağlantısı gerekir.",
+    "pl": "Okna, drzwi, zamki, kamery, czujniki i alarm z Home Assistant w jednym miejscu: kafelek w przeglądzie, pasek na rodzinnym pulpicie, wieczorna kontrola przez push. Wymaga połączenia inteligentnego domu z Home Assistant.",
+    "uk": "Вікна, двері, замки, камери, датчики та сигналізація з Home Assistant з першого погляду: плитка в огляді, панель на сімейному дашборді, вечірня перевірка через push. Потрібне підключення розумного дому до Home Assistant.",
+    "cs": "Okna, dveře, zámky, kamery, čidla a alarm z Home Assistantu na první pohled: dlaždice v přehledu, lišta na rodinném panelu, večerní kontrola přes push. Vyžaduje propojení chytré domácnosti s Home Assistantem.",
+    "sv": "Fönster, dörrar, lås, kameror, detektorer och larm från Home Assistant i en överblick: ruta i översikten, list på familjens instrumentpanel, kvällskoll via push. Kräver smarta hem-anslutningen till Home Assistant.",
+    "da": "Vinduer, døre, låse, kameraer, detektorer og alarm fra Home Assistant på ét blik: felt i oversigten, bjælke på familiens dashboard, aftentjek via push. Kræver smart home-forbindelsen til Home Assistant.",
+    "nb": "Vinduer, dører, låser, kameraer, detektorer og alarm fra Home Assistant med ett blikk: flis i oversikten, linje på familiens dashbord, kveldssjekk via push. Krever smarthus-tilkoblingen til Home Assistant.",
+    "fi": "Ikkunat, ovet, lukot, kamerat, ilmaisimet ja hälytysjärjestelmä Home Assistantista yhdellä silmäyksellä: ruutu yleiskatsauksessa, palkki perheen kojelaudassa, iltatarkistus push-viestinä. Vaatii älykodin yhteyden Home Assistantiin.",
+    "hu": "Ablakok, ajtók, zárak, kamerák, érzékelők és riasztó a Home Assistantből egy pillantásra: csempe az áttekintésben, sáv a családi irányítópulton, esti ellenőrzés push-értesítéssel. A Home Assistant okosotthon-kapcsolat szükséges."
+  },
+  "client": {
+    "js": [
+      "js/security.js"
+    ],
+    "css": [
+      "css/security.css"
+    ],
+    "i18n": [
+      "security"
+    ]
+  },
+  "data": {
+    "collections": [
+      "security"
+    ],
+    "areas": [],
+    "localStorage": []
+  },
+  "files": [
+    {
+      "path": "pb_hooks/pinn-security-routes.js",
+      "sha256": "bd69563f76a25be7b31be6188eb71c1ff92ab9be3f42eb0b55655bb28bc869ec"
+    },
+    {
+      "path": "pb_hooks/pinn-security.js",
+      "sha256": "5d3eb4cb0e5abfb823ac3936d61c44fa965db82110a80cbb6887ca60e4baa186"
+    },
+    {
+      "path": "pb_hooks/security.pb.js",
+      "sha256": "a545a23b9f524662164d51340c60fb57a190a41af2f9ade957df4b5c00cf8634"
+    },
+    {
+      "path": "pb_public/css/security.css",
+      "sha256": "679617430835c0e24090dae2d0b2508658a9bc5ef079696ce9ac1569989d340a"
+    },
+    {
+      "path": "pb_public/i18n/security.cs.js",
+      "sha256": "65f56db2b75b1c7183872f1eaaa68728c1daee1a7b56157c28abf8b8aeaf5bde"
+    },
+    {
+      "path": "pb_public/i18n/security.da.js",
+      "sha256": "e5a1050cd3f8e6cb8eef678eaa93efd2f12b35ea8def0064c177464e1e649d40"
+    },
+    {
+      "path": "pb_public/i18n/security.de.js",
+      "sha256": "a79450f521bca4c9799705bbdee50abf395e38e5391d1fcefb9730fd585f576a"
+    },
+    {
+      "path": "pb_public/i18n/security.en.js",
+      "sha256": "df708abd4c1e9036f7908ac67d9aef3f4b890769812b96f092dd8539f344b29d"
+    },
+    {
+      "path": "pb_public/i18n/security.es.js",
+      "sha256": "9d54052babb36155e3faa3c67bb7aff2d981d068477013f1b37ee66af59231fd"
+    },
+    {
+      "path": "pb_public/i18n/security.fi.js",
+      "sha256": "04ad47c0ac93e03c7092a14905c98fb40bb0d0ae345e3eff23f7622986af1cb5"
+    },
+    {
+      "path": "pb_public/i18n/security.fr.js",
+      "sha256": "e35df32affd0056e00a89347d82e12e5f639ce13f30bb3ae30a18ed56052cb41"
+    },
+    {
+      "path": "pb_public/i18n/security.hu.js",
+      "sha256": "3241b1ddaf9ade972b1bc9a69fa11135a5217b6566969b4c520d31784f1989c8"
+    },
+    {
+      "path": "pb_public/i18n/security.it.js",
+      "sha256": "7212c20fe3807b832093c3678adfd1d519cc51d80cbfe7f4412d00ab64be9d6b"
+    },
+    {
+      "path": "pb_public/i18n/security.ja.js",
+      "sha256": "4958a7d02395c1b80d717be896529453ee2e2335781c1109313f2b581709d6d2"
+    },
+    {
+      "path": "pb_public/i18n/security.ko.js",
+      "sha256": "a99b53c1cbecf94c5535117083769ac5368a67a30cc3afddac994498d7cfed04"
+    },
+    {
+      "path": "pb_public/i18n/security.nb.js",
+      "sha256": "c189776ab37ab58fd931c9b49f27b657386f233fc992b352e4c99a54781f7d12"
+    },
+    {
+      "path": "pb_public/i18n/security.nl.js",
+      "sha256": "c0dd35b3fb6c190528aa4ab9acb68565a4b0e5df5c69cefcd0d97acc1d5602f6"
+    },
+    {
+      "path": "pb_public/i18n/security.pl.js",
+      "sha256": "9a9f02ebd30bda6edacabdd33e58172b61c49a9af6689a3835d5bf8bf7f7da8a"
+    },
+    {
+      "path": "pb_public/i18n/security.pt.js",
+      "sha256": "f08021d524dabaa8e801444d3795620cefab3a1cb49b7bfb7ac8bd8a0cbbc718"
+    },
+    {
+      "path": "pb_public/i18n/security.ru.js",
+      "sha256": "316e0b7a0a04beb8f56cc2ff2b528bd75c4a81877de3807610dbd6e07294741a"
+    },
+    {
+      "path": "pb_public/i18n/security.sv.js",
+      "sha256": "a1a2763df1e5f284fa51dab307bbbf466b90440275d0dfad65f54cd9a34dbc27"
+    },
+    {
+      "path": "pb_public/i18n/security.tr.js",
+      "sha256": "4eae79b2f6a78f8291f93010e4bb0525a6d73c583ad21994beb49296f7d91696"
+    },
+    {
+      "path": "pb_public/i18n/security.uk.js",
+      "sha256": "b0c91784fa3d3305cf910d813ca51417d19d50287a176862587ab8e274b83401"
+    },
+    {
+      "path": "pb_public/i18n/security.zh.js",
+      "sha256": "a86ca538d5eaa2ccb2ffed253e6a511854b47d47f9c36a14be9ff855556ae725"
+    },
+    {
+      "path": "pb_public/js/security.js",
+      "sha256": "d42d1a9f7d4cc7f61af65df7826c5a2593ff083500dc67c3d7cb6486c3170d0e"
+    }
+  ]
+}
