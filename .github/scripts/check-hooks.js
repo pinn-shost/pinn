@@ -520,6 +520,14 @@ if (exists(path.join(HOOKS, 'pinn-pushtext.js'))) {
           'Пн, 3.11. 09:00 / Обед: Pizza', 'Остался 21 день – Urlaub', 'Zahnarzt в 14:30 / Через 15 минут · участники: Anna, Ben и Carla',
           'Все задачи выполнены (сегодня вечером) – последняя: «Zähne putzen».']);
     });
+    test('push messages of the add-on "board" (English since 2.0.4, tags board-…) are translated', () => {
+      const r1 = pt.translateFor('de', 'family', { tag: 'board-reply-n1', title: '💬 Anna replied', text: '“Milk” – ok' });
+      const r2 = pt.translateFor('de', 'family', { tag: 'board-n1', title: '📌 Anna pinned something', text: 'Tap to view.' });
+      const r3 = pt.translateFor('de', 'family', { tag: 'board-vote-n1', title: '📊 New votes', text: 'Ben voted – “Pizza?”' });
+      const r4 = pt.translateFor('de', 'family', { tag: 'board-reminder-n1', title: '⏰ Reminder from the board', text: 'Reminder from the board' });
+      return eq([r1.title || r1.titel, r2.title || r2.titel, r2.text, r3.title || r3.titel, r3.text, r4.text], 
+        ['💬 Anna hat geantwortet', '📌 Anna hat etwas angepinnt', 'Tippe zum Ansehen.', '📊 Neue Stimmen', 'Ben hat abgestimmt – „Pizza?“', 'Erinnerung von der Pinnwand']);
+    });
     test('Russian contract notice: the month count uses the plural form of the number', () => {
       const c = n => pt.translateFor('ru', 'familie', { tag: 'vertrag-1', titel: 'x', text: 'Kündigung bis 30.11.2026 (in 5 Tagen) zum 31.12.2026 – sonst verlängert er sich um ' + (n === 1 ? 'einen Monat' : n + ' Monate') + '.' }).text;
       return eq([c(1), c(3), c(12)], [
@@ -553,12 +561,12 @@ if (exists(path.join(HOOKS, 'pinn-pushtext.js'))) {
   }
 }
 
-// Voice control (pinn-sprache.js): Russian sentences (since 1.121.0), nl/it/pt/zh/ja/ko (since 1.128.0), tr/pl/uk (since 1.137.0), the other languages keep working
-if (exists(path.join(HOOKS, 'pinn-sprache.js'))) {
+// Voice control (pinn-voice.js of the add-on "voice"; pinn-sprache.js until add-on 2.0.0): Russian sentences (since 1.121.0), nl/it/pt/zh/ja/ko (since 1.128.0), tr/pl/uk (since 1.137.0), the other languages keep working
+if (exists(path.join(HOOKS, 'pinn-voice.js'))) {
   let vs = null;
-  test('pinn-sprache.js loads and still understands German and English', () => {
-    vs = loadModule('pinn-sprache.js', {});
-    return eq([vs.intentOf('Milch und Eier auf die Einkaufsliste').art, vs.intentOf('Add milk and eggs to the shopping list').items.length], ['kaufen', 2]);
+  test('pinn-voice.js loads and still understands German and English', () => {
+    vs = loadModule('pinn-voice.js', {});
+    return eq([vs.intentOf('Milch und Eier auf die Einkaufsliste').kind, vs.intentOf('Add milk and eggs to the shopping list').items.length], ['shop', 2]);
   });
   if (vs) {
     test('voice control in Russian: shopping list, quantities, list name, read list, task, day overview', () => {
@@ -567,13 +575,13 @@ if (exists(path.join(HOOKS, 'pinn-sprache.js'))) {
       const c = vs.intentOf('Добавь 2 кг картофеля и 1 литр молока в список покупок');
       const t = vs.intentOf('Напомни завтра вынести мусор');
       const bad = [];
-      if (a.art !== 'kaufen' || a.items.map(x => x.name).join() !== 'Молоко,Яйца') bad.push('add');
-      if (b.items[0].qty !== '2 пачки' || b.items[0].name !== 'Макароны' || b.laden !== 'Пятёрочка') bad.push('pack/list name');
+      if (a.kind !== 'shop' || a.items.map(x => x.name).join() !== 'Молоко,Яйца') bad.push('add');
+      if (b.items[0].qty !== '2 пачки' || b.items[0].name !== 'Макароны' || b.store !== 'Пятёрочка') bad.push('pack/list name');
       if (c.items.map(x => x.qty + ' ' + x.name).join() !== '2 кг Картофель,1 л Молоко') bad.push('kg/litre');
-      if (vs.intentOf('Что в списке покупок').art !== 'liste' || vs.intentOf('Что нужно купить').art !== 'liste') bad.push('read list');
-      if (t.art !== 'aufgabe' || t.rest !== 'Вынести мусор' || !t.iso) bad.push('task');
+      if (vs.intentOf('Что в списке покупок').kind !== 'list' || vs.intentOf('Что нужно купить').kind !== 'list') bad.push('read list');
+      if (t.kind !== 'task' || t.rest !== 'Вынести мусор' || !t.iso) bad.push('task');
       if (vs.intentOf('Что запланировано на сегодня').offset !== 0 || vs.intentOf('Что у нас завтра').offset !== 1) bad.push('day');
-      if (vs.intentOf('Милая песня').art !== 'hilfe') bad.push('help');
+      if (vs.intentOf('Милая песня').kind !== 'help') bad.push('help');
       return bad.length ? 'wrong: ' + bad.join(', ') : '';
     });
     // Dutch, Italian, Portuguese, Chinese, Japanese, Korean (since 1.128.0): one sentence per command and language
@@ -586,13 +594,13 @@ if (exists(path.join(HOOKS, 'pinn-sprache.js'))) {
         ['Adicione dois pacotes de macarrão à lista do mercado', '2 pacotes Macarrão'], ['把两包意大利面加到超市清单', '2包 意大利面'],
         ['イオンのリストにパスタを2袋追加して', '2袋 パスタ'], ['이마트 목록에 파스타 두 봉지 추가해 줘', '2봉지 파스타'],
       ];
-      addCases.forEach(c => { const r = vs.intentOf(cs(c[0])); if (r.art !== 'kaufen' || items(r) !== c[1]) bad.push('add ' + c[0]); });
+      addCases.forEach(c => { const r = vs.intentOf(cs(c[0])); if (r.kind !== 'shop' || items(r) !== c[1]) bad.push('add ' + c[0]); });
       ['Wat staat er op het boodschappenlijstje?', 'Cosa c’è nella lista della spesa?', 'O que tem na lista de compras?', '购物清单上有什么？', '買い物リストには何がある？', '장보기 목록에 뭐가 있어?']
-        .forEach(t => { if (vs.intentOf(cs(t)).art !== 'liste') bad.push('list ' + t); });
+        .forEach(t => { if (vs.intentOf(cs(t)).kind !== 'list') bad.push('list ' + t); });
       ['Herinner me morgen aan het afval', 'Ricordami domani di portare fuori i bidoni', 'Lembre-me de levar as lixeiras para fora amanhã', '提醒我明天把垃圾桶拿出去', '明日ごみ出しを思い出させて', '내일 쓰레기 내놓는 거 알려 줘']
-        .forEach(t => { const r = vs.intentOf(cs(t)); if (r.art !== 'aufgabe' || !r.iso || !r.rest) bad.push('task ' + t); });
+        .forEach(t => { const r = vs.intentOf(cs(t)); if (r.kind !== 'task' || !r.iso || !r.rest) bad.push('task ' + t); });
       ['Wat staat er vandaag op het programma?', 'Cosa c’è in programma oggi?', 'O que tem para hoje?', '今天有什么安排？', '今日の予定は？', '오늘 일정이 뭐야?']
-        .forEach(t => { const r = vs.intentOf(cs(t)); if (r.art !== 'tag' || r.offset !== 0) bad.push('day ' + t); });
+        .forEach(t => { const r = vs.intentOf(cs(t)); if (r.kind !== 'day' || r.offset !== 0) bad.push('day ' + t); });
       if (vs.intentOf('Zwei Decken auf die Einkaufsliste').items[0].name !== 'Decken') bad.push('Decken');
       const en = vs.texts.en;
       Object.keys(vs.texts).forEach(l => { const miss = Object.keys(en).filter(k => !(k in vs.texts[l])); if (miss.length) bad.push(l + ' lacks ' + miss.join('/')); });
@@ -613,19 +621,19 @@ if (exists(path.join(HOOKS, 'pinn-sprache.js'))) {
         ['Запиши 2 літри молока у список покупок', 'uk', '2 л Молоко', ''], ['Купи хліб і молоко', 'uk', 'Хліб|Молоко', ''], ['Нам потрібно молоко та яйця', 'uk', 'Молоко|Яйця', ''],
         ['Hey Siri, pinn: Dodaj masło do listy zakupów', 'pl', 'Masło', ''],
       ];
-      addCases.forEach(c => { const r = vs.intentOf(cs(c[0]), c[1]); if (r.art !== 'kaufen' || items(r) !== c[2] || (r.laden || '') !== c[3]) bad.push('add ' + c[0] + ' -> ' + JSON.stringify(r)); });
+      addCases.forEach(c => { const r = vs.intentOf(cs(c[0]), c[1]); if (r.kind !== 'shop' || items(r) !== c[2] || (r.store || '') !== c[3]) bad.push('add ' + c[0] + ' -> ' + JSON.stringify(r)); });
       ['Alışveriş listesinde ne var?', 'Listeyi oku', 'Ne almam lazım?', 'Co jest na liście zakupów?', 'Przeczytaj listę zakupów', 'Co muszę kupić?', 'Що в списку покупок?', 'Що треба купити?']
-        .forEach(t => { if (vs.intentOf(cs(t)).art !== 'liste') bad.push('list ' + t); });
-      if (vs.intentOf(cs('Migros listesinde neler var?')).laden !== 'migros' || vs.intentOf(cs('Co jest na liście Lidl?')).laden !== 'lidl' || vs.intentOf(cs('Що в списку Сільпо?')).laden !== 'сільпо') bad.push('list name');
+        .forEach(t => { if (vs.intentOf(cs(t)).kind !== 'list') bad.push('list ' + t); });
+      if (vs.intentOf(cs('Migros listesinde neler var?')).store !== 'migros' || vs.intentOf(cs('Co jest na liście Lidl?')).store !== 'lidl' || vs.intentOf(cs('Що в списку Сільпо?')).store !== 'сільпо') bad.push('list name');
       [['Yarın çöpü çıkarmamı hatırlat', 'Çöpü çıkarmamı'], ['Yeni görev: Salı günü faturayı öde', 'Faturayı öde'], ['Przypomnij mi, żeby w piątek wynieść śmieci', 'Wynieść śmieci'],
         ['Nowe zadanie: umyć okna w sobotę', 'Umyć okna'], ['Нагадай мені завтра про сміття', 'Сміття'], ['Нове завдання: помити вікна в суботу', 'Помити вікна']]
-        .forEach(c => { const r = vs.intentOf(cs(c[0])); if (r.art !== 'aufgabe' || !r.iso || r.rest !== c[1]) bad.push('task ' + c[0] + ' -> ' + JSON.stringify(r)); });
+        .forEach(c => { const r = vs.intentOf(cs(c[0])); if (r.kind !== 'task' || !r.iso || r.rest !== c[1]) bad.push('task ' + c[0] + ' -> ' + JSON.stringify(r)); });
       [['Bugün ne var?', 0], ['Yarın neler var', 1], ['Co mam dzisiaj w planie?', 0], ['Co jest jutro w kalendarzu?', 1], ['Що на сьогодні?', 0], ['Які плани на завтра', 1]]
-        .forEach(c => { const r = vs.intentOf(cs(c[0])); if (r.art !== 'tag' || r.offset !== c[1]) bad.push('day ' + c[0]); });
+        .forEach(c => { const r = vs.intentOf(cs(c[0])); if (r.kind !== 'day' || r.offset !== c[1]) bad.push('day ' + c[0]); });
       // the day after tomorrow is no \"tomorrow\"
       if (!vs.intentOf(cs('Przypomnij mi pojutrze o wizycie')).iso || vs.intentOf(cs('Нагадай мені післязавтра зателефонувати')).iso === vs.intentOf(cs('Нагадай мені завтра зателефонувати')).iso) bad.push('day after tomorrow');
       // unknown sentences give the help text, the older languages keep working
-      ['Ładna piosenka', 'Güzel şarkı', 'Гарна пісня'].forEach(t => { if (vs.intentOf(cs(t)).art !== 'hilfe') bad.push('help ' + t); });
+      ['Ładna piosenka', 'Güzel şarkı', 'Гарна пісня'].forEach(t => { if (vs.intentOf(cs(t)).kind !== 'help') bad.push('help ' + t); });
       if (vs.intentOf('Купи молоко і яйця', 'uk').items.length !== 2 || vs.intentOf('Купи молоко и яйца').items.length !== 2) bad.push('uk before ru');
       // answer texts: every placeholder used by a text exists, the case forms exist for pl / uk
       ['tr', 'pl', 'uk'].forEach(l => {
