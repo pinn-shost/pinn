@@ -1,0 +1,184 @@
+{
+  "id": "health",
+  "version": "2.0.0",
+  "minCore": "2.0.3",
+  "former": {
+    "id": "gesundheit",
+    "collections": [
+      [
+        "gesundheit",
+        "health",
+        {
+          "familie": "family",
+          "mitglied": "member",
+          "daten": "data"
+        }
+      ]
+    ]
+  },
+  "icon": "❤️",
+  "name": {
+    "de": "Gesundheit",
+    "en": "Health",
+    "fr": "Santé",
+    "es": "Salud",
+    "it": "Salute",
+    "pt": "Saúde",
+    "zh": "健康",
+    "ja": "健康",
+    "ko": "건강",
+    "ru": "Здоровье",
+    "nl": "Gezondheid",
+    "tr": "Sağlık",
+    "pl": "Zdrowie",
+    "uk": "Здоров’я",
+    "cs": "Zdraví",
+    "sv": "Hälsa",
+    "da": "Sundhed",
+    "nb": "Helse",
+    "fi": "Terveys",
+    "hu": "Egészség"
+  },
+  "text": {
+    "de": "Gesundheitsseite für jede Person: Trinken, Medikamente mit Vorrat, Impfungen, Arzttermine, Vorsorge und mehr – mit Kurzbefehlen und Erinnerungen per Push. Der Notfallpass bleibt immer dabei.",
+    "en": "A health page for every person: drinking, medication with supply, vaccinations, doctor's appointments, check-ups and more – with shortcuts and push reminders. The emergency card always stays.",
+    "fr": "Une page santé pour chaque personne : boire, médicaments avec stock, vaccins, rendez-vous médicaux, examens de prévention et plus – avec raccourcis et rappels push. La fiche d'urgence reste toujours disponible.",
+    "es": "Una página de salud para cada persona: beber, medicamentos con existencias, vacunas, citas médicas, revisiones y más – con accesos rápidos y avisos push. La ficha de emergencia siempre se mantiene.",
+    "it": "Una pagina salute per ogni persona: bere, farmaci con scorte, vaccinazioni, visite mediche, controlli e altro – con scorciatoie e promemoria push. La scheda di emergenza resta sempre.",
+    "pt": "Uma página de saúde para cada pessoa: beber, medicamentos com stock, vacinas, consultas médicas, exames de rotina e mais – com atalhos e lembretes push. A ficha de emergência mantém-se sempre.",
+    "zh": "为每位成员提供健康页面：饮水、药物及库存、疫苗、就诊预约、体检等——附带快捷方式和推送提醒。急救卡始终保留。",
+    "ja": "一人ひとりの健康ページ：水分補給、在庫つきのお薬、予防接種、通院予定、健診など ― ショートカットとプッシュ通知つき。緊急カードは常に残ります。",
+    "ko": "구성원마다 건강 페이지: 수분 섭취, 재고가 있는 약, 예방접종, 진료 예약, 건강검진 등 – 바로가기와 푸시 알림 포함. 응급 카드는 항상 남아 있습니다.",
+    "ru": "Страница здоровья для каждого: питьё, лекарства с запасом, прививки, визиты к врачу, обследования и многое другое – с ярлыками и push-напоминаниями. Экстренная карта остаётся всегда.",
+    "nl": "Een gezondheidspagina voor iedereen: drinken, medicijnen met voorraad, vaccinaties, doktersafspraken, controles en meer – met snelkoppelingen en push-herinneringen. De noodpas blijft altijd.",
+    "tr": "Herkes için bir sağlık sayfası: su içme, stoklu ilaçlar, aşılar, doktor randevuları, kontroller ve daha fazlası – kısayollar ve anlık bildirimlerle. Acil durum kartı her zaman kalır.",
+    "pl": "Strona zdrowia dla każdej osoby: picie, leki z zapasem, szczepienia, wizyty u lekarza, badania kontrolne i więcej – ze skrótami i przypomnieniami push. Karta alarmowa zostaje zawsze.",
+    "uk": "Сторінка здоров’я для кожного: пиття, ліки із запасом, щеплення, візити до лікаря, огляди та інше – з ярликами та push-нагадуваннями. Екстрена картка залишається завжди.",
+    "cs": "Stránka zdraví pro každého: pití, léky se zásobou, očkování, návštěvy lékaře, prohlídky a další – se zkratkami a push připomenutími. Nouzová karta zůstává vždy.",
+    "sv": "En hälsosida för varje person: dricka, mediciner med förråd, vaccinationer, läkarbesök, kontroller och mer – med genvägar och push-påminnelser. Nödkortet finns alltid kvar.",
+    "da": "En sundhedsside for hver person: drikke, medicin med lager, vaccinationer, lægeaftaler, tjek og mere – med genveje og push-påmindelser. Nødkortet bliver altid.",
+    "nb": "En helseside for hver person: drikke, medisiner med lager, vaksiner, legetimer, kontroller og mer – med snarveier og push-påminnelser. Nødkortet blir alltid værende.",
+    "fi": "Terveyssivu jokaiselle: juominen, lääkkeet varastoineen, rokotukset, lääkäriajat, tarkastukset ja muuta – pikakuvakkeilla ja push-muistutuksilla. Hätäkortti säilyy aina.",
+    "hu": "Egészségoldal mindenkinek: folyadékbevitel, gyógyszerek készlettel, oltások, orvosi időpontok, szűrések és még több – gyorsgombokkal és push-emlékeztetőkkel. A segélykártya mindig megmarad."
+  },
+  "client": {
+    "js": [
+      "js/health.js"
+    ],
+    "css": [
+      "css/health.css"
+    ],
+    "i18n": [
+      "health"
+    ],
+    "links": [
+      "health",
+      "gesundheit"
+    ]
+  },
+  "data": {
+    "collections": [
+      "health"
+    ],
+    "areas": [],
+    "localStorage": []
+  },
+  "files": [
+    {
+      "path": "pb_hooks/health.pb.js",
+      "sha256": "fdac502f8b51504e3f1dc6293ccaac34c995043ecc8366699e8b77abf02ff363"
+    },
+    {
+      "path": "pb_hooks/pinn-health.js",
+      "sha256": "2e220dda2f8b0179569122c5c13fb8fa5a946646c2c6f68f70e9bed7e2a98a23"
+    },
+    {
+      "path": "pb_public/css/health.css",
+      "sha256": "2fcd502719f34ecf4154da1eb611e4c6c11f462cedf59bc2b852f053552e5e33"
+    },
+    {
+      "path": "pb_public/i18n/health.cs.js",
+      "sha256": "6f0db7b5dd9574693c094012bcadc7c34514e6bea31feb29bd58d68b6ffeb73a"
+    },
+    {
+      "path": "pb_public/i18n/health.da.js",
+      "sha256": "15f69b69b6b317804cb5ca4081491ee9e277f950d25860f3960e3a60a736e7ec"
+    },
+    {
+      "path": "pb_public/i18n/health.de.js",
+      "sha256": "351efee2027756d5e8ede6b2bae6eb31b1c3309bd93491c668dbf58b426a1dad"
+    },
+    {
+      "path": "pb_public/i18n/health.en.js",
+      "sha256": "28d50eb34739f23027ce608a0a9dbb90a055ed4d8be5f6f5997d0d4307a21b63"
+    },
+    {
+      "path": "pb_public/i18n/health.es.js",
+      "sha256": "29c8808295144e7ee3cf67908a5e7795a0aa1ef32b8ffa2d366dfcda36c02cf8"
+    },
+    {
+      "path": "pb_public/i18n/health.fi.js",
+      "sha256": "5272a0c376c11918dc901a725a3f0e349a765265923d21296127aabbb41c0732"
+    },
+    {
+      "path": "pb_public/i18n/health.fr.js",
+      "sha256": "e13695346bd9e000d713beea15743f4705f9ce5c79c4a3d0607c4d78350e5814"
+    },
+    {
+      "path": "pb_public/i18n/health.hu.js",
+      "sha256": "5ab043fbdd79d4bbc41727ce610a703c490c6d084ca24fd71761094bbd705b4f"
+    },
+    {
+      "path": "pb_public/i18n/health.it.js",
+      "sha256": "732a2bccfbddcaca3cf54b2190bc71549aa0ba02dc6d63b38a74eb1d01d9b7cf"
+    },
+    {
+      "path": "pb_public/i18n/health.ja.js",
+      "sha256": "a049a01925f6f422055d856f5ddc6ff3e836cd53724d776e19ad7c85f4fde041"
+    },
+    {
+      "path": "pb_public/i18n/health.ko.js",
+      "sha256": "aadb544e522bdec66588811c14b863d165b9b03c72736f71cb4351ed95b79f15"
+    },
+    {
+      "path": "pb_public/i18n/health.nb.js",
+      "sha256": "593f638af02e24104885ab1294592dc8f47f6faf990e3f88f0b333d97b06576d"
+    },
+    {
+      "path": "pb_public/i18n/health.nl.js",
+      "sha256": "11b5127125c020b8f8d08b3bad452d843b1441a4ddcedc460fee771ecc43fd73"
+    },
+    {
+      "path": "pb_public/i18n/health.pl.js",
+      "sha256": "3e005a1cec63ab744d6bdfff5e807581b49502a082fb4dce709071b8bd48c1a9"
+    },
+    {
+      "path": "pb_public/i18n/health.pt.js",
+      "sha256": "c83655752f4f0aab12316c2a79911e3cd37b162e46feb51238854fd8d58468d2"
+    },
+    {
+      "path": "pb_public/i18n/health.ru.js",
+      "sha256": "a16b1319ba715232aa6dfc722cf373550a7412972a4049ce6fcb50fe0f110d78"
+    },
+    {
+      "path": "pb_public/i18n/health.sv.js",
+      "sha256": "54b866998064e1b60e17ddaeea3df4f074922e70d911ed824a2aae4b29088ad2"
+    },
+    {
+      "path": "pb_public/i18n/health.tr.js",
+      "sha256": "c7c6fb33ff5ea6a72af121ee0c15ca34e53d27898be72bd5271b5d2068e6e280"
+    },
+    {
+      "path": "pb_public/i18n/health.uk.js",
+      "sha256": "e45b815df7ddb0d3eac6fb9f5f7f00167410d6e9d0edfd956c6892e72b9ab35b"
+    },
+    {
+      "path": "pb_public/i18n/health.zh.js",
+      "sha256": "a9435ceebdc3341f2ee1f96707efc2dc5c972c5d0cd4217681881ed6e259ab96"
+    },
+    {
+      "path": "pb_public/js/health.js",
+      "sha256": "33c731e04f4c364c577ab971affa822bca462da0cbfff338ddca52423c115af2"
+    }
+  ]
+}
