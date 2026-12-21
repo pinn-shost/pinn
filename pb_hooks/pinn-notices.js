@@ -55,8 +55,9 @@ const ITEM_MAX_AGE = 3 * DAY_MS;  // do not report older items (e.g. after a lon
 // The bell already shows these push messages in its own way (way-home card, add shopping amount)
 const PUSH_SKIP_URL = /[?&](wayHome|notices|heimweg|hinweise)=/;   // English since 2.0.0 (stage F2b), the former ones still
 // Order in which the key against duplicates is formed from a push address
-// link parameters that name one thing (English since 2.0.0 stage F2b; "pinnwand" is the parameter of the add-on Pinboard)
-const DK_KEYS = ["task", "expense", "document", "contract", "pinnwand", "recipe", "member", "sos", "vehicle"];
+// link parameters that name one thing (English since 2.0.0 stage F2b; "board" is the parameter of the add-on Board since 2.0.4,
+// "pinnwand" before - both give the key "pinnwand:<note>", so a message of either version replaces the other)
+const DK_KEYS = ["task", "expense", "document", "contract", "board", "pinnwand", "recipe", "member", "sos", "vehicle"];
 
 const EXTRA_FIELDS = [
     { name: "text", type: "text", max: 2000 },
@@ -190,7 +191,7 @@ function dkFromUrl(url) {
     });
     for (let i = 0; i < DK_KEYS.length; i++) {
         const v = params[DK_KEYS[i]];
-        if (v && v !== "1") return DK_KEYS[i] + ":" + String(v).slice(0, 60);
+        if (v && v !== "1") return (DK_KEYS[i] === "board" ? "pinnwand" : DK_KEYS[i]) + ":" + String(v).slice(0, 60);
     }
     return "";
 }

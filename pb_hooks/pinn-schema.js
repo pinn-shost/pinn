@@ -814,6 +814,9 @@ const MIGRATIONS = [
     // an ID of the core ("pinnwand" → "board.board", "zettel" → "board.note" …) and the prefix "<add-on>.<id>" of the others,
     // in the personal design, the settings area and the links of the bell (same rewrite as step 10, the tables of pinn-vocab.js grew)
     { version: 11, name: "English add-on IDs", up: englishViews },
+    // 2.0.4 (stage G3): values the add-ons kept until they were adapted – the periods of the tasks of the kids' page ("morgens" →
+    // "morning" …) in the area "members" and the links of the bell to the board ("?pinnwand=" → "?board=") (same rewrite as step 10)
+    { version: 12, name: "English values of the add-ons", up: englishViews },
 ];
 
 function latest() {

@@ -16,21 +16,24 @@
    - m.kid = { enabled, showAllowance, sunset, times: { morning, midday, afternoon, evening, night }, tasks: [{ id, emoji, title, period, stars }],
      stars: { on, bonus, rewards } }
      English keys since 2.0.0 (stage F2c; until then sonne and times { morgens, mittags, nachmittags, abends, nacht } – read as
-     well and kept readable as hidden getters for the add-on "kids" until stage G). The period VALUES of the tasks
-     ('ganztags', 'morgens', 'mittags', 'nachmittags', 'abends'; 'nacht' = no tasks) stay as they are until stage G.
+     well and kept readable as hidden getters for an add-on "kids" not adapted to 2.0). The period VALUES of the tasks are
+     English since 2.0.4 ('allday', 'morning', 'midday', 'afternoon', 'evening'; 'night' = no tasks); the former ones
+     ('ganztags', 'morgens' …, pinn-vocab.js kidPeriod) are read as well (schema step 12 rewrites the stored ones).
    - m.kidDone = { <task ID>: 'YYYY-MM-DD' } - done only counts if the date is today.
    - m.kidStarLog / m.kidStarBase { n, until } (until 2.0.0 { n, bis }) - see normalizeKidStars and the add-on (js/sterne.js). */
 
 const KID_PERIODS = [
-  { id: 'morgens', get label() { return tk('kid.morning'); }, icon: '🌅' },
-  { id: 'mittags', get label() { return tk('kid.midday'); }, icon: '☀️' },
-  { id: 'nachmittags', get label() { return tk('kid.afternoon'); }, icon: '🌤️' },
-  { id: 'abends', get label() { return tk('kid.evening'); }, icon: '🌙' },
+  { id: 'morning', get label() { return tk('kid.morning'); }, icon: '🌅' },
+  { id: 'midday', get label() { return tk('kid.midday'); }, icon: '☀️' },
+  { id: 'afternoon', get label() { return tk('kid.afternoon'); }, icon: '🌤️' },
+  { id: 'evening', get label() { return tk('kid.evening'); }, icon: '🌙' },
 ];
-const KID_TASK_GROUPS = [{ id: 'ganztags', get label() { return tk('kid.allDay'); }, icon: '⭐' }, ...KID_PERIODS];
+const KID_TASK_GROUPS = [{ id: 'allday', get label() { return tk('kid.allDay'); }, icon: '⭐' }, ...KID_PERIODS];
 const KID_TIME_KEYS = ['morning', 'midday', 'afternoon', 'evening', 'night'];
-// Period of the day (value of a task, unchanged until stage G) -> key of its start time in m.kid.times
+// Former keys of the start times in m.kid.times (until 2.0.0) -> key now; the period values of the tasks have the same English names
 const KID_PERIOD_TIME = { morgens: 'morning', mittags: 'midday', nachmittags: 'afternoon', abends: 'evening', nacht: 'night' };
+// a period value of a task (English or former) -> English
+function kidPeriodOf(v) { return PINN_VOCAB.value('kidPeriod', String(v || '')); }
 // The former keys of the start times as hidden getters (add-on "kids" not adapted to 2.0 reads times.morgens …)
 function kidFormerTimeKeys(o) {
   Object.keys(KID_PERIOD_TIME).forEach(f => {
@@ -66,21 +69,21 @@ function kidToMin(hhmm) {
 }
 function kidDefaultTasks() {
   return [
-    ['morgens', '🪥', tk('kid.brushTeeth')],
-    ['morgens', '💧', tk('kid.washFace')],
-    ['morgens', '👕', tk('kid.getDressed')],
-    ['morgens', '💇‍♀️', tk('kid.combHair')],
-    ['morgens', '🥣', tk('kid.haveBreakfast')],
-    ['mittags', '🧼', tk('kid.washHands')],
-    ['mittags', '🍽️', tk('meal.type.lunchLong')],
-    ['nachmittags', '🧸', tk('kid.tidyUpToys')],
-    ['nachmittags', '🍎', tk('kid.eatFruit')],
-    ['abends', '🍽️', tk('meal.type.dinnerLong')],
-    ['abends', '🛁', tk('kid.wash')],
-    ['abends', '🪥', tk('kid.brushTeeth')],
-    ['abends', '👚', tk('kid.putPyjamas')],
-    ['abends', '📖', tk('kid.bedtimeStory')],
-    ['abends', '🛏️', tk('kid.goBed')],
+    ['morning', '🪥', tk('kid.brushTeeth')],
+    ['morning', '💧', tk('kid.washFace')],
+    ['morning', '👕', tk('kid.getDressed')],
+    ['morning', '💇‍♀️', tk('kid.combHair')],
+    ['morning', '🥣', tk('kid.haveBreakfast')],
+    ['midday', '🧼', tk('kid.washHands')],
+    ['midday', '🍽️', tk('meal.type.lunchLong')],
+    ['afternoon', '🧸', tk('kid.tidyUpToys')],
+    ['afternoon', '🍎', tk('kid.eatFruit')],
+    ['evening', '🍽️', tk('meal.type.dinnerLong')],
+    ['evening', '🛁', tk('kid.wash')],
+    ['evening', '🪥', tk('kid.brushTeeth')],
+    ['evening', '👚', tk('kid.putPyjamas')],
+    ['evening', '📖', tk('kid.bedtimeStory')],
+    ['evening', '🛏️', tk('kid.goBed')],
   ].map(([period, emoji, title]) => ({ id: kidUid(), emoji, title, period }));
 }
 function normalizeKidConfig(kid) {
@@ -96,7 +99,7 @@ function normalizeKidConfig(kid) {
   const valid = new Set(KID_TASK_GROUPS.map(g => g.id));
   const tasks = Array.isArray(k.tasks)
     ? k.tasks.filter(t => t && t.id && t.title).map(t => ({
-        id: String(t.id), emoji: t.emoji || '⭐', title: String(t.title), period: valid.has(t.period) ? t.period : 'ganztags',
+        id: String(t.id), emoji: t.emoji || '⭐', title: String(t.title), period: valid.has(kidPeriodOf(t.period)) ? kidPeriodOf(t.period) : 'allday',
         stars: Math.max(1, Math.min(3, Number(t.stars) || 1)),
       }))
     : [];
@@ -121,16 +124,17 @@ function isKidPageEnabled(m) { return !!(m && m.kid && m.kid.enabled); }
 function kidCurrentPeriod(cfg, now) {
   const t = now.getHours() * 60 + now.getMinutes();
   const times = kidEffectiveTimes(cfg, now);
-  const at = period => kidToMin(times[KID_PERIOD_TIME[period]]);
-  if (t < at('morgens') || t >= at('nacht')) return 'nacht';
-  if (t >= at('abends')) return 'abends';
-  if (t >= at('nachmittags')) return 'nachmittags';
-  if (t >= at('mittags')) return 'mittags';
-  return 'morgens';
+  const at = period => kidToMin(times[period]);
+  if (t < at('morning') || t >= at('night')) return 'night';
+  if (t >= at('evening')) return 'evening';
+  if (t >= at('afternoon')) return 'afternoon';
+  if (t >= at('midday')) return 'midday';
+  return 'morning';
 }
 function kidTasksForPeriod(cfg, period) {
-  if (period === 'nacht') return [];
-  return cfg.tasks.filter(t => t.period === 'ganztags' || t.period === period);
+  const p = kidPeriodOf(period);
+  if (p === 'night') return [];
+  return cfg.tasks.filter(t => kidPeriodOf(t.period) === 'allday' || kidPeriodOf(t.period) === p);
 }
 function kidIsDone(m, taskId, today) { return !!(m.kidDone && m.kidDone[taskId] === today); }
 

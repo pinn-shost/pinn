@@ -73,6 +73,9 @@
     // kids: rewards for stars, kind and state of a star log entry
     rewardType: { 'geld': 'money', 'medien': 'screen', 'wunsch': 'wish' },
     starKind: { 'tausch': 'exchange' },
+    // period of a task of the kids' page (stage G, 2.0.4; 'nacht' = the time without tasks)
+    kidPeriod: { 'ganztags': 'allday', 'morgens': 'morning', 'mittags': 'midday', 'nachmittags': 'afternoon', 'abends': 'evening',
+      'nacht': 'night' },
     starState: { 'offen': 'open', 'nein': 'declined' },
     // push: first part of a tag ("<prefix>-<id>"; the bell uses it as the type of a push notice)
     tagPrefix: { 'aufgabe': 'task', 'aufgabe-erinnerung': 'task-reminder', 'termin': 'event', 'zuweisung': 'assignment',
@@ -80,8 +83,9 @@
       'einkauf': 'shopping', 'belohnung': 'reward', 'vertrag': 'contract', 'dokument': 'document', 'ausgleich': 'settlement',
       'kasse': 'fund', 'geburtstag': 'birthday', 'ausblick-woche': 'outlook-week', 'ausblick-monat': 'outlook-month',
       'ausblick': 'outlook', 'ausblick-jahr': 'outlook-year', 'vorrat': 'pantry', 'vorrat-ablauf': 'pantry-expiry', 'packliste': 'packing-list', 'sicherheit': 'security',
-      // add-ons (stage G, 2.0.2; health 2.0.3)
-      'abstimmung': 'poll', 'ausleihe': 'loan', 'gesundheit': 'health' },
+      // add-ons (stage G, 2.0.2; health 2.0.3; board 2.0.4)
+      'abstimmung': 'poll', 'ausleihe': 'loan', 'gesundheit': 'health', 'pinnwand': 'board', 'pinnwand-antwort': 'board-reply',
+      'pinnwand-reaktion': 'board-reaction', 'pinnwand-stimme': 'board-vote', 'pinnwand-erinnerung': 'board-reminder' },
     // app links "/?<parameter>=<value>": parameters of the core (add-ons keep theirs until they are adapted)
     linkParam: { 'aufgabe': 'task', 'termin': 'event', 'familie': 'family', 'ausblick': 'outlook', 'wobistdu': 'whereAreYou',
       'seite': 'page', 'kasse': 'fund', 'heimweg': 'wayHome', 'liste': 'list', 'hinweise': 'notices', 'hinweis': 'note',
@@ -90,8 +94,8 @@
       'privat': 'personal', 'ausgabe': 'expense', 'rezept': 'recipe', 'mitglied': 'member', 'fahrzeug': 'vehicle',
       'von': 'from', 'bis': 'until', 'ort': 'place', 'art': 'kind', 'schluessel': 'key', 'urlaub': 'trip', 'wetter': 'weather',
       'essen': 'meals', 'listen': 'lists', 'einkauf': 'shopping',
-      // parameters of add-ons (stage G, 2.0.2; health 2.0.3)
-      'abstimmung': 'poll', 'leihe': 'loan', 'gesundheit': 'health' },
+      // parameters of add-ons (stage G, 2.0.2; health 2.0.3; board 2.0.4)
+      'abstimmung': 'poll', 'leihe': 'loan', 'gesundheit': 'health', 'pinnwand': 'board' },
     // values of some link parameters (English parameter name -> kind)
     // (the page "jahr" of the add-on Year review keeps its kind until the add-on is adapted)
     outlookLink: { 'woche': 'week', 'monat': 'month', 'jahr': 'year' },   // 'jahr': page of the add-on Year review (stage G, 2.0.2)
@@ -226,11 +230,12 @@
     shoppingMealTarget: { values: { listId: 'shoppingList' } },
     shoppingListOrder: { list: 'shoppingList' },
     shoppingPlans: { each: { values: { listIds: 'shoppingList' } } },
-    // stage F2b (kid times of day and kidStarBase: stage F2c – the period VALUES of the tasks stay until stage G)
+    // stage F2b (kid times of day and kidStarBase: stage F2c; the period VALUES of the tasks: stage G, 2.0.4)
     members: { each: { children: {
       kid: { keys: { 'sonne': 'sunset' }, children: {
         times: { keys: { 'morgens': 'morning', 'mittags': 'midday', 'nachmittags': 'afternoon', 'abends': 'evening',
           'nacht': 'night' } },
+        tasks: { each: { values: { period: 'kidPeriod' } } },
         stars: { children: { rewards: { each: { values: { type: 'rewardType' } } } } } } },
       kidStarLog: { each: { values: { k: 'starKind', s: 'starState', typ: 'rewardType' } } },
       kidStarBase: { keys: { 'bis': 'until' } } } } },

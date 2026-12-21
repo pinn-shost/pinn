@@ -1583,7 +1583,8 @@ function notifyTaskDone(ctx) {
     }
 }
 
-const KID_PERIOD_LABELS = { morgens: "push.word.thisMorning", mittags: "push.word.thisLunchtime", nachmittags: "push.word.thisAfternoon", abends: "push.word.thisEvening" };
+// periods of the kids' page (English since 2.0.4; an app of version 2.0.3 or older sends "morgens" … – read through pinn-vocab.js kidPeriod)
+const KID_PERIOD_LABELS = { morning: "push.word.thisMorning", midday: "push.word.thisLunchtime", afternoon: "push.word.thisAfternoon", evening: "push.word.thisEvening" };
 // After ticking off on the kids' page. body: { memberId, taskId, allDone, period }
 // The kids' page mostly runs on mum's/dad's device - therefore the
 // signed-in profile gets the notice here as well (on its other devices anyway).
@@ -1595,7 +1596,8 @@ function notifyKidPage(familyId, members, body) {
     const task = (child.kid.tasks || []).find(t => t && t.id === String(body.taskId || ""));
     if (!task) return { ok: false, reason: "Task is no longer on the kids' page" };
     const today = todayWallIso(familyId);
-    const period = KID_PERIOD_LABELS[body.period] ? body.period : "";
+    const askedPeriod = require(`${__hooks}/pinn-vocab.js`).value("kidPeriod", String(body.period || ""));
+    const period = KID_PERIOD_LABELS[askedPeriod] ? askedPeriod : "";
     const r = sendChildProgress(familyId, members, child, {
         title: task.title, emoji: task.emoji, taskKey: task.id, allDone: !!body.allDone,
         allText: period ? pushText("push.kid.allPeriodLast", { period: pushText(KID_PERIOD_LABELS[period]), task: task.title }) : pushText("push.kid.allNowLast", { task: task.title }),

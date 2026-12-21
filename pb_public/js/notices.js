@@ -447,11 +447,12 @@ function ntActQuote(t) {
   const q = tk('bell.quote', { text: '\u0001' }).split('\u0001');
   return escapeHtml(q[0]) + escapeHtml(ntW(t)) + escapeHtml(q[1] || '');
 }
-// Icon of a personal push message (by the first part of its "tag" – English since 2.0.0; the tags of add-ons
-// (pinnwand, laden, ortung, gesundheit, fahrzeug) keep their names until the add-ons are adapted)
+// Icon of a personal push message (by the first part of its "tag" – English since 2.0.0; the tags of add-ons are English once
+// the add-on is adapted (board, health, security …), the former ones (pinnwand, laden, ortung, gesundheit, fahrzeug) stay known)
 var NT_PUSH_ICONS = {
   event: '⏰', daily: '☀️', assignment: '📌', child: '⭐', all: '🎉', document: '📄',
   contract: '📝', fund: '💶', settlement: '💸', shopping: '🛒', task: '✅', birthday: '🎂', waste: '🗑️', update: '🆕', sos: '🆘',
+  board: '🧷', health: '💧', security: '🛡️', poll: '📊', loan: '🤝',
   pinnwand: '🧷', laden: '🛒', ortung: '📍', gesundheit: '💧', fahrzeug: '🚗',
 };
 function ntEuro(v) { return typeof fmtEur === 'function' ? fmtEur(v) : (Math.round((v || 0) * 100) / 100).toFixed(2).replace('.', ',') + ' €'; }

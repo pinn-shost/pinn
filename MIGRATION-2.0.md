@@ -4,7 +4,7 @@
 
 ## English
 
-pinn. 2.0 gave every name of the core an English name: database collections and fields, stored values, routes, keys of answers, server modules and global functions. This page lists what became what, so that you can adapt your own add-on. The same tables are in [`migration-2.0.json`](migration-2.0.json) – you can hand that file to Claude or another AI together with your add-on. Generated from the code of pinn. 2.0.3.
+pinn. 2.0 gave every name of the core an English name: database collections and fields, stored values, routes, keys of answers, server modules and global functions. This page lists what became what, so that you can adapt your own add-on. The same tables are in [`migration-2.0.json`](migration-2.0.json) – you can hand that file to Claude or another AI together with your add-on. Generated from the code of pinn. 2.0.4.
 
 ### What breaks, what keeps working
 
@@ -43,16 +43,16 @@ pinn. 2.0 gave every name of the core an English name: database collections and 
 | `gesundheit` | `health` | 2.0.0 (minCore 2.0.3) |
 | `haustiere` | `pets` | not yet |
 | `homeassistant` | `homeassistant` | not yet |
-| `kinder` | `kids` | not yet |
+| `kinder` | `kids` | 2.0.0 (minCore 2.0.4) |
 | `ortung` | `location` | not yet |
-| `pinnwand` | `board` | not yet |
+| `pinnwand` | `board` | 2.0.0 (minCore 2.0.4) |
 | `rueckblick` | `review` | 2.0.0 (minCore 2.0.2) |
 | `schule` | `school` | not yet |
-| `sicherheit` | `security` | not yet |
-| `sprache` | `voice` | not yet |
+| `sicherheit` | `security` | 2.0.0 (minCore 2.0.3) |
+| `sprache` | `voice` | 2.0.0 (minCore 2.0.3) |
 | `zuhause` | `home` | not yet |
 
-<details><summary>Collections of add-ons (9)</summary>
+<details><summary>Collections of add-ons (12)</summary>
 
 | Former | New | Add-on |
 |---|---|---|
@@ -65,13 +65,19 @@ pinn. 2.0 gave every name of the core an English name: database collections and 
 | `chat_schluessel` | `chat_keys` | chat |
 | `dienstplaene` | `shift_plans` | shifts |
 | `gesundheit` | `health` | health |
+| `pinnwand_bilder` | `board_images` | board |
+| `sicherheit` | `security` | security |
+| `sprache_zugaenge` | `voice_access` | voice |
 
 </details>
-<details><summary>Fields of add-on collections (50)</summary>
+<details><summary>Fields of add-on collections (58)</summary>
 
 | Collection | Former field | New field |
 |---|---|---|
 | `baby_entries` | `familie` | `family` |
+| `board_images` | `erstellt_von` | `created_by` |
+| `board_images` | `familie` | `family` |
+| `board_images` | `bild` | `image` |
 | `chat_families` | `familie` | `family` |
 | `chat_families` | `medien_tage` | `media_days` |
 | `chat_families` | `klartext` | `plain` |
@@ -116,14 +122,19 @@ pinn. 2.0 gave every name of the core an English name: database collections and 
 | `health` | `daten` | `data` |
 | `health` | `familie` | `family` |
 | `health` | `mitglied` | `member` |
+| `security` | `familie` | `family` |
+| `security` | `gesendet` | `sent` |
+| `security` | `einstellungen` | `settings` |
 | `shift_plans` | `daten` | `data` |
 | `shift_plans` | `familie` | `family` |
 | `shift_plans` | `besitzer` | `owner` |
 | `sleep_children` | `familie` | `family` |
 | `sleep_logs` | `familie` | `family` |
+| `voice_access` | `familie` | `family` |
+| `voice_access` | `benutzer` | `profile` |
 
 </details>
-<details><summary>Routes of add-ons (11)</summary>
+<details><summary>Routes of add-ons (21)</summary>
 
 | Former | New |
 |---|---|
@@ -138,6 +149,16 @@ pinn. 2.0 gave every name of the core an English name: database collections and 
 | `/api/pinn/dienste` | `/api/pinn/shifts` |
 | `/api/pinn/dienste/{action}` | `/api/pinn/shifts/{action}` |
 | `/api/pinn/gesundheit` | `/api/pinn/health` |
+| `/api/pinn/sicherheit/dashboard` | `/api/pinn/security/dashboard` |
+| `/api/pinn/sicherheit/einstellungen` | `/api/pinn/security/settings` |
+| `/api/pinn/sicherheit/entitaeten` | `/api/pinn/security/entities` |
+| `/api/pinn/sicherheit/status` | `/api/pinn/security/status` |
+| `/api/pinn/sicherheit/zusperren` | `/api/pinn/security/lock` |
+| `/api/pinn/sprache` | `/api/pinn/voice` |
+| `/api/pinn/sprache/ausschalten` | `/api/pinn/voice/off` |
+| `/api/pinn/sprache/einrichten` | `/api/pinn/voice/setup` |
+| `/api/pinn/sprache/status` | `/api/pinn/voice/status` |
+| `/api/pinn/widget/abhaken` | `/api/pinn/widget/tick` |
 
 Shift plan actions (`/api/pinn/shifts/{action}`):
 
@@ -1347,7 +1368,7 @@ Shift plan actions (`/api/pinn/shifts/{action}`):
 | `zeitSyncing` | `timeSyncing` |
 
 </details>
-<details><summary>Stored vocabulary (45 tables: link parameters, tags, categories, views, tiles …)</summary>
+<details><summary>Stored vocabulary (46 tables: link parameters, tags, categories, views, tiles …)</summary>
 
 **`addon`**
 
@@ -1600,6 +1621,17 @@ Shift plan actions (`/api/pinn/shifts/{action}`):
 | `familie` | `family` |
 | `wg` | `shared_flat` |
 
+**`kidPeriod`**
+
+| Former | New |
+|---|---|
+| `ganztags` | `allday` |
+| `morgens` | `morning` |
+| `mittags` | `midday` |
+| `nachmittags` | `afternoon` |
+| `abends` | `evening` |
+| `nacht` | `night` |
+
 **`linkParam`**
 
 | Former | New |
@@ -1643,6 +1675,7 @@ Shift plan actions (`/api/pinn/shifts/{action}`):
 | `abstimmung` | `poll` |
 | `leihe` | `loan` |
 | `gesundheit` | `health` |
+| `pinnwand` | `board` |
 
 **`listType`**
 
@@ -1925,6 +1958,11 @@ Shift plan actions (`/api/pinn/shifts/{action}`):
 | `abstimmung` | `poll` |
 | `ausleihe` | `loan` |
 | `gesundheit` | `health` |
+| `pinnwand` | `board` |
+| `pinnwand-antwort` | `board-reply` |
+| `pinnwand-reaktion` | `board-reaction` |
+| `pinnwand-stimme` | `board-vote` |
+| `pinnwand-erinnerung` | `board-reminder` |
 
 **`tile`**
 

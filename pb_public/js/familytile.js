@@ -415,7 +415,7 @@ function ofsWire(body) {
       ofsClose();
       const preset = k === 'congratulate' ? tk('famTile.happyBirthday') + ' 🎂🎉' : '';
       // the board is the add-on "board" (since 1.172.0): it opens its editor for this member
-      if (paCall('board.compose', k === 'thanks' ? 'kudos' : 'note', preset, [id], k === 'congratulate' ? { color: 'rosa' } : null)) armModalSnapshot('pinboardEditModal');
+      if (paCall('board.compose', k === 'thanks' ? 'kudos' : 'note', preset, [id], k === 'congratulate' ? { color: 'pink' } : null)) armModalSnapshot('pinboardEditModal');
     }
     else if (k === 'replay') { ofsClose(); bdayShow(m, ofsBirthday(m)); }
     else if (k === 'school') { ofsClose(); paCall('school.open', id); }

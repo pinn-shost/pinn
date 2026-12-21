@@ -598,23 +598,23 @@ const DE_GROUPS = [
         [/^Geplant: (.+)\. Tippe hier für die Einkaufsliste\.$/, "push.store.planned", { items: "<1>" }],
         [/^Tippe hier für die Einkaufsliste\.$/, "push.store.tapList", {}],
     ] },
-    // --- Board: reaction / votes / reply / reminder / new note ---
-    { tag: /^pinnwand-reaktion-/, rules: [
+    // --- Board: reaction / votes / reply / reminder / new note (add-on "board", pinn-board.js; tags "pinnwand-…" until 2.0.3) ---
+    { tag: /^(?:board-reaction|pinnwand-reaktion)-/, rules: [
         [/^Reaktion auf deinen Zettel$/, "push.board.reaction", {}],
         [/^([\s\S]+) – „([\s\S]*)“$/, "push.board.reactionLine", { names: "[1]", text: "<2>" }],
     ] },
-    { tag: /^pinnwand-stimme-/, rules: [
+    { tag: /^(?:board-vote|pinnwand-stimme)-/, rules: [
         [/^Neue Stimmen$/, "push.board.votes", {}],
         [/^(.+) hat abgestimmt – „([\s\S]*)“$/, "push.board.voted", { name: "<1>", text: "<2>" }],
         [/^(.+) haben abgestimmt – „([\s\S]*)“$/, "push.board.votedMany", { names: "[1]", text: "<2>" }],
     ] },
-    { tag: /^pinnwand-antwort-/, rules: [
+    { tag: /^(?:board-reply|pinnwand-antwort)-/, rules: [
         [/^(.+) hat geantwortet$/, "push.board.replied", { name: "<1>" }],
     ] },
-    { tag: /^pinnwand-erinnerung-/, rules: [
+    { tag: /^(?:board-reminder|pinnwand-erinnerung)-/, rules: [
         [/^Erinnerung von der Pinnwand$/, "push.board.reminder", {}],
     ] },
-    { tag: /^pinnwand-/, rules: [
+    { tag: /^(?:board|pinnwand)-/, rules: [
         [/^(.+) \(für ([^()]+)\)$/, "push.board.forNames", { title: "{1}", names: "[2]" }],
         [/^(.+) sagt Danke$/, "push.board.thanks", { name: "<1>" }],
         [/^(.+): neue Liste$/, "push.board.newList", { name: "<1>" }],

@@ -512,6 +512,9 @@ function paOutlookKinds() {
 function paOutlookKind(kind) { return paOutlookKinds().find(k => k.art === kind) || null; }
 
 /* ---------- bell entries recorded by add-ons (js/notices.js) ---------- */
+// The notices of the bell carry "kind" since 2.0.0 ("art" before) - until 2.0.3 the entries of add-ons were looked up by "art" only
+// and stayed hidden (fixed in 2.0.4).
+function paBellKind(a) { return a ? (a.kind || a.art || '') : ''; }
 function paBellType(kind) {
   for (const id of Object.keys(paDefs)) {
     const b = paDefs[id].bell;
@@ -521,18 +524,18 @@ function paBellType(kind) {
 }
 // false = an entry of a type no switched-on add-on knows (e.g. the add-on is switched off): hidden
 function paBellAllowed(a) {
-  const b = paBellType(a.art);
+  const b = paBellType(paBellKind(a));
   if (!b) return false;
   const view = b.view || (paViewOf(b.addon) || {}).id;
   if (view && (!isViewAllowed(view) || (typeof mlsHidden === 'function' && mlsHidden(view)))) return false;
   return paSafe(() => typeof b.allowed !== 'function' || !!b.allowed(a), false);
 }
 function paBellText(a, h) {
-  const b = paBellType(a.art);
+  const b = paBellType(paBellKind(a));
   return b && typeof b.text === 'function' ? paSafe(() => b.text(a, h), null) : null;
 }
 function paBellLink(a, q) {
-  const b = paBellType(a.art);
+  const b = paBellType(paBellKind(a));
   return b && typeof b.link === 'function' ? paSafe(() => b.link(a, q), '') : '';
 }
 

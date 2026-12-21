@@ -1,6 +1,6 @@
 {
- "about": "pinn. 2.0 – former (German) name -> new (English) name. Generated from the code of pinn. 2.0.3. Former names keep working where the column \"kept\" of MIGRATION-2.0.md says so; new code uses the new names only.",
- "version": "2.0.3",
+ "about": "pinn. 2.0 – former (German) name -> new (English) name. Generated from the code of pinn. 2.0.4. Former names keep working where the column \"kept\" of MIGRATION-2.0.md says so; new code uses the new names only.",
+ "version": "2.0.4",
  "checklist": [
   "requireAuth(\"benutzer\") -> requireAuth(\"profiles\"); profile fields: familie -> family, rolle -> role, mitglied -> member",
   "roles: hauptadmin -> main_admin, mitglied -> member, gast -> guest (admin stays)",
@@ -78,9 +78,9 @@
   {
    "former": "kinder",
    "id": "kids",
-   "adapted": false,
-   "version": "1.0.2",
-   "minCore": "1.177.0"
+   "adapted": true,
+   "version": "2.0.0",
+   "minCore": "2.0.4"
   },
   {
    "former": "ortung",
@@ -92,9 +92,9 @@
   {
    "former": "pinnwand",
    "id": "board",
-   "adapted": false,
-   "version": "1.0.1",
-   "minCore": "1.172.0"
+   "adapted": true,
+   "version": "2.0.0",
+   "minCore": "2.0.4"
   },
   {
    "former": "rueckblick",
@@ -113,16 +113,16 @@
   {
    "former": "sicherheit",
    "id": "security",
-   "adapted": false,
-   "version": "1.0.0",
-   "minCore": "1.180.0"
+   "adapted": true,
+   "version": "2.0.0",
+   "minCore": "2.0.3"
   },
   {
    "former": "sprache",
    "id": "voice",
-   "adapted": false,
-   "version": "1.0.0",
-   "minCore": "1.172.0"
+   "adapted": true,
+   "version": "2.0.0",
+   "minCore": "2.0.3"
   },
   {
    "former": "zuhause",
@@ -168,6 +168,18 @@
   "gesundheit": {
    "to": "health",
    "addon": "health"
+  },
+  "pinnwand_bilder": {
+   "to": "board_images",
+   "addon": "board"
+  },
+  "sicherheit": {
+   "to": "security",
+   "addon": "security"
+  },
+  "sprache_zugaenge": {
+   "to": "voice_access",
+   "addon": "voice"
   }
  },
  "addonFields": {
@@ -176,6 +188,24 @@
    "to": "family",
    "collection": "baby_entries",
    "formerCollection": "baby_entries"
+  },
+  "board_images.created_by": {
+   "from": "erstellt_von",
+   "to": "created_by",
+   "collection": "board_images",
+   "formerCollection": "pinnwand_bilder"
+  },
+  "board_images.family": {
+   "from": "familie",
+   "to": "family",
+   "collection": "board_images",
+   "formerCollection": "pinnwand_bilder"
+  },
+  "board_images.image": {
+   "from": "bild",
+   "to": "image",
+   "collection": "board_images",
+   "formerCollection": "pinnwand_bilder"
   },
   "chat_families.family": {
    "from": "familie",
@@ -441,6 +471,24 @@
    "collection": "health",
    "formerCollection": "gesundheit"
   },
+  "security.family": {
+   "from": "familie",
+   "to": "family",
+   "collection": "security",
+   "formerCollection": "sicherheit"
+  },
+  "security.sent": {
+   "from": "gesendet",
+   "to": "sent",
+   "collection": "security",
+   "formerCollection": "sicherheit"
+  },
+  "security.settings": {
+   "from": "einstellungen",
+   "to": "settings",
+   "collection": "security",
+   "formerCollection": "sicherheit"
+  },
   "shift_plans.data": {
    "from": "daten",
    "to": "data",
@@ -470,6 +518,18 @@
    "to": "family",
    "collection": "sleep_logs",
    "formerCollection": "sleep_logs"
+  },
+  "voice_access.family": {
+   "from": "familie",
+   "to": "family",
+   "collection": "voice_access",
+   "formerCollection": "sprache_zugaenge"
+  },
+  "voice_access.profile": {
+   "from": "benutzer",
+   "to": "profile",
+   "collection": "voice_access",
+   "formerCollection": "sprache_zugaenge"
   }
  },
  "addonRoutes": {
@@ -483,7 +543,17 @@
   "/api/pinn/chat/vorschau": "/api/pinn/chat/preview",
   "/api/pinn/dienste": "/api/pinn/shifts",
   "/api/pinn/dienste/{action}": "/api/pinn/shifts/{action}",
-  "/api/pinn/gesundheit": "/api/pinn/health"
+  "/api/pinn/gesundheit": "/api/pinn/health",
+  "/api/pinn/sicherheit/dashboard": "/api/pinn/security/dashboard",
+  "/api/pinn/sicherheit/einstellungen": "/api/pinn/security/settings",
+  "/api/pinn/sicherheit/entitaeten": "/api/pinn/security/entities",
+  "/api/pinn/sicherheit/status": "/api/pinn/security/status",
+  "/api/pinn/sicherheit/zusperren": "/api/pinn/security/lock",
+  "/api/pinn/sprache": "/api/pinn/voice",
+  "/api/pinn/sprache/ausschalten": "/api/pinn/voice/off",
+  "/api/pinn/sprache/einrichten": "/api/pinn/voice/setup",
+  "/api/pinn/sprache/status": "/api/pinn/voice/status",
+  "/api/pinn/widget/abhaken": "/api/pinn/widget/tick"
  },
  "shiftsActions": {
   "vorlage": "template",
@@ -1750,6 +1820,14 @@
    "familie": "family",
    "wg": "shared_flat"
   },
+  "kidPeriod": {
+   "ganztags": "allday",
+   "morgens": "morning",
+   "mittags": "midday",
+   "nachmittags": "afternoon",
+   "abends": "evening",
+   "nacht": "night"
+  },
   "linkParam": {
    "aufgabe": "task",
    "termin": "event",
@@ -1789,7 +1867,8 @@
    "einkauf": "shopping",
    "abstimmung": "poll",
    "leihe": "loan",
-   "gesundheit": "health"
+   "gesundheit": "health",
+   "pinnwand": "board"
   },
   "listType": {
    "einkauf": "shopping",
@@ -2005,7 +2084,12 @@
    "sicherheit": "security",
    "abstimmung": "poll",
    "ausleihe": "loan",
-   "gesundheit": "health"
+   "gesundheit": "health",
+   "pinnwand": "board",
+   "pinnwand-antwort": "board-reply",
+   "pinnwand-reaktion": "board-reaction",
+   "pinnwand-stimme": "board-vote",
+   "pinnwand-erinnerung": "board-reminder"
   },
   "tile": {
    "wetter": "weather",
