@@ -1,0 +1,192 @@
+{
+  "id": "shifts",
+  "version": "2.0.0",
+  "minCore": "2.0.3",
+  "former": {
+    "id": "dienstplan",
+    "collections": [
+      [
+        "dienstplaene",
+        "shift_plans",
+        {
+          "familie": "family",
+          "besitzer": "owner",
+          "daten": "data"
+        }
+      ]
+    ]
+  },
+  "icon": "🕒",
+  "name": {
+    "en": "Shift plan",
+    "de": "Dienstplan",
+    "fr": "Planning de service",
+    "es": "Turnos",
+    "it": "Turni",
+    "pt": "Escala",
+    "zh": "排班表",
+    "ja": "シフト表",
+    "ko": "근무표",
+    "ru": "График смен",
+    "nl": "Dienstrooster",
+    "tr": "Vardiya planı",
+    "pl": "Grafik dyżurów",
+    "uk": "Графік змін",
+    "cs": "Rozpis služeb",
+    "sv": "Schema",
+    "da": "Vagtplan",
+    "nb": "Vaktplan",
+    "fi": "Vuorolista",
+    "hu": "Beosztás"
+  },
+  "text": {
+    "en": "Shift plan for every profile: own shifts with icon, colour and times, rotation, hours of the month, sharing with chosen people – shown in the calendar of pinn. and optionally written into your own calendar (iCloud, Google, CalDAV).",
+    "de": "Dienstplan für jedes Profil: eigene Dienste mit Symbol, Farbe und Zeiten, Rotation, Stunden im Monat, Teilen mit ausgewählten Personen – im pinn.-Kalender eingeblendet und auf Wunsch in deinen eigenen Kalender eingetragen (iCloud, Google, CalDAV).",
+    "fr": "Planning de service pour chaque profil : services avec icône, couleur et heures, rotation, heures du mois, partage avec des personnes choisies – affiché dans le calendrier pinn. et, si souhaité, inscrit dans votre calendrier (iCloud, Google, CalDAV).",
+    "es": "Turnos para cada perfil: turnos propios con icono, color y horas, rotación, horas del mes, compartir con personas elegidas – en el calendario de pinn. y, si quieres, en tu propio calendario (iCloud, Google, CalDAV).",
+    "it": "Turni per ogni profilo: turni con icona, colore e orari, rotazione, ore del mese, condivisione con persone scelte – nel calendario di pinn. e, se vuoi, nel tuo calendario (iCloud, Google, CalDAV).",
+    "pt": "Escala para cada perfil: turnos com ícone, cor e horas, rotação, horas do mês, partilha com pessoas escolhidas – no calendário do pinn. e, se quiseres, no teu calendário (iCloud, Google, CalDAV).",
+    "zh": "每个个人资料的排班表：带图标、颜色和时间的班次、轮换、每月工时、与指定的人共享——显示在 pinn. 日历中，也可写入你自己的日历（iCloud、Google、CalDAV）。",
+    "ja": "プロフィールごとのシフト表：アイコン・色・時間つきのシフト、ローテーション、月の労働時間、選んだ人との共有 ― pinn. カレンダーに表示し、希望すれば自分のカレンダー（iCloud・Google・CalDAV）にも書き込みます。",
+    "ko": "프로필별 근무표: 아이콘·색상·시간이 있는 근무, 순환, 월 근무 시간, 선택한 사람과 공유 – pinn. 캘린더에 표시하고 원하면 내 캘린더(iCloud, Google, CalDAV)에도 기록합니다.",
+    "ru": "График смен для каждого профиля: смены со значком, цветом и временем, ротация, часы за месяц, доступ для выбранных – в календаре pinn. и по желанию в вашем календаре (iCloud, Google, CalDAV).",
+    "nl": "Dienstrooster voor elk profiel: diensten met pictogram, kleur en tijden, rotatie, uren per maand, delen met gekozen personen – in de pinn.-kalender en desgewenst in je eigen kalender (iCloud, Google, CalDAV).",
+    "tr": "Her profil için vardiya planı: simge, renk ve saatli vardiyalar, rotasyon, aylık saatler, seçilen kişilerle paylaşım – pinn. takviminde gösterilir, istersen kendi takvimine de yazılır (iCloud, Google, CalDAV).",
+    "pl": "Grafik dyżurów dla każdego profilu: dyżury z ikoną, kolorem i godzinami, rotacja, godziny w miesiącu, udostępnianie wybranym osobom – w kalendarzu pinn. i opcjonalnie w twoim kalendarzu (iCloud, Google, CalDAV).",
+    "uk": "Графік змін для кожного профілю: зміни зі значком, кольором і часом, ротація, години за місяць, доступ для вибраних – у календарі pinn. та за бажанням у вашому календарі (iCloud, Google, CalDAV).",
+    "cs": "Rozpis služeb pro každý profil: služby s ikonou, barvou a časy, rotace, hodiny v měsíci, sdílení s vybranými – v kalendáři pinn. a volitelně ve vašem kalendáři (iCloud, Google, CalDAV).",
+    "sv": "Schema för varje profil: pass med ikon, färg och tider, rotation, timmar per månad, delning med valda personer – i pinn.-kalendern och vid behov i din egen kalender (iCloud, Google, CalDAV).",
+    "da": "Vagtplan for hver profil: vagter med ikon, farve og tider, rotation, timer pr. måned, deling med udvalgte personer – i pinn.-kalenderen og efter ønske i din egen kalender (iCloud, Google, CalDAV).",
+    "nb": "Vaktplan for hver profil: vakter med ikon, farge og tider, rotasjon, timer per måned, deling med utvalgte personer – i pinn.-kalenderen og ved ønske i din egen kalender (iCloud, Google, CalDAV).",
+    "fi": "Vuorolista jokaiselle profiilille: vuorot kuvakkeella, värillä ja ajoilla, kierto, kuukauden tunnit, jakaminen valituille – pinn.-kalenterissa ja halutessa omassa kalenterissasi (iCloud, Google, CalDAV).",
+    "hu": "Beosztás minden profilhoz: műszakok ikonnal, színnel és időkkel, forgórend, havi órák, megosztás kiválasztottakkal – a pinn. naptárban, és igény szerint a saját naptáradban (iCloud, Google, CalDAV)."
+  },
+  "client": {
+    "js": [
+      "js/shifts.js"
+    ],
+    "css": [
+      "css/shifts.css"
+    ],
+    "i18n": [
+      "shifts"
+    ],
+    "view": {
+      "id": "shifts",
+      "section": "shiftsSection",
+      "icon": "🕒",
+      "after": "calendar",
+      "guests": false,
+      "kids": true,
+      "calendar": true
+    }
+  },
+  "data": {
+    "collections": [
+      "shift_plans"
+    ],
+    "areas": [],
+    "localStorage": [
+      "pinn.shifts.",
+      "pinn.dienstplan."
+    ]
+  },
+  "files": [
+    {
+      "path": "pb_hooks/pinn-shifts.js",
+      "sha256": "c7113ae04e40f2bc7c79d8bea0699768348c297447e06cb027fe1e73a593786f"
+    },
+    {
+      "path": "pb_hooks/shifts.pb.js",
+      "sha256": "ba3e75fc600c4fb4b5b6fac6158c4130fec8df858e492904cee15136c44ac500"
+    },
+    {
+      "path": "pb_public/css/shifts.css",
+      "sha256": "ec39a522f632ef631eb8ef85ab91179c6b7afd72fc4a6a0dacdabd8b7793417f"
+    },
+    {
+      "path": "pb_public/i18n/shifts.cs.js",
+      "sha256": "1f9e9f3243dc0560d3020a775a307f035fb511ac28614dd3eaa39e591bd3a23f"
+    },
+    {
+      "path": "pb_public/i18n/shifts.da.js",
+      "sha256": "14eb492e54491d44b321b8519dfcf4d2d79dc351348fbb81e4f95b6f5bc12366"
+    },
+    {
+      "path": "pb_public/i18n/shifts.de.js",
+      "sha256": "f039c8b29d6a8bc45249c219e6222a749537552ca8aaef81a2b1e32eefb30607"
+    },
+    {
+      "path": "pb_public/i18n/shifts.en.js",
+      "sha256": "31185f36c79862673a2300d283eacb0a6cf974343f062a1dce682dc5e9cc05f1"
+    },
+    {
+      "path": "pb_public/i18n/shifts.es.js",
+      "sha256": "a4c32c6112f86c30471261f209824a4367147c9fc9e644778d4a236168487d34"
+    },
+    {
+      "path": "pb_public/i18n/shifts.fi.js",
+      "sha256": "ba677071804b6a35b0adf9caed9a26e8cfd461e3a95fdc6228d24d18b6d139bc"
+    },
+    {
+      "path": "pb_public/i18n/shifts.fr.js",
+      "sha256": "4e1bd75cb035be4b827b64333db21dde92032040db869a24ab8366f16fc613b6"
+    },
+    {
+      "path": "pb_public/i18n/shifts.hu.js",
+      "sha256": "71856cfcfa969d67f3038bc92ae0507303912932f6c27bb043844e7ab2aadb98"
+    },
+    {
+      "path": "pb_public/i18n/shifts.it.js",
+      "sha256": "c2b49cc801bbfe773e42b88af3c5d847b42e0e87f7d33aebf9f2f60b33845afd"
+    },
+    {
+      "path": "pb_public/i18n/shifts.ja.js",
+      "sha256": "4b3304fc81c5028f81258ba97359ab3bc9dcd957af9b61cfc831471809695892"
+    },
+    {
+      "path": "pb_public/i18n/shifts.ko.js",
+      "sha256": "382825ecb910313cedcc8cd565bff54d6cb45c80b0a29fc7e1bcde4196e4a41b"
+    },
+    {
+      "path": "pb_public/i18n/shifts.nb.js",
+      "sha256": "762725f0e79747229fb7b6f5c978ccce72d068c98639d903edecf2b8d8cd235e"
+    },
+    {
+      "path": "pb_public/i18n/shifts.nl.js",
+      "sha256": "7a58143ef291a6e52c88cbc1824df4c0db271491e17a89942ca18b1d33ece9a1"
+    },
+    {
+      "path": "pb_public/i18n/shifts.pl.js",
+      "sha256": "b1e4ac48621a4092348095ce0dd88956506e00d91d599d02ae02a51b09ea7f26"
+    },
+    {
+      "path": "pb_public/i18n/shifts.pt.js",
+      "sha256": "bede87a158f36600a075473c9bec1bc95e9965465925c071d9b06d982f1d5014"
+    },
+    {
+      "path": "pb_public/i18n/shifts.ru.js",
+      "sha256": "a25d4ffb8380deac662328f1ff74656b942529cbca8725350b9e62f23c119fc7"
+    },
+    {
+      "path": "pb_public/i18n/shifts.sv.js",
+      "sha256": "03f623b350d03b8dad661b7f893de172856872db8cde3506a486a5f4b29d251f"
+    },
+    {
+      "path": "pb_public/i18n/shifts.tr.js",
+      "sha256": "25a321d488c26646fa36176c96605766679fbd842b252883f6c7c6f9c3897a73"
+    },
+    {
+      "path": "pb_public/i18n/shifts.uk.js",
+      "sha256": "877a1e68518d4affb97ad52b42a5831902f004d2de5b92b5fa0a0b9a84eec25a"
+    },
+    {
+      "path": "pb_public/i18n/shifts.zh.js",
+      "sha256": "2f22934a762c05b45e28df24d6f1d25bde32a8cb4f375d33de6a93d36de1f9b2"
+    },
+    {
+      "path": "pb_public/js/shifts.js",
+      "sha256": "f4b27fdc7d0695fe7c905849fdb6e13dee63ce291e55a239aea751f296667a9e"
+    }
+  ]
+}
