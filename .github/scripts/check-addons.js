@@ -130,6 +130,8 @@ ids.forEach(id => {
     else (Array.isArray(f.collections) ? f.collections : []).forEach(c => {
       if (!Array.isArray(c) || !/^[a-z][a-z0-9_]{1,40}$/.test(String(c[0] || '')) || !/^[a-z][a-z0-9_]{1,40}$/.test(String(c[1] || ''))) r.error(where + ': former.collections needs entries ["<former name>", "<new name>", { fields }]');
       else if (!(man.data && Array.isArray(man.data.collections) && man.data.collections.includes(c[1]))) r.error(where + ': former.collections renames to "' + c[1] + '", which is not in data.collections');
+      // an entry that only renames fields ([name, name, { fields }]) needs pinn. 2.0.3 (2.0.2 would treat it as a rename onto itself)
+      else if (c[0] === c[1] && cmpVersion(man.minCore || '0', '2.0.3') < 0) r.error(where + ': former.collections renames only fields of "' + c[0] + '" – minCore must be 2.0.3 or newer');
     });
   }
   // files below pb_hooks/ and pb_public/

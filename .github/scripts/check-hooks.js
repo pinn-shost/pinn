@@ -692,7 +692,7 @@ if (exists(path.join(HOOKS, 'pinn-sprache.js'))) {
     'pinn-wobistdu.js': [/"nl", "tr"(?:, "pl")?(?:, "uk")?(?:, "cs")?(?:, "sv")?(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    tr: \{ zuhause:/, /tr: "Biri"/, /lang === "tr"\) return \{ (?:title|titel): "📍 " \+ n \+ " soruyor/, /lang === "tr"\) return \{ (?:title|titel): "📍 " \+ n \+ " yanıtladı/, /\["TR"\]\.indexOf\((?:land|country)\) >= 0\) return "tr"/],
     'pinn-packinglist.js': [/\n    tr: \{ (?:title|titel):/],
     'pinn-tasks.js': [/\n    tr: \{ t: "⭐ Ödül/],
-    'pinn-chat.js': [/"nl", "tr"(?:, "pl")?(?:, "uk")?(?:, "cs")?(?:, "sv")?(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    tr: \{ group:/, /tr: \["TR"\]/],
+    'pinn-chat.js': [/"nl", "tr"(?:, "pl")?(?:, "uk")?(?:, "cs")?(?:, "sv")?(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    tr: \{ group:/],   // the country → language rule of the chat is pinn-pushtext.js langOfUser since add-on 2.0.0
     'pinn-pushtext.js': [/"nl", "tr"(?:, "pl")?(?:, "uk")?(?:, "cs")?(?:, "sv")?(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    tr: \{ keep:/, /TR_HOME/, /TR_MATE/],
   };
   Object.keys(hooksWithTurkish).forEach(name => {
@@ -715,7 +715,7 @@ if (exists(path.join(HOOKS, 'pinn-sprache.js'))) {
     'pinn-wobistdu.js': [/"tr", "pl"(?:, "uk")?(?:, "cs")?(?:, "sv")?(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    pl: \{ zuhause:/, /pl: "Ktoś"/, /lang === "pl"\) return \{ (?:title|titel): "📍 " \+ n \+ " pyta/, /lang === "pl"\) return \{ (?:title|titel): "📍 " \+ n \+ ": odpowiedź/, /\["PL"\]\.indexOf\((?:land|country)\) >= 0\) return "pl"/],
     'pinn-packinglist.js': [/\n    pl: \{ (?:title|titel):/],
     'pinn-tasks.js': [/\n    pl: \{ t: "⭐ Prośba/],
-    'pinn-chat.js': [/"tr", "pl"(?:, "uk")?(?:, "cs")?(?:, "sv")?(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    pl: \{ group:/, /pl: \["PL"\]/],
+    'pinn-chat.js': [/"tr", "pl"(?:, "uk")?(?:, "cs")?(?:, "sv")?(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    pl: \{ group:/],   // the country → language rule of the chat is pinn-pushtext.js langOfUser since add-on 2.0.0
     'pinn-pushtext.js': [/"tr", "pl"(?:, "uk")?(?:, "cs")?(?:, "sv")?(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    pl: \{ keep:/, /PL_HOME/, /PL_MATE/, /plDet/],
     'pinn-setupwizard.js': [/"tr", "pl"(?:, "uk")?(?:, "cs")?(?:, "sv")?(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?, ""\]/],
   };
@@ -756,7 +756,7 @@ if (exists(path.join(HOOKS, 'pinn-sprache.js'))) {
     'pinn-wobistdu.js': [/"pl", "uk"(?:, "cs")?(?:, "sv")?(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    uk: \{ zuhause:/, /uk: "Хтось"/, /lang === "uk"\) return \{ (?:title|titel): "📍 " \+ n \+ " питає/, /lang === "uk"\) return \{ (?:title|titel): "📍 " \+ n \+ ": відповідь/, /\["UA"\]\.indexOf\((?:land|country)\) >= 0\) return "uk"/],
     'pinn-packinglist.js': [/\n    uk: \{ (?:title|titel):/],
     'pinn-tasks.js': [/\n    uk: \{ t: "⭐ Запит/],
-    'pinn-chat.js': [/"pl", "uk"(?:, "cs")?(?:, "sv")?(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    uk: \{ group:/, /uk: \["UA"\]/],
+    'pinn-chat.js': [/"pl", "uk"(?:, "cs")?(?:, "sv")?(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    uk: \{ group:/],   // the country → language rule of the chat is pinn-pushtext.js langOfUser since add-on 2.0.0
     'pinn-pushtext.js': [/"pl", "uk"(?:, "cs")?(?:, "sv")?(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    uk: \{ keep:/, /UK_MATE/, /UK_FLAT/],
     'pinn-setupwizard.js': [/"pl", "uk"(?:, "cs")?(?:, "sv")?(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?, ""\]/],
   };
@@ -798,7 +798,7 @@ if (exists(path.join(HOOKS, 'pinn-sprache.js'))) {
     'pinn-wobistdu.js': [/"uk", "cs"(?:, "sv")?(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    cs: \{ zuhause:/, /cs: "Někdo"/, /lang === "cs"\) return \{ (?:title|titel): "📍 " \+ n \+ " se ptá/, /lang === "cs"\) return \{ (?:title|titel): "📍 " \+ n \+ ": odpověď/, /\["CZ"\]\.indexOf\((?:land|country)\) >= 0\) return "cs"/],
     'pinn-packinglist.js': [/\n    cs: \{ (?:title|titel):/],
     'pinn-tasks.js': [/\n    cs: \{ t: "⭐ Žádost/],
-    'pinn-chat.js': [/"uk", "cs"(?:, "sv")?(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    cs: \{ group:/, /cs: \["CZ"\]/],
+    'pinn-chat.js': [/"uk", "cs"(?:, "sv")?(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    cs: \{ group:/],   // the country → language rule of the chat is pinn-pushtext.js langOfUser since add-on 2.0.0
     'pinn-pushtext.js': [/"uk", "cs"(?:, "sv")?(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    cs: \{ keep:/, /CS_HOME/, /CS_MATE/],
     'pinn-setupwizard.js': [/"uk", "cs"(?:, "sv")?(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?, ""\]/],
   };
@@ -840,7 +840,7 @@ if (exists(path.join(HOOKS, 'pinn-sprache.js'))) {
     'pinn-wobistdu.js': [/"uk", "cs", "sv"(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    sv: \{ zuhause:/, /sv: "Någon"/, /lang === "sv"\) return \{ (?:title|titel): "📍 " \+ n \+ " frågar/, /lang === "sv"\) return \{ (?:title|titel): "📍 " \+ n \+ ": svar/, /\["SE", "AX"\]\.indexOf\((?:land|country)\) >= 0\) return "sv"/],
     'pinn-packinglist.js': [/\n    sv: \{ (?:title|titel):/],
     'pinn-tasks.js': [/\n    sv: \{ t: "⭐ Önskemål/],
-    'pinn-chat.js': [/"uk", "cs", "sv"(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    sv: \{ group:/, /sv: \["SE", "AX"\]/],
+    'pinn-chat.js': [/"uk", "cs", "sv"(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    sv: \{ group:/],   // the country → language rule of the chat is pinn-pushtext.js langOfUser since add-on 2.0.0
     'pinn-pushtext.js': [/"uk", "cs", "sv"(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    sv: \{ keep:/, /SV_END/, /SV_DET/],
     'pinn-setupwizard.js': [/"uk", "cs", "sv"(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?, ""\]/],
   };
@@ -883,7 +883,7 @@ if (exists(path.join(HOOKS, 'pinn-sprache.js'))) {
     'pinn-wobistdu.js': [/"cs", "sv", "da"(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    da: \{ zuhause:/, /da: "Nogen"/, /lang === "da"\) return \{ (?:title|titel): "📍 " \+ n \+ " spørger/, /lang === "da"\) return \{ (?:title|titel): "📍 " \+ n \+ ": svar/, /\["DK", "GL", "FO"\]\.indexOf\((?:land|country)\) >= 0\) return "da"/],
     'pinn-packinglist.js': [/\n    da: \{ (?:title|titel):/],
     'pinn-tasks.js': [/\n    da: \{ t: "⭐ Ønske/],
-    'pinn-chat.js': [/"cs", "sv", "da"(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    da: \{ group:/, /da: \["DK", "GL", "FO"\]/],
+    'pinn-chat.js': [/"cs", "sv", "da"(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    da: \{ group:/],   // the country → language rule of the chat is pinn-pushtext.js langOfUser since add-on 2.0.0
     'pinn-pushtext.js': [/"cs", "sv", "da"(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    da: \{ keep:/, /DA_HOME/, /DA_MATE/, /DA_DET/],
     'pinn-setupwizard.js': [/"sv", "da"(?:, "nb")?(?:, "fi")?(?:, "hu")?, ""\]/],
   };
@@ -927,7 +927,7 @@ if (exists(path.join(HOOKS, 'pinn-sprache.js'))) {
     'pinn-wobistdu.js': [/"sv", "da", "nb"(?:, "fi")?(?:, "hu")?\]/, /\n    nb: \{ zuhause:/, /nb: "Noen"/, /lang === "nb"\) return \{ (?:title|titel): "📍 " \+ n \+ " spør/, /lang === "nb"\) return \{ (?:title|titel): "📍 " \+ n \+ ": svar/, /\["NO", "SJ"\]\.indexOf\((?:land|country)\) >= 0\) return "nb"/],
     'pinn-packinglist.js': [/\n    nb: \{ (?:title|titel):/],
     'pinn-tasks.js': [/\n    nb: \{ t: "⭐ Ønske/],
-    'pinn-chat.js': [/"sv", "da", "nb"(?:, "fi")?(?:, "hu")?\]/, /\n    nb: \{ group:/, /nb: \["NO", "SJ"\]/],
+    'pinn-chat.js': [/"sv", "da", "nb"(?:, "fi")?(?:, "hu")?\]/, /\n    nb: \{ group:/],   // the country → language rule of the chat is pinn-pushtext.js langOfUser since add-on 2.0.0
     'pinn-pushtext.js': [/"sv", "da", "nb"(?:, "fi")?(?:, "hu")?\]/, /\n    nb: \{ keep:/, /NB_HOME/, /NB_MATE/, /NB_DET/],
     'pinn-setupwizard.js': [/"da", "nb"(?:, "fi")?(?:, "hu")?, ""\]/],
   };
