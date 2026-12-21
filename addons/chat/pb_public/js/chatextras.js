@@ -210,7 +210,7 @@ function chatXPollBubble(p, m) {
   return box;
 }
 // true once the pin board of the family is known (also when it is empty - an empty board means a note was deleted)
-// Polls that are also on the pin board need the add-on "pinnwand" (since pinn. 1.172.0 an add-on of its own): switched on and
+// Polls that are also on the pin board need the add-on "board" (since pinn. 1.172.0 an add-on of its own): switched on and
 // its functions loaded. Without it the poll stays a plain chat poll.
 function chatBoardOn() {
   try {

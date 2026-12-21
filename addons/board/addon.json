@@ -1,0 +1,205 @@
+{
+  "id": "board",
+  "version": "2.0.0",
+  "minCore": "2.0.4",
+  "former": {
+    "id": "pinnwand",
+    "collections": [
+      [
+        "pinnwand_bilder",
+        "board_images",
+        {
+          "bild": "image",
+          "erstellt_von": "created_by",
+          "familie": "family"
+        }
+      ]
+    ]
+  },
+  "icon": "📌",
+  "name": {
+    "de": "Pinnwand",
+    "en": "Board",
+    "fr": "Tableau",
+    "es": "Tablón",
+    "it": "Bacheca",
+    "pt": "Mural",
+    "zh": "留言板",
+    "ja": "掲示板",
+    "ko": "게시판",
+    "ru": "Доска",
+    "nl": "Prikbord",
+    "tr": "Pano",
+    "pl": "Tablica",
+    "uk": "Дошка",
+    "cs": "Nástěnka",
+    "sv": "Anslagstavla",
+    "da": "Opslagstavle",
+    "nb": "Oppslagstavle",
+    "fi": "Ilmoitustaulu",
+    "hu": "Üzenőfal"
+  },
+  "text": {
+    "de": "Zettel, Listen, Fotos, Umfragen, Danke-Zettel und Countdowns für die ganze Familie – mit Erinnerungen, Archiv und Kachel in der Übersicht.",
+    "en": "Notes, lists, photos, polls, thank-you notes and countdowns for the whole family – with reminders, archive and a tile in the overview.",
+    "fr": "Notes, listes, photos, sondages, mots de remerciement et comptes à rebours pour toute la famille – avec rappels, archives et tuile dans l’aperçu.",
+    "es": "Notas, listas, fotos, encuestas, notas de agradecimiento y cuentas atrás para toda la familia, con recordatorios, archivo y mosaico en el resumen.",
+    "it": "Note, liste, foto, sondaggi, ringraziamenti e conti alla rovescia per tutta la famiglia – con promemoria, archivio e riquadro nella panoramica.",
+    "pt": "Notas, listas, fotos, enquetes, agradecimentos e contagens regressivas para toda a família – com lembretes, arquivo e bloco na visão geral.",
+    "zh": "面向全家的便签、清单、照片、投票、感谢便签和倒计时——带提醒、归档和概览卡片。",
+    "ja": "家族みんなのメモ、リスト、写真、投票、ありがとうメモ、カウントダウン ― リマインダー、アーカイブ、概要タイル付き。",
+    "ko": "가족 모두를 위한 메모, 목록, 사진, 투표, 감사 메모, 카운트다운 – 알림, 보관함, 개요 타일 포함.",
+    "ru": "Заметки, списки, фото, опросы, благодарности и обратные отсчёты для всей семьи – с напоминаниями, архивом и плиткой в обзоре.",
+    "nl": "Briefjes, lijsten, foto's, peilingen, bedankjes en aftellers voor het hele gezin – met herinneringen, archief en tegel in het overzicht.",
+    "tr": "Tüm aile için notlar, listeler, fotoğraflar, anketler, teşekkür notları ve geri sayımlar – hatırlatmalar, arşiv ve genel bakış kutucuğu ile.",
+    "pl": "Notatki, listy, zdjęcia, ankiety, podziękowania i odliczania dla całej rodziny – z przypomnieniami, archiwum i kafelkiem w przeglądzie.",
+    "uk": "Нотатки, списки, фото, опитування, подяки та зворотні відліки для всієї родини – з нагадуваннями, архівом і плиткою в огляді.",
+    "cs": "Lístečky, seznamy, fotky, ankety, poděkování a odpočty pro celou rodinu – s připomínkami, archivem a dlaždicí v přehledu.",
+    "sv": "Lappar, listor, foton, omröstningar, tack-lappar och nedräkningar för hela familjen – med påminnelser, arkiv och ruta i översikten.",
+    "da": "Sedler, lister, fotos, afstemninger, tak-sedler og nedtællinger for hele familien – med påmindelser, arkiv og felt i oversigten.",
+    "nb": "Lapper, lister, bilder, avstemninger, takkelapper og nedtellinger for hele familien – med påminnelser, arkiv og flis i oversikten.",
+    "fi": "Lappuja, listoja, kuvia, kyselyjä, kiitoslappuja ja laskureita koko perheelle – muistutuksin, arkistolla ja yleiskatsauksen ruudulla.",
+    "hu": "Cetlik, listák, fotók, szavazások, köszönőcetlik és visszaszámlálók az egész családnak – emlékeztetőkkel, archívummal és csempével az áttekintésben."
+  },
+  "client": {
+    "css": [
+      "css/board.css"
+    ],
+    "js": [
+      "js/boardpage.js",
+      "js/board.js"
+    ],
+    "i18n": [
+      "board"
+    ],
+    "view": {
+      "id": "board",
+      "section": "pinboardSection",
+      "icon": "📌",
+      "after": "overview",
+      "guests": true,
+      "kids": true
+    },
+    "links": [
+      "board",
+      "pinnwand"
+    ]
+  },
+  "server": {
+    "module": "pinn-board.js"
+  },
+  "data": {
+    "collections": [
+      "board_images"
+    ],
+    "areas": [
+      "pinboard"
+    ],
+    "localStorage": [
+      "pinn.board.",
+      "pinn.pinnwand."
+    ]
+  },
+  "files": [
+    {
+      "path": "pb_hooks/board.pb.js",
+      "sha256": "4b6e0dd515933dabae6761f16d644e37a2357c33e5d7b06fc11902cae315fe00"
+    },
+    {
+      "path": "pb_hooks/pinn-board.js",
+      "sha256": "6a8585b3ba587af73a356fca0c7a848f6cdcadec66937fd62bd9b1e141e81d7f"
+    },
+    {
+      "path": "pb_public/css/board.css",
+      "sha256": "6c8acdb925a6cd44c4cc714e691b84d31d354c07cbee7edbff9eb18ce7f86a96"
+    },
+    {
+      "path": "pb_public/i18n/board.cs.js",
+      "sha256": "39feeb6d10de8a57ea838416b8fc005a5775fe89962d09873afed1e049a72a3e"
+    },
+    {
+      "path": "pb_public/i18n/board.da.js",
+      "sha256": "5c5cd443860c8a35fc5605f8be9e40471d0eff9f67d2d7b8228e86169bcef20d"
+    },
+    {
+      "path": "pb_public/i18n/board.de.js",
+      "sha256": "ef36b724fc14e07a480c3400510e015ab284ce084eadd79125e7aab047e51ace"
+    },
+    {
+      "path": "pb_public/i18n/board.en.js",
+      "sha256": "4d45df43907f0ce524dced31b64914e102f982afd59c7e32273272ef1a1bbad0"
+    },
+    {
+      "path": "pb_public/i18n/board.es.js",
+      "sha256": "39e0eb08e8fcee1bf774cd3e584daffa3517ed289c7187e80b8c574c6d0344af"
+    },
+    {
+      "path": "pb_public/i18n/board.fi.js",
+      "sha256": "7d63f973181a6aee7f577ef78913be5eabce5a655eca615f1a54c5c1ab2667e6"
+    },
+    {
+      "path": "pb_public/i18n/board.fr.js",
+      "sha256": "72a120466b78f9abfd050c2197984be975bf27ae55bbdc951c1081cb4eae07f6"
+    },
+    {
+      "path": "pb_public/i18n/board.hu.js",
+      "sha256": "2958bd16a4b6ee140cbd21f0c66069308b5d7974cc93b3d6f1b170734f6f5449"
+    },
+    {
+      "path": "pb_public/i18n/board.it.js",
+      "sha256": "924c1ff301162fe1f9fd8e289fe5071c844c45a8791996820abfaf98de1f9950"
+    },
+    {
+      "path": "pb_public/i18n/board.ja.js",
+      "sha256": "a297b3c9911707211af59b5fe29ab96750a492434363f1b65335a143bae3d94d"
+    },
+    {
+      "path": "pb_public/i18n/board.ko.js",
+      "sha256": "da1ca1125ea6f44c0f86b870a94ed30cf32218fd847d6ce3f0c8c19ad01776a3"
+    },
+    {
+      "path": "pb_public/i18n/board.nb.js",
+      "sha256": "7d0e95eac7fe858c3fab3cc84f1a1b2c7ad1cd127a9498dd39fdac994322ff7a"
+    },
+    {
+      "path": "pb_public/i18n/board.nl.js",
+      "sha256": "590f2535d963e5fdb229b0484d8476b8c8f6fedca29d984ce3f5a06b2c25dc36"
+    },
+    {
+      "path": "pb_public/i18n/board.pl.js",
+      "sha256": "39cea4bec8b6988d84827c26d73a6c5fad1e1266818b09f34996fa1ee9851851"
+    },
+    {
+      "path": "pb_public/i18n/board.pt.js",
+      "sha256": "29fccf5e4ff1bfedfbfea950c1606c673bda6518cbedd0d5bb50e36ac8aa694c"
+    },
+    {
+      "path": "pb_public/i18n/board.ru.js",
+      "sha256": "d1aa92e79a35bb24b9b6012c10d47e7d659fa3fbcfacd9998d8d315d22f01aba"
+    },
+    {
+      "path": "pb_public/i18n/board.sv.js",
+      "sha256": "0ef9f93af80a695850b108cb0a9dfa5cbb6f90e5d5f1ca9f2ca1133dd6442ee7"
+    },
+    {
+      "path": "pb_public/i18n/board.tr.js",
+      "sha256": "c49d1ab214590a2f111923d9fe6cf41145bca3ad72a06c176ee3bd7f42db557a"
+    },
+    {
+      "path": "pb_public/i18n/board.uk.js",
+      "sha256": "89b52287d5863e1ab382c13691931e69f616b0ac84338a6e25a9f41ae85a2437"
+    },
+    {
+      "path": "pb_public/i18n/board.zh.js",
+      "sha256": "89da3b7a127619e85c515c1b6c7f586682f79b899e7bd702f737878899902986"
+    },
+    {
+      "path": "pb_public/js/board.js",
+      "sha256": "804fa5b4e41f30016ba9352ed97f9327777326510de3806136da5d3c254ee8ac"
+    },
+    {
+      "path": "pb_public/js/boardpage.js",
+      "sha256": "d2acfb2784559e1bb00a4dc50ac89cfc190dae09ad94d1d11574427aec3c0886"
+    }
+  ]
+}
