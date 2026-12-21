@@ -1,7 +1,7 @@
 /* pinn. – Baby add-on, core and sleep (js/sleep.js)
    Part of the add-on "Baby". The technical names are "sleep" (files, view id, collections). Feeding, diapers, growth, tummy time, temperature and notes live in js/sleep-baby.js (loaded by this file), the WHO
    growth tables in js/sleep-who.js. Classic script: all top-level names share one global scope with the app, so every name here starts
-   with "sl" / "SL_". pinn. (1.171.0 or newer, js/erweiterungen.js) loads this file from its list of switched-on add-ons and
+   with "sl" / "SL_". pinn. (1.171.0 or newer, js/extensions.js) loads this file from its list of switched-on add-ons and
    gives it its page; the add-on registers with window.pinnAddon.register (see "Add-on interface" at the end).
 
    What this file does
@@ -37,7 +37,7 @@
    warning thresholds (no feeding / no diaper for x hours) as cards on the overview and as push, push when somebody else logs something
    (pb_hooks/pinn-sleepmsg.js); the night view for the nursery (js/sleep-night.js, kid page of the baby's member). */
 
-const SL_VERSION = '1.2.0';
+const SL_VERSION = '2.0.0';
 const SL_ADDON = 'baby';
 const SL_VIEW = 'sleep';
 const SL_KIDS = 'sleep_children';
@@ -97,7 +97,8 @@ const slTextsReady = new Promise(resolve => {
 /* ---------- Small helpers ---------- */
 function slEsc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 function slMe() { try { return currentUser() || {}; } catch (e) { return {}; } }
-function slFam() { return slMe().familie || ''; }
+// the family of the signed-in profile (field "family" of the profiles, until pinn. 2.0 "familie")
+function slFam() { const u = slMe(); return u.family || u.familie || ''; }
 function slOnline() { return typeof navigator === 'undefined' || navigator.onLine !== false; }
 function slId() {
   const abc = 'abcdefghijklmnopqrstuvwxyz0123456789';
@@ -159,7 +160,7 @@ function slMemberName(m) {
   try { if (typeof memberLabelRaw === 'function') return String(memberLabelRaw(m) || ''); } catch (e) { /* older app */ }
   return '';
 }
-function slMemberIsChild(m) { return !!(m.childLock || (m.kid && m.kid.enabled) || m.role === 'kind'); }
+function slMemberIsChild(m) { return !!(m.childLock || (m.kid && m.kid.enabled) || m.role === 'kind' || m.role === 'child'); }
 // The picture of a member as pinn. draws it (photo, emoji or letter); without pinn.: the first letter
 function slAvatarHtml(kid) {
   const m = slMemberOf(kid);
@@ -230,14 +231,14 @@ function slSetModule(kid, key, on) {
   slDo(SL_KIDS, 'update', kid.id, { modules: Object.assign({}, kid.modules || {}, { off: Array.from(off) }) });   // 1.2.0: keeps the other settings (warning thresholds)
 }
 function slPlainKid(r) {
-  return { id: r.id, familie: r.familie || '', name: r.name || '', birth: r.birth || '', due: r.due || '', sex: r.sex || '', color: r.color || '', wake_target: r.wake_target || '', bed_target: r.bed_target || '',
+  return { id: r.id, family: r.family || r.familie || '', name: r.name || '', birth: r.birth || '', due: r.due || '', sex: r.sex || '', color: r.color || '', wake_target: r.wake_target || '', bed_target: r.bed_target || '',
     notify: Array.isArray(r.notify) ? r.notify : [], next_at: r.next_at || '', next_label: r.next_label || '', next_kind: r.next_kind || '', feed_next_at: r.feed_next_at || '', feed_next_label: r.feed_next_label || '', member: r.member || '', wake_at: r.wake_at || '', wake_label: r.wake_label || '',
     modules: r.modules && typeof r.modules === 'object' && !Array.isArray(r.modules) ? r.modules : {} };
 }
 function slPlainEntry(r) {
-  return { id: r.id, familie: r.familie || '', child: r.child || '', type: r.type || '', start: r.start || '', end: r.end || '', data: r.data && typeof r.data === 'object' ? r.data : {}, note: r.note || '', photo: r.photo || '', _ph: !!r._ph, by: r.by || '' };
+  return { id: r.id, family: r.family || r.familie || '', child: r.child || '', type: r.type || '', start: r.start || '', end: r.end || '', data: r.data && typeof r.data === 'object' ? r.data : {}, note: r.note || '', photo: r.photo || '', _ph: !!r._ph, by: r.by || '' };
 }
-function slPlainLog(r) { return { id: r.id, familie: r.familie || '', child: r.child || '', start: r.start || '', end: r.end || '', kind: r.kind === 'night' ? 'night' : 'nap', note: r.note || '', by: r.by || '' }; }
+function slPlainLog(r) { return { id: r.id, family: r.family || r.familie || '', child: r.child || '', start: r.start || '', end: r.end || '', kind: r.kind === 'night' ? 'night' : 'nap', note: r.note || '', by: r.by || '' }; }
 
 /* ---------- Offline queue ----------
    Every change is applied to the arrays at once, kept on the device and put into a queue. The queue is sent in order;
@@ -296,6 +297,8 @@ async function slFlush() {
       let stop = false;
       try {
         const c = pb.collection(e.col);
+        // a change queued by version 1.x of the add-on still names the field "familie" (since 2.0.0 "family")
+        if (e.data && Object.prototype.hasOwnProperty.call(e.data, 'familie')) { e.data.family = e.data.family || e.data.familie; delete e.data.familie; }
         if (e.op === 'create') await c.create(Object.assign({ id: e.id }, e.data), { requestKey: null });
         else if (e.op === 'update') await c.update(e.id, e.data, { requestKey: null });
         else await c.delete(e.id, { requestKey: null });
@@ -873,7 +876,7 @@ function slApplyTime(kid, r) {
     if (others.some(l => !l.end)) return slT('err.running');
     const c = clashWith(r.d, now);
     if (c) return overlap(c);
-    slDo(SL_LOGS, 'create', slId(), { familie: slFam(), child: kid.id, start: slIso(r.d), end: '', kind: slAutoKind(kid, r.d), note: '', by: slMe().id || '' });
+    slDo(SL_LOGS, 'create', slId(), { family: slFam(), child: kid.id, start: slIso(r.d), end: '', kind: slAutoKind(kid, r.d), note: '', by: slMe().id || '' });
     return '';
   }
   const s = r.mode === 'start' ? r.d : slDate(r.log.start);
@@ -1136,7 +1139,7 @@ function slStart() {
   if (!kid) return;
   if (slLogsOf(kid.id).some(l => !l.end)) { renderSleep(); return; }   // somebody else started it already
   const now = new Date();
-  slDo(SL_LOGS, 'create', slId(), { familie: slFam(), child: kid.id, start: slIso(now), end: '', kind: slAutoKind(kid, now), note: '', by: slMe().id || '' });
+  slDo(SL_LOGS, 'create', slId(), { family: slFam(), child: kid.id, start: slIso(now), end: '', kind: slAutoKind(kid, now), note: '', by: slMe().id || '' });
   renderSleep();
 }
 function slStop() {
@@ -1202,7 +1205,7 @@ function slOpenLog(id) {
     if (clash) { err.textContent = slT('err.overlap', { from: slTime(slDate(clash.start)), to: clash.end ? slTime(slDate(clash.end)) : '…' }); return; }
     const data = { start: slIso(s), end: e ? slIso(e) : '', kind: kind, note: m.querySelector('#slLNote').value.trim().slice(0, 500) };
     if (log) slDo(SL_LOGS, 'update', log.id, data);
-    else slDo(SL_LOGS, 'create', slId(), Object.assign({ familie: slFam(), child: kid.id, by: slMe().id || '' }, data));
+    else slDo(SL_LOGS, 'create', slId(), Object.assign({ family: slFam(), child: kid.id, by: slMe().id || '' }, data));
     slCloseModal('slLogModal');
     renderSleep();
   };
@@ -1285,7 +1288,7 @@ function slOpenKid(id) {
     const lead = Number(m.querySelector('#slKLead').value) || 0;
     let id2 = kid ? kid.id : '';
     if (kid) slDo(SL_KIDS, 'update', kid.id, data);
-    else { id2 = slId(); slDo(SL_KIDS, 'create', id2, Object.assign({ familie: slFam(), notify: [], next_at: '', next_label: '', next_kind: '' }, data)); slActive = id2; slStore('active', id2); }
+    else { id2 = slId(); slDo(SL_KIDS, 'create', id2, Object.assign({ family: slFam(), notify: [], next_at: '', next_label: '', next_kind: '' }, data)); slActive = id2; slStore('active', id2); }
     slCloseModal('slKidModal');
     const had = { sleep: !!(mine && mine.sleep !== false), feed: !!(mine && mine.feed), wake: !!(mine && mine.wake), warn: !!(mine && mine.warn), log: !!(mine && mine.log) };
     if (want !== had.sleep || wantFeed !== had.feed || wantWake !== had.wake || wantWarn !== had.warn || wantLog !== had.log || ((want || wantFeed || wantWake) && mine && Number(mine.lead) !== lead)) await slSetNotify(id2, { sleep: want, feed: wantFeed, wake: wantWake, warn: wantWarn, log: wantLog }, lead);
@@ -1325,7 +1328,7 @@ function slOpenPicker() {
       const mem = slMembers().find(x => x.id === box.dataset.mid);
       if (!mem) return;
       const id = slId();
-      slDo(SL_KIDS, 'create', id, { familie: slFam(), member: mem.id, name: slMemberName(mem).slice(0, 80) || '?', birth: slMemberBirth(mem), due: '', sex: sex, color: '', wake_target: '', bed_target: '',
+      slDo(SL_KIDS, 'create', id, { family: slFam(), member: mem.id, name: slMemberName(mem).slice(0, 80) || '?', birth: slMemberBirth(mem), due: '', sex: sex, color: '', wake_target: '', bed_target: '',
         notify: [], next_at: '', next_label: '', next_kind: '', feed_next_at: '', feed_next_label: '' });
       slActive = id; slStore('active', id);
       slCloseModal('slPickModal');
@@ -1397,7 +1400,7 @@ async function slEnter() {
 }
 
 /* =========================================================================================================
-   Add-on interface (pinn. 1.171.0 or newer, js/erweiterungen.js)
+   Add-on interface (pinn. 1.171.0 or newer, js/extensions.js)
    pinn. creates the page container (#sleepSection, from the manifest addon.json), the menu entry and the entries in the menu
    lists (guests may use the page unless the admin hides it, child lock blocks it), shows and hides the page in setView and asks
    this add-on through the interface below. This file changes no file of pinn. and wraps no function of it any more.

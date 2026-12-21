@@ -1,7 +1,32 @@
 {
   "id": "baby",
-  "version": "1.2.0",
-  "minCore": "1.191.0",
+  "version": "2.0.0",
+  "minCore": "2.0.3",
+  "former": {
+    "collections": [
+      [
+        "sleep_children",
+        "sleep_children",
+        {
+          "familie": "family"
+        }
+      ],
+      [
+        "sleep_logs",
+        "sleep_logs",
+        {
+          "familie": "family"
+        }
+      ],
+      [
+        "baby_entries",
+        "baby_entries",
+        {
+          "familie": "family"
+        }
+      ]
+    ]
+  },
   "icon": "👶",
   "name": {
     "de": "Baby",
@@ -58,7 +83,7 @@
       "id": "sleep",
       "section": "sleepSection",
       "icon": "👶",
-      "after": "familie",
+      "after": "family",
       "guests": true,
       "kids": true
     },
@@ -79,15 +104,15 @@
   "files": [
     {
       "path": "pb_hooks/pinn-sleep.js",
-      "sha256": "2c7bf7157459d91c19d97264029804708ccb99dac4deb7d98af85836b5f05a01"
+      "sha256": "30333e2b35cbe67684e722a43651d86bd9603be74f01ae78e7d60d288d9c60cf"
     },
     {
       "path": "pb_hooks/pinn-sleepmsg.js",
-      "sha256": "0469192fec77be9db18eec472033bf7ffbfa8ecb2a0bd8a9cfe145871e8f4e47"
+      "sha256": "9f6204ac66d403cedf4d98960fe77fd481b1e160a0358e4ac3b17c5e69a627af"
     },
     {
       "path": "pb_hooks/sleep.pb.js",
-      "sha256": "80aa8a20b817350ba799838915ef9f8f27acd53b7c0c4310441fc11632dd6cb7"
+      "sha256": "3cd8c63d46f25b6125a6385aa4e4047ba92f4e8f1f7b85b01f1f937e4bc815f9"
     },
     {
       "path": "pb_public/css/sleep.css",
@@ -175,23 +200,23 @@
     },
     {
       "path": "pb_public/js/sleep-baby.js",
-      "sha256": "010ae2a17740ac8aceab3e24ac7bb5bc7da53df3c97e96df5827e2337cce6ba6"
+      "sha256": "d317fb0821dab26834a607a6fa3631009a211211f3aef8dc37e5fa9947a124a9"
     },
     {
       "path": "pb_public/js/sleep-med.js",
-      "sha256": "728b068318c5d69c0b77eaac7ccd34533180fc8597e26f1c20b487c37d1e2ddd"
+      "sha256": "015edc2de122c88771156266289de9d777f44b1d39e81832350baef401dca43f"
     },
     {
       "path": "pb_public/js/sleep-more.js",
-      "sha256": "f6bd434d68b76505f6b53d46dbc98110d482521cd2a27ae4007ead6412ba6919"
+      "sha256": "c41f44a8654e85efee008a8380578e14bc9e136078ffe2bfeda8820c71d63802"
     },
     {
       "path": "pb_public/js/sleep-night.js",
-      "sha256": "c17e79f9cb1fba7f0badac827c4ad03882d3299f4c6754217e4e55c385b89a1c"
+      "sha256": "a7afe357ed3d342401842fcd3efaf0eeeb3161960f3f37a54429d9b2063124bd"
     },
     {
       "path": "pb_public/js/sleep-quick.js",
-      "sha256": "b9e583bcda696a2f3619c0569c01c61d7f5fc583879fc743ba54feb34507d76c"
+      "sha256": "48f316574f8f3da109524e69de85f2148d46e3b845c7da33f54c6b63dd24bb05"
     },
     {
       "path": "pb_public/js/sleep-who.js",
@@ -199,7 +224,7 @@
     },
     {
       "path": "pb_public/js/sleep.js",
-      "sha256": "61044699cbaa537f643f74de7776f09598324d39f8d6f34932987f939714f93d"
+      "sha256": "082742d6367e54b25785cebbf5e43ac2d832e1e8094b7f1fb03f29c07f84ccda"
     }
   ]
 }

@@ -34,7 +34,8 @@ Every family member can log, several children are possible, and it works offline
   small quick window (start/stop, a diaper with one tap, the forms for details). Offered only while a child has that area switched on.
 - **Texts** in all 20 languages of pinn.
 
-Switch it on in **Settings → Add-ons** (admins). It needs pinn. **1.191.0** or newer. Switching off hides it everywhere; pinn. asks whether the
+Switch it on in **Settings → Add-ons** (admins). It needs pinn. **2.0.3** or newer (version 2.0.0; 1.2.0 needed pinn. 1.191.0 – pinn. 2.0.3
+updates it on its own, all entries stay). Switching off hides it everywhere; pinn. asks whether the
 data stays (default) or goes (with a backup first).
 
 Files: `pb_hooks/sleep.pb.js`, `pb_hooks/pinn-sleep.js` (collections `sleep_children`, `sleep_logs`, `baby_entries`, reminder push every 2 minutes),
@@ -82,7 +83,8 @@ Temperatur und Notizen mit Foto. Alle in der Familie können eintragen, mehrere 
   jeweils mit kleinem Schnellfenster (Start/Stopp, Windel mit einem Tipp, die Formulare für Details). Nur, solange ein Kind den Bereich eingeschaltet hat.
 - **Texte** in allen 20 Sprachen von pinn.
 
-Einschalten unter **Einstellungen → Add-ons** (Admins). Braucht pinn. **1.191.0** oder neuer. Ausschalten blendet es überall aus; pinn. fragt, ob
+Einschalten unter **Einstellungen → Add-ons** (Admins). Braucht pinn. **2.0.3** oder neuer (Version 2.0.0; 1.2.0 brauchte pinn. 1.191.0 –
+pinn. 2.0.3 aktualisiert es selbst, alle Einträge bleiben). Ausschalten blendet es überall aus; pinn. fragt, ob
 die Daten bleiben (Standard) oder gehen (vorher mit Sicherung).
 
 Die Vorhersage ist nur ein Anhaltspunkt. Jedes Kind ist anders; bei Gesundheitsfragen entscheidet der Kinderarzt.

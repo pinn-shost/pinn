@@ -59,7 +59,7 @@ function slAddEntry(type, start, end, data, extra) {
   const kid = slKid();
   if (!kid) return '';
   const id = slId();
-  slDo(SL_ENTRIES, 'create', id, Object.assign({ familie: slFam(), child: kid.id, type: type, start: slIso(start), end: end === '' ? '' : (end ? slIso(end) : slIso(start)), data: data || {}, note: '', photo: '', by: slMe().id || '' }, extra || {}));
+  slDo(SL_ENTRIES, 'create', id, Object.assign({ family: slFam(), child: kid.id, type: type, start: slIso(start), end: end === '' ? '' : (end ? slIso(end) : slIso(start)), data: data || {}, note: '', photo: '', by: slMe().id || '' }, extra || {}));
   return id;
 }
 // Short text of an entry (lists, timeline)
@@ -508,7 +508,8 @@ function slByName(profileId) {
   try {
     const p = typeof familyProfiles !== 'undefined' && Array.isArray(familyProfiles) ? familyProfiles.find(x => x && x.id === profileId) : null;
     if (!p) return '';
-    const mem = p.mitglied ? slMembers().find(x => x.id === p.mitglied) : null;
+    const mid = p.member || p.mitglied;   // "mitglied" = alias of the app before 2.0
+    const mem = mid ? slMembers().find(x => x.id === mid) : null;
     return (mem && slMemberName(mem)) || p.username || '';
   } catch (e) { return ''; }
 }
@@ -657,7 +658,7 @@ function slOpenEntry(type, id, opts) {
     const rec = { start: slIso(s), end: running ? '' : slIso(en || s), data: data, note: note };
     if (type === 'note' && (photo !== (e ? e.photo || '' : '') || !e)) rec.photo = photo;
     if (e) slDo(SL_ENTRIES, 'update', e.id, rec);
-    else slDo(SL_ENTRIES, 'create', slId(), Object.assign({ familie: slFam(), child: kid.id, type: type, photo: '', by: slMe().id || '' }, rec));
+    else slDo(SL_ENTRIES, 'create', slId(), Object.assign({ family: slFam(), child: kid.id, type: type, photo: '', by: slMe().id || '' }, rec));
     slCloseModal('slEntryModal');
     renderSleep();
   };

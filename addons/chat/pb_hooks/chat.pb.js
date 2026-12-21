@@ -4,116 +4,90 @@
 // routes, the nightly clean-up pauses and the family dashboard shows no chat numbers (pinn-dashboard.js asks the add-on).
 // On start the collections of the chat are created (also while switched off, so nothing is lost).
 //
-// Routes:
+// Routes (English since add-on 2.0.0; the former addresses in brackets still work, and so do the German keys of the requests of an
+// app that has the script of version 1.x in its cache – the answers are English):
 //   GET  /api/pinn/chat/keys                 everybody of the family with the public key, own encrypted key backup
-//   POST /api/pinn/chat/keys                 { oeffentlich, gesichert, ersetzen? }  store the own key
-//   POST /api/pinn/chat/backup               { oeffentlich, gesichert }  new recovery code for the same key
-//   POST /api/pinn/chat/settings             { lese }  send read receipts or not
+//   POST /api/pinn/chat/keys                 { publicKey, backup, replace? }  store the own key
+//   POST /api/pinn/chat/backup               { publicKey, backup }  new recovery code for the same key
+//   POST /api/pinn/chat/settings             { receipts }  send read receipts or not
 //   GET  /api/pinn/chat/overview             latest message and unread count per room
-//   GET  /api/pinn/chat/messages             ?raum=&seit=&vor=  messages of a room
-//   POST /api/pinn/chat/send                 { raum, daten }  store an encrypted message, push to the recipients
-//   POST /api/pinn/chat/read                 { raum }  mark a room as read
-//   POST /api/pinn/chat/delete               { id }  delete an own message for everybody
-//   POST /api/pinn/chat/upload?raum=         multipart "datei": an ENCRYPTED photo/video (1.127.1) -> { id }; send it with { datei: id }
+//   GET  /api/pinn/chat/messages             ?room=&since=&before=  messages of a room
+//   POST /api/pinn/chat/send                 { room, data, file?, preview?, silent? }  store an encrypted message, push to the recipients
+//   POST /api/pinn/chat/read                 { room }  mark a room as read
+//   POST /api/pinn/chat/delete               { id, kind? }  delete an own message for everybody
+//   POST /api/pinn/chat/upload?room=&kind=   multipart "file": an ENCRYPTED photo/video (1.127.1) -> { id }; send it with { file: id }
 //   GET  /api/pinn/chat/file?id=             the encrypted file (only for people who may see the room)
-//   POST /api/pinn/chat/retention            { text, medien }  admins: delete messages / photos and videos after N days (0 = keep)
-//   POST /api/pinn/chat/gruppe               { id?, name, mitglieder: [Profil-IDs] }  make / change a group (1.127.3); room "gr:<id>"
-//   POST /api/pinn/chat/gruppe-verlassen     { id }  leave a group (the last one out deletes it)
-//   POST /api/pinn/chat/raum                 { raum, p?, u? }  pin a chat / mark it as unread (or take the mark away)
-//   POST /api/pinn/chat/modus                { klartext }  admins: chat WITHOUT end-to-end encryption (push with text/preview) on or off (1.127.4)
-//   POST /api/pinn/chat/gruppe-aufloesen     { id }  creator / admins: dissolve a group for everybody (1.127.4)
-//   GET  /api/pinn/chat/vorschau             ?m=&t=  preview picture of a photo push message (no login, random token; plain mode only)
-//   GET  /api/pinn/chat/bild                 ?raum=  picture of the family chat or of a group
-//   POST /api/pinn/chat/bild                 { raum, bild }  set the picture (family chat: admins; group: creator, admins); bild null = remove
+//   POST /api/pinn/chat/retention            { text, media }  admins: delete messages / photos and videos after N days (0 = keep)
+//   POST /api/pinn/chat/group                { id?, name, members: [profile IDs] }  make / change a group (1.127.3); room "gr:<id>"   (gruppe)
+//   POST /api/pinn/chat/group-leave          { id }  leave a group (the last one out deletes it)   (gruppe-verlassen)
+//   POST /api/pinn/chat/room                 { room, p?, u?, m? }  pin a chat / mark it as unread / mute it   (raum)
+//   POST /api/pinn/chat/mode                 { plain }  admins: chat WITHOUT end-to-end encryption (push with text/preview) on or off   (modus)
+//   POST /api/pinn/chat/group-dissolve       { id }  creator / admins: dissolve a group for everybody (1.127.4)   (gruppe-aufloesen)
+//   GET  /api/pinn/chat/preview              ?m=&t=  preview picture of a photo push message (no login, random token; plain mode only)   (vorschau)
+//   GET  /api/pinn/chat/picture              ?room=  picture of the family chat or of a group   (bild)
+//   POST /api/pinn/chat/picture              { room, image }  set the picture (family chat: admins; group: creator, admins); image null = remove   (bild)
 // Every night at 03:23: automatic deletion as set by the families, plus uploads that were never sent.
-// The server never sees the text of a message: "daten" is encrypted in the app.
+// The server never sees the text of a message: "data" is encrypted in the app.
 
 routerAdd("GET", "/api/pinn/chat/keys", (e) => {
     e.response.header().set("Cache-Control", "no-store");
     try { return e.json(200, require(`${__hooks}/pinn-chat.js`).roster(e)); } catch (err) { return e.json(400, { error: err.message }); }
-}, $apis.requireAuth("benutzer"));
+}, $apis.requireAuth("profiles"));
 
-routerAdd("POST", "/api/pinn/chat/keys", (e) => {
-    try { return e.json(200, require(`${__hooks}/pinn-chat.js`).saveKey(e, e.requestInfo().body || {})); } catch (err) { return e.json(400, { error: err.message }); }
-}, $apis.requireAuth("benutzer"));
-
-routerAdd("POST", "/api/pinn/chat/backup", (e) => {
-    try { return e.json(200, require(`${__hooks}/pinn-chat.js`).saveBackup(e, e.requestInfo().body || {})); } catch (err) { return e.json(400, { error: err.message }); }
-}, $apis.requireAuth("benutzer"));
-
-routerAdd("POST", "/api/pinn/chat/settings", (e) => {
-    try { return e.json(200, require(`${__hooks}/pinn-chat.js`).saveSettings(e, e.requestInfo().body || {})); } catch (err) { return e.json(400, { error: err.message }); }
-}, $apis.requireAuth("benutzer"));
+// POST routes: each one calls a function of pinn-chat.js through post() (German request keys of an app of version 1.x are taken over there).
+// Handlers run in their own context, so every route is written out.
+routerAdd("POST", "/api/pinn/chat/keys", (e) => require(`${__hooks}/pinn-chat.js`).post(e, "saveKey"), $apis.requireAuth("profiles"));
+routerAdd("POST", "/api/pinn/chat/backup", (e) => require(`${__hooks}/pinn-chat.js`).post(e, "saveBackup"), $apis.requireAuth("profiles"));
+routerAdd("POST", "/api/pinn/chat/settings", (e) => require(`${__hooks}/pinn-chat.js`).post(e, "saveSettings"), $apis.requireAuth("profiles"));
+routerAdd("POST", "/api/pinn/chat/send", (e) => require(`${__hooks}/pinn-chat.js`).post(e, "send"), $apis.requireAuth("profiles"));
+routerAdd("POST", "/api/pinn/chat/read", (e) => require(`${__hooks}/pinn-chat.js`).post(e, "markRead"), $apis.requireAuth("profiles"));
+routerAdd("POST", "/api/pinn/chat/delete", (e) => require(`${__hooks}/pinn-chat.js`).post(e, "remove"), $apis.requireAuth("profiles"));
+routerAdd("POST", "/api/pinn/chat/retention", (e) => require(`${__hooks}/pinn-chat.js`).post(e, "saveRetention"), $apis.requireAuth("profiles"));
+routerAdd("POST", "/api/pinn/chat/group", (e) => require(`${__hooks}/pinn-chat.js`).post(e, "saveGroup"), $apis.requireAuth("profiles"));
+routerAdd("POST", "/api/pinn/chat/gruppe", (e) => require(`${__hooks}/pinn-chat.js`).post(e, "saveGroup"), $apis.requireAuth("profiles"));
+routerAdd("POST", "/api/pinn/chat/group-leave", (e) => require(`${__hooks}/pinn-chat.js`).post(e, "leaveGroup"), $apis.requireAuth("profiles"));
+routerAdd("POST", "/api/pinn/chat/gruppe-verlassen", (e) => require(`${__hooks}/pinn-chat.js`).post(e, "leaveGroup"), $apis.requireAuth("profiles"));
+routerAdd("POST", "/api/pinn/chat/room", (e) => require(`${__hooks}/pinn-chat.js`).post(e, "setRoomMark"), $apis.requireAuth("profiles"));
+routerAdd("POST", "/api/pinn/chat/raum", (e) => require(`${__hooks}/pinn-chat.js`).post(e, "setRoomMark"), $apis.requireAuth("profiles"));
+routerAdd("POST", "/api/pinn/chat/picture", (e) => require(`${__hooks}/pinn-chat.js`).post(e, "savePicture"), $apis.bodyLimit(400 * 1024), $apis.requireAuth("profiles"));
+routerAdd("POST", "/api/pinn/chat/bild", (e) => require(`${__hooks}/pinn-chat.js`).post(e, "savePicture"), $apis.bodyLimit(400 * 1024), $apis.requireAuth("profiles"));
+routerAdd("POST", "/api/pinn/chat/mode", (e) => require(`${__hooks}/pinn-chat.js`).post(e, "saveMode"), $apis.requireAuth("profiles"));
+routerAdd("POST", "/api/pinn/chat/modus", (e) => require(`${__hooks}/pinn-chat.js`).post(e, "saveMode"), $apis.requireAuth("profiles"));
+routerAdd("POST", "/api/pinn/chat/group-dissolve", (e) => require(`${__hooks}/pinn-chat.js`).post(e, "dissolveGroup"), $apis.requireAuth("profiles"));
+routerAdd("POST", "/api/pinn/chat/gruppe-aufloesen", (e) => require(`${__hooks}/pinn-chat.js`).post(e, "dissolveGroup"), $apis.requireAuth("profiles"));
 
 routerAdd("GET", "/api/pinn/chat/overview", (e) => {
     e.response.header().set("Cache-Control", "no-store");
     try { return e.json(200, require(`${__hooks}/pinn-chat.js`).overview(e)); } catch (err) { return e.json(400, { error: err.message }); }
-}, $apis.requireAuth("benutzer"));
+}, $apis.requireAuth("profiles"));
 
 routerAdd("GET", "/api/pinn/chat/messages", (e) => {
     e.response.header().set("Cache-Control", "no-store");
     try {
         const q = e.request.url.query();
-        return e.json(200, require(`${__hooks}/pinn-chat.js`).list(e, { raum: q.get("raum"), seit: q.get("seit"), vor: q.get("vor") }));
+        return e.json(200, require(`${__hooks}/pinn-chat.js`).list(e, { room: q.get("room") || q.get("raum"), since: q.get("since") || q.get("seit"), before: q.get("before") || q.get("vor") }));
     } catch (err) { return e.json(400, { error: err.message }); }
-}, $apis.requireAuth("benutzer"));
-
-routerAdd("POST", "/api/pinn/chat/send", (e) => {
-    try { return e.json(200, require(`${__hooks}/pinn-chat.js`).send(e, e.requestInfo().body || {})); } catch (err) { return e.json(400, { error: err.message }); }
-}, $apis.requireAuth("benutzer"));
-
-routerAdd("POST", "/api/pinn/chat/read", (e) => {
-    try { return e.json(200, require(`${__hooks}/pinn-chat.js`).markRead(e, e.requestInfo().body || {})); } catch (err) { return e.json(400, { error: err.message }); }
-}, $apis.requireAuth("benutzer"));
-
-routerAdd("POST", "/api/pinn/chat/delete", (e) => {
-    try { return e.json(200, require(`${__hooks}/pinn-chat.js`).remove(e, e.requestInfo().body || {})); } catch (err) { return e.json(400, { error: err.message }); }
-}, $apis.requireAuth("benutzer"));
+}, $apis.requireAuth("profiles"));
 
 routerAdd("POST", "/api/pinn/chat/upload", (e) => {
     try { return e.json(200, require(`${__hooks}/pinn-chat.js`).upload(e)); } catch (err) { return e.json(400, { error: err.message }); }
-}, $apis.bodyLimit(70 * 1024 * 1024), $apis.requireAuth("benutzer"));
+}, $apis.bodyLimit(70 * 1024 * 1024), $apis.requireAuth("profiles"));
 
 routerAdd("GET", "/api/pinn/chat/file", (e) => {
     try { return require(`${__hooks}/pinn-chat.js`).download(e); } catch (err) { return e.json(404, { error: err.message }); }
-}, $apis.requireAuth("benutzer"));
+}, $apis.requireAuth("profiles"));
 
-routerAdd("POST", "/api/pinn/chat/retention", (e) => {
-    try { return e.json(200, require(`${__hooks}/pinn-chat.js`).saveRetention(e, e.requestInfo().body || {})); } catch (err) { return e.json(400, { error: err.message }); }
-}, $apis.requireAuth("benutzer"));
-
-routerAdd("POST", "/api/pinn/chat/gruppe", (e) => {
-    try { return e.json(200, require(`${__hooks}/pinn-chat.js`).saveGroup(e, e.requestInfo().body || {})); } catch (err) { return e.json(400, { error: err.message }); }
-}, $apis.requireAuth("benutzer"));
-
-routerAdd("POST", "/api/pinn/chat/gruppe-verlassen", (e) => {
-    try { return e.json(200, require(`${__hooks}/pinn-chat.js`).leaveGroup(e, e.requestInfo().body || {})); } catch (err) { return e.json(400, { error: err.message }); }
-}, $apis.requireAuth("benutzer"));
-
-routerAdd("POST", "/api/pinn/chat/raum", (e) => {
-    try { return e.json(200, require(`${__hooks}/pinn-chat.js`).setRoomMark(e, e.requestInfo().body || {})); } catch (err) { return e.json(400, { error: err.message }); }
-}, $apis.requireAuth("benutzer"));
-
-routerAdd("GET", "/api/pinn/chat/bild", (e) => {
+["/api/pinn/chat/picture", "/api/pinn/chat/bild"].forEach((p) => routerAdd("GET", p, (e) => {
     e.response.header().set("Cache-Control", "no-store");
-    try { return e.json(200, require(`${__hooks}/pinn-chat.js`).getPicture(e, { raum: e.request.url.query().get("raum") })); } catch (err) { return e.json(400, { error: err.message }); }
-}, $apis.requireAuth("benutzer"));
+    try {
+        const q = e.request.url.query();
+        return e.json(200, require(`${__hooks}/pinn-chat.js`).getPicture(e, { room: q.get("room") || q.get("raum") }));
+    } catch (err) { return e.json(400, { error: err.message }); }
+}, $apis.requireAuth("profiles")));
 
-routerAdd("POST", "/api/pinn/chat/bild", (e) => {
-    try { return e.json(200, require(`${__hooks}/pinn-chat.js`).savePicture(e, e.requestInfo().body || {})); } catch (err) { return e.json(400, { error: err.message }); }
-}, $apis.bodyLimit(400 * 1024), $apis.requireAuth("benutzer"));
-
-routerAdd("POST", "/api/pinn/chat/modus", (e) => {
-    try { return e.json(200, require(`${__hooks}/pinn-chat.js`).saveMode(e, e.requestInfo().body || {})); } catch (err) { return e.json(400, { error: err.message }); }
-}, $apis.requireAuth("benutzer"));
-
-routerAdd("POST", "/api/pinn/chat/gruppe-aufloesen", (e) => {
-    try { return e.json(200, require(`${__hooks}/pinn-chat.js`).dissolveGroup(e, e.requestInfo().body || {})); } catch (err) { return e.json(400, { error: err.message }); }
-}, $apis.requireAuth("benutzer"));
-
-routerAdd("GET", "/api/pinn/chat/vorschau", (e) => {
+["/api/pinn/chat/preview", "/api/pinn/chat/vorschau"].forEach((p) => routerAdd("GET", p, (e) => {
     try { return require(`${__hooks}/pinn-chat.js`).preview(e); } catch (err) { return e.json(404, { error: err.message }); }
-});
+}));
 
 onBootstrap((e) => {
     e.next();
@@ -123,7 +97,7 @@ onBootstrap((e) => {
 
 cronAdd("pinnChatCleanup", "23 3 * * *", () => {
     try {
-        if (!require(`${__hooks}/pinn-erweiterungen.js`).isOn("chat")) return;
+        if (!require(`${__hooks}/pinn-addons.js`).isOn("chat")) return;
         require(`${__hooks}/pinn-chat.js`).cleanup();
     } catch (err) {
         console.log("[Chat] Schedule error: " + err.message);

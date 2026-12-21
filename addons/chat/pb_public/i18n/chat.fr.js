@@ -1,5 +1,5 @@
 /* pinn. add-on "chat" – texts French (fr), key based – pb_public/i18n/chat.fr.js
-   Loaded by pinn. (js/erweiterungen.js, client.i18n in addon.json) before the scripts of the add-on; PINN_I18N.addKeys adds them to the
+   Loaded by pinn. (js/extensions.js, client.i18n in addon.json) before the scripts of the add-on; PINN_I18N.addKeys adds them to the
    texts of the language (keys of pinn. itself always win). English is the reference and the fallback for missing keys.
    Until pinn. 1.171 these texts were part of pb_public/i18n/fr.i18n.js. */
 window.PINN_I18N && window.PINN_I18N.addKeys("fr", {

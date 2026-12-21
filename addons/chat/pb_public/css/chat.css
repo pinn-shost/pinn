@@ -289,7 +289,7 @@ html.dark .chat-voice-foot, html.dark .chat-poll-meta, html.dark .chat-pdf-size,
 html.dark .chat-list-head { border-bottom-color: rgba(255,255,255,0.12); }
 
 /* ---- moved from pinn. in 1.183.0 (were in the css of the core until 1.182) ---- */
-/* from css/dunkelfarbe.css */
+/* from css/darkcolors.css */
 /* ---------- Chat ---------- */
 html.dark .chat-banner { background: rgba(233, 196, 106, 0.16); color: #EDEAE2; border-bottom-color: rgba(255, 255, 255, 0.12); }
 html.dark .chat-banner.warn { background: rgba(214, 69, 69, 0.22); color: #EDEAE2; }

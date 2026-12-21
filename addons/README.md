@@ -6,6 +6,9 @@ pinn. is a core app plus add-ons. An add-on brings its own page, tiles, shortcut
 Admins switch add-ons on and off in **Settings → Add-ons**; pinn. downloads them from this repository, checks every file against a
 SHA-256 checksum and can keep them up to date on its own. This page tells you everything you need to build one.
 
+**Coming from pinn. 1.x?** pinn. 2.0 renamed the collections, fields, values, routes and keys of the core to English. What became what – and
+what your add-on has to change – is in [MIGRATION-2.0.md](../MIGRATION-2.0.md) (as data: [migration-2.0.json](../migration-2.0.json)).
+
 The add-ons in this folder are real, working examples – read them side by side with this guide:
 
 | Add-on | Good example for |
@@ -20,11 +23,11 @@ The add-ons in this folder are real, working examples – read them side by side
 | [`lending`](lending/) | an own tab on the Lists page (`lists.tabs`), search, a cron with push reminders |
 | [`polls`](polls/) | a button inside a page of the core (`data-addon-only`, `calendar.rendered`), a route the app calls after saving |
 | [`kinder`](kinder/) | a full-screen page with its own popups (template in the script), a section of a core popup (`data-addon-only`), services the core asks (`kids.*`) while the core keeps the data – and a safe fallback of the core while the add-on is off or still loading |
-| [`gesundheit`](gesundheit/) | the content of a tab of a core page while the core keeps its own fallback there (`family.pane.gesundheit`), shortcuts with a number under the icon and an own quick window (`badge`, `sheet`, `sheetWire`), a service a core feature asks (`health.travelMeds`), own collection + cron |
+| [`health`](health/) | the content of a tab of a core page while the core keeps its own fallback there (`family.pane.health`), shortcuts with a number under the icon and an own quick window (`badge`, `sheet`, `sheetWire`), a service a core feature asks (`health.travelMeds`), own collection + cron |
 | [`zuhause`](zuhause/) | a former core page as an add-on: own page at the old menu position (`before: "haus"`), the data stays in the core, services for core pages (`house.*`), a card on a core page (`data-addon-only`), shortcut with a quick window, search, task actions |
 | [`sicherheit`](sicherheit/) | no page of its own: an overview tile with its old id (`legacyId`), a card inside the settings of the core and a bar on the family dashboard that the core keeps empty (`data-addon-only`) and asks for (`security.*`), also on the profile selection before sign-in; own collection, schedule and routes that use a service of the core (smart home) |
 | [`baby`](baby/) | own page with its own text files and loader, own collections, offline queue, push reminders in 20 languages, appointments in a calendar of the family (`calAddonEventSave`), a service of another add-on with a way back (`health.openMeds`) |
-| [`dienstplan`](dienstplan/) | a calendar page (`view.calendar`: the calendar of pinn. with an own bar on top), own entries and a layer button in the calendar (`calendar.events`, `calendar.hide`, `calendar.layers`), popups of the core (`fzOpenModal`), own collection, a schedule that writes into calendars of pinn. |
+| [`shifts`](shifts/) | a calendar page (`view.calendar`: the calendar of pinn. with an own bar on top), own entries and a layer button in the calendar (`calendar.events`, `calendar.hide`, `calendar.layers`), popups of the core (`fzOpenModal`), own collection, a schedule that writes into calendars of pinn. |
 | [`homeassistant`](homeassistant/) | own page with rooms and groups that the server fills from Home Assistant through the smart home connection of pinn. (`haOf`, `haRequest` of `pinn-smarthome.js`), rights for children and guests on the server, long press to move cards, `back.depth` / `back.step`, pictures through an own route (`e.blob`) |
 
 ## 1. Folder
@@ -81,7 +84,7 @@ addons/<id>/
   as before) and renames those collections with their fields, rules and indexes before the new hooks start. Only needed when an add-on gets
   a new ID or new collection names; the add-ons of this repository got English IDs in pinn. 2.0 this way (`abstimmung` → `polls` …).
 - `client.js` / `client.css`: loaded in this order after the app has started; `client.i18n`: text files loaded **before** the scripts.
-- `client.view` (only if it has a page): `section` = id of the page container pinn. creates for you; since 1.188.0 `calendar: true` = the page is the calendar of pinn. (every view of it) and `view.show(bar)` draws into the bar above it instead of an own page (example `dienstplan`); `after` / `before` = position in the menu
+- `client.view` (only if it has a page): `section` = id of the page container pinn. creates for you; since 1.188.0 `calendar: true` = the page is the calendar of pinn. (every view of it) and `view.show(bar)` draws into the bar above it instead of an own page (example `shifts`); `after` / `before` = position in the menu
   (an id of a page of pinn., e.g. `overview`, `calendar`, `recipes`, `lists`, `tasks`, `finance`, `documents`, `family`; the former German IDs
   are still understood; `before` also finds the menu entry of another add-on and `"home"` = the end of the menu, where Home stood before it
   became an add-on);
@@ -129,7 +132,7 @@ Everything you can register:
 
 | Field | What for |
 |---|---|
-| `view` `{ show(el), hide(el), label() }` | own page; `el` is the container from `client.view.section`; a calendar page (`client.view.calendar`) may add `calendarMode()` → `'day'`/`'week'`/`'month'`/`'year'` = the view it opens with (since 1.190.0, interface 10; example `dienstplan`) |
+| `view` `{ show(el), hide(el), label() }` | own page; `el` is the container from `client.view.section`; a calendar page (`client.view.calendar`) may add `calendarMode()` → `'day'`/`'week'`/`'month'`/`'year'` = the view it opens with (since 1.190.0, interface 10; example `shifts`) |
 | `tiles` `[{ id, icon, label(), hint(), big, available(), render(body) }]` | tiles of the overview |
 | `shortcuts` `[{ id, label(), c: [colour, colour], g: '<svg paths>', view, group, available(), run(), sheet(), sheetWire(root, close), badge(), open(), guests }]` | shortcuts (with an optional quick window); since pinn. 1.178.0 also `badge()` = small text under the icon, `open()` = button "Open" of the quick window, `guests: false` = not for guest accounts; a shortcut with a `group` of pinn. stands with that group |
 | `search(words, q)` → `[{ icon, title, sub, hay, run }]` | hits of the search |
@@ -211,10 +214,10 @@ Places of pinn. that several add-ons may fill at the same time (pinn. asks all o
 | `view.changed(view)` | a page of pinn. was opened |
 | `lists.tabs()` → `[{ id, icon, label(), intro(), newLabel(), count(), render(el), create() }]` | own tabs on the Lists page next to Packing, Gifts … (since 1.176.0): `count` = number on the tab, `render(el)` draws the tab, `create` = button "+ New". Example: `lending` |
 | `calendar.rendered()` | the calendar was drawn again (since 1.176.0) – e.g. to update a number on an own button. Example: `polls` |
-| `calendar.events()` → `[event]` | own entries in the calendar (since 1.188.0, interface 8): `{ id, date, time, endTime, title, description, pinnHoliday: 'addon', pinnColor, pinnBadge }` – read only, the assignment line in `description` puts them into the lane of a person. Example: `dienstplan` |
+| `calendar.events()` → `[event]` | own entries in the calendar (since 1.188.0, interface 8): `{ id, date, time, endTime, title, description, pinnHoliday: 'addon', pinnColor, pinnBadge }` – read only, the assignment line in `description` puts them into the lane of a person. Example: `shifts` |
 | `calendar.hide()` → `function(event)` | return `true` for events of the calendar your add-on shows itself (e.g. copies it wrote into a calendar) (since 1.188.0) |
 | `calendar.layers()` → `[{ id, icon, label(), on(), toggle() }]` | a round button next to the view button of the calendar that switches your entries on and off (since 1.188.0); after `toggle` pinn. builds the events again |
-| `calendar.yearMarks(year)` → `{ 'YYYY-MM-DD': { fill: ['#rrggbb'], dots: ['#rrggbb'] } }` | year view (since 1.189.0, interface 9): `fill` = round background of the day in these colours (several = equal slices), `dots` = dots under the number (at most three per day). Example: `dienstplan` (only on its own page) |
+| `calendar.yearMarks(year)` → `{ 'YYYY-MM-DD': { fill: ['#rrggbb'], dots: ['#rrggbb'] } }` | year view (since 1.189.0, interface 9): `fill` = round background of the day in these colours (several = equal slices), `dots` = dots under the number (at most three per day). Example: `shifts` (only on its own page) |
 | `kidpage.has(memberId)` → bool, `kidpage.open(memberId)`, `kidpage.keepOpen()` → bool, `kidpage.label(memberId)` → text | take over the kids' page of a family member (since 1.191.0, interface 11): tapping the member opens your own full-screen page instead; `keepOpen()` = it stays open also when the dashboard would go back to the profile selection; `label()` renames the switch “Kids' page only” in the member settings. Example: `baby` (night view) |
 | `back.depth()` → number, `back.step()` | levels inside your page for the back button of the phone and the browser (since 1.184.0): `depth` = how many levels are open (e.g. 1 while a detail of your page is shown), `step` = go one back. pinn. keeps the history itself – while `pinnAddon.backButton()` is `true`, never add own entries with `history.pushState` |
 
@@ -336,6 +339,9 @@ pinn. besteht aus dem Kern und aus Add-ons. Ein Add-on bringt eine eigene Seite,
 Server-Teil mit. Admins schalten Add-ons unter **Einstellungen → Add-ons** ein und aus; pinn. lädt sie aus diesem Repository, prüft jede Datei
 mit einer SHA-256-Prüfsumme und kann sie selbst aktuell halten. Hier steht alles, was du zum Bauen brauchst.
 
+**Von pinn. 1.x?** pinn. 2.0 hat Sammlungen, Felder, Werte, Routen und Schlüssel des Kerns englisch benannt. Was zu was geworden ist – und was
+ein Add-on ändern muss – steht in [MIGRATION-2.0.md](../MIGRATION-2.0.md) (als Daten: [migration-2.0.json](../migration-2.0.json)).
+
 Die Add-ons in diesem Ordner sind echte, laufende Beispiele – am besten neben dieser Anleitung lesen (Tabelle oben: wofür welches ein gutes
 Beispiel ist).
 
@@ -361,9 +367,9 @@ Inhalt direkt unter dem SOS-Knopf (z. B. Notfallnummern aus den Kontakten; `wher
 (Beispiel `lending`) und `calendar.rendered()` = der Kalender wurde neu gezeichnet (Beispiel `polls`).
 Seit 1.188.0 (Schnittstelle 8): `client.view.calendar: true` = die Seite des Add-ons ist der Kalender von pinn. mit allen Ansichten, `view.show(bar)` zeichnet
 nur die Leiste darüber; `calendar.events()` = eigene Einträge im Kalender (nur lesen, mit Zuweisungszeile in der Spur der Person), `calendar.hide()` =
-Funktion, die Termine ausblendet, die das Add-on selbst zeigt, `calendar.layers()` = runder Knopf neben dem Ansicht-Knopf (Beispiel `dienstplan`).
+Funktion, die Termine ausblendet, die das Add-on selbst zeigt, `calendar.layers()` = runder Knopf neben dem Ansicht-Knopf (Beispiel `shifts`).
 Seit 1.190.0 (Schnittstelle 10): `view.calendarMode()` einer Kalender-Seite = Ansicht, in der sie sich öffnet (`day`/`week`/`month`/`year`, Beispiel
-`dienstplan`); `calWritableCalendars()`, `calAddonEventSave(uid, payload)`, `calAddonEventDelete(uid)` (`js/offline.js`) = Termine des Add-ons in einem
+`shifts`); `calWritableCalendars()`, `calAddonEventSave(uid, payload)`, `calAddonEventDelete(uid)` (`js/offline.js`) = Termine des Add-ons in einem
 Kalender der Familie mit eigener UID `pinn-<id>-<…>`, über die Warteschlange von pinn. auch offline (Beispiel `baby`).
 Seit 1.189.0 (Schnittstelle 9): `calendar.yearMarks(jahr)` = Tage der Jahresansicht einfärben (`fill` = runder Hintergrund in den Farben, `dots` = höchstens drei
 Punkte unter der Zahl); `pinnAddon.openSettings` von der eigenen Seite aus: „Zurück“ in den Einstellungen führt wieder auf diese Seite.
@@ -375,8 +381,8 @@ die Seite bei der Karte. Die Zurück-Taste des Handys und des Browsers verwaltet
 `back.depth()` (Anzahl offener Ebenen) und `back.step()` (eine zurück) über `provides`; solange `pinnAddon.backButton()` wahr ist, keine eigenen
 Einträge mit `history.pushState` anlegen.
 Beispiel `kinder` (seit 1.177.0): Daten und Sicherheit bleiben in pinn., das Add-on liefert Seite und Fenster; pinn. fragt es über `paCall('kids.…')`
-und zeigt einen sicheren Ersatz, solange es aus ist oder noch lädt. Beispiel `gesundheit` (seit 1.178.0): füllt den Reiter „Gesundheit“ der
-Familienseite (`family.pane.gesundheit`) – ohne Add-on zeigt pinn. dort selbst Notrufnummern und Notfallpässe; Kurzbefehle mit kleiner Zahl unter
+und zeigt einen sicheren Ersatz, solange es aus ist oder noch lädt. Beispiel `health` (seit 1.178.0, bis 2.0.2 `gesundheit`): füllt den Reiter „Gesundheit“ der
+Familienseite (`family.pane.health`) – ohne Add-on zeigt pinn. dort selbst Notrufnummern und Notfallpässe; Kurzbefehle mit kleiner Zahl unter
 dem Symbol (`badge()`), eigenem Kurzfenster (`sheet`, `sheetWire`) und Knopf „Öffnen“ (`open()`), `guests: false` = nicht für Gäste.
 Beispiel `zuhause` (seit 1.179.0): eine frühere Seite von pinn. als Add-on – eigene Seite an der alten Stelle im Menü (`before: "haus"` = Ende des
 Menüs; `before` findet seit 1.179.0 auch den Menüeintrag eines anderen Add-ons), die Daten bleiben in pinn., pinn. fragt es über `paCall('house.…')`,

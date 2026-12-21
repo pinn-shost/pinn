@@ -33,7 +33,7 @@ function slxDose(d) { return d && Number(d.dose) > 0 ? slFmt(Number(d.dose), 2) 
 function slxWhen(d) { return (slDayKey(d) === slDayKey(new Date()) ? '' : d.toLocaleDateString(slLocale(), { weekday: 'short' }) + ' ') + slTime(d); }
 function slxCreate(kid, type, start, end, data, note) {
   const id = slId();
-  slDo(SL_ENTRIES, 'create', id, { familie: slFam(), child: kid.id, type: type, start: slIso(start), end: end === '' ? '' : slIso(end || start), data: data, note: note || '', photo: '', by: slMe().id || '' });
+  slDo(SL_ENTRIES, 'create', id, { family: slFam(), child: kid.id, type: type, start: slIso(start), end: end === '' ? '' : slIso(end || start), data: data, note: note || '', photo: '', by: slMe().id || '' });
   return id;
 }
 function slxAgeText(kid, d) {

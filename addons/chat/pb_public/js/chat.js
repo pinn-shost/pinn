@@ -15,11 +15,11 @@
      safety number - protection against a server that swaps keys. People compare the safety numbers in person or by phone.
 
    Messages are plain objects { x: text, q: { i, u, x } reply, r: { k, id, ti } reference to a task, note, ... }.
-   Since 1.127.4: voice messages (js/chatstimme.js), polls, locations, PDF files, search, muting, the switch for end-to-end encryption
+   Since 1.127.4: voice messages (js/chatvoice.js), polls, locations, PDF files, search, muting, the switch for end-to-end encryption
    (js/chatextras.js). Messages are { x, q, r, m: { k: img|vid|aud|pdf ... }, l: location, p: poll, v: vote }. In the mode without
    end-to-end encryption (an admin switches it off for the family) a message is { v: 2, s, p: <message object> } and needs no key.
    Since 1.127.3: own groups (room "gr:<id>"), pinned chats, "mark as unread", swipe actions in the list and the pictures of the family
-   chat / groups live in js/chatgruppen.js; this file calls it through the functions chatG... and chatPic....
+   chat / groups live in js/chatgroups.js; this file calls it through the functions chatG... and chatPic....
    Other parts of the app can open a chat with a reference: pinnChat.compose(room, { k: 'task', id, ti }), or let the person
    pick the chat first: pinnChat.share({ k: 'task', id, ti }, onPick) (used by the "discuss in chat" buttons).
    All visible text comes from tk('chat.*'); user text is only ever put into the page with textContent (no innerHTML). */
@@ -29,7 +29,7 @@ const CHAT_PBKDF2 = 200000;
 const CHAT_CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // 32 characters, no I, O, 0, 1
 const CHAT_POLL_MS = 3000;
 const CHAT_BADGE_MS = 20000;
-const CHAT_REF_VIEWS = { task: 'aufgaben', pin: 'pinnwand', contract: 'finanzen', event: 'termine', doc: 'dokumente', vehicle: 'fahrzeuge', expense: 'finanzen', goal: 'finanzen' };
+const CHAT_REF_VIEWS = { task: 'tasks', pin: 'board', contract: 'finance', event: 'calendar', doc: 'documents', vehicle: 'vehicles', expense: 'finance', goal: 'finance' };
 const CHAT_REF_ICONS = { task: '✅', pin: '📌', contract: '📄', event: '📅', doc: '🗂️', vehicle: '🚗', expense: '💶', goal: '🎯' };
 const chatEnc = new TextEncoder();
 const chatDec = new TextDecoder();
@@ -40,7 +40,7 @@ function chatNewState(uid) {
   return {
     uid, phase: 'loading', roster: [], me: null, mineSrv: null, priv: null, pub: '', pins: {}, code: '', err: '',
     rooms: new Map(), room: '', ov: new Map(), plain: new Map(), prev: new Map(), reply: null, ref: null,
-    groups: [], bilder: {}, mark: {}, swipeOpen: '', drag: false, listDirty: false, plainMode: false,
+    groups: [], pictures: {}, mark: {}, swipeOpen: '', drag: false, listDirty: false, plainMode: false,
     pollTimer: null, tick: 0, sheet: null, busy: false, receipts: true,
     boardSeen: new Set(), boardWait: new Map(), boardPullAt: 0, boardPending: false,
   };
@@ -154,8 +154,8 @@ async function chatEncrypt(room, payload, members, me, priv, pub) {
   const raw = await crypto.subtle.exportKey('raw', msgKey);
   const w = {};
   for (const p of members) {
-    if (!p.oeffentlich) continue;
-    const wk = await chatWrapKey(priv, p.oeffentlich, salt, 'pinn.chat.wrap.v1|' + me + '|' + p.id);
+    if (!p.publicKey) continue;
+    const wk = await chatWrapKey(priv, p.publicKey, salt, 'pinn.chat.wrap.v1|' + me + '|' + p.id);
     const wiv = crypto.getRandomValues(new Uint8Array(12));
     w[p.id] = { iv: chatB64e(wiv), k: chatB64e(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: wiv }, wk, raw)) };
   }
@@ -163,15 +163,15 @@ async function chatEncrypt(room, payload, members, me, priv, pub) {
 }
 // Opens a message package; returns the message object or throws an Error whose message is the reason
 async function chatOpenPackage(m, me, priv, accepted) {
-  const o = JSON.parse(m.daten);
-  if (o.v !== 1 || o.s !== m.von) throw new Error('bad');
+  const o = JSON.parse(m.data);
+  if (o.v !== 1 || o.s !== m.sender) throw new Error('bad');
   const mine = o.w && o.w[me];
   if (!mine) throw new Error('nokey');
-  if (!accepted(m.von, o.sp)) throw new Error('unverified');
-  const wk = await chatWrapKey(priv, o.sp, chatB64d(o.salt), 'pinn.chat.wrap.v1|' + m.von + '|' + me);
+  if (!accepted(m.sender, o.sp)) throw new Error('unverified');
+  const wk = await chatWrapKey(priv, o.sp, chatB64d(o.salt), 'pinn.chat.wrap.v1|' + m.sender + '|' + me);
   const raw = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: chatB64d(mine.iv) }, wk, chatB64d(mine.k));
   const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
-  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: chatB64d(o.iv), additionalData: chatEnc.encode('pinn.chat.v1|' + m.raum + '|' + m.von) }, key, chatB64d(o.ct));
+  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: chatB64d(o.iv), additionalData: chatEnc.encode('pinn.chat.v1|' + m.room + '|' + m.sender) }, key, chatB64d(o.ct));
   return JSON.parse(chatDec.decode(pt));
 }
 // Safety number: 10 groups of 5 digits from one or more public keys (the same on every device)
@@ -194,16 +194,16 @@ function chatPost(path, body) { return chatApi(path, { method: 'POST', headers: 
 
 /* ---------------------------------------------------------------- people, rooms, pins */
 function chatName(p) {
-  const m = p && p.mitglied && typeof memberById === 'function' ? memberById(p.mitglied) : null;
+  const m = p && p.member && typeof memberById === 'function' ? memberById(p.member) : null;
   return (m && m.name) || (p && p.username) || '?';
 }
-function chatMemberOf(p) { return p && p.mitglied && typeof memberById === 'function' ? memberById(p.mitglied) : null; }
+function chatMemberOf(p) { return p && p.member && typeof memberById === 'function' ? memberById(p.member) : null; }
 function chatDmId(a, b) { return 'dm:' + [a, b].sort().join(':'); }
 function chatRoomMembers(room) {
   if (room === 'familie') return chatS.roster;
   if (String(room).indexOf('gr:') === 0) {
-    const g = (chatS.groups || []).find(x => x.raum === room);
-    return g ? chatS.roster.filter(p => g.mitglieder.indexOf(p.id) >= 0) : [];
+    const g = (chatS.groups || []).find(x => x.room === room);
+    return g ? chatS.roster.filter(p => g.members.indexOf(p.id) >= 0) : [];
   }
   const parts = String(room).split(':');
   return chatS.roster.filter(p => p.id === parts[1] || p.id === parts[2]);
@@ -212,7 +212,7 @@ function chatRoomList() {
   const S = chatS;
   const rooms = [{ id: 'familie', group: true, title: tk('chat.familyChat'), person: null, rank: 0, born: 0 }];
   (S.groups || []).slice().sort((x, y) => String(x.name).localeCompare(String(y.name))).forEach(g => {
-    rooms.push({ id: g.raum, group: true, isGroup: true, title: g.name, person: null, g, rank: 1, born: g.zeit || 0 });
+    rooms.push({ id: g.room, group: true, isGroup: true, title: g.name, person: null, g, rank: 1, born: g.time || 0 });
   });
   S.roster.filter(p => p.id !== S.uid).sort((a, b) => chatName(a).localeCompare(chatName(b))).forEach(p => {
     rooms.push({ id: chatDmId(S.uid, p.id), group: false, title: chatName(p), person: p, rank: 2, born: 0 });
@@ -220,10 +220,10 @@ function chatRoomList() {
   const marks = S.mark || {};
   rooms.forEach(r => {
     const o = S.ov.get(r.id);
-    r.last = o && o.letzte ? o.letzte : null; r.unread = o ? o.ungelesen : 0;
+    r.last = o && o.latest ? o.latest : null; r.unread = o ? o.unread : 0;
     r.pinned = !!(marks[r.id] && marks[r.id].p); r.flagged = !!(marks[r.id] && marks[r.id].u);
     r.muted = typeof chatXMuted === 'function' && chatXMuted(r.id);
-    r.sortTime = r.last ? r.last.zeit : r.born; // newest message sent or received; a new group without messages counts from its creation
+    r.sortTime = r.last ? r.last.time : r.born; // newest message sent or received; a new group without messages counts from its creation
   });
   // pinned chats first, then the newest message (sent or received) on top
   rooms.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.sortTime - a.sortTime || a.rank - b.rank);
@@ -235,19 +235,19 @@ function chatPinsSave() { try { localStorage.setItem('pinn.chat.pins.' + chatS.u
 function chatPinsSync() {
   const S = chatS;
   S.roster.forEach(p => {
-    if (!p.oeffentlich) { p.changed = false; return; }
+    if (!p.publicKey) { p.changed = false; return; }
     const list = S.pins[p.id] || (S.pins[p.id] = []);
-    if (p.id === S.uid || !list.length) { if (list.indexOf(p.oeffentlich) < 0) list.push(p.oeffentlich); p.changed = false; }
-    else p.changed = list.indexOf(p.oeffentlich) < 0;
+    if (p.id === S.uid || !list.length) { if (list.indexOf(p.publicKey) < 0) list.push(p.publicKey); p.changed = false; }
+    else p.changed = list.indexOf(p.publicKey) < 0;
   });
   chatPinsSave();
 }
 function chatAccepted(uid, pub) { return ((chatS.pins[uid] || []).indexOf(pub) >= 0) || (uid === chatS.uid && pub === chatS.pub); }
 function chatAcceptKey(uid) {
   const p = chatS.roster.find(x => x.id === uid);
-  if (!p || !p.oeffentlich) return;
+  if (!p || !p.publicKey) return;
   const list = chatS.pins[uid] || (chatS.pins[uid] = []);
-  if (list.indexOf(p.oeffentlich) < 0) list.push(p.oeffentlich);
+  if (list.indexOf(p.publicKey) < 0) list.push(p.publicKey);
   p.changed = false;
   chatPinsSave();
   chatS.plain.forEach((v, k) => { if (v && v.err) chatS.plain.delete(k); });
@@ -256,17 +256,17 @@ function chatAcceptKey(uid) {
 async function chatLoadRoster() {
   const S = chatS;
   const d = await chatApi('keys');
-  S.roster = d.profile || [];
-  S.mineSrv = d.mein;
+  S.roster = d.profiles || [];
+  S.mineSrv = d.mine;
   S.me = S.roster.find(p => p.id === S.uid) || null;
-  S.receipts = !d.mein || d.mein.lese !== false;
-  S.keep = d.aufbewahrung || null; S.storage = d.speicher != null ? d.speicher : null; S.isAdmin = !!d.admin;
-  S.groups = Array.isArray(d.gruppen) ? d.gruppen : []; S.bilder = d.bilder && typeof d.bilder === 'object' ? d.bilder : {};
-  S.plainMode = d.klartext === true;
+  S.receipts = !d.mine || d.mine.receipts !== false;
+  S.keep = d.retention || null; S.storage = d.storage != null ? d.storage : null; S.isAdmin = !!d.admin;
+  S.groups = Array.isArray(d.groups) ? d.groups : []; S.pictures = d.pictures && typeof d.pictures === 'object' ? d.pictures : {};
+  S.plainMode = d.plain === true;
   chatPinsSync();
   if (typeof chatPicsSync === 'function') chatPicsSync();
   // a group this profile was taken out of (or that is gone) cannot stay open
-  if (S.room && S.room.indexOf('gr:') === 0 && !S.groups.some(g => g.raum === S.room)) { S.room = ''; S.reply = null; S.ref = null; if (S.phase === 'ready' && currentView === 'chat') chatRender(); }
+  if (S.room && S.room.indexOf('gr:') === 0 && !S.groups.some(g => g.room === S.room)) { S.room = ''; S.reply = null; S.ref = null; if (S.phase === 'ready' && currentView === 'chat') chatRender(); }
   // an admin switched the end-to-end encryption on again and this device has no key yet: set it up now
   if (S.phase === 'ready' && !S.plainMode && !S.priv && currentView === 'chat') chatBoot();
 }
@@ -282,10 +282,10 @@ async function chatBoot() {
     let local = null;
     try { local = await chatKeyGet(S.uid); } catch (e) { local = null; }
     // The key on this device does not match the one of the server (new key made elsewhere, or the server lost it): drop it
-    if (local && (!S.mineSrv || !S.mineSrv.oeffentlich || local.pub !== S.mineSrv.oeffentlich)) { try { await chatKeyDel(S.uid); } catch (e) { /* ignore */ } local = null; }
+    if (local && (!S.mineSrv || !S.mineSrv.publicKey || local.pub !== S.mineSrv.publicKey)) { try { await chatKeyDel(S.uid); } catch (e) { /* ignore */ } local = null; }
     if (local) { S.priv = local.priv; S.pub = local.pub; S.phase = 'ready'; }
     else if (S.plainMode) { S.priv = null; S.pub = ''; S.phase = 'ready'; } // no key needed without end-to-end encryption (older encrypted messages stay locked)
-    else if (S.mineSrv && S.mineSrv.oeffentlich) S.phase = 'unlock';
+    else if (S.mineSrv && S.mineSrv.publicKey) S.phase = 'unlock';
     else { await chatSetupNew(false); return; }
   } catch (err) { S.phase = 'error'; S.err = err.message; }
   chatRender();
@@ -298,7 +298,7 @@ async function chatSetupNew(replace) {
   try {
     const id = await chatGenerateIdentity();
     const code = chatNewCode();
-    await chatPost('keys', { oeffentlich: id.pub, gesichert: await chatMakeBackup(id.pkcs8, code), ersetzen: !!replace });
+    await chatPost('keys', { publicKey: id.pub, backup: await chatMakeBackup(id.pkcs8, code), replace: !!replace });
     const priv = await chatImportPrivate(id.pkcs8);
     await chatKeyPut(S.uid, { priv, pub: id.pub });
     S.priv = priv; S.pub = id.pub; S.code = code; S.phase = 'code';
@@ -310,10 +310,10 @@ async function chatSetupNew(replace) {
 async function chatUnlock(codeText) {
   const S = chatS;
   try {
-    const pkcs8 = await chatOpenBackup(S.mineSrv.gesichert, chatNormCode(codeText));
+    const pkcs8 = await chatOpenBackup(S.mineSrv.backup, chatNormCode(codeText));
     const priv = await chatImportPrivate(pkcs8);
-    await chatKeyPut(S.uid, { priv, pub: S.mineSrv.oeffentlich });
-    S.priv = priv; S.pub = S.mineSrv.oeffentlich; S.phase = 'ready';
+    await chatKeyPut(S.uid, { priv, pub: S.mineSrv.publicKey });
+    S.priv = priv; S.pub = S.mineSrv.publicKey; S.phase = 'ready';
     chatRender(); chatEnterReady();
     return true;
   } catch (e) { return false; }
@@ -322,7 +322,7 @@ async function chatNewRecoveryCode() {
   const S = chatS;
   const pkcs8 = new Uint8Array(await crypto.subtle.exportKey('pkcs8', S.priv));
   const code = chatNewCode();
-  await chatPost('backup', { oeffentlich: S.pub, gesichert: await chatMakeBackup(pkcs8, code) });
+  await chatPost('backup', { publicKey: S.pub, backup: await chatMakeBackup(pkcs8, code) });
   S.code = code; S.phase = 'code'; S.sheet = null;
   chatRender();
 }
@@ -330,49 +330,49 @@ async function chatNewRecoveryCode() {
 /* ---------------------------------------------------------------- messages */
 function chatRoomState(room) {
   let r = chatS.rooms.get(room);
-  if (!r) { r = { msgs: [], byId: new Map(), seit: 0, more: false, loaded: false }; chatS.rooms.set(room, r); }
+  if (!r) { r = { msgs: [], byId: new Map(), since: 0, more: false, loaded: false }; chatS.rooms.set(room, r); }
   return r;
 }
 function chatMerge(room, list) {
   const rs = chatRoomState(room);
   let changed = false;
   list.forEach(m => {
-    rs.seit = Math.max(rs.seit, m.aktualisiert || 0);
+    rs.since = Math.max(rs.since, m.changed || 0);
     const old = rs.byId.get(m.id);
     if (old) {
-      if (old.aktualisiert !== m.aktualisiert || old.pending) changed = true; // the server repeats the last change on purpose (see pinn-chat.js list)
+      if (old.changed !== m.changed || old.pending) changed = true; // the server repeats the last change on purpose (see pinn-chat.js list)
       Object.assign(old, m, { pending: false });
     } else { rs.byId.set(m.id, m); rs.msgs.push(m); changed = true; }
   });
-  rs.msgs.sort((a, b) => a.zeit - b.zeit);
+  rs.msgs.sort((a, b) => a.time - b.time);
   return changed;
 }
 async function chatLoadRoom(room, onlyNew) {
   const rs = chatRoomState(room);
-  const q = 'messages?raum=' + encodeURIComponent(room) + (onlyNew && rs.loaded ? '&seit=' + rs.seit : '');
+  const q = 'messages?room=' + encodeURIComponent(room) + (onlyNew && rs.loaded ? '&since=' + rs.since : '');
   const d = await chatApi(q);
-  const changed = chatMerge(room, d.nachrichten || []);
-  if (!rs.loaded) { rs.more = !!d.mehr; rs.loaded = true; return true; }
+  const changed = chatMerge(room, d.messages || []);
+  if (!rs.loaded) { rs.more = !!d.more; rs.loaded = true; return true; }
   return changed;
 }
 async function chatLoadOlder(quiet) {
   const rs = chatRoomState(chatS.room);
   const first = rs.msgs.find(m => !m.pending);
   if (!first) return;
-  const d = await chatApi('messages?raum=' + encodeURIComponent(chatS.room) + '&vor=' + first.zeit);
-  chatMerge(chatS.room, d.nachrichten || []);
-  rs.more = !!d.mehr;
+  const d = await chatApi('messages?room=' + encodeURIComponent(chatS.room) + '&before=' + first.time);
+  chatMerge(chatS.room, d.messages || []);
+  rs.more = !!d.more;
   if (!quiet) chatRenderConv(true);
 }
 async function chatPlain(m) {
   const S = chatS;
-  if (m.geloescht || (!m.daten && !m.pending)) return { del: true, dk: m.dart === 'p' ? 'p' : '' }; // dk 'p': it was a poll
+  if (m.deleted || (!m.data && !m.pending)) return { del: true, dk: m.deletedKind === 'p' ? 'p' : '' }; // dk 'p': it was a poll
   if (S.plain.has(m.id)) return S.plain.get(m.id);
   let out;
   try {
-    const o = JSON.parse(m.daten);
+    const o = JSON.parse(m.data);
     if (o && o.v === 2) { // readable mode (no end-to-end encryption)
-      if (o.s !== m.von || !o.p || typeof o.p !== 'object' || Array.isArray(o.p)) throw new Error('bad');
+      if (o.s !== m.sender || !o.p || typeof o.p !== 'object' || Array.isArray(o.p)) throw new Error('bad');
       out = { msg: o.p };
     } else if (!S.priv) out = { err: 'locked' };
     else out = { msg: await chatOpenPackage(m, S.uid, S.priv, chatAccepted) };
@@ -384,18 +384,18 @@ function chatRecipients(m) {
   if (m._recips) return m._recips;
   let ids = [];
   try {
-    const o = JSON.parse(m.daten);
-    if (o && o.v === 2) ids = String(m.empf || (',' + chatRoomMembers(m.raum).map(p => p.id).join(',') + ',')).split(',').filter(Boolean);
+    const o = JSON.parse(m.data);
+    if (o && o.v === 2) ids = String(m.recipients || (',' + chatRoomMembers(m.room).map(p => p.id).join(',') + ',')).split(',').filter(Boolean);
     else ids = Object.keys(o.w || {});
   } catch (e) { ids = []; }
-  m._recips = ids.filter(id => id !== m.von);
+  m._recips = ids.filter(id => id !== m.sender);
   return m._recips;
 }
 // 0 = on its way, 1 = on the server, 2 = read by everybody who sends read receipts
 function chatTicks(m) {
   if (m.pending) return 0;
-  const counted = chatRecipients(m).filter(id => { const p = chatS.roster.find(x => x.id === id); return p && p.lese !== false; });
-  if (counted.length && counted.every(id => m.gelesen && m.gelesen[id])) return 2;
+  const counted = chatRecipients(m).filter(id => { const p = chatS.roster.find(x => x.id === id); return p && p.receipts !== false; });
+  if (counted.length && counted.every(id => m.readBy && m.readBy[id])) return 2;
   return 1;
 }
 async function chatSend() {
@@ -410,7 +410,7 @@ async function chatSend() {
   if (S.ref) payload.r = { k: S.ref.k, id: S.ref.id, ti: String(S.ref.ti || '').slice(0, 120) };
   input.value = ''; chatGrow(input);
   S.reply = null; S.ref = null;
-  const tmp = { id: 'tmp' + Date.now() + Math.random().toString(36).slice(2, 6), raum: S.room, von: S.uid, zeit: Date.now(), aktualisiert: 0, daten: '', gelesen: {}, pending: true };
+  const tmp = { id: 'tmp' + Date.now() + Math.random().toString(36).slice(2, 6), room: S.room, sender: S.uid, time: Date.now(), changed: 0, data: '', readBy: {}, pending: true };
   S.plain.set(tmp.id, { msg: payload });
   chatMerge(S.room, [tmp]);
   chatRenderConv(true);
@@ -422,16 +422,16 @@ function chatPackFor(room, payload) {
   if (S.plainMode) return Promise.resolve(JSON.stringify({ v: 2, s: S.uid, p: payload }));
   return chatEncrypt(room, payload, chatRoomMembers(room), S.uid, S.priv, S.pub);
 }
-// extra: more fields for the server, e.g. { leise: true } for silent messages (poll votes)
+// extra: more fields for the server, e.g. { silent: true } for silent messages (poll votes)
 async function chatDeliver(room, tmp, payload, extra) {
   const S = chatS;
   try {
-    const daten = await chatPackFor(room, payload);
-    const r = await chatPost('send', Object.assign({ raum: room, daten }, extra || {}));
+    const data = await chatPackFor(room, payload);
+    const r = await chatPost('send', Object.assign({ room: room, data }, extra || {}));
     const rs = chatRoomState(room);
     rs.byId.delete(tmp.id); rs.msgs = rs.msgs.filter(m => m.id !== tmp.id);
     S.plain.delete(tmp.id); S.plain.set(r.id, { msg: payload });
-    chatMerge(room, [{ id: r.id, raum: room, von: S.uid, zeit: r.zeit, aktualisiert: r.zeit, daten, gelesen: {}, geloescht: false, leise: !!(extra && extra.leise), empf: ',' + chatRoomMembers(room).map(p => p.id).join(',') + ',' }]);
+    chatMerge(room, [{ id: r.id, room: room, sender: S.uid, time: r.time, changed: r.time, data, readBy: {}, deleted: false, silent: !!(extra && extra.silent), recipients: ',' + chatRoomMembers(room).map(p => p.id).join(',') + ',' }]);
     S.prev.delete(room);
     chatLoadOverview();
   } catch (err) { tmp.failed = true; tmp.retry = () => { tmp.failed = false; chatRenderConv(); chatDeliver(room, tmp, payload, extra); }; }
@@ -439,20 +439,20 @@ async function chatDeliver(room, tmp, payload, extra) {
 }
 async function chatDelete(m) {
   // tell the server what kind of message it was (only "p" = poll), so everybody sees "the poll was deleted"
-  const pl = chatS.plain.get(m.id), art = pl && pl.msg && pl.msg.p ? 'p' : '';
-  try { await chatPost('delete', art ? { id: m.id, art } : { id: m.id }); m.geloescht = true; m.daten = ''; m.dart = art; chatS.plain.delete(m.id); chatRenderConv(); } catch (e) { alert(tk('chat.error.send')); }
+  const pl = chatS.plain.get(m.id), kind = pl && pl.msg && pl.msg.p ? 'p' : '';
+  try { await chatPost('delete', kind ? { id: m.id, kind } : { id: m.id }); m.deleted = true; m.data = ''; m.deletedKind = kind; chatS.plain.delete(m.id); chatRenderConv(); } catch (e) { alert(tk('chat.error.send')); }
 }
 async function chatMarkRead() {
   const S = chatS;
   if (!S.room || document.hidden || currentView !== 'chat') return;
   const rs = chatRoomState(S.room);
-  const unread = rs.msgs.some(m => m.von !== S.uid && !m.pending && !m.geloescht && !m.leise && !(m.gelesen && m.gelesen[S.uid]));
+  const unread = rs.msgs.some(m => m.sender !== S.uid && !m.pending && !m.deleted && !m.silent && !(m.readBy && m.readBy[S.uid]));
   const ov = S.ov.get(S.room);
-  if (!unread && !(ov && ov.ungelesen)) return;
+  if (!unread && !(ov && ov.unread)) return;
   try {
-    await chatPost('read', { raum: S.room });
-    rs.msgs.forEach(m => { if (m.von !== S.uid) { m.gelesen = m.gelesen || {}; m.gelesen[S.uid] = Date.now(); } });
-    if (ov) ov.ungelesen = 0;
+    await chatPost('read', { room: S.room });
+    rs.msgs.forEach(m => { if (m.sender !== S.uid) { m.readBy = m.readBy || {}; m.readBy[S.uid] = Date.now(); } });
+    if (ov) ov.unread = 0;
     chatUpdateBadge(); chatRenderList();
   } catch (e) { /* next poll tries again */ }
 }
@@ -460,8 +460,8 @@ async function chatLoadOverview() {
   const S = chatS;
   try {
     const d = await chatApi('overview');
-    S.ov = new Map((d.raeume || []).map(r => [r.raum, r]));
-    S.mark = d.markierungen && typeof d.markierungen === 'object' ? d.markierungen : {};
+    S.ov = new Map((d.rooms || []).map(r => [r.room, r]));
+    S.mark = d.marks && typeof d.marks === 'object' ? d.marks : {};
     chatUpdateBadge();
     chatRenderList();
     chatRefreshPreviews();
@@ -471,11 +471,11 @@ async function chatRefreshPreviews() {
   const S = chatS;
   let changed = false;
   for (const [room, o] of S.ov) {
-    if (!o.letzte) continue;
+    if (!o.latest) continue;
     const cached = S.prev.get(room);
-    if (cached && cached.id === o.letzte.id && cached.g === !!o.letzte.geloescht) continue;
-    const p = await chatPlain(o.letzte);
-    S.prev.set(room, { id: o.letzte.id, g: !!o.letzte.geloescht, text: p.msg ? chatPlainText(p.msg) : '', err: p.err || '', del: !!p.del, dk: p.dk || '' });
+    if (cached && cached.id === o.latest.id && cached.g === !!o.latest.deleted) continue;
+    const p = await chatPlain(o.latest);
+    S.prev.set(room, { id: o.latest.id, g: !!o.latest.deleted, text: p.msg ? chatPlainText(p.msg) : '', err: p.err || '', del: !!p.del, dk: p.dk || '' });
     changed = true;
   }
   if (changed) chatRenderList();
@@ -506,8 +506,8 @@ function chatNavBadge() {
 }
 function chatUpdateBadge() {
   const muted = (room) => typeof chatXMuted === 'function' && chatXMuted(room);
-  let n = chatS ? Array.from(chatS.ov.values()).reduce((a, o) => a + (muted(o.raum) ? 0 : (o.ungelesen || 0)), 0) : 0;
-  if (chatS && chatS.mark) Object.keys(chatS.mark).forEach(room => { const o = chatS.ov.get(room); if (chatS.mark[room].u && !muted(room) && !(o && o.ungelesen)) n++; });
+  let n = chatS ? Array.from(chatS.ov.values()).reduce((a, o) => a + (muted(o.room) ? 0 : (o.unread || 0)), 0) : 0;
+  if (chatS && chatS.mark) Object.keys(chatS.mark).forEach(room => { const o = chatS.ov.get(room); if (chatS.mark[room].u && !muted(room) && !(o && o.unread)) n++; });
   const el = chatNavBadge();
   if (el) { el.textContent = n > 99 ? '99+' : String(n); el.classList.toggle('hidden', !n); }
 }
@@ -516,7 +516,7 @@ async function chatBadgeTick() {
   if (!chatEnabled() || document.hidden) return;
   if (!chatS || chatS.uid !== currentUser().id) chatS = chatNewState(currentUser().id);
   if (currentView === 'chat') return;
-  try { const d = await chatApi('overview'); chatS.ov = new Map((d.raeume || []).map(r => [r.raum, r])); chatS.mark = d.markierungen && typeof d.markierungen === 'object' ? d.markierungen : {}; chatUpdateBadge(); } catch (e) { /* offline */ }
+  try { const d = await chatApi('overview'); chatS.ov = new Map((d.rooms || []).map(r => [r.room, r])); chatS.mark = d.marks && typeof d.marks === 'object' ? d.marks : {}; chatUpdateBadge(); } catch (e) { /* offline */ }
 }
 
 /* ---------------------------------------------------------------- opening and leaving the page */
@@ -611,7 +611,7 @@ function chatFlash(el) {
 }
 // Opens the task of a reference in the task list; false if it does not exist any more
 function chatOpenTask(id) {
-  setView('aufgaben');
+  setView('tasks');
   let found = false;
   try { found = typeof deriveTasks === 'function' && deriveTasks().some(t => String(t.id) === String(id)); } catch (e) { found = false; }
   if (!found) return false;
@@ -631,11 +631,11 @@ function chatOpenRef(r) {
     if (r.k === 'task') ok = chatOpenTask(r.id);
     else if (r.k === 'pin' && typeof pwOpenNote === 'function') ok = pwOpenNote(r.id);
     else if (r.k === 'contract' && typeof vtOpenContract === 'function') ok = vtOpenContract(r.id);
-    else if (r.k === 'doc' && typeof docById === 'function') { setView('dokumente'); ok = !!docById(r.id); if (ok) openDocDetail(r.id); }
-    else if (r.k === 'vehicle' && typeof fzVehicle === 'function') { ok = !!fzVehicle(r.id); if (ok) fzOpenVehicle(r.id); else setView('fahrzeuge'); }
+    else if (r.k === 'doc' && typeof docById === 'function') { setView('documents'); ok = !!docById(r.id); if (ok) openDocDetail(r.id); }
+    else if (r.k === 'vehicle' && typeof fzVehicle === 'function') { ok = !!fzVehicle(r.id); if (ok) fzOpenVehicle(r.id); else setView('vehicles'); }
     else if (r.k === 'expense' && typeof finOpenExpenseRef === 'function') ok = finOpenExpenseRef(r.id);
     else if (r.k === 'goal' && typeof finOpenGoalRef === 'function') ok = finOpenGoalRef(r.id);
-    else if (r.k === 'event') { const d = String(r.id).slice(0, 10); setView('termine'); if (/^\d{4}-\d{2}-\d{2}$/.test(d) && typeof jumpToDayView === 'function') jumpToDayView(d); }
+    else if (r.k === 'event') { const d = String(r.id).slice(0, 10); setView('calendar'); if (/^\d{4}-\d{2}-\d{2}$/.test(d) && typeof jumpToDayView === 'function') jumpToDayView(d); }
     else setView(view);
   } catch (e) { setView(view); }
   if (!ok) chatToast(tk('chat.ref.gone'));
@@ -651,9 +651,9 @@ async function chatShare(ref, onPick) {
   const uid = currentUser().id;
   let profiles = [], groups = [];
   // Only the list of people and groups is read here: the key pins of the chat page stay untouched
-  try { const d = await chatApi('keys'); profiles = d.profile || []; groups = d.gruppen || []; } catch (e) { chatToast(tk('chat.error.load')); return; }
+  try { const d = await chatApi('keys'); profiles = d.profiles || []; groups = d.groups || []; } catch (e) { chatToast(tk('chat.error.load')); return; }
   const rooms = [{ id: 'familie', group: true, title: tk('chat.familyChat'), person: null }];
-  groups.slice().sort((a, b) => String(a.name).localeCompare(String(b.name))).forEach(g => rooms.push({ id: g.raum, group: true, isGroup: true, title: g.name, person: null }));
+  groups.slice().sort((a, b) => String(a.name).localeCompare(String(b.name))).forEach(g => rooms.push({ id: g.room, group: true, isGroup: true, title: g.name, person: null }));
   profiles.filter(p => p.id !== uid).sort((a, b) => chatName(a).localeCompare(chatName(b))).forEach(p => {
     rooms.push({ id: chatDmId(uid, p.id), group: false, title: chatName(p), person: p });
   });
@@ -779,14 +779,14 @@ function chatBuildList() {
 function chatPreviewText(room) {
   const S = chatS;
   const o = S.ov.get(room.id);
-  if (!o || !o.letzte) return { text: tk('chat.noMessages'), mine: false, ticks: 0 };
+  if (!o || !o.latest) return { text: tk('chat.noMessages'), mine: false, ticks: 0 };
   const pv = S.prev.get(room.id);
-  const mine = o.letzte.von === S.uid;
+  const mine = o.latest.sender === S.uid;
   let text = '';
   if (pv) text = pv.del ? chatDeletedText(pv.dk) : (pv.err ? tk('chat.cantRead') : pv.text);
   else text = '…';
-  if (room.group && !mine && pv && !pv.err && !pv.del) { const p = S.roster.find(x => x.id === o.letzte.von); text = chatName(p) + ': ' + text; }
-  return { text: text.replace(/\s+/g, ' '), mine, ticks: mine ? chatTicks(o.letzte) : 0 };
+  if (room.group && !mine && pv && !pv.err && !pv.del) { const p = S.roster.find(x => x.id === o.latest.sender); text = chatName(p) + ': ' + text; }
+  return { text: text.replace(/\s+/g, ' '), mine, ticks: mine ? chatTicks(o.latest) : 0 };
 }
 // One row of the list of chats (without the swipe actions)
 function chatListRow(r) {
@@ -802,7 +802,7 @@ function chatListRow(r) {
   row.appendChild(mid);
   const side = chatEl('span', 'chat-item-side');
   const unread = r.unread > 0 || r.flagged;
-  if (r.last) side.appendChild(chatEl('span', 'chat-item-time' + (unread && !r.muted ? ' unread' : ''), chatTime(r.last.zeit)));
+  if (r.last) side.appendChild(chatEl('span', 'chat-item-time' + (unread && !r.muted ? ' unread' : ''), chatTime(r.last.time)));
   const badges = chatEl('span', 'chat-item-badges');
   if (r.muted) { const mu = chatEl('span', 'chat-pin-ico', '🔕'); mu.setAttribute('aria-label', tk('chat.muted')); badges.appendChild(mu); }
   if (r.pinned) { const pin = chatEl('span', 'chat-pin-ico', '📌'); pin.setAttribute('aria-label', tk('chat.pinned')); badges.appendChild(pin); }
@@ -865,7 +865,7 @@ function chatBuildConv() {
   const msgs = chatEl('div', 'chat-msgs'); msgs.id = 'chatMsgs'; conv.appendChild(msgs);
   const ctx = chatEl('div', 'chat-ctx hidden'); ctx.id = 'chatCtx'; conv.appendChild(ctx);
   const bar = chatEl('div', 'chat-composer');
-  if (typeof chatMBuildAttach === 'function') chatMBuildAttach(bar); // photos and videos (js/chatmedien.js)
+  if (typeof chatMBuildAttach === 'function') chatMBuildAttach(bar); // photos and videos (js/chatmedia.js)
   const input = chatEl('textarea', 'chat-input'); input.id = 'chatInput'; input.rows = 1; input.maxLength = 4000;
   input.placeholder = tk('chat.placeholder'); input.setAttribute('aria-label', tk('chat.placeholder')); input.setAttribute('enterkeyhint', 'send'); input.autocapitalize = 'sentences';
   input.addEventListener('input', () => chatGrow(input));
@@ -878,7 +878,7 @@ function chatBuildConv() {
   send.onmousedown = (e) => e.preventDefault(); // keeps the keyboard open
   send.onclick = () => { chatSend(); };
   bar.appendChild(send);
-  if (typeof chatXBuildMic === 'function') chatXBuildMic(bar, send, input); // microphone instead of the send button while nothing is typed (js/chatstimme.js)
+  if (typeof chatXBuildMic === 'function') chatXBuildMic(bar, send, input); // microphone instead of the send button while nothing is typed (js/chatvoice.js)
   conv.appendChild(bar);
   return conv;
 }
@@ -916,9 +916,9 @@ async function chatRenderConv(forceBottom) {
   if (!items.length && rs.loaded) box.appendChild(chatEl('div', 'chat-empty', S.plainMode ? tk('chat.plainNote') : tk('chat.e2eeNote')));
   let prev = null;
   items.forEach(({ m, p }) => {
-    if (m.leise) return; // poll votes are counted, never shown
-    if (!prev || chatDayKey(prev.zeit) !== chatDayKey(m.zeit)) box.appendChild(chatEl('div', 'chat-day', chatDayLabel(m.zeit)));
-    const first = !prev || prev.von !== m.von || m.zeit - prev.zeit > 5 * 60000 || chatDayKey(prev.zeit) !== chatDayKey(m.zeit);
+    if (m.silent) return; // poll votes are counted, never shown
+    if (!prev || chatDayKey(prev.time) !== chatDayKey(m.time)) box.appendChild(chatEl('div', 'chat-day', chatDayLabel(m.time)));
+    const first = !prev || prev.sender !== m.sender || m.time - prev.time > 5 * 60000 || chatDayKey(prev.time) !== chatDayKey(m.time);
     box.appendChild(chatBubble(m, p, first, !!(room && room.group)));
     prev = m;
   });
@@ -929,12 +929,12 @@ async function chatRenderConv(forceBottom) {
 }
 function chatBubble(m, p, first, group) {
   const S = chatS;
-  const mine = m.von === S.uid;
+  const mine = m.sender === S.uid;
   const row = chatEl('div', 'chat-row ' + (mine ? 'mine' : 'theirs') + (first ? ' first' : ''));
   const b = chatEl('div', 'chat-bubble');
   row.dataset.id = m.id;
   if (group && !mine && first) {
-    const person = S.roster.find(x => x.id === m.von);
+    const person = S.roster.find(x => x.id === m.sender);
     const n = chatEl('div', 'chat-sender', chatName(person));
     const mem = chatMemberOf(person);
     if (mem && mem.color && mem.color !== 'transparent') n.style.color = mem.color;
@@ -966,7 +966,7 @@ function chatBubble(m, p, first, group) {
     if (x.x || (!x.m && !x.r && !x.l && !x.p)) { const t = chatEl('div', 'chat-text'); chatLinkify(t, String(x.x || '')); b.appendChild(t); }
   }
   const meta = chatEl('div', 'chat-meta');
-  meta.appendChild(chatEl('span', 'chat-time', chatTime(m.zeit)));
+  meta.appendChild(chatEl('span', 'chat-time', chatTime(m.time)));
   if (mine && !p.del) {
     if (m.failed) meta.appendChild(chatEl('span', 'chat-failed', '⚠'));
     else { const ticks = m.pending ? 0 : chatTicks(m); meta.appendChild(chatEl('span', 'chat-ticks' + (ticks === 2 ? ' read' : ''), ticks === 0 ? '🕓' : ticks === 2 ? '✓✓' : '✓')); }
@@ -1003,7 +1003,7 @@ function chatRenderBanners() {
     const ok = chatEl('button', 'chat-banner-btn', tk('chat.keyAccept')); ok.type = 'button'; ok.onclick = () => chatAcceptKey(p.id);
     b.appendChild(ok); box.appendChild(b);
   });
-  const missing = chatRoomMembers(chatS.room).filter(p => p.id !== chatS.uid && !p.oeffentlich).map(chatName);
+  const missing = chatRoomMembers(chatS.room).filter(p => p.id !== chatS.uid && !p.publicKey).map(chatName);
   if (missing.length) box.appendChild(chatEl('div', 'chat-banner', '🔒 ' + tk('chat.notSetUp', { names: missing.join(', ') })));
 }
 function chatRenderContext() {
@@ -1042,11 +1042,11 @@ function chatMessageSheet(m, p) {
   const card = chatSheetShell('');
   const act = (label, fn, danger) => { const b = chatEl('button', 'chat-sheet-act' + (danger ? ' danger' : ''), label); b.type = 'button'; b.onclick = () => { chatCloseSheet(); fn(); }; card.appendChild(b); };
   const text = p.msg ? chatPlainText(p.msg) : '';
-  act('↩︎ ' + tk('chat.reply'), () => { S.reply = { id: m.id, uid: m.von, text }; S.ref = null; chatRenderContext(); const i = document.getElementById('chatInput'); if (i) i.focus(); });
+  act('↩︎ ' + tk('chat.reply'), () => { S.reply = { id: m.id, uid: m.sender, text }; S.ref = null; chatRenderContext(); const i = document.getElementById('chatInput'); if (i) i.focus(); });
   if (p.msg && p.msg.x) act('⧉ ' + tk('chat.copy'), async () => { try { await navigator.clipboard.writeText(text); } catch (e) { /* clipboard blocked */ } });
-  if (m.von === S.uid) act('🗑 ' + tk('chat.delete'), () => { if (confirm(tk('chat.deleteConfirm'))) chatDelete(m); }, true);
-  if (m.von === S.uid) {
-    const readers = chatRecipients(m).filter(id => m.gelesen && m.gelesen[id]).map(id => chatName(S.roster.find(r => r.id === id)));
+  if (m.sender === S.uid) act('🗑 ' + tk('chat.delete'), () => { if (confirm(tk('chat.deleteConfirm'))) chatDelete(m); }, true);
+  if (m.sender === S.uid) {
+    const readers = chatRecipients(m).filter(id => m.readBy && m.readBy[id]).map(id => chatName(S.roster.find(r => r.id === id)));
     card.appendChild(chatEl('div', 'chat-sheet-note', readers.length ? tk('chat.readBy', { names: readers.join(', ') }) : tk('chat.notReadYet')));
   }
   const close = chatEl('button', 'chat-sheet-act muted', tk('chat.close')); close.type = 'button'; close.onclick = chatCloseSheet; card.appendChild(close);
@@ -1064,13 +1064,13 @@ async function chatRenderSheet() {
     row.appendChild(chatAvatar(p, false, 32));
     const mid = chatEl('div', 'chat-num-mid');
     mid.appendChild(chatEl('div', 'chat-num-name', p.id === S.uid ? chatName(p) + ' (' + tk('chat.you') + ')' : chatName(p)));
-    const num = chatEl('div', 'chat-num', p.oeffentlich ? '…' : tk('chat.info.notSetUp'));
+    const num = chatEl('div', 'chat-num', p.publicKey ? '…' : tk('chat.info.notSetUp'));
     mid.appendChild(num); row.appendChild(mid); card.appendChild(row);
-    if (p.oeffentlich) chatNumber([p.oeffentlich]).then(n => { num.textContent = n; });
+    if (p.publicKey) chatNumber([p.publicKey]).then(n => { num.textContent = n; });
   }
   const rec = chatEl('label', 'chat-switch');
   const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = S.receipts !== false;
-  cb.onchange = async () => { try { await chatPost('settings', { lese: cb.checked }); S.receipts = cb.checked; } catch (e) { cb.checked = !cb.checked; } };
+  cb.onchange = async () => { try { await chatPost('settings', { receipts: cb.checked }); S.receipts = cb.checked; } catch (e) { cb.checked = !cb.checked; } };
   rec.appendChild(cb);
   const lab = chatEl('span', 'chat-switch-text'); lab.appendChild(chatEl('span', 'chat-switch-title', tk('chat.info.receipts'))); lab.appendChild(chatEl('span', 'chat-switch-help', tk('chat.info.receiptsHelp')));
   rec.appendChild(lab); card.appendChild(rec);

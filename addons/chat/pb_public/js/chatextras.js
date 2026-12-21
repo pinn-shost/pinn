@@ -7,7 +7,7 @@
      reads and writes the votes of that pin board note instead, so the result is the same in both places. When that note is deleted
      on the pin board, the bubble only says "the poll was deleted" (1.127.6). Until the note of a new poll has reached this device,
      the bubble shows the poll greyed out with "syncing with the pin board" instead of "deleted" (1.129.1, chatXBoardGone).
-   - locations: { l: { la, lo, ac, n } } with a small map in the bubble and a viewer with "show on the location map" (js/familie.js, famShowPoint)
+   - locations: { l: { la, lo, ac, n } } with a small map in the bubble and a viewer with "show on the location map" (js/family.js, famShowPoint)
    - search inside a conversation (client side: the messages are only readable on the device)
    - muting a chat, the switch "end-to-end encryption on/off" (admins), dissolving a group
    All visible text comes from tk('chat.*'); user text is only ever put into the page with textContent (no innerHTML). */
@@ -19,13 +19,13 @@ const CHATX = { OPTS_MAX: 8, OPT_LEN: 60, Q_LEN: 120, PDF_MAX: 20 * 1024 * 1024,
 let chatXSrch = null;      // running search { q, hits: [message ids], idx, token }
 
 /* ---------------------------------------------------------------- sending any kind of message */
-// Sends a message object (poll, location, vote ...) into the open chat. extra: { leise: true } for silent messages (votes)
+// Sends a message object (poll, location, vote ...) into the open chat. extra: { silent: true } for silent messages (votes)
 async function chatXSendPayload(payload, extra) {
   const S = chatS;
   const room = S.room;
   if (!room || S.phase !== 'ready') return false;
   if (!S.plainMode && chatRoomMembers(room).some(p => p.changed)) { chatRenderConv(); return false; }
-  const tmp = { id: 'tmp' + Date.now() + Math.random().toString(36).slice(2, 6), raum: room, von: S.uid, zeit: Date.now(), aktualisiert: 0, daten: '', gelesen: {}, pending: true, leise: !!(extra && extra.leise) };
+  const tmp = { id: 'tmp' + Date.now() + Math.random().toString(36).slice(2, 6), room: room, sender: S.uid, time: Date.now(), changed: 0, data: '', readBy: {}, pending: true, silent: !!(extra && extra.silent) };
   S.plain.set(tmp.id, { msg: payload });
   chatMerge(room, [tmp]);
   chatRenderConv(true);
@@ -102,10 +102,10 @@ function chatXPollSheet() {
 function chatXVoteMap(pollId) {
   const S = chatS, out = {};
   chatRoomState(S.room).msgs.forEach(m => {
-    if (m.geloescht) return;
+    if (m.deleted) return;
     const pl = S.plain.get(m.id), v = pl && pl.msg && pl.msg.v;
     if (!v || v.p !== pollId || !Array.isArray(v.s)) return;
-    if (!out[m.von] || out[m.von].t <= m.zeit) out[m.von] = { t: m.zeit, s: v.s.map(String) };
+    if (!out[m.sender] || out[m.sender].t <= m.time) out[m.sender] = { t: m.time, s: v.s.map(String) };
   });
   return out;
 }
@@ -129,7 +129,7 @@ function chatXBoardGone(id, m) {
   if (S.boardSeen.has(id)) return true;
   if (!S.boardWait.has(id)) S.boardWait.set(id, Date.now());
   const first = S.boardWait.get(id), pulled = S.boardPullAt || 0;
-  const old = m && Number(m.zeit) > 0 && Date.now() - Number(m.zeit) > CHATX.BOARD_OLD_MS;
+  const old = m && Number(m.time) > 0 && Date.now() - Number(m.time) > CHATX.BOARD_OLD_MS;
   if (pulled && (old ? pulled >= first : pulled - first >= CHATX.BOARD_GRACE_MS)) return true;
   S.boardPending = true;
   return false;
@@ -145,13 +145,13 @@ function chatXBoardSeen(id) {
 // true if the open chat holds a poll that is also on the pin board or a reference to a pin board note
 function chatXHasBoardPoll(room) {
   const S = chatS;
-  return chatRoomState(room).msgs.some(m => !m.geloescht && !!chatXBoardNoteOf(S.plain.get(m.id)));
+  return chatRoomState(room).msgs.some(m => !m.deleted && !!chatXBoardNoteOf(S.plain.get(m.id)));
 }
 // the votes (and the existence) of all pin board notes of the open chat as one string (to notice a change)
 function chatXBoardSig(room) {
   const S = chatS; let out = '';
   chatRoomState(room).msgs.forEach(m => {
-    if (m.geloescht) return;
+    if (m.deleted) return;
     const pn = chatXBoardNoteOf(S.plain.get(m.id));
     if (!pn) return;
     try { const n = pinboard.find(x => x && x.id === pn); out += pn + ':' + JSON.stringify(n ? [n.votes || {}, !!n.closed] : null) + ';'; } catch (e) { /* ignore */ }
@@ -214,7 +214,7 @@ function chatXPollBubble(p, m) {
 // its functions loaded. Without it the poll stays a plain chat poll.
 function chatBoardOn() {
   try {
-    return !!(window.pinnAddon && window.pinnAddon.isOn('pinnwand')) && typeof pwCreatePoll === 'function' && typeof pwVote === 'function' && isViewAllowed('pinnwand');
+    return !!(window.pinnAddon && window.pinnAddon.isOn('board')) && typeof pwCreatePoll === 'function' && typeof pwVote === 'function' && isViewAllowed('board');
   } catch (e) { return false; }
 }
 function pinboardLoadedOk() {
@@ -227,7 +227,7 @@ function chatXVote(m, p, optId, current) {
   let next;
   if (p.mu) next = current.indexOf(optId) >= 0 ? current.filter(x => x !== optId) : current.concat([optId]);
   else next = current.length === 1 && current[0] === optId ? [] : [optId];
-  chatXSendPayload({ x: '', v: { p: m.id, s: next } }, { leise: true });
+  chatXSendPayload({ x: '', v: { p: m.id, s: next } }, { silent: true });
 }
 
 /* ---------------------------------------------------------------- locations */
@@ -256,7 +256,7 @@ function chatXStaticMap(la, lo, z) {
       const img = document.createElement('img'); img.alt = ''; img.draggable = false; img.className = 'chat-map-tile';
       img.style.transform = 'translate(' + Math.round(tx * TS - left) + 'px,' + Math.round(ty * TS - top) + 'px)';
       img.onerror = () => { if (!img.dataset.fb) { img.dataset.fb = '1'; img.src = 'https://tile.openstreetmap.org/' + z + '/' + wx + '/' + ty + '.png'; } };
-      img.src = '/api/pinn/ortung/kachel/' + z + '/' + wx + '/' + ty;
+      img.src = '/api/pinn/map/tile/' + z + '/' + wx + '/' + ty;
       stage.appendChild(img);
     }
   }
@@ -322,7 +322,7 @@ function chatXLocOpen(l) {
   if (!ok) stage.appendChild(chatXStaticMap(la, lo, CHATX.MAP_Z));
   const bar = chatEl('div', 'chat-viewer-bar'); v.appendChild(bar);
   const act = (label, fn) => { const b = chatEl('button', 'chat-viewer-act', label); b.type = 'button'; b.onclick = fn; bar.appendChild(b); };
-  let famOk = false; try { famOk = typeof famShowPoint === 'function' && typeof famOrtungAllowed === 'function' && famOrtungAllowed() && isViewAllowed('familie'); } catch (e) { famOk = false; }
+  let famOk = false; try { famOk = typeof famShowPoint === 'function' && typeof famLocationAllowed === 'function' && famLocationAllowed() && isViewAllowed('family'); } catch (e) { famOk = false; }
   if (famOk) act('🛰️ ' + tk('chat.loc.onMap'), () => { v.remove(); famShowPoint(la, lo, l.n ? String(l.n) : tk('chat.loc.label')); });
   act('↗ ' + tk('chat.loc.openMaps'), () => { const a = document.createElement('a'); a.href = chatXMapsUrl(la, lo, l.n); a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); });
   act('⧉ ' + tk('chat.loc.copy'), async () => { try { await navigator.clipboard.writeText(la + ', ' + lo); chatToast(tk('chat.loc.copied')); } catch (e) { /* clipboard blocked */ } });
@@ -386,7 +386,7 @@ async function chatXSearchRun(text, countEl) {
   }
   const hits = [];
   for (const m of rs.msgs) {
-    if (m.leise || m.geloescht || m.pending) continue;
+    if (m.silent || m.deleted || m.pending) continue;
     const p = await chatPlain(m);
     if (p.msg && chatXSearchText(p.msg).indexOf(q) >= 0) hits.push(m.id);
   }
@@ -446,7 +446,7 @@ function chatXModeUi(card) {
     const wantPlain = !cb.checked;
     if (!confirm(wantPlain ? tk('chat.mode.offConfirm') : tk('chat.mode.onConfirm'))) { cb.checked = !cb.checked; return; }
     try {
-      await chatPost('modus', { klartext: wantPlain });
+      await chatPost('mode', { plain: wantPlain });
       chatCloseSheet();
       await chatLoadRoster();
       chatRender();
@@ -457,10 +457,10 @@ function chatXModeUi(card) {
 /* ---------------------------------------------------------------- dissolve a group */
 async function chatXDissolve(g) {
   const S = chatS;
-  try { await chatPost('gruppe-aufloesen', { id: g.id }); } catch (e) { chatToast(tk('chat.error.send')); return; }
+  try { await chatPost('group-dissolve', { id: g.id }); } catch (e) { chatToast(tk('chat.error.send')); return; }
   S.groups = S.groups.filter(x => x.id !== g.id);
-  if (typeof chatPicCache !== 'undefined') chatPicCache.delete(g.raum);
-  if (S.room === g.raum) { S.room = ''; S.reply = null; S.ref = null; }
+  if (typeof chatPicCache !== 'undefined') chatPicCache.delete(g.room);
+  if (S.room === g.room) { S.room = ''; S.reply = null; S.ref = null; }
   chatCloseSheet();
   chatRender();
   chatLoadOverview();

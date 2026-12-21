@@ -1,7 +1,7 @@
 /* pinn. add-on "Baby" – shortcuts with a small quick window per area (js/sleep-quick.js, add-on 1.0.2)
    Loaded by js/sleep.js together with the other module files. One shortcut per area (sleep, feeding, diaper, growth, tummy time,
    temperature, note); each one is offered only while at least one child has that area switched on (Settings of the child).
-   The quick window (sheet of pinn.'s shortcut tile, js/kurzfenster.js) shows the state of the chosen child and the main actions:
+   The quick window (sheet of pinn.'s shortcut tile, js/quickwindows.js) shows the state of the chosen child and the main actions:
    start/stop sleep and timers, a diaper with one tap, and the forms of the add-on for everything with details.
    Classic script: all top-level names share one global scope with the app (prefix slq…). Every text comes from slT() and is escaped. */
 
@@ -49,7 +49,7 @@ function slqCurrent(tab) {
 }
 function slqRedraw() {
   try { if (typeof kzSheetApp !== 'undefined' && String(kzSheetApp).indexOf(SL_ADDON + '.') === 0) kzSheetRender(); } catch (e) { /* window closed */ }
-  try { if (typeof renderShortcutsTile === 'function' && currentView === 'uebersicht') renderShortcutsTile(); } catch (e) { /* tile not built */ }
+  try { if (typeof renderShortcutsTile === 'function' && currentView === 'overview') renderShortcutsTile(); } catch (e) { /* tile not built */ }
 }
 function slqAgo(d) { return slDur((Date.now() - slDate(d)) / SL_MIN); }
 

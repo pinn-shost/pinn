@@ -15,7 +15,7 @@
 
 onBootstrap((e) => {
     e.next();
-    // let the app set up its own database first (it knows the collection "familien")
+    // let the app set up its own database first (it knows the collection "families")
     try { require(`${__hooks}/pinn-schema.js`).ensureCurrent(); } catch (err) { console.log("[Sleep] App schema check failed: " + err.message); }
     try { require(`${__hooks}/pinn-sleep.js`).ensureSchema(); } catch (err) { console.log("[Sleep] Set-up failed: " + err.message); }
 });

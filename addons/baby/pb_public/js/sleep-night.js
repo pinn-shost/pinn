@@ -5,7 +5,7 @@
    the warning threshold of the child is passed) and large buttons for feeding (breast left / right, bottle), pumping, diapers and sleep.
    It stays open until it is closed by hand (a tablet in the bedroom) and keeps the screen on (Wake Lock where the browser allows it).
    It opens instead of the kids' page when a family member that is linked to a baby is tapped (core services "kidpage.*" in
-   js/kinderdaten.js, offered through the registration of the add-on in js/sleep.js: window.SL_NIGHT). Own data: none (only
+   js/kidsdata.js, offered through the registration of the add-on in js/sleep.js: window.SL_NIGHT). Own data: none (only
    localStorage "pinn.sleep.night.*" for brightness and "screen on"). Texts: key based (night.*), like the rest of the add-on. */
 (function slNightMain() {
 'use strict';
@@ -185,7 +185,7 @@ const ACT = {
     }
     const k = kid();
     const id = slId();
-    slDo(SL_LOGS, 'create', id, { familie: slFam(), child: kzKidId, start: slIso(now), end: '', kind: k ? slAutoKind(k, now) : 'nap', note: '', by: slMe().id || '' });
+    slDo(SL_LOGS, 'create', id, { family: slFam(), child: kzKidId, start: slIso(now), end: '', kind: k ? slAutoKind(k, now) : 'nap', note: '', by: slMe().id || '' });
     toast(T('saved'), () => slDo(SL_LOGS, 'delete', id));
   },
 };

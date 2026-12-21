@@ -217,7 +217,7 @@ function slOpenDoctor(id) {
     const data = { name: name, kind: $('#slDKind').value, phone: $('#slDPhone').value.trim().slice(0, 40), address: $('#slDAddr').value.trim().slice(0, 160) };
     const note = $('#slDNote').value.trim().slice(0, 500);
     if (e) slDo(SL_ENTRIES, 'update', e.id, { data: data, note: note });
-    else { const now = slIso(new Date()); slDo(SL_ENTRIES, 'create', slId(), { familie: slFam(), child: kid.id, type: 'doctor', start: now, end: now, data: data, note: note, photo: '', by: slMe().id || '' }); }
+    else { const now = slIso(new Date()); slDo(SL_ENTRIES, 'create', slId(), { family: slFam(), child: kid.id, type: 'doctor', start: now, end: now, data: data, note: note, photo: '', by: slMe().id || '' }); }
     slCloseModal('slEntryModal');
     renderSleep();
   };
@@ -293,7 +293,7 @@ function slOpenAppt(id) {
     if (e) { slDo(SL_ENTRIES, 'update', e.id, rec); entry = slEntries.find(x => x.id === e.id); }
     else {
       const nid = slId();
-      slDo(SL_ENTRIES, 'create', nid, Object.assign({ familie: slFam(), child: kid.id, type: 'appt', photo: '', by: slMe().id || '' }, rec));
+      slDo(SL_ENTRIES, 'create', nid, Object.assign({ family: slFam(), child: kid.id, type: 'appt', photo: '', by: slMe().id || '' }, rec));
       entry = slEntries.find(x => x.id === nid);
     }
     if (entry) {

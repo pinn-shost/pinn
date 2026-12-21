@@ -102,8 +102,8 @@ function recipients(kid, flag, exceptUser) {
     config(kid).subs.forEach(s => {
         if (!s || !s.u || !s[flag] || s.u === exceptUser) return;
         let user = null;
-        try { user = $app.findRecordById("benutzer", String(s.u)); } catch (e) { user = null; }
-        if (!user || user.getString("familie") !== kid.getString("familie")) return;
+        try { user = $app.findRecordById("profiles", String(s.u)); } catch (e) { user = null; }
+        if (!user || user.getString("family") !== kid.getString("family")) return;
         out.push({ u: String(s.u), l: String(s.l || "en") });
     });
     return out;
@@ -117,7 +117,7 @@ function send(people, build) {
 }
 function authorName(by) {
     if (!by) return "";
-    try { return $app.findRecordById("benutzer", String(by)).getString("username") || ""; } catch (e) { return ""; }
+    try { return $app.findRecordById("profiles", String(by)).getString("username") || ""; } catch (e) { return ""; }
 }
 function kidOf(rec) {
     try { return $app.findRecordById(KIDS, rec.getString("child")); } catch (e) { return null; }
@@ -149,7 +149,7 @@ function onEntry(rec) {
     const type = rec.getString("type");
     return send(people, (lang) => {
         const what = whatText(rec, tx(lang));
-        return { titel: (ICON[type] || "👶") + " " + (kid.getString("name") || "?"), text: who ? who + ": " + what : what,
+        return { title: (ICON[type] || "👶") + " " + (kid.getString("name") || "?"), text: who ? who + ": " + what : what,
             url: "/?pinnsleep=" + kid.id, tag: "sleep-log-" + kid.id };
     });
 }
@@ -167,7 +167,7 @@ function onSleep(rec, started) {
         const t = tx(lang);
         const night = rec.getString("kind") === "night";
         const name = kid.getString("name") || "?";
-        return { titel: (started ? (night ? "🌙" : "😴") : "☀️") + " " + name, text: fill(started ? t.asleep : t.awake, { name: name }) + (started ? " (" + (night ? t.night : t.nap) + ")" : ""),
+        return { title: (started ? (night ? "🌙" : "😴") : "☀️") + " " + name, text: fill(started ? t.asleep : t.awake, { name: name }) + (started ? " (" + (night ? t.night : t.nap) + ")" : ""),
             url: "/?pinnsleep=" + kid.id, tag: "sleep-log-" + kid.id };
     });
 }
@@ -205,8 +205,8 @@ function runWarnings(nowMs) {
                 sent += send(recipients(kid, "warn", ""), (lang) => {
                     const t = tx(lang);
                     const v = { name: kid.getString("name") || "?", t: dur(t, now - at) };
-                    return type === "feed" ? { titel: fill(t.wfT, v), text: fill(t.wfX, v), url: "/?pinnsleep=" + kid.id + "&pinntab=feed", tag: "sleep-warn-feed-" + kid.id }
-                        : { titel: fill(t.wdT, v), text: fill(t.wdX, v), url: "/?pinnsleep=" + kid.id + "&pinntab=diaper", tag: "sleep-warn-diaper-" + kid.id };
+                    return type === "feed" ? { title: fill(t.wfT, v), text: fill(t.wfX, v), url: "/?pinnsleep=" + kid.id + "&pinntab=feed", tag: "sleep-warn-feed-" + kid.id }
+                        : { title: fill(t.wdT, v), text: fill(t.wdX, v), url: "/?pinnsleep=" + kid.id + "&pinntab=diaper", tag: "sleep-warn-diaper-" + kid.id };
                 });
             });
             if (changed) { kid.set("warn_sent", marks); $app.save(kid); }
