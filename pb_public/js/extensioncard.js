@@ -40,6 +40,8 @@ function paCardDate(iso) {
 
 // Shows or hides the card (renderSettings) and loads it once it is opened
 function paRenderCard() {
+  // the own cards of the add-ons are for every member with settings, not only for admins (2.0.3)
+  try { paRenderSettingsCards(); } catch (e) { /* add-ons not ready */ }
   const det = document.getElementById('settingsAddonsAccordion');
   if (!det) return;
   let admin = false;
@@ -53,7 +55,6 @@ function paRenderCard() {
     det.addEventListener('change', paCardChange);
   }
   if (det.open) paCardLoad(false);
-  try { paRenderSettingsCards(); } catch (e) { /* add-ons not ready */ }
 }
 async function paCardLoad(check) {
   const el = paCardEl();
@@ -94,7 +95,9 @@ function paCardRow(x) {
   if (x.tooOld) html += '<p class="pa-note pa-warn">' + escapeHtml(tk('addon.coreTooOld', { v: x.minCore })) + '</p>';
   if (x.old) html += '<p class="pa-note pa-warn">' + escapeHtml(tk(x.private ? 'addon.oldLocal' : 'addon.old')) + '</p>';
   // since 2.0.2: made for a version of pinn. before 2.0 (public ones are replaced by their English version automatically)
-  if (x.notAdapted && !x.old) html += '<p class="pa-note pa-warn">' + escapeHtml(tk(x.private ? 'addon.notAdaptedLocal' : 'addon.notAdapted')) + '</p>';
+  // a private add-on: its developer finds what became what in the migration table (2.0.3)
+  if (x.notAdapted && !x.old) html += '<p class="pa-note pa-warn">' + escapeHtml(tk(x.private ? 'addon.notAdaptedLocal' : 'addon.notAdapted'))
+    + (x.private ? ' <a href="' + escapeHtml(PINN_GITHUB.repo) + '/blob/main/MIGRATION-2.0.md" target="_blank" rel="noopener">MIGRATION-2.0.md</a>' : '') + '</p>';
   if (on && !x.private) {
     html += '<label class="pa-check"><input type="checkbox" data-pa-auto="' + escapeHtml(x.id) + '"' + (x.auto ? ' checked' : '') + (paCard.allowed ? '' : ' disabled') + '><span>' + escapeHtml(tk('addon.auto')) + '</span></label>';
     if (x.new) html += '<button type="button" class="pa-btn primary" data-pa-act="update" data-id="' + escapeHtml(x.id) + '"' + (paCard.allowed && !busy ? '' : ' disabled') + '>' + escapeHtml(tk('addon.updateNow', { v: x.new })) + '</button>';

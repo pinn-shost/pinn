@@ -199,8 +199,17 @@
     return {
       tempUnit: tUnit, lenUnit: lUnit, massUnit: mUnit,
       row: row, locale: loc, currency: cur, group: g, decimal: d, override: over, digits: nk, symbol: sym, before: front,
-      notruf: { polizei: row[3], rettung: row[4], feuer: row[5], allgemein: row[6] || '' },
+      emergency: emergencyOf(row),
     };
+  }
+  // Emergency numbers of a country row (English keys since 2.0.3; the former keys polizei/rettung/feuer/allgemein stay readable as
+  // hidden getters for add-ons not adapted to 2.0)
+  function emergencyOf(row) {
+    var o = { police: row[3], rescue: row[4], fire: row[5], general: row[6] || '' };
+    [['polizei', 'police'], ['rettung', 'rescue'], ['feuer', 'fire'], ['allgemein', 'general']].forEach(function (p) {
+      Object.defineProperty(o, p[0], { get: function () { return o[p[1]]; }, enumerable: false });
+    });
+    return o;
   }
   function sameSet(a, b) { return a.country === b.country && a.currency === b.currency && a.numbers === b.numbers && a.temperature === b.temperature && a.length === b.length && a.mass === b.mass; }
 
@@ -289,7 +298,7 @@
     return {
       country: x.row[0], currency: set.currency, numbers: set.numbers, temperature: set.temperature, tempUnit: x.tempUnit, length: set.length, lengthUnit: x.lenUnit, mass: set.mass, massUnit: x.massUnit,
       moneySymbol: x.symbol, moneyBefore: x.before, moneyDecimal: x.decimal, moneyGroup: x.group, moneyDigits: x.digits,
-      emergencyPolice: x.notruf.polizei, emergencyRescue: x.notruf.rettung, emergencyFire: x.notruf.feuer,
+      emergencyPolice: x.emergency.police, emergencyRescue: x.emergency.rescue, emergencyFire: x.emergency.fire,
     };
   }
 
@@ -298,7 +307,8 @@
     // country code ("land" = former name, still read by add-ons not adapted to 2.0; country() looks up a country row)
     countryCode: C.row[0], land: C.row[0], currency: C.currency, locale: C.locale,
     decimal: C.decimal, group: C.group, symbol: C.symbol, symbolBefore: C.before, digits: C.digits,
-    notruf: C.notruf,
+    // emergency numbers { police, rescue, fire, general } ("notruf" = former name with the former keys, add-ons not adapted to 2.0)
+    emergency: C.emergency, notruf: C.emergency,
     // Temperature unit shown in the app: 'C' or 'F' (pinn. always calculates in °C internally)
     tempUnit: C.tempUnit, FAHRENHEIT: FAHRENHEIT,
     // Length system shown in the app: 'metric' or 'imperial' (pinn. always stores and calculates metric)
@@ -330,7 +340,7 @@
       var x = compute(cleanSettings(set));
       var mnf = currencyNF(x.locale, x.currency);
       var money = partsOf(mnf, 1234.56).map(function (p) { return p.type === 'decimal' ? x.decimal : p.type === 'group' ? x.group : p.value; }).join('');
-      return { money: money, notruf: x.notruf, currency: x.currency, row: x.row, tempUnit: x.tempUnit };
+      return { money: money, emergency: x.emergency, currency: x.currency, row: x.row, tempUnit: x.tempUnit };
     },
     numSample: function (country) {
       var row = findCountry(country) || C.row;

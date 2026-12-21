@@ -91,16 +91,16 @@ function renderRegionPreview() {
   const box = document.getElementById('regionPreview');
   if (!R || !box || !regionPending) return;
   const pv = R.preview(regionPending);
-  const n = pv.notruf;
+  const n = pv.emergency;
   const call = (ic, label, nr) => `<span class="rp-call"><span>${ic}</span>${escapeHtml(tk(label))} <b>${escapeHtml(nr)}</b></span>`;
   const calls = [];
-  if (n.polizei === n.rettung && n.rettung === n.feuer) calls.push(call('🆘', 'emergency.call', n.polizei));
+  if (n.police === n.rescue && n.rescue === n.fire) calls.push(call('🆘', 'emergency.call', n.police));
   else {
-    calls.push(call('🚓', 'emergency.police', n.polizei));
-    if (n.rettung === n.feuer) calls.push(call('🚑', 'emergency.ambulanceFire', n.rettung));
-    else { calls.push(call('🚑', 'emergency.ambulance', n.rettung)); calls.push(call('🚒', 'emergency.fire', n.feuer)); }
+    calls.push(call('🚓', 'emergency.police', n.police));
+    if (n.rescue === n.fire) calls.push(call('🚑', 'emergency.ambulanceFire', n.rescue));
+    else { calls.push(call('🚑', 'emergency.ambulance', n.rescue)); calls.push(call('🚒', 'emergency.fire', n.fire)); }
   }
-  if (n.allgemein && ![n.polizei, n.rettung, n.feuer].includes(n.allgemein)) calls.push(call('🆘', 'emergency.general', n.allgemein));
+  if (n.general && ![n.police, n.rescue, n.fire].includes(n.general)) calls.push(call('🆘', 'emergency.general', n.general));
   box.innerHTML = `
     <div class="rp-k">${escapeHtml(tk('settings.region.example'))}</div>
     <div class="rp-money">${escapeHtml(pv.money)} · 🌡️ ${escapeHtml(String(R.temp(21, pv.tempUnit)) + (pv.tempUnit === 'F' ? ' °F' : ' °C'))}</div>

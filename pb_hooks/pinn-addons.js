@@ -77,7 +77,7 @@ const LANGS = ["de", "en", "fr", "es", "it", "pt", "zh", "ja", "ko", "ru", "nl",
 const CARVED = [
     { id: "board", former: "pinnwand", since: "1.172.0", files: ["pb_public/js/pinnwand.js", "pb_public/css/pinnwand.css", "pb_hooks/pinnwand.pb.js", "pb_hooks/pinn-pinnwand.js"],
         collections: ["board_images", "pinnwand_bilder"] },
-    { id: "chat", since: "1.172.0", minVersion: "1.0.1", files: ["pb_public/js/chat.js", "pb_public/js/chatmedien.js", "pb_public/js/chatstimme.js", "pb_public/js/chatextras.js",
+    { id: "chat", since: "1.172.0", minVersion: "2.0.0", files: ["pb_public/js/chat.js", "pb_public/js/chatmedien.js", "pb_public/js/chatstimme.js", "pb_public/js/chatextras.js",
         "pb_public/js/chatgruppen.js", "pb_public/css/chat.css", "pb_hooks/chat.pb.js", "pb_hooks/pinn-chat.js"], collections: [] },
     { id: "review", former: "rueckblick", since: "1.172.0", files: [], collections: [] },
     { id: "voice", former: "sprache", since: "1.172.0", files: ["pb_public/js/sprachsteuerung.js", "pb_hooks/sprache.pb.js", "pb_hooks/pinn-sprache.js"],
@@ -101,7 +101,7 @@ const CARVED = [
         collections: [] },
     // since 1.178.0: Health (the health page per person, its shortcuts and push reminders, collection "health" – until 2.0.2
     // "gesundheit"; the emergency pass, the emergency numbers and the push texts stay in pinn.)
-    { id: "health", former: "gesundheit", since: "1.178.0", minVersion: "1.0.1", files: ["pb_public/js/gesundheit.js", "pb_public/css/gesundheit.css", "pb_hooks/gesundheit.pb.js",
+    { id: "health", former: "gesundheit", since: "1.178.0", minVersion: "2.0.0", files: ["pb_public/js/gesundheit.js", "pb_public/css/gesundheit.css", "pb_hooks/gesundheit.pb.js",
         "pb_hooks/pinn-gesundheit.js"], collections: ["health", "gesundheit"] },
     // since 1.179.0: Home (the page "Home" with homes, defects, costs, meters, maintenance and garden; the data stays in the finance and
     // family data of pinn., home address, weather and the smart home connection stay in the core)
@@ -1005,6 +1005,7 @@ function restorePrevious(id) {
 // Collections of the former version (manifest former.collections): renamed with their fields, rules and indexes, in one transaction.
 // Repeatable: a collection is renamed while the former one exists; an EMPTY collection with the new name (created by a hook in the
 // meantime) is removed first; when both hold data nothing is changed. Returns true when something was renamed.
+// An entry that keeps the name of the collection ([name, name, { former field: new field }], since 2.0.3) only renames its fields.
 function renameRuleFields(expr, fields, from, to) {
     if (!expr) return expr;
     let out = "", i = 0;
@@ -1050,6 +1051,12 @@ function renameIndexSql(sql, fields, from, to, ids) {
     if (!on) return text;
     let head = on[1].replace(new RegExp("\\bidx_" + from + "_", "g"), "idx_" + to + "_");
     if (ids && ids.from && ids.to && ids.from !== ids.to) head = head.replace(new RegExp("\\bidx_" + ids.from + "_", "g"), "idx_" + ids.to + "_");
+    // field names inside the index name follow as well (since 2.0.3): "idx_chat_keys_benutzer" -> "idx_chat_keys_profile"
+    head = head.replace(/(`?\bidx_[A-Za-z0-9_]+)/, (name) => {
+        let n = name;
+        Object.keys(fields).sort((x, y) => y.length - x.length).forEach(f => { n = n.replace(new RegExp("_" + f + "(?=_|`|$)", "g"), "_" + fields[f]); });
+        return n;
+    });
     const cols = on[4].replace(/`?\b([A-Za-z_][A-Za-z0-9_]*)\b`?/g, (all, name) => {
         if (!Object.prototype.hasOwnProperty.call(fields, name)) return all;
         return all.charAt(0) === "`" ? "`" + fields[name] + "`" : fields[name];
@@ -1062,14 +1069,16 @@ function adoptFormerData(id, man) {
     man = man || readManifest(id);
     const list = (man && man.former && man.former.collections) || [];
     if (!list.length) return false;
-    const todo = list.filter(c => findCol(c[0]) || (findCol(c[1]) && Object.keys(c[2] || {}).some(f => fieldIn(findCol(c[1]), f) && !fieldIn(findCol(c[1]), c[2][f]))));
+    // a collection that keeps its name ([name, name, { fields }], since 2.0.3) only counts while one of its fields has the former name
+    const fieldsDue = c => !!findCol(c[1]) && Object.keys(c[2] || {}).some(f => fieldIn(findCol(c[1]), f) && !fieldIn(findCol(c[1]), c[2][f]));
+    const todo = list.filter(c => c[0] === c[1] ? fieldsDue(c) : (findCol(c[0]) || fieldsDue(c)));
     if (!todo.length) return false;
     const done = [];
     $app.runInTransaction(tx => {
         const find = n => { try { return tx.findCollectionByNameOrId(n); } catch (e) { return null; } };
         todo.forEach(([from, to, fields]) => {
             let col = find(from);
-            const target = find(to);
+            const target = from === to ? null : find(to);
             if (col && target) {
                 let n = -1;
                 try { n = tx.countRecords(to); } catch (e) { n = -1; }
@@ -1090,10 +1099,10 @@ function adoptFormerData(id, man) {
             const idx = Array.isArray(col.indexes) ? col.indexes : [];
             col.indexes = idx.map(x => renameIndexSql(x, fields || {}, from, to, { from: (man.former && man.former.id) || "", to: id }));
             tx.save(col);
-            done.push(from + " → " + to);
+            done.push(from === to ? from + " (fields)" : from + " → " + to);
         });
     });
-    if (done.length) console.log("[Add-ons] \"" + id + "\": collections renamed: " + done.join(", "));
+    if (done.length) console.log("[Add-ons] \"" + id + "\": data adopted: " + done.join(", "));
     return done.length > 0;
 }
 function fieldIn(col, name) { try { return !!(col && col.fields && col.fields.getByName(name)); } catch (e) { return false; } }
@@ -1486,6 +1495,20 @@ function cron() {
         if (Date.now() - last < 10 * 60000) return;
         storeSet(key, Date.now());
         try { if (replaceFormer(k)) n++; } catch (e) { console.log("[Add-ons] \"" + f + "\" could not be replaced by \"" + k.id + "\" yet: " + e.message); }
+    });
+    // add-ons made for a pinn. before 2.0 (minCore below 2.0.0) whose version in the catalogue is adapted (since 2.0.3): their hooks do not
+    // work with pinn. 2.0 (former collections, fields and roles), so they are updated whether automatic updates are on or not – at most
+    // every 10 minutes per add-on; not private ones (source "local") and not while switched off
+    ((cat0 && cat0.list) || []).forEach(k => {
+        const a = st.addons[k.id];
+        const m = readManifest(k.id);
+        if (!a || !m || a.on === false || a.source === "local" || m.private || pending.indexOf(k.id) >= 0) return;
+        if (adapted(m) || !k.minCore || cmp(k.minCore, "2.0.0") < 0 || !(cmp(k.version, m.version) > 0)) return;
+        const key = "pinnAddonTry:" + k.id;
+        const last = Number(storeGet(key)) || 0;
+        if (Date.now() - last < 10 * 60000) return;
+        storeSet(key, Date.now());
+        try { install(k.id, { auto: true }); n++; } catch (e) { console.log("[Add-ons] \"" + k.id + "\" " + m.version + " is not adapted to pinn. 2.0, update failed: " + e.message); }
     });
     // add-ons that this core needs in a newer version (minVersion in CARVED)
     CARVED.forEach(c => {

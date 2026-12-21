@@ -467,23 +467,24 @@ function famCallBtn(phone) {
   return phone ? `<a class="fz-mini-btn primary" href="${famAttr(famTel(phone))}">${tk('family.call')}</a>` : '';
 }
 // Emergency numbers of the selected country (Settings → Language & region)
+// { police, rescue, fire, general } (English keys since 2.0.3; PINN_REGION keeps the former keys polizei/rettung/feuer/allgemein readable)
 function regionEmergencyCall() {
-  return (window.PINN_REGION && PINN_REGION.notruf) || { polizei: '110', rettung: '112', feuer: '112', allgemein: '112' };
+  return (window.PINN_REGION && PINN_REGION.emergency) || { police: '110', rescue: '112', fire: '112', general: '112' };
 }
 // Emergency buttons for the SOS popup: police and ambulance/fire brigade – or one number for everything (e.g. 911)
 function sosEmergencyCalls(policeLabel) {
   const n = regionEmergencyCall();
   const btn = (cls, ic, nr, label) => `<a class="sos-call ${cls}" href="tel:${escapeHtml(nr)}"><span class="ic">${ic}</span><b>${escapeHtml(nr)}</b><span>${escapeHtml(label)}</span></a>`;
-  if (n.polizei === n.rettung && n.rettung === n.feuer) return [btn('rescue', '🆘', n.polizei, tk('emergency.call'))];
-  const out = [btn('police', '🚓', n.polizei, policeLabel || tk('emergency.police'))];
-  if (n.rettung === n.feuer) out.push(btn('rescue', '🚑', n.rettung, tk('emergency.ambulanceFire')));
-  else { out.push(btn('rescue', '🚑', n.rettung, tk('emergency.ambulance'))); out.push(btn('fire', '🚒', n.feuer, tk('emergency.fire'))); }
+  if (n.police === n.rescue && n.rescue === n.fire) return [btn('rescue', '🆘', n.police, tk('emergency.call'))];
+  const out = [btn('police', '🚓', n.police, policeLabel || tk('emergency.police'))];
+  if (n.rescue === n.fire) out.push(btn('rescue', '🚑', n.rescue, tk('emergency.ambulanceFire')));
+  else { out.push(btn('rescue', '🚑', n.rescue, tk('emergency.ambulance'))); out.push(btn('fire', '🚒', n.fire, tk('emergency.fire'))); }
   return out;
 }
 // "110/112" or "911" – for hint texts
 function regionEmergencyCallText() {
   const n = regionEmergencyCall();
-  const nrs = [n.polizei, n.rettung, n.feuer].filter((x, i, a) => x && a.indexOf(x) === i);
+  const nrs = [n.police, n.rescue, n.fire].filter((x, i, a) => x && a.indexOf(x) === i);
   return nrs.join('/') || '112';
 }
 function famDetailHtml(m) {
@@ -496,8 +497,8 @@ function famDetailHtml(m) {
   const contacts = (Array.isArray(p.contacts) ? p.contacts : []).filter(x => x && (x.name || x.phone));
   const hasAny = Object.keys(p).some(k => !['updated', 'updatedBy'].includes(k) && (Array.isArray(p[k]) ? p[k].some(x => x && Object.values(x).some(Boolean)) : String(p[k] || '').trim()));
   const editBtn = famCanEdit() ? `<button type="button" class="fz-act-btn" data-famact="edit"><span class="fz-ti">✏️</span>${tk('common.edit')}</button>` : '';
-  const rescue = regionEmergencyCall().rettung;
-  const sos = `<a class="fz-act-btn fam-sos" href="tel:${escapeHtml(rescue)}"><span class="fz-ti">🚑</span>${tk('family.call2', { rettung: escapeHtml(rescue) })}</a>`;
+  const rescue = regionEmergencyCall().rescue;
+  const sos = `<a class="fz-act-btn fam-sos" href="tel:${escapeHtml(rescue)}"><span class="fz-ti">🚑</span>${tk('family.call2', { number: escapeHtml(rescue) })}</a>`;
   const vet = pet && p.vetPhone ? `<a class="fz-act-btn" href="${famAttr(famTel(p.vetPhone))}"><span class="fz-ti">🐾</span>${tk('family.vet')}</a>` : '';
   const doc = !pet && p.doctorPhone ? `<a class="fz-act-btn" href="${famAttr(famTel(p.doctorPhone))}"><span class="fz-ti">🩺</span>${tk('family.doctor')}</a>` : '';
 
@@ -765,7 +766,7 @@ async function famSosSend() {
   famSosPaint();
   if (failed) {
     hwSosVibrate([400, 120, 400]);
-    const pol = regionEmergencyCall().polizei;
+    const pol = regionEmergencyCall().police;
     if (confirm(failed + '\n\n' + tk('sos.callPoliceNow', { number: pol }))) location.href = 'tel:' + pol;
     return;
   }
@@ -1225,8 +1226,8 @@ function famHealthOn() { return paHas('family.pane.health'); }
 // Tab "Emergency" without the add-on "Health": emergency numbers, every person with their emergency pass, the pets' emergency passes
 function famEmergencyPaneHtml() {
   const n = regionEmergencyCall();
-  const calls = [`<a class="fz-act-btn fam-sos" href="tel:${escapeHtml(n.rettung)}"><span class="fz-ti">🚑</span>${tk('family.call2', { rettung: escapeHtml(n.rettung) })}</a>`];
-  if (n.polizei && n.polizei !== n.rettung) calls.push(`<a class="fz-act-btn" href="tel:${escapeHtml(n.polizei)}"><span class="fz-ti">🚓</span>${tk('family.call3', { polizei: escapeHtml(n.polizei) })}</a>`);
+  const calls = [`<a class="fz-act-btn fam-sos" href="tel:${escapeHtml(n.rescue)}"><span class="fz-ti">🚑</span>${tk('family.call2', { number: escapeHtml(n.rescue) })}</a>`];
+  if (n.police && n.police !== n.rescue) calls.push(`<a class="fz-act-btn" href="tel:${escapeHtml(n.police)}"><span class="fz-ti">🚓</span>${tk('family.call3', { number: escapeHtml(n.police) })}</a>`);
   const rows = members.filter(m => !famIsPet(m)).map(m => {
     const filled = famPassFilled(famPass(m.id));
     return `<button type="button" class="fam-pass-row" data-fampass="${famAttr(m.id)}" style="--fam:${famAttr(famColor(m))}">

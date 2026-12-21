@@ -80,8 +80,8 @@
       'einkauf': 'shopping', 'belohnung': 'reward', 'vertrag': 'contract', 'dokument': 'document', 'ausgleich': 'settlement',
       'kasse': 'fund', 'geburtstag': 'birthday', 'ausblick-woche': 'outlook-week', 'ausblick-monat': 'outlook-month',
       'ausblick': 'outlook', 'ausblick-jahr': 'outlook-year', 'vorrat': 'pantry', 'vorrat-ablauf': 'pantry-expiry', 'packliste': 'packing-list', 'sicherheit': 'security',
-      // add-ons (stage G, 2.0.2)
-      'abstimmung': 'poll', 'ausleihe': 'loan' },
+      // add-ons (stage G, 2.0.2; health 2.0.3)
+      'abstimmung': 'poll', 'ausleihe': 'loan', 'gesundheit': 'health' },
     // app links "/?<parameter>=<value>": parameters of the core (add-ons keep theirs until they are adapted)
     linkParam: { 'aufgabe': 'task', 'termin': 'event', 'familie': 'family', 'ausblick': 'outlook', 'wobistdu': 'whereAreYou',
       'seite': 'page', 'kasse': 'fund', 'heimweg': 'wayHome', 'liste': 'list', 'hinweise': 'notices', 'hinweis': 'note',
@@ -90,12 +90,15 @@
       'privat': 'personal', 'ausgabe': 'expense', 'rezept': 'recipe', 'mitglied': 'member', 'fahrzeug': 'vehicle',
       'von': 'from', 'bis': 'until', 'ort': 'place', 'art': 'kind', 'schluessel': 'key', 'urlaub': 'trip', 'wetter': 'weather',
       'essen': 'meals', 'listen': 'lists', 'einkauf': 'shopping',
-      // parameters of add-ons (stage G, 2.0.2)
-      'abstimmung': 'poll', 'leihe': 'loan' },
+      // parameters of add-ons (stage G, 2.0.2; health 2.0.3)
+      'abstimmung': 'poll', 'leihe': 'loan', 'gesundheit': 'health' },
     // values of some link parameters (English parameter name -> kind)
     // (the page "jahr" of the add-on Year review keeps its kind until the add-on is adapted)
     outlookLink: { 'woche': 'week', 'monat': 'month', 'jahr': 'year' },   // 'jahr': page of the add-on Year review (stage G, 2.0.2)
     pantryLink: { 'ablauf': 'expiry' },
+    // ?health=<kind> of the add-on Health (stage G, 2.0.3)
+    healthLink: { 'trinken': 'drink', 'medikamente': 'meds', 'haende': 'hands', 'sonne': 'sun', 'schlaf': 'bed', 'geschlafen': 'slept',
+      'obst': 'fruit', 'zecken': 'tick', 'vorsorge': 'checkup' },
     googleLink: { 'verbunden': 'connected', 'fehler': 'error' },
     // dashboard background: gradient presets
     gradient: { 'morgen': 'dawn', 'sonne': 'sun', 'lavendel': 'lavender', 'minze': 'mint', 'wald': 'forest', 'meer': 'sea',
@@ -261,7 +264,7 @@
       defaultViewScopeDesktop: 'view', defaultViewScopeMobile: 'view' },
   };
   // Push tags and the parameters/values of app links
-  var LINK_VALUES = { outlook: 'outlookLink', pantry: 'pantryLink', google: 'googleLink', page: 'view' };
+  var LINK_VALUES = { outlook: 'outlookLink', pantry: 'pantryLink', google: 'googleLink', page: 'view', health: 'healthLink' };
 
   function own(map, k) { return !!map && Object.prototype.hasOwnProperty.call(map, k); }
   function isObj(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }

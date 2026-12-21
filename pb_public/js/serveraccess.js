@@ -44,7 +44,7 @@ const SERVER_MESSAGE_KEYS = {
   "Für dein Profil ist noch kein CalDAV-Konto verbunden.": 'srv.caldavNoAccount',
   "Bitte zuerst dein CalDAV-Konto verbinden.": 'srv.caldavConnectFirst',
   "Keine Kalender ausgewählt.": 'srv.noCalendarsSelected',
-  "Kalender wurde nicht gefunden.": 'srv.calNotFound', // still sent by pinn-calendars.js for the add-on "shifts" (2.0.0)
+  "Kalender wurde nicht gefunden.": 'srv.calNotFound', // sent by pinn-calendars.js until 2.0.2 (an answer of an older server)
   "Nicht verbunden": 'srv.notConnected',
   "Bitte ein Fälligkeitsdatum angeben.": 'srv.dueDateNeeded',
   "Bitte zuerst ein Bild auswählen.": 'srv.pickImageFirst',

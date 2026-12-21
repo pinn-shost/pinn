@@ -2,6 +2,10 @@
 
 🇬🇧 [English](#english) · 🇩🇪 [Deutsch](#deutsch)
 
+> **Adapting an add-on to pinn. 2.0?** The compact table of what became what is [MIGRATION-2.0.md](MIGRATION-2.0.md) (as data: [migration-2.0.json](migration-2.0.json)).
+>
+> **Ein Add-on an pinn. 2.0 anpassen?** Die kompakte Tabelle steht in [MIGRATION-2.0.md](MIGRATION-2.0.md) (als Daten: [migration-2.0.json](migration-2.0.json)).
+
 ## English
 
 pinn. started as a German project. Since **1.193.0** every function, variable and constant of the core has an English name, and all comments are in English. A few kinds of names are still German on purpose, because changing them would break existing installations, devices or add-ons:
