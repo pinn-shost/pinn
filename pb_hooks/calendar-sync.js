@@ -456,9 +456,9 @@ function fetchRawEventInAccount(acc, href) {
 
 function deleteEventInAccount(acc, eventHref) {
     const fullUrl = accUrl(acc, eventHref);
-    console.log("[Kalender-Loeschen] Sende DELETE (" + providerLabel(acc) + ") an: " + fullUrl);
+    console.log("[Calendar] Sending DELETE (" + providerLabel(acc) + ") to: " + fullUrl);
     const res = sendDelete(acc, fullUrl);
-    console.log("[Kalender-Loeschen] Antwort-Status: " + res.statusCode + " - Body: " + resText(res).slice(0, 300));
+    console.log("[Calendar] Response status: " + res.statusCode + " - Body: " + resText(res).slice(0, 300));
     // 404/410 = already gone -> a success for us as well (the goal "it is gone" is reached)
     if (res.statusCode !== 204 && res.statusCode !== 200 && res.statusCode !== 404 && res.statusCode !== 410) {
         if (acc.kind === "google" && googleLib().isApiDisabled(resText(res))) throw new Error(googleLib().CALDAV_DISABLED_MESSAGE);
@@ -1388,7 +1388,7 @@ module.exports = {
     fetchRawEventInAccount, resourceUrlFor, collectionUrl, normUrl,
 };
 
-// Former German export names, kept so that add-ons written before 1.193.0 keep working (see GLOSSARY.md).
+// Former German export names, kept so that add-ons written before 1.193.0 keep working (see MIGRATION-2.0.md).
 Object.assign(module.exports, {
     kalenderPfad: module.exports.calendarPath,
     LEGACY_KALENDER_FILE_PATH: module.exports.LEGACY_CALENDAR_FILE_PATH

@@ -224,7 +224,7 @@ function cleanup(familyId) {
 // ---------------------------------------------------------------------------------------------
 // Create a notice or merge it with a fresh notice of the same person
 // items: [{ id, t, d?, z?, k?, b?, f? }]
-// opts:  { an: [profile IDs] (only for these), replace: true (replace entries instead of appending) }
+// opts:  { recipients: [profile IDs] (only for these), replace: true (replace entries instead of appending) }
 // ---------------------------------------------------------------------------------------------
 function record(familyId, who, kind, target, type, title, items, opts) {
     if (!familyId || !who || !who.id) return;
@@ -236,14 +236,14 @@ function record(familyId, who, kind, target, type, title, items, opts) {
     const list = arr(items).filter(x => x && x.t).map(cleanEntry);
     if (!list.length) return;
     if (!ready()) return;
-    const an = o.an ? anText(o.an) : "";
-    if (o.an && !an) return; // nobody else may see it
+    const recipients = o.recipients ? anText(o.recipients) : "";
+    if (o.recipients && !recipients) return; // nobody else may see it
     let rec = null;
     try {
         const found = $app.findRecordsByFilter(COL,
-            "family = {:f} && kind = {:a} && target = {:z} && who = {:w} && recipients = {:an} && updated >= {:s}",
+            "family = {:f} && kind = {:a} && target = {:z} && who = {:w} && recipients = {:recipients} && updated >= {:s}",
             "-updated", 1, 0,
-            { f: familyId, a: kind, z: String(target || "").slice(0, 80), w: who.id, an: an, s: pbDate(Date.now() - MERGE_MS) });
+            { f: familyId, a: kind, z: String(target || "").slice(0, 80), w: who.id, recipients: recipients, s: pbDate(Date.now() - MERGE_MS) });
         rec = found[0] || null;
     } catch (e) { rec = null; }
 
@@ -271,7 +271,7 @@ function record(familyId, who, kind, target, type, title, items, opts) {
     rec.set("title", cleanText(title, 200));
     rec.set("count", list.length);
     rec.set("entries", JSON.stringify(list.slice(0, MAX_ENTRIES)));
-    if (an) rec.set("recipients", an);
+    if (recipients) rec.set("recipients", recipients);
     $app.save(rec);
 }
 
@@ -312,7 +312,7 @@ function pushMirror(userId, msg) {
     try { user = $app.findRecordById("profiles", String(userId)); } catch (e) { return; }
     const familyId = getStr(user, "family");
     if (!familyId || !ready()) return;
-    const an = anText([userId]);
+    const recipients = anText([userId]);
     const title = cleanText(msg.title || "pinn.", 200);
     const text = String(msg.text || "").trim().slice(0, 2000);
     const dk = String(dkNew(msg.dk) || dkFromUrl(url) || "").slice(0, 80);
@@ -320,8 +320,8 @@ function pushMirror(userId, msg) {
     let rec = null;
     if (tag) {
         try {
-            const found = $app.findRecordsByFilter(COL, "family = {:f} && kind = 'push' && recipients = {:an} && target = {:z} && updated >= {:s}", "-updated", 1, 0,
-                { f: familyId, an: an, z: tag, s: pbDate(Date.now() - PUSH_MERGE_MS) });
+            const found = $app.findRecordsByFilter(COL, "family = {:f} && kind = 'push' && recipients = {:recipients} && target = {:z} && updated >= {:s}", "-updated", 1, 0,
+                { f: familyId, recipients: recipients, z: tag, s: pbDate(Date.now() - PUSH_MERGE_MS) });
             rec = found[0] || null;
         } catch (e) { rec = null; }
     }
@@ -332,7 +332,7 @@ function pushMirror(userId, msg) {
         rec.set("kind", "push");
         rec.set("target", tag);
         rec.set("who", "");
-        rec.set("recipients", an);
+        rec.set("recipients", recipients);
         rec.set("count", 1);
     }
     rec.set("type", (tag.split("-")[0] || "").slice(0, 20));
@@ -355,10 +355,10 @@ function updateNotice(userId, msg) {
     try { user = $app.findRecordById("profiles", String(userId)); } catch (e) { return false; }
     const familyId = getStr(user, "family");
     if (!familyId) return false;
-    const an = anText([userId]);
+    const recipients = anText([userId]);
     let rec = null;
     try {
-        rec = $app.findRecordsByFilter(COL, "family = {:f} && kind = 'push' && recipients = {:an} && type = 'update'", "-updated", 1, 0, { f: familyId, an: an })[0] || null;
+        rec = $app.findRecordsByFilter(COL, "family = {:f} && kind = 'push' && recipients = {:recipients} && type = 'update'", "-updated", 1, 0, { f: familyId, recipients: recipients })[0] || null;
     } catch (e) { rec = null; }
     if (!rec) {
         cleanup(familyId);
@@ -366,7 +366,7 @@ function updateNotice(userId, msg) {
         rec.set("family", familyId);
         rec.set("kind", "push");
         rec.set("who", "");
-        rec.set("recipients", an);
+        rec.set("recipients", recipients);
         rec.set("count", 1);
     }
     rec.set("target", String(msg.tag || "update").slice(0, 80));
@@ -606,8 +606,8 @@ function expenseCreated(rec, user) {
     const info = fundInfo(familyId, fundId);
     if (!info) return;
     const who = authInfo(user);
-    const an = info.userIds.filter(id => id !== who.id);
-    if (!an.length) return; // own fund - nobody else
+    const recipients = info.userIds.filter(id => id !== who.id);
+    if (!recipients.length) return; // own fund - nobody else
     const amount = Math.round(rec.getFloat("amount") * 100) / 100;
     const cat = getStr(rec, "category");
     const load = cleanText(getStr(rec, "shop"), 60);
@@ -621,7 +621,7 @@ function expenseCreated(rec, user) {
     record(familyId, who, kind, fundId, cat.slice(0, 20), info.meta.name || "Fund", [{
         id: rec.id, t: title, b: amount, z: load || (n ? n + " Artikel" : ""), f: fz,
         k: "expense:" + rec.id, d: getStr(rec, "date"),
-    }], { an: an });
+    }], { recipients: recipients });
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -632,21 +632,21 @@ function fundDataSaved(meta, oldData, newData, user) {
     const who = authInfo(user);
     let ids = [];
     try { ids = require(`${__hooks}/pinn-funds.js`).memberUserIds(meta); } catch (e) { ids = []; }
-    const an = ids.filter(id => id !== who.id);
-    if (!an.length) return;
+    const recipients = ids.filter(id => id !== who.id);
+    if (!recipients.length) return;
     const familyId = meta.family;
     const name = meta.name || "Fund";
     if (Array.isArray(oldData.contracts)) {
         const had = byId(oldData.contracts);
         const fresh = arr(newData.contracts).filter(c => c && c.id && !had[c.id])
             .map(c => ({ id: c.id, t: cleanText(c.name, 100) || cleanText(c.provider, 100) || "Vertrag", z: c.provider && c.name ? cleanText(c.provider, 60) : "", k: "contract:" + c.id }));
-        if (fresh.length && fresh.length <= 20) record(familyId, who, "contract", meta.id, "", name, fresh, { an: an });
+        if (fresh.length && fresh.length <= 20) record(familyId, who, "contract", meta.id, "", name, fresh, { recipients: recipients });
     }
     if (Array.isArray(oldData.vehicles)) {
         const had = byId(oldData.vehicles);
         const fresh = arr(newData.vehicles).filter(v => v && v.id && !had[v.id])
             .map(v => ({ id: v.id, t: cleanText(v.name, 80) || [v.make, v.model].filter(Boolean).join(" ") || "Fahrzeug", z: cleanText(v.plate, 20).toUpperCase(), k: "vehicle:" + v.id }));
-        if (fresh.length && fresh.length <= 10) record(familyId, who, "vehicle", meta.id, "", name, fresh, { an: an });
+        if (fresh.length && fresh.length <= 10) record(familyId, who, "vehicle", meta.id, "", name, fresh, { recipients: recipients });
     }
 }
 
@@ -675,7 +675,7 @@ function documentCreated(rec, auth) {
     const title = cleanText(getStr(rec, "title"), 120) || "Dokument";
     record(familyId, who, "document", "documents", "", "Dokumente", [{
         id: rec.id, t: title, z: cleanText(getStr(rec, "category"), 40), k: "document:" + rec.id,
-    }], { an: ids });
+    }], { recipients: ids });
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -748,7 +748,7 @@ module.exports = {
     pushMirror, updateNotice, updateNoticeClear, expenseCreated, fundDataSaved, documentCreated, COL,
 };
 
-// Former German export names, kept so that add-ons written before 1.193.0 keep working (see GLOSSARY.md).
+// Former German export names, kept so that add-ons written before 1.193.0 keep working (see MIGRATION-2.0.md).
 Object.assign(module.exports, {
     kasseDataSaved: module.exports.fundDataSaved
 });

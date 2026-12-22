@@ -104,7 +104,7 @@
         "fi": "Lappuja, listoja, kuvia, kyselyjä, kiitoslappuja ja laskureita koko perheelle – muistutuksin, arkistolla ja yleiskatsauksen ruudulla.",
         "hu": "Cetlik, listák, fotók, szavazások, köszönőcetlik és visszaszámlálók az egész családnak – emlékeztetőkkel, archívummal és csempével az áttekintésben."
       },
-      "sha256": "3c0d67c501a365a8635f3302b2be2b4d9c41b9c1e26dce019b79b01de5148b7d",
+      "sha256": "75d60a38d641ab805179d5a029bff5273d0f21b24751d69dc48f25e95fbccfac",
       "former": "pinnwand"
     },
     {
@@ -157,7 +157,7 @@
         "fi": "Perheen chat päästä päähän -salauksella: ryhmät, kuvat ja videot, ääniviestit, sijainnit, kyselyt ja ”keskustele chatissa”.",
         "hu": "Végpontok közötti titkosítású családi csevegés: csoportok, fotók és videók, hangüzenetek, helyek, szavazások és „beszéljük meg a csevegésben”."
       },
-      "sha256": "3d40c3135ce33b45e6dcdbfc53a056321106f2502556dfdc177bcfd3290a5083"
+      "sha256": "82ed18df858a278d5c2ffedefe52c2f95f7bcd9d0a1c118779e39f8c2fb41afd"
     },
     {
       "id": "health",
@@ -209,7 +209,7 @@
         "fi": "Terveyssivu jokaiselle: juominen, lääkkeet varastoineen, rokotukset, lääkäriajat, tarkastukset ja muuta – pikakuvakkeilla ja push-muistutuksilla. Hätäkortti säilyy aina.",
         "hu": "Egészségoldal mindenkinek: folyadékbevitel, gyógyszerek készlettel, oltások, orvosi időpontok, szűrések és még több – gyorsgombokkal és push-emlékeztetőkkel. A segélykártya mindig megmarad."
       },
-      "sha256": "dabd03f1bb790b753b91effa455227533931a59285b4b0d68ce7bec1f4f45a83",
+      "sha256": "13448449ae86a016e4939c4c4c7ffff72f981a6e400457bb1fe27d16c61ad0b9",
       "former": "gesundheit"
     },
     {
@@ -262,7 +262,7 @@
         "fi": "Asunto tai talo – vuokralla, omistuksessa tai vuokrattuna: viat, kulut ja remontit, mittarilukemat ennusteineen, huoltosuunnitelma, puutarha ja kasvit, avaimet ja asiakirjat.",
         "hu": "Lakás vagy ház – bérelt, saját vagy kiadott: hibák, költségek és felújítás, mérőállások előrejelzéssel, karbantartási terv, kert és növények, kulcsok és dokumentumok."
       },
-      "sha256": "85c4444b55afb0bcace56475b5a5048656afd712bfe2c69f34ae1013a66f5e02",
+      "sha256": "e201d669d35e7e7cf4773c6bc3c20aed1074cba84c3d678d3873810568f55918",
       "former": "zuhause"
     },
     {
@@ -473,7 +473,7 @@
         "fi": "Perhekartta reaaliaikaisilla sijainneilla, paikat push-ilmoituksella saapuessa ja lähtiessä, ”Olen matkalla kotiin”, ”Missä olet?”, kaupat osoitteineen ja GPS-paikantimet – SOS jää pinn.iin.",
         "hu": "Családi térkép élő helyzettel, helyek push-értesítéssel érkezéskor és távozáskor, „Úton vagyok haza”, „Hol vagy?”, címmel ellátott boltok és GPS-nyomkövetők – az SOS a pinn.-ben marad."
       },
-      "sha256": "8b9dfbbfca593aed5abc299377cfe158f61b9c4aa52765aa59f653680dc82233",
+      "sha256": "e4fe6563ad483fbc3b1732825eb5d26a7db3bcc5cd37ea5e1fc6c2f4b71df8b5",
       "former": "ortung"
     },
     {
@@ -579,14 +579,14 @@
         "fi": "Ehdota päiviä, jokainen profiili vastaa Kyllä, Ei tai Ehkä – paras päivä kalenteriin yhdellä napautuksella. Ikkunassa ”+ Tapahtuma” valitsimella ”Päivämääräkysely”, push uudesta kyselystä.",
         "hu": "Javasolj időpontokat, minden profil Igen, Nem vagy Talán választ ad – a legjobb időpont egy koppintással a naptárba kerül. A „+ Esemény” ablakban az „Időpont-szavazás” kapcsolóval, push új szavazásnál."
       },
-      "sha256": "61d488997fd9b38bd0b736b0eb9172fd30410c4869e0ca1cc7d2bb14377ceb30",
+      "sha256": "70df4fdf53be743c9a5d5c22156ddecb89b2ce78f938d8d4234d602cf3bdd263",
       "former": "abstimmung"
     },
     {
       "id": "review",
       "version": "2.0.0",
       "tag": "addon-review-2.0.0",
-      "minCore": "2.0.2",
+      "minCore": "2.0.4",
       "icon": "🎁",
       "name": {
         "de": "Jahresrückblick",
@@ -632,7 +632,7 @@
         "fi": "28. joulukuuta alkaen: vuoden menot ja tulot, valmistetut ruoat, matkat ilmoitustaulun kuvineen, tapaamiset, tehtävät ja syntymäpäivät.",
         "hu": "December 28-tól: az év kiadásai és bevételei, főzött ételek, utazások üzenőfal-fotókkal, időpontok, feladatok és születésnapok."
       },
-      "sha256": "b4e8cc6eae23b96cacb207a748dec56f4688cfdf638b23dcaa755c320dc4cdaa",
+      "sha256": "019262a798bd7a6f15ebad27bad321fec4881e7707726d7a7a80fe5928c970f4",
       "former": "rueckblick"
     },
     {
@@ -685,7 +685,7 @@
         "fi": "Lukujärjestys, hoito- ja vientiajat, läksyt, tehtävälliset vanhempainkirjeet ja sulkupäivät jokaiselle lapselle – kalenterin, lasten sivun ja tekoälykuvan kera.",
         "hu": "Órarend, felügyeleti és hozási idők, házi feladatok, feladattal járó szülői levelek és zárvatartási napok minden gyereknek – naptárral, gyerekoldallal és MI-fotóval."
       },
-      "sha256": "fa0c77f633c0534d95c758ed202a0cf500447ed12ccad604c597a12a806a2f90",
+      "sha256": "5f1dc7f504139477bbf59d817444bd57157da8c9d21c2100f63caca9e98389aa",
       "former": "schule"
     },
     {
@@ -844,7 +844,7 @@
         "fi": "Autot, moottoripyörät, matkailuautot, perävaunut ja polkupyörät: tankkaus ja lataus, korjaamo, renkaat, katsastus ja huolto, kulutase, laskurit ja automaattiset tehtävät.",
         "hu": "Autók, motorok, lakóautók, utánfutók és kerékpárok: tankolás és töltés, szerviz, gumik, műszaki vizsga és karbantartás, költségmérleg, kalkulátorok és automatikus feladatok."
       },
-      "sha256": "cdf5ca505f768c85a02a64733effcd403b18e2fcdfdbac1ab9424781b3d4112a",
+      "sha256": "98ade5c767f816f11d84cac11eba388df690a59bdf200ac4314375238214c6c0",
       "former": "fahrzeuge"
     },
     {

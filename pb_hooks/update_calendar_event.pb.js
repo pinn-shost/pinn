@@ -34,7 +34,7 @@ routerAdd("POST", "/api/update-calendar-event", (e) => {
     if (pinnInvolved) {
         // Own calendar involved (change or move)
         try {
-            isPrivate = require(`${__hooks}/pinn-calendars.js`).updateEvent(e, body.href, body.uid, body).privat;
+            isPrivate = require(`${__hooks}/pinn-calendars.js`).updateEvent(e, body.href, body.uid, body).isPrivate;
         } catch (err) {
             return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { error: err.message }));
         }

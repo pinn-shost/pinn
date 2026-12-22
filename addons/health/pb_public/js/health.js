@@ -162,7 +162,7 @@ function ghNorm(raw, child) {
 }
 // The U/J examinations are German (also offered in Austria/Switzerland, where similar booklets exist)
 function ghUsesUExams() {
-  try { return ['DE', 'AT', 'CH'].includes((window.PINN_REGION && PINN_REGION.land) || 'DE'); } catch (e) { return true; }
+  try { return ['DE', 'AT', 'CH'].includes((window.PINN_REGION && PINN_REGION.countryCode) || 'DE'); } catch (e) { return true; }
 }
 function ghData(memberId) {
   const p = ghState.people[memberId];
@@ -803,7 +803,7 @@ function ghMedForm(memberId, medId) {
   famOpenModal(`
     <h3 class="font-head text-lg mb-3">${tk(medId ? 'gh.meds.edit' : 'gh.meds.new')}</h3>
     <div class="mb-3 flex flex-wrap gap-2">
-      ${skKiOn() ? `<button type="button" id="hpMedScan" class="fz-mini-btn">📷 ${tk('gh.stock.scan')}</button><input id="hpMedFile" type="file" accept="image/*" capture="environment" class="hidden" />` : ''}
+      ${skAiOn() ? `<button type="button" id="hpMedScan" class="fz-mini-btn">📷 ${tk('gh.stock.scan')}</button><input id="hpMedFile" type="file" accept="image/*" capture="environment" class="hidden" />` : ''}
       <button type="button" id="hpMedCode" class="fz-mini-btn">▦ ${tk('gh.stock.barcode')}</button><input id="hpMedCodeFile" type="file" accept="image/*" capture="environment" class="hidden" />
       <input id="hpStockPzn" type="hidden" value="${ghAttr(on && s.pzn ? s.pzn : '')}" />
       <p id="hpMedScanInfo" class="hidden text-xs w-full"></p>
@@ -851,7 +851,7 @@ function ghMedForm(memberId, medId) {
         body.querySelector('#hpMedFile').addEventListener('change', (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) ghScanPack(f, body); });
       }
     });
-  try { if (!skKiOn()) Promise.resolve(recipeKiLoadStatus()).then(() => { if (skKiOn() && ghModal && ghModal.type === 'med' && !document.getElementById('hpMedScan') && document.getElementById('hpMedName')) ghMedFormRefresh(); }).catch(() => { /* offline */ }); } catch (e) { /* no AI */ }
+  try { if (!skAiOn()) Promise.resolve(recipeAiLoadStatus()).then(() => { if (skAiOn() && ghModal && ghModal.type === 'med' && !document.getElementById('hpMedScan') && document.getElementById('hpMedName')) ghMedFormRefresh(); }).catch(() => { /* offline */ }); } catch (e) { /* no AI */ }
 }
 // The AI status can arrive after the form opened: reopen it once with the entered values kept
 function ghMedFormRefresh() {
@@ -871,29 +871,29 @@ async function ghScanPack(file, body) {
   btn.disabled = true;
   show(tk('gh.stock.scanBusy'));
   try {
-    const part = await recipeKiImagePart(file);
+    const part = await recipeAiImagePart(file);
     const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     const timer = ctrl ? setTimeout(() => ctrl.abort(), 120000) : null;
     let res;
     try {
-      res = await apiFetch('/api/pinn/ki/packung', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ dateien: [part], sprache: recipeKiLocale().sprache }), signal: ctrl ? ctrl.signal : undefined });
+      res = await apiFetch('/api/pinn/ai/package', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ files: [part], language: recipeAiLocale().language }), signal: ctrl ? ctrl.signal : undefined });
     } finally { if (timer) clearTimeout(timer); }
     let data = {};
     try { data = await res.json(); } catch (e) { data = {}; }
     if (res.status === 404) throw new Error(tk('school.newFilesAiPb'));
-    if (!res.ok || !data.packung) throw new Error(data.error || tk('common.actionFailed'));
-    const z = data.packung;
+    if (!res.ok || !data.pack) throw new Error(data.error || tk('common.actionFailed'));
+    const z = data.pack;
     if (!document.getElementById('hpMedName')) return;
     const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
     if (!document.getElementById('hpMedName').value.trim()) set('hpMedName', z.name);
-    if (z.staerke && !document.getElementById('hpMedDose').value.trim()) set('hpMedDose', z.staerke);
+    if (z.strength && !document.getElementById('hpMedDose').value.trim()) set('hpMedDose', z.strength);
     const on = document.getElementById('hpStockOn');
-    if (z.packung > 0) { on.checked = true; set('hpStockPack', String(z.packung)); if (!document.getElementById('hpStockQty').value.trim()) set('hpStockQty', String(z.packung)); }
-    if (z.einheit) set('hpStockUnit', z.einheit);
-    if (z.rezeptpflichtig) document.getElementById('hpStockRx').checked = true;
-    if (z.verfall) set('hpStockExp', z.verfall);
+    if (z.packSize > 0) { on.checked = true; set('hpStockPack', String(z.packSize)); if (!document.getElementById('hpStockQty').value.trim()) set('hpStockQty', String(z.packSize)); }
+    if (z.unit) set('hpStockUnit', z.unit);
+    if (z.prescription) document.getElementById('hpStockRx').checked = true;
+    if (z.expiry) set('hpStockExp', z.expiry);
     const det = body.querySelector('details.hp-stock'); if (det) det.open = true;
-    show([tk('gh.stock.scanDone', { name: z.name }), z.hinweis].filter(Boolean).join(' '));
+    show([tk('gh.stock.scanDone', { name: z.name }), z.note].filter(Boolean).join(' '));
   } catch (err) {
     show(tk('gh.stock.scanFail', { msg: err && err.name === 'AbortError' ? tk('school.aiTookTooLong') : (err && err.message ? err.message : tk('home.unknownError')) }), true);
   } finally { btn.disabled = false; }
@@ -1042,9 +1042,9 @@ async function ghScanBarcode(file, body) {
     if (!res.pzn && ean && typeof pantryLookupBarcode === 'function') {
       show(tk('gh.stock.barcodeSearching'));
       const hit = await pantryLookupBarcode(ean);
-      if (hit && hit.gefunden && hit.name) {
+      if (hit && hit.found && hit.name) {
         if (!document.getElementById('hpMedName').value.trim()) set('hpMedName', hit.name);
-        const q = String(hit.menge || '').match(/(\d+(?:[.,]\d+)?)\s*(tabl\w*|kaps\w*|caps\w*|ml|stk|st[üu]ck|pcs|beutel)?/i);
+        const q = String(hit.quantity || '').match(/(\d+(?:[.,]\d+)?)\s*(tabl\w*|kaps\w*|caps\w*|ml|stk|st[üu]ck|pcs|beutel)?/i);
         if (q) {
           const n = parseFloat(q[1].replace(',', '.'));
           const u = (q[2] || '').toLowerCase();
@@ -1197,7 +1197,7 @@ function ghSyncPantry() {
           const label = memberLabel(memberById(mid));
           const created = {
             id: 'pv' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-            name: med.name, qty: info.left, unit: s.unit || '', minQty, category: 'sonstiges', location: '', stores: [],
+            name: med.name, qty: info.left, unit: s.unit || '', minQty, category: 'other', location: '', stores: [],
             note: tk('gh.stock.pantryItemNote', { name: label }), bestBefore: ghIsoOk(s.exp) && info.left > 0 ? s.exp : '', barcodes: [], updatedAt: Date.now(),
           };
           pantryItems = [...pantryItems, created];

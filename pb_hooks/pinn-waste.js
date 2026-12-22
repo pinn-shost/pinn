@@ -810,7 +810,7 @@ module.exports = {
     COL, ensureSchema, forFamily, forFormer, take, file, options, remove, update, runCron, search, status, parseIcs, eventsOn, nextDays,
 };
 
-// Former German export names, kept so that add-ons written before 1.193.0 keep working (see GLOSSARY.md).
+// Former German export names, kept so that add-ons written before 1.193.0 keep working (see MIGRATION-2.0.md).
 Object.assign(module.exports, {
     uebernehmen: module.exports.take,
     datei: module.exports.file,

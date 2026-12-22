@@ -108,7 +108,7 @@ function abYearTrips(year, todayIso) {
     if (to > todayIso) to = todayIso;
     if (l.trip.from > todayIso || to < from) return;
     out.push({
-      id: l.id, icon: l.icon || '🧳', name: l.name || tripName(l), where: [l.trip.place.titel, l.trip.place.zusatz].filter(Boolean).join(', '),
+      id: l.id, icon: l.icon || '🧳', name: l.name || tripName(l), where: [l.trip.place.title, l.trip.place.addition].filter(Boolean).join(', '),
       from: l.trip.from, to: tripTo(l), days: daysBetweenDateStrs(from, to) + 1,
     });
   });
@@ -150,7 +150,7 @@ function abYearTasks(year) {
 }
 // Birthdays (contacts) that already took place in a year; special ones = 18 and every full ten
 function abYearBirthdays(year, todayIso) {
-  const list = (birthdayData && birthdayData.eingerichtet && Array.isArray(birthdayData.liste)) ? birthdayData.liste : [];
+  const list = (birthdayData && birthdayData.configured && Array.isArray(birthdayData.list)) ? birthdayData.list : [];
   const out = [];
   list.forEach(b => {
     if (isBirthdayHidden(b)) return;
@@ -333,7 +333,7 @@ async function abRenderYear(body, key) {
   window.pinnAddon.register({
     id: 'review',
     outlook: {
-      art: 'year', icon: '🎁', color: 'var(--c-mustard)',
+      kind: 'year', icon: '🎁', color: 'var(--c-mustard)',
       due: (d) => abYearKey(d),
       defaultKey: () => abYearDefault(),
       banner: (key) => ({ title: rbT('b_y', { year: key }), sub: rbT('b_y_s') }),

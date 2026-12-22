@@ -182,12 +182,12 @@ function onlyOneFamily() {
 // Filter (SQL-like for PocketBase) for what the signed-in user may see. null = nothing.
 function viewFilter(e) {
     const lib = require(`${__hooks}/pinn-users.js`);
-    if (lib.isMainAdmin(e)) return { filter: "id != ''", params: {}, alle: true };
+    if (lib.isMainAdmin(e)) return { filter: "id != ''", params: {}, all: true };
     if (!lib.isAdmin(e) || lib.isGuest(e)) return null;
     const fam = lib.familyOf(e);
     if (!fam) return null;
-    if (onlyOneFamily()) return { filter: "(family = {:f} || family = '')", params: { f: fam }, alle: true };
-    return { filter: "family = {:f}", params: { f: fam }, alle: false };
+    if (onlyOneFamily()) return { filter: "(family = {:f} || family = '')", params: { f: fam }, all: true };
+    return { filter: "family = {:f}", params: { f: fam }, all: false };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -372,13 +372,13 @@ function familiesNames() {
 function list(e, opts) {
     const view = viewFilter(e);
     if (!view) throw new Error(srvMsg("srv.logAdminsOnly"));
-    if (!findCol(COL)) return { entries: [], all: view.alle, mainAdmin: require(`${__hooks}/pinn-users.js`).isMainAdmin(e) };
+    if (!findCol(COL)) return { entries: [], all: view.all, mainAdmin: require(`${__hooks}/pinn-users.js`).isMainAdmin(e) };
     const o = opts || {};
     let filter = view.filter;
     const params = Object.assign({}, view.params);
-    if (o.bereich && AREAS.indexOf(areaOf(o.bereich)) >= 0) {
+    if (o.area && AREAS.indexOf(areaOf(o.area)) >= 0) {
         filter += " && area = {:b}";
-        params.b = areaOf(o.bereich);
+        params.b = areaOf(o.area);
     }
     const F = require(`${__hooks}/pinn-former.js`);
     const old = require(`${__hooks}/pinn-routes.js`).former(e);
@@ -389,14 +389,14 @@ function list(e, opts) {
     const names = isMain ? familiesNames() : {};
     return {
         mainAdmin: isMain,
-        all: view.alle,
+        all: view.all,
         entries: recs.map(r => ({
             id: r.id,
             // English values since 2.0.0; former values ("muell", "fehler" …) through a former address (pinn-routes.js)
             area: old ? F.formerValue("logArea", r.getString("area")) : r.getString("area"),
             level: old ? F.formerValue("level", r.getString("level")) : r.getString("level"),
-            message: inLanguage(r.getString("message"), o.sprache),
-            details: inLanguage(r.getString("details"), o.sprache),
+            message: inLanguage(r.getString("message"), o.language),
+            details: inLanguage(r.getString("details"), o.language),
             family: r.getString("family"),
             familyName: r.getString("family") ? (names[r.getString("family")] || "") : "",
             count: r.getInt("count") || 1,
@@ -460,7 +460,7 @@ module.exports = {
     list, short, clear, cleanup, inLanguage,
 };
 
-// Former German export names, kept so that add-ons written before 1.193.0 keep working (see GLOSSARY.md).
+// Former German export names, kept so that add-ons written before 1.193.0 keep working (see MIGRATION-2.0.md).
 Object.assign(module.exports, {
     BEREICHE: ["sync", "push", "muell", "anmeldung", "sicherheit", "system", "addons"],
     eintrag: module.exports.entry,

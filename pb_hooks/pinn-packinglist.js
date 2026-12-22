@@ -41,10 +41,10 @@ const NOT_TRAVEL = ["preise", "preisen", "kreise", "kreisen", "greise", "reiseb�
 function travelKind(title) {
     const t = " " + String(title || "").toLowerCase() + " ";
     if (/(bank holiday|public holiday|feiertag|urlaubsantrag|urlaubsplanung)/.test(t)) return "";
-    if (/(dienstreise|geschäftsreise|geschaeftsreise|business trip|viaje de negocios|déplacement|deplacement|voyage d'affaires)/.test(t)) return "geschaeftsreise";
+    if (/(dienstreise|geschäftsreise|geschaeftsreise|business trip|viaje de negocios|déplacement|deplacement|voyage d'affaires)/.test(t)) return "business";
     const words = t.match(/[a-zäöüßéèêàâçñáíóúû]+/g) || [];
     const hit = words.some(w => NOT_TRAVEL.indexOf(w) < 0 && (w.indexOf("urlaub") >= 0 || /reisen?$/.test(w) || TRAVEL_WORDS.indexOf(w) >= 0));
-    if (hit || /ferien (in|auf|am|an|bei|im)\b/.test(t)) return "urlaub";
+    if (hit || /ferien (in|auf|am|an|bei|im)\b/.test(t)) return "holiday";
     return "";
 }
 
@@ -96,26 +96,26 @@ function loadEvents(familyId) {
 // Texts (language of the profile)
 // ---------------------------------------------------------------------------------------------
 const T = {
-    de: { title: "🧳 Packliste für „{t}“?", heute: "Heute geht's los", morgen: "Morgen geht's los", tage: "In {n} Tagen geht's los", text: "{w} – antippen, dann ist sie mit Termin und Zeitraum angelegt." },
-    en: { title: "🧳 Packing list for “{t}”?", heute: "It starts today", morgen: "It starts tomorrow", tage: "It starts in {n} days", text: "{w} – tap to create it with the dates already filled in." },
-    fr: { title: "🧳 Liste de bagages pour « {t} » ?", heute: "C'est aujourd'hui", morgen: "C'est demain", tage: "C'est dans {n} jours", text: "{w} – touchez pour la créer avec les dates déjà remplies." },
-    es: { title: "🧳 ¿Lista de equipaje para «{t}»?", heute: "Empieza hoy", morgen: "Empieza mañana", tage: "Empieza en {n} días", text: "{w}: toca para crearla con las fechas ya puestas." },
-    it: { title: "🧳 Lista dei bagagli per «{t}»?", heute: "Si parte oggi", morgen: "Si parte domani", tage: "Si parte tra {n} giorni", text: "{w}: tocca per crearla con le date già inserite." },
-    pt: { title: "🧳 Lista de mala para “{t}”?", heute: "Começa hoje", morgen: "Começa amanhã", tage: "Começa em {n} dias", text: "{w} – toque para criá-la com as datas já preenchidas." },
-    zh: { title: "🧳 要为“{t}”创建打包清单吗？", heute: "今天出发", morgen: "明天出发", tage: "{n} 天后出发", text: "{w}——点按即可创建，日期已填好。" },
-    ja: { title: "🧳 「{t}」の持ち物リストを作りますか？", heute: "今日出発です", morgen: "明日出発です", tage: "{n}日後に出発です", text: "{w} – タップすると日程入りで作成します。" },
-    ko: { title: "🧳 “{t}” 짐 싸기 목록을 만들까요?", heute: "오늘 출발해요", morgen: "내일 출발해요", tage: "{n}일 후에 출발해요", text: "{w} – 탭하면 날짜가 채워진 목록이 만들어져요." },
-    ru: { title: "🧳 Создать список вещей для «{t}»?", heute: "Отправление сегодня", morgen: "Отправление завтра", tage: "Отправление через {n} дн.", text: "{w} – нажмите, чтобы создать список с уже заполненными датами." },
-    nl: { title: "🧳 Paklijst maken voor “{t}”?", heute: "Het begint vandaag", morgen: "Het begint morgen", tage: "Het begint over {n} dagen", text: "{w} – tik om de lijst te maken met de data al ingevuld." },
-    tr: { title: "🧳 “{t}” için bavul listesi oluşturulsun mu?", heute: "Bugün başlıyor", morgen: "Yarın başlıyor", tage: "{n} gün sonra başlıyor", text: "{w} – dokun, tarihler zaten doldurulmuş olarak oluşturulsun." },
-    pl: { title: "🧳 Utworzyć listę pakowania dla „{t}”?", heute: "Zaczyna się dzisiaj", morgen: "Zaczyna się jutro", tage: "Zaczyna się za {n} dni", text: "{w} – dotknij, a lista powstanie od razu z datami." },
-    uk: { title: "🧳 Створити список речей для «{t}»?", heute: "Виїзд сьогодні", morgen: "Виїзд завтра", tage: "Виїзд через {n} дн.", text: "{w} – торкнись, щоб створити список із уже заповненими датами." },
-    cs: { title: "🧳 Vytvořit balicí seznam pro „{t}“?", heute: "Začíná dnes", morgen: "Začíná zítra", tage: "Začíná za {n} d.", text: "{w} – klepni a seznam se hned vytvoří s vyplněnými daty." },
-    sv: { title: "🧳 Skapa en packlista för ”{t}”?", heute: "Börjar i dag", morgen: "Börjar i morgon", tage: "Börjar om {n} d.", text: "{w} – tryck så skapas listan direkt med ifyllda datum." },
-    da: { title: "🧳 Opret en pakkeliste til »{t}«?", heute: "Starter i dag", morgen: "Starter i morgen", tage: "Starter om {n} d.", text: "{w} – tryk, så oprettes listen med det samme med udfyldte datoer." },
-    nb: { title: "🧳 Opprette en pakkeliste for «{t}»?", heute: "Starter i dag", morgen: "Starter i morgen", tage: "Starter om {n} d.", text: "{w} – trykk, så opprettes listen med en gang med utfylte datoer." },
-    fi: { title: "🧳 Pakkauslista matkalle ”{t}”?", heute: "Alkaa tänään", morgen: "Alkaa huomenna", tage: "Alkaa {n} päivän päästä", text: "{w} – napauta, niin lista luodaan päivämäärät valmiiksi täytettyinä." },
-    hu: { title: "🧳 Csomaglista a(z) „{t}” utazáshoz?", heute: "Ma kezdődik", morgen: "Holnap kezdődik", tage: "{n} nap múlva kezdődik", text: "{w} – koppints, és a lista elkészül kitöltött dátumokkal." },
+    de: { title: "🧳 Packliste für „{t}“?", today: "Heute geht's los", tomorrow: "Morgen geht's los", days: "In {n} Tagen geht's los", text: "{w} – antippen, dann ist sie mit Termin und Zeitraum angelegt." },
+    en: { title: "🧳 Packing list for “{t}”?", today: "It starts today", tomorrow: "It starts tomorrow", days: "It starts in {n} days", text: "{w} – tap to create it with the dates already filled in." },
+    fr: { title: "🧳 Liste de bagages pour « {t} » ?", today: "C'est aujourd'hui", tomorrow: "C'est demain", days: "C'est dans {n} jours", text: "{w} – touchez pour la créer avec les dates déjà remplies." },
+    es: { title: "🧳 ¿Lista de equipaje para «{t}»?", today: "Empieza hoy", tomorrow: "Empieza mañana", days: "Empieza en {n} días", text: "{w}: toca para crearla con las fechas ya puestas." },
+    it: { title: "🧳 Lista dei bagagli per «{t}»?", today: "Si parte oggi", tomorrow: "Si parte domani", days: "Si parte tra {n} giorni", text: "{w}: tocca per crearla con le date già inserite." },
+    pt: { title: "🧳 Lista de mala para “{t}”?", today: "Começa hoje", tomorrow: "Começa amanhã", days: "Começa em {n} dias", text: "{w} – toque para criá-la com as datas já preenchidas." },
+    zh: { title: "🧳 要为“{t}”创建打包清单吗？", today: "今天出发", tomorrow: "明天出发", days: "{n} 天后出发", text: "{w}——点按即可创建，日期已填好。" },
+    ja: { title: "🧳 「{t}」の持ち物リストを作りますか？", today: "今日出発です", tomorrow: "明日出発です", days: "{n}日後に出発です", text: "{w} – タップすると日程入りで作成します。" },
+    ko: { title: "🧳 “{t}” 짐 싸기 목록을 만들까요?", today: "오늘 출발해요", tomorrow: "내일 출발해요", days: "{n}일 후에 출발해요", text: "{w} – 탭하면 날짜가 채워진 목록이 만들어져요." },
+    ru: { title: "🧳 Создать список вещей для «{t}»?", today: "Отправление сегодня", tomorrow: "Отправление завтра", days: "Отправление через {n} дн.", text: "{w} – нажмите, чтобы создать список с уже заполненными датами." },
+    nl: { title: "🧳 Paklijst maken voor “{t}”?", today: "Het begint vandaag", tomorrow: "Het begint morgen", days: "Het begint over {n} dagen", text: "{w} – tik om de lijst te maken met de data al ingevuld." },
+    tr: { title: "🧳 “{t}” için bavul listesi oluşturulsun mu?", today: "Bugün başlıyor", tomorrow: "Yarın başlıyor", days: "{n} gün sonra başlıyor", text: "{w} – dokun, tarihler zaten doldurulmuş olarak oluşturulsun." },
+    pl: { title: "🧳 Utworzyć listę pakowania dla „{t}”?", today: "Zaczyna się dzisiaj", tomorrow: "Zaczyna się jutro", days: "Zaczyna się za {n} dni", text: "{w} – dotknij, a lista powstanie od razu z datami." },
+    uk: { title: "🧳 Створити список речей для «{t}»?", today: "Виїзд сьогодні", tomorrow: "Виїзд завтра", days: "Виїзд через {n} дн.", text: "{w} – торкнись, щоб створити список із уже заповненими датами." },
+    cs: { title: "🧳 Vytvořit balicí seznam pro „{t}“?", today: "Začíná dnes", tomorrow: "Začíná zítra", days: "Začíná za {n} d.", text: "{w} – klepni a seznam se hned vytvoří s vyplněnými daty." },
+    sv: { title: "🧳 Skapa en packlista för ”{t}”?", today: "Börjar i dag", tomorrow: "Börjar i morgon", days: "Börjar om {n} d.", text: "{w} – tryck så skapas listan direkt med ifyllda datum." },
+    da: { title: "🧳 Opret en pakkeliste til »{t}«?", today: "Starter i dag", tomorrow: "Starter i morgen", days: "Starter om {n} d.", text: "{w} – tryk, så oprettes listen med det samme med udfyldte datoer." },
+    nb: { title: "🧳 Opprette en pakkeliste for «{t}»?", today: "Starter i dag", tomorrow: "Starter i morgen", days: "Starter om {n} d.", text: "{w} – trykk, så opprettes listen med en gang med utfylte datoer." },
+    fi: { title: "🧳 Pakkauslista matkalle ”{t}”?", today: "Alkaa tänään", tomorrow: "Alkaa huomenna", days: "Alkaa {n} päivän päästä", text: "{w} – napauta, niin lista luodaan päivämäärät valmiiksi täytettyinä." },
+    hu: { title: "🧳 Csomaglista a(z) „{t}” utazáshoz?", today: "Ma kezdődik", tomorrow: "Holnap kezdődik", days: "{n} nap múlva kezdődik", text: "{w} – koppints, és a lista elkészül kitöltött dátumokkal." },
 };
 function tx(lang, k, vars) {
     let s = (T[lang] || T.en)[k] || T.en[k];
@@ -197,7 +197,7 @@ function runCron() {
                 if (ev.owner && ev.owner !== u.id) return;
                 if (kids.indexOf(u.getString("member")) >= 0) return;
                 const lang = langOf(u);
-                const when = n === 0 ? tx(lang, "heute") : n === 1 ? tx(lang, "morgen") : tx(lang, "tage", { n: n });
+                const when = n === 0 ? tx(lang, "today") : n === 1 ? tx(lang, "tomorrow") : tx(lang, "days", { n: n });
                 try {
                     sent += push.notifyUser(u.id, {
                         title: tx(lang, "title", { t: ev.title.slice(0, 60) }), text: tx(lang, "text", { w: when }),

@@ -229,7 +229,7 @@ function countAndReport(e, kind, max, windowMs, opts) {
 
 module.exports = { report, count, countAndReport, visitor };
 
-// Former German export names, kept so that add-ons written before 1.193.0 keep working (see GLOSSARY.md).
+// Former German export names, kept so that add-ons written before 1.193.0 keep working (see MIGRATION-2.0.md).
 Object.assign(module.exports, {
     melde: module.exports.report,
     zaehle: module.exports.count,

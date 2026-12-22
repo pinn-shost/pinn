@@ -375,7 +375,7 @@ function englishCategory(rec) {
 
 module.exports = { ensureSchema, runReminders, englishCategory, DOCS };
 
-// Former German export names, kept so that add-ons written before 1.193.0 keep working (see GLOSSARY.md).
+// Former German export names, kept so that add-ons written before 1.193.0 keep working (see MIGRATION-2.0.md).
 Object.assign(module.exports, {
     DOKS: module.exports.DOCS
 });

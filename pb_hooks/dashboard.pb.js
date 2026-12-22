@@ -178,7 +178,7 @@ routerAdd("POST", "/api/pinn/dashboard/login", (e) => {
             const k = sessions.deviceKey(e);
             let agent = "";
             try { agent = String(e.request.header.get("User-Agent") || ""); } catch (err2) { agent = ""; }
-            opts = { kennung: k.id, kennungNeu: k.neu, merkmal: sessions.traitOf("dashboard-geraet", "", agent) };
+            opts = { cookie: k.id, cookieNew: k.isNew, trait: sessions.traitOf("dashboard-geraet", "", agent) };
         } catch (err2) { opts = {}; }
         const d = dash.newDevice(familyId, body.name, e.auth.id, opts);
         let famName = "";

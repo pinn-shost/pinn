@@ -115,7 +115,7 @@ const FZ_PLATE_STYLES = (() => {
 
 // Country of the region on this device (Settings → Language & region), e.g. 'DE'
 function fzPlateRegion() {
-  try { return (window.PINN_REGION && PINN_REGION.land) || 'DE'; } catch (e) { return 'DE'; }
+  try { return (window.PINN_REGION && PINN_REGION.countryCode) || 'DE'; } catch (e) { return 'DE'; }
 }
 // Stored choice of a vehicle, cleaned: '' (automatic), 'neutral' or a known country code
 function fzPlateStyleCode(code) {

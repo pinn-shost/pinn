@@ -324,12 +324,12 @@ function displayName(acc, name) {
     return n;
 }
 
-// Calendars of an account for the app: [{ name, href, nurLesen }]
+// Calendars of an account for the app: [{ name, href, readOnly }]
 function calendarsOut(acc) {
     return (acc.calendars || []).map(c => ({
         name: displayName(acc, c.name),
         href: String(c.href),
-        nurLesen: (acc.kind === "google" || acc.kind === "caldav") ? c.writable === false : false,
+        readOnly: (acc.kind === "google" || acc.kind === "caldav") ? c.writable === false : false,
     }));
 }
 
@@ -419,7 +419,7 @@ module.exports = {
     setError, clearError, getError,
 };
 
-// Former German export names, kept so that add-ons written before 1.193.0 keep working (see GLOSSARY.md).
+// Former German export names, kept so that add-ons written before 1.193.0 keep working (see MIGRATION-2.0.md).
 Object.assign(module.exports, {
     ARTEN: module.exports.KINDS,
     validArt: module.exports.validKind,

@@ -458,7 +458,7 @@ function end(e, body) {
 
 module.exports = { COL, FORMER_KEYS, ensureSchema, trigger, raise, addTest, list, activeBrief, end, emergencyCallFor, memberName, active };
 
-// Former German export names, kept so that add-ons written before 1.193.0 keep working (see GLOSSARY.md).
+// Former German export names, kept so that add-ons written before 1.193.0 keep working (see MIGRATION-2.0.md).
 Object.assign(module.exports, {
     notrufFuer: module.exports.emergencyCallFor,
     aktiv: module.exports.active

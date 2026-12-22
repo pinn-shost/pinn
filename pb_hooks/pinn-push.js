@@ -1330,17 +1330,17 @@ function buildDigest(person, ctx, events, taskCal, dayWall, hour, clk) {
 
     // Meal plan and recipes have lived in their own records since 1.104 (pinn-areas.js) - read only
     // once per family, the recipes only if a meal with a recipe is planned today
-    if (ctx.bereichPlan === undefined) {
-        ctx.bereichPlan = null;
-        try { ctx.bereichPlan = require(`${__hooks}/pinn-areas.js`).readMany(ctx.familyId, ["meal_plan"]).mealPlan || null; } catch (e) { ctx.bereichPlan = null; }
+    if (ctx.areaPlan === undefined) {
+        ctx.areaPlan = null;
+        try { ctx.areaPlan = require(`${__hooks}/pinn-areas.js`).readMany(ctx.familyId, ["meal_plan"]).mealPlan || null; } catch (e) { ctx.areaPlan = null; }
     }
-    const plan = ctx.bereichPlan || ctx.data.mealPlan || [];
+    const plan = ctx.areaPlan || ctx.data.mealPlan || [];
     const todays = plan.filter(m => m && m.date === iso);
-    if (ctx.bereichRezepte === undefined && todays.some(m => m.recipeId)) {
-        ctx.bereichRezepte = null;
-        try { ctx.bereichRezepte = require(`${__hooks}/pinn-areas.js`).readMany(ctx.familyId, ["recipes"]).recipes || null; } catch (e) { ctx.bereichRezepte = null; }
+    if (ctx.areaRecipes === undefined && todays.some(m => m.recipeId)) {
+        ctx.areaRecipes = null;
+        try { ctx.areaRecipes = require(`${__hooks}/pinn-areas.js`).readMany(ctx.familyId, ["recipes"]).recipes || null; } catch (e) { ctx.areaRecipes = null; }
     }
-    const recipes = ctx.bereichRezepte || ctx.data.recipes || [];
+    const recipes = ctx.areaRecipes || ctx.data.recipes || [];
     const meals = todays
         .sort((a, b) => (mealOf(a) === mealOf(b) ? 0 : mealOf(a) === "lunch" ? -1 : 1))
         .map(m => {
@@ -1745,7 +1745,7 @@ module.exports = {
     PUSH_SUBSCRIPTIONS, PUSH_MESSAGES,
 };
 
-// Former German export names, kept so that add-ons written before 1.193.0 keep working (see GLOSSARY.md).
+// Former German export names, kept so that add-ons written before 1.193.0 keep working (see MIGRATION-2.0.md).
 Object.assign(module.exports, {
     PUSH_ABOS: module.exports.PUSH_SUBSCRIPTIONS,
     PUSH_NACHRICHTEN: module.exports.PUSH_MESSAGES

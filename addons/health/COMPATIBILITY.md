@@ -71,8 +71,8 @@ tick|checkup>&person=<member>` (the former `?gesundheit=trinken …` still opens
 `finFamilyKey`, `finShowToast`, `flushOutbox`, `fmtQtyUnit`, `fzCloseModal2`, `fzIn`, `fzOpenModal2`, `fzShowErr`, `fzTaskId`, `gsNorm`, `i18nT`,
 `isCurrentUserGuest`, `isoDate`, `isViewAllowed`, `kzSheetApp`, `kzSheetOpen`, `kzSheetRender`, `kzSheetState`, `kzSheetTimer`, `memberById`,
 `memberLabel`, `members`, `mlsHidden`, `paCall`, `pad2`, `paIsReady`, `pantryCommit`, `pantryItems`, `pantryLookupBarcode`, `pantryScanDecodePhoto`,
-`pb`, `pnClassicHealthHtml`, `pnHealthBandHtml`, `queueTaskDone`, `queueTaskSave`, `rebuildTaskRecords`, `recipeKiImagePart`, `recipeKiLocale`,
-`regionEmergencyCall`, `renderFamily`, `renderShortcutsTile`, `renderTasks`, `setView`, `skKiOn`, `sysLocale`, `taskRecords`, `weatherDaily`, `wxIcon`.
+`pb`, `pnClassicHealthHtml`, `pnHealthBandHtml`, `queueTaskDone`, `queueTaskSave`, `rebuildTaskRecords`, `recipeAiImagePart`, `recipeAiLocale`,
+`regionEmergencyCall`, `renderFamily`, `renderShortcutsTile`, `renderTasks`, `setView`, `skAiOn`, `sysLocale`, `taskRecords`, `weatherDaily`, `wxIcon`.
 
 ### 4. Server (modules of pinn.)
 - `pinn-addons.js` (`isOn("health")` – switched off: no reminders, `GET` answers `{ people: [], off: true }`, `POST` is refused; `adoptFormerData`),

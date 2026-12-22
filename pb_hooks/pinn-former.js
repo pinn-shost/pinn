@@ -228,9 +228,9 @@ function withFormer(domain, obj) {
     if (!isObj(obj)) return obj;
     const keys = (DATA[domain] || {}).keys || {};
     Object.keys(keys).forEach(old => {
-        const neu = keys[old];
+        const newName = keys[old];
         if (own(obj, old)) return;
-        try { Object.defineProperty(obj, old, { configurable: true, enumerable: false, get() { return obj[neu]; } }); } catch (e) { /* frozen */ }
+        try { Object.defineProperty(obj, old, { configurable: true, enumerable: false, get() { return obj[newName]; } }); } catch (e) { /* frozen */ }
     });
     return obj;
 }

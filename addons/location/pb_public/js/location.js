@@ -123,7 +123,7 @@ function locStartPolling() {
     if (currentView !== 'family' || !famPollWanted()) { locStopPolling(); return; }
     if (document.visibilityState === 'visible') await famLoadStatus();
     if (currentView !== 'family') return;
-    const ms = (window.pinnRuhe && window.pinnRuhe()) ? 60 * 1000 : (famFollow ? FAM_POLL_FOLLOW_MS : FAM_POLL_MS);
+    const ms = (window.pinnIdle && window.pinnIdle()) ? 60 * 1000 : (famFollow ? FAM_POLL_FOLLOW_MS : FAM_POLL_MS);
     famPollTimer = setTimeout(tick, ms);
   };
   tick();

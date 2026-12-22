@@ -28,7 +28,7 @@
    - New collection or new field: add it to the module's ensure function. If it is a new module, add its ensure
      function to CHECKS (check-hooks.js fails when a module that creates collections or fields is missing there).
    - Anything else: append a step to MIGRATIONS with the next version number and a short name, e.g.
-       { version: 2, name: "alte-ansicht-entfernen", up: () => require(`${__hooks}/pinn-x.js`).cleanupOldView() },
+       { version: 99, name: "remove-old-view", up: () => cleanupOldView() },
      Never change, reorder or remove a step that was released – add a new one instead. Inside a step use
      $app.runInTransaction((txApp) => { … }) for data changes and only txApp inside it (using $app inside a
      transaction blocks SQLite); keep a backup copy of anything you delete or rewrite.
@@ -540,10 +540,10 @@ function englishValues() {
         // references "vertrag:<id>" / "ausgabe:<id>" of the finance documents
         if (refs) {
             Object.keys(V.VOCAB.refPrefix).forEach(old => {
-                const neu = V.VOCAB.refPrefix[old];
+                const newName = V.VOCAB.refPrefix[old];
                 n += sqlCount(tx, "SELECT COUNT(*) AS n FROM finance_documents WHERE reference LIKE {:p}", { p: old + ":%" });
                 sqlRun(tx, "UPDATE finance_documents SET reference = {:n} || substr(reference, {:l}) WHERE reference LIKE {:p}",
-                    { n: neu, l: old.length + 1, p: old + ":%" });
+                    { n: newName, l: old.length + 1, p: old + ":%" });
             });
         }
         updates.forEach(u => sqlRun(tx, "UPDATE `" + u.col + "` SET `" + u.field + "` = {:v} WHERE id = {:id}", { v: u.v, id: u.id }));
@@ -629,10 +629,10 @@ function englishFinance() {
         // links of bookings "spar:<id>" / "kind:<id>" / "fahrzeug:<id>"
         if (refs) {
             Object.keys(V.VOCAB.refPrefix).forEach(old => {
-                const neu = V.VOCAB.refPrefix[old];
+                const newName = V.VOCAB.refPrefix[old];
                 n += sqlCount(tx, "SELECT COUNT(*) AS n FROM expenses WHERE reference LIKE {:p}", { p: old + ":%" });
                 sqlRun(tx, "UPDATE expenses SET reference = {:n} || substr(reference, {:l}) WHERE reference LIKE {:p}",
-                    { n: neu, l: old.length + 1, p: old + ":%" });
+                    { n: newName, l: old.length + 1, p: old + ":%" });
             });
         }
         updates.forEach(u => sqlRun(tx, "UPDATE `" + u.col + "` SET `" + u.field + "` = {:v} WHERE id = {:id}", { v: u.v, id: u.id }));
@@ -825,6 +825,9 @@ const MIGRATIONS = [
     // projects, meters, readings, building blocks, plants, templates of the maintenance plan; links "haus:<ID>" → "home:<ID>" of
     // bookings and recurring entries; tags and links of the pet reminders in the bell) – same rewrite as step 13
     { version: 14, name: "English values of the add-ons (3)", up: englishFinance },
+    // 2.0.4: the last German values of the core – "oeffentlich" of a recipe → "public", the state of a gift, the organ donor card of an
+    // emergency pass – same rewrite as step 14
+    { version: 15, name: "Last English values", up: englishFinance },
 ];
 
 function latest() {

@@ -172,18 +172,18 @@ function cleanDeviceName(v) {
 function findSameDevice(familyId, name, opts) {
     const o = opts || {};
     if (!ensureDeviceFields()) return null;
-    if (o.kennung && !o.kennungNeu) {
-        try { return $app.findFirstRecordByFilter(DEVICES, "family = {:f} && device_cookie = {:k}", { f: familyId, k: o.kennung }); } catch (e) { /* go on */ }
+    if (o.cookie && !o.cookieNew) {
+        try { return $app.findFirstRecordByFilter(DEVICES, "family = {:f} && device_cookie = {:k}", { f: familyId, k: o.cookie }); } catch (e) { /* go on */ }
     }
-    if (!o.merkmal) return null;
+    if (!o.trait) return null;
     let recs = [];
-    try { recs = $app.findRecordsByFilter(DEVICES, "family = {:f} && device_hash = {:m}", "-last_seen", 50, 0, { f: familyId, m: o.merkmal }); } catch (e) { recs = []; }
+    try { recs = $app.findRecordsByFilter(DEVICES, "family = {:f} && device_hash = {:m}", "-last_seen", 50, 0, { f: familyId, m: o.trait }); } catch (e) { recs = []; }
     const n = name.toLowerCase();
     for (let i = 0; i < recs.length; i++) {
         const r = recs[i];
         if (r.getString("name").toLowerCase() !== n) continue;
         const k = r.getString("device_cookie");
-        if (k && o.kennung && k !== o.kennung && !o.kennungNeu) continue;
+        if (k && o.cookie && k !== o.cookie && !o.cookieNew) continue;
         return r;
     }
     return null;
@@ -191,7 +191,7 @@ function findSameDevice(familyId, name, opts) {
 
 // Sets up a dashboard device. If the same device is already registered, it only gets a new key
 // (no second device). The key is returned in plain text only here, once.
-// opts: { kennung, kennungNeu, merkmal } from pinn-sessions.js (optional)
+// opts: { cookie, cookieNew, trait } from pinn-sessions.js (optional)
 function newDevice(familyId, name, userId, opts) {
     if (!familyId) throw new Error(srvMsg("srv.profileNoFamily"));
     if (!ensureDeviceSchema()) throw new Error(srvMsg("srv.collectionMissing", { name: DEVICES }));
@@ -207,8 +207,8 @@ function newDevice(familyId, name, userId, opts) {
     rec.set("key", hashKey(key));
     rec.set("created_by", String(userId || ""));
     rec.set("last_seen", new Date().toISOString());
-    if (o.kennung) rec.set("device_cookie", String(o.kennung));
-    if (o.merkmal) rec.set("device_hash", String(o.merkmal));
+    if (o.cookie) rec.set("device_cookie", String(o.cookie));
+    if (o.trait) rec.set("device_hash", String(o.trait));
     $app.save(rec);
     return { id: rec.id, key: key, name: rec.getString("name") };
 }
@@ -634,7 +634,7 @@ module.exports = {
     backgroundMeta, backgroundFull, saveBackground, cleanStyle, styleForApp,
 };
 
-// Former German export names, kept so that add-ons written before 1.193.0 keep working (see GLOSSARY.md).
+// Former German export names, kept so that add-ons written before 1.193.0 keep working (see MIGRATION-2.0.md).
 Object.assign(module.exports, {
     GERAETE: module.exports.DEVICES,
     HINTERGRUND: module.exports.BACKGROUND,

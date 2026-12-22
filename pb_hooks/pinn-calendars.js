@@ -494,9 +494,9 @@ function connectApple(e, body) {
     accounts.saveApple(p.userId, body.appleId, body.appPassword);
     // Sync already linked iCloud calendars again right away (e.g. after a new password)
     try { syncLinkedForUser(p.userId, "apple"); } catch (err) { /* next sync */ }
-    let extern = [];
-    try { extern = accountCalendars(e, { kind: "apple" }).external; } catch (err) { extern = []; }
-    return { accounts: accountStatus(e, body.origin), external: extern };
+    let external = [];
+    try { external = accountCalendars(e, { kind: "apple" }).external; } catch (err) { external = []; }
+    return { accounts: accountStatus(e, body.origin), external: external };
 }
 // Own CalDAV server: { server, benutzer, passwort } (checked at the server beforehand)
 function connectCaldav(e, body) {
@@ -506,9 +506,9 @@ function connectCaldav(e, body) {
     const accounts = accountsLib();
     accounts.saveCaldav(p.userId, body.server, body.user, body.password);
     try { syncLinkedForUser(p.userId, "caldav"); } catch (err) { /* next sync */ }
-    let extern = [];
-    try { extern = accountCalendars(e, { kind: "caldav" }).external; } catch (err) { extern = []; }
-    return { accounts: accountStatus(e, body.origin), external: extern };
+    let external = [];
+    try { external = accountCalendars(e, { kind: "caldav" }).external; } catch (err) { external = []; }
+    return { accounts: accountStatus(e, body.origin), external: external };
 }
 function accountCalendars(e, body) {
     // former (German) keys are accepted as well (add-ons not adapted to 2.0 call this directly)
@@ -525,12 +525,12 @@ function accountCalendars(e, body) {
     linked.forEach(r => { byHref[cs().normUrl(r.getString("external"))] = r; });
     const V = require(`${__hooks}/pinn-vocab.js`);
     const old = !!(e && require(`${__hooks}/pinn-routes.js`).former(e));
-    const extern = accounts.listCalendars(p.userId, kind).map(c => {
+    const external = accounts.listCalendars(p.userId, kind).map(c => {
         const r = byHref[cs().normUrl(c.href)];
         const target = r ? (r.getBool("shared") ? "family" : "me") : "";
         return Object.assign({}, c, { target: old && target ? V.former("calendarTarget", target) : target, id: r ? r.id : "" });
     });
-    return { external: extern };
+    return { external: external };
 }
 function startGoogle(e, body) {
     // former (German) keys are accepted as well (add-ons not adapted to 2.0 call this directly)
@@ -856,7 +856,7 @@ function createEvent(e, ev) {
     const uid = newUid(ev);
     // Event queued offline that is sent again: update the same record
     writeTerm(familyId, cal, uid, ev, findTermInCal(cal.id, uid));
-    return { privat: !cal.getBool("shared") };
+    return { isPrivate: !cal.getBool("shared") };
 }
 
 // Change an existing event - also move between own (local and linked) calendars and the
@@ -885,7 +885,7 @@ function updateEvent(e, href, uid, ev) {
             writeTerm(familyId, cal, u, ev, findTermInCal(cal.id, u));
             try { removeTerm(src.term, src.cal); } catch (err) { throw partial(err); }
         }
-        return { privat: !cal.getBool("shared") };
+        return { isPrivate: !cal.getBool("shared") };
     }
     if (srcPinn && !dstPinn) {
         // Own calendar -> family calendar (iCloud/Google): create there, then delete here
@@ -894,7 +894,7 @@ function updateEvent(e, href, uid, ev) {
         calendarSync.createEventForFamily(familyId, ev.calendarName, Object.assign({}, ev, { clientUid: u }));
         try { removeTerm(src.term, src.cal); } catch (err) { throw partial(err); }
         try { calendarSync.syncCalendarFileOnly(familyId); } catch (err) { /* next sync */ }
-        return { privat: false };
+        return { isPrivate: false };
     }
     if (!srcPinn && dstPinn) {
         // Family calendar -> own calendar: create here (same UID), then delete there
@@ -908,7 +908,7 @@ function updateEvent(e, href, uid, ev) {
             throw new Error(srvMsg("srv.moveFailed", { error: err.message }));
         }
         try { calendarSync.syncCalendarFileOnly(familyId); } catch (err) { /* next sync */ }
-        return { privat: !cal.getBool("shared") };
+        return { isPrivate: !cal.getBool("shared") };
     }
     throw new Error(srvMsg("srv.noOwnCalendar"));
 }
@@ -996,7 +996,7 @@ module.exports = {
     syncLinkedCalendar, syncAllLinked, syncLinkedForUser, syncLinkedVisible,
 };
 
-// Former German export names, kept so that add-ons written before 1.193.0 keep working (see GLOSSARY.md).
+// Former German export names, kept so that add-ons written before 1.193.0 keep working (see MIGRATION-2.0.md).
 Object.assign(module.exports, {
     FARBEN: module.exports.COLORS
 });

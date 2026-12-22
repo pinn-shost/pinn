@@ -27,7 +27,7 @@ routerAdd("POST", "/api/create-calendar-event", (e) => {
     if (/^pinn:[a-z0-9]{15}$/.test(String(body.calendarName))) {
         // Own calendar on the pinn. server
         try {
-            isPrivate = require(`${__hooks}/pinn-calendars.js`).createEvent(e, body).privat;
+            isPrivate = require(`${__hooks}/pinn-calendars.js`).createEvent(e, body).isPrivate;
         } catch (err) {
             return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { error: err.message }));
         }

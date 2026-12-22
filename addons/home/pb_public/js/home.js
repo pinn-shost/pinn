@@ -2670,14 +2670,14 @@ function hsOpenReadingModal({ meterId = '', id = '', fromRun = false } = {}) {
   const mid = r ? r.meter : (meterId && hsMeterById(meterId) ? meterId : meters[0].id);
   hsModalState = { mode: 'reading', id: r ? r.id : null, meter: mid, source: r ? (r.source || 'manual') : 'manual' };
   const today = finTodayIso();
-  recipeKiLoadStatus();
+  recipeAiLoadStatus();
   const html = `
     <h3 class="font-serif text-lg mb-3 pr-6">${r ? tk('home.editMeterReading') : tk('home.meterReading2')}</h3>
     ${hsMeterRun && !r ? `<p class="text-xs text-ink/55 -mt-2 mb-3">📟 ${hsEsc(tk('home.metersOpen', { n: hsMeterPending(hsMeterRun.cutoff).length, total: hsAllActiveMeters().length }))}</p>` : ''}
     <div class="fz-type-row mb-3" id="hsrMeters">${meters.map(m => { const t = hsMeterType(m.type); return `<button type="button" class="fz-type-chip${m.id === mid ? ' active' : ''}" data-m="${hsEsc(m.id)}"><span class="fz-ti">${t.icon}</span>${hsEsc(m.name || t.label)}</button>`; }).join('')}</div>
     <button type="button" id="hsrKi" class="w-full mb-3 px-3 py-2.5 rounded-xl border border-dashed border-pine/50 text-sm text-pine hover:bg-pine/5 transition">${tk('home.photoMeterAiReads')}</button>
     <input type="file" id="hsrFile" accept="image/*" capture="environment" class="hidden" />
-    <p id="hsrKiInfo" class="hidden text-xs mb-3"></p>
+    <p id="hsrAiInfo" class="hidden text-xs mb-3"></p>
     <div class="fz-grid2">
       ${fzIn('hsrValue', tk('lists.item.status'), r ? hsDecInput(r.value, 3) : '', { mode: 'decimal', unit: hsMeterType(hsMeterById(mid).type).unit })}
       ${fzIn('hsrDate', tk('fin.csv.date'), r ? r.date : today, { type: 'date' })}
@@ -2695,7 +2695,7 @@ function hsOpenReadingModal({ meterId = '', id = '', fromRun = false } = {}) {
       const rs = hsReadings(m.id).filter(x => !r || x.id !== r.id);
       const last = rs.length ? rs[rs.length - 1] : null;
       document.getElementById('hsrLast').textContent = last ? tk('home.lastReadingValue', { value: hsNum(last.value, t.unit === 'kWh' ? 1 : 3) + ' ' + PINN_REGION.unit(t.unit), date: vtFmt(last.date) }) : tk('home.noReadingEnteredYet');
-      const ki = !!(recipeKiStatus && recipeKiStatus.active);
+      const ki = !!(recipeAiStatus && recipeAiStatus.active);
       document.getElementById('hsrKi').classList.toggle('hidden', !ki);
     };
     body.querySelectorAll('#hsrMeters .fz-type-chip').forEach(b => b.addEventListener('click', () => {
@@ -2707,12 +2707,12 @@ function hsOpenReadingModal({ meterId = '', id = '', fromRun = false } = {}) {
     document.getElementById('hsrKi').addEventListener('click', () => document.getElementById('hsrFile').click());
     document.getElementById('hsrFile').addEventListener('change', (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) hsReadMeterPhoto(f); });
     ui();
-    Promise.resolve(recipeKiLoadStatus()).then(() => { if (hsModalState && hsModalState.mode === 'reading') ui(); }).catch(() => { /* offline */ });
+    Promise.resolve(recipeAiLoadStatus()).then(() => { if (hsModalState && hsModalState.mode === 'reading') ui(); }).catch(() => { /* offline */ });
     hsWireFooter('hsReading', hsSaveReading, () => hsDeleteReading(r.id));
   });
 }
 async function hsReadMeterPhoto(file) {
-  const info = document.getElementById('hsrKiInfo');
+  const info = document.getElementById('hsrAiInfo');
   const btn = document.getElementById('hsrKi');
   const show = (txt, bad) => { if (!info) return; info.textContent = txt; info.classList.remove('hidden'); info.classList.toggle('text-red-500', !!bad); info.classList.toggle('text-ink/55', !bad); };
   if (!navigator.onLine) { show(tk('home.noConnectionPleaseEnter'), true); return; }
@@ -2724,14 +2724,14 @@ async function hsReadMeterPhoto(file) {
   btn.disabled = true;
   show(tk('home.aiReadsMeter'));
   try {
-    const part = await recipeKiImagePart(file);
+    const part = await recipeAiImagePart(file);
     const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     const timer = ctrl ? setTimeout(() => ctrl.abort(), 120000) : null;
     let res;
     try {
       res = await apiFetch('/api/pinn/ai/meter', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ files: [part], kind: t.label, unit: t.unit, last: rs.length ? Number(rs[rs.length - 1].value) : 0, number: m.number || '', language: recipeKiLocale().language }),
+        body: JSON.stringify({ files: [part], kind: t.label, unit: t.unit, last: rs.length ? Number(rs[rs.length - 1].value) : 0, number: m.number || '', language: recipeAiLocale().language }),
         signal: ctrl ? ctrl.signal : undefined,
       });
     } finally { if (timer) clearTimeout(timer); }

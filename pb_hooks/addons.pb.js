@@ -78,7 +78,7 @@ cronAdd("pinnAddonsRestart", "* * * * *", () => {
     if (!require(`${__hooks}/pinn-system.js`).rights(e).allowed) return e.json(403, require(`${__hooks}/pinn-routes.js`).answer(e, { error: srvMsg("srv.addonsMainAdmin"), code: "rights" }));
     const body = require(`${__hooks}/pinn-routes.js`).input(e) || {};
     try {
-        const out = require(`${__hooks}/pinn-addons.js`).setOn(String(body.id || ""), body.on === true, { mit: body.withDeps === true });
+        const out = require(`${__hooks}/pinn-addons.js`).setOn(String(body.id || ""), body.on === true, { withDeps: body.withDeps === true });
         console.log("[Add-ons] \"" + String(body.id) + "\" " + (body.on === true ? "switched on" : "switched off") + " by " + e.auth.getString("username"));
         return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, out));
     } catch (err) {
@@ -104,7 +104,7 @@ cronAdd("pinnAddonsRestart", "* * * * *", () => {
     if (!require(`${__hooks}/pinn-system.js`).rights(e).allowed) return e.json(403, require(`${__hooks}/pinn-routes.js`).answer(e, { error: srvMsg("srv.addonsMainAdmin"), code: "rights" }));
     const body = require(`${__hooks}/pinn-routes.js`).input(e) || {};
     try {
-        const out = require(`${__hooks}/pinn-addons.js`).install(String(body.id || ""), { mit: body.withDeps === true });
+        const out = require(`${__hooks}/pinn-addons.js`).install(String(body.id || ""), { withDeps: body.withDeps === true });
         console.log("[Add-ons] \"" + String(body.id) + "\" updated by " + e.auth.getString("username"));
         return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, out));
     } catch (err) {
@@ -177,7 +177,7 @@ cronAdd("pinnAddonsRestart", "* * * * *", () => {
     if (!require(`${__hooks}/pinn-system.js`).rights(e).allowed) return e.json(403, require(`${__hooks}/pinn-routes.js`).answer(e, { error: srvMsg("srv.addonsMainAdmin"), code: "rights" }));
     const body = require(`${__hooks}/pinn-routes.js`).input(e) || {};
     try {
-        const out = require(`${__hooks}/pinn-addons.js`).installPrivate(body.manifest, body.files, { mit: body.withDeps === true });
+        const out = require(`${__hooks}/pinn-addons.js`).installPrivate(body.manifest, body.files, { withDeps: body.withDeps === true });
         console.log("[Add-ons] \"" + out.id + "\" " + out.version + " uploaded as a ZIP by " + e.auth.getString("username"));
         return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, out));
     } catch (err) {

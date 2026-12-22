@@ -25,9 +25,9 @@ cronAdd("pinnLogCleanup", "47 3 * * *", () => {
     const P = require(`${__hooks}/pinn-params.js`);
     try {
         return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, require(`${__hooks}/pinn-errorlog.js`).list(e, {
-            bereich: P.get(e, "area"),
+            area: P.get(e, "area"),
             limit: P.get(e, "limit"),
-            sprache: P.get(e, "language"), // app language: German as stored, everything else in English
+            language: P.get(e, "language"), // app language: German as stored, everything else in English
         })));
     } catch (err) {
         return e.json(403, require(`${__hooks}/pinn-routes.js`).answer(e, { error: err.message }));

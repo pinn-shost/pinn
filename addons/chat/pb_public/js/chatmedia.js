@@ -494,7 +494,7 @@ function chatMPinnTargets() {
   t.push({ id: 'doc', label: tk('chat.media.pinn.document'), objs: [] });
   try { if (typeof hsHomes === 'function' && hsCanEdit() && isViewAllowed('home') && hsHomes().length) {
     t.push({ id: 'home', label: tk('chat.media.pinn.home'), objs: hsHomes().map(h => ({ id: h.id, label: hsName(h) })) });
-    const dl = hsDefects().filter(d => d.status !== 'behoben');
+    const dl = hsDefects().filter(d => d.status !== 'fixed');
     if (dl.length) t.push({ id: 'defect', label: tk('chat.media.pinn.defect'), objs: dl.map(d => ({ id: d.id, label: (d.title || tk('home.defect2')) })) });
   } } catch (e) { /* module not ready */ }
   try { if (typeof fzVehicles === 'function' && isViewAllowed('vehicles') && fzVehicles().length) t.push({ id: 'vehicle', label: tk('chat.media.pinn.vehicle'), objs: fzVehicles().map(v => ({ id: v.id, label: fzName(v) })) }); } catch (e) { /* module not ready */ }
@@ -521,7 +521,7 @@ function chatMPinnSheet(blob, mm, m) {
       const t = targets.find(x => x.id === type.value);
       obj.replaceChildren(); (t.objs || []).forEach(o => { const op = document.createElement('option'); op.value = o.id; op.textContent = o.label; obj.appendChild(op); });
       objW.classList.toggle('hidden', !(t.objs || []).length); catW.classList.toggle('hidden', t.id !== 'doc');
-      preset(cat, t.id === 'vehicle' ? 'vehicles' : (t.id === 'doc' ? '' : 'wohnen'));
+      preset(cat, t.id === 'vehicle' ? 'vehicles' : (t.id === 'doc' ? '' : 'housing'));
     };
     type.onchange = sync; sync();
     const err = chatEl('div', 'chat-compose-err'); card.appendChild(err);

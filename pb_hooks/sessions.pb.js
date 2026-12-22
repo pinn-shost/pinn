@@ -108,7 +108,7 @@ cronAdd("pinnSessionsCleanup", "52 3 * * *", () => {
     }
     // Own profile: this device gets a new, valid sign-in (same session)
     if (r.own && r.rec) return $apis.recordAuthResponse(e, r.rec);
-    return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { success: true, signedOut: r.anzahl }));
+    return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { success: true, signedOut: r.count }));
 }, $apis.requireAuth("profiles")));
 
 // The app reports its device on every start (name, kind, device identifier; since 1.147.0)

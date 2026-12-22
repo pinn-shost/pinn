@@ -1000,7 +1000,7 @@ module.exports = { localize, translateFor, fallbackForEndpoint, livingTypeOf, la
 // GROUPS = the German patterns (name before 2.0.0)
 module.exports.GROUPS = DE_GROUPS;
 
-// Former German export names, kept so that add-ons written before 1.193.0 keep working (see GLOSSARY.md).
+// Former German export names, kept so that add-ons written before 1.193.0 keep working (see MIGRATION-2.0.md).
 // wohnformOf answers with the former values ('familie' | 'wg').
 Object.assign(module.exports, {
     wohnformOf: (familyId) => require(`${__hooks}/pinn-former.js`).formerValue("housing", module.exports.livingTypeOf(familyId))

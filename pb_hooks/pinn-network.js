@@ -160,12 +160,12 @@ const NETS_CLOUDFLARE = nets(CLOUDFLARE);
 // Trusted proxies from a setting text (see the head of this file). Unknown words are ignored (logged once).
 function trustedFrom(text) {
     const words = String(text || "").split(/[\s,;]+/).map(w => w.trim()).filter(Boolean);
-    if (!words.length) return { nets: NETS_PRIVATE.slice(), unbekannt: [] };
+    if (!words.length) return { nets: NETS_PRIVATE.slice(), unknown: [] };
     let out = [];
     const unknown = [];
     for (let i = 0; i < words.length; i++) {
         const w = words[i].toLowerCase();
-        if (w === "keine" || w === "none" || w === "aus") return { nets: [], unbekannt: [] };
+        if (w === "keine" || w === "none" || w === "aus") return { nets: [], unknown: [] };
         if (w === "privat" || w === "private") out = out.concat(NETS_PRIVATE);
         else if (w === "cloudflare") out = out.concat(NETS_CLOUDFLARE);
         else {
@@ -173,7 +173,7 @@ function trustedFrom(text) {
             if (n) out.push(n); else unknown.push(words[i]);
         }
     }
-    return { nets: out, unbekannt: unknown };
+    return { nets: out, unknown: unknown };
 }
 
 // Visitor address from the direct peer and the X-Forwarded-For header (pure function, see the head of this file)
@@ -204,7 +204,7 @@ function trusted() {
     const text = env(ENV_NETWORKS);
     if (cache.text !== text) {
         const t = trustedFrom(text);
-        if (t.unbekannt.length) console.log("[Network] " + ENV_NETWORKS + ": unbekannte Angabe(n) ignoriert: " + t.unbekannt.join(", "));
+        if (t.unknown.length) console.log("[Network] " + ENV_NETWORKS + ": unknown value(s) ignored: " + t.unknown.join(", "));
         cache = { text: text, nets: t.nets };
     }
     return cache.nets;
@@ -241,7 +241,7 @@ module.exports = {
     clientIp, fromOutside, visitor, lockKey,
 };
 
-// Former German export names, kept so that add-ons written before 1.193.0 keep working (see GLOSSARY.md).
+// Former German export names, kept so that add-ons written before 1.193.0 keep working (see MIGRATION-2.0.md).
 Object.assign(module.exports, {
     ENV_NETZE: module.exports.ENV_NETWORKS,
     isIntern: module.exports.isInternal,

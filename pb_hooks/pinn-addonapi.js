@@ -23,7 +23,7 @@
 //   lang(userId)       -> app language of the profile ("de", "en", …)
 //   notify(userIds, msg) / notifyFamily(familyId, msg, opts)   push + bell entry (permission "push"); msg = { title, text, url, tag }
 //   smarthome()        -> the smart home connection of pinn. (pinn-smarthome.js: haOf, haRequest, haCall; permission "smarthome")
-//   log(level, text, opts)   entry in the error log of the app (area "Add-ons"; level "fehler" | "warnung" | "info")
+//   log(level, text, opts)   entry in the error log of the app (area "Add-ons"; level "error" | "warning" | "info"; until 2.0.3 "fehler" | "warnung", still understood)
 //   deny(e, status, text), off(e)   answers in the usual form
 // A function that needs a permission the manifest does not declare throws an Error naming it. Switched off, notify() sends nothing.
 
@@ -68,6 +68,16 @@ function isChild(m) {
     try { return !!(m && (m.childLock || require(`${__hooks}/pinn-push.js`).isChildMember(m))); } catch (e) { return !!(m && m.childLock); }
 }
 
+// Role in English ("main_admin", "admin", "member", "guest"); an add-on made for a pinn. before 2.0 (minCore below 2.0.0) still gets
+// the former value ("hauptadmin", "mitglied", "gast")
+function roleFor(id, role) {
+    try {
+        const man = addonInfo().readManifest(id);
+        if (man && !addonInfo().adapted(man)) return require(`${__hooks}/pinn-former.js`).formerValue("role", role);
+    } catch (e) { /* English */ }
+    return role;
+}
+
 function forAddon(id) {
     id = String(id || "");
     if (!/^[a-z][a-z0-9]{1,23}$/.test(id)) throw new Error("pinn.: forAddon needs the id of the add-on");
@@ -92,8 +102,7 @@ function forAddon(id) {
                 try { kidsOnly = require(`${__hooks}/pinn-kidsguard.js`).isKidsOnly(e.auth); } catch (err) { kidsOnly = false; }
                 return {
                     id: e.auth.id, name: (m && m.name) || str(e.auth, "username"), familyId: familyId, memberId: memberId,
-                    // former value ("gast", "mitglied" …) until the add-ons are adapted to 2.0 (stage G)
-                    role: require(`${__hooks}/pinn-former.js`).formerValue("role", role),
+                    role: roleFor(id, role),
                     admin: b.isAdmin(e), mainAdmin: b.isMainAdmin(e), guest: role === "guest", child: isChild(m), kidsOnly: kidsOnly, lang: langOf(e.auth),
                 };
             } catch (err) { return null; }
@@ -106,7 +115,7 @@ function forAddon(id) {
             return {
                 id: familyId,
                 members: membersOf(familyId).filter(Boolean).map(m => ({ id: String(m.id || ""), name: String(m.name || ""), child: isChild(m), userId: byMember[m.id] || "" })),
-                users: users.map(u => ({ id: u.id, name: str(u, "username"), role: require(`${__hooks}/pinn-former.js`).formerValue("role", str(u, "role") || "member"), memberId: str(u, "member"), guest: str(u, "role") === "guest", lang: langOf(u) })),
+                users: users.map(u => ({ id: u.id, name: str(u, "username"), role: roleFor(id, str(u, "role") || "member"), memberId: str(u, "member"), guest: str(u, "role") === "guest", lang: langOf(u) })),
             };
         },
         clock: (userId, familyId) => require(`${__hooks}/pinn-time.js`).clockOfUser(String(userId || ""), String(familyId || "")).wall(),
@@ -144,11 +153,12 @@ function forAddon(id) {
         },
         log: (level, text, opts) => {
             opts = opts || {};
-            const lvl = ["fehler", "warnung", "info"].indexOf(level) >= 0 ? level : "fehler";
+            const l = require(`${__hooks}/pinn-former.js`).value("level", String(level || ""));
+            const lvl = ["error", "warning", "info"].indexOf(l) >= 0 ? l : "error";
             try { require(`${__hooks}/pinn-errorlog.js`).entry("addons", lvl, id + ": " + String(text || ""), { family: opts.familyId || opts.family || opts.familie || "", user: opts.userId || opts.user || opts.benutzer || "", details: opts.details || "" }); } catch (e) { /* never break the add-on */ }
         },
         deny: (e, status, text) => e.json(status || 403, { error: String(text || (status === 401 ? "Not signed in." : "Not allowed.")) }),
-        off: (e) => e.json(403, { error: "This add-on is switched off.", aus: true }),
+        off: (e) => e.json(403, { error: "This add-on is switched off.", off: true, aus: true }),
     };
     return Object.freeze(api);
 }

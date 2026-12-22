@@ -46,32 +46,32 @@ addons/<id>/
     └── img/            pictures (svg)
 ```
 
-- `<id>`: lower case letters and digits, 2–24 characters, e.g. `garten`.
-- The files keep their paths on the server: `addons/garten/pb_public/js/garten.js` becomes `pb_public/js/garten.js`. Allowed are only
+- `<id>`: lower case letters and digits, 2–24 characters, e.g. `garden`.
+- The files keep their paths on the server: `addons/garden/pb_public/js/garden.js` becomes `pb_public/js/garden.js`. Allowed are only
   `pb_hooks/<name>.js` and `pb_public/(js|css|i18n|img)/<name>.(js|css|json|svg)`. A file of pinn. or of another add-on is never overwritten –
   choose names nobody else uses.
-- File names in German or English, lower case, **no hyphen in app files** and never words that ad blockers block (`ad`, `ads`, `push`,
-  `track`, `analytics` …). Hook files take a dot: `garten.pb.js`, never `garten_pb.js`.
+- File names in English, lower case, **no hyphen in app files** and never words that ad blockers block (`ad`, `ads`, `push`,
+  `track`, `analytics` …). Hook files take a dot: `garden.pb.js`, never `garden_pb.js`.
 
 ## 2. Manifest `addon.json`
 
 ```json
 {
-  "id": "garten",
+  "id": "garden",
   "version": "1.0.0",
-  "minCore": "2.0.2",
+  "minCore": "2.0.4",
   "icon": "🌱",
   "name": { "de": "Garten", "en": "Garden", "…": "all 20 languages" },
   "text": { "de": "Beete, Gießplan und Ernte.", "en": "Beds, watering plan and harvest.", "…": "all 20 languages" },
   "client": {
-    "css": ["css/garten.css"],
-    "js": ["js/garten.js"],
-    "i18n": ["garten"],
+    "css": ["css/garden.css"],
+    "js": ["js/garden.js"],
+    "i18n": ["garden"],
     "view": { "id": "garden", "section": "gardenSection", "icon": "🌱", "after": "home", "guests": false, "kids": true },
-    "links": ["garten"]
+    "links": ["garden"]
   },
-  "server": { "module": "pinn-garten.js" },
-  "data": { "collections": ["garten_fotos"], "areas": [], "localStorage": ["pinn.garten."] },
+  "server": { "module": "pinn-garden.js" },
+  "data": { "collections": ["garden_photos"], "areas": [], "localStorage": ["pinn.garden."] },
   "requires": { "home": "2.0.0" },
   "permissions": ["tasks", "push"],
   "files": []
@@ -90,8 +90,8 @@ addons/<id>/
   became an add-on);
   `guests` / `kids` = may guest accounts / child profiles open it.
   `icon` = the emoji of the menu entry. Since 1.181.0 the menu bar at the bottom and its "More" grid show menus as line symbols only, so
-  the emoji must have one in `pb_public/js/symbole*.js` (`SYM_MAP`) – `check-addons.js` reports an emoji without one.
-- `client.links`: address parameters the add-on handles (`/?garten=…` from a push message or the bell).
+  the emoji must have one in `pb_public/js/symbols*.js` (`SYM_MAP`) – `check-addons.js` reports an emoji without one.
+- `client.links`: address parameters the add-on handles (`/?garden=…` from a push message or the bell).
 - `data`: what belongs to the add-on – PocketBase collections, data areas of the family data, prefixes in the browser storage. "Delete data"
   in the settings uses this list (always with a backup first).
 - `requires` (since 1.192.0): add-ons yours builds on, each with the oldest version it needs (`""` = any). pinn. loads them **before** yours and
@@ -110,20 +110,20 @@ At the end of your script you tell pinn. what the add-on brings. pinn. never cal
 right places, and every call is guarded: a mistake in an add-on only makes its own parts disappear.
 
 ```js
-(function gartenRegister() {
+(function gardenRegister() {
   if (!window.pinnAddon || typeof window.pinnAddon.register !== 'function') return;
   window.pinnAddon.register({
-    id: 'garten',
+    id: 'garden',
     view: {
-      label: () => tk('garten.title'),
-      show: (sec) => { if (!sec.querySelector('.garten-root')) sec.innerHTML = '<div class="garten-root"></div>'; gartenRender(); },
+      label: () => tk('garden.title'),
+      show: (sec) => { if (!sec.querySelector('.garden-root')) sec.innerHTML = '<div class="garden-root"></div>'; gardenRender(); },
       hide: () => { /* stop timers */ },
     },
     ready: () => { /* once, as soon as the family data is there */ },
-    sync: () => { if (currentView === 'garten') gartenRender(); },   // the family data changed
-    search: (words, q) => [{ icon: '🌱', title: 'Tomaten', sub: tk('garten.title'), hay: 'tomaten beet', run: () => setView('garten') }],
-    link: (params) => { if (!params.get('garten')) return false; setView('garten'); return true; },
-    help: { icon: '🌱', title: () => tk('garten.title'), quick: () => tk('garten.help.quick'), detail: () => tk('garten.help.detail') },
+    sync: () => { if (currentView === 'garden') gardenRender(); },   // the family data changed
+    search: (words, q) => [{ icon: '🌱', title: 'Tomatoes', sub: tk('garden.title'), hay: 'tomatoes bed', run: () => setView('garden') }],
+    link: (params) => { if (!params.get('garden')) return false; setView('garden'); return true; },
+    help: { icon: '🌱', title: () => tk('garden.title'), quick: () => tk('garden.help.quick'), detail: () => tk('garden.help.detail') },
   });
 })();
 ```
@@ -145,11 +145,11 @@ Everything you can register:
 | `exportLabels` `{ <collection>: () => label }` | names in the data export |
 | `ready()` / `sync()` | start once the app is ready / redraw after new family data |
 | `provides` `{ name: fn }` | services for pinn. and other add-ons (`pinnAddon.has(name)`, `pinnAddon.call(name, …args)`; `pinnAddon.callAll(name, …args)` asks every add-on that provides the name – since pinn. 1.175.0) |
-| `outlook` `{ art, icon, color, due(date), defaultKey(), banner(key), render(body, key) }` | an extra page of the outlook |
+| `outlook` `{ kind, icon, color, due(date), defaultKey(), banner(key), render(body, key) }` | an extra page of the outlook; `kind` = its name in links, e.g. `"year"` (until pinn. 2.0.3 the field was called `art`, still understood) |
 | `bell` `{ <type>: { view, allowed(a), text(a, h), link(a, q) } }` | bell entries the server records for the add-on |
 | `navButtons` `[{ id, icon, label(), run(), badge(), available(), kids }]` | own buttons for the menu bar at the bottom and its grid "More" (since 1.192.0): an action instead of a page, e.g. `api.ui.openShortcut('water')`. Every profile chooses them in Settings → Menu bar like a menu; `badge()` = number or `true` for a dot, `kids: false` = not for child-locked profiles. After a change of the badge call `pinnAddon.refreshNav()` |
 
-Number or dot at the menu entry of your page (side menu and menu bar, since 1.192.0): `pinnAddon.badge('garten', 3)` – a number, a short text
+Number or dot at the menu entry of your page (side menu and menu bar, since 1.192.0): `pinnAddon.badge('garden', 3)` – a number, a short text
 (4 characters), `true` for a dot, `0` / `''` for none.
 
 ### 3a. The interface of the core (since 1.192.0, interface version 12)
@@ -158,17 +158,17 @@ Instead of the global names of pinn. (below), take the fixed, versioned way in. 
 only offers what your manifest declares in `permissions`. Everything you get is a copy – changing it never changes the data of pinn.
 
 ```js
-const api = pinnAddon.api('garten');          // once, at the top of your script
+const api = pinnAddon.api('garden');          // once, at the top of your script
 api.user.current();                            // { id, name, memberId, familyId, admin, mainAdmin, guest, child, kidsOnly, lang }
 api.members.list();                            // [{ id, name, label, color, child, userId }]
 api.family.id(); api.family.flatShare();
 api.ui.toast(text); await api.ui.confirm({ title, text, list, ok, danger }); api.ui.modal(html, onReady); api.ui.closeModal();
-api.ui.openView('termine'); api.ui.openSettings('paSet_garten_main'); api.ui.openShortcut('water'); api.ui.icon('🌱'); api.ui.escape(text);
+api.ui.openView('calendar'); api.ui.openSettings('paSet_garden_main'); api.ui.openShortcut('water'); api.ui.icon('🌱'); api.ui.escape(text);
 api.format.money(12.5); api.format.date(iso); api.format.time(iso); api.format.relative(ms); api.format.today(); api.format.parseNumber('1,5');
 api.nav.badge(2); api.nav.refresh();
-await api.server.get('/beete');               // GET /api/pinn/garten/beete (signed in, JSON)
-await api.server.post('/beet', { name });
-api.t('garten.title');
+await api.server.get('/beds');               // GET /api/pinn/garden/beds (signed in, JSON)
+await api.server.post('/bed', { name });
+api.t('garden.title');
 // with "permissions": ["tasks"]
 api.tasks.list({ open: true, mine: true }); await api.tasks.add({ title, dueDate, fromTime, toTime, notes, assignees: [memberId] | 'all' });
 await api.tasks.done(taskId, true);
@@ -227,34 +227,34 @@ Places of pinn. that several add-ons may fill at the same time (pinn. asks all o
 
 ```js
 window.PINN_I18N && window.PINN_I18N.addKeys('de', {
-  "garten.title": "Garten",
-  "garten.beds": { "one": "{n} Beet", "other": "{n} Beete" }
+  "garden.title": "Garten",
+  "garden.beds": { "one": "{n} Beet", "other": "{n} Beete" }
 });
 ```
 
-- In the code: `tk('garten.title')`, in HTML: `data-tk="garten.title"` (English text inside the element) and `PINN_I18N.apply(el)`.
+- In the code: `tk('garden.title')`, in HTML: `data-tk="garden.title"` (English text inside the element) and `PINN_I18N.apply(el)`.
 - English is the reference and the fallback. Keys of pinn. always win – start your keys with your id.
 - Plural forms per language: `ru`/`pl`/`uk` `one`/`few`/`many`, `cs` `one`/`few`/`other`, `zh`/`ja`/`ko` only `other`.
 - Dates and numbers with `PINN_I18N.language.locale` (or `sysLocale()`), never a fixed `'de-DE'`; times in the time zone of the device.
 
 ## 5. Server part (optional)
 
-- `pb_hooks/garten.pb.js` holds routes, crons and hooks; **no declarations at the top level** – shared code goes into the module
-  `pb_hooks/pinn-garten.js`, which the handlers load with `require(`${__hooks}/pinn-garten.js`)`.
+- `pb_hooks/garden.pb.js` holds routes, crons and hooks; **no declarations at the top level** – shared code goes into the module
+  `pb_hooks/pinn-garden.js`, which the handlers load with `require(`${__hooks}/pinn-garden.js`)`.
 - Own collections are created in your own `onBootstrap` – also while the add-on is switched off, so the data stays reachable:
 
 ```js
 onBootstrap((e) => {
     e.next();
-    try { require(`${__hooks}/pinn-schema.js`).ensureCurrent(); } catch (err) { console.log("[Garten] App schema check failed: " + err.message); }
-    try { require(`${__hooks}/pinn-garten.js`).ensureSchema(); } catch (err) { console.log("[Garten] Set-up failed: " + err.message); }
+    try { require(`${__hooks}/pinn-schema.js`).ensureCurrent(); } catch (err) { console.log("[Garden] App schema check failed: " + err.message); }
+    try { require(`${__hooks}/pinn-garden.js`).ensureSchema(); } catch (err) { console.log("[Garden] Set-up failed: " + err.message); }
 });
 
-cronAdd("pinnGarten", "*/10 * * * *", () => {
+cronAdd("pinnGarden", "*/10 * * * *", () => {
     try {
-        if (!require(`${__hooks}/pinn-addons.js`).isOn("garten")) return;   // quiet while switched off
-        require(`${__hooks}/pinn-garten.js`).runCron();
-    } catch (err) { console.log("[Garten] Schedule error: " + err.message); }
+        if (!require(`${__hooks}/pinn-addons.js`).isOn("garden")) return;   // quiet while switched off
+        require(`${__hooks}/pinn-garden.js`).runCron();
+    } catch (err) { console.log("[Garden] Schedule error: " + err.message); }
 });
 ```
 
@@ -267,21 +267,21 @@ cronAdd("pinnGarten", "*/10 * * * *", () => {
 - **Interface of the core for hooks** (since 1.192.0, `pb_hooks/pinn-addonapi.js`) – use it instead of the inner modules of pinn.:
 
 ```js
-routerAdd("GET", "/api/pinn/garten/beete", (e) => {
-    const api = require(`${__hooks}/pinn-addonapi.js`).forAddon("garten");
+routerAdd("GET", "/api/pinn/garden/beds", (e) => {
+    const api = require(`${__hooks}/pinn-addonapi.js`).forAddon("garden");
     if (!api.isOn()) return api.off(e);
-    const u = api.user(e);                     // { id, name, familyId, memberId, role, admin, mainAdmin, guest, child, kidsOnly, lang }
+    const u = api.user(e);                     // { id, name, familyId, memberId, role ("main_admin" | "admin" | "member" | "guest"), admin, mainAdmin, guest, child, kidsOnly, lang }
     if (!u) return api.deny(e, 401);
     if (u.guest) return api.deny(e, 403);
-    return e.json(200, { beete: [] });
-}, $apis.requireAuth("benutzer"));
+    return e.json(200, { beds: [] });
+}, $apis.requireAuth("profiles"));
 ```
 
   `api.family(familyId)` → `{ members: [{ id, name, child, userId }], users: [{ id, name, role, memberId, guest, lang }] }`,
   `api.clock(userId, familyId)` / `api.familyClock(familyId)` → wall clock `{ y, m, d, wd, min, iso }` in the time zone of the person,
   `api.lang(userId)`, `api.notify(userIds, { title, text, url, tag, urgent })` and `api.notifyFamily(familyId, msg, { except, adminsOnly })`
   (push + bell, permission `push`, the tag gets your id in front, nothing is sent while the add-on is off), `api.smarthome()` (permission
-  `smarthome`), `api.log("fehler" | "warnung" | "info", text, { familyId, userId, details })` (error log, area "Add-ons").
+  `smarthome`), `api.log("error" | "warning" | "info", text, { familyId, userId, details })` (error log, area "Add-ons").
 
 ## 6. Rules and checks
 
@@ -349,13 +349,13 @@ Beispiel ist).
 `pb_public/(js|css|i18n|img)/`. Die Dateien behalten ihre Pfade auf dem Server; erlaubt sind nur `pb_hooks/<name>.js` und
 `pb_public/(js|css|i18n|img)/<name>.(js|css|json|svg)`. Dateien von pinn. oder anderen Add-ons werden nie überschrieben – eindeutige Namen wählen.
 Dateinamen klein, App-Dateien ohne Bindestrich, nie Wörter, die Werbeblocker sperren (`ad`, `push`, `track`, `analytics` …). Hook-Dateien mit
-Punkt: `garten.pb.js`.
+Punkt: `garden.pb.js`.
 
 **2. Manifest** – siehe Beispiel oben: `id`, `version`, `minCore` (älteste passende pinn.-Version), `former` (seit pinn. 2.0.2: frühere ID und
 umbenannte Sammlungen – pinn. ersetzt ein unter der früheren ID installiertes Add-on selbst und benennt die Sammlungen um), `icon`, `name` und `text` in allen 20 Sprachen,
 `client` (Skripte, Styles, Texte, eigene Seite mit Position im Menü `after`/`before`, Gäste/Kinder, Links), `server.module`, `data` (Sammlungen,
 Datenbereiche, Browser-Speicher – für „Daten löschen“, immer mit Sicherung). `files` füllt das Prüfskript. Seit 1.181.0 braucht eine eigene Seite ein Symbol
-(`client.view.icon`), für das pinn. ein Linien-Symbol hat (`SYM_MAP` in `pb_public/js/symbole*.js`) – die Menüleiste unten zeigt nur Symbole.
+(`client.view.icon`), für das pinn. ein Linien-Symbol hat (`SYM_MAP` in `pb_public/js/symbols*.js`) – die Menüleiste unten zeigt nur Symbole.
 
 **3. In der App anmelden** – am Ende des Skripts `pinnAddon.register({ … })` (Beispiel und Tabelle aller Felder oben). pinn. ruft nie eine Funktion
 des Add-ons beim Namen auf, sondern fragt das Add-on an den passenden Stellen; jeder Aufruf ist abgesichert. Nutzbare Bausteine von pinn.:
@@ -371,7 +371,7 @@ Funktion, die Termine ausblendet, die das Add-on selbst zeigt, `calendar.layers(
 Seit 1.190.0 (Schnittstelle 10): `view.calendarMode()` einer Kalender-Seite = Ansicht, in der sie sich öffnet (`day`/`week`/`month`/`year`, Beispiel
 `shifts`); `calWritableCalendars()`, `calAddonEventSave(uid, payload)`, `calAddonEventDelete(uid)` (`js/offline.js`) = Termine des Add-ons in einem
 Kalender der Familie mit eigener UID `pinn-<id>-<…>`, über die Warteschlange von pinn. auch offline (Beispiel `baby`).
-Seit 1.189.0 (Schnittstelle 9): `calendar.yearMarks(jahr)` = Tage der Jahresansicht einfärben (`fill` = runder Hintergrund in den Farben, `dots` = höchstens drei
+Seit 1.189.0 (Schnittstelle 9): `calendar.yearMarks(year)` = Tage der Jahresansicht einfärben (`fill` = runder Hintergrund in den Farben, `dots` = höchstens drei
 Punkte unter der Zahl); `pinnAddon.openSettings` von der eigenen Seite aus: „Zurück“ in den Einstellungen führt wieder auf diese Seite.
 Seit 1.184.0 (Schnittstelle 7): Die Einstellungen sind ein Menü – eigene Einstellungs-Karten (`settings`) sagen mit `group` (einer von
 `pinnAddon.settingsGroups`: `profile`, `appearance`, `start`, `notifications`, `family`, `everyday`, `tech`, `admin`, `help` – seit 2.0.0 englisch, die
@@ -395,7 +395,7 @@ auch auf der Profilauswahl vor der Anmeldung; eigene Sammlung, Zeitplan und Rout
 `const api = pinnAddon.api('<id>')` mit `user`, `members`, `family`, `ui` (toast, confirm, modal, openView, openSettings, openShortcut, icon,
 escape), `format` (money, date, time, relative, today, parseNumber), `nav` (badge, refresh), `server` (get/post auf `/api/pinn/<id>/…`), `t`, und mit
 Rechten im Manifest `tasks` (list, add, done), `calendar` (calendars, events, save, remove), `shopping` (lists, items, add) sowie
-`api.on(ereignis, fn)` für `app.ready`, `view.changed`, `data.synced`, `theme.changed`, `task.saved`/`task.done` (Recht `tasks`), `event.saved`
+`api.on(event, fn)` für `app.ready`, `view.changed`, `data.synced`, `theme.changed`, `task.saved`/`task.done` (Recht `tasks`), `event.saved`
 (`calendar`), `shopping.added`/`shopping.checked` (`shopping`). Alles ist eine Kopie; Gäste und Kinderprofile legen darüber nichts an.
 Eigene Knöpfe für die Menüleiste unten und „Mehr“: `navButtons: [{ id, icon, label(), run(), badge(), available(), kids }]` in `register`.
 Zahl oder Punkt am eigenen Menüpunkt: `pinnAddon.badge('<id>', 3 | true | 0)`, danach ggf. `pinnAddon.refreshNav()`.
@@ -412,7 +412,8 @@ Mehrzahlformen je Sprache beachten; Datum mit `PINN_I18N.language.locale`, Uhrze
 `pinn-<name>.js`. Eigene Sammlungen im eigenen `onBootstrap` anlegen (auch ausgeschaltet), Crons fragen `isOn("<id>")` und bleiben sonst ruhig.
 Routen unter `/api/pinn/<id>/…`, mit Anmelde- und Familienprüfung. Über `server.module` darf pinn. `afterAreaSave` und `bellAfterSave` aufrufen.
 Seit 1.192.0 gibt es für Hooks `require(`${__hooks}/pinn-addonapi.js`).forAddon("<id>")` mit `isOn`, `user(e)`, `family`, `clock`,
-`familyClock`, `lang`, `notify`/`notifyFamily` (Recht `push`), `smarthome()` (Recht `smarthome`), `log`, `deny`, `off` – Beispiel oben in Teil 5.
+`familyClock`, `lang`, `notify`/`notifyFamily` (Recht `push`), `smarthome()` (Recht `smarthome`), `log` (`"error"`, `"warning"`, `"info"`), `deny`, `off` – Beispiel oben in Teil 5.
+Anmeldung immer mit `$apis.requireAuth("profiles")`, Rollen sind `main_admin`, `admin`, `member`, `guest`.
 
 **6. Regeln und Prüfungen** – ein Add-on ändert **nie** eine Datei von pinn. und umhüllt keine Funktion; was fehlt, zuerst als Issue oder Pull
 Request für die Schnittstelle vorschlagen. Kommentare auf Englisch. Nach **jeder** Änderung `node .github/scripts/check-addons.js --write`, dann

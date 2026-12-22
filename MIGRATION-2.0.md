@@ -21,6 +21,22 @@ pinn. 2.0 gave every name of the core an English name: database collections and 
 | texts of the core (`tk()`) | `home.fix.hausgeld`, `home.module.zaehler` … | `home.fix.serviceCharge`, `home.module.meters` … | **no** – a former key shows the key itself |
 | state of a contract (`vtStatus(c).state`) | `aktiv`, `gekuendigt`, `beendet` | `active`, `cancelled`, `ended` (2.0.4) | **no** |
 | sunrise and sunset (`homeSunTimes()`) | `auf`, `unter` | `sunrise`, `sunset` (2.0.4) | yes (hidden getters) |
+| public recipe | `recipe.oeffentlich` | `recipe.public` (2.0.4) | reading: yes (hidden getter) |
+| role in the server interface (`forAddon(id).user(e).role`) | `hauptadmin`, `mitglied`, `gast` | `main_admin`, `member`, `guest` (2.0.4) | only for add-ons with a `minCore` below 2.0.0 |
+| level in the server interface (`forAddon(id).log(level, …)`) | `fehler`, `warnung` | `error`, `warning` (2.0.4) | yes |
+| extra page of the outlook (`register({ outlook })`) | `art` | `kind` (2.0.4) | yes |
+
+### What stays German on purpose
+
+These names are part of installations, devices or other apps. Renaming them would break something, and nothing is gained for an add-on:
+
+- the folders `konfig/`, `wartung/` and `_alt/`, the container `wartung`, the script `pinn-wartung.sh` (hands over to `pinn-maintenance.sh`) and the settings `PINN_ADRESSE`, `PINN_SCHLUESSEL` … in `.env` and `docker-compose.yaml`,
+- `/api/pinn/ortung/osmand` – entered in the app Traccar Client on the phones,
+- all former route addresses and module paths (`pb_hooks/pinn-zeit.js` …) – they only forward,
+- marks inside stored IDs, for example of tasks (`reifen:`, `hu:`), banners (`fahrzeug:<id>`, `haus:<id>`) and reminders already sent,
+- standard names of categories and storage places that an older version stored in German – pinn. shows them translated (`js/standardnames.js`).
+
+Comments in the code mention "stage A" to "stage G": these were the steps of the renaming.
 
 ### Checklist for your add-on
 
@@ -49,7 +65,7 @@ pinn. 2.0 gave every name of the core an English name: database collections and 
 | `kinder` | `kids` | 2.0.0 (minCore 2.0.4) |
 | `ortung` | `location` | 2.0.0 (minCore 2.0.4) |
 | `pinnwand` | `board` | 2.0.0 (minCore 2.0.4) |
-| `rueckblick` | `review` | 2.0.0 (minCore 2.0.2) |
+| `rueckblick` | `review` | 2.0.0 (minCore 2.0.4) |
 | `schule` | `school` | 2.0.0 (minCore 2.0.4) |
 | `sicherheit` | `security` | 2.0.0 (minCore 2.0.3) |
 | `sprache` | `voice` | 2.0.0 (minCore 2.0.3) |
@@ -429,6 +445,63 @@ Shift plan actions (`/api/pinn/shifts/{action}`):
 |---|---|
 | `bild` | `image` |
 | `klassisch` | `classic` |
+
+</details>
+
+<details><summary>Keys inside stored data (50; `[]` = every entry)</summary>
+
+| Former | New key |
+|---|---|
+| `trashBins[].smart.auto.abhaken` | `tickOff` |
+| `roomSchedules[].smart.auto.abhaken` | `tickOff` |
+| `houseMaintenance[].smart.auto.abhaken` | `tickOff` |
+| `familyLists[].trip.place.titel` | `title` |
+| `familyLists[].trip.place.zusatz` | `addition` |
+| `familyLists[].trip.place.land` | `country` |
+| `recipes[].quelle` | `source` |
+| `recipes[].oeffentlich` | `public` |
+| `recipes[].source.familie` | `family` |
+| `recipes[].source.datei` | `file` |
+| `shoppingLists[].kasse` | `fund` |
+| `shoppingPlans[].auto.zeit` | `time` |
+| `shoppingPlans[].auto.wer` | `who` |
+| `shoppingPlans[].auto.minuten` | `minutes` |
+| `shoppingPlans[].auto.listen` | `lists` |
+| `members[].kid.sonne` | `sunset` |
+| `members[].kid.times.morgens` | `morning` |
+| `members[].kid.times.mittags` | `midday` |
+| `members[].kid.times.nachmittags` | `afternoon` |
+| `members[].kid.times.abends` | `evening` |
+| `members[].kid.times.nacht` | `night` |
+| `members[].kidStarBase.bis` | `until` |
+| `funds.data.contracts[].fixkosten` | `fixedCosts` |
+| `funds.data.vehicles[].tires.sets.sommer` | `summer` |
+| `funds.data.vehicles[].tires.sets.ganzjahr` | `allseason` |
+| `funds.data.homes[].fix.nk` | `utilities` |
+| `funds.data.homes[].fix.stellplatz` | `parking` |
+| `funds.data.homes[].fix.hausgeld` | `service_charge` |
+| `funds.data.homes[].fix.grundsteuer` | `property_tax` |
+| `funds.data.homes[].fix.abgaben` | `levies` |
+| `funds.data.homes[].fix.gebaeude` | `building_insurance` |
+| `funds.data.homes[].fix.let_nk` | `let_utilities` |
+| `profiles.design_settings.values.sprache` | `language` |
+| `profiles.design_settings.values.land` | `country` |
+| `profiles.design_settings.values.waehrung` | `currency` |
+| `profiles.design_settings.values.zahlen` | `numbers` |
+| `profiles.design_settings.values.temperatur` | `temperature` |
+| `profiles.design_settings.values.tempEinheit` | `tempUnit` |
+| `profiles.design_settings.values.laenge` | `length` |
+| `profiles.design_settings.values.laengeEinheit` | `lengthUnit` |
+| `profiles.design_settings.values.masse` | `mass` |
+| `profiles.design_settings.values.masseEinheit` | `massUnit` |
+| `profiles.design_settings.values.geldSym` | `moneySymbol` |
+| `profiles.design_settings.values.geldVorne` | `moneyBefore` |
+| `profiles.design_settings.values.geldDez` | `moneyDecimal` |
+| `profiles.design_settings.values.geldTsd` | `moneyGroup` |
+| `profiles.design_settings.values.geldNk` | `moneyDigits` |
+| `profiles.design_settings.values.notrufPolizei` | `emergencyPolice` |
+| `profiles.design_settings.values.notrufRettung` | `emergencyRescue` |
+| `profiles.design_settings.values.notrufFeuer` | `emergencyFire` |
 
 </details>
 
@@ -1194,7 +1267,7 @@ Shift plan actions (`/api/pinn/shifts/{action}`):
 
 ### App
 
-<details><summary>Global functions and variables (202)</summary>
+<details><summary>Global functions and variables (220)</summary>
 
 | Former | New |
 |---|---|
@@ -1320,6 +1393,7 @@ Shift plan actions (`/api/pinn/shifts/{action}`):
 | `LS_KASSEN` | `LS_FUNDS` |
 | `LS_KASSEN_PENDING` | `LS_FUNDS_PENDING` |
 | `LS_MUELL` | `LS_WASTE` |
+| `LS_RECIPE_KI` | `LS_RECIPE_AI` |
 | `MUELL_ERR_MAP` | `WASTE_ERR_MAP` |
 | `muellApply` | `wasteApply` |
 | `muellArtFarbe` | `wasteKindColor` |
@@ -1367,11 +1441,27 @@ Shift plan actions (`/api/pinn/shifts/{action}`):
 | `PINN_SETUP_TEXTE` | `PINN_SETUP_TEXTS` |
 | `pinnCalKonten` | `pinnCalAccounts` |
 | `pinnCalKontenErr` | `pinnCalAccountsErr` |
+| `pinnRuhe` | `pinnIdle` |
 | `pnReptilArt` | `pnReptileKind` |
 | `readAufgabenCache` | `readTaskRecordsCache` |
 | `rebuildAufgaben` | `rebuildTaskRecords` |
 | `rebuildAusgaben` | `rebuildExpenses` |
+| `RECIPE_KI_MAX_PDF` | `RECIPE_AI_MAX_PDF` |
 | `recipeDetailOpenedFromUebersicht` | `recipeDetailOpenedFromOverview` |
+| `recipeKiApply` | `recipeAiApply` |
+| `recipeKiBusy` | `recipeAiBusy` |
+| `recipeKiEnabled` | `recipeAiEnabled` |
+| `recipeKiFilePart` | `recipeAiFilePart` |
+| `recipeKiImagePart` | `recipeAiImagePart` |
+| `recipeKiImport` | `recipeAiImport` |
+| `recipeKiLoadStatus` | `recipeAiLoadStatus` |
+| `recipeKiLocale` | `recipeAiLocale` |
+| `recipeKiReadBase64` | `recipeAiReadBase64` |
+| `recipeKiShowInfo` | `recipeAiShowInfo` |
+| `recipeKiStatus` | `recipeAiStatus` |
+| `recipeKiStatusPromise` | `recipeAiStatusPromise` |
+| `recipeKiUpdateToggle` | `recipeAiUpdateToggle` |
+| `recipeKiWanted` | `recipeAiWanted` |
 | `regionNotruf` | `regionEmergencyCall` |
 | `regionNotrufText` | `regionEmergencyCallText` |
 | `renderKasseEdit` | `renderFundEdit` |
@@ -1391,6 +1481,7 @@ Shift plan actions (`/api/pinn/shifts/{action}`):
 | `shoppingStammladenId` | `shoppingMainShopId` |
 | `shoppingStammModalListId` | `shoppingMainModalListId` |
 | `shoppingStammModalMode` | `shoppingMainModalMode` |
+| `skKiOn` | `skAiOn` |
 | `SYS_FEHLER` | `SYS_ERROR` |
 | `VT_ABGABE_RE` | `VT_SUBMISSION_RE` |
 | `vtKasseInfo` | `vtFundInfo` |
@@ -1402,7 +1493,7 @@ Shift plan actions (`/api/pinn/shifts/{action}`):
 | `zeitSyncing` | `timeSyncing` |
 
 </details>
-<details><summary>Stored vocabulary (75 tables: link parameters, tags, categories, views, tiles …)</summary>
+<details><summary>Stored vocabulary (78 tables: link parameters, tags, categories, views, tiles …)</summary>
 
 **`addon`**
 
@@ -1602,6 +1693,15 @@ Shift plan actions (`/api/pinn/shifts/{action}`):
 | `sparen` | `savings` |
 | `taschengeld` | `allowance` |
 | `vertraege` | `contracts` |
+
+**`giftStatus`**
+
+| Former | New |
+|---|---|
+| `idee` | `idea` |
+| `besorgt` | `bought` |
+| `verpackt` | `wrapped` |
+| `verschenkt` | `given` |
 
 **`goalKind`**
 
@@ -1920,6 +2020,40 @@ Shift plan actions (`/api/pinn/shifts/{action}`):
 | `pinnwand` | `board` |
 | `haustier` | `pet` |
 
+**`listTemplate`**
+
+| Former | New |
+|---|---|
+| `sommer` | `summer` |
+| `kurztrip` | `citytrip` |
+| `haustier` | `pet` |
+| `krankenhaus` | `hospital` |
+| `geburt` | `birth` |
+| `kindergeburtstag` | `kidsbirthday` |
+| `wickeltasche` | `changingbag` |
+| `wandern` | `hiking` |
+| `schwimmbad` | `swimming` |
+| `geschaeftsreise` | `business` |
+| `weihnachten` | `christmas` |
+| `geburtstag` | `birthday` |
+| `ostern` | `easter` |
+| `muttertag` | `mothersday` |
+| `vatertag` | `fathersday` |
+| `hochzeit` | `wedding` |
+| `einschulung` | `enrolment` |
+| `ideen` | `ideas` |
+| `wunsch` | `wish` |
+| `wunsch_xmas` | `wish_xmas` |
+| `wunsch_geb` | `wish_birthday` |
+| `umzug` | `moving` |
+| `schulstart` | `schoolstart` |
+| `hauscheck` | `housecheck` |
+| `ausfluege` | `trips` |
+| `filme` | `films` |
+| `buecher` | `books` |
+| `reiseziele` | `destinations` |
+| `urlaub` | `holiday` |
+
 **`listType`**
 
 | Former | New |
@@ -2010,6 +2144,14 @@ Shift plan actions (`/api/pinn/shifts/{action}`):
 |---|---|
 | `einkauf` | `shopping` |
 | `haushalt` | `household` |
+
+**`organDonor`**
+
+| Former | New |
+|---|---|
+| `ja` | `yes` |
+| `nein` | `no` |
+| `teilweise` | `partial` |
 
 **`outlookLink`**
 
@@ -2382,7 +2524,69 @@ Shift plan actions (`/api/pinn/shifts/{action}`):
 
 </details>
 
-More background (words, history of the stages): [GLOSSARY.md](GLOSSARY.md).
+<details><summary>Device storage (57; keys of `localStorage` and `sessionStorage`, moved once on the start of the app)</summary>
+
+| Former | New |
+|---|---|
+| `pinn.sprache` | `pinn.language` |
+| `pinn.sprache.reload` | `pinn.language.reload` |
+| `pinn.sprachen.alle` | `pinn.languages.all` |
+| `pinn.wohnform` | `pinn.livingType` |
+| `pinn.wohnform.reload` | `pinn.livingType.reload` |
+| `pinn.schulferien` | `pinn.schoolHolidays` |
+| `pinn.menuesperre` | `pinn.menuLock` |
+| `pinn.menuesperre.weg` | `pinn.menuLock.away` |
+| `pinn.fortsetzen` | `pinn.resume` |
+| `pinn.kassenbon.vorrat` | `pinn.receipt.pantry` |
+| `pinn.finanzen.dokumente` | `pinn.finance.documents` |
+| `pinn.finanzen.queue` | `pinn.finance.queue` |
+| `pinn.finanzen.cache` | `pinn.finance.cache` |
+| `pinn.finanzen.tab` | `pinn.finance.tab` |
+| `pinn.sosGesehen` | `pinn.sosSeen` |
+| `pinn.reisewetter` | `pinn.tripWeather` |
+| `pinn.bereiche` | `pinn.areas` |
+| `pinn.bereiche.offen` | `pinn.areas.pending` |
+| `pinn.dokumente` | `pinn.documents` |
+| `pinn.hilfe.modus` | `pinn.help.mode` |
+| `pinn.geraetId` | `pinn.deviceId` |
+| `pinn.pushGewuenscht` | `pinn.pushWanted` |
+| `pinn.pushEinstellungen` | `pinn.pushSettings` |
+| `pinn.aufgabenCache` | `pinn.taskCache` |
+| `pinn.muell` | `pinn.waste` |
+| `pinn.einrichtung.spaeter` | `pinn.setup.later` |
+| `pinn.einrichtung.schritt` | `pinn.setup.step` |
+| `pinn.menueleiste.namen` | `pinn.menuBar.names` |
+| `pinn.zeitSync` | `pinn.timeSync` |
+| `pinn.entsperren` | `pinn.unlock` |
+| `pinn.entsperren.weg` | `pinn.unlock.away` |
+| `pinn.entsperren.pin` | `pinn.unlock.pin` |
+| `pinn.zuhause` | `pinn.home` |
+| `pinn.buchimport.regeln` | `pinn.bankImport.rules` |
+| `pinn.wetterVorschau` | `pinn.weatherForecast` |
+| `pinn.saison` | `pinn.season` |
+| `pinn.saison.santa` | `pinn.season.santa` |
+| `pinn.saison.teile` | `pinn.season.parts` |
+| `pinn.hinweise.gelesen` | `pinn.notices.seen` |
+| `pinn.hinweise.ausgeblendet` | `pinn.notices.hidden` |
+| `pinn.hinweise.heimwegeWeg` | `pinn.notices.waysHomeHidden` |
+| `pinn.hinweise.familie` | `pinn.notices.family` |
+| `pinn.banner.bilder` | `pinn.banner.images` |
+| `pinn.geburtstagGezeigt` | `pinn.birthdayShown` |
+| `pinn.erweiterungen` | `pinn.extensions` |
+| `pinn.erweiterungen.geloescht` | `pinn.extensions.deleted` |
+| `pinn.erweiterungen.hinweise` | `pinn.extensions.notices` |
+| `pinn.kurse.cache` | `pinn.quotes.cache` |
+| `pinn.listen.wichtigOben` | `pinn.lists.importantTop` |
+| `pinn.protokollGesehen` | `pinn.errorLogSeen` |
+| `pinn.kassen` | `pinn.funds` |
+| `pinn.kassen.pending` | `pinn.funds.pending` |
+| `pinnRecipeKi` | `pinn.recipeAi` |
+| `pinn.hilfe.tour.…` | `pinn.help.tour.…` |
+| `pinn.ausblick.…` | `pinn.outlook.…` |
+| `pinn.serien.…` | `pinn.streaks.…` |
+| `pinn.kassen.rettung.…` | `pinn.funds.rescue.…` |
+
+</details>
 
 ## Deutsch
 
@@ -2392,7 +2596,12 @@ pinn. 2.0 hat jedem Namen des Cores einen englischen Namen gegeben: Sammlungen u
 
 - **Bricht:** `requireAuth("benutzer")` (403) sowie alte Sammlungs- und Feldnamen und alte Werte in Abfragen und Regeln („no rows“).
 - **Bricht auch:** frühere Textschlüssel des Cores in `tk()` (z. B. `home.fix.hausgeld`) und die Vertragszustände `aktiv`/`gekuendigt`/`beendet` (seit 2.0.4 `active`/`cancelled`/`ended`).
+- **Geändert mit 2.0.4:** Rollen in `forAddon(id).user(e)` sind englisch (ein Add-on mit `minCore` unter 2.0.0 bekommt weiter die alten), `log()` nimmt `error`/`warning`/`info` (`fehler`/`warnung` gelten weiter), eine Extraseite im Ausblick heißt `kind` statt `art` (beides geht), ein öffentliches Rezept hat `public` statt `oeffentlich`.
 - **Geht weiter:** alte Routen-Adressen (antworten in alter Form), alte Schlüssel in Anfragen, alte Modul-Pfade und Export-Namen auf dem Server, alte globale Namen in der App.
+
+### Was absichtlich deutsch bleibt
+
+Diese Namen gehören zu Installationen, Geräten oder anderen Apps, ein Umbenennen würde dort etwas kaputt machen: die Ordner `konfig/`, `wartung/` und `_alt/`, der Container `wartung`, das Skript `pinn-wartung.sh` (ruft `pinn-maintenance.sh` auf), Einstellungen wie `PINN_ADRESSE` in `.env`, die Adresse `/api/pinn/ortung/osmand` (in Traccar Client eingetragen), alle alten Adressen und Modul-Pfade (sie leiten nur weiter), Kennungen in gespeicherten IDs (`reifen:`, `fahrzeug:<id>` …) und Standardnamen, die eine ältere Version deutsch gespeichert hat (die App zeigt sie übersetzt). „stage A“ bis „stage G“ in Kommentaren sind die Schritte der Umbenennung.
 
 ### Checkliste für ein eigenes Add-on
 

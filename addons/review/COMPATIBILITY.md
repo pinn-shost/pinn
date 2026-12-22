@@ -1,7 +1,7 @@
 # Year in review add-on – what it needs from pinn. (compatibility ledger)
 
 Until pinn. 1.171 the year in review was part of the outlook; from pinn. 1.172.0 it was the add-on `rueckblick`. Since version 2.0.0 the
-add-on is called `review` (`addons/review/`, release tag `addon-review-<version>`, list `addons/catalog.json`) and needs **pinn. 2.0.2 or
+add-on is called `review` (`addons/review/`, release tag `addon-review-<version>`, list `addons/catalog.json`) and needs **pinn. 2.0.4 or
 newer** (`minCore`). Its manifest names the former ID (`"former": { "id": "rueckblick" }`): pinn. 2.0.2 replaces an installed `rueckblick`
 by it on its own. It changes no file of pinn. If a pinn. change touches one of the points below, the add-on must be adapted in the same
 step.
@@ -22,7 +22,7 @@ link `?outlook=year`), globals `RB_KEYS`, `rbT`, `rbBoardOn`, `abYearKey`, `abYe
 
 ## What the add-on uses from pinn.
 
-### 1. Add-on interface (pinn. 2.0.2, interface version 13)
+### 1. Add-on interface (pinn. 2.0.4, interface version 13)
 - `pinnAddon.register({ id, outlook: { art: "year", icon, color, due(date), defaultKey(), banner(key), render(body, key) } })` – pinn.
   shows the banner, opens the overlay of the outlook, remembers "seen" and opens the page from the link `?outlook=year`. Buttons of the
   page: `data-abkey` / `data-abart` (other year), `data-abgo` (go to calendar, tasks, finances) – handled by pinn.
@@ -51,4 +51,4 @@ Ausblicks (`ab…`). Wird eins davon umbenannt oder entfernt, im selben Schritt 
 ## History
 - until pinn. 1.171: part of the outlook (since 1.142.0; income, appointments, tasks, birthdays and trip photos since 1.142.2).
 - 1.0.0 (pinn. 1.172.0): own add-on `rueckblick` as an outlook page.
-- 2.0.0 (pinn. 2.0.2): English ID `review`, English names, kind `year`.
+- 2.0.0 (pinn. 2.0.4): English ID `review`, English names, kind `year`.

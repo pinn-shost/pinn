@@ -495,7 +495,7 @@ function migrateOrphans() {
         try {
             $app.db().newQuery("UPDATE recipe_images SET family = {:f} WHERE (family = '' OR family IS NULL) AND id NOT IN (SELECT image_id FROM public_recipes WHERE image_id != '')").bind({ f: fam.id }).execute();
         } catch (e) {
-            // The collection "oeffentliche_rezepte" does not exist (yet) -> there are no images to protect either
+            // The collection "public_recipes" does not exist (yet) -> there are no images to protect either
             upd("UPDATE recipe_images SET family = {:f} WHERE family = '' OR family IS NULL");
         }
         upd("UPDATE tasks SET family = {:f} WHERE family = '' OR family IS NULL");
@@ -711,7 +711,7 @@ module.exports = {
     MEMBER_COLORS, isExampleMember, stripExampleMembers, lastNameFromFamily, syncFamilyMembers, syncAllFamilyMembers, removeFamilyMember,
 };
 
-// Former German export names, kept so that add-ons written before 1.193.0 keep working (see GLOSSARY.md).
+// Former German export names, kept so that add-ons written before 1.193.0 keep working (see MIGRATION-2.0.md).
 Object.assign(module.exports, {
     FAMILIEN: module.exports.FAMILIES
 });

@@ -265,7 +265,7 @@ function status() {
         boot: boot,
         families: families,
         haNetwork: haStatus(),
-        portStandard: PORT_STANDARD,
+        portDefault: PORT_STANDARD,
     };
 }
 // Does pocketbase have to restart for the saved values? (only if a value differs from the running one)
@@ -435,7 +435,7 @@ module.exports = {
     markBoot, test, error, folderStatus, value, metaNew,
 };
 
-// Former German export names, kept so that add-ons written before 1.193.0 keep working (see GLOSSARY.md).
+// Former German export names, kept so that add-ons written before 1.193.0 keep working (see MIGRATION-2.0.md).
 Object.assign(module.exports, {
     FELDER: module.exports.FIELDS,
     offen: module.exports.open,

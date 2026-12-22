@@ -117,6 +117,10 @@
     // household: rotation of a rule ('fair' stays)
     rotate: { 'reihum': 'round_robin' },
     // lists: type of a list (the others were English already)
+    // list templates (IDs; also "kind" of the link of a packing list reminder), state of a gift, organ donor card (2.0.4)
+    listTemplate: { 'sommer': 'summer', 'kurztrip': 'citytrip', 'haustier': 'pet', 'krankenhaus': 'hospital', 'geburt': 'birth', 'kindergeburtstag': 'kidsbirthday', 'wickeltasche': 'changingbag', 'wandern': 'hiking', 'schwimmbad': 'swimming', 'geschaeftsreise': 'business', 'weihnachten': 'christmas', 'geburtstag': 'birthday', 'ostern': 'easter', 'muttertag': 'mothersday', 'vatertag': 'fathersday', 'hochzeit': 'wedding', 'einschulung': 'enrolment', 'ideen': 'ideas', 'wunsch': 'wish', 'wunsch_xmas': 'wish_xmas', 'wunsch_geb': 'wish_birthday', 'umzug': 'moving', 'schulstart': 'schoolstart', 'hauscheck': 'housecheck', 'ausfluege': 'trips', 'filme': 'films', 'buecher': 'books', 'reiseziele': 'destinations', 'urlaub': 'holiday' },
+    giftStatus: { 'idee': 'idea', 'besorgt': 'bought', 'verpackt': 'wrapped', 'verschenkt': 'given' },
+    organDonor: { 'ja': 'yes', 'nein': 'no', 'teilweise': 'partial' },
     listType: { 'einkauf': 'shopping', 'leihe': 'loans' },   // 'leihe': tab of the add-on Lending (stage G, 2.0.2)
     // meal plan: meal of the day
     mealType: { 'fruehstueck': 'breakfast', 'mittag': 'lunch', 'abend': 'dinner' },
@@ -270,10 +274,12 @@
     roomSchedules: { each: { values: { rotate: 'rotate', weekdays: 'weekday' }, children: { smart: SMART } } },
     houseMaintenance: { each: { values: { rotate: 'rotate', tpl: 'homeMaintTemplate' }, children: { smart: SMART } } },
     familyLists: { each: { values: { type: 'listType' },
-      children: { trip: { children: { place: { keys: { 'titel': 'title', 'zusatz': 'addition', 'land': 'country' } } } } } } },
+      children: { trip: { children: { place: { keys: { 'titel': 'title', 'zusatz': 'addition', 'land': 'country' } } } },
+        items: { each: { values: { status: 'giftStatus' } } } } } },
+    emergencyPasses: { each: { values: { organDonor: 'organDonor' } } },
     listTemplates: { each: { values: { type: 'listType' } } },
     mealPlan: { each: { values: { mealType: 'mealType' } } },
-    recipes: { each: { keys: { 'quelle': 'source' }, children: { source: { keys: { 'familie': 'family', 'datei': 'file' } } } } },
+    recipes: { each: { keys: { 'quelle': 'source', 'oeffentlich': 'public' }, children: { source: { keys: { 'familie': 'family', 'datei': 'file' } } } } },
     pantryItems: { each: { values: { category: 'pantryCategory', location: 'pantryLocation' } } },
     pantryCategories: { each: { values: { id: 'pantryCategory' } } },
     pantryLocations: { each: { values: { id: 'pantryLocation' } } },

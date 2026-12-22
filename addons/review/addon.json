@@ -1,7 +1,7 @@
 {
   "id": "review",
   "version": "2.0.0",
-  "minCore": "2.0.2",
+  "minCore": "2.0.4",
   "former": {
     "id": "rueckblick"
   },
@@ -160,7 +160,7 @@
     },
     {
       "path": "pb_public/js/review.js",
-      "sha256": "d90472fcda75cbd75498c8658a8b4a3cc246110b59e57b5bafc8a010426f7837"
+      "sha256": "d2e08a6321ba10066b4693fa78c2aadeedf5813ae0e66724085fe3c5549512c8"
     }
   ]
 }

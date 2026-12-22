@@ -118,7 +118,7 @@ function pwWho(key, fallback) {
   if (k.startsWith('u:')) {
     const p = familyProfiles.find(x => x.id === k.slice(2));
     if (p) {
-      const pm = p.mitglied ? memberById(p.mitglied) : null;
+      const pm = p.member ? memberById(p.member) : null;
       if (pm) return { name: pm.name, m: pm };
       return { name: p.username || fallback || tk('lists.someone'), m: null };
     }

@@ -893,7 +893,7 @@ module.exports = {
     checkPrerelease, prereleaseInfo, prereleaseState, toFormer, FORMER_MORE,
 };
 
-// Former German export names, kept so that add-ons written before 1.193.0 keep working (see GLOSSARY.md).
+// Former German export names, kept so that add-ons written before 1.193.0 keep working (see MIGRATION-2.0.md).
 Object.assign(module.exports, {
     updateHinweise: module.exports.updateNotices,
     autoLesen: module.exports.autoRead,

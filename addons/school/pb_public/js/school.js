@@ -56,8 +56,8 @@ var skPlace = '';            // shown entry (profile ID) of the chosen child
 var skWeekShow = {};         // entry ID → week shown in the timetable ('A' | 'B')
 var skShowDone = false;
 var skModal = null;
-var skKiBusy = '';
-var skKiMsg = null;          // { memberId, text, bad }
+var skAiBusy = '';
+var skAiMsg = null;          // { memberId, text, bad }
 var skCalSig = '', skCalList = [];
 
 function skProfiles() { return (Array.isArray(schoolProfiles) ? schoolProfiles : []).filter(p => p && memberById(p.memberId)); }
@@ -206,9 +206,9 @@ function skDueBadge(iso, done) {
 function skCardHead(title, btns) {
   return `<div class="flex items-center justify-between gap-2 mb-2"><div class="fz-h" style="margin-bottom:0">${title}</div><div class="flex items-center gap-1.5">${btns || ''}</div></div>`;
 }
-function skKiCheck() {
-  if (skKiOn() || typeof recipeKiLoadStatus !== 'function') return;
-  Promise.resolve(recipeKiLoadStatus()).then(() => { if (skKiOn() && currentView === 'family' && famTab === 'school' && !famDetailId) renderFamily(); }).catch(() => { /* offline */ });
+function skAiCheck() {
+  if (skAiOn() || typeof recipeAiLoadStatus !== 'function') return;
+  Promise.resolve(recipeAiLoadStatus()).then(() => { if (skAiOn() && currentView === 'family' && famTab === 'school' && !famDetailId) renderFamily(); }).catch(() => { /* offline */ });
 }
 
 /* ---------- Overview: today / tomorrow ---------- */
@@ -348,13 +348,13 @@ function skHeroHtml(p, m) {
 function skTimetableHtml(p) {
   const can = skCanEdit();
   const times = skTimes(p);
-  const ki = skKiOn() && can;
-  const busy = skKiBusy === p.id;
+  const ki = skAiOn() && can;
+  const busy = skAiBusy === p.id;
   const btns = [
     ki ? `<button type="button" class="fz-mini-btn" data-sk="kiplan" data-id="${famAttr(p.id)}"${busy ? ' disabled' : ''}>${tk('school.photo')}</button>` : '',
     can ? `<button type="button" class="fz-mini-btn" data-sk="times" data-id="${famAttr(p.id)}">${tk('school.times')}</button>` : '',
   ].join('');
-  const msg = skKiMsg && skKiMsg.placeId === p.id ? `<p class="text-xs mb-2 ${skKiMsg.bad ? 'text-red-500' : 'text-ink/55'}">${escapeHtml(skKiMsg.text)}</p>` : '';
+  const msg = skAiMsg && skAiMsg.placeId === p.id ? `<p class="text-xs mb-2 ${skAiMsg.bad ? 'text-red-500' : 'text-ink/55'}">${escapeHtml(skAiMsg.text)}</p>` : '';
   if (!times.length) {
     return `<div class="fam-card">${skCardHead(tk('school.timetable'), btns)}${msg}
       <p class="text-sm text-ink/50">${ki ? tk('school.noTimetableYetSet') : tk('school.noTimetableYetSet2')}</p>
@@ -449,7 +449,7 @@ function skLettersCardHtml(p) {
   const done = all.filter(l => l.done).sort((a, b) => String(b.doneAt || '').localeCompare(String(a.doneAt || '')));
   const can = skCanEdit();
   return `<div class="fam-card">
-    ${skCardHead(tk('school.parentLetters'), can ? `${skKiOn() ? `<button type="button" class="fz-mini-btn" data-sk="letterki" data-id="${famAttr(p.id)}">${tk('school.photo')}</button>` : ''}<button type="button" class="fz-mini-btn primary" data-sk="letternew" data-id="${famAttr(p.id)}">${tk('school.new')}</button>` : '')}
+    ${skCardHead(tk('school.parentLetters'), can ? `${skAiOn() ? `<button type="button" class="fz-mini-btn" data-sk="letterki" data-id="${famAttr(p.id)}">${tk('school.photo')}</button>` : ''}<button type="button" class="fz-mini-btn primary" data-sk="letternew" data-id="${famAttr(p.id)}">${tk('school.new')}</button>` : '')}
     ${open.length ? open.map(l => skLetterRowHtml(l)).join('') : ('<p class="text-sm text-ink/45">' + tk('school.noOpenParentLetters') + '</p>')}
     ${done.length ? `<button type="button" class="text-[11px] text-ink/50 hover:text-pine mt-2" data-sk="showdone">${skShowDone ? tk('school.hideCompleted') : `${tk('school.showCompleted', { n: done.length })}`}</button>
       ${skShowDone ? `<div class="mt-1">${done.slice(0, 20).map(l => skLetterRowHtml(l)).join('')}</div>` : ''}` : ''}
@@ -1080,7 +1080,7 @@ function skLetterTaskHtml() {
   return `<label class="fz-check"><input type="checkbox" id="skB_task"${st.taskOn ? ' checked' : ''} /><span>${tk('school.createTaskReminder')}<span class="block text-[11px] text-ink/45">${tk('school.tickingOffTaskAlso')}</span></span></label>
     <div id="skB_taskFor" class="flex flex-wrap gap-1.5 mb-3${st.taskOn ? '' : ' hidden'}">${people.map(m => `<button type="button" class="fz-filter-chip sk-kid-chip${st.taskFor.includes(m.id) ? ' active' : ''}" data-skm="taskfor" data-id="${famAttr(m.id)}">${skAvatar(m)}<span>${escapeHtml(memberLabel(m))}</span></button>`).join('')}</div>`;
 }
-function skKiClosuresHtml() {
+function skAiClosuresHtml() {
   const list = (skModal && skModal.kiClosures) || [];
   if (!list.length) return '';
   return `<div class="fz-note-box ok mb-3"><span>🚫</span><div class="min-w-0 flex-1">
@@ -1098,7 +1098,7 @@ function skOpenLetter(id, pid, autoKi) {
   const me = currentMember();
   const taskFor = l && Array.isArray(l.taskFor) ? l.taskFor.slice() : (me && skParents().some(x => x.id === me.id) ? [me.id] : skParents().slice(0, 1).map(x => x.id));
   const action = l ? l.action : 'sign';
-  const ki = skKiOn();
+  const ki = skAiOn();
   const html = `
     <h3 class="font-head text-lg mb-3">${tk('school.parentLetter')}</h3>
     ${ki ? `<button type="button" id="skB_ki" class="w-full mb-2 px-3 py-2.5 rounded-xl border border-dashed border-pine/50 text-sm text-pine hover:bg-pine/5 transition" data-skm="ki">${tk('school.photographLetterAiReads')}</button>
@@ -1120,7 +1120,7 @@ function skOpenLetter(id, pid, autoKi) {
   skOpen(html, { kind: 'letter', id: l ? l.id : '', kids, places, action, taskOn: l ? !!l.taskOn : true, taskFor, kiClosures: [] }, () => {
     document.getElementById('skB_taskBox').innerHTML = skLetterTaskHtml();
     skRenderPlacePick();
-    if (autoKi && ki) setTimeout(() => skPickFile('image/*,application/pdf', skKiLetter), 50);
+    if (autoKi && ki) setTimeout(() => skPickFile('image/*,application/pdf', skAiLetter), 50);
   });
 }
 function skSaveLetter() {
@@ -1240,11 +1240,11 @@ async function skFilePart(file) {
   const t = String(file.type || '').toLowerCase();
   if (t === 'application/pdf' || /\.pdf$/i.test(file.name || '')) {
     if (file.size > 12 * 1024 * 1024) throw new Error(tk('school.pdfFileTooLarge'));
-    return recipeKiFilePart(file, 'application/pdf');
+    return recipeAiFilePart(file, 'application/pdf');
   }
-  return recipeKiImagePart(file);
+  return recipeAiImagePart(file);
 }
-async function skKiPost(path, body) {
+async function skAiPost(path, body) {
   if (!navigator.onLine) throw new Error(tk('fund.noConnection'));
   const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
   const timer = ctrl ? setTimeout(() => ctrl.abort(), 150000) : null;
@@ -1260,23 +1260,23 @@ async function skKiPost(path, body) {
   if (!res.ok) throw new Error(data.error || tk('school.serverError', { code: res.status }));
   return data;
 }
-async function skKiTimetable(pid, file) {
+async function skAiTimetable(pid, file) {
   const p = skPlaceById(pid);
   if (!p) return;
   const mid = p.memberId;
   const wk = skShownWeek(p);
-  skKiBusy = pid;
-  skKiMsg = null;
+  skAiBusy = pid;
+  skAiMsg = null;
   renderFamily();
   try {
     const part = await skFilePart(file);
-    const data = await skKiPost('/api/pinn/ai/timetable', { files: [part], child: memberLabelRaw(memberById(mid)), schoolClass: p.group || '', language: recipeKiLocale().language });
+    const data = await skAiPost('/api/pinn/ai/timetable', { files: [part], child: memberLabelRaw(memberById(mid)), schoolClass: p.group || '', language: recipeAiLocale().language });
     const r = data.timetable || {};
     const found = Array.isArray(r.lessons) ? r.lessons : [];
     if (!found.length) throw new Error(tk('school.noTimetableRecognised'));
     const cur = skPlaceById(pid);
     if (!cur) return;
-    if ((cur.lessons || []).some(l => String(l.subject || '').trim() && skLessonWk(l) === wk) && !confirm(tk('school.replaceCurrentTimetableRecognised'))) { skKiMsg = null; return; }
+    if ((cur.lessons || []).some(l => String(l.subject || '').trim() && skLessonWk(l) === wk) && !confirm(tk('school.replaceCurrentTimetableRecognised'))) { skAiMsg = null; return; }
     let times = (Array.isArray(r.times) ? r.times : []).filter(z => skTimeOk(z.from) && skTimeOk(z.until) && z.until > z.from).map(z => ({ id: newRecordId(), from: z.from, to: z.until }));
     const maxN = found.reduce((mx, s) => Math.max(mx, Number(s.period) || 0), 0);
     if (times.length < maxN) {
@@ -1304,16 +1304,16 @@ async function skKiTimetable(pid, file) {
     const slotIds = new Set(times.map(t => t.id));
     const other = (cur.lessons || []).filter(l => skLessonWk(l) !== wk && slotIds.has(l.slot));
     skUpsert('profiles', { ...cur, times, lessons: other.concat(lessons), updated: new Date().toISOString() });
-    skKiMsg = { placeId: pid, text: `${tk('school.lessonsAddedPleaseCheck', { n: lessons.length, v: r.note ? ' ' + r.note : '' })}`, bad: false };
+    skAiMsg = { placeId: pid, text: `${tk('school.lessonsAddedPleaseCheck', { n: lessons.length, v: r.note ? ' ' + r.note : '' })}`, bad: false };
     persistState();
   } catch (err) {
-    skKiMsg = { placeId: pid, text: err && err.message ? err.message : tk('school.unknownError'), bad: true };
+    skAiMsg = { placeId: pid, text: err && err.message ? err.message : tk('school.unknownError'), bad: true };
   } finally {
-    skKiBusy = '';
+    skAiBusy = '';
     if (currentView === 'family') renderFamily();
   }
 }
-async function skKiLetter(file) {
+async function skAiLetter(file) {
   const st = skModal;
   if (!st || st.kind !== 'letter') return;
   const info = document.getElementById('skB_kiInfo');
@@ -1323,11 +1323,11 @@ async function skKiLetter(file) {
   show(tk('school.aiReadingLetter'));
   try {
     const part = await skFilePart(file);
-    const data = await skKiPost('/api/pinn/ai/parent-letter', {
+    const data = await skAiPost('/api/pinn/ai/parent-letter', {
       files: [part], today: skToday(),
       children: st.kids.map(id => memberLabelRaw(memberById(id))),
       places: [...new Set(st.kids.map(skPlacesOf).reduce((a, l) => a.concat(l), []).filter(q => !(st.places || []).length || st.places.includes(q.id) || !st.places.some(x => { const r = skPlaceById(x); return r && r.memberId === q.memberId; })).map(skName))],
-      language: recipeKiLocale().language,
+      language: recipeAiLocale().language,
     });
     const b = data.letter || {};
     if (!skModal || skModal !== st) return;
@@ -1343,7 +1343,7 @@ async function skKiLetter(file) {
       document.querySelectorAll('#famModalBody [data-skm="action"]').forEach(x => x.classList.toggle('active', x.dataset.v === st.action));
     }
     st.kiClosures = (Array.isArray(b.closures) ? b.closures : []).filter(c => skIso(c.from)).map(c => ({ from: c.from, to: skIso(c.until) ? c.until : c.from, reason: c.reason || '', on: true }));
-    document.getElementById('skB_kiClosures').innerHTML = skKiClosuresHtml();
+    document.getElementById('skB_kiClosures').innerHTML = skAiClosuresHtml();
     if (!skIso(b.deadline) && b.action === 'read') {
       const box = document.getElementById('skB_task');
       if (box) { box.checked = false; st.taskOn = false; document.getElementById('skB_taskFor').classList.add('hidden'); }
@@ -1368,8 +1368,8 @@ function skPaneClick(e) {
       if (l) { skKid = l.memberIds[0]; skPlace = ''; famDetailId = null; famSetTab('school'); if (skCanEdit()) skOpenLetter(id); }
       break;
     }
-    case 'kid': skKid = id; skPlace = ''; skKiMsg = null; renderFamily(); break;
-    case 'place': skPlace = id; skKiMsg = null; renderFamily(); break;
+    case 'kid': skKid = id; skPlace = ''; skAiMsg = null; renderFamily(); break;
+    case 'place': skPlace = id; skAiMsg = null; renderFamily(); break;
     case 'abweek': skWeekShow[id] = b.dataset.v === 'B' ? 'B' : 'A'; renderFamily(); break;
     case 'addkid': skOpenProfile('', id); break;
     case 'addplace': skOpenProfile('', id); break;
@@ -1377,7 +1377,7 @@ function skPaneClick(e) {
     case 'times': skOpenTimes(id); break;
     case 'lesson': skOpenLesson(id, Number(b.dataset.day), b.dataset.slot, b.dataset.wk); break;
     case 'days': skOpenDays(id); break;
-    case 'kiplan': if (!skKiBusy) skPickFile('image/*,application/pdf', f => skKiTimetable(id, f)); break;
+    case 'kiplan': if (!skAiBusy) skPickFile('image/*,application/pdf', f => skAiTimetable(id, f)); break;
     case 'hwnew': skOpenHomework('', id); break;
     case 'hw': skOpenHomework(id); break;
     case 'hwtoggle': skToggleHomework(id); break;
@@ -1474,7 +1474,7 @@ function skModalClick(e) {
       break;
     }
     case 'whoadd': skWhoAddTyped(b.dataset.for); break;
-    case 'ki': skPickFile('image/*,application/pdf', skKiLetter); break;
+    case 'ki': skPickFile('image/*,application/pdf', skAiLetter); break;
   }
 }
 function skModalChange(e) {
@@ -1532,7 +1532,7 @@ function skRefreshCore() {
     taskAction: skTaskAction,
     provides: {
       'family.pane.school': () => skPaneHtml(),
-      'family.shown.school': () => skKiCheck(),
+      'family.shown.school': () => skAiCheck(),
       'school.todayCard': () => skTodayCardHtml(),
       'school.profiles': () => skProfiles(),
       'school.profile': (mid) => skProfile(mid),

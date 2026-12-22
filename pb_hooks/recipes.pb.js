@@ -1,7 +1,7 @@
 // pb_hooks/recipes.pb.js
 // Public recipes across all families. The logic lives in pinn-recipes.js.
 //
-// On start (via pinn-schema.js): creates the collection "oeffentliche_rezepte" or adds missing fields.
+// On start (via pinn-schema.js): creates the collection "public_recipes" or adds missing fields.
 // It is filled when saving the family data (save_family_data.pb.js) - every recipe with the
 // tick "Share recipe publicly" set ends up there, removed ticks/deleted recipes
 // disappear again.

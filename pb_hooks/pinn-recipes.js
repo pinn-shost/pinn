@@ -2,11 +2,11 @@
 // Not a *.pb.js file -> it is NOT loaded automatically as a hook, only pulled in via require().
 //
 // Public recipes: recipes for which the tick "Share recipe publicly" is set in the recipe editor
-// (field "oeffentlich" in the recipe) are mirrored into the dedicated collection
-// "oeffentliche_rezepte". There ALL families of the server can read them and take them over into their
+// (field "public" in the recipe, until 2.0.3 "oeffentlich") are mirrored into the dedicated collection
+// "public_recipes". There ALL families of the server can read them and take them over into their
 // own recipes (a copy - the original stays with the sharing family).
 //
-// Collection "oeffentliche_rezepte" (is created automatically):
+// Collection "public_recipes" (is created automatically):
 //   familie      relation to "familien" (WITHOUT cascade delete - see "Rezepte Familie" below)
 //   rezept_id    ID of the recipe in the family data of the sharing family
 //   herkunft     name of the sharing family (is kept even if the family is deleted)
@@ -224,15 +224,15 @@ function publicRecipesFrom(data) {
     const seen = {};
     const out = [];
     recipes.forEach(r => {
-        if (!r || r.oeffentlich !== true || !r.id) return;
+        if (!r || (r.public !== true && r.oeffentlich !== true) || !r.id) return;
         const recipeId = cleanText(r.id, 100);
         if (!recipeId || seen[recipeId]) return;
         seen[recipeId] = true;
         const image = (typeof r.image === "string" && r.image.indexOf("/api/files/") === 0) ? cleanText(r.image, 500) : "";
         const recipeTools = Array.isArray(r.tools) ? r.tools.map(toolLabel).filter(Boolean) : [];
         out.push({
-            rezeptId: recipeId,
-            bildId: imageRecordIdFromPath(image),
+            recipeId: recipeId,
+            imageId: imageRecordIdFromPath(image),
             data: {
                 title: cleanText(r.title, 300) || "Unbenanntes Rezept",
                 ingredients: cleanList(r.ingredients, 300, 500),
@@ -282,24 +282,24 @@ function syncFamily(familyId, data) {
 
     let added = 0, changed = 0, removed = 0;
     wanted.forEach(w => {
-        const fp = fingerprint({ d: w.data, b: w.bildId, h: origin });
-        let rec = byRecipe[w.rezeptId] || null;
+        const fp = fingerprint({ d: w.data, b: w.imageId, h: origin });
+        let rec = byRecipe[w.recipeId] || null;
         if (rec) {
-            delete byRecipe[w.rezeptId];
+            delete byRecipe[w.recipeId];
             if (rec.getString("fingerprint") === fp) return;
         }
         try {
             if (!rec) {
                 rec = new Record(col);
                 rec.set("family", String(familyId));
-                rec.set("recipe_id", w.rezeptId);
+                rec.set("recipe_id", w.recipeId);
                 added++;
             } else {
                 changed++;
             }
             rec.set("title", w.data.title);
             rec.set("origin", origin);
-            rec.set("image_id", w.bildId);
+            rec.set("image_id", w.imageId);
             rec.set("data", w.data);
             rec.set("fingerprint", fp);
             $app.save(rec);
@@ -389,7 +389,7 @@ function listPublic(ownFamilyId) {
 
 module.exports = { PUBLIC, RECIPES_FAMILY, ensureSchema, syncFamily, detachFamily, listPublic, publicRecipesFrom };
 
-// Former German export names, kept so that add-ons written before 1.193.0 keep working (see GLOSSARY.md).
+// Former German export names, kept so that add-ons written before 1.193.0 keep working (see MIGRATION-2.0.md).
 Object.assign(module.exports, {
     OEFFENTLICH: module.exports.PUBLIC,
     REZEPTE_FAMILIE: module.exports.RECIPES_FAMILY

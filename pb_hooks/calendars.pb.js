@@ -15,7 +15,7 @@
 //                                                    caldav: {verfuegbar, erlaubt, verbunden, konto, server, benutzer, fehler} }
 //   POST /api/pinn/calendar/accounts/apple           { appleId, appPassword }  -> { konten, extern }
 //   POST /api/pinn/calendar/accounts/caldav          { server, benutzer, passwort } -> { konten, extern }   (since 1.182.0, own CalDAV server)
-//   POST /api/pinn/calendar/accounts/list           { art }                   -> { extern: [{name, href, nurLesen, ziel, id}] }
+//   POST /api/pinn/calendar/accounts/list           { kind }                  -> { external: [{name, href, readOnly, target, id}] }
 //   POST /api/pinn/calendar/accounts/selection         { art, auswahl: [{href, ziel: "ich"|"familie"|""}] } -> { kalender, hinweis }
 //   POST /api/pinn/calendar/accounts/google/start    { origin }                -> { url }      (return via /api/pinn/google/callback)
 //   POST /api/pinn/calendar/accounts/disconnect         { art }                   -> { konten, kalender }

@@ -780,7 +780,7 @@ function logoutAll(e, userId) {
         console.log("[Devices] Token key not renewed: " + err.message);
     }
     disconnectRealtime(rec.id);
-    return { rec: own ? $app.findRecordById(USERS, rec.id) : null, anzahl: n, own: own };
+    return { rec: own ? $app.findRecordById(USERS, rec.id) : null, count: n, own: own };
 }
 
 // After a password change or a reset: remove other sessions including push
@@ -1042,7 +1042,7 @@ module.exports = {
     cleanup,
 };
 
-// Former German export names, kept so that add-ons written before 1.193.0 keep working (see GLOSSARY.md).
+// Former German export names, kept so that add-ons written before 1.193.0 keep working (see MIGRATION-2.0.md).
 Object.assign(module.exports, {
     pruefe: module.exports.check,
     beimAnmelden: module.exports.onLogin,

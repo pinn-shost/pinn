@@ -173,7 +173,7 @@ function pollRenderList() {
     return;
   }
   // Voting on behalf of members without an own profile (e.g. children)
-  const proxies = members.filter(m => m.id !== me && !familyProfiles.some(p => p.mitglied === m.id));
+  const proxies = members.filter(m => m.id !== me && !familyProfiles.some(p => p.member === m.id));
   const card = (p) => {
     const inv = pollInvitees(p);
     const owner = pollIsOwner(p);
