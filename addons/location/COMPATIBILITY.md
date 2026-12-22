@@ -90,9 +90,8 @@ Reserved names: add-on id `location` (former `ortung`), tab `location` of the fa
   also while switched off).
 
 ### 5. Other add-ons that use this add-on
-- **Pets** (`haustiere` 1.x): the GPS tracker of a pet – `famDevice`, `famDevices`, `famIsLive`, `famPlace`, `famShowOnMap`, only after
-  `famLocationAllowed()` of the core (false without this add-on). It still reads `teilen`, `typ` and `position.ort`: `famTakeStatus`
-  adds them as hidden getters until Pets is adapted.
+- **Pets** (`pets` 2.0.0): the GPS tracker of a pet – `famDevice`, `famDevices`, `famIsLive`, `famPlace`, `famShowOnMap`, only after
+  `famLocationAllowed()` of the core (false without this add-on).
 - **Chat** (`chat` 1.0.0): a location in a message – `famPlaces`, `famShowPoint` (with `typeof` checks).
 
 ## History

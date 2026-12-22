@@ -820,9 +820,9 @@ function plantDue(p, store, wx, today) {
     const srv = store.plants[p.id];
     if (srv && srv > last && srv <= today) last = srv;
     if (last === today) return false;
-    const outdoor = p.place === "balkon" || p.place === "garten";
-    const days = wx ? (wx.vergangen || []).concat((wx.tage || []).filter(d => d && d.date === today)) : [];
-    const todayWx = wx ? (wx.tage || []).find(d => d && d.date === today) || null : null;
+    const outdoor = ["balcony", "garden", "balkon", "garten"].indexOf(p.place) >= 0;
+    const days = wx ? (wx.past || []).concat((wx.days || []).filter(d => d && d.date === today)) : [];
+    const todayWx = wx ? (wx.days || []).find(d => d && d.date === today) || null : null;
     if (mow) {
         // Wet grass: no mowing today, it stays due for tomorrow
         if (todayWx && Number(todayWx.mm) >= 2 && (todayWx.rain == null || Number(todayWx.rain) >= 60)) return false;
@@ -911,7 +911,7 @@ function processFamily(familyId, rec, store, system, ha) {
         if (!ofSystem(hit) || !time || nowValue.hm < time || store.log[key] || p.home === undefined) return;
         if (!wxLoaded) {
             wxLoaded = true;
-            try { wx = require(`${__hooks}/pinn-residence.js`).weather(familyId); if (wx && wx.keinOrt) wx = null; } catch (e) { wx = null; }
+            try { wx = require(`${__hooks}/pinn-residence.js`).weather(familyId); if (wx && wx.noPlace) wx = null; } catch (e) { wx = null; }
         }
         if (!plantDue(p, store, wx, nowValue.iso)) return;
         due.push({ hit, task: null, plant: p, rule: null, time: time, order: 900000, tickOff: false, logKey: key });

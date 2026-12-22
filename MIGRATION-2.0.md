@@ -18,6 +18,9 @@ pinn. 2.0 gave every name of the core an English name: database collections and 
 | server modules (`require`) | `pinn-aufgaben.js` … | `pinn-tasks.js` … | yes (forwarding files, former export names) |
 | global functions of the app | `aufgaben` … | `taskRecords` … | yes (`js/oldnames.js`) |
 | add-on IDs | `dienstplan` … | `shifts` … | the adapted add-on replaces the former one by itself |
+| texts of the core (`tk()`) | `home.fix.hausgeld`, `home.module.zaehler` … | `home.fix.serviceCharge`, `home.module.meters` … | **no** – a former key shows the key itself |
+| state of a contract (`vtStatus(c).state`) | `aktiv`, `gekuendigt`, `beendet` | `active`, `cancelled`, `ended` (2.0.4) | **no** |
+| sunrise and sunset (`homeSunTimes()`) | `auf`, `unter` | `sunrise`, `sunset` (2.0.4) | yes (hidden getters) |
 
 ### Checklist for your add-on
 
@@ -40,8 +43,8 @@ pinn. 2.0 gave every name of the core an English name: database collections and 
 | `chat` | `chat` | 2.0.0 (minCore 2.0.3) |
 | `dienstplan` | `shifts` | 2.0.0 (minCore 2.0.3) |
 | `fahrzeuge` | `vehicles` | 2.0.0 (minCore 2.0.4) |
-| `gesundheit` | `health` | 2.0.0 (minCore 2.0.3) |
-| `haustiere` | `pets` | not yet |
+| `gesundheit` | `health` | 2.0.0 (minCore 2.0.4) |
+| `haustiere` | `pets` | 2.0.0 (minCore 2.0.4) |
 | `homeassistant` | `homeassistant` | 2.0.0 (minCore 2.0.3) |
 | `kinder` | `kids` | 2.0.0 (minCore 2.0.4) |
 | `ortung` | `location` | 2.0.0 (minCore 2.0.4) |
@@ -50,7 +53,7 @@ pinn. 2.0 gave every name of the core an English name: database collections and 
 | `schule` | `school` | 2.0.0 (minCore 2.0.4) |
 | `sicherheit` | `security` | 2.0.0 (minCore 2.0.3) |
 | `sprache` | `voice` | 2.0.0 (minCore 2.0.3) |
-| `zuhause` | `home` | not yet |
+| `zuhause` | `home` | 2.0.0 (minCore 2.0.4) |
 
 <details><summary>Collections of add-ons (13)</summary>
 
@@ -1399,7 +1402,7 @@ Shift plan actions (`/api/pinn/shifts/{action}`):
 | `zeitSyncing` | `timeSyncing` |
 
 </details>
-<details><summary>Stored vocabulary (55 tables: link parameters, tags, categories, views, tiles …)</summary>
+<details><summary>Stored vocabulary (75 tables: link parameters, tags, categories, views, tiles …)</summary>
 
 **`addon`**
 
@@ -1645,6 +1648,196 @@ Shift plan actions (`/api/pinn/shifts/{action}`):
 | `zecken` | `tick` |
 | `vorsorge` | `checkup` |
 
+**`homeDefectStatus`**
+
+| Former | New |
+|---|---|
+| `offen` | `open` |
+| `gemeldet` | `reported` |
+| `behoben` | `fixed` |
+
+**`homeFix`**
+
+| Former | New |
+|---|---|
+| `nk` | `utilities` |
+| `stellplatz` | `parking` |
+| `hausgeld` | `service_charge` |
+| `grundsteuer` | `property_tax` |
+| `abgaben` | `levies` |
+| `gebaeude` | `building_insurance` |
+| `let_nk` | `let_utilities` |
+
+**`homeHeating`**
+
+| Former | New |
+|---|---|
+| `oel` | `oil` |
+| `fernwaerme` | `district` |
+| `waermepumpe` | `heat_pump` |
+| `strom` | `electricity` |
+| `sonstige` | `other` |
+
+**`homeLogType`**
+
+| Former | New |
+|---|---|
+| `moebel` | `furniture` |
+| `geraet` | `appliance` |
+| `boden` | `floor` |
+| `handwerker` | `tradesman` |
+| `reparatur` | `repair` |
+| `garten` | `garden` |
+| `nebenkosten` | `service_charges` |
+| `energie` | `energy` |
+| `steuer` | `tax` |
+| `versicherung` | `insurance` |
+| `sonstiges` | `other` |
+
+**`homeMaintTemplate`**
+
+| Former | New |
+|---|---|
+| `rauchmelder` | `smoke_alarm` |
+| `entlueften` | `bleed_radiators` |
+| `heizwartung` | `heating_service` |
+| `dachrinne` | `gutter` |
+| `dunstabzug` | `cooker_hood` |
+| `lueftung` | `ventilation` |
+| `wasserfilter` | `water_filter` |
+| `abfluss` | `drain` |
+| `waschmaschine` | `washing_machine` |
+| `kuehlschrank` | `fridge` |
+| `fi` | `rcd` |
+| `aussenwasser` | `outdoor_tap` |
+| `fugen` | `joints` |
+| `fenster` | `windows` |
+| `feuerloescher` | `fire_extinguisher` |
+| `zaehler` | `meters` |
+| `g_obstbaum` | `g_fruit_trees` |
+| `g_beete` | `g_beds` |
+| `g_vertikutieren` | `g_scarify` |
+| `g_rasenduenger` | `g_lawn_feed` |
+| `g_teich` | `g_pond` |
+| `g_balkon` | `g_balcony` |
+| `g_hecke` | `g_hedge` |
+| `g_kuebel` | `g_tubs` |
+| `g_laub` | `g_leaves` |
+| `g_moebel` | `g_furniture` |
+| `g_maeher` | `g_mower` |
+| `g_regentonne` | `g_rain_barrel` |
+
+**`homeMeterType`**
+
+| Former | New |
+|---|---|
+| `strom` | `electricity` |
+| `wasser` | `water` |
+| `warmwasser` | `hot_water` |
+| `waerme` | `heat` |
+| `heizstrom` | `heating_electricity` |
+
+**`homeMode`**
+
+| Former | New |
+|---|---|
+| `miete` | `rent` |
+| `eigentum` | `owned` |
+| `vermietet` | `let` |
+
+**`homeModule`**
+
+| Former | New |
+|---|---|
+| `uebersicht` | `overview` |
+| `maengel` | `defects` |
+| `kosten` | `costs` |
+| `zaehler` | `meters` |
+| `wartung` | `maintenance` |
+| `garten` | `garden` |
+| `schluessel` | `keys` |
+
+**`homePlantPlace`**
+
+| Former | New |
+|---|---|
+| `innen` | `indoor` |
+| `balkon` | `balcony` |
+| `garten` | `garden` |
+
+**`homePlantTemplate`**
+
+| Former | New |
+|---|---|
+| `gruen` | `green` |
+| `orchidee` | `orchid` |
+| `kaktus` | `cactus` |
+| `kraeuter` | `herbs` |
+| `balkon` | `balcony` |
+| `kuebel` | `tub` |
+| `tomate` | `tomato` |
+| `beet` | `bed` |
+| `jung` | `young_tree` |
+| `rasen` | `lawn` |
+| `maehen` | `mow` |
+
+**`homeProjectArea`**
+
+| Former | New |
+|---|---|
+| `dach` | `roof` |
+| `fassade` | `facade` |
+| `fenster` | `windows` |
+| `heizung` | `heating` |
+| `bad` | `bathroom` |
+| `kueche` | `kitchen` |
+| `elektrik` | `electrics` |
+| `boden` | `floor` |
+| `waende` | `walls` |
+| `keller` | `cellar` |
+| `garten` | `garden` |
+| `sonstiges` | `other` |
+
+**`homeProjectStatus`**
+
+| Former | New |
+|---|---|
+| `idee` | `idea` |
+| `geplant` | `planned` |
+| `laufend` | `running` |
+| `fertig` | `done` |
+
+**`homeReadingSource`**
+
+| Former | New |
+|---|---|
+| `hand` | `manual` |
+| `ki` | `ai` |
+
+**`homeRentKind`**
+
+| Former | New |
+|---|---|
+| `staffel` | `graduated` |
+
+**`homeSeverity`**
+
+| Former | New |
+|---|---|
+| `klein` | `minor` |
+| `mittel` | `medium` |
+| `gross` | `major` |
+
+**`homeType`**
+
+| Former | New |
+|---|---|
+| `wohnung` | `flat` |
+| `haus` | `house` |
+| `reihenhaus` | `terraced` |
+| `mfh` | `apartment_building` |
+| `zimmer` | `room` |
+
 **`householdType`**
 
 | Former | New |
@@ -1725,6 +1918,7 @@ Shift plan actions (`/api/pinn/shifts/{action}`):
 | `leihe` | `loan` |
 | `gesundheit` | `health` |
 | `pinnwand` | `board` |
+| `haustier` | `pet` |
 
 **`listType`**
 
@@ -1862,6 +2056,50 @@ Shift plan actions (`/api/pinn/shifts/{action}`):
 | `bad` | `bathroom` |
 | `sonstiges` | `other` |
 
+**`petCare`**
+
+| Former | New |
+|---|---|
+| `impfung` | `vaccination` |
+| `wurmkur` | `deworming` |
+| `parasiten` | `parasites` |
+| `tierarzt` | `vet` |
+| `medikament` | `medication` |
+| `zahn` | `teeth` |
+| `krallen` | `claws` |
+| `pflege` | `grooming` |
+| `reinigung` | `cleaning` |
+| `sonstiges` | `other` |
+
+**`petLogKind`**
+
+| Former | New |
+|---|---|
+| `gassi` | `walk` |
+| `futter` | `feed` |
+| `notiz` | `note` |
+| `vorsorge` | `care` |
+
+**`petSex`**
+
+| Former | New |
+|---|---|
+| `w` | `f` |
+
+**`petSpecies`**
+
+| Former | New |
+|---|---|
+| `hund` | `dog` |
+| `katze` | `cat` |
+| `kaninchen` | `rabbit` |
+| `meerschweinchen` | `guinea_pig` |
+| `vogel` | `bird` |
+| `fisch` | `fish` |
+| `reptil` | `reptile` |
+| `pferd` | `horse` |
+| `sonstiges` | `other` |
+
 **`refPrefix`**
 
 | Former | New |
@@ -1871,6 +2109,7 @@ Shift plan actions (`/api/pinn/shifts/{action}`):
 | `spar` | `position` |
 | `kind` | `child` |
 | `fahrzeug` | `vehicle` |
+| `haus` | `home` |
 
 **`rewardType`**
 
@@ -2027,6 +2266,8 @@ Shift plan actions (`/api/pinn/shifts/{action}`):
 | `ortung-einmal` | `location-once` |
 | `laden` | `shop` |
 | `wobistdu` | `whereareyou` |
+| `haustiere` | `pets` |
+| `futter` | `feeder` |
 
 **`tile`**
 
@@ -2150,6 +2391,7 @@ pinn. 2.0 hat jedem Namen des Cores einen englischen Namen gegeben: Sammlungen u
 ### Was bricht, was weiter geht
 
 - **Bricht:** `requireAuth("benutzer")` (403) sowie alte Sammlungs- und Feldnamen und alte Werte in Abfragen und Regeln („no rows“).
+- **Bricht auch:** frühere Textschlüssel des Cores in `tk()` (z. B. `home.fix.hausgeld`) und die Vertragszustände `aktiv`/`gekuendigt`/`beendet` (seit 2.0.4 `active`/`cancelled`/`ended`).
 - **Geht weiter:** alte Routen-Adressen (antworten in alter Form), alte Schlüssel in Anfragen, alte Modul-Pfade und Export-Namen auf dem Server, alte globale Namen in der App.
 
 ### Checkliste für ein eigenes Add-on

@@ -1256,7 +1256,7 @@ async function skKiPost(path, body) {
   } finally { if (timer) clearTimeout(timer); }
   let data = {};
   try { data = await res.json(); } catch (e) { data = {}; }
-  if (res.status === 404) throw new Error(tk('school.newFilesKiPb'));
+  if (res.status === 404) throw new Error(tk('school.newFilesAiPb'));
   if (!res.ok) throw new Error(data.error || tk('school.serverError', { code: res.status }));
   return data;
 }

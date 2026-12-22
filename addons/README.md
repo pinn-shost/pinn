@@ -17,14 +17,14 @@ The add-ons in this folder are real, working examples – read them side by side
 | [`chat`](chat/) | own page, menu badge, services for the core (`share.open`), server module the core asks |
 | [`review`](review/) | no page of its own – an extra page of the outlook (`outlook`) |
 | [`voice`](voice/) | a card in the settings, server routes |
-| [`school`](school/), [`haustiere`](haustiere/) | a tab inside a page of the core (`family.pane.<tab>`), shortcut with a quick window, crons |
+| [`school`](school/), [`pets`](pets/) | a tab inside a page of the core (`family.pane.<tab>`), shortcut with a quick window, crons |
 | [`vehicles`](vehicles/) | own page with a menu position (`before`), "continue where you left off", services the core asks (`vehicles.*`) |
 | [`location`](location/) | a tab of the family page plus parts of other core pages (family tile, profiles, bell), banners at the top, server module the core asks (`sosExtras`) |
 | [`lending`](lending/) | an own tab on the Lists page (`lists.tabs`), search, a cron with push reminders |
 | [`polls`](polls/) | a button inside a page of the core (`data-addon-only`, `calendar.rendered`), a route the app calls after saving |
 | [`kids`](kids/) | a full-screen page with its own popups (template in the script), a section of a core popup (`data-addon-only`), services the core asks (`kids.*`) while the core keeps the data – and a safe fallback of the core while the add-on is off or still loading |
 | [`health`](health/) | the content of a tab of a core page while the core keeps its own fallback there (`family.pane.health`), shortcuts with a number under the icon and an own quick window (`badge`, `sheet`, `sheetWire`), a service a core feature asks (`health.travelMeds`), own collection + cron |
-| [`zuhause`](zuhause/) | a former core page as an add-on: own page at the old menu position (`before: "haus"`), the data stays in the core, services for core pages (`house.*`), a card on a core page (`data-addon-only`), shortcut with a quick window, search, task actions |
+| [`home`](home/) | a former core page as an add-on: own page at the old menu position (`before: "home"`), the data stays in the core, services for core pages (`house.*`), a card on a core page (`data-addon-only`), shortcut with a quick window, search, task actions |
 | [`security`](security/) | no page of its own: an overview tile with its old id (`legacyId`), a card inside the settings of the core and a bar on the family dashboard that the core keeps empty (`data-addon-only`) and asks for (`security.*`), also on the profile selection before sign-in; own collection, schedule and routes that use a service of the core (smart home) |
 | [`baby`](baby/) | own page with its own text files and loader, own collections, offline queue, push reminders in 20 languages, appointments in a calendar of the family (`calAddonEventSave`), a service of another add-on with a way back (`health.openMeds`) |
 | [`shifts`](shifts/) | a calendar page (`view.calendar`: the calendar of pinn. with an own bar on top), own entries and a layer button in the calendar (`calendar.events`, `calendar.hide`, `calendar.layers`), popups of the core (`fzOpenModal`), own collection, a schedule that writes into calendars of pinn. |
@@ -384,7 +384,7 @@ Beispiel `kids` (seit 1.177.0, bis 2.0.3 `kinder`): Daten und Sicherheit bleiben
 und zeigt einen sicheren Ersatz, solange es aus ist oder noch lädt. Beispiel `health` (seit 1.178.0, bis 2.0.2 `gesundheit`): füllt den Reiter „Gesundheit“ der
 Familienseite (`family.pane.health`) – ohne Add-on zeigt pinn. dort selbst Notrufnummern und Notfallpässe; Kurzbefehle mit kleiner Zahl unter
 dem Symbol (`badge()`), eigenem Kurzfenster (`sheet`, `sheetWire`) und Knopf „Öffnen“ (`open()`), `guests: false` = nicht für Gäste.
-Beispiel `zuhause` (seit 1.179.0): eine frühere Seite von pinn. als Add-on – eigene Seite an der alten Stelle im Menü (`before: "haus"` = Ende des
+Beispiel `home` (seit 1.179.0, bis 2.0.3 `zuhause`): eine frühere Seite von pinn. als Add-on – eigene Seite an der alten Stelle im Menü (`before: "home"` = Ende des
 Menüs; `before` findet seit 1.179.0 auch den Menüeintrag eines anderen Add-ons), die Daten bleiben in pinn., pinn. fragt es über `paCall('house.…')`,
 eine Karte auf der Haushaltsseite mit `data-addon-only`, Kurzbefehl mit Kurzfenster, Suche und Aufgaben mit Eingabe.
 Beispiel `security` (seit 1.180.0, bis 2.0.3 `sicherheit`): ganz ohne eigene Seite – eine Kachel der Übersicht mit ihrer alten ID (`legacyId`), eine Karte in den

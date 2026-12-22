@@ -63,14 +63,6 @@ function famNewUniqueId() {
   return 'pinn-' + s;
 }
 /* ---------- Server ---------- */
-// Answer of /status. The add-on "Pets" 1.x (GPS tracker of a pet) still reads some former keys from the devices, places and
-// positions: hidden getters (PINN_API_KEYS), until it is adapted.
-function famTakeStatus(data) {
-  famStatus = data || null;
-  try {
-    if (famStatus && window.PINN_API_KEYS) window.PINN_API_KEYS.formerGetters(famStatus, 0, { sharing: 'teilen', place: 'ort', places: 'orte', home: 'zuhause', onWay: 'unterwegs' });
-  } catch (e) { /* ignore */ }
-}
 // Refusals of the server: { error (English), code } – known codes are shown in the language of the app
 var LOC_ERR = {
   id_chars: 'loc.err.idChars', id_taken: 'loc.err.idTaken', id_short: 'loc.err.idShort', device_exists: 'loc.err.deviceExists',
@@ -97,12 +89,12 @@ async function famLoadStatus() {
     const body = await res.json().catch(() => ({}));
     if (res.status === 404) {
       famStatusErr = tk('family.locationNotInstalledServer');
-      if (!famStatus) famTakeStatus({ devices: [], places: [], onWay: {}, connected: false });
+      if (!famStatus) famStatus = { devices: [], places: [], onWay: {}, connected: false };
     } else if (!res.ok) {
       famStatusErr = locErrText(body, tk('family.locationsNotRetrievableRight'));
     } else {
       if (body.problem && LOC_ERR[body.problemCode]) body.problem = tk(LOC_ERR[body.problemCode]);
-      famTakeStatus(body);
+      famStatus = body || null;
       famStatusErr = '';
       shopCacheFromStatus(body); // Remember shops with an address for lists as well
       try { shareFromStatus(); } catch (e) { /* ignore */ }
@@ -114,7 +106,7 @@ async function famLoadStatus() {
     if (!famStatus) {
       try {
         const c = JSON.parse(localStorage.getItem(LS_FAM_STATUS) || 'null');
-        if (c && c.family === ((currentUser() && currentUser().family) || '')) famTakeStatus(c.data);
+        if (c && c.family === ((currentUser() && currentUser().family) || '')) famStatus = c.data || null;
       } catch (e2) { /* ignore */ }
     }
   } finally {
@@ -1127,7 +1119,7 @@ function locCached() {
   if (famStatus || !famLocationAllowed()) return;
   try {
     const c = JSON.parse(localStorage.getItem(LS_FAM_STATUS) || 'null');
-    if (c && c.family === ((currentUser() && currentUser().family) || '')) famTakeStatus(c.data);
+    if (c && c.family === ((currentUser() && currentUser().family) || '')) famStatus = c.data || null;
   } catch (e) { /* ignore */ }
 }
 function locFresh() { return !!(famStatus && famStatus.now && Date.now() - (Number(famStatus.now) - famSkew) < 30 * 1000); }

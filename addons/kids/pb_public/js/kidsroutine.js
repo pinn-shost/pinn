@@ -59,8 +59,8 @@ function openKidRoutineEditor() {
   renderKidRoutineTasks();
   document.getElementById('kidSunEvening').checked = !!cfg.sunset;
   const sunToday = homeSunTimes(new Date());
-  document.getElementById('kidSunHint').textContent = sunToday && sunToday.unter
-    ? `${tk('kid.todaySunSetsEvening', { homeFmtTime: homeFmtTime(sunToday.unter) })}`
+  document.getElementById('kidSunHint').textContent = sunToday && sunToday.sunset
+    ? `${tk('kid.todaySunSetsEvening', { homeFmtTime: homeFmtTime(sunToday.sunset) })}`
     : tk('kid.needsHomeSettingsHome');
   document.getElementById('kidRoutineModal').classList.remove('hidden');
   armModalSnapshot('kidRoutineModal');

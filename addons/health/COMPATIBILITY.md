@@ -1,9 +1,9 @@
 # Health add-on – what it needs from pinn. (compatibility ledger)
 
 From pinn. 1.149 to 1.177 the health page was part of the core; from pinn. 1.178.0 it was the add-on `gesundheit`. Since version 2.0.0 the
-add-on is called `health` (`addons/health/`, release tag `addon-health-<version>`, list `addons/catalog.json`) and needs **pinn. 2.0.3 or
+add-on is called `health` (`addons/health/`, release tag `addon-health-<version>`, list `addons/catalog.json`) and needs **pinn. 2.0.4 or
 newer** (`minCore`). Its manifest names the former ID and collection (`"former": { "id": "gesundheit", "collections": [["gesundheit",
-"health", { "familie": "family", "mitglied": "member", "daten": "data" }]] }`): pinn. 2.0.3 replaces an installed `gesundheit` by it on its
+"health", { "familie": "family", "mitglied": "member", "daten": "data" }]] }`): pinn. 2.0.4 replaces an installed `gesundheit` by it on its
 own and renames the collection with all data. It changes no file of pinn. If a pinn. change touches one of the points below, the add-on must
 be adapted in the same step (new add-on version, `node .github/scripts/check-addons.js --write`).
 
@@ -35,7 +35,7 @@ tick|checkup>&person=<member>` (the former `?gesundheit=trinken …` still opens
 
 ## What the add-on uses from pinn.
 
-### 1. Add-on interface (pinn. 2.0.3)
+### 1. Add-on interface (pinn. 2.0.4)
 - `pinnAddon.register({ id, ready, link, search, taskAction, shortcuts, exportLabels, provides })` – no own page in the menu: the health page is the
   tab `health` of the family page of pinn.
 - `ready()` opens a waiting push link and redraws the family page and the shortcuts (pinn. started before the add-on was there).
@@ -90,4 +90,4 @@ im selben Schritt das Add-on „Gesundheit“ (`health`) anpassen (neue Add-on-V
 ## History
 - 1.0.1 (pinn. 1.183.0): its styles that were still in the css of pinn. are now in the add-on – counters and buttons of the drink/health quick windows and a dark-mode rule. pinn. 1.183.0 and newer no longer have them and fetch this version by themselves (`minVersion` in `CARVED`).
 - 1.1.0 (pinn. 1.190.0): service `health.openMeds` for other add-ons – opens the medication of a person (block switched on if it was off) and the back button of the health page leads back to the add-on that opened it.
-- 2.0.0 (pinn. 2.0.3): new ID `health` (was `gesundheit`), collection `health` with the fields `family`, `member`, `data`, English routes, answers, error codes, link values and shortcut ids; the quick windows of the shortcuts open again (in 2.0.2 they did not). pinn. 2.0.3 installs it by itself, also with automatic updates off.
+- 2.0.0 (pinn. 2.0.4): new ID `health` (was `gesundheit`), collection `health` with the fields `family`, `member`, `data`, English routes, answers, error codes, link values and shortcut ids; the quick windows of the shortcuts open again (in 2.0.2 they did not). pinn. 2.0.4 installs it by itself, also with automatic updates off.

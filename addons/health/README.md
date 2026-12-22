@@ -10,8 +10,8 @@ parents get them too. The shortcuts "Drinking", "Hand washing" and "Medication" 
 Only the person themself sees their health data; for children also the adults of the family.
 
 - **Other add-ons:** the tab "Medicine" of the add-on Baby opens the medication of the child here; "back" leads to the baby page again (since 1.1.0).
-- **Needs** pinn. 2.0.3 or newer (version 2.0.0; until version 1.1.0 the add-on was called `gesundheit` and needed pinn. 1.178.0 or newer).
-  pinn. 2.0.3 replaces an installed `gesundheit` by this version on its own – switched on or off as before, the collection `gesundheit`
+- **Needs** pinn. 2.0.4 or newer (version 2.0.0; until version 1.1.0 the add-on was called `gesundheit` and needed pinn. 1.178.0 or newer).
+  pinn. 2.0.4 replaces an installed `gesundheit` by this version on its own – switched on or off as before, the collection `gesundheit`
   becomes `health` with all data.
 - **Install:** Settings → Add-ons → switch on "Health" (admins). Installations that already ran pinn. 1.177 or older get it set up and switched
   on with the update – nothing to do.
@@ -36,8 +36,8 @@ Eltern. Mit den Kurzbefehlen „Trinken“, „Händewaschen“ und „Medikamen
 Die Gesundheitsdaten sieht nur die Person selbst, bei Kindern auch die Erwachsenen der Familie.
 
 - **Andere Add-ons:** Der Reiter „Medizin“ des Add-ons Baby öffnet hier die Medikamente des Kindes; „Zurück“ führt wieder zur Baby-Seite (seit 1.1.0).
-- **Braucht** pinn. 2.0.3 oder neuer (Version 2.0.0; bis Version 1.1.0 hieß das Add-on `gesundheit` und brauchte pinn. 1.178.0 oder neuer).
-  pinn. 2.0.3 ersetzt ein installiertes `gesundheit` selbst durch diese Version – ein- oder ausgeschaltet wie vorher, die Sammlung `gesundheit`
+- **Braucht** pinn. 2.0.4 oder neuer (Version 2.0.0; bis Version 1.1.0 hieß das Add-on `gesundheit` und brauchte pinn. 1.178.0 oder neuer).
+  pinn. 2.0.4 ersetzt ein installiertes `gesundheit` selbst durch diese Version – ein- oder ausgeschaltet wie vorher, die Sammlung `gesundheit`
   wird mit allen Daten zu `health`.
 - **Einrichten:** Einstellungen → Add-ons → „Gesundheit“ einschalten (Admins). Wer pinn. 1.177 oder älter schon genutzt hat, bekommt das Add-on
   mit dem Update eingerichtet und eingeschaltet – nichts zu tun.

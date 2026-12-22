@@ -2259,7 +2259,7 @@ function fzOpenArchive(vid) {
   const v = fzVehicle(vid);
   if (!v) return;
   const today = finTodayIso();
-  const active = fzContractsFor(v.id).filter(c => vtStatus(c, today).state === 'aktiv');
+  const active = fzContractsFor(v.id).filter(c => vtStatus(c, today).state === 'active');
   fzOpenModal2(`
     <h3 class="font-serif text-lg mb-1 pr-6">${tk('vehicle.soldDeregistered3')}</h3>
     <p class="text-xs text-ink/50 mb-3">${tk('vehicle.movesArchiveHistoryKept', { fzShortName: escapeHtml(fzShortName(v)) })}</p>
@@ -2301,7 +2301,7 @@ function fzOpenContractAssign(vid) {
   const v = fzVehicle(vid);
   if (!v) return;
   const today = finTodayIso();
-  const list = vtContracts().filter(c => vtStatus(c, today).state !== 'beendet').slice().sort((a, b) => {
+  const list = vtContracts().filter(c => vtStatus(c, today).state !== 'ended').slice().sort((a, b) => {
     const pa = ['insurance', 'car'].includes(a.category) ? 0 : 1, pb = ['insurance', 'car'].includes(b.category) ? 0 : 1;
     return pa - pb || String(a.name || '').localeCompare(String(b.name || ''), 'de');
   });
@@ -2442,7 +2442,7 @@ function fzDocPreset(v, docType, opts = {}) {
   const odoLine = odo > 0 ? (tk('vehicle.odometer') + ' ') + fzKmText(odo) : '';
   const cats = docCategories();
   const catId = cats.some(c => c.id === t.cat) ? t.cat : (cats.some(c => c.id === 'vehicles') ? 'vehicles' : 'other');
-  const insurer = vtContracts().find(c => c.vehicle === v.id && c.category === 'insurance' && vtStatus(c, today).state !== 'beendet') || null;
+  const insurer = vtContracts().find(c => c.vehicle === v.id && c.category === 'insurance' && vtStatus(c, today).state !== 'ended') || null;
   const p = {
     docType: t.id, vehicles: [v.id], catId, title: '', member: v.holder && memberById(v.holder) ? v.holder : '',
     date: date, issuer: '', purchase_date: '', amount: 0, statutory_warranty_until: '', warranty_until: '', valid_until: '',

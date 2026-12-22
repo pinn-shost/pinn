@@ -1,7 +1,7 @@
 {
   "id": "health",
   "version": "2.0.0",
-  "minCore": "2.0.3",
+  "minCore": "2.0.4",
   "former": {
     "id": "gesundheit",
     "collections": [
@@ -178,7 +178,7 @@
     },
     {
       "path": "pb_public/js/health.js",
-      "sha256": "33c731e04f4c364c577ab971affa822bca462da0cbfff338ddca52423c115af2"
+      "sha256": "6d3757335c242c70477c6c3e94b74bd623483ac61ec7cc168a900f1cd8b372e2"
     }
   ]
 }

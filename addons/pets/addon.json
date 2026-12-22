@@ -1,0 +1,173 @@
+{
+  "id": "pets",
+  "version": "2.0.0",
+  "minCore": "2.0.4",
+  "former": {
+    "id": "haustiere"
+  },
+  "icon": "🐾",
+  "name": {
+    "de": "Haustiere",
+    "en": "Pets",
+    "fr": "Animaux",
+    "es": "Mascotas",
+    "it": "Animali domestici",
+    "pt": "Animais de estimação",
+    "zh": "宠物",
+    "ja": "ペット",
+    "ko": "반려동물",
+    "ru": "Питомцы",
+    "nl": "Huisdieren",
+    "tr": "Evcil hayvanlar",
+    "pl": "Zwierzęta",
+    "uk": "Улюбленці",
+    "cs": "Mazlíčci",
+    "sv": "Husdjur",
+    "da": "Kæledyr",
+    "nb": "Kjæledyr",
+    "fi": "Lemmikit",
+    "hu": "Háziállatok"
+  },
+  "text": {
+    "de": "Tierprofile mit Fütterung, Gassi, Impfungen und Vorsorge, Tagebuch, Dienstplan, Gewicht, Futterautomat, Sitter-Zettel und Suchplakat – mit Push-Erinnerungen.",
+    "en": "Pet profiles with feeding, walks, vaccinations and care, diary, roster, weight, pet feeder, sitter note and missing poster – with push reminders.",
+    "fr": "Profils d’animaux avec repas, promenades, vaccins et soins, journal, planning, poids, distributeur, note pour le pet-sitter et affiche de recherche – avec rappels push.",
+    "es": "Perfiles de mascotas con comida, paseos, vacunas y cuidados, diario, turnos, peso, comedero automático, nota para el cuidador y cartel de búsqueda, con recordatorios push.",
+    "it": "Profili degli animali con pasti, passeggiate, vaccini e prevenzione, diario, turni, peso, distributore di cibo, promemoria per il pet sitter e volantino di ricerca – con notifiche push.",
+    "pt": "Perfis dos animais com alimentação, passeios, vacinas e cuidados, diário, escala, peso, alimentador automático, nota para o cuidador e cartaz de procura – com lembretes push.",
+    "zh": "宠物档案：喂食、遛狗、疫苗与保健、日记、值班表、体重、自动喂食器、寄养说明和寻宠海报——带推送提醒。",
+    "ja": "ごはん、散歩、ワクチンとケア、日記、当番表、体重、自動給餌器、シッター用メモ、迷子ポスターつきのペットプロフィール ― プッシュ通知付き。",
+    "ko": "급식, 산책, 예방접종과 관리, 일지, 당번표, 체중, 자동 급식기, 펫시터 메모, 실종 전단이 있는 반려동물 프로필 – 푸시 알림 포함.",
+    "ru": "Профили питомцев: кормление, прогулки, прививки и уход, дневник, график дежурств, вес, автокормушка, памятка для ситтера и объявление о пропаже – с push-напоминаниями.",
+    "nl": "Dierprofielen met voeren, uitlaten, vaccinaties en verzorging, dagboek, rooster, gewicht, voerautomaat, oppasbriefje en zoekposter – met pushherinneringen.",
+    "tr": "Beslenme, yürüyüş, aşılar ve bakım, günlük, nöbet çizelgesi, kilo, mama otomatı, bakıcı notu ve kayıp ilanı içeren evcil hayvan profilleri – anlık bildirimlerle.",
+    "pl": "Profile zwierząt z karmieniem, spacerami, szczepieniami i profilaktyką, dziennikiem, grafikiem, wagą, automatycznym karmnikiem, notatką dla opiekuna i plakatem o zaginięciu – z przypomnieniami push.",
+    "uk": "Профілі улюбленців із годуванням, прогулянками, щепленнями та доглядом, щоденником, графіком, вагою, автогодівницею, нотаткою для догляду й оголошенням про зникнення – з push-нагадуваннями.",
+    "cs": "Profily zvířat s krmením, venčením, očkováním a péčí, deníkem, rozpisem, váhou, krmítkem, lístkem pro hlídání a plakátem o ztrátě – s push připomínkami.",
+    "sv": "Djurprofiler med matning, promenader, vaccinationer och vård, dagbok, schema, vikt, foderautomat, lapp till djurvakten och efterlysningsaffisch – med push-påminnelser.",
+    "da": "Dyreprofiler med fodring, gåture, vaccinationer og pleje, dagbog, vagtplan, vægt, foderautomat, seddel til dyrepasseren og efterlysningsplakat – med push-påmindelser.",
+    "nb": "Dyreprofiler med fôring, turer, vaksiner og stell, dagbok, vaktliste, vekt, fôrautomat, lapp til dyrepasseren og etterlysningsplakat – med push-påminnelser.",
+    "fi": "Lemmikkiprofiilit ruokinnalla, ulkoilulla, rokotuksilla ja hoidolla, päiväkirjalla, vuorolistalla, painolla, ruoka-automaatilla, hoitajan lapulla ja kadonnut-julisteella – push-muistutuksin.",
+    "hu": "Kisállatprofilok etetéssel, sétával, oltásokkal és gondozással, naplóval, beosztással, testsúllyal, etetőautomatával, gondozói cetlivel és eltűnési plakáttal – push-emlékeztetőkkel."
+  },
+  "client": {
+    "css": [
+      "css/pets.css"
+    ],
+    "js": [
+      "js/pets.js"
+    ],
+    "i18n": [
+      "pets"
+    ],
+    "links": [
+      "pet",
+      "haustier"
+    ]
+  },
+  "data": {
+    "collections": [],
+    "areas": [
+      "pets"
+    ],
+    "localStorage": []
+  },
+  "files": [
+    {
+      "path": "pb_hooks/pets.pb.js",
+      "sha256": "2f8d65f46d5a4dc2ebc17a8cd2c7f93b949955fe291a2a921eecd836d1b6bf0c"
+    },
+    {
+      "path": "pb_hooks/pinn-pets.js",
+      "sha256": "e39300e4c04be4f3b4a6ca6131af53f5d0621316f60d92e3efd052d2becf65f3"
+    },
+    {
+      "path": "pb_public/css/pets.css",
+      "sha256": "593ab5783bbee66c04bf59baaf1488769c660c236389bf094c1b9b1f3b98d575"
+    },
+    {
+      "path": "pb_public/i18n/pets.cs.js",
+      "sha256": "70e036bf894435d99e7304d94d5be683f2cdac1ae69aaa07c1df9db57e16faf4"
+    },
+    {
+      "path": "pb_public/i18n/pets.da.js",
+      "sha256": "db065b50b6a43ef3d3e77f5aa9994e8c6ad7af3395943d7ca6e90572d068ef88"
+    },
+    {
+      "path": "pb_public/i18n/pets.de.js",
+      "sha256": "fecb4d84e931be7b60388292e16ee165c1e5fc2ec89691391eb526789c0e1e76"
+    },
+    {
+      "path": "pb_public/i18n/pets.en.js",
+      "sha256": "a7469522d7cd6100f1159e211663e306b527b5723917bf108f4e26aa335d8ad6"
+    },
+    {
+      "path": "pb_public/i18n/pets.es.js",
+      "sha256": "59556ae772b4de1f43538c9bd56b166de07727400171520dca1ab95b5fc1a331"
+    },
+    {
+      "path": "pb_public/i18n/pets.fi.js",
+      "sha256": "6451781b702e07f796e19f19b812ab046bd19ee0c0d200c4e9b6699ab214279e"
+    },
+    {
+      "path": "pb_public/i18n/pets.fr.js",
+      "sha256": "126e3a5bf7f0f2100848eb5590906b12a6cc9d87ca3a1b2aa93e17ccab92f749"
+    },
+    {
+      "path": "pb_public/i18n/pets.hu.js",
+      "sha256": "1d01c3f941209ace8afb92cfae99bdba424af1b7b334b6a952a6f52c85887589"
+    },
+    {
+      "path": "pb_public/i18n/pets.it.js",
+      "sha256": "4cbabce131e523f620a1b63c5c628f6100a2749ff2b9aea46cfe33f745a50224"
+    },
+    {
+      "path": "pb_public/i18n/pets.ja.js",
+      "sha256": "2a2581b69d7354d27b239bc0b6b68f6e05024e24079953205bfdb3f0264db525"
+    },
+    {
+      "path": "pb_public/i18n/pets.ko.js",
+      "sha256": "d83fef618619a01306fa8ff4a93c091dfde800b504328d2650162a8dd4a4daae"
+    },
+    {
+      "path": "pb_public/i18n/pets.nb.js",
+      "sha256": "cbcdb91bb43c38de9e729792bfc0010f7ced7f6258e4d346d171558a116b0fc4"
+    },
+    {
+      "path": "pb_public/i18n/pets.nl.js",
+      "sha256": "fe5aa58fa23787e1f0c0cce15a515fc05644619200cd21f88b32eaaaffef7cfc"
+    },
+    {
+      "path": "pb_public/i18n/pets.pl.js",
+      "sha256": "be9587f3b8d23ae0109db7f4674d3562d7f46a47dba4dfbdb4489ac7209cc2fc"
+    },
+    {
+      "path": "pb_public/i18n/pets.pt.js",
+      "sha256": "bd390ed5c47efc5f2478888e5f281214fd06a5a2742f2cf14392e5a677628fe6"
+    },
+    {
+      "path": "pb_public/i18n/pets.ru.js",
+      "sha256": "56665da1362913ec48d0b4eb716d5129c7ed98598d6b9ea6516ffb97096df285"
+    },
+    {
+      "path": "pb_public/i18n/pets.sv.js",
+      "sha256": "7f6b2afa4bbed925d902cd4b1852fe56b9c8ff07afcc17c05bc87d257182b784"
+    },
+    {
+      "path": "pb_public/i18n/pets.tr.js",
+      "sha256": "9d01e771b31a029659adc9db156bde09ccde8ea7133568c50138c95aebd6efea"
+    },
+    {
+      "path": "pb_public/i18n/pets.uk.js",
+      "sha256": "36889447adac0f79b22e985aced70673b41536b1ac567605d2bf7abba679eb4f"
+    },
+    {
+      "path": "pb_public/i18n/pets.zh.js",
+      "sha256": "ac524147cb2b87beff57c022b266d6a461c96c4e5ce43a9e3313f507fbdc84dc"
+    },
+    {
+      "path": "pb_public/js/pets.js",
+      "sha256": "067a0fe0eebc2140cded4affbd9c01594da838e5755ff5633d89fb29a190faa1"
+    }
+  ]
+}

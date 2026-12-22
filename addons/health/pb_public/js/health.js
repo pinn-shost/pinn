@@ -880,7 +880,7 @@ async function ghScanPack(file, body) {
     } finally { if (timer) clearTimeout(timer); }
     let data = {};
     try { data = await res.json(); } catch (e) { data = {}; }
-    if (res.status === 404) throw new Error(tk('school.newFilesKiPb'));
+    if (res.status === 404) throw new Error(tk('school.newFilesAiPb'));
     if (!res.ok || !data.packung) throw new Error(data.error || tk('common.actionFailed'));
     const z = data.packung;
     if (!document.getElementById('hpMedName')) return;

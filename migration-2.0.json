@@ -59,14 +59,14 @@
    "id": "health",
    "adapted": true,
    "version": "2.0.0",
-   "minCore": "2.0.3"
+   "minCore": "2.0.4"
   },
   {
    "former": "haustiere",
    "id": "pets",
-   "adapted": false,
-   "version": "1.0.1",
-   "minCore": "1.173.0"
+   "adapted": true,
+   "version": "2.0.0",
+   "minCore": "2.0.4"
   },
   {
    "former": "homeassistant",
@@ -127,9 +127,9 @@
   {
    "former": "zuhause",
    "id": "home",
-   "adapted": false,
-   "version": "1.0.0",
-   "minCore": "1.179.0"
+   "adapted": true,
+   "version": "2.0.0",
+   "minCore": "2.0.4"
   }
  ],
  "addonCollections": {
@@ -1870,6 +1870,148 @@
    "zecken": "tick",
    "vorsorge": "checkup"
   },
+  "homeDefectStatus": {
+   "offen": "open",
+   "gemeldet": "reported",
+   "behoben": "fixed"
+  },
+  "homeFix": {
+   "nk": "utilities",
+   "stellplatz": "parking",
+   "hausgeld": "service_charge",
+   "grundsteuer": "property_tax",
+   "abgaben": "levies",
+   "gebaeude": "building_insurance",
+   "let_nk": "let_utilities"
+  },
+  "homeHeating": {
+   "oel": "oil",
+   "fernwaerme": "district",
+   "waermepumpe": "heat_pump",
+   "strom": "electricity",
+   "sonstige": "other"
+  },
+  "homeLogType": {
+   "moebel": "furniture",
+   "geraet": "appliance",
+   "boden": "floor",
+   "handwerker": "tradesman",
+   "reparatur": "repair",
+   "garten": "garden",
+   "nebenkosten": "service_charges",
+   "energie": "energy",
+   "steuer": "tax",
+   "versicherung": "insurance",
+   "sonstiges": "other"
+  },
+  "homeMaintTemplate": {
+   "rauchmelder": "smoke_alarm",
+   "entlueften": "bleed_radiators",
+   "heizwartung": "heating_service",
+   "dachrinne": "gutter",
+   "dunstabzug": "cooker_hood",
+   "lueftung": "ventilation",
+   "wasserfilter": "water_filter",
+   "abfluss": "drain",
+   "waschmaschine": "washing_machine",
+   "kuehlschrank": "fridge",
+   "fi": "rcd",
+   "aussenwasser": "outdoor_tap",
+   "fugen": "joints",
+   "fenster": "windows",
+   "feuerloescher": "fire_extinguisher",
+   "zaehler": "meters",
+   "g_obstbaum": "g_fruit_trees",
+   "g_beete": "g_beds",
+   "g_vertikutieren": "g_scarify",
+   "g_rasenduenger": "g_lawn_feed",
+   "g_teich": "g_pond",
+   "g_balkon": "g_balcony",
+   "g_hecke": "g_hedge",
+   "g_kuebel": "g_tubs",
+   "g_laub": "g_leaves",
+   "g_moebel": "g_furniture",
+   "g_maeher": "g_mower",
+   "g_regentonne": "g_rain_barrel"
+  },
+  "homeMeterType": {
+   "strom": "electricity",
+   "wasser": "water",
+   "warmwasser": "hot_water",
+   "waerme": "heat",
+   "heizstrom": "heating_electricity"
+  },
+  "homeMode": {
+   "miete": "rent",
+   "eigentum": "owned",
+   "vermietet": "let"
+  },
+  "homeModule": {
+   "uebersicht": "overview",
+   "maengel": "defects",
+   "kosten": "costs",
+   "zaehler": "meters",
+   "wartung": "maintenance",
+   "garten": "garden",
+   "schluessel": "keys"
+  },
+  "homePlantPlace": {
+   "innen": "indoor",
+   "balkon": "balcony",
+   "garten": "garden"
+  },
+  "homePlantTemplate": {
+   "gruen": "green",
+   "orchidee": "orchid",
+   "kaktus": "cactus",
+   "kraeuter": "herbs",
+   "balkon": "balcony",
+   "kuebel": "tub",
+   "tomate": "tomato",
+   "beet": "bed",
+   "jung": "young_tree",
+   "rasen": "lawn",
+   "maehen": "mow"
+  },
+  "homeProjectArea": {
+   "dach": "roof",
+   "fassade": "facade",
+   "fenster": "windows",
+   "heizung": "heating",
+   "bad": "bathroom",
+   "kueche": "kitchen",
+   "elektrik": "electrics",
+   "boden": "floor",
+   "waende": "walls",
+   "keller": "cellar",
+   "garten": "garden",
+   "sonstiges": "other"
+  },
+  "homeProjectStatus": {
+   "idee": "idea",
+   "geplant": "planned",
+   "laufend": "running",
+   "fertig": "done"
+  },
+  "homeReadingSource": {
+   "hand": "manual",
+   "ki": "ai"
+  },
+  "homeRentKind": {
+   "staffel": "graduated"
+  },
+  "homeSeverity": {
+   "klein": "minor",
+   "mittel": "medium",
+   "gross": "major"
+  },
+  "homeType": {
+   "wohnung": "flat",
+   "haus": "house",
+   "reihenhaus": "terraced",
+   "mfh": "apartment_building",
+   "zimmer": "room"
+  },
   "householdType": {
    "familie": "family",
    "wg": "shared_flat"
@@ -1934,7 +2076,8 @@
    "abstimmung": "poll",
    "leihe": "loan",
    "gesundheit": "health",
-   "pinnwand": "board"
+   "pinnwand": "board",
+   "haustier": "pet"
   },
   "listType": {
    "einkauf": "shopping",
@@ -2042,12 +2185,45 @@
    "bad": "bathroom",
    "sonstiges": "other"
   },
+  "petCare": {
+   "impfung": "vaccination",
+   "wurmkur": "deworming",
+   "parasiten": "parasites",
+   "tierarzt": "vet",
+   "medikament": "medication",
+   "zahn": "teeth",
+   "krallen": "claws",
+   "pflege": "grooming",
+   "reinigung": "cleaning",
+   "sonstiges": "other"
+  },
+  "petLogKind": {
+   "gassi": "walk",
+   "futter": "feed",
+   "notiz": "note",
+   "vorsorge": "care"
+  },
+  "petSex": {
+   "w": "f"
+  },
+  "petSpecies": {
+   "hund": "dog",
+   "katze": "cat",
+   "kaninchen": "rabbit",
+   "meerschweinchen": "guinea_pig",
+   "vogel": "bird",
+   "fisch": "fish",
+   "reptil": "reptile",
+   "pferd": "horse",
+   "sonstiges": "other"
+  },
   "refPrefix": {
    "vertrag": "contract",
    "ausgabe": "expense",
    "spar": "position",
    "kind": "child",
-   "fahrzeug": "vehicle"
+   "fahrzeug": "vehicle",
+   "haus": "home"
   },
   "rewardType": {
    "geld": "money",
@@ -2167,7 +2343,9 @@
    "ortung-unterwegs": "location-way",
    "ortung-einmal": "location-once",
    "laden": "shop",
-   "wobistdu": "whereareyou"
+   "wobistdu": "whereareyou",
+   "haustiere": "pets",
+   "futter": "feeder"
   },
   "tile": {
    "wetter": "weather",

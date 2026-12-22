@@ -964,7 +964,7 @@ Stage F3, part 3 (text keys and the remaining internal values of the core). Text
 | data export (`dataexport.js`, own texts) | `titel` → `title` · `familieWaehlen` → `chooseFamily` · `schliessen/abbrechen/starten` → `close/cancel/start` · `liesmich` → `readmeName` …; labels of the collections (`S`) under the English collection names (`familien` → `families`, `kassen` → `funds` …; `pinnwand_bilder` and `ortung` of the add-ons stay until stage G) |
 | version log (`PINN_CHANGELOG`) | `{ v, datum, titel, punkte, rueckblick }` → `{ v, date, title, points, recap }` · type `neu` → `new` · commands of the terminal English only (`liste` → `list`, `neueste` → `latest`, `hilfe`/`hallo` are gone) |
 
-Still German until a later stage: IDs, classes, text keys and values that belong to add-ons (their pages, family tabs, shortcuts, the fund switchers `kassePillFz`/`kassePillHs`, the species of pets `pn-sp-…`, the time-of-day values of the kids' tasks, the states of contracts `aktiv`/`gekuendigt`/`beendet`, the keys `home.*` of the add-on "zuhause"), the period values of the kids' tasks and the home data of the add-on "zuhause" (stage G) – and the names of folders, containers and environment variables of the installation (`wartung`, `konfig`, `BACKUP_UHRZEIT` …), which stay.
+IDs, classes, text keys and values that belong to add-ons were adapted in stage G (pinn. 2.0.2 to 2.0.4), see [MIGRATION-2.0.md](MIGRATION-2.0.md). What stays German: the names of folders, containers and environment variables of the installation (`wartung`, `konfig`, `BACKUP_UHRZEIT` …).
 
 ### Add-ons (`addons/<id>`)
 

@@ -84,7 +84,7 @@ const CARVED = [
         collections: ["voice_access", "sprache_zugaenge"] },
     // since 1.173.0: School & daycare (was part of js/familie.js) and Pets (js/familie.js + two hooks)
     { id: "school", former: "schule", since: "1.173.0", minVersion: "2.0.0", files: [], collections: [] },
-    { id: "pets", former: "haustiere", since: "1.173.0", minVersion: "1.0.1", files: ["pb_hooks/haustiere.pb.js", "pb_hooks/pinn-haustiere.js"], collections: [] },
+    { id: "pets", former: "haustiere", since: "1.173.0", minVersion: "2.0.0", files: ["pb_hooks/haustiere.pb.js", "pb_hooks/pinn-haustiere.js"], collections: [] },
     // since 1.174.0: Vehicles (js/fahrzeuge.js and js/kennzeichen.js; the data stays in the finance data of pinn.)
     { id: "vehicles", former: "fahrzeuge", since: "1.174.0", minVersion: "2.0.0", files: ["pb_public/js/fahrzeuge.js", "pb_public/js/kennzeichen.js"], collections: [] },
     // since 1.175.0: Location (js/familie.js, js/hinweise.js, js/wobistdu.js and four hooks; the SOS, the map tiles and the address
@@ -105,7 +105,7 @@ const CARVED = [
         "pb_hooks/pinn-gesundheit.js"], collections: ["health", "gesundheit"] },
     // since 1.179.0: Home (the page "Home" with homes, defects, costs, meters, maintenance and garden; the data stays in the finance and
     // family data of pinn., home address, weather and the smart home connection stay in the core)
-    { id: "home", former: "zuhause", since: "1.179.0", files: ["pb_public/js/zuhause.js"], collections: [] },
+    { id: "home", former: "zuhause", since: "1.179.0", minVersion: "2.0.0", files: ["pb_public/js/zuhause.js"], collections: [] },
     // since 1.180.0: Security (groups of Home Assistant devices: overview tile, bar of the family dashboard, Settings → Admin → Security,
     // evening check, collection "security" – until 2.0.2 "sicherheit"; the smart home connection and the push texts stay in pinn.)
     { id: "security", former: "sicherheit", since: "1.180.0", files: ["pb_public/js/sicherheit.js", "pb_public/css/sicherheit.css", "pb_hooks/sicherheit.pb.js",

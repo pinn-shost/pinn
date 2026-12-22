@@ -209,24 +209,24 @@ function vtRenew(c) {
     return [1, 3, 6, 12, 24, 36].indexOf(r) >= 0 ? r : 12;
 }
 // State of a contract on a day.
-// { state: 'aktiv'|'gekuendigt'|'beendet', kind, end, termEnd, nextEnd, deadline, daysLeft, earliestEnd, unknown }
+// { state: 'active'|'cancelled'|'ended', kind, end, termEnd, nextEnd, deadline, daysLeft, earliestEnd, unknown }
 function vtStatus(c, today) {
     const kind = vtTermType(c);
     const cancel = c && c.cancel && vtIsIso(c.cancel.effective) ? c.cancel : null;
-    if (cancel) return { kind: kind, state: cancel.effective < today ? "beendet" : "gekuendigt", end: cancel.effective };
+    if (cancel) return { kind: kind, state: cancel.effective < today ? "ended" : "cancelled", end: cancel.effective };
     const notice = vtNotice(c);
     if (kind === "once") {
         const end = vtFirstEnd(c);
-        if (!end) return { kind: kind, state: "aktiv", unknown: true };
-        return { kind: kind, state: end < today ? "beendet" : "aktiv", end: end, daysLeft: vtDiffDays(today, end) };
+        if (!end) return { kind: kind, state: "active", unknown: true };
+        return { kind: kind, state: end < today ? "ended" : "active", end: end, daysLeft: vtDiffDays(today, end) };
     }
     if (kind === "open") {
         let earliest = vtPlusNotice(today, notice);
         if (c.noticeMonthEnd) earliest = vtMonthEnd(earliest);
-        return { kind: kind, state: "aktiv", earliestEnd: earliest };
+        return { kind: kind, state: "active", earliestEnd: earliest };
     }
     const first = vtFirstEnd(c);
-    if (!first) return { kind: kind, state: "aktiv", unknown: true };
+    if (!first) return { kind: kind, state: "active", unknown: true };
     const R = vtRenew(c);
     let k = 0;
     let end = first;
@@ -239,7 +239,7 @@ function vtStatus(c, today) {
     const termEnd = end;
     let kk = k, nextEnd = end, deadline = vtMinusNotice(end, notice);
     for (let g = 0; g < 400 && deadline < today; g++) { kk++; nextEnd = vtAddMonths(first, kk * R, true); deadline = vtMinusNotice(nextEnd, notice); }
-    return { kind: kind, state: "aktiv", termEnd: termEnd, nextEnd: nextEnd, deadline: deadline, daysLeft: vtDiffDays(today, deadline), renew: R, missed: nextEnd !== termEnd };
+    return { kind: kind, state: "active", termEnd: termEnd, nextEnd: nextEnd, deadline: deadline, daysLeft: vtDiffDays(today, deadline), renew: R, missed: nextEnd !== termEnd };
 }
 function vtReminder(c) {
     const r = (c && c.reminder && typeof c.reminder === "object") ? c.reminder : {};
@@ -311,7 +311,7 @@ function dueMessages(familyId, c, today) {
     const name = String(c.name || "Vertrag").slice(0, 80);
     const rem = vtReminder(c);
     const s = vtStatus(c, today);
-    if (rem.on && s.state === "aktiv") {
+    if (rem.on && s.state === "active") {
         if (s.kind === "fixed" && s.deadline && !s.unknown) {
             const dl = s.deadline;
             const base = pushText("push.contract.cancelBy", { date: fmtDate(dl), when: inDays(s.daysLeft), end: fmtDate(s.nextEnd), n: s.renew });
@@ -328,7 +328,7 @@ function dueMessages(familyId, c, today) {
         }
     }
     const x = (c.extraReminder && typeof c.extraReminder === "object") ? c.extraReminder : {};
-    if (vtIsIso(x.date) && today >= x.date && today <= vtAddDays(x.date, 3) && s.state !== "beendet") {
+    if (vtIsIso(x.date) && today >= x.date && today <= vtAddDays(x.date, 3) && s.state !== "ended") {
         out.push({ keys: [familyId + "|" + c.id + "|eigene|" + x.date], title: "🔔 " + name, text: String(x.text || pushText("push.contract.reminder")).slice(0, 300) });
     }
     return out;

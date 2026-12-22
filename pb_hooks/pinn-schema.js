@@ -821,6 +821,10 @@ const MIGRATIONS = [
     // inspection) and Location (shopping trips ticked off by the server; tags and links of its push notices in the bell) – areas,
     // finance data and notices, same rewrite as step 7 (the tables of pinn-vocab.js grew)
     { version: 13, name: "English values of the add-ons (2)", up: englishFinance },
+    // 2.0.4 (stage G5): values of the add-ons Pets (species, care, diary, sex) and Home (use, type, heating, fixed costs, invoices, defects,
+    // projects, meters, readings, building blocks, plants, templates of the maintenance plan; links "haus:<ID>" → "home:<ID>" of
+    // bookings and recurring entries; tags and links of the pet reminders in the bell) – same rewrite as step 13
+    { version: 14, name: "English values of the add-ons (3)", up: englishFinance },
 ];
 
 function latest() {

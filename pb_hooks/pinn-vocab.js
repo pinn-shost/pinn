@@ -52,7 +52,8 @@
       'bestaetigung': 'confirmation', 'schreiben': 'letter', 'fzschein': 'registration', 'hubericht': 'inspection',
       'werkstatt': 'workshop', 'garantie': 'warranty', 'sonstiges': 'other' },
     // prefixes of references "<prefix>:<id>" (finance documents, links of bookings and recurring entries)
-    refPrefix: { 'vertrag': 'contract', 'ausgabe': 'expense', 'spar': 'position', 'kind': 'child', 'fahrzeug': 'vehicle' },
+    refPrefix: { 'vertrag': 'contract', 'ausgabe': 'expense', 'spar': 'position', 'kind': 'child', 'fahrzeug': 'vehicle',
+      'haus': 'home' },   // home: link of bookings of the add-on Home (stage G5, 2.0.4)
     // finances: default categories of bookings ("ausgleich" = settlement in a shared fund)
     finCategory: { 'lebensmittel': 'groceries', 'drogerie': 'drugstore', 'baumarkt': 'diy', 'haushalt': 'household',
       'kleidung': 'clothing', 'gesundheit': 'health', 'mobilitaet': 'transport', 'essen_gehen': 'dining_out',
@@ -87,7 +88,7 @@
       'abstimmung': 'poll', 'ausleihe': 'loan', 'gesundheit': 'health', 'pinnwand': 'board', 'pinnwand-antwort': 'board-reply',
       'pinnwand-reaktion': 'board-reaction', 'pinnwand-stimme': 'board-vote', 'pinnwand-erinnerung': 'board-reminder',
       'ortung': 'location', 'ortung-teilen': 'location-share', 'ortung-unterwegs': 'location-way', 'ortung-einmal': 'location-once',
-      'laden': 'shop', 'wobistdu': 'whereareyou' },
+      'laden': 'shop', 'wobistdu': 'whereareyou', 'haustiere': 'pets', 'futter': 'feeder' },
     // app links "/?<parameter>=<value>": parameters of the core (add-ons keep theirs until they are adapted)
     linkParam: { 'aufgabe': 'task', 'termin': 'event', 'familie': 'family', 'ausblick': 'outlook', 'wobistdu': 'whereAreYou',
       'seite': 'page', 'kasse': 'fund', 'heimweg': 'wayHome', 'liste': 'list', 'hinweise': 'notices', 'hinweis': 'note',
@@ -96,8 +97,8 @@
       'privat': 'personal', 'ausgabe': 'expense', 'rezept': 'recipe', 'mitglied': 'member', 'fahrzeug': 'vehicle',
       'von': 'from', 'bis': 'until', 'ort': 'place', 'art': 'kind', 'schluessel': 'key', 'urlaub': 'trip', 'wetter': 'weather',
       'essen': 'meals', 'listen': 'lists', 'einkauf': 'shopping',
-      // parameters of add-ons (stage G, 2.0.2; health 2.0.3; board 2.0.4)
-      'abstimmung': 'poll', 'leihe': 'loan', 'gesundheit': 'health', 'pinnwand': 'board' },
+      // parameters of add-ons (stage G, 2.0.2; health 2.0.3; board, pet 2.0.4)
+      'abstimmung': 'poll', 'leihe': 'loan', 'gesundheit': 'health', 'pinnwand': 'board', 'haustier': 'pet' },
     // values of some link parameters (English parameter name -> kind)
     // (the page "jahr" of the add-on Year review keeps its kind until the add-on is adapted)
     outlookLink: { 'woche': 'week', 'monat': 'month', 'jahr': 'year' },   // 'jahr': page of the add-on Year review (stage G, 2.0.2)
@@ -206,6 +207,45 @@
     tireMode: { 'wechsel': 'seasonal', 'ganzjahr': 'allseason', 'keine': 'none' },
     tireSeason: { 'sommer': 'summer', 'ganzjahr': 'allseason' },
     huResult: { 'ohne Mängel': 'none', 'geringe Mängel': 'minor', 'erhebliche Mängel': 'major' },
+    // pets (add-on, stage G5, 2.0.4): species, kind of a care item, kind of a diary entry, sex
+    petSpecies: { 'hund': 'dog', 'katze': 'cat', 'kaninchen': 'rabbit', 'meerschweinchen': 'guinea_pig', 'vogel': 'bird',
+      'fisch': 'fish', 'reptil': 'reptile', 'pferd': 'horse', 'sonstiges': 'other' },
+    petCare: { 'impfung': 'vaccination', 'wurmkur': 'deworming', 'parasiten': 'parasites', 'tierarzt': 'vet', 'medikament': 'medication',
+      'zahn': 'teeth', 'krallen': 'claws', 'pflege': 'grooming', 'reinigung': 'cleaning', 'sonstiges': 'other' },
+    petLogKind: { 'gassi': 'walk', 'futter': 'feed', 'notiz': 'note', 'vorsorge': 'care' },
+    petSex: { 'w': 'f' },
+    // home (add-on, stage G5, 2.0.4): how a home is used, type, heating, fixed costs (keys of homes[].fix and homeFix of a
+    // recurring booking), kind of rent, kind of an invoice, defects, projects, meters, readings, building blocks (= tabs of the
+    // page, areas of a menu lock "home:<tab>"), plants, templates of the maintenance plan
+    homeMode: { 'miete': 'rent', 'eigentum': 'owned', 'vermietet': 'let' },
+    homeType: { 'wohnung': 'flat', 'haus': 'house', 'reihenhaus': 'terraced', 'mfh': 'apartment_building', 'zimmer': 'room' },
+    homeHeating: { 'oel': 'oil', 'fernwaerme': 'district', 'waermepumpe': 'heat_pump', 'strom': 'electricity', 'sonstige': 'other' },
+    homeFix: { 'nk': 'utilities', 'stellplatz': 'parking', 'hausgeld': 'service_charge', 'grundsteuer': 'property_tax',
+      'abgaben': 'levies', 'gebaeude': 'building_insurance', 'let_nk': 'let_utilities' },
+    homeRentKind: { 'staffel': 'graduated' },
+    homeLogType: { 'moebel': 'furniture', 'geraet': 'appliance', 'boden': 'floor', 'handwerker': 'tradesman', 'reparatur': 'repair',
+      'garten': 'garden', 'nebenkosten': 'service_charges', 'energie': 'energy', 'steuer': 'tax', 'versicherung': 'insurance',
+      'sonstiges': 'other' },
+    homeDefectStatus: { 'offen': 'open', 'gemeldet': 'reported', 'behoben': 'fixed' },
+    homeSeverity: { 'klein': 'minor', 'mittel': 'medium', 'gross': 'major' },
+    homeProjectStatus: { 'idee': 'idea', 'geplant': 'planned', 'laufend': 'running', 'fertig': 'done' },
+    homeProjectArea: { 'dach': 'roof', 'fassade': 'facade', 'fenster': 'windows', 'heizung': 'heating', 'bad': 'bathroom',
+      'kueche': 'kitchen', 'elektrik': 'electrics', 'boden': 'floor', 'waende': 'walls', 'keller': 'cellar', 'garten': 'garden',
+      'sonstiges': 'other' },
+    homeMeterType: { 'strom': 'electricity', 'wasser': 'water', 'warmwasser': 'hot_water', 'waerme': 'heat',
+      'heizstrom': 'heating_electricity' },
+    homeReadingSource: { 'hand': 'manual', 'ki': 'ai' },
+    homeModule: { 'uebersicht': 'overview', 'maengel': 'defects', 'kosten': 'costs', 'zaehler': 'meters', 'wartung': 'maintenance',
+      'garten': 'garden', 'schluessel': 'keys' },
+    homePlantPlace: { 'innen': 'indoor', 'balkon': 'balcony', 'garten': 'garden' },
+    homePlantTemplate: { 'gruen': 'green', 'orchidee': 'orchid', 'kaktus': 'cactus', 'kraeuter': 'herbs', 'balkon': 'balcony',
+      'kuebel': 'tub', 'tomate': 'tomato', 'beet': 'bed', 'jung': 'young_tree', 'rasen': 'lawn', 'maehen': 'mow' },
+    homeMaintTemplate: { 'rauchmelder': 'smoke_alarm', 'entlueften': 'bleed_radiators', 'heizwartung': 'heating_service',
+      'dachrinne': 'gutter', 'dunstabzug': 'cooker_hood', 'lueftung': 'ventilation', 'wasserfilter': 'water_filter', 'abfluss': 'drain',
+      'waschmaschine': 'washing_machine', 'kuehlschrank': 'fridge', 'fi': 'rcd', 'aussenwasser': 'outdoor_tap', 'fugen': 'joints',
+      'fenster': 'windows', 'feuerloescher': 'fire_extinguisher', 'zaehler': 'meters', 'g_obstbaum': 'g_fruit_trees', 'g_beete': 'g_beds',
+      'g_vertikutieren': 'g_scarify', 'g_rasenduenger': 'g_lawn_feed', 'g_teich': 'g_pond', 'g_balkon': 'g_balcony', 'g_hecke': 'g_hedge',
+      'g_kuebel': 'g_tubs', 'g_laub': 'g_leaves', 'g_moebel': 'g_furniture', 'g_maeher': 'g_mower', 'g_regentonne': 'g_rain_barrel' },
     // smart home: type of a device (area "household" → smartDevices[].type)
     smartType: { 'sauger': 'vacuum', 'maeher': 'mower', 'bewaesserung': 'watering', 'futter': 'feeder', 'licht': 'light',
       'steckdose': 'plug', 'lautsprecher': 'speaker', 'sonstiges': 'other' },
@@ -228,7 +268,7 @@
     trashBins: { each: { values: { wasteType: 'wasteKind', rotate: 'rotate' },
       children: { smart: SMART, schedule: { values: { weekdays: 'weekday' } } } } },
     roomSchedules: { each: { values: { rotate: 'rotate', weekdays: 'weekday' }, children: { smart: SMART } } },
-    houseMaintenance: { each: { values: { rotate: 'rotate' }, children: { smart: SMART } } },
+    houseMaintenance: { each: { values: { rotate: 'rotate', tpl: 'homeMaintTemplate' }, children: { smart: SMART } } },
     familyLists: { each: { values: { type: 'listType' },
       children: { trip: { children: { place: { keys: { 'titel': 'title', 'zusatz': 'addition', 'land': 'country' } } } } } } },
     listTemplates: { each: { values: { type: 'listType' } } },
@@ -248,6 +288,9 @@
     // stage G4, 2.0.4 (add-on School)
     schoolProfiles: { each: { values: { type: 'schoolType' } } },
     schoolLetters: { each: { values: { action: 'letterAction' } } },
+    // stage G5, 2.0.4 (add-on Pets)
+    pets: { each: { values: { species: 'petSpecies', sex: 'petSex' }, children: { care: { each: { values: { type: 'petCare' } } } } } },
+    petLog: { each: { values: { kind: 'petLogKind' } } },
     // stage F2b (kid times of day and kidStarBase: stage F2c; the period VALUES of the tasks: stage G, 2.0.4)
     members: { each: { children: {
       kid: { keys: { 'sonne': 'sunset' }, children: {
@@ -268,7 +311,7 @@
   // The finance data of a fund (funds.data)
   var FUND = {
     categories: { each: { values: { id: 'finCategory' } } },
-    recurring: { each: { values: { category: 'finCategory', link: 'ref' } } },
+    recurring: { each: { values: { category: 'finCategory', link: 'ref', homeFix: 'homeFix' } } },
     listCategories: { each: { value: 'finCategory' } },
     contractCategories: { each: { values: { id: 'contractCategory', finCat: 'finCategory' } } },
     contracts: { each: { keys: { 'fixkosten': 'fixedCosts' }, values: { category: 'contractCategory', auto: 'contractAuto' } } },
@@ -279,6 +322,15 @@
     vehicles: { each: { values: { kind: 'vehicleKind', drive: 'vehicleDrive' },
       children: { tires: { values: { mode: 'tireMode', mounted: 'tireSeason' }, children: { sets: { keys: { 'sommer': 'summer', 'ganzjahr': 'allseason' } } } } } } },
     vehicleLog: { each: { values: { type: 'vehicleLogType', fuel: 'vehicleFuel', huResult: 'huResult', tireSwitch: 'tireSeason' } } },
+    // stage G5, 2.0.4 (add-on Home)
+    homes: { each: { values: { mode: 'homeMode', type: 'homeType', heating: 'homeHeating', modules: 'homeModule' },
+      children: { fix: { keys: VOCAB.homeFix }, rent: { values: { kind: 'homeRentKind' } } } } },
+    homeLog: { each: { values: { type: 'homeLogType' } } },
+    homeDefects: { each: { values: { status: 'homeDefectStatus', severity: 'homeSeverity' } } },
+    homeProjects: { each: { values: { status: 'homeProjectStatus', area: 'homeProjectArea' } } },
+    homeMeters: { each: { values: { type: 'homeMeterType' } } },
+    homeReadings: { each: { values: { source: 'homeReadingSource' } } },
+    homePlants: { each: { values: { place: 'homePlantPlace', tpl: 'homePlantTemplate' } } },
   };
   // The values of the personal design of a profile (profiles.design_settings.values, stage F2c)
   var DESIGN = {
