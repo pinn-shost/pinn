@@ -21,7 +21,7 @@ Your home from Home Assistant, in the style of pinn. – one page in the menu wi
 The token of Home Assistant never reaches the phone: pinn. talks to Home Assistant on the server, the app asks pinn. every few seconds –
 only while the page is open and in the foreground.
 
-- **Needs** pinn. 1.191.0 or newer and the smart home connection to Home Assistant (Settings → Smart home → Home Assistant).
+- **Needs** pinn. 2.0.3 or newer (version 2.0.0; version 1.0.0 needed pinn. 1.191.0) and the smart home connection to Home Assistant (Settings → Smart home → Home Assistant).
 - **Install:** Settings → Add-ons → switch on "Home Assistant" (admins).
 - **Set up:** open "Home Assistant" in the menu → "Take over rooms from Home Assistant" or "+ Room"; in a room "+ Group".
 - **Switch off:** Settings → Add-ons. The page disappears; nothing is deleted – rooms, groups and favourites are back after switching on again.
@@ -32,6 +32,10 @@ only while the page is open and in the foreground.
 What the add-on needs from pinn.: [COMPATIBILITY.md](COMPATIBILITY.md).
 
 ## Release notes
+
+### 2.0.0
+- Adapted to pinn. 2.0 (needs 2.0.3): works again after the update to pinn. 2.0. Rooms, groups, scenes and favourites stay.
+- For developers: English routes, keys and kinds of devices; the addresses of 1.0.0 still work.
 
 ### 1.0.0
 - New add-on "Home Assistant": rooms with 3 favourites per profile (otherwise the devices used last), groups of one kind with a group
@@ -65,7 +69,7 @@ Dein Zuhause aus Home Assistant im Stil von pinn. – eine Seite im Menü mit de
 Der Token von Home Assistant kommt nie aufs Handy: pinn. spricht auf dem Server mit Home Assistant, die App fragt pinn. alle paar Sekunden –
 nur solange die Seite offen und im Vordergrund ist.
 
-- **Braucht** pinn. 1.191.0 oder neuer und die Smart-Home-Anbindung an Home Assistant (Einstellungen → Smart Home → Home Assistant).
+- **Braucht** pinn. 2.0.3 oder neuer (Version 2.0.0; Version 1.0.0 brauchte pinn. 1.191.0) und die Smart-Home-Anbindung an Home Assistant (Einstellungen → Smart Home → Home Assistant).
 - **Einrichten:** Einstellungen → Add-ons → „Home Assistant“ einschalten (Admins).
 - **Loslegen:** „Home Assistant“ im Menü öffnen → „Räume aus Home Assistant übernehmen“ oder „+ Raum“; im Raum „+ Gruppe“.
 - **Ausschalten:** Einstellungen → Add-ons. Die Seite verschwindet; nichts wird gelöscht – Räume, Gruppen und Favoriten sind nach dem
@@ -75,6 +79,10 @@ nur solange die Seite offen und im Vordergrund ist.
   offline). „Daten löschen“ entfernt sie (vorher mit Sicherung).
 
 ## Versionshinweise
+
+### 2.0.0
+- An pinn. 2.0 angepasst (braucht 2.0.3): läuft nach dem Update auf pinn. 2.0 wieder. Räume, Gruppen, Szenen und Favoriten bleiben.
+- Für Entwickler: Adressen, Schlüssel und Gerätearten englisch; die Adressen von 1.0.0 gelten weiter.
 
 ### 1.0.0
 - Neues Add-on „Home Assistant“: Räume mit 3 Favoriten je Profil (sonst die zuletzt genutzten Geräte), Gruppen einer Art mit

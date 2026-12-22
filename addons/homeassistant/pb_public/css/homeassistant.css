@@ -1,5 +1,5 @@
 /* pinn. add-on "homeassistant" – Dashboard for Home Assistant (css/homeassistant.css, since add-on 1.0.0)
-   Plain CSS, no build step; loaded by pinn. (js/erweiterungen.js) after its own styles, as listed in addon.json.
+   Plain CSS, no build step; loaded by pinn. (js/extensions.js) after its own styles, as listed in addon.json.
    Contents: head with filter chips, rooms (cards with favourites), groups with switch / segment buttons, device rows,
    small device tiles, scenes, camera pictures, lifting a card on long press, editors and the device window, dark mode.
    Colours: "on" uses the mustard accent of pinn. (light is warm), open = amber, alarm = red, all closed / locked = green. */

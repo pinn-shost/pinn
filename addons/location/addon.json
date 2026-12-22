@@ -1,0 +1,223 @@
+{
+  "id": "location",
+  "version": "2.0.0",
+  "minCore": "2.0.4",
+  "former": {
+    "id": "ortung",
+    "collections": [
+      [
+        "ortung",
+        "locations",
+        {
+          "familie": "family",
+          "daten": "data"
+        }
+      ]
+    ]
+  },
+  "icon": "📍",
+  "name": {
+    "de": "Ortung",
+    "en": "Location",
+    "fr": "Localisation",
+    "es": "Ubicación",
+    "it": "Posizione",
+    "pt": "Localização",
+    "zh": "定位",
+    "ja": "位置情報",
+    "ko": "위치",
+    "ru": "Местоположение",
+    "nl": "Locatie",
+    "tr": "Konum",
+    "pl": "Lokalizacja",
+    "uk": "Місцезнаходження",
+    "cs": "Poloha",
+    "sv": "Position",
+    "da": "Position",
+    "nb": "Posisjon",
+    "fi": "Sijainti",
+    "hu": "Helymeghatározás"
+  },
+  "text": {
+    "de": "Familienkarte mit Live-Standorten, Orten mit Push bei Ankunft und Abfahrt, „Ich bin unterwegs nach Hause“, „Wo bist du?“, Läden mit Adresse und GPS-Tracker – SOS bleibt in pinn.",
+    "en": "Family map with live locations, places with push on arrival and departure, “I’m on my way home”, “Where are you?”, shops with an address and GPS trackers – SOS stays in pinn.",
+    "fr": "Carte familiale avec positions en direct, lieux avec notification à l’arrivée et au départ, « Je rentre à la maison », « Où es-tu ? », magasins avec adresse et traceurs GPS – le SOS reste dans pinn.",
+    "es": "Mapa familiar con ubicaciones en directo, lugares con aviso push al llegar y salir, «Voy de camino a casa», «¿Dónde estás?», tiendas con dirección y rastreadores GPS; el SOS sigue en pinn.",
+    "it": "Mappa di famiglia con posizioni in tempo reale, luoghi con notifica push all’arrivo e alla partenza, «Sto tornando a casa», «Dove sei?», negozi con indirizzo e localizzatori GPS – l’SOS resta in pinn.",
+    "pt": "Mapa da família com localizações em tempo real, lugares com aviso push na chegada e na saída, «Estou a caminho de casa», «Onde você está?», lojas com endereço e rastreadores GPS – o SOS continua no pinn.",
+    "zh": "家庭地图：实时位置、到达和离开时推送的地点、“我在回家路上”、“你在哪？”、带地址的商店和 GPS 定位器——SOS 仍留在 pinn. 中。",
+    "ja": "ライブ位置のファミリーマップ、到着・出発時にプッシュ通知する場所、「帰宅中」、「どこにいる？」、住所付きのお店、GPS トラッカー ― SOS は pinn. に残ります。",
+    "ko": "실시간 위치가 있는 가족 지도, 도착·출발 시 푸시 알림을 보내는 장소, ‘집에 가는 중’, ‘어디야?’, 주소가 있는 가게와 GPS 추적기 – SOS는 pinn.에 남습니다.",
+    "ru": "Семейная карта с местоположением в реальном времени, места с push-уведомлением о прибытии и уходе, «Я иду домой», «Где ты?», магазины с адресом и GPS-трекеры – SOS остаётся в pinn.",
+    "nl": "Gezinskaart met live locaties, plaatsen met push bij aankomst en vertrek, ‘Ik ben onderweg naar huis’, ‘Waar ben je?’, winkels met adres en gps-trackers – SOS blijft in pinn.",
+    "tr": "Canlı konumlu aile haritası, varış ve ayrılışta anlık bildirim gönderen yerler, “Eve geliyorum”, “Neredesin?”, adresli mağazalar ve GPS takip cihazları – SOS pinn. içinde kalır.",
+    "pl": "Mapa rodziny z lokalizacją na żywo, miejsca z powiadomieniem push przy przyjeździe i wyjeździe, „Wracam do domu”, „Gdzie jesteś?”, sklepy z adresem i lokalizatory GPS – SOS zostaje w pinn.",
+    "uk": "Сімейна мапа з місцезнаходженням наживо, місця з push-сповіщенням про прибуття й вихід, «Я йду додому», «Де ти?», магазини з адресою та GPS-трекери – SOS залишається в pinn.",
+    "cs": "Rodinná mapa s polohou v reálném čase, místa s push oznámením při příchodu a odchodu, „Jsem na cestě domů“, „Kde jsi?“, obchody s adresou a GPS lokátory – SOS zůstává v pinn.",
+    "sv": "Familjekarta med liveposition, platser med push vid ankomst och avfärd, ”Jag är på väg hem”, ”Var är du?”, butiker med adress och GPS-spårare – SOS stannar i pinn.",
+    "da": "Familiekort med live-positioner, steder med push ved ankomst og afgang, “Jeg er på vej hjem”, “Hvor er du?”, butikker med adresse og GPS-trackere – SOS bliver i pinn.",
+    "nb": "Familiekart med posisjon i sanntid, steder med push ved ankomst og avreise, «Jeg er på vei hjem», «Hvor er du?», butikker med adresse og GPS-sporere – SOS blir i pinn.",
+    "fi": "Perhekartta reaaliaikaisilla sijainneilla, paikat push-ilmoituksella saapuessa ja lähtiessä, ”Olen matkalla kotiin”, ”Missä olet?”, kaupat osoitteineen ja GPS-paikantimet – SOS jää pinn.iin.",
+    "hu": "Családi térkép élő helyzettel, helyek push-értesítéssel érkezéskor és távozáskor, „Úton vagyok haza”, „Hol vagy?”, címmel ellátott boltok és GPS-nyomkövetők – az SOS a pinn.-ben marad."
+  },
+  "client": {
+    "js": [
+      "js/shops.js",
+      "js/whereareyou.js",
+      "js/wayhome.js",
+      "js/location.js"
+    ],
+    "css": [
+      "css/location.css"
+    ],
+    "i18n": [
+      "location"
+    ],
+    "links": [
+      "whereAreYou",
+      "wobistdu",
+      "wayHome",
+      "heimweg"
+    ]
+  },
+  "server": {
+    "module": "pinn-location.js"
+  },
+  "data": {
+    "collections": [
+      "locations"
+    ],
+    "areas": [],
+    "localStorage": [
+      "pinn.location.",
+      "pinn.ortung.",
+      "pinn.laden",
+      "pinn.heimweg",
+      "pinn.wobistdu",
+      "pinn.teilen",
+      "pinn.mein"
+    ]
+  },
+  "files": [
+    {
+      "path": "pb_hooks/location.pb.js",
+      "sha256": "4ef5fc9d1eaabe0c108a34d1dfead278c22fc72fe50a87d7c5d07698ee892077"
+    },
+    {
+      "path": "pb_hooks/pinn-location-routes.js",
+      "sha256": "587ff247b70400351d39e24efeb881afc1133cb77d6ba6eea5ae636aaa9b8ea1"
+    },
+    {
+      "path": "pb_hooks/pinn-location.js",
+      "sha256": "28a9b99aea658229527ea32eee16e50a0a90c3d5bcb0a7b03c3cda11ecd8f6f8"
+    },
+    {
+      "path": "pb_hooks/pinn-whereareyou.js",
+      "sha256": "90babfcbb6c578da6165a856f9f74ea8f12502c19b4de4a744e151e32f65c90c"
+    },
+    {
+      "path": "pb_hooks/whereareyou.pb.js",
+      "sha256": "ef9d02bdd29cc1d809b32b2994a12201964e288f93a74bfe156088a28861e93b"
+    },
+    {
+      "path": "pb_public/css/location.css",
+      "sha256": "0157a7614ce5d7145c7debce86603f78766f2d47a6c41f3f936c82e2392a2a06"
+    },
+    {
+      "path": "pb_public/i18n/location.cs.js",
+      "sha256": "3f5eb59bb59ed3f98b17ee23ae4cc2f91515c52f70f16f92c6d6f9dbd3d21272"
+    },
+    {
+      "path": "pb_public/i18n/location.da.js",
+      "sha256": "3bad7ba8eea231db843c98588b1799a2293b569d1746c1cc8cb6d4b1ed049b73"
+    },
+    {
+      "path": "pb_public/i18n/location.de.js",
+      "sha256": "9eba8e27b4fd6e64c3d0e279061b76d07f969e63159ea8d19e74c608997f9466"
+    },
+    {
+      "path": "pb_public/i18n/location.en.js",
+      "sha256": "a59a1a240508c19421631ede8b9626fed083fb69146070cb78a49dbae379c50e"
+    },
+    {
+      "path": "pb_public/i18n/location.es.js",
+      "sha256": "655a130666c8821f312672769c9388e8b64803ea4ab847b8a86720e1d76bbe36"
+    },
+    {
+      "path": "pb_public/i18n/location.fi.js",
+      "sha256": "67020d656aca438d8d323d2a5d76d30dba57b33f3ccadd1a06db71da82bf5a68"
+    },
+    {
+      "path": "pb_public/i18n/location.fr.js",
+      "sha256": "be3c668ae62cbb14f4f404b8afcc98b3b4b8d7f1ff3933697c920d393d7072eb"
+    },
+    {
+      "path": "pb_public/i18n/location.hu.js",
+      "sha256": "3353b803ef8b892d37c75bef6d2576e07506f3dd3d5c71bdadcf9e9bb89162bc"
+    },
+    {
+      "path": "pb_public/i18n/location.it.js",
+      "sha256": "6a316b23163f18fcd63b0abfc0d57b50428d70dfd0ec3faa88d006f0b6ec7055"
+    },
+    {
+      "path": "pb_public/i18n/location.ja.js",
+      "sha256": "5667f0f1ac2b1841565f143f01a1d47c781c2272e7bc966990cd998d045e2cd6"
+    },
+    {
+      "path": "pb_public/i18n/location.ko.js",
+      "sha256": "d95758c527c7f20e094b5aa98428146a5ac5e73898a1794c5290971860e4b977"
+    },
+    {
+      "path": "pb_public/i18n/location.nb.js",
+      "sha256": "408c684aa9793947377a852202aab397f095d263f1b1236a9144bdadf55eb296"
+    },
+    {
+      "path": "pb_public/i18n/location.nl.js",
+      "sha256": "637092eb002490281c24d485c51b2fd0ee81a9c0a7b2b01204cbcc59d4bad744"
+    },
+    {
+      "path": "pb_public/i18n/location.pl.js",
+      "sha256": "b8f5bfd5ec216a095171f92663203388c539bb218839e11a32524233d37e9618"
+    },
+    {
+      "path": "pb_public/i18n/location.pt.js",
+      "sha256": "154bfa6663e331d5f5a50adda6aea8dbbade1cc7b80ea04748948bf3349810f9"
+    },
+    {
+      "path": "pb_public/i18n/location.ru.js",
+      "sha256": "bc5afc0dfc20b30a5e63743cadda40825d51f0d020fff4aa7d8eaf24e4edab26"
+    },
+    {
+      "path": "pb_public/i18n/location.sv.js",
+      "sha256": "eb8ef53a8654a20ecca3a2716ae9efcccf68d90474c73a32f8101099e9c55f14"
+    },
+    {
+      "path": "pb_public/i18n/location.tr.js",
+      "sha256": "c870017535c3052c72236b81ea46a75d8f551a653ab12aa96d50b93cde0b42ec"
+    },
+    {
+      "path": "pb_public/i18n/location.uk.js",
+      "sha256": "0b1dddac2d9d40e3566f4c009eaec87ae61b60ef4bdee7740f765197bea3e551"
+    },
+    {
+      "path": "pb_public/i18n/location.zh.js",
+      "sha256": "5e8297ccccf00f41e8466da94aa27822e9ba785dca61995ca39cb9acd419ba9f"
+    },
+    {
+      "path": "pb_public/js/location.js",
+      "sha256": "753c334ea1357bded62c3677f823ce147c02db025733f7b92a7861f9bf69cc1d"
+    },
+    {
+      "path": "pb_public/js/shops.js",
+      "sha256": "0eec40ab8e69fb21fd567a576832c61a252a4fc5efc8111f045d739822b7cec3"
+    },
+    {
+      "path": "pb_public/js/wayhome.js",
+      "sha256": "2616ce3a530c65a6c6834a64cec42731e4f47b6af0fbddc6a698f500910f973f"
+    },
+    {
+      "path": "pb_public/js/whereareyou.js",
+      "sha256": "7d463f7e8a981bb7ededd82ef11b9db2c551fac1bfb84064e5a3912e91f54689"
+    }
+  ]
+}

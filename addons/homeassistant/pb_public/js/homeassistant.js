@@ -1,5 +1,5 @@
 /* pinn. add-on "homeassistant" – Dashboard for Home Assistant (js/homeassistant.js, since add-on 1.0.0 / pinn. 1.191.0)
-   Classic script, no build step: loaded by pinn. (js/erweiterungen.js) after the page has loaded, together with
+   Classic script, no build step: loaded by pinn. (js/extensions.js) after the page has loaded, together with
    css/homeassistant.css and the texts i18n/homeassistant.<language>.js. It shares the global scope with the files of pinn.
    All globals start with "hass" / "HASS_", classes with "hass-", element ids with "hass".
 
@@ -20,38 +20,38 @@ const HASS_ID = 'homeassistant';
 const HASS_POLL_MS = 4000;
 const HASS_CAM_MS = 10000;
 const HASS_LONGPRESS_MS = 450;
-const HASS_CACHE = 'pinn.hass.';
+const HASS_CACHE = 'pinn.hass.2.';   // form of version 2 (English keys); the entries of version 1.x (pinn.hass.<family>) are removed
 // kinds of devices (same ids as KINDS in pb_hooks/pinn-homeassistant.js)
 const HASS_KINDS = [
-  { id: 'licht', icon: '💡', toggle: true },
-  { id: 'steckdose', icon: '🔌', toggle: true },
-  { id: 'schalter', icon: '🔘', toggle: true },
-  { id: 'ventilator', icon: '🌀', toggle: true },
-  { id: 'klima', icon: '♨️', toggle: true },
-  { id: 'medien', icon: '📺', toggle: true },
-  { id: 'rollladen', icon: '🎚️' },
+  { id: 'light', icon: '💡', toggle: true },
+  { id: 'socket', icon: '🔌', toggle: true },
+  { id: 'switch', icon: '🔘', toggle: true },
+  { id: 'fan', icon: '🌀', toggle: true },
+  { id: 'climate', icon: '♨️', toggle: true },
+  { id: 'media', icon: '📺', toggle: true },
+  { id: 'shutter', icon: '🎚️' },
   { id: 'garage', icon: '🚗' },
-  { id: 'schloss', icon: '🔐' },
-  { id: 'kamera', icon: '📷' },
-  { id: 'sauger', icon: '🧹' },
-  { id: 'maeher', icon: '🌱' },
-  { id: 'fenster', icon: '🪟' },
-  { id: 'bewegung', icon: '🏃' },
-  { id: 'melder', icon: '🔥' },
-  { id: 'temperatur', icon: '🌡️' },
-  { id: 'feuchte', icon: '💧' },
+  { id: 'lock', icon: '🔐' },
+  { id: 'camera', icon: '📷' },
+  { id: 'vacuum', icon: '🧹' },
+  { id: 'mower', icon: '🌱' },
+  { id: 'opening', icon: '🪟' },
+  { id: 'motion', icon: '🏃' },
+  { id: 'detector', icon: '🔥' },
+  { id: 'temperature', icon: '🌡️' },
+  { id: 'humidity', icon: '💧' },
   { id: 'sensor', icon: '📟' },
-  { id: 'sonstiges', icon: '🧩' },
+  { id: 'other', icon: '🧩' },
 ];
 // text keys written out in full (the checks of the add-ons only find literal keys)
 const HASS_KIND_KEYS = {
-  licht: 'homeassistant.kind.licht', steckdose: 'homeassistant.kind.steckdose', schalter: 'homeassistant.kind.schalter',
-  ventilator: 'homeassistant.kind.ventilator', klima: 'homeassistant.kind.klima', medien: 'homeassistant.kind.medien',
-  rollladen: 'homeassistant.kind.rollladen', garage: 'homeassistant.kind.garage', schloss: 'homeassistant.kind.schloss',
-  kamera: 'homeassistant.kind.kamera', sauger: 'homeassistant.kind.sauger', maeher: 'homeassistant.kind.maeher',
-  fenster: 'homeassistant.kind.fenster', bewegung: 'homeassistant.kind.bewegung', melder: 'homeassistant.kind.melder',
-  temperatur: 'homeassistant.kind.temperatur', feuchte: 'homeassistant.kind.feuchte', sensor: 'homeassistant.kind.sensor',
-  sonstiges: 'homeassistant.kind.sonstiges',
+  light: 'homeassistant.kind.light', socket: 'homeassistant.kind.socket', switch: 'homeassistant.kind.switch',
+  fan: 'homeassistant.kind.fan', climate: 'homeassistant.kind.climate', media: 'homeassistant.kind.media',
+  shutter: 'homeassistant.kind.shutter', garage: 'homeassistant.kind.garage', lock: 'homeassistant.kind.lock',
+  camera: 'homeassistant.kind.camera', vacuum: 'homeassistant.kind.vacuum', mower: 'homeassistant.kind.mower',
+  opening: 'homeassistant.kind.opening', motion: 'homeassistant.kind.motion', detector: 'homeassistant.kind.detector',
+  temperature: 'homeassistant.kind.temperature', humidity: 'homeassistant.kind.humidity', sensor: 'homeassistant.kind.sensor',
+  other: 'homeassistant.kind.other',
 };
 const HASS_STATE_KEYS = {
   on: 'homeassistant.st.on', off: 'homeassistant.st.off', open: 'homeassistant.st.open', closed: 'homeassistant.st.closed',
@@ -67,7 +67,7 @@ const HASS_ROOM_ICONS = ['🏠', '🛋️', '🍳', '🍽️', '🛏️', '🧸'
 const HASS_GROUP_ICONS = ['💡', '🔌', '🔘', '🌀', '♨️', '📺', '🎵', '🎚️', '🚗', '🔐', '📷', '🧹', '🌱', '🪟', '🏃', '🔥', '🌡️', '💧', '🌙', '☀️', '🎄', '🪴'];
 const HASS_OFF_STATES = ['off', 'closed', 'locked', 'idle', 'standby', 'docked', 'unavailable', 'unknown', 'missing', ''];
 
-let hassData = null;            // answer of /daten: { verbunden, einstellungen, mein, darf, eingeschraenkt }
+let hassData = null;            // answer of /data: { connected, settings, mine, may, restricted }
 let hassStates = {};            // entity -> { s, n, d, k, a }
 let hassStatesAt = '';          // time of the last state answer (ISO)
 let hassOffline = false;        // no answer from the server -> last known state, greyed out
@@ -78,7 +78,7 @@ let hassFilter = new Set();     // kinds of the filter chips
 let hassPollTimer = null;
 let hassCamTimer = null;
 let hassBusy = {};              // entity -> time until the optimistic state counts
-let hassEnts = null;            // all devices of Home Assistant (editors): { entitaeten, bereiche }
+let hassEnts = null;            // all devices of Home Assistant (editors): { entities, areas }
 let hassQuietUntil = 0;         // no taps right after a long press
 let hassDrag = null;            // long press: { list, el, kind, timer, x, y, on }
 let hassCams = {};              // camera entity -> { url, at }
@@ -87,16 +87,16 @@ let hassCams = {};              // camera entity -> { url, at }
 function hassKind(id) { return HASS_KINDS.find(k => k.id === id) || HASS_KINDS[HASS_KINDS.length - 1]; }
 function hassKindLabel(id) { return tk(HASS_KIND_KEYS[hassKind(id).id]); }
 function hassIsToggle(kind) { return !!hassKind(kind).toggle; }
-function hassSettings() { return (hassData && hassData.einstellungen) || { raeume: [], szenen: [] }; }
-function hassRoomById(id) { return hassSettings().raeume.find(r => r.id === id) || null; }
-function hassCanEdit() { return !!(hassData && hassData.darf && hassData.darf.bearbeiten) && !hassOffline; }
+function hassSettings() { return (hassData && hassData.settings) || { rooms: [], scenes: [] }; }
+function hassRoomById(id) { return hassSettings().rooms.find(r => r.id === id) || null; }
+function hassCanEdit() { return !!(hassData && hassData.may && hassData.may.edit) && !hassOffline; }
 function hassLocale() { try { return PINN_I18N.language.locale; } catch (e) { return undefined; } }
 function hassNum(v, max) {
   const n = Number(v);
   if (!isFinite(n)) return String(v);
   try { return new Intl.NumberFormat(hassLocale(), { maximumFractionDigits: max === undefined ? 1 : max }).format(n); } catch (e) { return String(n); }
 }
-function hassSt(id) { return hassStates[id] || { s: 'missing', n: id, d: String(id).split('.')[0], k: 'sonstiges', a: {} }; }
+function hassSt(id) { return hassStates[id] || { s: 'missing', n: id, d: String(id).split('.')[0], k: 'other', a: {} }; }
 function hassUnavailable(st) { return /^(unavailable|unknown|missing)$/.test(st.s); }
 function hassOn(st) {
   if (!st || hassUnavailable(st)) return false;
@@ -122,8 +122,8 @@ function hassStateText(st) {
   if (!st) return '';
   if (hassUnavailable(st)) return tk('homeassistant.st.unavailable');
   if (st.d === 'binary_sensor') {
-    if (st.k === 'bewegung') return st.s === 'on' ? tk('homeassistant.st.motion') : tk('homeassistant.st.clear');
-    if (st.k === 'melder') return st.s === 'on' ? tk('homeassistant.st.alarm') : tk('homeassistant.st.clear');
+    if (st.k === 'motion') return st.s === 'on' ? tk('homeassistant.st.motion') : tk('homeassistant.st.clear');
+    if (st.k === 'detector') return st.s === 'on' ? tk('homeassistant.st.alarm') : tk('homeassistant.st.clear');
     return st.s === 'on' ? tk('homeassistant.st.open') : tk('homeassistant.st.closed');
   }
   if (st.d === 'sensor') {
@@ -146,17 +146,17 @@ function hassStateText(st) {
 }
 function hassToast(text, err) { try { finShowToast(text, !!err); } catch (e) { /* no toast */ } }
 function hassIcon(x, kind) { return (x && x.icon) || hassKind(kind).icon; }
-function hassGroupName(g) { return g.name || hassKindLabel(g.art); }
+function hassGroupName(g) { return g.name || hassKindLabel(g.kind); }
 function hassRoomName(r) { return r.name || tk('homeassistant.room'); }
 function hassRoomIcon(r) { return r.icon || '🏠'; }
 function hassAllDevices(room) {
   const out = [];
-  room.gruppen.forEach(g => g.geraete.forEach(e => { if (out.indexOf(e) < 0) out.push(e); }));
+  room.groups.forEach(g => g.devices.forEach(e => { if (out.indexOf(e) < 0) out.push(e); }));
   return out;
 }
-function hassKindOfEntity(id, group) { return group ? group.art : (hassSt(id).k || 'sonstiges'); }
-function hassFindGroup(room, id) { return room ? room.gruppen.find(g => g.id === id) || null : null; }
-function hassGroupOfEntity(room, entity) { return room ? room.gruppen.find(g => g.geraete.indexOf(entity) >= 0) || null : null; }
+function hassKindOfEntity(id, group) { return group ? group.kind : (hassSt(id).k || 'other'); }
+function hassFindGroup(room, id) { return room ? room.groups.find(g => g.id === id) || null : null; }
+function hassGroupOfEntity(room, entity) { return room ? room.groups.find(g => g.devices.indexOf(entity) >= 0) || null : null; }
 
 /* ---------- Loading and the browser storage ---------- */
 function hassCacheKey() { return HASS_CACHE + (typeof familyRecordId !== 'undefined' && familyRecordId ? familyRecordId : 'x'); }
@@ -165,6 +165,8 @@ function hassCacheWrite() {
 }
 function hassCacheRead() {
   try {
+    const former = 'pinn.hass.' + hassCacheKey().slice(HASS_CACHE.length);
+    if (localStorage.getItem(former)) localStorage.removeItem(former);
     const c = JSON.parse(localStorage.getItem(hassCacheKey()) || 'null');
     if (c && c.d) { hassData = c.d; hassStates = c.s || {}; hassStatesAt = c.t || ''; return true; }
   } catch (e) { /* nothing stored */ }
@@ -187,9 +189,9 @@ async function hassLoad() {
   if (hassLoading) return;
   hassLoading = true;
   try {
-    hassData = await hassJson('/api/pinn/homeassistant/daten');
+    hassData = await hassJson('/api/pinn/homeassistant/data');
     hassOffline = false;
-    if (hassData.verbunden) await hassLoadStates(true);
+    if (hassData.connected) await hassLoadStates(true);
     else hassCacheWrite();
   } catch (e) {
     if (e.status) { hassOffline = false; hassError = e.message; }
@@ -199,16 +201,16 @@ async function hassLoad() {
   hassRender();
 }
 async function hassLoadStates(fresh) {
-  if (!hassData || !hassData.verbunden) return;
+  if (!hassData || !hassData.connected) return;
   try {
-    const out = await hassJson('/api/pinn/homeassistant/zustaende' + (fresh ? '?frisch=1' : ''));
+    const out = await hassJson('/api/pinn/homeassistant/states' + (fresh ? '?fresh=1' : ''));
     const now = Date.now();
     Object.keys(out.e || {}).forEach(id => {
       // keep the optimistic state for a moment after switching (Home Assistant needs a second)
       if (hassBusy[id] && hassBusy[id].until > now && out.e[id].s !== hassBusy[id].s) out.e[id] = Object.assign({}, out.e[id], { s: hassBusy[id].s });
     });
     hassStates = out.e || {};
-    hassStatesAt = out.zeit || '';
+    hassStatesAt = out.time || '';
     hassError = '';
     hassOffline = false;
     hassCacheWrite();
@@ -237,7 +239,7 @@ function hassStopPolling() {
 }
 
 /* ---------- Switching ---------- */
-async function hassAction(entities, aktion, wert, roomId, optimistic) {
+async function hassAction(entities, action, value, roomId, optimistic) {
   if (hassOffline) { hassToast(tk('homeassistant.offline'), true); return false; }
   const list = (entities || []).filter(Boolean);
   if (!list.length) return false;
@@ -245,7 +247,7 @@ async function hassAction(entities, aktion, wert, roomId, optimistic) {
   if (optimistic) list.forEach(id => { if (hassStates[id]) { hassBusy[id] = { s: optimistic, until }; hassStates[id] = Object.assign({}, hassStates[id], { s: optimistic }); } });
   hassRender();
   try {
-    await hassPost('/api/pinn/homeassistant/schalten', { geraete: list, aktion, wert, raum: roomId || '' });
+    await hassPost('/api/pinn/homeassistant/switch', { devices: list, action, value, room: roomId || '' });
   } catch (e) {
     list.forEach(id => { delete hassBusy[id]; });
     hassToast(tk('homeassistant.actionFailed', { error: e.message }), true);
@@ -254,9 +256,9 @@ async function hassAction(entities, aktion, wert, roomId, optimistic) {
     return false;
   }
   // remember "last used" locally right away (the server does the same)
-  if (roomId && list.length === 1 && hassData && hassData.mein && aktion !== 'start') {
-    const last = (hassData.mein.last[roomId] || []).filter(x => x !== list[0]);
-    hassData.mein.last[roomId] = [list[0]].concat(last).slice(0, 3);
+  if (roomId && list.length === 1 && hassData && hassData.mine && action !== 'start') {
+    const last = (hassData.mine.last[roomId] || []).filter(x => x !== list[0]);
+    hassData.mine.last[roomId] = [list[0]].concat(last).slice(0, 3);
   }
   setTimeout(async () => { await hassLoadStates(true); hassRender(); }, 900);
   setTimeout(async () => { await hassLoadStates(true); list.forEach(id => { delete hassBusy[id]; }); hassRender(); }, 3600);
@@ -266,59 +268,59 @@ function hassToggle(entity, roomId) {
   const st = hassSt(entity);
   if (hassUnavailable(st)) { hassToast(tk('homeassistant.st.unavailable'), true); return; }
   const on = hassOn(st);
-  hassAction([entity], on ? 'aus' : 'an', undefined, roomId, on ? 'off' : 'on');
+  hassAction([entity], on ? 'off' : 'on', undefined, roomId, on ? 'off' : 'on');
 }
 function hassGroupSwitch(room, group) {
-  const ids = group.geraete.filter(id => !hassUnavailable(hassSt(id)));
+  const ids = group.devices.filter(id => !hassUnavailable(hassSt(id)));
   const anyOn = ids.some(id => hassOn(hassSt(id)));
-  hassAction(ids, anyOn ? 'aus' : 'an', undefined, '', anyOn ? 'off' : 'on');
+  hassAction(ids, anyOn ? 'off' : 'on', undefined, '', anyOn ? 'off' : 'on');
 }
 
 /* ---------- Summaries ---------- */
 function hassGroupSummary(group) {
-  const ids = group.geraete;
+  const ids = group.devices;
   const sts = ids.map(hassSt);
   const live = sts.filter(st => !hassUnavailable(st));
   if (ids.length && !live.length) return { text: tk('homeassistant.st.unavailable'), lvl: 'off' };
-  const art = group.art;
-  if (art === 'klima') {
+  const kind = group.kind;
+  if (kind === 'climate') {
     const temps = live.map(st => Number(st.a && st.a.current_temperature)).filter(v => isFinite(v) && v !== 0);
     const avg = temps.length ? hassNum(temps.reduce((a, b) => a + b, 0) / temps.length) + ' °' : '';
     const on = live.filter(hassOn);
     const mode = on.length === 1 && live.length === 1 ? hassStateText(on[0]).split(' · ')[0] : on.length ? tk('homeassistant.sum.onOf', { on: on.length, n: live.length }) : tk('homeassistant.sum.allOff');
     return { text: avg ? (temps.length > 1 ? tk('homeassistant.sum.avg', { value: avg }) : avg) + ' · ' + mode : mode, lvl: on.length ? 'on' : '' };
   }
-  if (hassIsToggle(art)) {
+  if (hassIsToggle(kind)) {
     const on = live.filter(hassOn).length;
     if (!on) return { text: tk('homeassistant.sum.allOff'), lvl: '' };
     if (on === live.length) return { text: live.length > 1 ? tk('homeassistant.sum.allOn') : tk('homeassistant.st.on'), lvl: 'on' };
     return { text: tk('homeassistant.sum.onOf', { on: on, n: live.length }), lvl: 'on' };
   }
-  if (art === 'rollladen' || art === 'garage' || art === 'fenster') {
+  if (kind === 'shutter' || kind === 'garage' || kind === 'opening') {
     const open = live.filter(hassOpen).length;
     return open ? { text: tk('homeassistant.sum.open', { n: open }), lvl: 'warn' } : { text: tk('homeassistant.sum.allClosed'), lvl: 'ok' };
   }
-  if (art === 'schloss') {
+  if (kind === 'lock') {
     const open = live.filter(hassOpen).length;
     return open ? { text: tk('homeassistant.sum.unlocked', { n: open }), lvl: 'warn' } : { text: tk('homeassistant.sum.allLocked'), lvl: 'ok' };
   }
-  if (art === 'bewegung') {
+  if (kind === 'motion') {
     const act = live.filter(st => st.s === 'on');
     return act.length ? { text: tk('homeassistant.sum.motion', { names: act.map(st => st.n).join(', ') }), lvl: 'info' } : { text: tk('homeassistant.sum.noMotion'), lvl: '' };
   }
-  if (art === 'melder') {
+  if (kind === 'detector') {
     const act = live.filter(st => st.s === 'on');
     return act.length ? { text: tk('homeassistant.sum.alarm', { names: act.map(st => st.n).join(', ') }), lvl: 'alarm' } : { text: tk('homeassistant.sum.calm'), lvl: 'ok' };
   }
-  if (art === 'temperatur' || art === 'feuchte') {
+  if (kind === 'temperature' || kind === 'humidity') {
     const nums = live.map(st => Number(st.s)).filter(v => isFinite(v));
     if (!nums.length) return { text: '–', lvl: '' };
-    const unit = (live[0].a && live[0].a.unit_of_measurement) || (art === 'feuchte' ? '%' : '°');
+    const unit = (live[0].a && live[0].a.unit_of_measurement) || (kind === 'humidity' ? '%' : '°');
     const avg = nums.reduce((a, b) => a + b, 0) / nums.length;
     if (nums.length === 1) return { text: hassNum(avg) + ' ' + unit, lvl: '' };
     return { text: tk('homeassistant.sum.avg', { value: hassNum(avg) + ' ' + unit }) + ' · ' + tk('homeassistant.sum.range', { min: hassNum(Math.min.apply(null, nums)), max: hassNum(Math.max.apply(null, nums)) }), lvl: '' };
   }
-  if (art === 'sauger' || art === 'maeher') {
+  if (kind === 'vacuum' || kind === 'mower') {
     const busy = live.filter(st => /^(cleaning|mowing|returning)$/.test(st.s));
     if (busy.length) return { text: busy.map(st => st.n + ': ' + hassStateText(st)).join(' · '), lvl: 'on' };
     if (live.some(st => st.s === 'error')) return { text: tk('homeassistant.st.error'), lvl: 'alarm' };
@@ -330,25 +332,25 @@ function hassPassFilter(kind) { return !hassFilter.size || hassFilter.has(kind);
 
 /* ---------- Favourites ---------- */
 function hassFavsOf(room) {
-  const mine = (hassData && hassData.mein) || { fav: {}, last: {} };
+  const mine = (hassData && hassData.mine) || { fav: {}, last: {} };
   const all = hassAllDevices(room);
   const fav = (mine.fav[room.id] || []).filter(id => all.indexOf(id) >= 0);
   if (fav.length) return { list: fav.slice(0, 3), mode: 'fav' };
   // without favourites: the devices used last, filled up with switchable devices of the room
   const list = (mine.last[room.id] || []).filter(id => all.indexOf(id) >= 0).slice(0, 3);
   const mode = list.length ? 'last' : 'auto';
-  room.gruppen.forEach(g => { if (hassIsToggle(g.art)) g.geraete.forEach(id => { if (list.length < 3 && list.indexOf(id) < 0 && !hassUnavailable(hassSt(id))) list.push(id); }); });
+  room.groups.forEach(g => { if (hassIsToggle(g.kind)) g.devices.forEach(id => { if (list.length < 3 && list.indexOf(id) < 0 && !hassUnavailable(hassSt(id))) list.push(id); }); });
   return { list, mode };
 }
 async function hassSetFav(room, entity, on) {
-  const mine = hassData.mein;
+  const mine = hassData.mine;
   let list = (mine.fav[room.id] || []).filter(x => x !== entity);
   if (on) {
     if (list.length >= 3) { hassToast(tk('homeassistant.favMax'), true); return false; }
     list = list.concat([entity]);
   }
   try {
-    const out = await hassPost('/api/pinn/homeassistant/favoriten', { raum: room.id, geraete: list });
+    const out = await hassPost('/api/pinn/homeassistant/favorites', { room: room.id, devices: list });
     mine.fav = out.fav || {};
     hassCacheWrite();
     hassRender();
@@ -387,7 +389,7 @@ function hassChipsHtml(kinds) {
 }
 function hassKindsIn(rooms) {
   const set = new Set();
-  rooms.forEach(r => r.gruppen.forEach(g => { if (g.geraete.length) set.add(g.art); }));
+  rooms.forEach(r => r.groups.forEach(g => { if (g.devices.length) set.add(g.kind); }));
   return HASS_KINDS.map(k => k.id).filter(k => set.has(k));
 }
 function hassStatusHtml() {
@@ -412,7 +414,7 @@ function hassMiniHtml(entity, room) {
   const group = hassGroupOfEntity(room, entity);
   const kind = hassKindOfEntity(entity, group);
   const toggle = hassIsToggle(kind);
-  const on = toggle ? hassOn(st) : (kind === 'schloss' || kind === 'fenster' || kind === 'rollladen' || kind === 'garage') ? hassOpen(st) : false;
+  const on = toggle ? hassOn(st) : (kind === 'lock' || kind === 'opening' || kind === 'shutter' || kind === 'garage') ? hassOpen(st) : false;
   const attr = toggle ? `data-hass-toggle="${escapeHtml(entity)}"` : `data-hass-detail="${escapeHtml(entity)}"`;
   return `<button type="button" class="hass-mini${on ? ' on' : ''}${hassUnavailable(st) ? ' is-off' : ''}" ${attr} data-hass-room="${escapeHtml(room.id)}">
     <span class="hass-mini-ico">${hassKind(kind).icon}</span>
@@ -441,27 +443,27 @@ function hassRender() {
 function hassRenderHome(head, body) {
   const S = hassSettings();
   const edit = hassCanEdit();
-  const kinds = hassKindsIn(S.raeume);
+  const kinds = hassKindsIn(S.rooms);
   head.innerHTML = `<div class="flex items-center justify-between gap-3">
       <h2 class="font-head text-lg truncate">${escapeHtml(tk('homeassistant.title'))}</h2>
       <div class="flex items-center gap-2 shrink-0">
-        ${edit && hassData.verbunden ? `<button type="button" class="hass-btn" data-hass-edit-scenes title="${escapeHtml(tk('homeassistant.scenesEdit'))}">✨</button>
+        ${edit && hassData.connected ? `<button type="button" class="hass-btn" data-hass-edit-scenes title="${escapeHtml(tk('homeassistant.scenesEdit'))}">✨</button>
         <button type="button" class="hass-btn primary" data-hass-add-room>${escapeHtml(tk('homeassistant.addRoom'))}</button>` : ''}
       </div>
     </div>
     ${kinds.length ? `<div class="hass-chips mt-3">${hassChipsHtml(kinds)}</div>` : ''}`;
   let html = hassStatusHtml();
-  if (!hassData.verbunden) {
+  if (!hassData.connected) {
     html += `<div class="hass-empty"><div class="hass-empty-ico">🏠</div><h3 class="font-head text-lg">${escapeHtml(tk('homeassistant.notConnected'))}</h3>
-      ${hassData.darf && hassData.darf.bearbeiten
+      ${hassData.may && hassData.may.edit
     ? `<p>${escapeHtml(tk('homeassistant.connectHint'))}</p><button type="button" class="hass-btn primary" data-hass-connect>${escapeHtml(tk('homeassistant.connect'))}</button>`
     : `<p>${escapeHtml(tk('homeassistant.askAdult'))}</p>`}</div>`;
     body.innerHTML = html;
     return;
   }
-  html += hassScenesHtml(S.szenen);
-  if (!S.raeume.length) {
-    html += hassData.eingeschraenkt
+  html += hassScenesHtml(S.scenes);
+  if (!S.rooms.length) {
+    html += hassData.restricted
       ? `<div class="hass-empty"><div class="hass-empty-ico">🔒</div><p>${escapeHtml(tk('homeassistant.noRooms'))}</p></div>`
       : `<div class="hass-empty"><div class="hass-empty-ico">🏡</div><h3 class="font-head text-lg">${escapeHtml(tk('homeassistant.emptyTitle'))}</h3>
         <p>${escapeHtml(tk('homeassistant.emptyText'))}</p>
@@ -475,9 +477,9 @@ function hassRenderHome(head, body) {
   if (hassFilter.size) {
     // filter on the start page: matching devices of every room
     let any = false;
-    S.raeume.forEach(r => {
+    S.rooms.forEach(r => {
       const devs = [];
-      r.gruppen.forEach(g => { if (hassPassFilter(g.art)) g.geraete.forEach(id => { if (devs.indexOf(id) < 0) devs.push(id); }); });
+      r.groups.forEach(g => { if (hassPassFilter(g.kind)) g.devices.forEach(id => { if (devs.indexOf(id) < 0) devs.push(id); }); });
       if (!devs.length) return;
       any = true;
       html += `<section class="hass-fsec"><button type="button" class="hass-fsec-head" data-hass-open-room="${escapeHtml(r.id)}"><span>${hassRoomIcon(r)}</span><span>${escapeHtml(hassRoomName(r))}</span><span class="hass-arrow">›</span></button>
@@ -487,12 +489,12 @@ function hassRenderHome(head, body) {
     body.innerHTML = html;
     return;
   }
-  html += `<div class="hass-rooms" data-hass-sort="rooms">${S.raeume.map(r => {
+  html += `<div class="hass-rooms" data-hass-sort="rooms">${S.rooms.map(r => {
     const favs = hassFavsOf(r);
-    const lightsOn = r.gruppen.filter(g => hassIsToggle(g.art)).reduce((n, g) => n + g.geraete.filter(id => hassOn(hassSt(id))).length, 0);
-    const alarm = r.gruppen.some(g => g.art === 'melder' && g.geraete.some(id => hassSt(id).s === 'on'));
-    const open = r.gruppen.filter(g => g.art === 'fenster' || g.art === 'garage' || g.art === 'schloss')
-      .reduce((n, g) => n + g.geraete.filter(id => hassOpen(hassSt(id))).length, 0);
+    const lightsOn = r.groups.filter(g => hassIsToggle(g.kind)).reduce((n, g) => n + g.devices.filter(id => hassOn(hassSt(id))).length, 0);
+    const alarm = r.groups.some(g => g.kind === 'detector' && g.devices.some(id => hassSt(id).s === 'on'));
+    const open = r.groups.filter(g => g.kind === 'opening' || g.kind === 'garage' || g.kind === 'lock')
+      .reduce((n, g) => n + g.devices.filter(id => hassOpen(hassSt(id))).length, 0);
     const badges = [];
     if (alarm) badges.push(`<span class="hass-badge alarm">🔥</span>`);
     if (lightsOn) badges.push(`<span class="hass-badge on">${escapeHtml(tk('homeassistant.sum.onCount', { n: lightsOn }))}</span>`);
@@ -501,10 +503,10 @@ function hassRenderHome(head, body) {
       <div class="hass-room-head"><span class="hass-room-ico">${hassRoomIcon(r)}</span><span class="hass-room-name">${escapeHtml(hassRoomName(r))}</span>
         <span class="hass-room-badges">${badges.join('')}</span><span class="hass-arrow">›</span></div>
       ${favs.list.length ? `<div class="hass-room-favs">${favs.list.map(id => hassMiniHtml(id, r)).join('')}</div>`
-    : `<p class="hass-room-sub">${escapeHtml(tk('homeassistant.groupsCount', { n: r.gruppen.length }))}</p>`}
+    : `<p class="hass-room-sub">${escapeHtml(tk('homeassistant.groupsCount', { n: r.groups.length }))}</p>`}
     </div>`;
   }).join('')}</div>`;
-  if (S.raeume.length > 1 && hassCanEdit()) html += `<p class="hass-hint">${escapeHtml(tk('homeassistant.moveHint'))}</p>`;
+  if (S.rooms.length > 1 && hassCanEdit()) html += `<p class="hass-hint">${escapeHtml(tk('homeassistant.moveHint'))}</p>`;
   body.innerHTML = html;
 }
 
@@ -523,14 +525,14 @@ function hassRenderRoom(head, body, room) {
     </div>
     ${kinds.length ? `<div class="hass-chips mt-3">${hassChipsHtml(kinds)}</div>` : ''}`;
   let html = hassStatusHtml();
-  html += hassScenesHtml(room.szenen);
+  html += hassScenesHtml(room.scenes);
   const favs = hassFavsOf(room);
   if (favs.list.length && !hassFilter.size) {
     html += `<div class="hass-favs"><div class="hass-lbl">${escapeHtml(favs.mode === 'fav' ? tk('homeassistant.favorites') : tk('homeassistant.lastUsed'))}</div>
       <div class="hass-room-favs">${favs.list.map(id => hassMiniHtml(id, room)).join('')}</div></div>`;
   }
-  const groups = room.gruppen.filter(g => hassPassFilter(g.art));
-  if (!room.gruppen.length) {
+  const groups = room.groups.filter(g => hassPassFilter(g.kind));
+  if (!room.groups.length) {
     html += `<div class="hass-empty"><div class="hass-empty-ico">${hassRoomIcon(room)}</div><p>${escapeHtml(edit ? tk('homeassistant.noGroupsYet') : tk('homeassistant.noGroups'))}</p>
       ${edit ? `<button type="button" class="hass-btn primary" data-hass-add-group>${escapeHtml(tk('homeassistant.addGroup'))}</button>` : ''}</div>`;
   } else if (!groups.length) {
@@ -545,21 +547,21 @@ function hassRenderRoom(head, body, room) {
 function hassGroupHtml(room, g, edit) {
   const sum = hassGroupSummary(g);
   let ctrl = '';
-  const live = g.geraete.filter(id => !hassUnavailable(hassSt(id)));
-  if (hassIsToggle(g.art) && live.length) {
+  const live = g.devices.filter(id => !hassUnavailable(hassSt(id)));
+  if (hassIsToggle(g.kind) && live.length) {
     const anyOn = live.some(id => hassOn(hassSt(id)));
     ctrl = hassSwitchHtml(anyOn, `data-hass-group-sw="${escapeHtml(g.id)}"`, hassGroupName(g));
-  } else if ((g.art === 'rollladen' || g.art === 'garage') && live.length) {
+  } else if ((g.kind === 'shutter' || g.kind === 'garage') && live.length) {
     ctrl = `<div class="hass-seg">
-      <button type="button" data-hass-group-act="auf" data-group="${escapeHtml(g.id)}" aria-label="${escapeHtml(tk('homeassistant.up'))}">▲</button>
-      <button type="button" data-hass-group-act="stopp" data-group="${escapeHtml(g.id)}" aria-label="${escapeHtml(tk('homeassistant.stop'))}">■</button>
-      <button type="button" data-hass-group-act="zu" data-group="${escapeHtml(g.id)}" aria-label="${escapeHtml(tk('homeassistant.down'))}">▼</button></div>`;
-  } else if (g.art === 'schloss' && live.some(id => hassOpen(hassSt(id)))) {
-    ctrl = `<button type="button" class="hass-btn small" data-hass-group-act="zusperren" data-group="${escapeHtml(g.id)}">${escapeHtml(tk('homeassistant.lockAll'))}</button>`;
+      <button type="button" data-hass-group-act="open" data-group="${escapeHtml(g.id)}" aria-label="${escapeHtml(tk('homeassistant.up'))}">▲</button>
+      <button type="button" data-hass-group-act="stop" data-group="${escapeHtml(g.id)}" aria-label="${escapeHtml(tk('homeassistant.stop'))}">■</button>
+      <button type="button" data-hass-group-act="close" data-group="${escapeHtml(g.id)}" aria-label="${escapeHtml(tk('homeassistant.down'))}">▼</button></div>`;
+  } else if (g.kind === 'lock' && live.some(id => hassOpen(hassSt(id)))) {
+    ctrl = `<button type="button" class="hass-btn small" data-hass-group-act="lock" data-group="${escapeHtml(g.id)}">${escapeHtml(tk('homeassistant.lockAll'))}</button>`;
   }
   let inner;
-  if (g.art === 'kamera') {
-    inner = `<div class="hass-cams">${g.geraete.map(id => {
+  if (g.kind === 'camera') {
+    inner = `<div class="hass-cams">${g.devices.map(id => {
       const st = hassSt(id);
       const cam = hassCams[id];
       return `<button type="button" class="hass-cam" data-hass-detail="${escapeHtml(id)}" data-cam="${escapeHtml(id)}">
@@ -567,25 +569,25 @@ function hassGroupHtml(room, g, edit) {
         <span class="hass-cam-name">${escapeHtml(hassShortName(st.n, room))}</span></button>`;
     }).join('')}</div>`;
   } else {
-    inner = `<div class="hass-devs">${g.geraete.map(id => hassDeviceRowHtml(room, g, id)).join('')}</div>`;
+    inner = `<div class="hass-devs">${g.devices.map(id => hassDeviceRowHtml(room, g, id)).join('')}</div>`;
   }
   return `<div class="hass-group lvl-${sum.lvl || 'none'}" data-id="${escapeHtml(g.id)}">
     <div class="hass-group-head">
-      <span class="hass-group-ico">${hassIcon(g, g.art)}</span>
+      <span class="hass-group-ico">${hassIcon(g, g.kind)}</span>
       <div class="hass-group-txt"><div class="hass-group-name">${escapeHtml(hassGroupName(g))}${edit ? ` <button type="button" class="hass-edit" data-hass-edit-group="${escapeHtml(g.id)}" aria-label="${escapeHtml(tk('homeassistant.editGroup'))}">✎</button>` : ''}</div>
         <div class="hass-group-sum">${escapeHtml(sum.text)}</div></div>
       <div class="hass-group-ctrl">${ctrl}</div>
     </div>
-    ${g.geraete.length ? inner : `<p class="hass-hint">${escapeHtml(tk('homeassistant.noDevices'))}</p>`}
+    ${g.devices.length ? inner : `<p class="hass-hint">${escapeHtml(tk('homeassistant.noDevices'))}</p>`}
   </div>`;
 }
 function hassDeviceRowHtml(room, g, id) {
   const st = hassSt(id);
   const off = hassUnavailable(st);
-  const toggle = hassIsToggle(g.art);
+  const toggle = hassIsToggle(g.kind);
   const on = toggle ? hassOn(st) : false;
-  const warn = (g.art === 'fenster' || g.art === 'rollladen' || g.art === 'garage' || g.art === 'schloss') && hassOpen(st);
-  const alarm = g.art === 'melder' && st.s === 'on';
+  const warn = (g.kind === 'opening' || g.kind === 'shutter' || g.kind === 'garage' || g.kind === 'lock') && hassOpen(st);
+  const alarm = g.kind === 'detector' && st.s === 'on';
   return `<div class="hass-dev${on ? ' on' : ''}${off ? ' is-off' : ''}${warn ? ' warn' : ''}${alarm ? ' alarm' : ''}">
     <button type="button" class="hass-dev-main" data-hass-detail="${escapeHtml(id)}">
       <span class="hass-dev-name">${escapeHtml(hassShortName(st.n, room))}</span>
@@ -606,7 +608,7 @@ async function hassLoadCameras(force) {
     const c = hassCams[id];
     if (!force && c && c.at > Date.now() - HASS_CAM_MS + 500) continue;
     try {
-      const res = await apiFetch('/api/pinn/homeassistant/kamera?entity=' + encodeURIComponent(id));
+      const res = await apiFetch('/api/pinn/homeassistant/camera?entity=' + encodeURIComponent(id));
       if (!res.ok) continue;
       const blob = await res.blob();
       if (!/^image\//.test(blob.type || '')) continue;
@@ -654,9 +656,9 @@ function hassWire(root) {
       const g = hassFindGroup(room, el.dataset.group);
       if (!g) return;
       const act = el.dataset.hassGroupAct;
-      if (act === 'zusperren' && !confirm(tk('homeassistant.lockConfirm', { name: hassGroupName(g) }))) return;
-      const opt = act === 'auf' ? 'opening' : act === 'zu' ? 'closing' : act === 'zusperren' ? 'locked' : undefined;
-      hassAction(g.geraete.filter(id => !hassUnavailable(hassSt(id))), act, undefined, '', opt);
+      if (act === 'lock' && !confirm(tk('homeassistant.lockConfirm', { name: hassGroupName(g) }))) return;
+      const opt = act === 'open' ? 'opening' : act === 'close' ? 'closing' : act === 'lock' ? 'locked' : undefined;
+      hassAction(g.devices.filter(id => !hassUnavailable(hassSt(id))), act, undefined, '', opt);
       return;
     }
     if ((el = pick('[data-hass-edit-group]'))) { hassOpenGroupEditor(hassRoomById(hassRoom), el.dataset.hassEditGroup); return; }
@@ -758,10 +760,10 @@ function hassApplyOrder(kind, order) {
     const ia = order.indexOf(a.id), ib = order.indexOf(b.id);
     return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
   });
-  if (kind === 'rooms') S.raeume = sortBy(S.raeume);
+  if (kind === 'rooms') S.rooms = sortBy(S.rooms);
   else if (kind === 'groups') {
     const room = hassRoomById(hassRoom);
-    if (room) room.gruppen = sortBy(room.gruppen);
+    if (room) room.groups = sortBy(room.groups);
   }
   hassSave();
 }
@@ -770,7 +772,7 @@ function hassApplyOrder(kind, order) {
 async function hassSave() {
   hassRender();
   try {
-    const out = await hassPost('/api/pinn/homeassistant/speichern', { einstellungen: hassSettings() });
+    const out = await hassPost('/api/pinn/homeassistant/save', { settings: hassSettings() });
     hassData = out;
     hassCacheWrite();
     await hassLoadStates(true);
@@ -786,11 +788,11 @@ async function hassImportAreas() {
   if (!confirm(tk('homeassistant.importConfirm'))) return;
   hassToast(tk('common.loading'));
   try {
-    const out = await hassPost('/api/pinn/homeassistant/bereiche', {});
+    const out = await hassPost('/api/pinn/homeassistant/areas', {});
     hassData = out;
     hassCacheWrite();
     await hassLoadStates(true);
-    hassToast(out.neu ? tk('homeassistant.importDone', { n: out.neu }) : tk('homeassistant.importNone'), !out.neu);
+    hassToast(out.added ? tk('homeassistant.importDone', { n: out.added }) : tk('homeassistant.importNone'), !out.added);
   } catch (e) {
     hassToast(tk('homeassistant.loadFailed', { error: e.message }), true);
   }
@@ -798,7 +800,7 @@ async function hassImportAreas() {
 }
 async function hassLoadEnts() {
   if (hassEnts) return hassEnts;
-  hassEnts = await hassJson('/api/pinn/homeassistant/entitaeten');
+  hassEnts = await hassJson('/api/pinn/homeassistant/entities');
   setTimeout(() => { hassEnts = null; }, 5 * 60000);
   return hassEnts;
 }
@@ -821,9 +823,9 @@ function hassWireIconPick(box, attr, onPick) {
 }
 function hassEntityListHtml(list, chosen, emptyText) {
   if (!list.length) return `<p class="hass-hint">${escapeHtml(emptyText)}</p>`;
-  return list.map(x => `<label class="hass-ent" data-hay="${escapeHtml((x.name + ' ' + x.id + ' ' + (x.bereich || '')).toLowerCase())}">
+  return list.map(x => `<label class="hass-ent" data-hay="${escapeHtml((x.name + ' ' + x.id + ' ' + (x.area || '')).toLowerCase())}">
     <input type="checkbox" value="${escapeHtml(x.id)}"${chosen.indexOf(x.id) >= 0 ? ' checked' : ''} />
-    <span class="hass-ent-txt"><span class="hass-ent-name">${escapeHtml(x.name)}</span><span class="hass-ent-sub">${escapeHtml(x.bereich ? x.bereich + ' · ' + x.id : x.id)}</span></span>
+    <span class="hass-ent-txt"><span class="hass-ent-name">${escapeHtml(x.name)}</span><span class="hass-ent-sub">${escapeHtml(x.area ? x.area + ' · ' + x.id : x.id)}</span></span>
   </label>`).join('');
 }
 function hassWireEntitySearch(box, inputId, listSel) {
@@ -841,20 +843,20 @@ function hassCheckedIn(box, sel) {
 async function hassOpenRoomEditor(room) {
   if (!hassCanEdit()) return;
   const isNew = !room;
-  const r = room ? JSON.parse(JSON.stringify(room)) : { id: hassNewId(), name: '', icon: '', kinder: false, gaeste: false, szenen: [], gruppen: [] };
+  const r = room ? JSON.parse(JSON.stringify(room)) : { id: hassNewId(), name: '', icon: '', kids: false, guests: false, scenes: [], groups: [] };
   let scenes = [];
   let loadErr = '';
-  try { scenes = (await hassLoadEnts()).entitaeten.filter(x => x.k === 'szene' && /^(scene|script|button|input_button)\./.test(x.id)); }
+  try { scenes = (await hassLoadEnts()).entities.filter(x => x.k === 'scene' && /^(scene|script|button|input_button)\./.test(x.id)); }
   catch (e) { loadErr = e.message; }
   const html = `<h3 class="font-head text-lg mb-3 pr-6">${escapeHtml(isNew ? tk('homeassistant.newRoom') : tk('homeassistant.editRoom'))}</h3>
     ${fzIn('hassRoomName', tk('homeassistant.name'), r.name, { max: 40, ph: tk('homeassistant.roomNamePh') })}
     <div class="fz-lbl mt-3">${escapeHtml(tk('homeassistant.icon'))}</div>
     ${hassIconPickHtml(HASS_ROOM_ICONS, r.icon || '🏠', 'data-hass-ri')}
-    <label class="hass-check mt-3"><input id="hassRoomKids" type="checkbox"${r.kinder ? ' checked' : ''} /> <span>${escapeHtml(tk('homeassistant.kidsMay'))}</span></label>
-    <label class="hass-check"><input id="hassRoomGuests" type="checkbox"${r.gaeste ? ' checked' : ''} /> <span>${escapeHtml(tk('homeassistant.guestsMay'))}</span></label>
+    <label class="hass-check mt-3"><input id="hassRoomKids" type="checkbox"${r.kids ? ' checked' : ''} /> <span>${escapeHtml(tk('homeassistant.kidsMay'))}</span></label>
+    <label class="hass-check"><input id="hassRoomGuests" type="checkbox"${r.guests ? ' checked' : ''} /> <span>${escapeHtml(tk('homeassistant.guestsMay'))}</span></label>
     <div class="fz-lbl mt-4">${escapeHtml(tk('homeassistant.scenes'))}</div>
     <p class="hass-hint">${escapeHtml(tk('homeassistant.scenesHint'))}</p>
-    ${loadErr ? `<p class="hass-hint err">${escapeHtml(tk('homeassistant.loadFailed', { error: loadErr }))}</p>` : `<div class="hass-ents" id="hassRoomScenes">${hassEntityListHtml(scenes, r.szenen, tk('homeassistant.noScenes'))}</div>`}
+    ${loadErr ? `<p class="hass-hint err">${escapeHtml(tk('homeassistant.loadFailed', { error: loadErr }))}</p>` : `<div class="hass-ents" id="hassRoomScenes">${hassEntityListHtml(scenes, r.scenes, tk('homeassistant.noScenes'))}</div>`}
     <p id="hassRoomErr" class="hidden text-xs text-red-500 mt-3"></p>
     <div class="flex items-center gap-2 flex-wrap mt-4">
       ${isNew ? '' : `<button type="button" id="hassRoomDel" class="px-3 py-2 rounded-lg border border-red-300 text-sm text-red-500 hover:bg-red-50 transition">${escapeHtml(tk('common.delete'))}</button>`}
@@ -869,7 +871,7 @@ async function hassOpenRoomEditor(room) {
     if (del) del.addEventListener('click', () => {
       if (!confirm(tk('homeassistant.deleteRoomConfirm', { name: hassRoomName(room) }))) return;
       const S = hassSettings();
-      S.raeume = S.raeume.filter(x => x.id !== room.id);
+      S.rooms = S.rooms.filter(x => x.id !== room.id);
       if (hassRoom === room.id) hassRoom = '';
       fzCloseModal();
       hassSave();
@@ -877,12 +879,12 @@ async function hassOpenRoomEditor(room) {
     box.querySelector('#hassRoomSave').addEventListener('click', () => {
       r.name = fzVal('hassRoomName');
       if (!r.name) { fzShowErr('hassRoomErr', tk('common.needName')); return; }
-      r.kinder = fzChecked('hassRoomKids');
-      r.gaeste = fzChecked('hassRoomGuests');
-      if (!loadErr) r.szenen = hassCheckedIn(box, '#hassRoomScenes');
+      r.kids = fzChecked('hassRoomKids');
+      r.guests = fzChecked('hassRoomGuests');
+      if (!loadErr) r.scenes = hassCheckedIn(box, '#hassRoomScenes');
       const S = hassSettings();
-      const i = S.raeume.findIndex(x => x.id === r.id);
-      if (i >= 0) S.raeume[i] = r; else S.raeume.push(r);
+      const i = S.rooms.findIndex(x => x.id === r.id);
+      if (i >= 0) S.rooms[i] = r; else S.rooms.push(r);
       fzCloseModal();
       hassSave();
     });
@@ -892,13 +894,13 @@ async function hassOpenRoomEditor(room) {
 async function hassOpenScenesEditor() {
   if (!hassCanEdit()) return;
   let scenes = [];
-  try { scenes = (await hassLoadEnts()).entitaeten.filter(x => x.k === 'szene'); }
+  try { scenes = (await hassLoadEnts()).entities.filter(x => x.k === 'scene'); }
   catch (e) { hassToast(tk('homeassistant.loadFailed', { error: e.message }), true); return; }
   const S = hassSettings();
   const html = `<h3 class="font-head text-lg mb-1 pr-6">✨ ${escapeHtml(tk('homeassistant.scenes'))}</h3>
     <p class="hass-hint mb-3">${escapeHtml(tk('homeassistant.scenesHomeHint'))}</p>
     <input id="hassSceneSearch" type="search" autocomplete="off" class="fz-in" placeholder="${escapeHtml(tk('homeassistant.search'))}" />
-    <div class="hass-ents mt-2" id="hassSceneList">${hassEntityListHtml(scenes, S.szenen, tk('homeassistant.noScenes'))}</div>
+    <div class="hass-ents mt-2" id="hassSceneList">${hassEntityListHtml(scenes, S.scenes, tk('homeassistant.noScenes'))}</div>
     <div class="flex items-center gap-2 mt-4">
       <div class="flex-1"></div>
       <button type="button" id="hassSceneCancel" class="px-3 py-2 rounded-lg border border-ink/15 text-sm text-ink/60 hover:bg-ink/5 transition">${escapeHtml(tk('common.cancel'))}</button>
@@ -908,7 +910,7 @@ async function hassOpenScenesEditor() {
     hassWireEntitySearch(box, 'hassSceneSearch', '#hassSceneList');
     box.querySelector('#hassSceneCancel').addEventListener('click', fzCloseModal);
     box.querySelector('#hassSceneSave').addEventListener('click', () => {
-      S.szenen = hassCheckedIn(box, '#hassSceneList').slice(0, 24);
+      S.scenes = hassCheckedIn(box, '#hassSceneList').slice(0, 24);
       fzCloseModal();
       hassSave();
     });
@@ -918,25 +920,25 @@ async function hassOpenScenesEditor() {
 async function hassOpenGroupEditor(room, groupId) {
   if (!room || !hassCanEdit()) return;
   const old = hassFindGroup(room, groupId);
-  const g = old ? JSON.parse(JSON.stringify(old)) : { id: hassNewId(), name: '', icon: '', art: '', geraete: [] };
+  const g = old ? JSON.parse(JSON.stringify(old)) : { id: hassNewId(), name: '', icon: '', kind: '', devices: [] };
   let ents;
-  try { ents = (await hassLoadEnts()).entitaeten.filter(x => x.k !== 'szene'); }
+  try { ents = (await hassLoadEnts()).entities.filter(x => x.k !== 'scene'); }
   catch (e) { hassToast(tk('homeassistant.loadFailed', { error: e.message }), true); return; }
-  const kindsHave = HASS_KINDS.map(k => k.id).filter(k => ents.some(x => x.k === k) || k === g.art);
-  if (!g.art) g.art = kindsHave[0] || 'licht';
+  const kindsHave = HASS_KINDS.map(k => k.id).filter(k => ents.some(x => x.k === k) || k === g.kind);
+  if (!g.kind) g.kind = kindsHave[0] || 'light';
   const roomName = String(room.name || '').toLowerCase();
-  const listFor = (art) => ents.filter(x => x.k === art).sort((a, b) => {
-    const ra = (a.bereich || '').toLowerCase() === roomName ? 0 : 1, rb = (b.bereich || '').toLowerCase() === roomName ? 0 : 1;
-    const ca = g.geraete.indexOf(a.id) >= 0 ? 0 : 1, cb = g.geraete.indexOf(b.id) >= 0 ? 0 : 1;
+  const listFor = (kind) => ents.filter(x => x.k === kind).sort((a, b) => {
+    const ra = (a.area || '').toLowerCase() === roomName ? 0 : 1, rb = (b.area || '').toLowerCase() === roomName ? 0 : 1;
+    const ca = g.devices.indexOf(a.id) >= 0 ? 0 : 1, cb = g.devices.indexOf(b.id) >= 0 ? 0 : 1;
     return ca - cb || ra - rb || a.name.localeCompare(b.name);
   });
   const html = `<h3 class="font-head text-lg mb-3 pr-6">${escapeHtml(old ? tk('homeassistant.editGroup') : tk('homeassistant.newGroup'))}</h3>
     <div class="fz-lbl">${escapeHtml(tk('homeassistant.kind'))}</div>
-    <div class="hass-kinds" id="hassGroupKinds">${kindsHave.map(k => `<button type="button" class="hass-chip${k === g.art ? ' active' : ''}" data-hass-gk="${k}"><span class="hass-chip-ico">${hassKind(k).icon}</span><span>${escapeHtml(hassKindLabel(k))}</span></button>`).join('')}</div>
+    <div class="hass-kinds" id="hassGroupKinds">${kindsHave.map(k => `<button type="button" class="hass-chip${k === g.kind ? ' active' : ''}" data-hass-gk="${k}"><span class="hass-chip-ico">${hassKind(k).icon}</span><span>${escapeHtml(hassKindLabel(k))}</span></button>`).join('')}</div>
     <p class="hass-hint">${escapeHtml(tk('homeassistant.kindHint'))}</p>
-    ${fzIn('hassGroupName', tk('homeassistant.name'), g.name, { max: 40, ph: hassKindLabel(g.art) })}
+    ${fzIn('hassGroupName', tk('homeassistant.name'), g.name, { max: 40, ph: hassKindLabel(g.kind) })}
     <div class="fz-lbl mt-3">${escapeHtml(tk('homeassistant.icon'))}</div>
-    ${hassIconPickHtml(HASS_GROUP_ICONS, g.icon || hassKind(g.art).icon, 'data-hass-gi')}
+    ${hassIconPickHtml(HASS_GROUP_ICONS, g.icon || hassKind(g.kind).icon, 'data-hass-gi')}
     <div class="fz-lbl mt-4">${escapeHtml(tk('homeassistant.devices'))} <span id="hassGroupCount" class="text-ink/40"></span></div>
     <input id="hassGroupSearch" type="search" autocomplete="off" class="fz-in" placeholder="${escapeHtml(tk('homeassistant.search'))}" />
     <div class="hass-ents mt-2" id="hassGroupEnts"></div>
@@ -952,20 +954,20 @@ async function hassOpenGroupEditor(room, groupId) {
     const count = box.querySelector('#hassGroupCount');
     let iconTouched = !!g.icon;
     const drawEnts = () => {
-      entsBox.innerHTML = hassEntityListHtml(listFor(g.art), g.geraete, tk('homeassistant.noDevicesKind'));
+      entsBox.innerHTML = hassEntityListHtml(listFor(g.kind), g.devices, tk('homeassistant.noDevicesKind'));
       const q = String((box.querySelector('#hassGroupSearch') || {}).value || '').trim().toLowerCase();
       if (q) entsBox.querySelectorAll('.hass-ent').forEach(l => l.classList.toggle('hidden', (l.dataset.hay || '').indexOf(q) < 0));
-      count.textContent = g.geraete.length ? '(' + g.geraete.length + ')' : '';
+      count.textContent = g.devices.length ? '(' + g.devices.length + ')' : '';
     };
-    entsBox.addEventListener('change', () => { g.geraete = hassCheckedIn(box, '#hassGroupEnts'); count.textContent = g.geraete.length ? '(' + g.geraete.length + ')' : ''; });
+    entsBox.addEventListener('change', () => { g.devices = hassCheckedIn(box, '#hassGroupEnts'); count.textContent = g.devices.length ? '(' + g.devices.length + ')' : ''; });
     box.querySelectorAll('[data-hass-gk]').forEach(b => b.addEventListener('click', () => {
-      if (b.dataset.hassGk === g.art) return;
-      g.art = b.dataset.hassGk;
-      g.geraete = [];   // a group always holds devices of one kind
+      if (b.dataset.hassGk === g.kind) return;
+      g.kind = b.dataset.hassGk;
+      g.devices = [];   // a group always holds devices of one kind
       box.querySelectorAll('[data-hass-gk]').forEach(x => x.classList.toggle('active', x === b));
       const name = box.querySelector('#hassGroupName');
-      if (name) name.placeholder = hassKindLabel(g.art);
-      if (!iconTouched) box.querySelectorAll('[data-hass-gi]').forEach(x => x.classList.toggle('active', x.getAttribute('data-hass-gi') === hassKind(g.art).icon));
+      if (name) name.placeholder = hassKindLabel(g.kind);
+      if (!iconTouched) box.querySelectorAll('[data-hass-gi]').forEach(x => x.classList.toggle('active', x.getAttribute('data-hass-gi') === hassKind(g.kind).icon));
       drawEnts();
     }));
     hassWireIconPick(box, 'data-hass-gi', (i) => { g.icon = i; iconTouched = true; });
@@ -975,17 +977,17 @@ async function hassOpenGroupEditor(room, groupId) {
     const del = box.querySelector('#hassGroupDel');
     if (del) del.addEventListener('click', () => {
       if (!confirm(tk('homeassistant.deleteGroupConfirm', { name: hassGroupName(old) }))) return;
-      room.gruppen = room.gruppen.filter(x => x.id !== old.id);
+      room.groups = room.groups.filter(x => x.id !== old.id);
       fzCloseModal();
       hassSave();
     });
     box.querySelector('#hassGroupSave').addEventListener('click', () => {
       g.name = fzVal('hassGroupName');
-      g.geraete = hassCheckedIn(box, '#hassGroupEnts');
-      if (!g.geraete.length) { fzShowErr('hassGroupErr', tk('homeassistant.needDevice')); return; }
-      if (!iconTouched || g.icon === hassKind(g.art).icon) g.icon = '';
-      const i = room.gruppen.findIndex(x => x.id === g.id);
-      if (i >= 0) room.gruppen[i] = g; else room.gruppen.push(g);
+      g.devices = hassCheckedIn(box, '#hassGroupEnts');
+      if (!g.devices.length) { fzShowErr('hassGroupErr', tk('homeassistant.needDevice')); return; }
+      if (!iconTouched || g.icon === hassKind(g.kind).icon) g.icon = '';
+      const i = room.groups.findIndex(x => x.id === g.id);
+      if (i >= 0) room.groups[i] = g; else room.groups.push(g);
       fzCloseModal();
       hassSave();
     });
@@ -994,7 +996,7 @@ async function hassOpenGroupEditor(room, groupId) {
 
 /* ---------- Device window ---------- */
 function hassOpenDetail(entity, roomId) {
-  const room = hassRoomById(roomId) || hassSettings().raeume.find(r => hassAllDevices(r).indexOf(entity) >= 0) || null;
+  const room = hassRoomById(roomId) || hassSettings().rooms.find(r => hassAllDevices(r).indexOf(entity) >= 0) || null;
   const group = hassGroupOfEntity(room, entity);
   const draw = (box) => { box.innerHTML = hassDetailHtml(entity, room, group); hassWireDetail(box, entity, room, group, draw); };
   fzOpenModal('<div id="hassDetail"></div>', (box) => {
@@ -1014,7 +1016,7 @@ function hassDetailHtml(entity, room, group) {
   const kind = hassKindOfEntity(entity, group);
   const off = hassUnavailable(st) || hassOffline;
   const a = st.a || {};
-  const fav = room && hassData.mein && (hassData.mein.fav[room.id] || []).indexOf(entity) >= 0;
+  const fav = room && hassData.mine && (hassData.mine.fav[room.id] || []).indexOf(entity) >= 0;
   let ctrl = '';
   const btn = (act, label, extra) => `<button type="button" class="hass-btn${extra || ''}" data-hass-act="${act}"${off ? ' disabled' : ''}>${escapeHtml(label)}</button>`;
   if (hassIsToggle(kind)) {
@@ -1024,7 +1026,7 @@ function hassDetailHtml(entity, room, group) {
     const pct = a.brightness !== undefined ? Math.round(Number(a.brightness) / 2.55) : (hassOn(st) ? 100 : 0);
     if (a.brightness !== undefined || hassOn(st)) {
       ctrl += `<label class="hass-range"><span>${escapeHtml(tk('homeassistant.brightness'))} <b data-hass-out>${pct} %</b></span>
-        <input type="range" min="1" max="100" step="1" value="${Math.max(1, pct)}" data-hass-range="hell" data-unit="%" /></label>`;
+        <input type="range" min="1" max="100" step="1" value="${Math.max(1, pct)}" data-hass-range="brightness" data-unit="%" /></label>`;
     }
   }
   if (st.d === 'climate' && !off) {
@@ -1036,14 +1038,14 @@ function hassDetailHtml(entity, room, group) {
     }
   }
   if (st.d === 'cover') {
-    ctrl += `<div class="hass-seg big">${btn('auf', '▲ ' + tk('homeassistant.up'))}${btn('stopp', '■ ' + tk('homeassistant.stop'))}${btn('zu', '▼ ' + tk('homeassistant.down'))}</div>`;
+    ctrl += `<div class="hass-seg big">${btn('open', '▲ ' + tk('homeassistant.up'))}${btn('stop', '■ ' + tk('homeassistant.stop'))}${btn('close', '▼ ' + tk('homeassistant.down'))}</div>`;
     if (a.current_position !== undefined && !off) {
       ctrl += `<label class="hass-range"><span>${escapeHtml(tk('homeassistant.position'))} <b data-hass-out>${Math.round(Number(a.current_position))} %</b></span>
         <input type="range" min="0" max="100" step="5" value="${Math.round(Number(a.current_position))}" data-hass-range="position" data-unit="%" /></label>`;
     }
   }
   if (st.d === 'lock') {
-    ctrl += `<div class="hass-seg big">${btn('zusperren', '🔐 ' + tk('homeassistant.lock'))}${hassData.darf && hassData.darf.aufsperren ? btn('aufsperren', '🔓 ' + tk('homeassistant.unlock')) : ''}</div>`;
+    ctrl += `<div class="hass-seg big">${btn('lock', '🔐 ' + tk('homeassistant.lock'))}${hassData.may && hassData.may.unlock ? btn('unlock', '🔓 ' + tk('homeassistant.unlock')) : ''}</div>`;
   }
   if (st.d === 'media_player' && !off) {
     if (a.media_title) ctrl += `<p class="hass-media">${escapeHtml(String(a.media_title))}${a.media_artist ? ' · ' + escapeHtml(String(a.media_artist)) : ''}</p>`;
@@ -1051,11 +1053,11 @@ function hassDetailHtml(entity, room, group) {
     if (a.volume_level !== undefined) {
       const v = Math.round(Number(a.volume_level) * 100);
       ctrl += `<label class="hass-range"><span>${escapeHtml(tk('homeassistant.volume'))} <b data-hass-out>${v} %</b></span>
-        <input type="range" min="0" max="100" step="2" value="${v}" data-hass-range="lautstaerke" data-unit="%" /></label>`;
+        <input type="range" min="0" max="100" step="2" value="${v}" data-hass-range="volume" data-unit="%" /></label>`;
     }
   }
   if (st.d === 'vacuum' || st.d === 'lawn_mower') {
-    ctrl += `<div class="hass-seg big">${btn('start', '▶ ' + tk('homeassistant.start'))}${btn('pause', '⏸ ' + tk('homeassistant.pause'))}${btn('heim', '⌂ ' + tk('homeassistant.home'))}</div>`;
+    ctrl += `<div class="hass-seg big">${btn('start', '▶ ' + tk('homeassistant.start'))}${btn('pause', '⏸ ' + tk('homeassistant.pause'))}${btn('home', '⌂ ' + tk('homeassistant.home'))}</div>`;
     if (a.battery_level !== undefined) ctrl += `<div class="hass-row"><span>${escapeHtml(tk('homeassistant.battery'))}</span><b>${hassNum(a.battery_level, 0)} %</b></div>`;
   }
   if (st.d === 'camera') {
@@ -1063,7 +1065,7 @@ function hassDetailHtml(entity, room, group) {
     ctrl += `<div class="hass-cam big" data-hass-cam-big="${escapeHtml(entity)}">${cam && cam.url ? `<img src="${escapeHtml(cam.url)}" alt="" />` : `<span class="hass-cam-ph">📷</span>`}</div>`;
   }
   if (st.d === 'valve' || st.d === 'siren' || st.d === 'humidifier') {
-    if (st.d === 'valve') ctrl += `<div class="hass-seg big">${btn('auf', tk('homeassistant.up'))}${btn('zu', tk('homeassistant.down'))}</div>`;
+    if (st.d === 'valve') ctrl += `<div class="hass-seg big">${btn('open', tk('homeassistant.up'))}${btn('close', tk('homeassistant.down'))}</div>`;
   }
   const canFav = room && !/^(sensor|binary_sensor)$/.test(st.d);
   return `<div class="hass-detail">
@@ -1084,9 +1086,9 @@ function hassWireDetail(box, entity, room, group, redraw) {
   box.querySelectorAll('[data-hass-act]').forEach(b => b.addEventListener('click', async () => {
     const act = b.dataset.hassAct;
     if (act === 'toggle') { hassToggle(entity, roomId); setTimeout(() => redraw(box), 50); return; }
-    if (act === 'aufsperren' && !confirm(tk('homeassistant.unlockConfirm', { name: st.n }))) return;
-    if (act === 'zusperren' && !confirm(tk('homeassistant.lockConfirm', { name: st.n }))) return;
-    const opt = { auf: 'opening', zu: 'closing', zusperren: 'locked', aufsperren: 'unlocked', start: st.d === 'lawn_mower' ? 'mowing' : 'cleaning', heim: 'returning', pause: 'paused' }[act];
+    if (act === 'unlock' && !confirm(tk('homeassistant.unlockConfirm', { name: st.n }))) return;
+    if (act === 'lock' && !confirm(tk('homeassistant.lockConfirm', { name: st.n }))) return;
+    const opt = { open: 'opening', close: 'closing', lock: 'locked', unlock: 'unlocked', start: st.d === 'lawn_mower' ? 'mowing' : 'cleaning', home: 'returning', pause: 'paused' }[act];
     await hassAction([entity], act, undefined, roomId, opt);
     redraw(box);
   }));
@@ -1100,12 +1102,12 @@ function hassWireDetail(box, entity, room, group, redraw) {
       if (s) {
         // show the new value right away
         const a = Object.assign({}, s.a || {});
-        if (act === 'hell') { a.brightness = Math.round(v * 2.55); s.s = 'on'; }
+        if (act === 'brightness') { a.brightness = Math.round(v * 2.55); s.s = 'on'; }
         if (act === 'position') a.current_position = v;
-        if (act === 'lautstaerke') a.volume_level = v / 100;
+        if (act === 'volume') a.volume_level = v / 100;
         s.a = a;
       }
-      await hassAction([entity], act, v, roomId, act === 'hell' ? 'on' : undefined);
+      await hassAction([entity], act, v, roomId, act === 'brightness' ? 'on' : undefined);
     });
   });
   box.querySelectorAll('[data-hass-step]').forEach(b => b.addEventListener('click', async () => {
@@ -1117,11 +1119,11 @@ function hassWireDetail(box, entity, room, group, redraw) {
     if (isFinite(max)) v = Math.min(max, v);
     s.a = Object.assign({}, s.a, { temperature: v });
     redraw(box);
-    await hassAction([entity], 'temperatur', v, roomId, undefined);
+    await hassAction([entity], 'temperature', v, roomId, undefined);
   }));
   const fav = box.querySelector('[data-hass-fav]');
   if (fav && room) fav.addEventListener('click', async () => {
-    const on = !((hassData.mein.fav[room.id] || []).indexOf(entity) >= 0);
+    const on = !((hassData.mine.fav[room.id] || []).indexOf(entity) >= 0);
     if (await hassSetFav(room, entity, on)) redraw(box);
   });
 }
@@ -1132,15 +1134,15 @@ function hassSearch(words) {
   if (!hassData) return [];
   const out = [];
   const hit = (hay) => words.every(w => hay.indexOf(w) >= 0);
-  hassSettings().raeume.forEach(r => {
+  hassSettings().rooms.forEach(r => {
     const rn = hassRoomName(r);
     if (hit(rn.toLowerCase())) out.push({ icon: hassRoomIcon(r), title: rn, sub: tk('homeassistant.title'), hay: rn.toLowerCase(), run: () => { setView(HASS_ID); hassOpenRoom(r.id); } });
-    r.gruppen.forEach(g => {
+    r.groups.forEach(g => {
       const gn = hassGroupName(g);
-      if (hit((gn + ' ' + rn).toLowerCase())) out.push({ icon: hassIcon(g, g.art), title: gn, sub: rn, hay: (gn + ' ' + rn).toLowerCase(), run: () => { setView(HASS_ID); hassOpenRoom(r.id); } });
-      g.geraete.forEach(id => {
+      if (hit((gn + ' ' + rn).toLowerCase())) out.push({ icon: hassIcon(g, g.kind), title: gn, sub: rn, hay: (gn + ' ' + rn).toLowerCase(), run: () => { setView(HASS_ID); hassOpenRoom(r.id); } });
+      g.devices.forEach(id => {
         const n = hassSt(id).n;
-        if (hit((n + ' ' + rn).toLowerCase())) out.push({ icon: hassKind(g.art).icon, title: n, sub: rn, hay: (n + ' ' + rn).toLowerCase(), run: () => { setView(HASS_ID); hassOpenRoom(r.id); hassOpenDetail(id, r.id); } });
+        if (hit((n + ' ' + rn).toLowerCase())) out.push({ icon: hassKind(g.kind).icon, title: n, sub: rn, hay: (n + ' ' + rn).toLowerCase(), run: () => { setView(HASS_ID); hassOpenRoom(r.id); hassOpenDetail(id, r.id); } });
       });
     });
   });

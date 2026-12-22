@@ -7,14 +7,16 @@
 // switching it off switches every device of the group off.
 //
 // Data per family: locked collection "homeassistant" (only reachable through homeassistant.pb.js):
-//   familie
-//   einstellungen = { v: 1, raeume: [{ id, name, icon, kinder, gaeste, szenen: [entity],
-//                                     gruppen: [{ id, name, icon, art, geraete: [entity] }] }], szenen: [entity] }
-//   profile       = { "<profile id>": { fav: { "<room id>": [entity] }, last: { "<room id>": [entity] } } }
-// The access to Home Assistant itself (address + token) stays in pinn. (pinn-smarthome.js, collection "smarthome_zugaenge").
+//   family
+//   settings = { v: 1, rooms: [{ id, name, icon, kids, guests, scenes: [entity],
+//                                groups: [{ id, name, icon, kind, devices: [entity] }] }], scenes: [entity] }
+//   profile  = { "<profile id>": { fav: { "<room id>": [entity] }, last: { "<room id>": [entity] } } }
+// Settings stored by version 1.x (keys raeume/gruppen/geraete/art …, kinds licht/klima …) are read as well (toNew) and written in the
+// new form at the next save. The former addresses take the former keys and answer in the former form (toFormer).
+// The access to Home Assistant itself (address + token) stays in pinn. (pinn-smarthome.js, collection "smarthome_accounts").
 //
 // Rights: adults (no guests, no children) see every room and may change rooms and groups. Guests see only rooms with
-// "gaeste: true", children (child lock / kids' page / role child) only rooms with "kinder: true" - and they may only switch
+// "guests: true", children (child lock / kids' page / role child) only rooms with "kids: true" - and they may only switch
 // devices of those rooms. Unlocking a lock is for adults only. Only devices that are part of a room or a scene can be switched.
 //
 // States are read with ONE call (/api/states) and kept for a few seconds in $app.store(), so several phones asking at the
@@ -31,9 +33,9 @@ const MAX_FAV = 3;
 const ENTITY_RE = /^[a-z_]+\.[a-z0-9_]+$/;
 const ID_RE = /^[a-z0-9]{4,16}$/;
 
-// Kinds of devices and the domains they come from (same ids as HA_KINDS in js/homeassistant.js)
-const KINDS = ["licht", "steckdose", "schalter", "ventilator", "klima", "rollladen", "garage", "schloss", "kamera", "medien",
-    "sauger", "maeher", "fenster", "bewegung", "melder", "temperatur", "feuchte", "sensor", "sonstiges"];
+// Kinds of devices and the domains they come from (same ids as HASS_KINDS in js/homeassistant.js)
+const KINDS = ["light", "socket", "switch", "fan", "climate", "shutter", "garage", "lock", "camera", "media",
+    "vacuum", "mower", "opening", "motion", "detector", "temperature", "humidity", "sensor", "other"];
 const SCENE_DOMAINS = ["scene", "script", "button", "input_button"];
 const DEVICE_DOMAINS = ["light", "switch", "input_boolean", "fan", "climate", "cover", "lock", "camera", "media_player", "vacuum",
     "lawn_mower", "binary_sensor", "sensor", "valve", "humidifier", "siren", "alarm_control_panel"];
@@ -47,6 +49,9 @@ const ATTRS = ["brightness", "current_temperature", "temperature", "target_temp_
 function findCol(name) {
     try { return $app.findCollectionByNameOrId(name); } catch (e) { return null; }
 }
+function srvMsg(key, vars) { return require(`${__hooks}/pinn-messages.js`).msg(key, vars); }
+// an error with a code for the app
+function fail(code, text) { const e = new Error(text); e.code = code; return e; }
 function smart() { return require(`${__hooks}/pinn-smarthome.js`); }
 function cleanText(v, max) {
     return String(v || "").replace(/[\u0000-\u001f\u007f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
@@ -71,31 +76,70 @@ function uniqEntities(list, max) {
     return out;
 }
 
+// ---------------------------------------------------------------------------------------------
+// The form of version 1.x: keys and values (stored settings, app windows with the former script in the cache)
+// ---------------------------------------------------------------------------------------------
+const FORMER_KEYS = { raeume: "rooms", szenen: "scenes", gruppen: "groups", geraete: "devices", art: "kind", kinder: "kids", gaeste: "guests",
+    einstellungen: "settings", mein: "mine", darf: "may", bearbeiten: "edit", aufsperren: "unlock", verbunden: "connected",
+    eingeschraenkt: "restricted", fehler: "errors", zeit: "time", aktion: "action", wert: "value", raum: "room", entitaeten: "entities",
+    bereiche: "areas", bereich: "area", neu: "added" };
+const FORMER_KINDS = { licht: "light", steckdose: "socket", schalter: "switch", ventilator: "fan", klima: "climate", rollladen: "shutter",
+    garage: "garage", schloss: "lock", kamera: "camera", medien: "media", sauger: "vacuum", maeher: "mower", fenster: "opening",
+    bewegung: "motion", melder: "detector", temperatur: "temperature", feuchte: "humidity", sensor: "sensor", sonstiges: "other", szene: "scene" };
+const FORMER_ACTIONS = { an: "on", aus: "off", auf: "open", zu: "close", stopp: "stop", hell: "brightness", temperatur: "temperature",
+    lautstaerke: "volume", zusperren: "lock", aufsperren: "unlock", heim: "home" };
+function own(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+function invert(o) { const r = {}; Object.keys(o).forEach(k => { r[o[k]] = k; }); return r; }
+// Room, profile and entity IDs are keys of "fav", "last" and "e" - below them no key is renamed, only the kind of a state ("k")
+function walk(v, keys, kinds, actions) {
+    if (Array.isArray(v)) return v.map(x => walk(x, keys, kinds, actions));
+    if (!v || typeof v !== "object") return v;
+    const out = {};
+    Object.keys(v).forEach(k => {
+        const n = own(keys, k) ? keys[k] : k;
+        if (n !== k && own(v, n)) return;   // a key in the target spelling wins
+        let x = v[k];
+        if (k === "a" || k === "fav" || k === "last") { out[k] = x; return; }
+        if (k === "e" && x && typeof x === "object" && !Array.isArray(x)) {
+            const e = {};
+            Object.keys(x).forEach(id => { e[id] = walk(x[id], {}, kinds, actions); });
+            out.e = e;
+            return;
+        }
+        if ((k === "art" || k === "kind" || k === "k") && own(kinds, x)) x = kinds[x];
+        if ((k === "aktion" || k === "action") && own(actions, x)) x = actions[x];
+        out[n] = walk(x, keys, kinds, actions);
+    });
+    return out;
+}
+function toNew(v) { return walk(v, FORMER_KEYS, FORMER_KINDS, FORMER_ACTIONS); }
+function toFormer(v) { return walk(v, invert(FORMER_KEYS), invert(FORMER_KINDS), invert(FORMER_ACTIONS)); }
+
 // Kind of a device from its domain and device class
 function kindOf(domain, dc) {
     const c = String(dc || "");
     switch (domain) {
-        case "light": return "licht";
-        case "switch": return c === "outlet" ? "steckdose" : "schalter";
-        case "input_boolean": return "schalter";
-        case "fan": return "ventilator";
-        case "climate": return "klima";
-        case "cover": return (c === "garage" || c === "gate" || c === "door") ? "garage" : "rollladen";
-        case "lock": return "schloss";
-        case "camera": return "kamera";
-        case "media_player": return "medien";
-        case "vacuum": return "sauger";
-        case "lawn_mower": return "maeher";
+        case "light": return "light";
+        case "switch": return c === "outlet" ? "socket" : "switch";
+        case "input_boolean": return "switch";
+        case "fan": return "fan";
+        case "climate": return "climate";
+        case "cover": return (c === "garage" || c === "gate" || c === "door") ? "garage" : "shutter";
+        case "lock": return "lock";
+        case "camera": return "camera";
+        case "media_player": return "media";
+        case "vacuum": return "vacuum";
+        case "lawn_mower": return "mower";
         case "binary_sensor":
-            if (/^(door|window|opening|garage_door)$/.test(c)) return "fenster";
-            if (/^(motion|occupancy|presence)$/.test(c)) return "bewegung";
-            if (/^(smoke|gas|carbon_monoxide|moisture|safety|heat)$/.test(c)) return "melder";
+            if (/^(door|window|opening|garage_door)$/.test(c)) return "opening";
+            if (/^(motion|occupancy|presence)$/.test(c)) return "motion";
+            if (/^(smoke|gas|carbon_monoxide|moisture|safety|heat)$/.test(c)) return "detector";
             return "sensor";
         case "sensor":
-            if (c === "temperature") return "temperatur";
-            if (c === "humidity") return "feuchte";
+            if (c === "temperature") return "temperature";
+            if (c === "humidity") return "humidity";
             return "sensor";
-        default: return "sonstiges";
+        default: return "other";
     }
 }
 
@@ -103,38 +147,43 @@ function kindOf(domain, dc) {
 // Collection "homeassistant" (one record per family)
 // ---------------------------------------------------------------------------------------------
 function ensureSchema() {
-    if (findCol(COL)) return;
+    if (findCol(COL)) {
+        // fields of version 1.x (familie, einstellungen) still there: rename them (manifest "former", normally done by the installation)
+        const has = (n) => { try { return !!findCol(COL).fields.getByName(n); } catch (e) { return true; } };
+        if (!has("family")) { try { require(`${__hooks}/pinn-addons.js`).adoptFormerData("homeassistant"); } catch (err) { console.log("[HomeAssistant] Renaming the former fields failed: " + err.message); } }
+        return;
+    }
     try {
         $app.save(new Collection({
             type: "base",
             name: COL,
             fields: [
-                { name: "familie", type: "text", max: 40, required: true },
-                { name: "einstellungen", type: "text", max: 300000 },
+                { name: "family", type: "text", max: 40, required: true },
+                { name: "settings", type: "text", max: 300000 },
                 { name: "profile", type: "text", max: 100000 },
                 { name: "created", type: "autodate", onCreate: true, onUpdate: false },
                 { name: "updated", type: "autodate", onCreate: true, onUpdate: true },
             ],
-            indexes: ["CREATE UNIQUE INDEX `idx_homeassistant_familie` ON `" + COL + "` (`familie`)"],
+            indexes: ["CREATE UNIQUE INDEX `idx_homeassistant_family` ON `" + COL + "` (`family`)"],
             listRule: null, viewRule: null, createRule: null, updateRule: null, deleteRule: null,
         }));
-        console.log("[HomeAssistant] Sammlung \"" + COL + "\" angelegt.");
+        console.log("[HomeAssistant] Collection \"" + COL + "\" created.");
     } catch (err) {
-        console.log("[HomeAssistant] Konnte Sammlung nicht anlegen: " + err.message);
+        console.log("[HomeAssistant] Could not create the collection: " + err.message);
     }
 }
 function loadRec(familyId) {
     if (!familyId || !findCol(COL)) return null;
-    try { return $app.findFirstRecordByFilter(COL, "familie = {:f}", { f: String(familyId) }); } catch (e) { return null; }
+    try { return $app.findFirstRecordByFilter(COL, "family = {:f}", { f: String(familyId) }); } catch (e) { return null; }
 }
 function loadOrCreateRec(familyId) {
-    if (!familyId) throw new Error("Keine Familie.");
+    if (!familyId) throw fail("no_family", "No family.");
     ensureSchema();
     let rec = loadRec(familyId);
     if (!rec) {
         rec = new Record(findCol(COL));
-        rec.set("familie", String(familyId));
-        rec.set("einstellungen", "{}");
+        rec.set("family", String(familyId));
+        rec.set("settings", "{}");
         rec.set("profile", "{}");
     }
     return rec;
@@ -142,10 +191,10 @@ function loadOrCreateRec(familyId) {
 
 // Settings as stored (always complete and clean)
 function cleanSettings(raw) {
-    const src = raw && typeof raw === "object" ? raw : {};
-    const out = { v: 1, raeume: [], szenen: uniqEntities(src.szenen, MAX_SCENES) };
+    const src = raw && typeof raw === "object" ? toNew(raw) : {};
+    const out = { v: 1, rooms: [], scenes: uniqEntities(src.scenes, MAX_SCENES) };
     const seenRooms = {};
-    (Array.isArray(src.raeume) ? src.raeume : []).slice(0, MAX_ROOMS).forEach(r => {
+    (Array.isArray(src.rooms) ? src.rooms : []).slice(0, MAX_ROOMS).forEach(r => {
         if (!r || typeof r !== "object") return;
         let id = String(r.id || "");
         if (!ID_RE.test(id) || seenRooms[id]) id = newId();
@@ -154,31 +203,31 @@ function cleanSettings(raw) {
             id: id,
             name: cleanText(r.name, 40),
             icon: cleanIcon(r.icon),
-            kinder: r.kinder === true,
-            gaeste: r.gaeste === true,
-            szenen: uniqEntities(r.szenen, MAX_SCENES),
-            gruppen: [],
+            kids: r.kids === true,
+            guests: r.guests === true,
+            scenes: uniqEntities(r.scenes, MAX_SCENES),
+            groups: [],
         };
         const seenGroups = {};
-        (Array.isArray(r.gruppen) ? r.gruppen : []).slice(0, MAX_GROUPS).forEach(g => {
+        (Array.isArray(r.groups) ? r.groups : []).slice(0, MAX_GROUPS).forEach(g => {
             if (!g || typeof g !== "object") return;
             let gid = String(g.id || "");
             if (!ID_RE.test(gid) || seenGroups[gid]) gid = newId();
             seenGroups[gid] = true;
-            room.gruppen.push({
+            room.groups.push({
                 id: gid,
                 name: cleanText(g.name, 40),
                 icon: cleanIcon(g.icon),
-                art: KINDS.indexOf(g.art) >= 0 ? g.art : "sonstiges",
-                geraete: uniqEntities(g.geraete, MAX_DEVICES),
+                kind: KINDS.indexOf(g.kind) >= 0 ? g.kind : "other",
+                devices: uniqEntities(g.devices, MAX_DEVICES),
             });
         });
-        out.raeume.push(room);
+        out.rooms.push(room);
     });
     return out;
 }
 function readSettings(rec) {
-    return cleanSettings(parseObj(rec ? rec.getString("einstellungen") : "{}"));
+    return cleanSettings(parseObj(rec ? rec.getString("settings") : "{}"));
 }
 function readProfiles(rec) {
     return parseObj(rec ? rec.getString("profile") : "{}");
@@ -188,15 +237,15 @@ function readProfiles(rec) {
 // Who asks: adult, guest or child
 // ---------------------------------------------------------------------------------------------
 function whoOf(e) {
-    const lib = require(`${__hooks}/pinn-benutzer.js`);
+    const lib = require(`${__hooks}/pinn-users.js`);
     const user = e.auth;
     const out = { familyId: lib.familyOf(e), profileId: user ? String(user.id) : "", guest: lib.isGuest(e), child: false, admin: lib.isAdmin(e) };
     if (!out.guest && !out.admin && user) {
         try {
-            const mid = user.getString("mitglied");
+            const mid = user.getString("member");
             if (mid) {
                 const dash = require(`${__hooks}/pinn-dashboard.js`);
-                const m = dash.membersOf(user.getString("familie")).find(x => x && x.id === mid);
+                const m = dash.membersOf(user.getString("family")).find(x => x && x.id === mid);
                 if (m) out.child = !!(m.childLock || dash.memberKidsOnly(m) || require(`${__hooks}/pinn-push.js`).isChildMember(m));
             }
         } catch (err) { /* treat as adult */ }
@@ -206,17 +255,17 @@ function whoOf(e) {
 }
 function roomVisible(room, who) {
     if (!who.restricted) return true;
-    return who.guest ? room.gaeste === true : room.kinder === true;
+    return who.guest ? room.guests === true : room.kids === true;
 }
 // Entities the asking profile may see and switch: devices of its rooms, scenes of its rooms, the global scenes (adults)
 function allowedEntities(settings, who) {
     const set = {};
-    settings.raeume.forEach(r => {
+    settings.rooms.forEach(r => {
         if (!roomVisible(r, who)) return;
-        r.szenen.forEach(x => { set[x] = true; });
-        r.gruppen.forEach(g => g.geraete.forEach(x => { set[x] = true; }));
+        r.scenes.forEach(x => { set[x] = true; });
+        r.groups.forEach(g => g.devices.forEach(x => { set[x] = true; }));
     });
-    if (!who.restricted) settings.szenen.forEach(x => { set[x] = true; });
+    if (!who.restricted) settings.scenes.forEach(x => { set[x] = true; });
     return set;
 }
 
@@ -251,28 +300,28 @@ function shortState(s) {
     const domain = id.split(".")[0];
     const out = { s: String(s.state || ""), n: String(a.friendly_name || id), d: domain, k: kindOf(domain, a.device_class), a: {} };
     ATTRS.forEach(k => { if (a[k] !== undefined && a[k] !== null && typeof a[k] !== "object") out.a[k] = a[k]; });
-    if (SCENE_DOMAINS.indexOf(domain) >= 0) out.k = "szene";
+    if (SCENE_DOMAINS.indexOf(domain) >= 0) out.k = "scene";
     return out;
 }
 
-// GET daten: settings (only the visible rooms), own favourites and last used, rights
-function daten(e) {
+// GET data: settings (only the visible rooms), own favourites and last used, rights
+function data(e) {
     const who = whoOf(e);
     const rec = loadRec(who.familyId);
     const settings = readSettings(rec);
     const mine = readProfiles(rec)[who.profileId] || {};
-    const raeume = settings.raeume.filter(r => roomVisible(r, who));
+    const rooms = settings.rooms.filter(r => roomVisible(r, who));
     return {
-        verbunden: haConnected(who.familyId),
-        einstellungen: { v: 1, raeume: raeume, szenen: who.restricted ? [] : settings.szenen },
-        mein: { fav: mine.fav && typeof mine.fav === "object" ? mine.fav : {}, last: mine.last && typeof mine.last === "object" ? mine.last : {} },
-        darf: { bearbeiten: !who.restricted, aufsperren: !who.restricted },
-        eingeschraenkt: who.restricted,
+        connected: haConnected(who.familyId),
+        settings: { v: 1, rooms: rooms, scenes: who.restricted ? [] : settings.scenes },
+        mine: { fav: mine.fav && typeof mine.fav === "object" ? mine.fav : {}, last: mine.last && typeof mine.last === "object" ? mine.last : {} },
+        may: { edit: !who.restricted, unlock: !who.restricted },
+        restricted: who.restricted,
     };
 }
 
-// GET zustaende: states of all devices the profile may see
-function zustaende(e, fresh) {
+// GET states: states of all devices the profile may see
+function states(e, fresh) {
     const who = whoOf(e);
     const settings = readSettings(loadRec(who.familyId));
     const allowed = allowedEntities(settings, who);
@@ -281,14 +330,14 @@ function zustaende(e, fresh) {
         const id = String(s && s.entity_id || "");
         if (allowed[id]) map[id] = shortState(s);
     });
-    Object.keys(allowed).forEach(id => { if (!map[id]) map[id] = { s: "missing", n: id, d: id.split(".")[0], k: "sonstiges", a: {} }; });
-    return { zeit: new Date().toISOString(), e: map };
+    Object.keys(allowed).forEach(id => { if (!map[id]) map[id] = { s: "missing", n: id, d: id.split(".")[0], k: "other", a: {} }; });
+    return { time: new Date().toISOString(), e: map };
 }
 
-// GET entitaeten (adults, editor): every device and scene of Home Assistant with its kind and area
-function entitaeten(e) {
+// GET entities (adults, editor): every device and scene of Home Assistant with its kind and area
+function entities(e) {
     const who = whoOf(e);
-    if (who.restricted) throw new Error("Nicht erlaubt.");
+    if (who.restricted) throw fail("not_allowed", "Not allowed.");
     const S = smart();
     const ha = S.haOf(who.familyId);
     const areaOf = {};
@@ -300,10 +349,10 @@ function entitaeten(e) {
         const domain = id.split(".")[0];
         if (DEVICE_DOMAINS.indexOf(domain) < 0 && SCENE_DOMAINS.indexOf(domain) < 0) return;
         const x = shortState(s);
-        out.push({ id: id, name: x.n, k: x.k, s: x.s, bereich: areaOf[id] || "" });
+        out.push({ id: id, name: x.n, k: x.k, s: x.s, area: areaOf[id] || "" });
     });
     out.sort((a, b) => a.name.localeCompare(b.name));
-    return { entitaeten: out.slice(0, 3000), bereiche: areas.map(a => a.name) };
+    return { entities: out.slice(0, 3000), areas: areas.map(a => a.name) };
 }
 
 // Symbol of a room from its name (rooms taken over from Home Assistant), in the languages of pinn.
@@ -344,20 +393,20 @@ function areasOf(ha) {
 // ---------------------------------------------------------------------------------------------
 // Saving (adults)
 // ---------------------------------------------------------------------------------------------
-function speichern(e, body) {
+function save(e, body) {
     const who = whoOf(e);
-    if (who.restricted) throw new Error("Nicht erlaubt.");
+    if (who.restricted) throw fail("not_allowed", "Not allowed.");
     const rec = loadOrCreateRec(who.familyId);
-    const settings = cleanSettings(body && body.einstellungen);
-    rec.set("einstellungen", JSON.stringify(settings));
+    const settings = cleanSettings(body && body.settings);
+    rec.set("settings", JSON.stringify(settings));
     $app.save(rec);
-    return daten(e);
+    return data(e);
 }
 
 // Rooms from the areas of Home Assistant: one room per area, one group per kind (adults)
-function bereicheUebernehmen(e) {
+function importAreas(e) {
     const who = whoOf(e);
-    if (who.restricted) throw new Error("Nicht erlaubt.");
+    if (who.restricted) throw fail("not_allowed", "Not allowed.");
     const S = smart();
     const ha = S.haOf(who.familyId);
     const areas = areasOf(ha);
@@ -371,46 +420,46 @@ function bereicheUebernehmen(e) {
     const rec = loadOrCreateRec(who.familyId);
     const settings = readSettings(rec);
     const have = {};
-    settings.raeume.forEach(r => { have[r.name.toLowerCase()] = true; });
+    settings.rooms.forEach(r => { have[r.name.toLowerCase()] = true; });
     let added = 0;
     areas.forEach(a => {
-        if (have[a.name.toLowerCase()] || settings.raeume.length >= MAX_ROOMS) return;
-        const room = { id: newId(), name: a.name, icon: guessRoomIcon(a.name), kinder: false, gaeste: false, szenen: [], gruppen: [] };
+        if (have[a.name.toLowerCase()] || settings.rooms.length >= MAX_ROOMS) return;
+        const room = { id: newId(), name: a.name, icon: guessRoomIcon(a.name), kids: false, guests: false, scenes: [], groups: [] };
         const byKind = {};
         a.e.forEach(id => {
             const k = kinds[id];
             if (!k) return;
-            if (k === "szene") { if (room.szenen.length < MAX_SCENES && /^(scene|script)\./.test(id)) room.szenen.push(id); return; }
-            if (k === "sensor" || k === "sonstiges") return;   // too many technical entities - the user adds them by hand
+            if (k === "scene") { if (room.scenes.length < MAX_SCENES && /^(scene|script)\./.test(id)) room.scenes.push(id); return; }
+            if (k === "sensor" || k === "other") return;   // too many technical entities - the user adds them by hand
             (byKind[k] = byKind[k] || []).push(id);
         });
         KINDS.forEach(k => {
-            if (byKind[k] && room.gruppen.length < MAX_GROUPS) room.gruppen.push({ id: newId(), name: "", icon: "", art: k, geraete: byKind[k].slice(0, MAX_DEVICES) });
+            if (byKind[k] && room.groups.length < MAX_GROUPS) room.groups.push({ id: newId(), name: "", icon: "", kind: k, devices: byKind[k].slice(0, MAX_DEVICES) });
         });
-        if (!room.gruppen.length && !room.szenen.length) return;
-        settings.raeume.push(room);
+        if (!room.groups.length && !room.scenes.length) return;
+        settings.rooms.push(room);
         added++;
     });
-    rec.set("einstellungen", JSON.stringify(cleanSettings(settings)));
+    rec.set("settings", JSON.stringify(cleanSettings(settings)));
     $app.save(rec);
-    const out = daten(e);
-    out.neu = added;
-    out.bereiche = areas.length;
+    const out = data(e);
+    out.added = added;
+    out.areas = areas.length;
     return out;
 }
 
 // Favourites of the asking profile for one room (at most 3)
-function favoriten(e, body) {
+function favorites(e, body) {
     const who = whoOf(e);
-    const roomId = String(body && body.raum || "");
-    if (!ID_RE.test(roomId)) throw new Error("Raum fehlt.");
+    const roomId = String(body && body.room || "");
+    if (!ID_RE.test(roomId)) throw fail("no_room", "The room is missing.");
     const rec = loadOrCreateRec(who.familyId);
     const settings = readSettings(rec);
-    const room = settings.raeume.find(r => r.id === roomId);
-    if (!room || !roomVisible(room, who)) throw new Error("Raum nicht gefunden.");
+    const room = settings.rooms.find(r => r.id === roomId);
+    if (!room || !roomVisible(room, who)) throw fail("no_room", "Room not found.");
     const inRoom = {};
-    room.gruppen.forEach(g => g.geraete.forEach(x => { inRoom[x] = true; }));
-    const list = uniqEntities(body.geraete, MAX_FAV).filter(x => inRoom[x]);
+    room.groups.forEach(g => g.devices.forEach(x => { inRoom[x] = true; }));
+    const list = uniqEntities(body.devices, MAX_FAV).filter(x => inRoom[x]);
     const prof = readProfiles(rec);
     const mine = prof[who.profileId] || {};
     mine.fav = mine.fav && typeof mine.fav === "object" ? mine.fav : {};
@@ -426,31 +475,31 @@ function favoriten(e, body) {
 // ---------------------------------------------------------------------------------------------
 // One action for a list of entities: groups the entities by domain and calls one service per domain
 const ON_OFF_DOMAINS = ["light", "switch", "input_boolean", "fan", "media_player", "climate", "humidifier", "siren"];
-function serviceFor(domain, aktion, wert) {
-    const v = Number(wert);
-    switch (aktion) {
-        case "an": return ON_OFF_DOMAINS.indexOf(domain) >= 0 ? { s: domain + ".turn_on" } : null;
-        case "aus": return ON_OFF_DOMAINS.indexOf(domain) >= 0 ? { s: domain + ".turn_off" } : null;
-        case "auf":
+function serviceFor(domain, action, value) {
+    const v = Number(value);
+    switch (action) {
+        case "on": return ON_OFF_DOMAINS.indexOf(domain) >= 0 ? { s: domain + ".turn_on" } : null;
+        case "off": return ON_OFF_DOMAINS.indexOf(domain) >= 0 ? { s: domain + ".turn_off" } : null;
+        case "open":
             if (domain === "cover") return { s: "cover.open_cover" };
             if (domain === "valve") return { s: "valve.open_valve" };
             return null;
-        case "zu":
+        case "close":
             if (domain === "cover") return { s: "cover.close_cover" };
             if (domain === "valve") return { s: "valve.close_valve" };
             return null;
-        case "stopp": return domain === "cover" ? { s: "cover.stop_cover" } : null;
+        case "stop": return domain === "cover" ? { s: "cover.stop_cover" } : null;
         case "position":
             return domain === "cover" && isFinite(v) ? { s: "cover.set_cover_position", d: { position: Math.max(0, Math.min(100, Math.round(v))) } } : null;
-        case "hell":
+        case "brightness":
             return domain === "light" && isFinite(v) ? { s: "light.turn_on", d: { brightness_pct: Math.max(1, Math.min(100, Math.round(v))) } } : null;
-        case "temperatur":
+        case "temperature":
             return domain === "climate" && isFinite(v) ? { s: "climate.set_temperature", d: { temperature: Math.round(v * 10) / 10 } } : null;
-        case "lautstaerke":
+        case "volume":
             return domain === "media_player" && isFinite(v) ? { s: "media_player.volume_set", d: { volume_level: Math.max(0, Math.min(1, Math.round(v) / 100)) } } : null;
         case "play": return domain === "media_player" ? { s: "media_player.media_play_pause" } : null;
-        case "zusperren": return domain === "lock" ? { s: "lock.lock" } : null;
-        case "aufsperren": return domain === "lock" ? { s: "lock.unlock" } : null;
+        case "lock": return domain === "lock" ? { s: "lock.lock" } : null;
+        case "unlock": return domain === "lock" ? { s: "lock.unlock" } : null;
         case "start":
             if (domain === "vacuum") return { s: "vacuum.start" };
             if (domain === "lawn_mower") return { s: "lawn_mower.start_mowing" };
@@ -463,49 +512,49 @@ function serviceFor(domain, aktion, wert) {
             if (domain === "vacuum") return { s: "vacuum.pause" };
             if (domain === "lawn_mower") return { s: "lawn_mower.pause" };
             return null;
-        case "heim":
+        case "home":
             if (domain === "vacuum") return { s: "vacuum.return_to_base" };
             if (domain === "lawn_mower") return { s: "lawn_mower.dock" };
             return null;
         default: return null;
     }
 }
-const ACTIONS = ["an", "aus", "auf", "zu", "stopp", "position", "hell", "temperatur", "lautstaerke", "play", "zusperren", "aufsperren", "start", "pause", "heim"];
+const ACTIONS = ["on", "off", "open", "close", "stop", "position", "brightness", "temperature", "volume", "play", "lock", "unlock", "start", "pause", "home"];
 
-// POST schalten { geraete: [entity], aktion, wert?, raum? } -> { ok, e: { entity: state } }
-function schalten(e, body) {
+// POST switch { devices: [entity], action, value?, room? } -> { ok, errors }
+function switchDevices(e, body) {
     const who = whoOf(e);
-    const aktion = String(body && body.aktion || "");
-    if (ACTIONS.indexOf(aktion) < 0) throw new Error("Unbekannte Aktion.");
-    if (aktion === "aufsperren" && who.restricted) throw new Error("Nicht erlaubt.");
+    const action = String(body && body.action || "");
+    if (ACTIONS.indexOf(action) < 0) throw fail("unknown_action", "Unknown action.");
+    if (action === "unlock" && who.restricted) throw fail("not_allowed", "Not allowed.");
     const rec = loadRec(who.familyId);
     const settings = readSettings(rec);
     const allowed = allowedEntities(settings, who);
-    const list = uniqEntities(body.geraete, MAX_DEVICES).filter(x => allowed[x]);
-    if (!list.length) throw new Error("Kein Gerät gefunden.");
+    const list = uniqEntities(body.devices, MAX_DEVICES).filter(x => allowed[x]);
+    if (!list.length) throw fail("no_device", "No device found.");
     const S = smart();
     const ha = S.haOf(who.familyId);
     const byService = {};
     list.forEach(id => {
-        const svc = serviceFor(id.split(".")[0], aktion, body.wert);
+        const svc = serviceFor(id.split(".")[0], action, body.value);
         if (!svc) return;
         const key = svc.s + "|" + JSON.stringify(svc.d || {});
         (byService[key] = byService[key] || { s: svc.s, d: svc.d || {}, e: [] }).e.push(id);
     });
     const keys = Object.keys(byService);
-    if (!keys.length) throw new Error("Das kann dieses Gerät nicht.");
-    const fehler = [];
+    if (!keys.length) throw fail("not_supported", "This device cannot do that.");
+    const errors = [];
     keys.forEach(k => {
         const x = byService[k];
         const parts = x.s.split(".");
         try { S.haRequest(ha, "POST", "/api/services/" + parts[0] + "/" + parts[1], Object.assign({}, x.d, { entity_id: x.e })); }
-        catch (err) { fehler.push(err.message); }
+        catch (err) { errors.push(err.message); }
     });
-    if (fehler.length === keys.length) throw new Error(fehler[0]);
+    if (errors.length === keys.length) throw new Error(errors[0]);
     // last used devices of this profile in this room (for rooms without favourites)
-    if (list.length === 1 && ID_RE.test(String(body.raum || "")) && rec && aktion !== "start") {
+    if (list.length === 1 && ID_RE.test(String(body.room || "")) && rec && action !== "start") {
         try {
-            const roomId = String(body.raum);
+            const roomId = String(body.room);
             const prof = readProfiles(rec);
             const mine = prof[who.profileId] || {};
             mine.last = mine.last && typeof mine.last === "object" ? mine.last : {};
@@ -520,28 +569,28 @@ function schalten(e, body) {
         } catch (err) { /* only a convenience */ }
     }
     dropCache(who.familyId);
-    return { ok: true, fehler: fehler };
+    return { ok: true, errors: errors };
 }
 
-// GET kamera?entity=camera.x -> picture of the camera (through pinn., the token of Home Assistant stays on the server)
-function kamera(e, entity) {
+// GET camera?entity=camera.x -> picture of the camera (through pinn., the token of Home Assistant stays on the server)
+function camera(e, entity) {
     const who = whoOf(e);
     const id = String(entity || "");
-    if (!ENTITY_RE.test(id) || id.indexOf("camera.") !== 0) throw new Error("Keine Kamera.");
+    if (!ENTITY_RE.test(id) || id.indexOf("camera.") !== 0) throw fail("no_camera", "Not a camera.");
     const settings = readSettings(loadRec(who.familyId));
-    if (!allowedEntities(settings, who)[id]) throw new Error("Nicht erlaubt.");
+    if (!allowedEntities(settings, who)[id]) throw fail("not_allowed", "Not allowed.");
     const ha = smart().haOf(who.familyId);
     const token = String(ha.token || "").trim().replace(/^authorization\s*:\s*/i, "").replace(/^bearer\s+/i, "").replace(/^["']|["']$/g, "").replace(/\s+/g, "");
     let res;
     try {
         res = $http.send({ url: ha.url + "/api/camera_proxy/" + id, method: "GET", timeout: 10, headers: { "Authorization": "Bearer " + token } });
     } catch (err) {
-        throw new Error("Home Assistant nicht erreichbar.");
+        throw fail("unreachable", srvMsg("srv.haUnreachable", { url: ha.url }));
     }
-    if (res.statusCode !== 200) throw new Error("Kein Bild (Status " + res.statusCode + ").");
+    if (res.statusCode !== 200) throw fail("no_picture", "No picture (status " + res.statusCode + ").");
     let bytes = null;
     try { bytes = res.body; } catch (err) { bytes = null; }
-    if (!bytes || typeof bytes === "string") throw new Error("Kein Bild.");
+    if (!bytes || typeof bytes === "string") throw fail("no_picture", "No picture.");
     let type = "image/jpeg";
     try {
         const h = res.headers || {};
@@ -553,6 +602,6 @@ function kamera(e, entity) {
 }
 
 module.exports = {
-    COL, KINDS, ensureSchema, kindOf, guessRoomIcon, cleanSettings, whoOf, daten, zustaende, entitaeten, speichern, bereicheUebernehmen,
-    favoriten, schalten, kamera,
+    COL, KINDS, ensureSchema, kindOf, guessRoomIcon, cleanSettings, whoOf, data, states, entities, save, importAreas,
+    favorites, switchDevices, camera, toNew, toFormer,
 };

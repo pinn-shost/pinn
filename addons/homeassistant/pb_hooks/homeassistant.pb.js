@@ -1,20 +1,24 @@
 // pb_hooks/homeassistant.pb.js
 // Add-on "homeassistant" (since add-on 1.0.0 / pinn. 1.191.0): dashboard for Home Assistant - rooms, groups, favourites.
-// The logic lives in pinn-homeassistant.js; the access to Home Assistant itself (address + token) stays in pinn. (pinn-smarthome.js).
+// The logic lives in pinn-homeassistant.js, one handler per route in pinn-homeassistant-routes.js; the access to Home Assistant itself
+// (address + token) stays in pinn. (pinn-smarthome.js).
 //
 // On startup (own onBootstrap, also while switched off): creates the locked collection "homeassistant".
-// Switched off (Settings → Add-ons): every route answers 403 { aus: true }.
+// Switched off (Settings → Add-ons): every route answers 403 { error, code: "off", off: true }.
 //
 // Signed in (guests and children see only the rooms released for them):
-//   GET  /api/pinn/homeassistant/daten         -> { verbunden, einstellungen, mein: { fav, last }, darf, eingeschraenkt }
-//   GET  /api/pinn/homeassistant/zustaende     -> { zeit, e: { entity: { s, n, d, k, a } } }   (?frisch=1 skips the short cache)
-//   POST /api/pinn/homeassistant/schalten      { geraete: [entity], aktion, wert?, raum? } -> { ok, fehler }
-//   POST /api/pinn/homeassistant/favoriten     { raum, geraete: [entity] } -> { fav }
-//   GET  /api/pinn/homeassistant/kamera        ?entity=camera.… -> picture
+//   GET  /api/pinn/homeassistant/data          -> { connected, settings, mine: { fav, last }, may, restricted }
+//   GET  /api/pinn/homeassistant/states        -> { time, e: { entity: { s, n, d, k, a } } }   (?fresh=1 skips the short cache)
+//   POST /api/pinn/homeassistant/switch        { devices: [entity], action, value?, room? } -> { ok, errors }
+//   POST /api/pinn/homeassistant/favorites     { room, devices: [entity] } -> { fav }
+//   GET  /api/pinn/homeassistant/camera        ?entity=camera.… -> picture
 // Signed in, adults only (no guests, no children):
-//   GET  /api/pinn/homeassistant/entitaeten    -> { entitaeten: [{ id, name, k, s, bereich }], bereiche }
-//   POST /api/pinn/homeassistant/speichern     { einstellungen } -> same as daten
-//   POST /api/pinn/homeassistant/bereiche      rooms from the areas of Home Assistant -> same as daten + { neu, bereiche }
+//   GET  /api/pinn/homeassistant/entities      -> { entities: [{ id, name, k, s, area }], areas }
+//   POST /api/pinn/homeassistant/save          { settings } -> same as data
+//   POST /api/pinn/homeassistant/areas         rooms from the areas of Home Assistant -> same as data + { added, areas }
+// Refused: { error, code } with code = off, not_allowed, no_room, no_device, unknown_action, not_supported, no_camera, no_picture …
+// The addresses of version 1.x (the second address of each pair below) still work for app
+// windows with the former script in the cache: they take the former keys and answer in the former form.
 
 onBootstrap((e) => {
     e.next();
@@ -22,84 +26,19 @@ onBootstrap((e) => {
     try { require(`${__hooks}/pinn-homeassistant.js`).ensureSchema(); } catch (err) { console.log("[HomeAssistant] Set-up failed: " + err.message); }
 });
 
-routerAdd("GET", "/api/pinn/homeassistant/daten", (e) => {
-    e.response.header().set("Cache-Control", "no-store");
-    if (!require(`${__hooks}/pinn-erweiterungen.js`).isOn("homeassistant")) return e.json(403, { error: "Das Add-on „Home Assistant“ ist ausgeschaltet.", aus: true });
-    try {
-        return e.json(200, require(`${__hooks}/pinn-homeassistant.js`).daten(e));
-    } catch (err) {
-        return e.json(400, { error: err.message });
-    }
-}, $apis.requireAuth("benutzer"));
-
-routerAdd("GET", "/api/pinn/homeassistant/zustaende", (e) => {
-    e.response.header().set("Cache-Control", "no-store");
-    if (!require(`${__hooks}/pinn-erweiterungen.js`).isOn("homeassistant")) return e.json(403, { error: "Das Add-on „Home Assistant“ ist ausgeschaltet.", aus: true });
-    try {
-        const fresh = e.request.url.query().get("frisch") === "1";
-        return e.json(200, require(`${__hooks}/pinn-homeassistant.js`).zustaende(e, fresh));
-    } catch (err) {
-        return e.json(502, { error: err.message });
-    }
-}, $apis.requireAuth("benutzer"));
-
-routerAdd("POST", "/api/pinn/homeassistant/schalten", (e) => {
-    e.response.header().set("Cache-Control", "no-store");
-    if (!require(`${__hooks}/pinn-erweiterungen.js`).isOn("homeassistant")) return e.json(403, { error: "Das Add-on „Home Assistant“ ist ausgeschaltet.", aus: true });
-    try {
-        return e.json(200, require(`${__hooks}/pinn-homeassistant.js`).schalten(e, e.requestInfo().body || {}));
-    } catch (err) {
-        return e.json(400, { error: err.message });
-    }
-}, $apis.requireAuth("benutzer"));
-
-routerAdd("POST", "/api/pinn/homeassistant/favoriten", (e) => {
-    e.response.header().set("Cache-Control", "no-store");
-    if (!require(`${__hooks}/pinn-erweiterungen.js`).isOn("homeassistant")) return e.json(403, { error: "Das Add-on „Home Assistant“ ist ausgeschaltet.", aus: true });
-    try {
-        return e.json(200, require(`${__hooks}/pinn-homeassistant.js`).favoriten(e, e.requestInfo().body || {}));
-    } catch (err) {
-        return e.json(400, { error: err.message });
-    }
-}, $apis.requireAuth("benutzer"));
-
-routerAdd("GET", "/api/pinn/homeassistant/kamera", (e) => {
-    e.response.header().set("Cache-Control", "no-store");
-    if (!require(`${__hooks}/pinn-erweiterungen.js`).isOn("homeassistant")) return e.json(403, { error: "Das Add-on „Home Assistant“ ist ausgeschaltet.", aus: true });
-    try {
-        const pic = require(`${__hooks}/pinn-homeassistant.js`).kamera(e, e.request.url.query().get("entity"));
-        return e.blob(200, pic.type, pic.bytes);
-    } catch (err) {
-        return e.json(400, { error: err.message });
-    }
-}, $apis.requireAuth("benutzer"));
-
-routerAdd("GET", "/api/pinn/homeassistant/entitaeten", (e) => {
-    e.response.header().set("Cache-Control", "no-store");
-    if (!require(`${__hooks}/pinn-erweiterungen.js`).isOn("homeassistant")) return e.json(403, { error: "Das Add-on „Home Assistant“ ist ausgeschaltet.", aus: true });
-    try {
-        return e.json(200, require(`${__hooks}/pinn-homeassistant.js`).entitaeten(e));
-    } catch (err) {
-        return e.json(400, { error: err.message });
-    }
-}, $apis.requireAuth("benutzer"));
-
-routerAdd("POST", "/api/pinn/homeassistant/speichern", (e) => {
-    e.response.header().set("Cache-Control", "no-store");
-    if (!require(`${__hooks}/pinn-erweiterungen.js`).isOn("homeassistant")) return e.json(403, { error: "Das Add-on „Home Assistant“ ist ausgeschaltet.", aus: true });
-    try {
-        return e.json(200, require(`${__hooks}/pinn-homeassistant.js`).speichern(e, e.requestInfo().body || {}));
-    } catch (err) {
-        return e.json(400, { error: err.message });
-    }
-}, $apis.requireAuth("benutzer"));
-
-routerAdd("POST", "/api/pinn/homeassistant/bereiche", (e) => {
-    e.response.header().set("Cache-Control", "no-store");
-    if (!require(`${__hooks}/pinn-erweiterungen.js`).isOn("homeassistant")) return e.json(403, { error: "Das Add-on „Home Assistant“ ist ausgeschaltet.", aus: true });
-    try {
-        return e.json(200, require(`${__hooks}/pinn-homeassistant.js`).bereicheUebernehmen(e));
-    } catch (err) {
-        return e.json(400, { error: err.message });
-    }
-}, $apis.requireAuth("benutzer"));
+routerAdd("GET", "/api/pinn/homeassistant/data", (e) => require(`${__hooks}/pinn-homeassistant-routes.js`).handle(e, "data", false), $apis.requireAuth("profiles"));
+routerAdd("GET", "/api/pinn/homeassistant/daten", (e) => require(`${__hooks}/pinn-homeassistant-routes.js`).handle(e, "data", true), $apis.requireAuth("profiles"));
+routerAdd("GET", "/api/pinn/homeassistant/states", (e) => require(`${__hooks}/pinn-homeassistant-routes.js`).handle(e, "states", false), $apis.requireAuth("profiles"));
+routerAdd("GET", "/api/pinn/homeassistant/zustaende", (e) => require(`${__hooks}/pinn-homeassistant-routes.js`).handle(e, "states", true), $apis.requireAuth("profiles"));
+routerAdd("POST", "/api/pinn/homeassistant/switch", (e) => require(`${__hooks}/pinn-homeassistant-routes.js`).handle(e, "switch", false), $apis.requireAuth("profiles"));
+routerAdd("POST", "/api/pinn/homeassistant/schalten", (e) => require(`${__hooks}/pinn-homeassistant-routes.js`).handle(e, "switch", true), $apis.requireAuth("profiles"));
+routerAdd("POST", "/api/pinn/homeassistant/favorites", (e) => require(`${__hooks}/pinn-homeassistant-routes.js`).handle(e, "favorites", false), $apis.requireAuth("profiles"));
+routerAdd("POST", "/api/pinn/homeassistant/favoriten", (e) => require(`${__hooks}/pinn-homeassistant-routes.js`).handle(e, "favorites", true), $apis.requireAuth("profiles"));
+routerAdd("GET", "/api/pinn/homeassistant/camera", (e) => require(`${__hooks}/pinn-homeassistant-routes.js`).handle(e, "camera", false), $apis.requireAuth("profiles"));
+routerAdd("GET", "/api/pinn/homeassistant/kamera", (e) => require(`${__hooks}/pinn-homeassistant-routes.js`).handle(e, "camera", true), $apis.requireAuth("profiles"));
+routerAdd("GET", "/api/pinn/homeassistant/entities", (e) => require(`${__hooks}/pinn-homeassistant-routes.js`).handle(e, "entities", false), $apis.requireAuth("profiles"));
+routerAdd("GET", "/api/pinn/homeassistant/entitaeten", (e) => require(`${__hooks}/pinn-homeassistant-routes.js`).handle(e, "entities", true), $apis.requireAuth("profiles"));
+routerAdd("POST", "/api/pinn/homeassistant/save", (e) => require(`${__hooks}/pinn-homeassistant-routes.js`).handle(e, "save", false), $apis.requireAuth("profiles"));
+routerAdd("POST", "/api/pinn/homeassistant/speichern", (e) => require(`${__hooks}/pinn-homeassistant-routes.js`).handle(e, "save", true), $apis.requireAuth("profiles"));
+routerAdd("POST", "/api/pinn/homeassistant/areas", (e) => require(`${__hooks}/pinn-homeassistant-routes.js`).handle(e, "areas", false), $apis.requireAuth("profiles"));
+routerAdd("POST", "/api/pinn/homeassistant/bereiche", (e) => require(`${__hooks}/pinn-homeassistant-routes.js`).handle(e, "areas", true), $apis.requireAuth("profiles"));

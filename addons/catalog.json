@@ -160,58 +160,6 @@
       "sha256": "3d40c3135ce33b45e6dcdbfc53a056321106f2502556dfdc177bcfd3290a5083"
     },
     {
-      "id": "fahrzeuge",
-      "version": "1.0.1",
-      "tag": "addon-fahrzeuge-1.0.1",
-      "minCore": "1.174.0",
-      "icon": "🚗",
-      "name": {
-        "de": "Fahrzeuge",
-        "en": "Vehicles",
-        "fr": "Véhicules",
-        "es": "Vehículos",
-        "it": "Veicoli",
-        "pt": "Veículos",
-        "zh": "车辆",
-        "ja": "乗り物",
-        "ko": "탈것",
-        "ru": "Транспорт",
-        "nl": "Voertuigen",
-        "tr": "Araçlar",
-        "pl": "Pojazdy",
-        "uk": "Транспорт",
-        "cs": "Vozidla",
-        "sv": "Fordon",
-        "da": "Køretøjer",
-        "nb": "Kjøretøy",
-        "fi": "Ajoneuvot",
-        "hu": "Járművek"
-      },
-      "text": {
-        "de": "Autos, Motorräder, Wohnmobile, Anhänger und Fahrräder: Tanken und Laden, Werkstatt, Reifen, HU und Inspektion, Kosten-Bilanz, Rechner und automatische Aufgaben.",
-        "en": "Cars, motorcycles, motorhomes, trailers and bikes: refuelling and charging, workshop, tyres, inspections, cost balance, calculators and automatic tasks.",
-        "fr": "Voitures, motos, camping-cars, remorques et vélos : carburant et recharge, garage, pneus, contrôle technique et entretien, bilan des coûts, calculateurs et tâches automatiques.",
-        "es": "Coches, motos, autocaravanas, remolques y bicicletas: repostaje y carga, taller, neumáticos, ITV y revisiones, balance de costes, calculadoras y tareas automáticas.",
-        "it": "Auto, moto, camper, rimorchi e bici: rifornimento e ricarica, officina, pneumatici, revisione e tagliandi, bilancio dei costi, calcolatori e attività automatiche.",
-        "pt": "Carros, motos, autocaravanas, reboques e bicicletas: abastecimento e carregamento, oficina, pneus, inspeções, balanço de custos, calculadoras e tarefas automáticas.",
-        "zh": "汽车、摩托车、房车、拖车和自行车：加油与充电、维修、轮胎、年检与保养、费用统计、计算器和自动任务。",
-        "ja": "車、バイク、キャンピングカー、トレーラー、自転車：給油と充電、整備、タイヤ、車検と点検、費用の収支、計算ツール、自動タスク。",
-        "ko": "자동차, 오토바이, 캠핑카, 트레일러, 자전거: 주유와 충전, 정비, 타이어, 검사와 점검, 비용 결산, 계산기, 자동 할 일.",
-        "ru": "Автомобили, мотоциклы, автодома, прицепы и велосипеды: заправка и зарядка, ремонт, шины, техосмотр и ТО, баланс расходов, калькуляторы и автоматические задачи.",
-        "nl": "Auto’s, motoren, campers, aanhangers en fietsen: tanken en laden, garage, banden, APK en onderhoud, kostenbalans, rekenhulpen en automatische taken.",
-        "tr": "Otomobil, motosiklet, karavan, römork ve bisiklet: yakıt ve şarj, servis, lastikler, muayene ve bakım, maliyet bilançosu, hesaplayıcılar ve otomatik görevler.",
-        "pl": "Samochody, motocykle, kampery, przyczepy i rowery: tankowanie i ładowanie, warsztat, opony, przeglądy, bilans kosztów, kalkulatory i automatyczne zadania.",
-        "uk": "Автомобілі, мотоцикли, автобудинки, причепи та велосипеди: заправка й зарядка, ремонт, шини, техогляд і ТО, баланс витрат, калькулятори та автоматичні завдання.",
-        "cs": "Auta, motorky, obytné vozy, přívěsy a kola: tankování a nabíjení, servis, pneumatiky, STK a prohlídky, bilance nákladů, kalkulačky a automatické úkoly.",
-        "sv": "Bilar, motorcyklar, husbilar, släp och cyklar: tankning och laddning, verkstad, däck, besiktning och service, kostnadsbalans, kalkylatorer och automatiska uppgifter.",
-        "da": "Biler, motorcykler, autocampere, trailere og cykler: tankning og opladning, værksted, dæk, syn og service, omkostningsbalance, beregnere og automatiske opgaver.",
-        "nb": "Biler, motorsykler, bobiler, tilhengere og sykler: tanking og lading, verksted, dekk, EU-kontroll og service, kostnadsbalanse, kalkulatorer og automatiske oppgaver.",
-        "fi": "Autot, moottoripyörät, matkailuautot, perävaunut ja polkupyörät: tankkaus ja lataus, korjaamo, renkaat, katsastus ja huolto, kulutase, laskurit ja automaattiset tehtävät.",
-        "hu": "Autók, motorok, lakóautók, utánfutók és kerékpárok: tankolás és töltés, szerviz, gumik, műszaki vizsga és karbantartás, költségmérleg, kalkulátorok és automatikus feladatok."
-      },
-      "sha256": "05b57716951e62c679395b00df434922a59b01bd4e5ebd8008030ecdfe8b6cae"
-    },
-    {
       "id": "haustiere",
       "version": "1.0.1",
       "tag": "addon-haustiere-1.0.1",
@@ -318,9 +266,9 @@
     },
     {
       "id": "homeassistant",
-      "version": "1.0.0",
-      "tag": "addon-homeassistant-1.0.0",
-      "minCore": "1.191.0",
+      "version": "2.0.0",
+      "tag": "addon-homeassistant-2.0.0",
+      "minCore": "2.0.3",
       "icon": "💡",
       "name": {
         "de": "Home Assistant",
@@ -366,7 +314,7 @@
         "fi": "Kotisi Home Assistantista pinn.-tyyliin: huoneet, joissa kussakin 3 suosikkia, ryhmät ryhmäkytkimellä (esim. kaikki olohuoneen valot), suodatus laitetyypin mukaan, tilanteet isoina painikkeina, kamerat, rullaverhot, lukot ja anturit. Pitkä painallus siirtää huoneita ja ryhmiä; lapset ja vieraat näkevät vain avatut huoneet. Vaatii älykotiyhteyden Home Assistantiin.",
         "hu": "Otthonod a Home Assistantból pinn.-stílusban: helyiségek egyenként 3 kedvenccel, csoportok csoportkapcsolóval (pl. a nappali összes lámpája), szűrés eszközfajta szerint, jelenetek nagy gombokként, kamerák, redőnyök, zárak és érzékelők. Hosszú nyomással áthelyezheted a helyiségeket és csoportokat; a gyerekek és vendégek csak az engedélyezett helyiségeket látják. Kell hozzá a Home Assistant okosotthon-kapcsolata."
       },
-      "sha256": "31f2a410b19c3969deeb9cf17117ae6d58b29385882c8a9accca4bb4283dfbad"
+      "sha256": "920544d1a99c6dd1106e2b54e26773e8068a48af36e53aa487c8031b7b5b4433"
     },
     {
       "id": "kids",
@@ -475,10 +423,10 @@
       "former": "ausleihe"
     },
     {
-      "id": "ortung",
-      "version": "1.0.1",
-      "tag": "addon-ortung-1.0.1",
-      "minCore": "1.175.0",
+      "id": "location",
+      "version": "2.0.0",
+      "tag": "addon-location-2.0.0",
+      "minCore": "2.0.4",
       "icon": "📍",
       "name": {
         "de": "Ortung",
@@ -524,7 +472,8 @@
         "fi": "Perhekartta reaaliaikaisilla sijainneilla, paikat push-ilmoituksella saapuessa ja lähtiessä, ”Olen matkalla kotiin”, ”Missä olet?”, kaupat osoitteineen ja GPS-paikantimet – SOS jää pinn.iin.",
         "hu": "Családi térkép élő helyzettel, helyek push-értesítéssel érkezéskor és távozáskor, „Úton vagyok haza”, „Hol vagy?”, címmel ellátott boltok és GPS-nyomkövetők – az SOS a pinn.-ben marad."
       },
-      "sha256": "18b4834d455fc6cff2692e1bd7ee00f91c2cdd5206d443f5a85c7ddc5a309ffb"
+      "sha256": "140a68e7bd12e0ee770058cb4f813bdd1a5729ee183b9736bbfa0e9dfeb5d5be",
+      "former": "ortung"
     },
     {
       "id": "polls",
@@ -633,10 +582,10 @@
       "former": "rueckblick"
     },
     {
-      "id": "schule",
-      "version": "1.2.0",
-      "tag": "addon-schule-1.2.0",
-      "minCore": "1.173.0",
+      "id": "school",
+      "version": "2.0.0",
+      "tag": "addon-school-2.0.0",
+      "minCore": "2.0.4",
       "icon": "🎒",
       "name": {
         "de": "Schule & Kita",
@@ -682,7 +631,8 @@
         "fi": "Lukujärjestys, hoito- ja vientiajat, läksyt, tehtävälliset vanhempainkirjeet ja sulkupäivät jokaiselle lapselle – kalenterin, lasten sivun ja tekoälykuvan kera.",
         "hu": "Órarend, felügyeleti és hozási idők, házi feladatok, feladattal járó szülői levelek és zárvatartási napok minden gyereknek – naptárral, gyerekoldallal és MI-fotóval."
       },
-      "sha256": "0109cb61ed7f328afea0932a3821aec18a25bd56373fcc3f686c84bf24fe0f0e"
+      "sha256": "c1faa31790b95f7bbfff75c7892a34c2de5e359563cc97f0544b651ae3b80057",
+      "former": "schule"
     },
     {
       "id": "security",
@@ -789,6 +739,59 @@
       },
       "sha256": "51738978cf97b69ac8803280615c2c3955bae2335d4d5735db467e0f4d40a317",
       "former": "dienstplan"
+    },
+    {
+      "id": "vehicles",
+      "version": "2.0.0",
+      "tag": "addon-vehicles-2.0.0",
+      "minCore": "2.0.4",
+      "icon": "🚗",
+      "name": {
+        "de": "Fahrzeuge",
+        "en": "Vehicles",
+        "fr": "Véhicules",
+        "es": "Vehículos",
+        "it": "Veicoli",
+        "pt": "Veículos",
+        "zh": "车辆",
+        "ja": "乗り物",
+        "ko": "탈것",
+        "ru": "Транспорт",
+        "nl": "Voertuigen",
+        "tr": "Araçlar",
+        "pl": "Pojazdy",
+        "uk": "Транспорт",
+        "cs": "Vozidla",
+        "sv": "Fordon",
+        "da": "Køretøjer",
+        "nb": "Kjøretøy",
+        "fi": "Ajoneuvot",
+        "hu": "Járművek"
+      },
+      "text": {
+        "de": "Autos, Motorräder, Wohnmobile, Anhänger und Fahrräder: Tanken und Laden, Werkstatt, Reifen, HU und Inspektion, Kosten-Bilanz, Rechner und automatische Aufgaben.",
+        "en": "Cars, motorcycles, motorhomes, trailers and bikes: refuelling and charging, workshop, tyres, inspections, cost balance, calculators and automatic tasks.",
+        "fr": "Voitures, motos, camping-cars, remorques et vélos : carburant et recharge, garage, pneus, contrôle technique et entretien, bilan des coûts, calculateurs et tâches automatiques.",
+        "es": "Coches, motos, autocaravanas, remolques y bicicletas: repostaje y carga, taller, neumáticos, ITV y revisiones, balance de costes, calculadoras y tareas automáticas.",
+        "it": "Auto, moto, camper, rimorchi e bici: rifornimento e ricarica, officina, pneumatici, revisione e tagliandi, bilancio dei costi, calcolatori e attività automatiche.",
+        "pt": "Carros, motos, autocaravanas, reboques e bicicletas: abastecimento e carregamento, oficina, pneus, inspeções, balanço de custos, calculadoras e tarefas automáticas.",
+        "zh": "汽车、摩托车、房车、拖车和自行车：加油与充电、维修、轮胎、年检与保养、费用统计、计算器和自动任务。",
+        "ja": "車、バイク、キャンピングカー、トレーラー、自転車：給油と充電、整備、タイヤ、車検と点検、費用の収支、計算ツール、自動タスク。",
+        "ko": "자동차, 오토바이, 캠핑카, 트레일러, 자전거: 주유와 충전, 정비, 타이어, 검사와 점검, 비용 결산, 계산기, 자동 할 일.",
+        "ru": "Автомобили, мотоциклы, автодома, прицепы и велосипеды: заправка и зарядка, ремонт, шины, техосмотр и ТО, баланс расходов, калькуляторы и автоматические задачи.",
+        "nl": "Auto’s, motoren, campers, aanhangers en fietsen: tanken en laden, garage, banden, APK en onderhoud, kostenbalans, rekenhulpen en automatische taken.",
+        "tr": "Otomobil, motosiklet, karavan, römork ve bisiklet: yakıt ve şarj, servis, lastikler, muayene ve bakım, maliyet bilançosu, hesaplayıcılar ve otomatik görevler.",
+        "pl": "Samochody, motocykle, kampery, przyczepy i rowery: tankowanie i ładowanie, warsztat, opony, przeglądy, bilans kosztów, kalkulatory i automatyczne zadania.",
+        "uk": "Автомобілі, мотоцикли, автобудинки, причепи та велосипеди: заправка й зарядка, ремонт, шини, техогляд і ТО, баланс витрат, калькулятори та автоматичні завдання.",
+        "cs": "Auta, motorky, obytné vozy, přívěsy a kola: tankování a nabíjení, servis, pneumatiky, STK a prohlídky, bilance nákladů, kalkulačky a automatické úkoly.",
+        "sv": "Bilar, motorcyklar, husbilar, släp och cyklar: tankning och laddning, verkstad, däck, besiktning och service, kostnadsbalans, kalkylatorer och automatiska uppgifter.",
+        "da": "Biler, motorcykler, autocampere, trailere og cykler: tankning og opladning, værksted, dæk, syn og service, omkostningsbalance, beregnere og automatiske opgaver.",
+        "nb": "Biler, motorsykler, bobiler, tilhengere og sykler: tanking og lading, verksted, dekk, EU-kontroll og service, kostnadsbalanse, kalkulatorer og automatiske oppgaver.",
+        "fi": "Autot, moottoripyörät, matkailuautot, perävaunut ja polkupyörät: tankkaus ja lataus, korjaamo, renkaat, katsastus ja huolto, kulutase, laskurit ja automaattiset tehtävät.",
+        "hu": "Autók, motorok, lakóautók, utánfutók és kerékpárok: tankolás és töltés, szerviz, gumik, műszaki vizsga és karbantartás, költségmérleg, kalkulátorok és automatikus feladatok."
+      },
+      "sha256": "b2a62aee54fe55d273c5e030bde69546e3af51ed8a4f1daa54b7f2e3456f11a5",
+      "former": "fahrzeuge"
     },
     {
       "id": "voice",

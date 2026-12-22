@@ -17,9 +17,9 @@ The add-ons in this folder are real, working examples – read them side by side
 | [`chat`](chat/) | own page, menu badge, services for the core (`share.open`), server module the core asks |
 | [`review`](review/) | no page of its own – an extra page of the outlook (`outlook`) |
 | [`voice`](voice/) | a card in the settings, server routes |
-| [`schule`](schule/), [`haustiere`](haustiere/) | a tab inside a page of the core (`family.pane.<tab>`), shortcut with a quick window, crons |
-| [`fahrzeuge`](fahrzeuge/) | own page with a menu position (`before`), "continue where you left off", services the core asks (`vehicles.*`) |
-| [`ortung`](ortung/) | a tab of the family page plus parts of other core pages (family tile, profiles, bell), banners at the top, server module the core asks (`sosExtras`) |
+| [`school`](school/), [`haustiere`](haustiere/) | a tab inside a page of the core (`family.pane.<tab>`), shortcut with a quick window, crons |
+| [`vehicles`](vehicles/) | own page with a menu position (`before`), "continue where you left off", services the core asks (`vehicles.*`) |
+| [`location`](location/) | a tab of the family page plus parts of other core pages (family tile, profiles, bell), banners at the top, server module the core asks (`sosExtras`) |
 | [`lending`](lending/) | an own tab on the Lists page (`lists.tabs`), search, a cron with push reminders |
 | [`polls`](polls/) | a button inside a page of the core (`data-addon-only`, `calendar.rendered`), a route the app calls after saving |
 | [`kids`](kids/) | a full-screen page with its own popups (template in the script), a section of a core popup (`data-addon-only`), services the core asks (`kids.*`) while the core keeps the data – and a safe fallback of the core while the add-on is off or still loading |
@@ -210,7 +210,7 @@ Places of pinn. that several add-ons may fill at the same time (pinn. asks all o
 | Service | What for |
 |---|---|
 | `sos.below(where)` → html, `sos.belowWire(box, where)` | own content right below the SOS button (`where`: `"family"` = Family → Location or Overview, `"shortcut"` = quick window of the shortcut "SOS") – e.g. emergency numbers from the contacts. Keep it short: it is an emergency. |
-| `sos.data(body)`, `sos.applied()`, `sos.poll()` → `"open"`/`"active"`/`""` | the SOS query of pinn. (`/api/pinn/ortung/sos`) carries more data for add-ons; ask for faster polling while you need it |
+| `sos.data(body)`, `sos.applied()`, `sos.poll()` → `"open"`/`"active"`/`""` | the SOS query of pinn. (`/api/pinn/sos`) carries more data for add-ons; ask for faster polling while you need it |
 | `view.changed(view)` | a page of pinn. was opened |
 | `lists.tabs()` → `[{ id, icon, label(), intro(), newLabel(), count(), render(el), create() }]` | own tabs on the Lists page next to Packing, Gifts … (since 1.176.0): `count` = number on the tab, `render(el)` draws the tab, `create` = button "+ New". Example: `lending` |
 | `calendar.rendered()` | the calendar was drawn again (since 1.176.0) – e.g. to update a number on an own button. Example: `polls` |
@@ -305,7 +305,7 @@ before 2.0.2 and is never written again).
 
 `COMPATIBILITY.md` lists every name of pinn. your add-on uses (functions, variables, element ids, providers, routes). When pinn. changes one of
 them, the add-on is adapted in the same step. The tool behind the list: compare the globals of `pb_public/js/*.js` with the names in your
-script – see [`fahrzeuge/COMPATIBILITY.md`](fahrzeuge/COMPATIBILITY.md) for a complete example.
+script – see [`vehicles/COMPATIBILITY.md`](vehicles/COMPATIBILITY.md) for a complete example.
 
 ## 8. Trying it out
 
@@ -419,7 +419,7 @@ Request für die Schnittstelle vorschlagen. Kommentare auf Englisch. Nach **jede
 `node .github/scripts/check-all.js`.
 
 **7. Verträglichkeits-Liste** – `COMPATIBILITY.md` nennt alle Namen von pinn., die das Add-on benutzt; Beispiel:
-[`fahrzeuge/COMPATIBILITY.md`](fahrzeuge/COMPATIBILITY.md).
+[`vehicles/COMPATIBILITY.md`](vehicles/COMPATIBILITY.md).
 
 **8. Ausprobieren** – seit 1.192.0 am einfachsten unter Einstellungen → Add-ons → „Privates Add-on hochladen (ZIP)“ (Ordner `addons/<id>/` zippen;
 der Server prüft wie bei einem Download und überschreibt nie Dateien von pinn. oder anderen Add-ons). Seit 1.192.1 aktualisiert oder repariert
