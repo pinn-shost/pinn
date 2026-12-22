@@ -37,7 +37,7 @@ const vm = require('vm');
 const { ROOT } = require('./common');
 
 const I18N_DIR = path.join(ROOT, 'pb_public', 'i18n');
-const SPRACHEN = path.join(ROOT, 'pb_public', 'js', 'languages.js');
+const LANGUAGES_FILE = path.join(ROOT, 'pb_public', 'js', 'languages.js');
 const K = require(path.join(ROOT, 'pb_hooks', 'pinn-textcore.js'));
 // Keys of these areas never get a flat share variant: their screens keep the family terms (data-no-term).
 // maint.* = backups & updates: they always concern every family on the server.
@@ -47,7 +47,7 @@ const noWg = key => NO_WG.some(p => key.startsWith(p));
 
 /* ---------- languages (from PINN_LANGUAGES in js/languages.js) ---------- */
 function languages() {
-  const src = fs.readFileSync(SPRACHEN, 'utf8');
+  const src = fs.readFileSync(LANGUAGES_FILE, 'utf8');
   const block = src.slice(src.indexOf('window.PINN_LANGUAGES = ['), src.indexOf('];', src.indexOf('window.PINN_LANGUAGES = [')));
   const out = [];
   const re = /\{\s*code:\s*'([a-z]{2})',\s*name:\s*'([^']*)'[^\n]*/g;

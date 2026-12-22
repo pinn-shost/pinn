@@ -36,7 +36,7 @@ const r = reporter('Text keys');
 const warnings = [];
 const CORE_APP = path.join(ROOT, 'pb_public', 'js', 'textcore.js');
 const CORE_HOOK = path.join(ROOT, 'pb_hooks', 'pinn-textcore.js');
-const SPRACHEN = path.join(ROOT, 'pb_public', 'js', 'languages.js');
+const LANGUAGES_FILE = path.join(ROOT, 'pb_public', 'js', 'languages.js');
 const CATS = ['zero', 'one', 'two', 'few', 'many', 'other'];
 
 /* 1a. key table of the API (since 2.0.0): app and server use the same file */
@@ -75,7 +75,7 @@ else {
 
 /* 2. file version */
 const version = exists(path.join(ROOT, 'src', 'version.txt')) ? read(path.join(ROOT, 'src', 'version.txt')).trim() : '';
-const fv = (/var FILE_VERSION = '([^']+)'/.exec(read(SPRACHEN)) || [])[1];
+const fv = (/var FILE_VERSION = '([^']+)'/.exec(read(LANGUAGES_FILE)) || [])[1];
 if (!fv) r.fail('js/languages.js', 'FILE_VERSION not found');
 else if (version && fv !== version) r.fail('js/languages.js', "FILE_VERSION is '" + fv + "', src/version.txt says '" + version + "'");
 
@@ -247,7 +247,7 @@ function simulate(opts) {
   };
   window.window = window;
   const ctx = Object.assign(window, { location: { reload() {} }, Set, Map, WeakMap, WeakSet, Object, Array, String, RegExp, JSON });
-  vm.runInNewContext(read(SPRACHEN), ctx, { filename: 'languages.js', timeout: 5000 });
+  vm.runInNewContext(read(LANGUAGES_FILE), ctx, { filename: 'languages.js', timeout: 5000 });
   const api = ctx.PINN_I18N;
   const src = written.map(w => (/src="([^"?]+)/.exec(w) || [])[1]).filter(Boolean);
   for (const s of src) {
