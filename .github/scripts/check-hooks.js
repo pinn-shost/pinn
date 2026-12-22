@@ -668,7 +668,7 @@ if (exists(path.join(HOOKS, 'pinn-voice.js'))) {
   const hooksWithTexts = {
     'pinn-outlook.js': [/"ru", "nl"(?:, "tr")?(?:, "pl")?(?:, "uk")?(?:, "cs")?(?:, "sv")?(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    nl: \["januari"/, /lang === "nl"\) return \{ (?:title|titel): "🗓️/, /lang === "nl"\) return \{ (?:title|titel): "💶/],
     'pinn-family-birthdays.js': [/"ru", "nl"(?:, "tr")?(?:, "pl")?(?:, "uk")?(?:, "cs")?(?:, "sv")?(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /nl: " en "/, /lang === "nl"\) return \{ (?:title|titel): "🎂 " \+ n/, /lang === "nl"\) return \{ (?:title|titel): "🎂 Vandaag jarig/],
-    'pinn-haustiere.js': [/"ru", "nl"(?:, "tr")?(?:, "pl")?(?:, "uk")?(?:, "cs")?(?:, "sv")?(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    nl: \{ futter:/],
+    'pinn-pets.js': [/"ru", "nl"(?:, "tr")?(?:, "pl")?(?:, "uk")?(?:, "cs")?(?:, "sv")?(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    nl: \{ feeder:/],
     'pinn-ortung.js': [/"ru", "nl"(?:, "tr")?(?:, "pl")?(?:, "uk")?(?:, "cs")?(?:, "sv")?(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    nl: \{ bei:/],
     'pinn-wobistdu.js': [/"ru", "nl"(?:, "tr")?(?:, "pl")?(?:, "uk")?(?:, "cs")?(?:, "sv")?(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    nl: \{ zuhause:/, /nl: "Iemand"/, /lang === "nl"\) return \{ (?:title|titel): "📍 " \+ n \+ " vraagt/, /lang === "nl"\) return \{ (?:title|titel): "📍 " \+ n \+ " heeft geantwoord/],
     'pinn-packinglist.js': [/\n    nl: \{ (?:title|titel):/],
@@ -695,7 +695,7 @@ if (exists(path.join(HOOKS, 'pinn-voice.js'))) {
   const hooksWithTurkish = {
     'pinn-outlook.js': [/"nl", "tr"(?:, "pl")?(?:, "uk")?(?:, "cs")?(?:, "sv")?(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    tr: \["Ocak"/, /lang === "tr"\) return \{ (?:title|titel): "🗓️/, /lang === "tr"\) return \{ (?:title|titel): "💶/, /\["TR"\]\.indexOf\((?:land|country)\) >= 0\) return "tr"/],
     'pinn-family-birthdays.js': [/"nl", "tr"(?:, "pl")?(?:, "uk")?(?:, "cs")?(?:, "sv")?(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /tr: " ve "/, /lang === "tr"\) return \{ (?:title|titel): "🎂 Bugün doğum günü: "/, /lang === "tr"\) return \{ (?:title|titel): "🎂 Bugün doğum günü olanlar/, /\["TR"\]\.indexOf\((?:land|country)\) >= 0\) return "tr"/],
-    'pinn-haustiere.js': [/"nl", "tr"(?:, "pl")?(?:, "uk")?(?:, "cs")?(?:, "sv")?(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    tr: \{ futter:/, /\["TR"\]\.indexOf\((?:land|country)\) >= 0\) return "tr"/],
+    'pinn-pets.js': [/"nl", "tr"(?:, "pl")?(?:, "uk")?(?:, "cs")?(?:, "sv")?(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    tr: \{ feeder:/],
     'pinn-ortung.js': [/"nl", "tr"(?:, "pl")?(?:, "uk")?(?:, "cs")?(?:, "sv")?(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    tr: \{ bei:/, /\["TR"\]\.indexOf\((?:land|country)\) >= 0\) return "tr"/],
     'pinn-wobistdu.js': [/"nl", "tr"(?:, "pl")?(?:, "uk")?(?:, "cs")?(?:, "sv")?(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    tr: \{ zuhause:/, /tr: "Biri"/, /lang === "tr"\) return \{ (?:title|titel): "📍 " \+ n \+ " soruyor/, /lang === "tr"\) return \{ (?:title|titel): "📍 " \+ n \+ " yanıtladı/, /\["TR"\]\.indexOf\((?:land|country)\) >= 0\) return "tr"/],
     'pinn-packinglist.js': [/\n    tr: \{ (?:title|titel):/],
@@ -718,7 +718,7 @@ if (exists(path.join(HOOKS, 'pinn-voice.js'))) {
   const hooksWithPolish = {
     'pinn-outlook.js': [/"tr", "pl"(?:, "uk")?(?:, "cs")?(?:, "sv")?(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    pl: \["styczeń"/, /lang === "pl"\) return \{ (?:title|titel): "🗓️/, /lang === "pl"\) return \{ (?:title|titel): "💶/, /\["PL"\]\.indexOf\((?:land|country)\) >= 0\) return "pl"/, /MONTHS_PL_GEN/, /MONTHS_PL_LOC/],
     'pinn-family-birthdays.js': [/"tr", "pl"(?:, "uk")?(?:, "cs")?(?:, "sv")?(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /pl: " i "/, /lang === "pl"\) return \{ (?:title|titel): "🎂 Dziś urodziny: "/, /lang === "pl"\) return \{ (?:title|titel): "🎂 Dziś urodziny mają/, /\["PL"\]\.indexOf\((?:land|country)\) >= 0\) return "pl"/],
-    'pinn-haustiere.js': [/"tr", "pl"(?:, "uk")?(?:, "cs")?(?:, "sv")?(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    pl: \{ futter:/, /\["PL"\]\.indexOf\((?:land|country)\) >= 0\) return "pl"/],
+    'pinn-pets.js': [/"tr", "pl"(?:, "uk")?(?:, "cs")?(?:, "sv")?(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    pl: \{ feeder:/],
     'pinn-ortung.js': [/"tr", "pl"(?:, "uk")?(?:, "cs")?(?:, "sv")?(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    pl: \{ bei:/, /\["PL"\]\.indexOf\((?:land|country)\) >= 0\) return "pl"/],
     'pinn-wobistdu.js': [/"tr", "pl"(?:, "uk")?(?:, "cs")?(?:, "sv")?(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    pl: \{ zuhause:/, /pl: "Ktoś"/, /lang === "pl"\) return \{ (?:title|titel): "📍 " \+ n \+ " pyta/, /lang === "pl"\) return \{ (?:title|titel): "📍 " \+ n \+ ": odpowiedź/, /\["PL"\]\.indexOf\((?:land|country)\) >= 0\) return "pl"/],
     'pinn-packinglist.js': [/\n    pl: \{ (?:title|titel):/],
@@ -759,7 +759,7 @@ if (exists(path.join(HOOKS, 'pinn-voice.js'))) {
   const hooksWithUkrainian = {
     'pinn-outlook.js': [/"pl", "uk"(?:, "cs")?(?:, "sv")?(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    uk: \["січень"/, /lang === "uk"\) return \{ (?:title|titel): "🗓️/, /lang === "uk"\) return \{ (?:title|titel): "💶/, /\["UA"\]\.indexOf\((?:land|country)\) >= 0\) return "uk"/, /MONTHS_UK_GEN/, /MONTHS_UK_LOC/],
     'pinn-family-birthdays.js': [/"pl", "uk"(?:, "cs")?(?:, "sv")?(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /uk: " і "/, /lang === "uk"\) return \{ (?:title|titel): "🎂 Сьогодні день народження: " \+ n/, /lang === "uk"\) return \{ (?:title|titel): "🎂 Сьогодні день народження: " \+ names/, /\["UA"\]\.indexOf\((?:land|country)\) >= 0\) return "uk"/],
-    'pinn-haustiere.js': [/"pl", "uk"(?:, "cs")?(?:, "sv")?(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    uk: \{ futter:/, /\["UA"\]\.indexOf\((?:land|country)\) >= 0\) return "uk"/],
+    'pinn-pets.js': [/"pl", "uk"(?:, "cs")?(?:, "sv")?(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    uk: \{ feeder:/],
     'pinn-ortung.js': [/"pl", "uk"(?:, "cs")?(?:, "sv")?(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    uk: \{ bei:/, /\["UA"\]\.indexOf\((?:land|country)\) >= 0\) return "uk"/],
     'pinn-wobistdu.js': [/"pl", "uk"(?:, "cs")?(?:, "sv")?(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    uk: \{ zuhause:/, /uk: "Хтось"/, /lang === "uk"\) return \{ (?:title|titel): "📍 " \+ n \+ " питає/, /lang === "uk"\) return \{ (?:title|titel): "📍 " \+ n \+ ": відповідь/, /\["UA"\]\.indexOf\((?:land|country)\) >= 0\) return "uk"/],
     'pinn-packinglist.js': [/\n    uk: \{ (?:title|titel):/],
@@ -801,7 +801,7 @@ if (exists(path.join(HOOKS, 'pinn-voice.js'))) {
   const hooksWithCzech = {
     'pinn-outlook.js': [/"uk", "cs"(?:, "sv")?(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    cs: \["leden"/, /lang === "cs"\) return \{ (?:title|titel): "🗓️/, /lang === "cs"\) return \{ (?:title|titel): "💶/, /\["CZ"\]\.indexOf\((?:land|country)\) >= 0\) return "cs"/, /MONTHS_CS_GEN/, /MONTHS_CS_LOC/],
     'pinn-family-birthdays.js': [/"uk", "cs"(?:, "sv")?(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /cs: " a "/, /lang === "cs"\) return \{ (?:title|titel): "🎂 Dnes má narozeniny: " \+ n/, /lang === "cs"\) return \{ (?:title|titel): "🎂 Dnes mají narozeniny: " \+ names/, /\["CZ"\]\.indexOf\((?:land|country)\) >= 0\) return "cs"/],
-    'pinn-haustiere.js': [/"uk", "cs"(?:, "sv")?(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    cs: \{ futter:/, /\["CZ"\]\.indexOf\((?:land|country)\) >= 0\) return "cs"/],
+    'pinn-pets.js': [/"uk", "cs"(?:, "sv")?(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    cs: \{ feeder:/],
     'pinn-ortung.js': [/"uk", "cs"(?:, "sv")?(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    cs: \{ bei:/, /\["CZ"\]\.indexOf\((?:land|country)\) >= 0\) return "cs"/],
     'pinn-wobistdu.js': [/"uk", "cs"(?:, "sv")?(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    cs: \{ zuhause:/, /cs: "Někdo"/, /lang === "cs"\) return \{ (?:title|titel): "📍 " \+ n \+ " se ptá/, /lang === "cs"\) return \{ (?:title|titel): "📍 " \+ n \+ ": odpověď/, /\["CZ"\]\.indexOf\((?:land|country)\) >= 0\) return "cs"/],
     'pinn-packinglist.js': [/\n    cs: \{ (?:title|titel):/],
@@ -843,7 +843,7 @@ if (exists(path.join(HOOKS, 'pinn-voice.js'))) {
   const hooksWithSwedish = {
     'pinn-outlook.js': [/"uk", "cs", "sv"(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    sv: \["januari"/, /lang === "sv"\) return \{ (?:title|titel): "🗓️/, /lang === "sv"\) return \{ (?:title|titel): "💶/, /\["SE", "AX"\]\.indexOf\((?:land|country)\) >= 0\) return "sv"/],
     'pinn-family-birthdays.js': [/"uk", "cs", "sv"(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /sv: " och "/, /lang === "sv"\) return \{ (?:title|titel): "🎂 " \+ n/, /lang === "sv"\) return \{ (?:title|titel): "🎂 Födelsedagar i dag: " \+ names/, /\["SE", "AX"\]\.indexOf\((?:land|country)\) >= 0\) return "sv"/],
-    'pinn-haustiere.js': [/"uk", "cs", "sv"(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    sv: \{ futter:/, /\["SE", "AX"\]\.indexOf\((?:land|country)\) >= 0\) return "sv"/],
+    'pinn-pets.js': [/"uk", "cs", "sv"(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    sv: \{ feeder:/],
     'pinn-ortung.js': [/"uk", "cs", "sv"(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    sv: \{ bei:/, /\["SE", "AX"\]\.indexOf\((?:land|country)\) >= 0\) return "sv"/],
     'pinn-wobistdu.js': [/"uk", "cs", "sv"(?:, "da")?(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    sv: \{ zuhause:/, /sv: "Någon"/, /lang === "sv"\) return \{ (?:title|titel): "📍 " \+ n \+ " frågar/, /lang === "sv"\) return \{ (?:title|titel): "📍 " \+ n \+ ": svar/, /\["SE", "AX"\]\.indexOf\((?:land|country)\) >= 0\) return "sv"/],
     'pinn-packinglist.js': [/\n    sv: \{ (?:title|titel):/],
@@ -886,7 +886,7 @@ if (exists(path.join(HOOKS, 'pinn-voice.js'))) {
   const hooksWithDanish = {
     'pinn-outlook.js': [/"cs", "sv", "da"(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    da: \["januar"/, /lang === "da"\) return \{ (?:title|titel): "🗓️/, /lang === "da"\) return \{ (?:title|titel): "💶/, /\["DK", "GL", "FO"\]\.indexOf\((?:land|country)\) >= 0\) return "da"/],
     'pinn-family-birthdays.js': [/"cs", "sv", "da"(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /da: " og "/, /lang === "da"\) return \{ (?:title|titel): "🎂 " \+ n/, /lang === "da"\) return \{ (?:title|titel): "🎂 Fødselsdage i dag: " \+ names/, /\["DK", "GL", "FO"\]\.indexOf\((?:land|country)\) >= 0\) return "da"/],
-    'pinn-haustiere.js': [/"cs", "sv", "da"(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    da: \{ futter:/, /\["DK", "GL", "FO"\]\.indexOf\((?:land|country)\) >= 0\) return "da"/],
+    'pinn-pets.js': [/"cs", "sv", "da"(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    da: \{ feeder:/],
     'pinn-ortung.js': [/"cs", "sv", "da"(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    da: \{ bei:/, /\["DK", "GL", "FO"\]\.indexOf\((?:land|country)\) >= 0\) return "da"/],
     'pinn-wobistdu.js': [/"cs", "sv", "da"(?:, "nb")?(?:, "fi")?(?:, "hu")?\]/, /\n    da: \{ zuhause:/, /da: "Nogen"/, /lang === "da"\) return \{ (?:title|titel): "📍 " \+ n \+ " spørger/, /lang === "da"\) return \{ (?:title|titel): "📍 " \+ n \+ ": svar/, /\["DK", "GL", "FO"\]\.indexOf\((?:land|country)\) >= 0\) return "da"/],
     'pinn-packinglist.js': [/\n    da: \{ (?:title|titel):/],
@@ -930,7 +930,7 @@ if (exists(path.join(HOOKS, 'pinn-voice.js'))) {
   const hooksWithNorwegian = {
     'pinn-outlook.js': [/"sv", "da", "nb"(?:, "fi")?(?:, "hu")?\]/, /\n    nb: \["januar"/, /lang === "nb"\) return \{ (?:title|titel): "🗓️/, /lang === "nb"\) return \{ (?:title|titel): "💶/, /\["NO", "SJ"\]\.indexOf\((?:land|country)\) >= 0\) return "nb"/],
     'pinn-family-birthdays.js': [/"sv", "da", "nb"(?:, "fi")?(?:, "hu")?\]/, /nb: " og "/, /lang === "nb"\) return \{ (?:title|titel): "🎂 " \+ n/, /lang === "nb"\) return \{ (?:title|titel): "🎂 Bursdager i dag: " \+ names/, /\["NO", "SJ"\]\.indexOf\((?:land|country)\) >= 0\) return "nb"/],
-    'pinn-haustiere.js': [/"sv", "da", "nb"(?:, "fi")?(?:, "hu")?\]/, /\n    nb: \{ futter:/, /\["NO", "SJ"\]\.indexOf\((?:land|country)\) >= 0\) return "nb"/],
+    'pinn-pets.js': [/"sv", "da", "nb"(?:, "fi")?(?:, "hu")?\]/, /\n    nb: \{ feeder:/],
     'pinn-ortung.js': [/"sv", "da", "nb"(?:, "fi")?(?:, "hu")?\]/, /\n    nb: \{ bei:/, /\["NO", "SJ"\]\.indexOf\((?:land|country)\) >= 0\) return "nb"/],
     'pinn-wobistdu.js': [/"sv", "da", "nb"(?:, "fi")?(?:, "hu")?\]/, /\n    nb: \{ zuhause:/, /nb: "Noen"/, /lang === "nb"\) return \{ (?:title|titel): "📍 " \+ n \+ " spør/, /lang === "nb"\) return \{ (?:title|titel): "📍 " \+ n \+ ": svar/, /\["NO", "SJ"\]\.indexOf\((?:land|country)\) >= 0\) return "nb"/],
     'pinn-packinglist.js': [/\n    nb: \{ (?:title|titel):/],
@@ -974,7 +974,7 @@ if (exists(path.join(HOOKS, 'pinn-voice.js'))) {
   const hooksWithFinnish = {
     'pinn-outlook.js': [/"da", "nb", "fi"(?:, "hu")?\]/, /\n    fi: \["tammikuu"/, /lang === "fi"\) return \{ (?:title|titel): "🗓️/, /lang === "fi"\) \{\n[^\n]*\n        return \{ (?:title|titel): "💶/, /\["FI"\]\.indexOf\((?:land|country)\) >= 0\) return "fi"/],
     'pinn-family-birthdays.js': [/"da", "nb", "fi"(?:, "hu")?\]/, /lang === "fi"\) return \{ (?:title|titel): "🎂 " \+ n/, /lang === "fi"\) return \{ (?:title|titel): "🎂 Tänään syntymäpäivää/, /\["FI"\]\.indexOf\((?:land|country)\) >= 0\) return "fi"/],
-    'pinn-haustiere.js': [/"da", "nb", "fi"(?:, "hu")?\]/, /\n    fi: \{ futter:/, /\["FI"\]\.indexOf\((?:land|country)\) >= 0\) return "fi"/],
+    'pinn-pets.js': [/"da", "nb", "fi"(?:, "hu")?\]/, /\n    fi: \{ feeder:/],
     'pinn-ortung.js': [/"da", "nb", "fi"(?:, "hu")?\]/, /\n    fi: \{ bei:/, /\["FI"\]\.indexOf\((?:land|country)\) >= 0\) return "fi"/],
     'pinn-wobistdu.js': [/"da", "nb", "fi"(?:, "hu")?\]/, /\n    fi: \{ zuhause:/, /lang === "fi"\) return \{ (?:title|titel): "📍 " \+ n \+ " kysyy/, /lang === "fi"\) return \{ (?:title|titel): "📍 " \+ n \+ ": vastaus/, /\["FI"\]\.indexOf\((?:land|country)\) >= 0\) return "fi"/],
     'pinn-packinglist.js': [/\n    fi: \{ (?:title|titel):/],
@@ -1016,7 +1016,7 @@ if (exists(path.join(HOOKS, 'pinn-voice.js'))) {
   const hooksWithHungarian = {
     'pinn-outlook.js': [/"da", "nb", "fi", "hu"\]/, /\n    hu: \["január"/, /lang === "hu"\) return \{ (?:title|titel): "🗓️/, /lang === "hu"\) \{\n[^\n]*\n[^\n]*return \{ (?:title|titel): "💶/, /\["HU"\]\.indexOf\((?:land|country)\) >= 0\) return "hu"/],
     'pinn-family-birthdays.js': [/"da", "nb", "fi", "hu"\]/, /lang === "hu"\) return \{ (?:title|titel): "🎂 " \+ n/, /lang === "hu"\) return \{ (?:title|titel): "🎂 Ma születésnapos/, /\["HU"\]\.indexOf\((?:land|country)\) >= 0\) return "hu"/],
-    'pinn-haustiere.js': [/"da", "nb", "fi", "hu"\]/, /\n    hu: \{ futter:/, /\["HU"\]\.indexOf\((?:land|country)\) >= 0\) return "hu"/],
+    'pinn-pets.js': [/"da", "nb", "fi", "hu"\]/, /\n    hu: \{ feeder:/],
     'pinn-ortung.js': [/"da", "nb", "fi", "hu"\]/, /\n    hu: \{ bei:/, /\["HU"\]\.indexOf\((?:land|country)\) >= 0\) return "hu"/],
     'pinn-wobistdu.js': [/"da", "nb", "fi", "hu"\]/, /\n    hu: \{ zuhause:/, /lang === "hu"\) return \{ (?:title|titel): "📍 " \+ n \+ " kérdezi/, /lang === "hu"\) return \{ (?:title|titel): "📍 " \+ n \+ ": válasz/, /\["HU"\]\.indexOf\((?:land|country)\) >= 0\) return "hu"/],
     'pinn-packinglist.js': [/\n    hu: \{ (?:title|titel):/],
