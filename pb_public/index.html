@@ -421,7 +421,7 @@
       <button data-tk="nav.finance" data-view="finance" class="nav-item text-left px-6 py-3.5 text-sm border-l-4 border-transparent hover:bg-white/10 transition">Finance</button>
       <button data-tk="nav.documents" data-view="documents" class="nav-item text-left px-6 py-3.5 text-sm border-l-4 border-transparent hover:bg-white/10 transition">Documents</button>
       <div class="nav-divider mx-6 my-3 border-t border-white/25" aria-hidden="true"></div>
-      <!-- Place of "Home" (add-on "home" since 1.179.0): add-ons whose menu entry goes "before": "haus" (Vehicles) or the Home entry
+      <!-- Place of "Home" (add-on "home" since 1.179.0): add-ons whose menu entry goes "before": "home" (Vehicles) or the Home entry
            itself come in right above this mark; the divider above is hidden while nothing stands below it (navUpdateDividers) -->
       <span data-nav-slot="home" class="hidden" aria-hidden="true"></span>
       </div>
@@ -958,9 +958,9 @@
           </div>
           <div class="flex items-center gap-2 flex-wrap">
             <div class="inline-flex rounded-lg border border-ink/15 p-0.5 shrink-0">
-              <button data-tk="fin.running" type="button" data-cstatus="aktiv" class="contract-status-btn px-3 py-1 rounded-md text-xs text-ink/60 transition">Running</button>
-              <button data-tk="fin.cancelled" type="button" data-cstatus="gekuendigt" class="contract-status-btn px-3 py-1 rounded-md text-xs text-ink/60 transition">Cancelled</button>
-              <button data-tk="errorLog.all" type="button" data-cstatus="alle" class="contract-status-btn px-3 py-1 rounded-md text-xs text-ink/60 transition">All</button>
+              <button data-tk="fin.running" type="button" data-cstatus="active" class="contract-status-btn px-3 py-1 rounded-md text-xs text-ink/60 transition">Running</button>
+              <button data-tk="fin.cancelled" type="button" data-cstatus="cancelled" class="contract-status-btn px-3 py-1 rounded-md text-xs text-ink/60 transition">Cancelled</button>
+              <button data-tk="errorLog.all" type="button" data-cstatus="all" class="contract-status-btn px-3 py-1 rounded-md text-xs text-ink/60 transition">All</button>
             </div>
             <div class="flex items-center gap-2 ml-auto min-w-0 flex-1 justify-end">
               <select id="contractCategoryFilter" class="min-w-0 flex-1 rounded-lg border border-ink/15 px-2 py-1.5 text-xs bg-white" aria-label="Category" data-tk-attr="aria-label:account.manage.category"></select>
@@ -3199,7 +3199,7 @@
     <div id="famModalBody"></div>
   </div>
 </div>
-<!-- Family → pets: the popup comes from the add-on "Pets" since 1.173.0 (js/haustiere.js) -->
+<!-- Family → pets: the popup comes from the add-on "Pets" since 1.173.0 (js/pets.js) -->
 <!-- Weather: 14 days & holiday weather (tap on the weather tile) -->
 <div data-tk-attr="aria-label:app.weather" id="wxOverlay" class="hidden" role="dialog" aria-modal="true" aria-label="Weather">
   <div class="wx-sheet fade-in">

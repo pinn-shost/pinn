@@ -188,7 +188,7 @@ function defaultFamilyData() {
     schoolHomework: [],      // family → school & daycare: homework
     schoolLetters: [],       // family → school & daycare: parent letters with deadlines
     schoolClosures: [],      // family → school & daycare: closing days (shown in the calendar)
-    pets: [],                // family → pets (see the „Haustiere“ section)
+    pets: [],                // family → pets (add-on "pets")
     petLog: [],              // family → pets: walks, feeding, medication (last 60 days)
     loans: [],               // lists → lending (add-on "lending", js/ausleihe.js): { id, thing, from, to, date, due, again, back, note, … }
     eventPolls: [],          // calendar → date polls (add-on "polls", js/terminabstimmung.js): { id, title, options, votes, … }
@@ -205,7 +205,7 @@ function defaultFamilyData() {
     roomSchedules: [], // { id, roomId, category, scheduleType: 'weekdays'|'interval', weekdays: ['mon',...], intervalDays, createdDate }
     trashBins: [], // { id, roomId, wasteType }
     smartDevices: [], // smart home: { id, name, icon, type, actions: [{ id, label, shortcut }] } (see the „Smarthome“ section)
-    houseMaintenance: [], // home → maintenance plan (the server creates the tasks, see the „Haus“ section)
+    houseMaintenance: [], // home → maintenance plan (the server creates the tasks, see js/home.js of the add-on "home")
     cleaningCategories: [], // since 1.55.1 no fixed categories any more - every family creates its own
     kitchenTools: [
       { id: 'ofen', label: 'Backofen', active: true },
@@ -232,7 +232,7 @@ let members = [];
 // pin board: the notes of the family (data area "pinnwand"). Since 1.172.0 the board is the add-on "board" - the notes stay
 // here in the core, so they are loaded, merged and saved even while the add-on is switched off (nothing is lost).
 let pinboard = [];
-let houseMaintenance = []; // home → maintenance plan (family data, see the „Haus“ section)
+let houseMaintenance = []; // home → maintenance plan (family data, see js/home.js of the add-on "home")
 let emergencyPasses = {}; // family → emergency passes { <member ID>: {...} }
 let schoolProfiles = [];  // family → school & daycare (see the „Schule & Kita“ section)
 let schoolHomework = [];

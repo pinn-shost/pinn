@@ -119,20 +119,23 @@ function sunTimesFor(date, lat, lon) {
   const sinD = Math.sin(Lr) * Math.sin(23.4397 * rad);
   const cosD = Math.cos(Math.asin(sinD));
   const cosW = (Math.sin(-0.833 * rad) - Math.sin(lat * rad) * sinD) / (Math.cos(lat * rad) * cosD);
-  if (cosW > 1 || cosW < -1) return { auf: null, unter: null, polar: cosW > 1 ? 'nacht' : 'tag' };
+  if (cosW > 1 || cosW < -1) return { sunrise: null, sunset: null, polar: cosW > 1 ? 'night' : 'day' };
   const w = Math.acos(cosW) / rad;
   const toDate = (J) => new Date((J - 2440587.5) * 86400000);
-  return { auf: toDate(jTransit - w / 360), unter: toDate(jTransit + w / 360) };
+  return { sunrise: toDate(jTransit - w / 360), sunset: toDate(jTransit + w / 360) };
 }
 function homeSunTimes(date) {
   if (!homeInfo || !isFinite(homeInfo.lat) || !isFinite(homeInfo.lon)) return null;
-  return sunTimesFor(date || new Date(), Number(homeInfo.lat), Number(homeInfo.lon));
+  const st = sunTimesFor(date || new Date(), Number(homeInfo.lat), Number(homeInfo.lon));
+  // the names of these times until 2.0.4 as hidden getters, for add-ons that still read them
+  Object.defineProperties(st, { auf: { get() { return this.sunrise; } }, unter: { get() { return this.sunset; } } });
+  return st;
 }
 function homeFmtTime(d) { return d ? d.toLocaleTimeString(PINN_I18N.language.locale, { hour: '2-digit', minute: '2-digit' }) : '–'; }
 function homeSunLine(date) {
   const st = homeSunTimes(date);
-  if (!st || !st.auf) return '';
-  return `🌅 ${homeFmtTime(st.auf)} · 🌇 ${homeFmtTime(st.unter)}`;
+  if (!st || !st.sunrise) return '';
+  return `🌅 ${homeFmtTime(st.sunrise)} · 🌇 ${homeFmtTime(st.sunset)}`;
 }
 
 // Marks this file as loaded – the start check in index.html reports missing app files

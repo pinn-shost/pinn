@@ -67,7 +67,7 @@ const FIN_DOC_TYPES = [
 ];
 const VT_REMIND_DAYS = [7, 14, 30, 60, 90];
 const VT_RENEW_MONTHS = [1, 3, 6, 12, 24, 36];
-let vtFilterStatus = 'aktiv';   // 'aktiv' (active) | 'gekuendigt' (cancelled) | 'alle' (all)
+let vtFilterStatus = 'active';   // 'active' | 'cancelled' | 'all'
 let vtFilterCategory = '';
 let vtSearch = '';
 let vtOnlyDue = false;
@@ -129,24 +129,24 @@ function vtRenew(c) {
   const r = parseInt(c.renewMonths, 10);
   return VT_RENEW_MONTHS.includes(r) ? r : 12;
 }
-// State on a given day: { state: 'aktiv'|'gekuendigt'|'beendet', kind, end, termEnd, nextEnd, deadline, daysLeft, earliestEnd, unknown }
+// State on a given day: { state: 'active'|'cancelled'|'ended' (until 2.0.4 'aktiv', 'gekuendigt', 'beendet'), kind, end, termEnd, nextEnd, deadline, daysLeft, earliestEnd, unknown }
 function vtStatus(c, today) {
   const kind = vtTermType(c);
   const cancel = c && c.cancel && vtIsIso(c.cancel.effective) ? c.cancel : null;
-  if (cancel) return { kind, state: cancel.effective < today ? 'beendet' : 'gekuendigt', end: cancel.effective, daysLeft: vtDiffDays(today, cancel.effective) };
+  if (cancel) return { kind, state: cancel.effective < today ? 'ended' : 'cancelled', end: cancel.effective, daysLeft: vtDiffDays(today, cancel.effective) };
   const notice = vtNotice(c);
   if (kind === 'once') {
     const end = vtFirstEnd(c);
-    if (!end) return { kind, state: 'aktiv', unknown: true };
-    return { kind, state: end < today ? 'beendet' : 'aktiv', end, daysLeft: vtDiffDays(today, end) };
+    if (!end) return { kind, state: 'active', unknown: true };
+    return { kind, state: end < today ? 'ended' : 'active', end, daysLeft: vtDiffDays(today, end) };
   }
   if (kind === 'open') {
     let earliest = vtPlusNotice(today, notice);
     if (c.noticeMonthEnd) earliest = vtMonthEnd(earliest);
-    return { kind, state: 'aktiv', earliestEnd: earliest };
+    return { kind, state: 'active', earliestEnd: earliest };
   }
   const first = vtFirstEnd(c);
-  if (!first) return { kind, state: 'aktiv', unknown: true };
+  if (!first) return { kind, state: 'active', unknown: true };
   const R = vtRenew(c);
   let k = 0;
   let end = first;
@@ -159,7 +159,7 @@ function vtStatus(c, today) {
   const termEnd = end;
   let kk = k, nextEnd = end, deadline = vtMinusNotice(end, notice);
   for (let g = 0; g < 400 && deadline < today; g++) { kk++; nextEnd = vtAddMonths(first, kk * R, true); deadline = vtMinusNotice(nextEnd, notice); }
-  return { kind, state: 'aktiv', termEnd, nextEnd, deadline, daysLeft: vtDiffDays(today, deadline), renew: R, missed: nextEnd !== termEnd };
+  return { kind, state: 'active', termEnd, nextEnd, deadline, daysLeft: vtDiffDays(today, deadline), renew: R, missed: nextEnd !== termEnd };
 }
 function vtReminder(c) {
   const r = (c && c.reminder && typeof c.reminder === 'object') ? c.reminder : {};
@@ -248,9 +248,9 @@ function vtStatusView(c, today = finTodayIso()) {
   const s = vtStatus(c, today);
   const rem = vtReminder(c);
   const out = { s, tone: 'ok', label: '', sub: '', sortKey: '9999' };
-  if (c && c.fixedCosts && s.state === 'aktiv') { out.label = tk('contract.fixedCosts'); out.sub = tk('contract.notCancellable'); out.sortKey = '9999'; return out; }
-  if (s.state === 'beendet') { out.tone = 'muted'; out.label = tk('contract.endedOn', { date: vtFmt(s.end) }); out.sortKey = 'z' + s.end; return out; }
-  if (s.state === 'gekuendigt') {
+  if (c && c.fixedCosts && s.state === 'active') { out.label = tk('contract.fixedCosts'); out.sub = tk('contract.notCancellable'); out.sortKey = '9999'; return out; }
+  if (s.state === 'ended') { out.tone = 'muted'; out.label = tk('contract.endedOn', { date: vtFmt(s.end) }); out.sortKey = 'z' + s.end; return out; }
+  if (s.state === 'cancelled') {
     const conf = !!(c.cancel && c.cancel.confirmed);
     out.tone = conf ? 'muted' : 'warn';
     out.label = tk('contract.cancelledAsOf', { date: vtFmt(s.end) });
@@ -282,13 +282,13 @@ function vtDueList(today = finTodayIso()) {
     const s = vtStatus(c, today);
     const rem = vtReminder(c);
     const window = rem.on ? rem.days : 14;
-    if (s.state === 'aktiv' && s.kind === 'fixed' && !s.unknown && s.daysLeft <= window) {
+    if (s.state === 'active' && s.kind === 'fixed' && !s.unknown && s.daysLeft <= window) {
       out.push({ c, dk: 'deadline', date: s.deadline, tone: s.daysLeft <= 7 ? 'urgent' : 'warn', title: c.name, sub: tk('contract.dueSub', { date: vtFmt(s.deadline), renew: vtMonthsText(s.renew) }), when: vtInDays(s.daysLeft), days: s.daysLeft });
-    } else if (s.state === 'aktiv' && s.kind === 'once' && !s.unknown && s.daysLeft <= window) {
+    } else if (s.state === 'active' && s.kind === 'once' && !s.unknown && s.daysLeft <= window) {
       out.push({ c, date: s.end, tone: 'warn', title: c.name, sub: tk('contract.endsOnLower', { date: vtFmt(s.end) }), when: vtInDays(s.daysLeft), days: s.daysLeft });
     }
     const x = c.extraReminder || {};
-    if (vtIsIso(x.date) && s.state !== 'beendet') {
+    if (vtIsIso(x.date) && s.state !== 'ended') {
       const d = vtDiffDays(today, x.date);
       if (d <= 7 && d >= -3) out.push({ c, date: x.date, tone: d <= 0 ? 'warn' : 'ok', title: c.name, sub: '🔔 ' + (x.text || tk('event.reminder')), when: d < 0 ? tk('contract.sinceDaysN', { n: -d }) : vtInDays(d), days: d });
     }
@@ -324,7 +324,7 @@ function vtAfterChange() {
   Promise.resolve(persistState()).then(vtScheduleServerCheck).catch(() => { /* to be supplied later */ });
   if (currentView === 'finance') renderFinance();
   paCall('vehicles.render'); // add-on "vehicles" (since 1.174.0)
-  if (currentView === 'haus') paCall('house.render'); // add-on "home" (since 1.179.0)
+  if (currentView === 'home') paCall('house.render'); // add-on "home" (since 1.179.0)
   renderFinRecurringEditor();
   refreshOverviewTiles();
 }
@@ -714,7 +714,7 @@ function renderExpenseDocs() {
    "fz-steuer:" … – js/vocab.js contractAuto, converted when the finance data is loaded).
    Runs idempotently when Finanzen is opened and after saving in House. */
 // Name of a home (same rule as hsName of the add-on "home")
-function vtHomeName(h) { return (h && String(h.name || '').trim()) || tk(h && (h.mode === 'eigentum' || h.mode === 'vermietet') ? 'home.ourHome' : 'home.ourFlat'); }
+function vtHomeName(h) { return (h && String(h.name || '').trim()) || tk(h && (h.mode === 'owned' || h.mode === 'let') ? 'home.ourHome' : 'home.ourFlat'); }
 const VT_SUBMISSION_RE = /(kfz[- ]?steuer|grundsteuer|hundesteuer|zweitwohnungssteuer|rundfunk|beitragsservice|\bgez\b|kurtaxe|straßenreinigung|abwassergebühr|müllgebühr|abfallgebühr|kirchensteuer)/i;
 function vtAutoLink() {
   if (!finance || !Array.isArray(finance.recurring) || isCurrentUserGuest()) return false;
@@ -763,31 +763,31 @@ function vtAutoLink() {
     const name = vtHomeName(h);
     const ll = h.landlord || {};
     const contact = { phone: ll.phone || '', email: ll.email || '', web: '', address: ll.address || '' };
-    if (h.mode !== 'eigentum' && h.mode !== 'vermietet') {
-      attach('home-rent:' + h.id, ['rent', 'nk', 'heat', 'stellplatz'].map(rec).filter(Boolean), () => ({
-        name: tk('home.docType.mietvertrag') + ' · ' + name, provider: ll.name || '', category: 'housing', termType: 'open',
+    if (h.mode !== 'owned' && h.mode !== 'let') {
+      attach('home-rent:' + h.id, ['rent', 'utilities', 'heat', 'parking'].map(rec).filter(Boolean), () => ({
+        name: tk('home.docType.tenancy') + ' · ' + name, provider: ll.name || '', category: 'housing', termType: 'open',
         notice: { value: Math.max(0, Math.min(24, Number(h.rent && h.rent.notice) || 3)), unit: 'months' },
         start: h.moveIn, contact, home: h.id,
       }));
     } else {
       const loan = (h.own && h.own.loan) || {};
       attach('home-loan:' + h.id, [rec('loan')].filter(Boolean), () => {
-        const f = { name: tk('home.group.kredit') + ' · ' + name, provider: loan.bank || '', category: 'loans', fixedCosts: true, start: loan.start, home: h.id };
+        const f = { name: tk('home.group.loan') + ' · ' + name, provider: loan.bank || '', category: 'loans', fixedCosts: true, start: loan.start, home: h.id };
         // Reminder half a year before the end of the fixed-interest period (compare follow-up financing)
         if (vtIsIso(loan.fixedUntil)) f.extra = { date: vtAddDays(loan.fixedUntil, -180), text: tk('home.fixedInterestPeriodEnds') + ': ' + vtFmt(loan.fixedUntil) + ' – ' + tk('contract.compareFollowUpFinancing') };
         return f;
       });
-      attach('home-building:' + h.id, [rec('gebaeude')].filter(Boolean), () => ({
-        name: tk('home.fix.gebaeude') + ' · ' + name, category: 'insurance', termType: 'fixed', notice: { value: 3, unit: 'months' }, remind: true, home: h.id,
+      attach('home-building:' + h.id, [rec('building_insurance')].filter(Boolean), () => ({
+        name: tk('home.fix.buildingInsurance') + ' · ' + name, category: 'insurance', termType: 'fixed', notice: { value: 3, unit: 'months' }, remind: true, home: h.id,
       }));
-      attach('home-service-charge:' + h.id, [rec('hausgeld')].filter(Boolean), () => ({
-        name: tk('home.fix.hausgeld') + ' · ' + name, provider: ll.name || '', category: 'housing', fixedCosts: true, contact, home: h.id,
+      attach('home-service-charge:' + h.id, [rec('service_charge')].filter(Boolean), () => ({
+        name: tk('home.fix.serviceCharge') + ' · ' + name, provider: ll.name || '', category: 'housing', fixedCosts: true, contact, home: h.id,
       }));
-      attach('home-property-tax:' + h.id, [rec('grundsteuer')].filter(Boolean), () => ({
-        name: tk('home.fix.grundsteuer') + ' · ' + name, category: 'taxes', fixedCosts: true, home: h.id,
+      attach('home-property-tax:' + h.id, [rec('property_tax')].filter(Boolean), () => ({
+        name: tk('home.fix.propertyTax') + ' · ' + name, category: 'taxes', fixedCosts: true, home: h.id,
       }));
-      attach('home-levies:' + h.id, [rec('taxes')].filter(Boolean), () => ({
-        name: tk('home.fix.abgaben') + ' · ' + name, category: 'taxes', fixedCosts: true, home: h.id,
+      attach('home-levies:' + h.id, [rec('levies')].filter(Boolean), () => ({
+        name: tk('home.fix.levies') + ' · ' + name, category: 'taxes', fixedCosts: true, home: h.id,
       }));
     }
   });
@@ -824,8 +824,8 @@ function renderContracts() {
 
   const all = vtContracts().map(c => ({ c, v: vtStatusView(c, today), cost: vtCost(c, today), cat: vtCategory(c.category) }));
   const monthly = all.reduce((s, x) => (x.cost && x.cost.running && x.cost.amount > 0) ? s + x.cost.monthly : s, 0);
-  const activeCount = all.filter(x => x.v.s.state === 'aktiv').length;
-  const cancelledCount = all.filter(x => x.v.s.state === 'gekuendigt').length;
+  const activeCount = all.filter(x => x.v.s.state === 'active').length;
+  const cancelledCount = all.filter(x => x.v.s.state === 'cancelled').length;
   const byCat = new Map();
   all.forEach(x => {
     if (!(x.cost && x.cost.running && x.cost.amount > 0)) return;
@@ -888,8 +888,8 @@ function renderContracts() {
   const q = vtSearch.trim().toLowerCase();
   let list = all.filter(x => {
     const st = x.v.s.state;
-    if (vtFilterStatus === 'aktiv' && st !== 'aktiv') return false;
-    if (vtFilterStatus === 'gekuendigt' && st === 'aktiv') return false;
+    if (vtFilterStatus === 'active' && st !== 'active') return false;
+    if (vtFilterStatus === 'cancelled' && st === 'active') return false;
     if (vtFilterCategory && x.cat.id !== vtFilterCategory) return false;
     if (vtOnlyDue && !(x.v.tone === 'warn' || x.v.tone === 'urgent')) return false;
     if (q) {
@@ -912,7 +912,7 @@ function renderContracts() {
       ? `<span class="block text-sm font-semibold${x.cost.running ? '' : ' text-ink/40'}">${fmtEur(x.cost.amount)}</span><span class="block text-[11px] text-ink/45">${x.cost.running ? escapeHtml(vtIntervalLabel(x.cost.interval)) : escapeHtml(tk('contract.endedLower'))}</span>`
       : '<span class="block text-[11px] text-ink/40">' + escapeHtml(tk('contract.noCosts')) + '</span>';
     return `
-      <button type="button" class="vt-card w-full flex items-start gap-3 rounded-2xl bg-white border border-ink/10 shadow-sm p-3.5 text-left transition${x.v.s.state === 'beendet' ? ' opacity-60' : ''}" data-vtopen="${escapeHtml(c.id)}">
+      <button type="button" class="vt-card w-full flex items-start gap-3 rounded-2xl bg-white border border-ink/10 shadow-sm p-3.5 text-left transition${x.v.s.state === 'ended' ? ' opacity-60' : ''}" data-vtopen="${escapeHtml(c.id)}">
         <span class="shrink-0 w-11 h-11 rounded-full grid place-items-center text-xl" style="background:${vtCatColor(x.cat)}22">${escapeHtml(x.cat.icon || '📄')}</span>
         <span class="flex-1 min-w-0">
           <span class="block text-sm font-medium truncate">${escapeHtml(c.name || tk('contract.docType.doc'))}</span>
@@ -929,7 +929,7 @@ function renderContracts() {
       </button>`;
   }).join('');
 
-  const filtered = !!(q || vtFilterCategory || vtOnlyDue || vtFilterStatus !== 'aktiv');
+  const filtered = !!(q || vtFilterCategory || vtOnlyDue || vtFilterStatus !== 'active');
   let empty = '';
   if (!list.length) {
     empty = vtContracts().length
@@ -1018,7 +1018,7 @@ function renderContractDetail() {
     const mm = parseInt(c.minMonths, 10) || 0;
     rows.push([tk('contract.term'), mm ? tk('contract.termFixedMin', { min: vtMonthsText(mm), renew: vtMonthsText(vtRenew(c)) }) : tk('contract.termFixed', { renew: vtMonthsText(vtRenew(c)) })]);
     rows.push([tk('contract.noticePeriod'), tk('contract.noticeToTermEnd', { notice: vtNoticeText(c) })]);
-    if (s.state === 'aktiv' && s.termEnd) rows.push([tk('contract.currentTermEnd'), vtFmt(s.termEnd)]);
+    if (s.state === 'active' && s.termEnd) rows.push([tk('contract.currentTermEnd'), vtFmt(s.termEnd)]);
   } else if (c.fixedCosts) {
     rows.push([tk('contract.kind'), tk('contract.fixedCostsLong')]);
   } else if (kind === 'open') {
@@ -1057,7 +1057,7 @@ function renderContractDetail() {
   const docTypeOpts = FIN_DOC_TYPES.filter(t => t.id !== 'receipt' && !t.fz).map(t => `<option value="${t.id}"${t.id === defType ? ' selected' : ''}>${escapeHtml(t.icon + ' ' + i18nT(t.label))}</option>`).join('');
   const docRows = finDocRowsHtml(docs, ref);
 
-  const canCancel = s.state === 'aktiv' && kind !== 'once' && !c.fixedCosts;
+  const canCancel = s.state === 'active' && kind !== 'once' && !c.fixedCosts;
   const isCancelled = !!(c.cancel && vtIsIso(c.cancel.effective));
 
   body.innerHTML = `
@@ -1072,7 +1072,7 @@ function renderContractDetail() {
     <div class="vt-status-box ${v.tone} mb-4">
       <div class="text-sm font-semibold">${escapeHtml(i18nT(v.label))}</div>
       ${v.sub ? `<div class="text-xs opacity-80">${escapeHtml(v.sub)}</div>` : ''}
-      ${s.state === 'aktiv' && kind === 'fixed' && s.missed ? `<div class="text-xs opacity-80 mt-1">${escapeHtml(tk('contract.missedExtends', { date: vtFmt(s.termEnd), end: vtFmt(s.nextEnd) }))}</div>` : ''}
+      ${s.state === 'active' && kind === 'fixed' && s.missed ? `<div class="text-xs opacity-80 mt-1">${escapeHtml(tk('contract.missedExtends', { date: vtFmt(s.termEnd), end: vtFmt(s.nextEnd) }))}</div>` : ''}
     </div>
 
     <h4 class="vt-detail-h">${escapeHtml(tk('contract.costs2'))}</h4>
@@ -1402,7 +1402,7 @@ function updateContractFormUi() {
   let warn = false;
   if (kind === 'open') text = tk('contract.info.open', { date: vtFmt(s.earliestEnd) });
   else if (s.unknown) text = kind === 'once' ? tk('contract.info.enterEnd') : tk('contract.info.enterStart');
-  else if (kind === 'once') text = s.state === 'beendet' ? tk('contract.info.ended', { date: vtFmt(s.end) }) : tk('contract.info.endsAuto', { date: vtFmt(s.end), when: vtInDays(s.daysLeft) });
+  else if (kind === 'once') text = s.state === 'ended' ? tk('contract.info.ended', { date: vtFmt(s.end) }) : tk('contract.info.endsAuto', { date: vtFmt(s.end), when: vtInDays(s.daysLeft) });
   else {
     text = tk('contract.info.cancellable', { date: vtFmt(s.deadline), when: vtInDays(s.daysLeft), end: vtFmt(s.nextEnd), renew: vtMonthsText(s.renew) });
     if (s.missed) text += ' ' + tk('contract.info.missed', { date: vtFmt(s.termEnd) });

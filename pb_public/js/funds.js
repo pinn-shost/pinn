@@ -249,7 +249,7 @@ function fundsRerender() {
     renderFundPills();
     if (currentView === 'finance') renderFinance();
     if (typeof paCall === 'function') paCall('vehicles.render'); // add-on "vehicles" (since 1.174.0)
-    if (currentView === 'haus' && typeof paCall === 'function') paCall('house.render'); // add-on "home" (since 1.179.0)
+    if (currentView === 'home' && typeof paCall === 'function') paCall('house.render'); // add-on "home" (since 1.179.0)
     if (kidPageMemberId) renderKidPage();
     refreshOverviewTiles();
   } catch (e) { console.warn('Funds: redraw failed', e); }
@@ -506,9 +506,7 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('online', () => { if (fundsServer === true) fundsFlush(); });
 
 /* ---------- Switcher at the top (finance; the add-ons vehicles and home show the same switcher) ---------- */
-// The add-on "home" still uses the former ID kassePillHs until it is adapted to 2.0 (kassePillFz: add-on Vehicles 1.x)
-// (stage G); the core gives every switcher its class, so they look right either way.
-const FUND_PILL_IDS = ['fundPillFin', 'fundPillFz', 'fundPillHs', 'kassePillFz', 'kassePillHs'];
+const FUND_PILL_IDS = ['fundPillFin', 'fundPillFz', 'fundPillHs'];
 function renderFundPills() {
   FUND_PILL_IDS.forEach(id => {
     const b = document.getElementById(id);

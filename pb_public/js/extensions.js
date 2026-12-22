@@ -36,7 +36,7 @@
        tiles[].legacyId / shortcuts[].legacyId   id the tile / shortcut had while the function was part of the core (keeps the
                         saved order and the hidden tiles of everybody); shortcuts[].sheet(body) = own quick window
      since 1.174.0 (interface version 3):
-       manifest client.view.before   the menu entry goes right in front of that view of pinn. (e.g. "haus"), otherwise after "after"
+       manifest client.view.before   the menu entry goes right in front of that view of pinn. (e.g. "finance"), otherwise after "after"
        provides "resume.<view>"      details of an own page for "continue where you left off" (js/resume.js); the add-on takes
                         them back with resumeTake(<view>) when its page opens
        providers the core asks:  "vehicles.*" (Vehicles add-on: list, get, name, open, forDoc, setDocVehicles … – used by Documents,
@@ -215,9 +215,9 @@ function paMountPage(v, id) {
 }
 function paMountNav(v, id) {
   if (document.querySelector('.nav-item[data-view="' + v.id + '"]')) return;
-  // before (since 1.174.0): the entry goes right in front of that view (e.g. "haus"); after: one view or a list
+  // before (since 1.174.0): the entry goes right in front of that view (e.g. "finance"); after: one view or a list
   // ("pinnwand,uebersicht") - the first one that is in the menu. Since 1.179.0 "before" also finds the entry of an add-on and the
-  // mark of a menu that left the core (<span data-nav-slot="haus">: Home is the add-on "home", Vehicles still goes "before": "haus").
+  // mark of a menu that left the core (<span data-nav-slot="home">: Home is the add-on "home", Vehicles goes "before": "home").
   let before = null;
   String(v.before || '').split(',').filter(Boolean).map(viewNew).some(b => {
     before = document.querySelector('.nav-item[data-view="' + b + '"]') || document.querySelector('#sidebarScroll > [data-nav-slot="' + b + '"]');

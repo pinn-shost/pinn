@@ -4,7 +4,7 @@
    (the load order is listed at the bottom of index.html and in pinn-setup.sh).
    Contents: the extra reminder via push for tasks and task rules (taskRemindHtml, taskRemindWire, taskRemindLoad,
    taskRemindValue, taskRemindApplyOpen – the push itself is sent by pb_hooks/pinn-push.js) and tasks that are
-   completed by an input (taskActionFor, openTaskFromLink – the actions come from js/zuhause.js and the add-ons). */
+   completed by an input (taskActionFor, openTaskFromLink – the actions come from the add-ons). */
 
 /* ---------- Extra reminder via push (since 1.57) ----------
    Checkbox + time, stored as remindAt ('HH:MM', empty = off). Directly on tasks, on rules

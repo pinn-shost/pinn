@@ -114,8 +114,8 @@ function kidEffectiveTimes(cfg, now) {
   const times = kidFormerTimeKeys({ ...cfg.times });
   if (!cfg.sunset) return times;
   const st = homeSunTimes(now || new Date());
-  if (!st || !st.unter) return times;
-  const setMin = st.unter.getHours() * 60 + st.unter.getMinutes();
+  if (!st || !st.sunset) return times;
+  const setMin = st.sunset.getHours() * 60 + st.sunset.getMinutes();
   const latest = kidToMin(times.evening), earliest = kidToMin(times.afternoon) + 15;
   if (latest !== null && earliest !== null && setMin < latest) times.evening = kidMinToTime(Math.max(earliest, setMin));
   return times;

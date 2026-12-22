@@ -53,6 +53,9 @@ const PINN_CHANGELOG = [
       ['info', '2.0.4: Vier weitere Add-ons auf pinn. 2.0 umgestellt – Ortung („location“), Fahrzeuge („vehicles“), Schule & Kita („school“) und Home Assistant, je in Version 2.0.0. Geräte, Orte, Spuren, Läden, Fahrzeuge, Fahrtenbuch, Stundenpläne und Räume bleiben. In „Traccar Client“ musst du nichts ändern, die eingetragene Adresse gilt weiter.'],
       ['fix', '2.0.4: Das Foto von Stundenplan oder Elternbrief füllt das Formular wieder aus (brach seit 2.0.0 mit einem Fehler ab). Gesperrte Bereiche blenden ihre Shortcuts wieder aus. Kleinigkeiten: Push-Mitteilungen zum geteilten Standort kommen in deiner Sprache, Fehlermeldungen der Ortung ebenfalls, der Laden der Essensplanung wird beim Ankommen wieder erkannt.'],
       ['info', '2.0.4 für Entwickler: gespeicherte Werte von Schule, Fahrzeugen und Ortung sind englisch (Schema-Schritt 13), Adressen /api/pinn/location/… und /api/pinn/whereareyou; die alten gelten weiter.'],
+      ['info', '2.0.4: Die letzten beiden Add-ons sind auf pinn. 2.0 umgestellt – Haustiere („pets“) und Zuhause („home“), je in Version 2.0.0. Damit sind alle 17 Add-ons umgestellt. Tiere, Tagebuch, Wohnungen, Rechnungen, Mängel, Zähler, Pflanzen und Wartungsplan bleiben.'],
+      ['fix', '2.0.4: Erinnerungen für Haustiere (Vorsorge, Geburtstag, Futterautomat) kommen wieder. Kleinigkeiten: Die Seite Zuhause aktualisiert sich wieder nach Änderungen an Dokumenten, Verträgen und Kassen, Müll- und Abwassergebühren bekommen wieder ihren Vertrag, Energie, Versicherung und Kredit stehen in der Kostenübersicht in der richtigen Gruppe, und Nebenkosten zählen dort auch mit, wenn die Miete einen Vertrag hat.'],
+      ['info', '2.0.4 für Entwickler: gespeicherte Werte von Haustieren und Zuhause sind englisch (Schema-Schritt 14, Links „home:“ statt „haus:“), ebenso die Zustände von Verträgen (active, cancelled, ended) und homeSunTimes (sunrise, sunset).'],
     ],
   },
   {

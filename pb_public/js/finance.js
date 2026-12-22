@@ -156,7 +156,7 @@ function defaultFinance() {
     contractCategories: VT_DEFAULT_CATEGORIES.map(c => ({ ...c })),
     vehicles: [],       // Vehicles (menu „Fahrzeuge“), structure see section „Fahrzeuge“
     vehicleLog: [],     // Vehicles: fuel, charging, workshop … (same ID as the expense in finance)
-    homes: [],          // House (menu „Haus“), structure see section „Haus“
+    homes: [],          // Home (add-on "home"; structure: js/home.js of the add-on)
     homeLog: [],        // House: bills & costs (booked ones = expense with the same ID)
     homeDefects: [],    // House: defects
     homeProjects: [],   // House: refurbishment / renovation plan

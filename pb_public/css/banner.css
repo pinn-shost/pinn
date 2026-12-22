@@ -43,9 +43,9 @@
 @keyframes pnWave { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 
 /* ----- Pets ----- */
-.pn-pet.pn-sp-hund { --pn-tint: #7FB69A; }
+.pn-pet.pn-sp-dog { --pn-tint: #7FB69A; }
 .pn-art .pn-scale { stroke: #fff; stroke-width: 1; }
-.pn-sp-reptil .pn-art { opacity: .3; }
+.pn-sp-reptile .pn-art { opacity: .3; }
 
 html.dark .fam-band.pn-band { --pn-a: color-mix(in srgb, var(--fz, var(--c-pine)) 62%, #0C1216); --pn-b: color-mix(in srgb, var(--fz, var(--c-pine)) 40%, color-mix(in srgb, var(--pn-tint, #5FB3A8) 70%, #0C1216)); }
 @media (prefers-reduced-motion: reduce) { .pn-blob, .pn-wave { animation: none !important; } }

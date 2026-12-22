@@ -44,8 +44,8 @@ var MLS_SUBS = {
   family: [['school', 'school.title', 'school'], ['pets', 'pet.pets4', 'pets'], ['location', 'family.location3', 'location'], ['health', 'gh.title']],
   finance: [['expenses', 'fin.expenses'], ['savings', 'fin.savings'], ['allowance', 'depot.pocketMoney'], ['contracts', 'contract.contracts']],
   // Home is the add-on "home" since 1.179.0: its areas stay listed here, so a stored lock is kept while the add-on loads or is off
-  home: [['maengel', 'home.module.maengel', 'home'], ['kosten', 'home.module.kosten', 'home'], ['zaehler', 'home.module.zaehler', 'home'],
-    ['wartung', 'home.module.wartung', 'home'], ['garten', 'home.module.gartenTabLabel', 'home']],
+  home: [['defects', 'home.module.defects', 'home'], ['costs', 'home.module.costs', 'home'], ['meters', 'home.module.meters', 'home'],
+    ['maintenance', 'home.module.maintenance', 'home'], ['garden', 'home.module.gardenTab', 'home']],
 };
 // Text of a menu or area: a text key, or a function (menus and areas of add-ons, js/extensions.js)
 function mlsLabel(x) {
@@ -69,10 +69,12 @@ function mlsSubName(view, sub) {
 /* ---------- Stored settings ---------- */
 function mlsNormView(view) { view = viewNew(view); return view === 'household' ? 'tasks' : view; }
 // A stored or passed key "<menu>" / "<menu>:<area>" with the IDs until 2.0.0 ("finanzen:vertraege") becomes English
-// ("finance:contracts"); the tabs of the family page since 2.0.2 ("familie:ortung" → "family:location")
+// ("finance:contracts"); the tabs of the family page since 2.0.2 ("familie:ortung" → "family:location"),
+// the areas of Home since 2.0.4 ("haus:garten" → "home:garden")
 function mlsSubNew(view, sub) {
   if (view === 'finance') return PINN_VOCAB.value('finTab', sub);
   if (view === 'family') return PINN_VOCAB.value('famTab', sub);
+  if (view === 'home') return PINN_VOCAB.value('homeModule', sub);
   return sub;
 }
 function mlsKeyNew(k) {

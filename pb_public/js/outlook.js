@@ -31,11 +31,9 @@ const AB_SERVER_KIND = { jahr: 'year' };
 const AB_FORMER_KIND = { woche: 'week', monat: 'month', jahr: 'year' };
 function abKind(v) { return AB_FORMER_KIND[v] || v; }
 // Text keys of this page (pb_public/i18n, prefix outlook.) – abT('wTitle') → tk('outlook.wTitle')
-// Former IDs (before 2.0.0) that add-ons still pass (stage G adapts them) -> suffix of the text key
-const AB_FORMER = { m_ein: 'mIncome', m_saldo: 'mBalance', r_termine: 'rEvents', tier_ueber: 'petOverdue', tier_faellig: 'petDue', tier_geb: 'petBirthday' };
 function abLocale() { return sysLocale(); }
 // Own text in the selected language (flat share wording comes from the #wg variants of the keys)
-function abT(k, vars) { return tk('outlook.' + (AB_FORMER[k] || k), vars); }
+function abT(k, vars) { return tk('outlook.' + k, vars); }
 // Translate labels from the app (categories, waste types …) via the dictionary
 function abTx(s) { return i18nT(s); }   // stored standard names and task titles (js/standardnames.js)
 function abEsc(s) { return escapeHtml(s == null ? '' : String(s)); }
@@ -442,10 +440,10 @@ async function abRenderWeek(body, mondayIso) {
       });
       vtContracts().forEach(c => {
         const s = vtStatus(c, todayIso);
-        if (s.state === 'aktiv' && s.kind === 'fixed' && !s.unknown && s.deadline && s.deadline <= endIso && s.deadline >= todayIso) deadlines.push({ date: s.deadline, title: c.name, kind: 'deadline' });
-        else if (s.state === 'aktiv' && s.kind === 'once' && !s.unknown && s.end && s.end >= mondayIso && s.end <= endIso) deadlines.push({ date: s.end, title: c.name, kind: 'end' });
+        if (s.state === 'active' && s.kind === 'fixed' && !s.unknown && s.deadline && s.deadline <= endIso && s.deadline >= todayIso) deadlines.push({ date: s.deadline, title: c.name, kind: 'deadline' });
+        else if (s.state === 'active' && s.kind === 'once' && !s.unknown && s.end && s.end >= mondayIso && s.end <= endIso) deadlines.push({ date: s.end, title: c.name, kind: 'end' });
         const x = c.extraReminder || {};
-        if (vtIsIso(x.date) && x.date >= mondayIso && x.date <= endIso && s.state !== 'beendet') deadlines.push({ date: x.date, title: c.name, kind: 'reminder', text: x.text || '' });
+        if (vtIsIso(x.date) && x.date >= mondayIso && x.date <= endIso && s.state !== 'ended') deadlines.push({ date: x.date, title: c.name, kind: 'reminder', text: x.text || '' });
       });
     });
   }
@@ -669,8 +667,8 @@ async function abRenderMonth(body, key) {
     const fr = [];
     vtContracts().forEach(c => {
       const s = vtStatus(c, todayIso);
-      if (s.state === 'aktiv' && s.kind === 'fixed' && !s.unknown && s.deadline >= range.startIso && s.deadline <= range.endIso) fr.push({ date: s.deadline, c, kind: 'deadline' });
-      else if (s.state === 'aktiv' && s.kind === 'once' && !s.unknown && s.end >= range.startIso && s.end <= range.endIso) fr.push({ date: s.end, c, kind: 'end' });
+      if (s.state === 'active' && s.kind === 'fixed' && !s.unknown && s.deadline >= range.startIso && s.deadline <= range.endIso) fr.push({ date: s.deadline, c, kind: 'deadline' });
+      else if (s.state === 'active' && s.kind === 'once' && !s.unknown && s.end >= range.startIso && s.end <= range.endIso) fr.push({ date: s.end, c, kind: 'end' });
     });
     fr.sort((a, b) => a.date.localeCompare(b.date));
 

@@ -77,7 +77,7 @@ function kzTileAvailable() { return kzEnabled.length === 0 || kzActiveApps().len
 // Locked areas behind a shortcut (js/menulock.js, since 1.168.0); SOS is never hidden
 var KZ_LOCK_SUBS = {
   'health.drink': 'family:health', 'health.hands': 'family:health', 'health.meds': 'family:health', 'pets.pet': 'family:pets',
-  'location.way': 'family:location', expense: 'finance:expenses', income: 'finance:expenses', 'home.plants': 'home:garten',
+  'location.way': 'family:location', expense: 'finance:expenses', income: 'finance:expenses', 'home.plants': 'home:garden',
 };
 function kzAvailable(a) {
   try {

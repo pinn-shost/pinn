@@ -19,7 +19,7 @@
 function fzMonthName(i, style) {
   return new Date(Date.UTC(2020, i, 15)).toLocaleDateString(sysLocale(), { month: style || 'long', timeZone: 'UTC' });
 }
-// Pair lists [id, label]: index 1 is a getter, so the label follows the chosen language (used by zuhause.js too)
+// Pair lists [id, label]: index 1 is a getter, so the label follows the chosen language (used by the add-on "home" too)
 function tkPair(id, key, pre) {
   return Object.defineProperty([id], 1, { get: () => (pre || '') + tk(key), enumerable: true });
 }

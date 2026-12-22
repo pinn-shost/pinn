@@ -227,7 +227,7 @@ function docAll() {
 }
 function docById(id) { return id ? (docAll().find(d => d.id === id) || null) : null; }
 // A deleted document leaves the homes, invoices, defects and projects of Home (finance data of pinn.; the page is the add-on
-// "zuhause" since 1.179.0 – the links are cleaned up here, so they also go while the add-on is off)
+// "home" since 1.179.0 – the links are cleaned up here, so they also go while the add-on is off)
 function docUnlinkHome(docId) {
   if (!docId || !finance) return false;
   let changed = false;
@@ -245,7 +245,7 @@ function docsChanged() {
     const dm = document.getElementById('docDetailModal');
     if (docDetailId && dm && !dm.classList.contains('hidden')) renderDocDetail();
     paCall('vehicles.docsChanged'); // add-on "vehicles": the open vehicle shows its documents
-    if (currentView === 'haus') paCall('house.render'); // add-on "home" (since 1.179.0)
+    if (currentView === 'home') paCall('house.render'); // add-on "home" (since 1.179.0)
   } catch (e) { /* page not ready yet */ }
 }
 

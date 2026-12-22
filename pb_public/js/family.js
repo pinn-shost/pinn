@@ -10,7 +10,7 @@
    - Map – drawn by pinn. itself from OpenStreetMap tiles via the own server
    - SOS – call for help from "Traccar Client", popup, notice at the top, all-clear (sos…)
    - Family tabs and profile per person
-   - School & daycare and Pets are add-ons since 1.173.0 (addons/schule, addons/haustiere): their tabs, cards and
+   - School & daycare and Pets are add-ons since 1.173.0 (addons/school, addons/pets): their tabs, cards and
      tiles come in through pinnAddon.call('school.…' / 'pets.…') and the provider 'family.pane.<tab>'
    - Weather view & holiday weather – 14-day view, packing lists with destination (wx…, trip…)
    - Wiring of the "Family" page (wireFamily)
