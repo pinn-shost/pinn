@@ -97,7 +97,7 @@ function sortedRecipes(source = recipes) {
 
 /* ---------- Public recipes (all families of the server) ----------
    Recipes with the checkbox "Rezept öffentlich teilen" set are mirrored by the server on saving into the
-   collection "oeffentliche_rezepte" (pb_hooks/pinn-recipes.js). Here they are read, shown
+   collection "public_recipes" (pb_hooks/pinn-recipes.js). Here they are read, shown
    and, on request, taken over as an own copy (incl. a copy of the image). */
 let recipeListSource = 'own'; // 'own' | 'public'
 let publicRecipes = [];          // [{ id, rezeptId, familie, eigene, updated, data: {...} }]
@@ -233,7 +233,7 @@ async function adoptPublicRecipe(p, btn) {
       imageRecordId,
       tools,
       createdAt: Date.now(),
-      oeffentlich: false,
+      public: false,
       source: { publicId: p.id, family: p.orphaned ? 'Rezepte Familie' : (p.family || '') },
     };
     const adoptedFrame = image ? normRecipeImageFrame(d.imageFrame) : null;
@@ -409,7 +409,7 @@ function renderFullRecipeList() {
     card.className = 'recipe-card w-full text-left rounded-xl border border-ink/10 bg-white overflow-hidden fade-in px-4 py-3 flex items-start gap-3';
     const timeLabel = totalTime(r) ? `🕐 ${formatRecipeDuration(totalTime(r))}` : null;
     const plannedBadge = (isPlannedThisWeek(r.id) ? '<span class="inline-block mt-1 mr-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-mustard-50 text-mustard border border-mustard/30">' + escapeHtml(tk('recipe.plannedThisWeek')) + '</span>' : '')
-      + (r.oeffentlich ? '<span class="inline-block mt-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-pine/10 text-pine">' + escapeHtml(tk('recipe.public')) + '</span>' : '');
+      + (r.public ? '<span class="inline-block mt-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-pine/10 text-pine">' + escapeHtml(tk('recipe.public')) + '</span>' : '');
     card.innerHTML = `
       <div class="recipe-thumb w-20 h-20 rounded-lg overflow-hidden shrink-0 bg-ink/5">${r.image ? `<img src="${recipeImageSrc(r.image, true, r.imageFrame)}" loading="lazy" class="w-full h-full object-cover" alt=""${recipeImgStyleAttr(r)} />` : '<div class="w-full h-full grid place-items-center text-2xl opacity-30">🍽️</div>'}${recipeFavButtonHtml(recipeFavKey(r))}</div>
       <div class="flex-1 min-w-0">
@@ -699,7 +699,7 @@ function openRecipeDetailPage(recipeId, publicEntry = null) {
   const sourceEl = document.getElementById('recipeDetailSource');
   let sourceText = '';
   if (isForeign) sourceText = tk('recipe.pub.from', { name: publicRecipeOriginLabel(publicEntry) });
-  else if (r.oeffentlich) sourceText = tk('recipe.pub.shared');
+  else if (r.public) sourceText = tk('recipe.pub.shared');
   else if (r.source && r.source.family) sourceText = r.source.family === 'Rezepte Familie' ? tk('recipe.pub.adoptedPool') : tk('recipe.pub.adoptedFrom', { name: r.source.family });
   sourceEl.textContent = sourceText;
   sourceEl.classList.toggle('hidden', !sourceText);

@@ -42,12 +42,12 @@ function refreshTripCalendar() { try { rebuildEvents(); renderCalendar(); } catc
 function calTravelKind(title) {
   const t = ' ' + String(title || '').toLowerCase() + ' ';
   if (/(bank holiday|public holiday|feiertag|urlaubsantrag|urlaubsplanung)/.test(t)) return '';
-  if (/(dienstreise|geschäftsreise|geschaeftsreise|business trip|viaje de negocios|déplacement|deplacement|voyage d'affaires)/.test(t)) return 'geschaeftsreise';
+  if (/(dienstreise|geschäftsreise|geschaeftsreise|business trip|viaje de negocios|déplacement|deplacement|voyage d'affaires)/.test(t)) return 'business';
   const words = t.match(/[a-zäöüßéèêàâçñáíóúû]+/g) || [];
   const not = ['preise', 'preisen', 'kreise', 'kreisen', 'greise', 'reisebüro', 'reisekosten', 'reisekostenabrechnung'];
   const travel = ['kurztrip', 'städtetrip', 'staedtetrip', 'wochenendtrip', 'klassenfahrt', 'kreuzfahrt', 'roadtrip', 'vacation', 'vacations', 'holiday', 'holidays', 'trip', 'travel', 'journey', 'cruise', 'vacances', 'voyage', 'séjour', 'sejour', 'congés', 'conges', 'croisière', 'croisiere', 'vacaciones', 'viaje', 'escapada', 'crucero'];
   const hit = words.some(w => !not.includes(w) && (w.includes('urlaub') || /reisen?$/.test(w) || travel.includes(w)));
-  return hit || /ferien (in|auf|am|an|bei|im)\b/.test(t) ? 'urlaub' : '';
+  return hit || /ferien (in|auf|am|an|bei|im)\b/.test(t) ? 'holiday' : '';
 }
 // First and last day of a (multi-day) appointment from its single days
 function calEventRange(ev) {

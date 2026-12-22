@@ -290,26 +290,29 @@ Das Repository hat denselben Aufbau wie eine Installation auf dem NAS – jede D
 
 ```
 pinn/
-├── pb_hooks/            server: *.pb.js hooks and their helper modules (pinn-*.js, calendar-sync.js)
-├── pb_public/           web app served by PocketBase
-│   ├── index.html       the app page, built from src/ (HTML, start check) – do not edit by hand
-│   ├── js/              app code split out of index.html, plain <script> files without a build step
-│   │                    (ruhemodus.js, textkern.js, sprachen.js, region.js, grundlagen.js, popups.js, verbindung.js, benutzer.js, mitteilungen.js, serverzugriff.js, tastatur.js, anmeldemaske.js, dashboard.js, dashboardhintergrund.js, profilauswahl.js, pineingabe.js, dashboardsitzung.js, dashboardkonto.js, familienverwalten.js, einrichten.js, exportieren.js, hauptadminseite.js, anmeldung.js, konto.js, profilverwaltung.js, zustand.js, bedienzustand.js, rezeptbilder.js, zusammenfuehren.js, speichern.js, design.js, sprache.js, uebersicht.js, familienkachel.js, geburtstagsfeier.js, wetterkachel.js, geburtstage.js, uebersichteinstellungen.js, familiensync.js, bereiche.js, kalenderquellen.js, icsparser.js, zeitleiste.js, termindetails.js, kalenderdatei.js, wetter.js, wohnort.js, feiertage.js, muellkalender.js, mitglieder.js, profilbild.js, mitglied.js, kinderdaten.js, kalenderansicht.js, essenplanen.js, rezeptparser.js, rezeptdialog.js, rezeptbild.js, rezeptmengen.js, einkauf.js, einkaufslisten.js, kassenbon.js, rezeptplus.js, kochmodus.js, einkaufseingabe.js, rezepte.js, offline.js, aufgabenextras.js, appbadge.js, reisen.js, aufgabendaten.js, haushalt.js, reihum.js, aufgaben.js, smarthome.js, sprachsteuerung.js, termine.js, ansichten.js, versionspruefung.js, sicherungen.js, geraete.js, fehlerprotokoll.js, versionslog.js, einstellungen.js, kalenderkonto.js, finanzen.js, kassen.js, vorrat.js, vorrat2.js, sparen.js, vertraege.js, formfenster.js, dokumente.js, pdflesen.js, appstart.js, pinnwand.js, listen.js, familie.js, hinweise.js, erweiterungen.js, erweiterungskarte.js, ausblick.js – ausblick.js always comes last)
-│   ├── css/             app styles split out of index.html, plain CSS without a build step (ergaenzung.css, energiesparen.css, basis.css … haustierewetter.css, terminal.css, glocke.css)
-│   ├── einrichtung.js   setup assistant · datenexport.js  data export
-│   ├── i18n/            texts by key (de, en, fr, es, it, pt, zh, ja, ko) – English is the reference
-│   └── vendor/          pinn.css, pocketbase/ (pdf.js and Tesseract are downloaded by the setup)
-├── .github/             GitHub Actions (workflows/check.yml), checks (scripts/), CONTRIBUTING.md, SECURITY.md, images – not installed
-├── addons/            add-ons (addons/<id>/addon.json + files) and the list addons/katalog.json – installed from Settings → Add-ons; pinn-setup.sh only takes over the add-ons that left the core (board, chat, year in review, voice, school & daycare, pets, vehicles, location, lending, date polls, kids' page, health, home, security); guide for developers: addons/README.md
-├── src/                 sources of index.html (build.js, rahmen.html, teile/) – not installed
-├── caddy/Caddyfile      HTTPS reverse proxy
-├── docker-compose.yaml  all containers
-├── env.txt              template for .env
-├── pinn-setup.sh        install & update
-├── pinn-wartung.sh      backups & updates (container "wartung")
-├── pinn-pocketbase-update.sh
-├── index.html           placeholder only, never installed (keeps the update button of 1.38 working)
-└── README.md            this page · README.<code>.md in de, es, fr, it, pt, zh, ja, ko
+├── pb_hooks/                   Server: Hooks *.pb.js und ihre Hilfsmodule (pinn-*.js, calendar-sync.js)
+├── pb_public/                  die Web-App, ausgeliefert von PocketBase
+│   ├── index.html              die App-Seite, gebaut aus src/ – nicht von Hand ändern
+│   ├── js/                     App-Code, einfache <script>-Dateien ohne Bauschritt (tasks.js, recipes.js, finance.js …)
+│   ├── css/                    Gestaltung, einfaches CSS (base.css, mobile.css, finance.css …)
+│   ├── i18n/                   Texte nach Schlüssel, eine Datei je Sprache (20) – Englisch ist die Vorlage
+│   ├── setupwizard.js          Einrichtungs-Assistent · dataexport.js  Datenexport
+│   └── vendor/                 pinn.css, pocketbase/ (pdf.js und Tesseract lädt das Setup)
+├── addons/                     Add-ons: je ein Ordner (addon.json + Dateien) und die Liste catalog.json – installiert über Einstellungen → Add-ons; Anleitung für Entwickler: addons/README.md
+│   └── katalog.json            eingefrorene Liste für pinn. vor 2.0.2
+├── src/                        Quellen der index.html (build.js, frame.html, parts/) – wird nicht installiert
+├── caddy/Caddyfile             HTTPS-Reverse-Proxy
+├── docker/                     fertiges Image und der Portainer-Stack
+├── .github/                    GitHub Actions, Prüfungen (scripts/), CONTRIBUTING.md, SECURITY.md, Bilder – wird nicht installiert
+├── docker-compose.yaml         alle Container
+├── env.txt                     Vorlage für .env
+├── pinn-setup.sh               Installation & Update
+├── pinn-maintenance.sh         Sicherungen & Updates (Container „wartung“)
+├── pinn-wartung.sh             früherer Name, ruft pinn-maintenance.sh auf (ältere Container starten es)
+├── pinn-pocketbase-update.sh   PocketBase von Hand aktualisieren
+├── index.html                  nur ein Platzhalter, wird nie installiert (hält den Update-Knopf von 1.38 am Laufen)
+├── MIGRATION-2.0.md            was in 2.0 zu was wurde, für Add-on-Entwickler (migration-2.0.json: dasselbe als Daten)
+└── README.md                   Seite auf Englisch · README.<code>.md in 19 weiteren Sprachen
 ```
 
 `pinn-setup.sh` kopiert `pb_hooks/`, `pb_public/` und `caddy/Caddyfile` 1:1 in den Projektordner; Datenordner (`pb_data/`, `konfig/`, `backups/`, `caddy/data/` …) werden nie angerührt.

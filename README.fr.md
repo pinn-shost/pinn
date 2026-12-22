@@ -280,26 +280,29 @@ Le dépôt a la même structure qu’une installation sur le NAS – chaque fich
 
 ```
 pinn/
-├── pb_hooks/            serveur : hooks *.pb.js et leurs modules auxiliaires (pinn-*.js, calendar-sync.js)
-├── pb_public/           web-app servie par PocketBase
-│   ├── index.html       la page de l’app, construite depuis src/ (HTML, vérification au démarrage) – ne pas modifier à la main
-│   ├── js/              code de l’app sorti d’index.html, simples fichiers <script> sans étape de build
-│   │                    (ruhemodus.js, textkern.js, sprachen.js, region.js, grundlagen.js, popups.js, verbindung.js, benutzer.js, mitteilungen.js, serverzugriff.js, tastatur.js, anmeldemaske.js, dashboard.js, dashboardhintergrund.js, profilauswahl.js, pineingabe.js, dashboardsitzung.js, dashboardkonto.js, familienverwalten.js, einrichten.js, exportieren.js, hauptadminseite.js, anmeldung.js, konto.js, profilverwaltung.js, zustand.js, bedienzustand.js, rezeptbilder.js, zusammenfuehren.js, speichern.js, design.js, sprache.js, uebersicht.js, familienkachel.js, geburtstagsfeier.js, wetterkachel.js, geburtstage.js, uebersichteinstellungen.js, familiensync.js, bereiche.js, kalenderquellen.js, icsparser.js, zeitleiste.js, termindetails.js, kalenderdatei.js, wetter.js, wohnort.js, feiertage.js, muellkalender.js, mitglieder.js, profilbild.js, mitglied.js, kinderdaten.js, kalenderansicht.js, essenplanen.js, rezeptparser.js, rezeptdialog.js, rezeptbild.js, rezeptmengen.js, einkauf.js, einkaufslisten.js, kassenbon.js, rezeptplus.js, kochmodus.js, einkaufseingabe.js, rezepte.js, offline.js, aufgabenextras.js, appbadge.js, reisen.js, aufgabendaten.js, haushalt.js, reihum.js, aufgaben.js, smarthome.js, sprachsteuerung.js, termine.js, ansichten.js, versionspruefung.js, sicherungen.js, geraete.js, fehlerprotokoll.js, versionslog.js, einstellungen.js, kalenderkonto.js, finanzen.js, kassen.js, vorrat.js, vorrat2.js, sparen.js, vertraege.js, formfenster.js, dokumente.js, pdflesen.js, appstart.js, pinnwand.js, listen.js, familie.js, hinweise.js, erweiterungen.js, erweiterungskarte.js, ausblick.js – ausblick.js toujours en dernier)
-│   ├── css/             styles de l’app sortis d’index.html, CSS simple sans étape de build (ergaenzung.css, energiesparen.css, basis.css … haustierewetter.css, terminal.css, glocke.css)
-│   ├── einrichtung.js   assistant de configuration · datenexport.js  export des données
-│   ├── i18n/            textes par clé (de, en, fr, es, it, pt, zh, ja, ko) – l’anglais sert de référence
-│   └── vendor/          pinn.css, pocketbase/ (pdf.js et Tesseract sont téléchargés par l’installation)
-├── .github/             GitHub Actions (workflows/check.yml), vérifications (scripts/), CONTRIBUTING.md, SECURITY.md, images – non installé
-├── addons/            add-ons (addons/<id>/addon.json + files) and the list addons/katalog.json – installed from Settings → Add-ons; pinn-setup.sh only takes over the add-ons that left the core (board, chat, year in review, voice, school & daycare, pets, vehicles, location, lending, date polls, kids' page, health, home, security); guide for developers: addons/README.md
-├── src/                 sources d’index.html (build.js, rahmen.html, teile/) – non installé
-├── caddy/Caddyfile      proxy inverse HTTPS
-├── docker-compose.yaml  tous les conteneurs
-├── env.txt              modèle pour .env
-├── pinn-setup.sh        installer & mettre à jour
-├── pinn-wartung.sh      sauvegardes & mises à jour (conteneur « wartung »)
-├── pinn-pocketbase-update.sh
-├── index.html           simple espace réservé, jamais installé (garde le bouton de mise à jour de la 1.38 fonctionnel)
-└── README.md            page en anglais · README.<code>.md en de, es, fr (cette page), it, pt, zh, ja, ko
+├── pb_hooks/                   serveur : hooks *.pb.js et leurs modules auxiliaires (pinn-*.js, calendar-sync.js)
+├── pb_public/                  web-app servie par PocketBase
+│   ├── index.html              la page de l’app, construite depuis src/ – ne pas modifier à la main
+│   ├── js/                     code de l’app, simples fichiers <script> sans étape de build (tasks.js, recipes.js, finance.js …)
+│   ├── css/                    styles, CSS simple (base.css, mobile.css, finance.css …)
+│   ├── i18n/                   textes par clé, un fichier par langue (20) – l’anglais sert de référence
+│   ├── setupwizard.js          assistant de configuration · dataexport.js  export des données
+│   └── vendor/                 pinn.css, pocketbase/ (pdf.js et Tesseract sont téléchargés par l’installation)
+├── addons/                     modules complémentaires : un dossier chacun (addon.json + fichiers) et la liste catalog.json – installés depuis Réglages → Modules complémentaires ; guide pour développeurs : addons/README.md
+│   └── katalog.json            liste figée pour pinn. avant 2.0.2
+├── src/                        sources d’index.html (build.js, frame.html, parts/) – non installé
+├── caddy/Caddyfile             proxy inverse HTTPS
+├── docker/                     image prête à l’emploi et stack Portainer
+├── .github/                    GitHub Actions, vérifications (scripts/), CONTRIBUTING.md, SECURITY.md, images – non installé
+├── docker-compose.yaml         tous les conteneurs
+├── env.txt                     modèle pour .env
+├── pinn-setup.sh               installer & mettre à jour
+├── pinn-maintenance.sh         sauvegardes & mises à jour (conteneur « wartung »)
+├── pinn-wartung.sh             ancien nom, appelle pinn-maintenance.sh (utilisé par d’anciens conteneurs)
+├── pinn-pocketbase-update.sh   mettre PocketBase à jour à la main
+├── index.html                  simple espace réservé, jamais installé (garde le bouton de mise à jour de la 1.38 fonctionnel)
+├── MIGRATION-2.0.md            ce qui est devenu quoi en 2.0, pour les développeurs (migration-2.0.json : la même chose en données)
+└── README.md                   page en anglais · README.<code>.md en 19 autres langues
 ```
 
 `pinn-setup.sh` copie `pb_hooks/`, `pb_public/` et `caddy/Caddyfile` tels quels dans le dossier du projet ; les dossiers de données (`pb_data/`, `konfig/`, `backups/`, `caddy/data/` …) ne sont jamais touchés.

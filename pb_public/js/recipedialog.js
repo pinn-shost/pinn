@@ -74,9 +74,9 @@ async function analyzeRecipeText() {
   if (!raw.trim()) return false;
   const isLink = /^https?:\/\/\S+$/i.test(raw.trim());
   // Load the status later if necessary (e.g. popup opened right after the start)
-  if (isLink && !recipeKiStatus && navigator.onLine) { try { await recipeKiLoadStatus(); } catch (e) { /* ignore */ } }
-  if (recipeKiEnabled()) {
-    const ok = await recipeKiImport({ text: raw.trim() }, isLink ? tk('recipe.ai.page') : tk('recipe.ai.text'));
+  if (isLink && !recipeAiStatus && navigator.onLine) { try { await recipeAiLoadStatus(); } catch (e) { /* ignore */ } }
+  if (recipeAiEnabled()) {
+    const ok = await recipeAiImport({ text: raw.trim() }, isLink ? tk('recipe.ai.page') : tk('recipe.ai.text'));
     if (ok) return true;
     // For links the AI's error message stays (with the real reason) - don't overwrite it
     if (isLink) return false;
@@ -84,11 +84,11 @@ async function analyzeRecipeText() {
   if (isLink) {
     let msg;
     if (!navigator.onLine) msg = tk('recipe.link.offline');
-    else if (!recipeKiStatus) msg = tk('recipe.link.serverDown');
-    else if (!recipeKiStatus.aktiv) msg = tk('recipe.link.notSetUp');
-    else if (!recipeKiWanted()) msg = tk('recipe.link.tickAi');
+    else if (!recipeAiStatus) msg = tk('recipe.link.serverDown');
+    else if (!recipeAiStatus.active) msg = tk('recipe.link.notSetUp');
+    else if (!recipeAiWanted()) msg = tk('recipe.link.tickAi');
     else msg = tk('recipe.link.onlyAi');
-    recipeKiShowInfo(msg, true);
+    recipeAiShowInfo(msg, true);
     return false;
   }
   analyzeRecipeTextLocal(raw);
@@ -165,7 +165,7 @@ function renderRecipeCategoriesPicker() {
 function openRecipeModal(existingId = null) {
   const pdfInfo = document.getElementById('recipePdfInfo');
   if (pdfInfo) pdfInfo.classList.add('hidden');
-  recipeKiLoadStatus();
+  recipeAiLoadStatus();
   editingRecipeId = existingId;
   const r = existingId ? recipes.find(x => x.id === existingId) : null;
 
@@ -186,7 +186,7 @@ function openRecipeModal(existingId = null) {
   pendingRecipeTools = r ? [...(r.tools || [])] : [];
   renderRecipeToolsPicker();
   // New recipes are public by default (the checkbox can be removed before saving)
-  document.getElementById('rPublic').checked = r ? !!r.oeffentlich : true;
+  document.getElementById('rPublic').checked = r ? !!r.public : true;
   // Existing recipe -> show the detail fields directly; new recipe -> free-text entry first
   setRecipeInputMode(r ? 'structured' : 'freetext');
   document.getElementById('ingredientsQuantityWarning').classList.add('hidden');
@@ -206,7 +206,7 @@ document.getElementById('saveRecipeBtn').addEventListener('click', async () => {
   // If it has not been analysed yet (free-text mode with text in it), catch up on the analysis before
   // saving from the fields - otherwise title/ingredients/preparation would still be empty.
   if (recipeInputMode === 'freetext' && document.getElementById('importText').value.trim()) {
-    if (recipeKiBusy) return;
+    if (recipeAiBusy) return;
     const ok = await analyzeRecipeText();
     if (!ok) return;
   }
@@ -257,12 +257,12 @@ document.getElementById('saveRecipeBtn').addEventListener('click', async () => {
   const imageFrame = image ? normRecipeImageFrame(pendingRecipeImageFrame) : null;
 
   if (existing) {
-    Object.assign(existing, { title, ingredients, steps, servings, prepTime, cookTime, categories, image, imageRecordId, tools: [...pendingRecipeTools], oeffentlich: isPublic });
+    Object.assign(existing, { title, ingredients, steps, servings, prepTime, cookTime, categories, image, imageRecordId, tools: [...pendingRecipeTools], public: isPublic });
     delete existing.category;
     if (imageFrame) existing.imageFrame = imageFrame;
     else delete existing.imageFrame;
   } else {
-    const fresh = { id: 'r' + Date.now(), title, ingredients, steps, servings, prepTime, cookTime, categories, image, imageRecordId, tools: [...pendingRecipeTools], createdAt: Date.now(), oeffentlich: isPublic };
+    const fresh = { id: 'r' + Date.now(), title, ingredients, steps, servings, prepTime, cookTime, categories, image, imageRecordId, tools: [...pendingRecipeTools], createdAt: Date.now(), public: isPublic };
     if (imageFrame) fresh.imageFrame = imageFrame;
     recipes.unshift(fresh);
   }

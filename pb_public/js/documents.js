@@ -1259,7 +1259,7 @@ function renderDocVehiclePicker() {
 function renderDocEditFiles() {
   const wrap = document.getElementById('docEditFiles');
   const docId = docEditId || '';
-  wrap.innerHTML = docDraft.files.map((f, i) => docTileHtml(docId, f, { key: String(i), removable: true, state: f.kind === 'server' ? '' : (f.kind === 'pending' ? '📴' : 'neu') })).join('');
+  wrap.innerHTML = docDraft.files.map((f, i) => docTileHtml(docId, f, { key: String(i), removable: true, state: f.kind === 'server' ? '' : (f.kind === 'pending' ? '📴' : tk('bell.new')) })).join('');
   docHydrateMedia(wrap);
   wrap.querySelectorAll('[data-docfiledel]').forEach(x => x.addEventListener('click', (ev) => {
     ev.stopPropagation();

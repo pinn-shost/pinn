@@ -96,10 +96,10 @@ function lsAddonTabsChanged() {
   else renderListsTabs();
 }
 const LS_GIFT_STATUS = [
-  { id: 'idee', icon: '💡', get label() { return tk('lists.gift.idea'); } },
-  { id: 'besorgt', icon: '🛍️', get label() { return tk('lists.gift.got'); } },
-  { id: 'verpackt', icon: '🎀', get label() { return tk('lists.gift.wrapped'); } },
-  { id: 'verschenkt', icon: '✅', get label() { return tk('lists.gift.given'); } },
+  { id: 'idea', icon: '💡', get label() { return tk('lists.gift.idea'); } },
+  { id: 'bought', icon: '🛍️', get label() { return tk('lists.gift.got'); } },
+  { id: 'wrapped', icon: '🎀', get label() { return tk('lists.gift.wrapped'); } },
+  { id: 'given', icon: '✅', get label() { return tk('lists.gift.given'); } },
 ];
 const LS_ICONS = {
   pack: ['🧳', '🏖️', '⛷️', '🏙️', '⛺', '🏥', '👶', '🎉', '🎈', '👜', '🥾', '🏊', '💼', '🚗', '✈️', '🚆', '🐾', '🏝️', '⛵'],
@@ -122,7 +122,7 @@ const LS_T_HOUSE = ['lists.t.i.closeWindowsBalconyDoor', 'lists.t.i.stoveIronCof
 
 const LIST_TEMPLATES = {
   pack: [
-    { id: 'sommer', icon: '🏖️', name: 'lists.t.n.summerHoliday', days: true, sections: [
+    { id: 'summer', icon: '🏖️', name: 'lists.t.n.summerHoliday', days: true, sections: [
       ['lists.t.s.documentsMoney', LS_T_DOCS],
       ['lists.t.s.clothing', [lsP('lists.t.i.underwear'), lsP('lists.t.i.socks'), lsP('lists.t.i.tShirtsTops'), lsP('lists.t.i.shortsSkirts'), lsP('lists.t.i.trousers'), lsP('lists.t.i.jumperCardigan'), lsP('lists.t.i.pyjamas'), lsP('lists.t.i.swimwear'), lsP('lists.t.i.sunHatCap'), lsP('lists.t.i.sandalsPoolShoes'), lsP('lists.t.i.comfortableShoes'), lsP('lists.t.i.rainJacket')]],
       ['lists.t.s.hygiene', [...LS_T_HYGIENE, 'lists.t.i.sunscreen', 'lists.t.i.afterSun']],
@@ -141,7 +141,7 @@ const LIST_TEMPLATES = {
       ['lists.t.s.tech', LS_T_TECH],
       ['lists.t.s.beforeDeparture', LS_T_HOUSE],
     ] },
-    { id: 'kurztrip', icon: '🏙️', name: 'lists.t.n.weekendCityTrip', days: true, sections: [
+    { id: 'citytrip', icon: '🏙️', name: 'lists.t.n.weekendCityTrip', days: true, sections: [
       ['lists.t.s.documentsMoney', ['lists.t.i.idCards', 'lists.t.i.healthInsuranceCards', 'lists.t.i.ticketsBooking', 'lists.t.i.cashCards']],
       ['lists.t.s.clothing', [lsP('lists.t.i.underwear'), lsP('lists.t.i.socks'), lsP('lists.t.i.tShirts'), lsP('lists.t.i.trousers2'), lsP('lists.t.i.jumper'), lsP('lists.t.i.jacket'), lsP('lists.t.i.comfortableShoes'), lsP('lists.t.i.pyjamas')]],
       ['lists.t.s.hygiene', ['lists.t.i.toothbrushesToothpaste', 'lists.t.i.showerGelShampoo', 'lists.t.i.deodorant', 'lists.t.i.hairbrush', 'lists.t.i.personalMedication']],
@@ -155,21 +155,21 @@ const LIST_TEMPLATES = {
       ['lists.t.s.hygiene', ['lists.t.i.toiletryBag', 'lists.t.i.towels', 'lists.t.i.toiletPaper', 'lists.t.i.sunscreen', 'lists.t.i.insectRepellent2']],
       ['lists.t.s.pharmacy', LS_T_MEDS],
     ] },
-    { id: 'haustier', icon: '🐾', name: 'lists.t.n.holidayPet', days: true, sections: [
+    { id: 'pet', icon: '🐾', name: 'lists.t.n.holidayPet', days: true, sections: [
       ['lists.t.s.foodWater', ['lists.t.i.foodAllDaysSpare', 'lists.t.i.treats', 'lists.t.i.foodWaterBowl', 'lists.t.i.travelWaterBottle']],
       ['lists.t.s.go2', ['lists.t.i.leadCollarHarness', 'lists.t.i.poopBags', 'lists.t.i.petCarrierSafetyBelt', 'lists.t.i.blanketBasket', 'lists.t.i.favouriteToy', 'lists.t.i.towel']],
       ['lists.t.s.healthPapers', ['lists.t.i.euPetPassport', 'lists.t.i.vaccinationRecordRabies', 'lists.t.i.medication', 'lists.t.i.fleaTickProtection', 'lists.t.i.tickTweezers', 'lists.t.i.vetAddressDestination']],
       ['lists.t.s.clothing', [lsP('lists.t.i.underwear'), lsP('lists.t.i.socks'), lsP('lists.t.i.tShirts'), lsP('lists.t.i.trousers2'), lsP('lists.t.i.jumper'), lsP('lists.t.i.weatherproofJacket'), lsP('lists.t.i.sturdyShoes'), lsP('lists.t.i.pyjamas')]],
       ['lists.t.s.beforeDeparture', LS_T_HOUSE],
     ] },
-    { id: 'krankenhaus', icon: '🏥', name: 'lists.t.n.hospital', sections: [
+    { id: 'hospital', icon: '🏥', name: 'lists.t.n.hospital', sections: [
       ['lists.t.s.documents', ['lists.t.i.healthInsuranceCard', 'lists.t.i.idCard', 'lists.t.i.hospitalReferral', 'lists.t.i.medicationPlan', 'lists.t.i.findingsDoctorSLetters', 'lists.t.i.allergyVaccinationCard', 'lists.t.i.emergencyContacts']],
       ['lists.t.s.clothing', ['lists.t.i.pyjamasNightgowns', 'lists.t.i.bathrobe', 'lists.t.i.nonSlipSlippers', 'lists.t.i.underwear2', 'lists.t.i.socks2', 'lists.t.i.comfortableClothesTracksuit']],
       ['lists.t.s.care', ['lists.t.i.toothbrushToothpaste', 'lists.t.i.showerGelShampoo', 'lists.t.i.deodorant', 'lists.t.i.hairbrush', 'lists.t.i.towels', 'lists.t.i.glassesContactLenses', 'lists.t.i.lipBalm', 'lists.t.i.earplugsSleepMask']],
       ['lists.t.s.medication', ['lists.t.i.ownMedicationOriginalPackaging', 'lists.t.i.aidsHearingAidWalking']],
       ['lists.t.s.activities', ['lists.t.i.phoneLongChargingCable', 'lists.t.i.headphones', 'lists.t.i.booksMagazines', 'lists.t.i.tablet', 'lists.t.i.change']],
     ] },
-    { id: 'geburt', icon: '👶', name: 'lists.t.n.hospitalBagBirth', sections: [
+    { id: 'birth', icon: '👶', name: 'lists.t.n.hospitalBagBirth', sections: [
       ['lists.t.s.documents', ['lists.t.i.maternityRecord', 'lists.t.i.idCards', 'lists.t.i.healthInsuranceCard', 'lists.t.i.parentsBirthCertificatesFamily', 'lists.t.i.marriageCertificateAcknowledgementPaternity', 'lists.t.i.hospitalDocuments']],
       ['lists.t.s.birth', ['lists.t.i.longComfortableShirtNightgown', 'lists.t.i.warmSocks', 'lists.t.i.bathrobe', 'lists.t.i.slippers', 'lists.t.i.hairTies', 'lists.t.i.lipBalm', 'lists.t.i.snacksGlucose', 'lists.t.i.drinkingBottleStraw', 'lists.t.i.musicHeadphones', 'lists.t.i.phoneLongChargingCable']],
       ['lists.t.s.postpartumPeriod', ['lists.t.i.nursingBras', 'lists.t.i.nursingPads', 'lists.t.i.comfortableUnderpantsMeshPanties', 'lists.t.i.maternityPads', 'lists.t.i.comfortableClothes', 'lists.t.i.nursingPyjamas', 'lists.t.i.nippleCream', 'lists.t.i.toiletryBag', 'lists.t.i.towels']],
@@ -183,21 +183,21 @@ const LIST_TEMPLATES = {
       ['lists.t.s.decorations', ['lists.t.i.balloons', 'lists.t.i.garlands', 'lists.t.i.fairyLights', 'lists.t.i.candles', 'lists.t.i.tableDecorations']],
       ['lists.t.s.other', ['lists.t.i.binBags', 'lists.t.i.bottleOpener', 'lists.t.i.lighter', 'lists.t.i.coolBox', 'lists.t.i.powerStrip', 'lists.t.i.speaker', 'lists.t.i.games']],
     ] },
-    { id: 'kindergeburtstag', icon: '🎈', name: 'lists.t.n.childrenSBirthday', sections: [
+    { id: 'kidsbirthday', icon: '🎈', name: 'lists.t.n.childrenSBirthday', sections: [
       ['lists.t.s.preparation', ['lists.t.i.invitations', 'lists.t.i.cakeMuffins', 'lists.t.i.birthdayCandles', 'lists.t.i.decorations', 'lists.t.i.partyBags', 'lists.t.i.gamesSmallPrizes', 'lists.t.i.prepareTreasureHunt']],
       ['lists.t.s.meals', ['lists.t.i.sausagesPizza', 'lists.t.i.cruditS', 'lists.t.i.juiceWater', 'lists.t.i.sweets']],
       ['lists.t.s.other', ['lists.t.i.paperPlatesCups', 'lists.t.i.napkins', 'lists.t.i.camera', 'lists.t.i.plasters']],
     ] },
-    { id: 'wickeltasche', icon: '👜', name: 'lists.t.n.changingBagTripBaby', sections: [
+    { id: 'changingbag', icon: '👜', name: 'lists.t.n.changingBagTripBaby', sections: [
       ['', ['lists.t.i.nappies', 'lists.t.i.wetWipes', 'lists.t.i.changingMat', 'lists.t.i.nappyCream', 'lists.t.i.changeClothes', 'lists.t.i.burpCloth', 'lists.t.i.babyBottlesFormula', 'lists.t.i.snacks', 'lists.t.i.waterBottle', 'lists.t.i.dummy', 'lists.t.i.cuddlyToy', 'lists.t.i.sunHatCap2', 'lists.t.i.sunscreen', 'lists.t.i.binBags', 'lists.t.i.plasters']],
     ] },
-    { id: 'wandern', icon: '🥾', name: 'lists.t.n.hikingDayTrip', sections: [
+    { id: 'hiking', icon: '🥾', name: 'lists.t.n.hikingDayTrip', sections: [
       ['', ['lists.t.i.backpack', 'lists.t.i.waterBottles', 'lists.t.i.provisions', 'lists.t.i.hikingMapApp', lsP('lists.t.i.rainJacket'), lsP('lists.t.i.hikingBoots'), 'lists.t.i.sunscreen', 'lists.t.i.headwear', 'lists.t.i.firstAidKit', 'lists.t.i.pocketKnife', 'lists.t.i.powerBank', 'lists.t.i.tissues', 'lists.t.i.tickTweezers']],
     ] },
-    { id: 'schwimmbad', icon: '🏊', name: 'lists.t.n.swimmingPoolLake', sections: [
+    { id: 'swimming', icon: '🏊', name: 'lists.t.n.swimmingPoolLake', sections: [
       ['', [lsP('lists.t.i.swimwear'), lsP('lists.t.i.towel'), lsP('lists.t.i.flipFlops2'), lsP('lists.t.i.spareUnderwear'), 'lists.t.i.showerGelShampoo', 'lists.t.i.hairbrush', 'lists.t.i.sunscreen', 'lists.t.i.armbands', 'lists.t.i.waterToys', 'lists.t.i.snacksDrinks', 'lists.t.i.moneyTicket', 'lists.t.i.coinLocker']],
     ] },
-    { id: 'geschaeftsreise', icon: '💼', name: 'lists.t.n.businessTrip', days: true, sections: [
+    { id: 'business', icon: '💼', name: 'lists.t.n.businessTrip', days: true, sections: [
       ['lists.t.s.documents', ['lists.t.i.idCard', 'lists.t.i.tickets', 'lists.t.i.hotelBooking', 'lists.t.i.businessCards', 'lists.t.i.companyCreditCard']],
       ['lists.t.s.clothing', [lsP('lists.t.i.suitCostume'), lsP('lists.t.i.shirtsBlouses'), lsP('lists.t.i.underwear'), lsP('lists.t.i.socks'), lsP('lists.t.i.shoes'), lsP('lists.t.i.belt'), lsP('lists.t.i.pyjamas')]],
       ['lists.t.s.tech', ['lists.t.i.laptopCharger', 'lists.t.i.phoneChargingCable', 'lists.t.i.adapter', 'lists.t.i.presentationUsbStick', 'lists.t.i.headphones']],
@@ -205,22 +205,22 @@ const LIST_TEMPLATES = {
     ] },
   ],
   gift: [
-    { id: 'weihnachten', icon: '🎄', name: 'lists.t.n.christmasYear', date: 'xmas', sections: [['lists.t.s.extras', ['lists.t.i.wrappingPaper', 'lists.t.i.giftRibbon', 'lists.t.i.christmasCards']]] },
-    { id: 'geburtstag', icon: '🎂', name: 'lists.t.n.birthday', sections: [] },
-    { id: 'ostern', icon: '🐣', name: 'lists.t.n.easterYear', sections: [] },
-    { id: 'muttertag', icon: '💐', name: 'lists.t.n.motherSDay', sections: [] },
-    { id: 'vatertag', icon: '👔', name: 'lists.t.n.fatherSDay', sections: [] },
-    { id: 'hochzeit', icon: '💍', name: 'lists.t.n.weddingAnniversary', sections: [] },
-    { id: 'einschulung', icon: '🎓', name: 'lists.t.n.schoolEnrolment', sections: [] },
-    { id: 'ideen', icon: '💡', name: 'lists.t.n.giftIdeas', sections: [] },
+    { id: 'christmas', icon: '🎄', name: 'lists.t.n.christmasYear', date: 'xmas', sections: [['lists.t.s.extras', ['lists.t.i.wrappingPaper', 'lists.t.i.giftRibbon', 'lists.t.i.christmasCards']]] },
+    { id: 'birthday', icon: '🎂', name: 'lists.t.n.birthday', sections: [] },
+    { id: 'easter', icon: '🐣', name: 'lists.t.n.easterYear', sections: [] },
+    { id: 'mothersday', icon: '💐', name: 'lists.t.n.motherSDay', sections: [] },
+    { id: 'fathersday', icon: '👔', name: 'lists.t.n.fatherSDay', sections: [] },
+    { id: 'wedding', icon: '💍', name: 'lists.t.n.weddingAnniversary', sections: [] },
+    { id: 'enrolment', icon: '🎓', name: 'lists.t.n.schoolEnrolment', sections: [] },
+    { id: 'ideas', icon: '💡', name: 'lists.t.n.giftIdeas', sections: [] },
   ],
   wish: [
-    { id: 'wunsch', icon: '⭐', name: '', sections: [] },
-    { id: 'wunsch_xmas', icon: '🎄', name: '', occasion: 'lists.t.n.christmas', sections: [] },
-    { id: 'wunsch_geb', icon: '🎂', name: '', occasion: 'lists.t.n.birthday', sections: [] },
+    { id: 'wish', icon: '⭐', name: '', sections: [] },
+    { id: 'wish_xmas', icon: '🎄', name: '', occasion: 'lists.t.n.christmas', sections: [] },
+    { id: 'wish_birthday', icon: '🎂', name: '', occasion: 'lists.t.n.birthday', sections: [] },
   ],
   check: [
-    { id: 'umzug', icon: '🚚', name: 'lists.t.n.movingHouse', sections: [
+    { id: 'moving', icon: '🚚', name: 'lists.t.n.movingHouse', sections: [
       ['lists.t.s.3MonthsBefore', ['lists.t.i.cancelRentalContract', 'lists.t.i.organiseRemovalCompanyHelpers', 'lists.t.i.requestLeaveMovingDay', 'lists.t.i.reRegisterNurserySchool']],
       ['lists.t.s.1MonthBefore', ['lists.t.i.getMovingBoxes', 'lists.t.i.setUpMailForwarding', 'lists.t.i.transferElectricityGasInternet', 'lists.t.i.applyParkingRestrictionZone', 'lists.t.i.declutterSell']],
       ['lists.t.s.movingWeek', ['lists.t.i.packLabelBoxes', 'lists.t.i.defrostFridge', 'lists.t.i.getToolsFirstAid', 'lists.t.i.snacksDrinksHelpers']],
@@ -234,10 +234,10 @@ const LIST_TEMPLATES = {
       ['lists.t.s.careHealth', ['lists.t.i.babyBath', 'lists.t.i.hoodedTowels', 'lists.t.i.thermometer', 'lists.t.i.babyNailScissors', 'lists.t.i.nasalAspirator']],
       ['lists.t.s.breastfeedingFeeding', ['lists.t.i.nursingPillow', 'lists.t.i.burpCloths', 'lists.t.i.babyBottles', 'lists.t.i.bottleBrush', 'lists.t.i.formulaIfNeeded']],
     ] },
-    { id: 'schulstart', icon: '🎒', name: 'lists.t.n.startingSchool', sections: [
+    { id: 'schoolstart', icon: '🎒', name: 'lists.t.n.startingSchool', sections: [
       ['', ['lists.t.i.schoolBag', 'lists.t.i.pencilCase', 'lists.t.i.peBagSportsKit', 'lists.t.i.lunchBoxWaterBottle', 'lists.t.i.exerciseBooksCovers', 'lists.t.i.folders', 'lists.t.i.colouredPencilsPencils', 'lists.t.i.glueScissors', 'lists.t.i.slippers', 'lists.t.i.nameLabels', 'lists.t.i.schoolCone', 'lists.t.i.photoFirstDaySchool']],
     ] },
-    { id: 'hauscheck', icon: '🏠', name: 'lists.t.n.houseCheckBeforeHolidays', sections: [
+    { id: 'housecheck', icon: '🏠', name: 'lists.t.n.houseCheckBeforeHolidays', sections: [
       ['', [...LS_T_HOUSE, 'lists.t.i.turnOffWashingMachine', 'lists.t.i.setShuttersTimer', 'lists.t.i.petsCared', 'lists.t.i.spareKeyNeighbour']],
     ] },
     { id: 'advent', icon: '🎄', name: 'lists.t.n.christmasPreparation', sections: [
@@ -245,11 +245,11 @@ const LIST_TEMPLATES = {
     ] },
   ],
   idea: [
-    { id: 'ausfluege', icon: '🗺️', name: 'lists.t.n.dayTripIdeas', sections: [] },
-    { id: 'filme', icon: '🎬', name: 'lists.t.n.filmsSeries', sections: [] },
-    { id: 'buecher', icon: '📚', name: 'lists.t.n.books', sections: [] },
+    { id: 'trips', icon: '🗺️', name: 'lists.t.n.dayTripIdeas', sections: [] },
+    { id: 'films', icon: '🎬', name: 'lists.t.n.filmsSeries', sections: [] },
+    { id: 'books', icon: '📚', name: 'lists.t.n.books', sections: [] },
     { id: 'restaurants', icon: '🍝', name: 'lists.t.n.restaurantsTry', sections: [] },
-    { id: 'reiseziele', icon: '🌍', name: 'lists.t.n.travelDestinations', sections: [] },
+    { id: 'destinations', icon: '🌍', name: 'lists.t.n.travelDestinations', sections: [] },
     { id: 'bucket', icon: '✨', name: 'lists.t.n.bucketList', sections: [] },
   ],
 };
@@ -357,7 +357,7 @@ function lsListsOfType(type) {
 }
 function lsOpenItems(l) {
   const t = lsType(l.type);
-  if (t.gift) return l.items.filter(i => (i.status || 'idee') !== 'verschenkt');
+  if (t.gift) return l.items.filter(i => (i.status || 'idea') !== 'given');
   if (t.wish) return l.items;
   return l.items.filter(i => !i.done);
 }
@@ -397,7 +397,7 @@ function lsToggleImportant(listId, itemId) {
 }
 function lsItemIsOpen(l, it) {
   const t = lsType(l.type);
-  if (t.gift) return (it.status || 'idee') !== 'verschenkt';
+  if (t.gift) return (it.status || 'idea') !== 'given';
   return t.wish ? true : !it.done;
 }
 function lsItemImportant(l, it) { return !!it.important && lsItemIsOpen(l, it); }
@@ -412,8 +412,8 @@ function lsFilterIds(l) {
 function lsMatchesFilter(l, it, f) {
   if (!f) return true;
   if (f === 'important') return lsItemImportant(l, it);
-  if (f === 'toBuy') return (it.status || 'idee') === 'idee';
-  if (f === 'toGive') return it.status === 'besorgt' || it.status === 'verpackt';
+  if (f === 'toBuy') return (it.status || 'idea') === 'idea';
+  if (f === 'toGive') return it.status === 'bought' || it.status === 'wrapped';
   if (f === 'free') return !it.reservedBy;
   if (f === 'mine') { const me = lsMyUserId(); return it.reservedBy === me || lsJoined(it, me); }
   return true;
@@ -581,7 +581,7 @@ function lsRenderOverview() {
       extra = `<div class="mt-auto"><div class="ls-bar${pct === 100 ? ' full' : ''}"><span style="width:${pct}%"></span></div><div class="text-[11px] text-ink/45 mt-1">${escapeHtml(tk('lists.progress', { done, n: l.items.length, word: t.doneWord || tk('lists.type.done') }))}</div></div>`;
     } else if (t.gift && l.items.length) {
       const sum = l.items.reduce((s, i) => s + (lsPrice(i.price) || 0), 0);
-      const got = l.items.filter(i => (i.status || 'idee') !== 'idee').length;
+      const got = l.items.filter(i => (i.status || 'idea') !== 'idea').length;
       extra = `<div class="text-[11px] text-ink/50 mt-auto">${escapeHtml(tk('lists.giftProgress', { done: got, n: l.items.length }))}${sum ? ' · ' + lsMoney(sum) : ''}</div>`;
     }
     const preview = open.slice(0, extra ? 2 : 3).map(i => `<span class="block truncate">${escapeHtml(i.text)}</span>`).join('')
@@ -653,10 +653,10 @@ function lsPlannerGroups() {
   };
   familyLists.filter(l => l.type === 'gift' && lsVisible(l)).map(lsView).forEach(l => {
     l.items.forEach(it => {
-      if ((it.status || 'idee') === 'verschenkt' || !it.text) return;
+      if ((it.status || 'idea') === 'given' || !it.text) return;
       const name = lsRecipient(it) || String(l.forName || '').trim();
       if (!name || normalizeForGrouping(name) === meKey) return;
-      const st = LS_GIFT_STATUS.find(x => x.id === (it.status || 'idee')) || LS_GIFT_STATUS[0];
+      const st = LS_GIFT_STATUS.find(x => x.id === (it.status || 'idea')) || LS_GIFT_STATUS[0];
       const gm = it.giverId ? memberById(it.giverId) : null;
       addRow(grp(name), l, { text: it.text, giver: gm ? memberLabel(gm) : '', status: st.icon + ' ' + st.label }, lsPrice(it.price));
     });
@@ -719,10 +719,10 @@ function lsRowHtml(l, it) {
   const t = lsType(l.type);
   const owner = t.wish && lsIsOwner(l);
   const m = it.memberId ? memberById(it.memberId) : null;
-  const done = t.gift ? (it.status === 'verschenkt') : (!t.wish && !!it.done);
+  const done = t.gift ? (it.status === 'given') : (!t.wish && !!it.done);
   let left = '';
   if (t.gift) {
-    const st = LS_GIFT_STATUS.find(s => s.id === (it.status || 'idee')) || LS_GIFT_STATUS[0];
+    const st = LS_GIFT_STATUS.find(s => s.id === (it.status || 'idea')) || LS_GIFT_STATUS[0];
     left = `<button type="button" class="ls-status" data-act="status" data-iid="${escapeHtml(it.id)}" title="${escapeHtml(tk('lists.gift.nextStep', { status: st.label }))}" aria-label="${escapeHtml(tk('lists.gift.statusLabel', { status: st.label }))}">${st.icon}</button>`;
   } else if (!t.wish) {
     left = `<button type="button" class="ls-check${it.done ? ' on' : ''}" data-act="toggle" data-iid="${escapeHtml(it.id)}" aria-label="${escapeHtml(it.done ? tk('lists.untick') : tk('lists.tick'))}">✓</button>`;
@@ -730,7 +730,7 @@ function lsRowHtml(l, it) {
   const sub = [];
   if (t.members && m && listsFilter !== it.memberId) sub.push(lsWhoHtml(m));
   if (t.gift) {
-    const st = LS_GIFT_STATUS.find(s => s.id === (it.status || 'idee')) || LS_GIFT_STATUS[0];
+    const st = LS_GIFT_STATUS.find(s => s.id === (it.status || 'idea')) || LS_GIFT_STATUS[0];
     sub.push(escapeHtml(st.label));
   }
   if (t.gift && it.giverId && memberById(it.giverId)) sub.push(escapeHtml(memberSelfTk(memberById(it.giverId), 'lists.giver.by')));
@@ -804,7 +804,7 @@ function lsRenderDetail(l) {
   }
   if (t.gift && l.items.length) {
     const sum = l.items.reduce((s, i) => s + (lsPrice(i.price) || 0), 0);
-    const got = l.items.filter(i => (i.status || 'idee') !== 'idee').length;
+    const got = l.items.filter(i => (i.status || 'idea') !== 'idea').length;
     meta.push(`<div class="ls-sum"><span>🎁 ${escapeHtml(tk('lists.giftProgress', { done: got, n: l.items.length }))}</span>${sum ? `<span>💶 ${lsMoney(sum)}</span>` : ''}</div>`);
   }
   if (t.wish) {
@@ -871,7 +871,7 @@ function lsRenderDetail(l) {
   if (l.items.length) acts.push(btn('copy', escapeHtml(tk('lists.act.copy'))));
   if (l.items.length && navigator.share) acts.push(btn('share', escapeHtml(tk('shop.share'))));
   if (t.progress && l.items.some(i => i.done)) acts.push(btn('reset', escapeHtml(tk('lists.act.reset'))));
-  if (t.gift && l.items.some(i => i.status === 'verschenkt')) acts.push(btn('cleargift', escapeHtml(tk('lists.act.clearGiven'))));
+  if (t.gift && l.items.some(i => i.status === 'given')) acts.push(btn('cleargift', escapeHtml(tk('lists.act.clearGiven'))));
   if ((t.id === 'pack' || t.id === 'check' || t.id === 'idea') && l.items.length) acts.push(btn('tpl', escapeHtml(tk('lists.act.saveTpl'))));
   const actsEl = document.getElementById('listsDetailActions');
   actsEl.innerHTML = acts.join('');
@@ -974,7 +974,7 @@ function lsAddFromBar() {
     const it = { id: lsId('fi'), text, done: false, createdAt: now + n };
     if (t.sections && listsAddSectionValue) it.section = listsAddSectionValue;
     if (t.members && listsFilter && listsFilter !== '_shared') it.memberId = listsFilter;
-    if (t.gift) { it.status = 'idee'; if (l.forName) it.forName = l.forName; }
+    if (t.gift) { it.status = 'idea'; if (l.forName) it.forName = l.forName; }
     return it;
   });
   lsUpdateList(l.id, x => ({ ...x, items: [...x.items, ...add] }));
@@ -994,7 +994,7 @@ function lsListAsText(l) {
     if (g.key) lines.push((t.gift ? tk('lists.forHead', { name: g.key }) : g.key) + ':');
     g.items.forEach(i => {
       const m = i.memberId ? memberById(i.memberId) : null;
-      const box = t.gift ? ((LS_GIFT_STATUS.find(s => s.id === (i.status || 'idee')) || LS_GIFT_STATUS[0]).icon + ' ')
+      const box = t.gift ? ((LS_GIFT_STATUS.find(s => s.id === (i.status || 'idea')) || LS_GIFT_STATUS[0]).icon + ' ')
         : t.wish ? '• ' : (i.done ? '☑ ' : '☐ ');
       const extra = [t.members && m ? memberLabel(m) : '', lsPrice(i.price) !== null ? lsMoney(lsPrice(i.price)) : '', i.note || '', i.link ? lsSafeLink(i.link) : '',
         (t.wish && !owner && i.reservedBy) ? tk('lists.reserved') : ''].filter(Boolean);
@@ -1030,7 +1030,7 @@ function lsDetailAction(act) {
     lsCommit();
   } else if (act === 'cleargift') {
     if (!confirm(tk('lists.confirmClearGiven'))) return;
-    lsUpdateList(l.id, x => ({ ...x, items: x.items.filter(i => i.status !== 'verschenkt') }));
+    lsUpdateList(l.id, x => ({ ...x, items: x.items.filter(i => i.status !== 'given') }));
     lsCommit();
   } else if (act === 'tpl') {
     lsSaveAsTemplate(l);
@@ -1075,7 +1075,7 @@ function lsRowAction(act, itemId) {
     lsUpdateItem(l.id, itemId, i => ({ ...i, done: !i.done }));
     lsCommit();
   } else if (act === 'status') {
-    const idx = LS_GIFT_STATUS.findIndex(s => s.id === (it.status || 'idee'));
+    const idx = LS_GIFT_STATUS.findIndex(s => s.id === (it.status || 'idea'));
     const next = LS_GIFT_STATUS[(idx + 1) % LS_GIFT_STATUS.length];
     lsUpdateItem(l.id, itemId, i => ({ ...i, status: next.id }));
     lsCommit();
@@ -1346,7 +1346,7 @@ function lsBuildItems(tpl, persons, days) {
       if (sec) it.section = lsTplText(sec);
       if (memberId) it.memberId = memberId;
       if (tpl.forName) it.forName = tpl.forName;
-      if (lsListCtx && lsListCtx.type === 'gift') it.status = 'idee';
+      if (lsListCtx && lsListCtx.type === 'gift') it.status = 'idea';
       return it;
     };
     if (personal && persons.length) persons.forEach(pid => items.push(mk(pid)));
@@ -1443,11 +1443,11 @@ function lsPrefillLabel(pf) {
 }
 function lsPrefillTemplate(pf) {
   const t = String(pf.title || '').toLowerCase();
-  if (pf.kind === 'geschaeftsreise') return 'geschaeftsreise';
+  if (PINN_VOCAB.value('listTemplate', pf.kind) === 'business') return 'business';
   if (/ski|snowboard/.test(t)) return 'winter';
   if (/camping|zelt/.test(t)) return 'camping';
   const days = pf.from && pf.until ? daysBetweenDateStrs(pf.from, pf.until) + 1 : 0;
-  return days && days <= 3 ? 'kurztrip' : 'sommer';
+  return days && days <= 3 ? 'citytrip' : 'summer';
 }
 function lsApplyPrefill(pf) {
   const ctx = lsListCtx;
@@ -1470,7 +1470,7 @@ function lsOpenItemModal(listId, itemId) {
   const it = l && l.items.find(i => i.id === itemId);
   if (!it) return;
   const t = lsType(l.type);
-  lsItemCtx = { listId, itemId, memberId: it.memberId || '', forMember: (t.gift && it.memberId) ? it.memberId : '', giver: (t.gift && it.giverId) ? it.giverId : '', status: it.status || 'idee' };
+  lsItemCtx = { listId, itemId, memberId: it.memberId || '', forMember: (t.gift && it.memberId) ? it.memberId : '', giver: (t.gift && it.giverId) ? it.giverId : '', status: it.status || 'idea' };
   document.getElementById('lsItemTitle').textContent = t.gift ? tk('lists.item.editGift') : t.wish ? tk('lists.item.editWish') : tk('lists.item.editTitle');
   document.getElementById('lsItemText').value = it.text || '';
   document.getElementById('lsItemNote').value = it.note || '';
@@ -1571,7 +1571,7 @@ function lsSaveItemFromModal() {
     if (t.gift) {
       set('memberId', ctx.forMember);
       set('forName', ctx.forMember ? '' : document.getElementById('lsItemForName').value.trim());
-      c.status = ctx.status || 'idee';
+      c.status = ctx.status || 'idea';
       set('giverId', ctx.giver);
     }
     if (t.gift || t.wish) {
@@ -2057,7 +2057,7 @@ function gsCollect(q) {
       add('birthday', {
         icon: '🎂', typeLabel: tk('search.type.birthday'), sub: when + (age ? ' · ' + tk('lists.turnsAge', { n: age }) : ''),
         run: () => { if (allowed('calendar')) gsJumpToDay(iso); else setView('overview'); },
-      }, b.n, 'geburtstag');
+      }, b.n, 'birthday');
       if (out.length > before) out[out.length - 1].tie = days;
     });
   });

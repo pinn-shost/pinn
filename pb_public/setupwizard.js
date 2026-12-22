@@ -4552,7 +4552,7 @@
       if (!S.meta.homeAssistant && fieldValue('HA_IP').value) S.meta.homeAssistant = 'vm';
       if (!S.meta.remoteAccess && fieldValue('TS_AUTHKEY').isSet) S.meta.remoteAccess = 'tailscale';
       var p = portOff(fieldValue('PINN_ADRESSE').value);
-      if (p) S.port = p; else S.port = st.portStandard || '8443';
+      if (p) S.port = p; else S.port = st.portDefault || '8443';
       return st;
     });
   }
@@ -4646,8 +4646,8 @@
   function testBtn(kind) {
     var r = S.tests[kind];
     var h = '<div class="ps-testrow"><button type="button" class="ps-btn2" data-test="' + kind + '">' +
-      esc(r === 'laeuft' ? t('checking') : t('check')) + '</button></div>';
-    if (r && r !== 'laeuft') h += testMsg(kind, r);
+      esc(r === 'running' ? t('checking') : t('check')) + '</button></div>';
+    if (r && r !== 'running') h += testMsg(kind, r);
     return h;
   }
   function testMsg(kind, r) {
@@ -4761,7 +4761,7 @@
     var h = '<h2 class="ps-h">' + esc(t('t_location')) + '</h2><p class="ps-p">' + esc(t('i_location')) + '</p>';
     var r = S.tests.traccar;
     if (!r) { setTimeout(function () { runTest('traccar'); }, 50); h += msg('info', esc(t('checking'))); }
-    else if (r === 'laeuft') h += msg('info', esc(t('checking')));
+    else if (r === 'running') h += msg('info', esc(t('checking')));
     else h += r.ok ? testMsg('traccar', r) : msg('info', esc(t('test_traccar_unreachable')));
     h += '<ul class="ps-ul">' + list('l_location').map(function (s) { return '<li>' + rich(s) + '</li>'; }).join('') + '</ul>';
     h += '<p class="ps-hint">' + esc(t('appTraccar')) + ' ' + storeLinks('traccar') + '</p>';
@@ -4851,10 +4851,10 @@
 
   /* ---------- Check ---------- */
   function runTest(kind) {
-    if (S.tests[kind] === 'laeuft') return;
+    if (S.tests[kind] === 'running') return;
     var step = STEPS[S.step];
     var values = collect(step);
-    S.tests[kind] = 'laeuft';
+    S.tests[kind] = 'running';
     render(true);
     post('/api/pinn/setup/test', { kind: kind, values: values }).then(function (r) {
       S.tests[kind] = r || { ok: false, code: 'network' };
@@ -5197,7 +5197,7 @@
     if (k && S.tests && STEPS[S.step]) {
       // after a change the old check result no longer applies
       var kind = { DUCKDNS_SUBDOMAIN: 'duckdns', DUCKDNS_TOKEN: 'duckdns', PINN_GOOGLE_CLIENT_ID: 'google', PINN_GOOGLE_CLIENT_SECRET: 'google', PINN_GEMINI_KEY: 'gemini', HA_IP: 'homeassistant' }[k];
-      if (kind && S.tests[kind] && S.tests[kind] !== 'laeuft') delete S.tests[kind];
+      if (kind && S.tests[kind] && S.tests[kind] !== 'running') delete S.tests[kind];
     }
   }
   function onChange(ev) {

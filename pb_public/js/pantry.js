@@ -512,7 +512,7 @@ function renderPantrySettingsEditors() {
         const item = pantrySettingsDraft[key][i];
         const field = key === 'locations' ? 'location' : 'category';
         const used = pantryItems.filter(p => p[field] === item.id).length;
-        if (used && !confirm(tk(key === 'locations' ? 'pantry.settings.confirmDeletePlace' : 'pantry.settings.confirmDeleteCat', { name: i18nT(item.label), n: used, other: i18nT(pantryCategory('sonstiges').label) }))) return;
+        if (used && !confirm(tk(key === 'locations' ? 'pantry.settings.confirmDeletePlace' : 'pantry.settings.confirmDeleteCat', { name: i18nT(item.label), n: used, other: i18nT(pantryCategory('other').label) }))) return;
         pantrySettingsDraft[key].splice(i, 1);
         renderPantrySettingsEditors();
       });

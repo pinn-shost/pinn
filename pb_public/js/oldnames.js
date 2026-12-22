@@ -1,7 +1,7 @@
 /* pinn. – js/oldnames.js (since 1.193.0)
-   Former German names of global functions and variables of the core, renamed to English in 1.193.0.
+   Former German names of global functions and variables of the core, renamed to English in 1.193.0 (a few in 2.0.4).
    Add-ons written before that keep working: every old name forwards to the new one (read and write).
-   The full list of old and new names is in GLOSSARY.md. New code always uses the new names.
+   The full list of old and new names is in MIGRATION-2.0.md. New code always uses the new names.
    Nothing here runs on its own – the forwarders are only touched when an older add-on uses an old name. */
 (function () {
   'use strict';
@@ -211,6 +211,24 @@
   def('ZEIT_RENEW_MS', () => TIME_RENEW_MS);
   def('zeitSync', () => timeSync, v => { timeSync = v; });
   def('zeitSyncing', () => timeSyncing, v => { timeSyncing = v; });
+  // renamed in 2.0.4
+  def('LS_RECIPE_KI', () => LS_RECIPE_AI);
+  def('RECIPE_KI_MAX_PDF', () => RECIPE_AI_MAX_PDF);
+  def('recipeKiStatus', () => recipeAiStatus, v => { recipeAiStatus = v; });
+  def('recipeKiStatusPromise', () => recipeAiStatusPromise, v => { recipeAiStatusPromise = v; });
+  def('recipeKiBusy', () => recipeAiBusy, v => { recipeAiBusy = v; });
+  def('recipeKiLoadStatus', () => recipeAiLoadStatus, v => { recipeAiLoadStatus = v; });
+  def('recipeKiWanted', () => recipeAiWanted, v => { recipeAiWanted = v; });
+  def('recipeKiEnabled', () => recipeAiEnabled, v => { recipeAiEnabled = v; });
+  def('recipeKiUpdateToggle', () => recipeAiUpdateToggle, v => { recipeAiUpdateToggle = v; });
+  def('recipeKiShowInfo', () => recipeAiShowInfo, v => { recipeAiShowInfo = v; });
+  def('recipeKiReadBase64', () => recipeAiReadBase64, v => { recipeAiReadBase64 = v; });
+  def('recipeKiFilePart', () => recipeAiFilePart, v => { recipeAiFilePart = v; });
+  def('recipeKiImagePart', () => recipeAiImagePart, v => { recipeAiImagePart = v; });
+  def('recipeKiApply', () => recipeAiApply, v => { recipeAiApply = v; });
+  def('recipeKiLocale', () => recipeAiLocale, v => { recipeAiLocale = v; });
+  def('recipeKiImport', () => recipeAiImport, v => { recipeAiImport = v; });
+  def('skKiOn', () => skAiOn, v => { skAiOn = v; });
 })();
 
 (window.PINN_PARTS = window.PINN_PARTS || []).push('oldnames');

@@ -733,7 +733,7 @@ async function rpImportFile(file) {
   const copy = {
     id: 'r' + Date.now(), title: str(d.title).slice(0, 200), ingredients: arr(d.ingredients), steps: arr(d.steps),
     servings: Math.max(1, Math.min(99, parseInt(d.servings, 10) || 2)), prepTime: Math.max(0, parseInt(d.prepTime, 10) || 0),
-    cookTime: Math.max(0, parseInt(d.cookTime, 10) || 0), categories, image, imageRecordId, tools, createdAt: Date.now(), oeffentlich: false,
+    cookTime: Math.max(0, parseInt(d.cookTime, 10) || 0), categories, image, imageRecordId, tools, createdAt: Date.now(), public: false,
     source: { file: true },
   };
   const frame = image && d.imageFrame ? normRecipeImageFrame(d.imageFrame) : null;

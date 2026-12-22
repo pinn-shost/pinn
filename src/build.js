@@ -137,11 +137,11 @@ function build() {
   const problems = [];
   for (const n of scripts) {
     if (!fs.existsSync(path.join(ROOT, 'pb_public', 'js', n + '.js'))) problems.push('pb_public/js/' + n + '.js is missing');
-    if (!setupJs.includes(n + '.js')) problems.push(n + '.js is not listed in pinn-setup.sh (function ziel)');
+    if (!setupJs.includes(n + '.js')) problems.push(n + '.js is not listed in pinn-setup.sh (function target_of)');
   }
   for (const n of styles) {
     if (!fs.existsSync(path.join(ROOT, 'pb_public', 'css', n + '.css'))) problems.push('pb_public/css/' + n + '.css is missing');
-    if (!setupCss.includes(n + '.css')) problems.push(n + '.css is not listed in pinn-setup.sh (function ziel)');
+    if (!setupCss.includes(n + '.css')) problems.push(n + '.css is not listed in pinn-setup.sh (function target_of)');
   }
   if (problems.length) fail(problems.join('\n       '));
 

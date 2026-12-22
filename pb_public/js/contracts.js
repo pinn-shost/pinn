@@ -461,8 +461,8 @@ function finDocStatusHint() {
   return '';
 }
 function finSafeFileName(name) {
-  const clean = String(name || 'dokument').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9._-]+/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '');
-  return (clean || 'dokument').slice(-120);
+  const clean = String(name || 'document').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9._-]+/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '');
+  return (clean || 'document').slice(-120);
 }
 // Shrink photos (longest side 2400 px, JPEG) - PDFs & co. stay unchanged
 function finCompressDocImage(file) {
@@ -494,7 +494,7 @@ function finCompressDocImage(file) {
 }
 async function finUploadDoc(file, ref, type) {
   let blob = file;
-  let fileName = file.name || 'dokument';
+  let fileName = file.name || 'document';
   const small = await finCompressDocImage(file).catch(() => null);
   if (small) { blob = small; fileName = fileName.replace(/\.[^.]+$/, '') + '.jpg'; }
   if (blob.size > FIN_DOC_MAX_BYTES) { const e = new Error(tk('contract.tooLargeMax25', { name: file.name })); e.local = true; throw e; }
@@ -548,8 +548,8 @@ async function finUploadMany(files, ref, type) {
     }
   }
   let extra = '';
-  if (ok && type === 'bestaetigung' && /^vertrag:/.test(ref)) {
-    const c = vtContract(ref.slice(8));
+  if (ok && type === 'confirmation' && /^contract:/.test(ref)) {
+    const c = vtContract(ref.slice(9));
     if (c && c.cancel && !c.cancel.confirmed) {
       finance.contracts = finance.contracts.map(x => x.id === c.id ? { ...x, cancel: { ...x.cancel, confirmed: true } } : x);
       vtAfterChange();
@@ -1052,8 +1052,8 @@ function renderContractDetail() {
   const docs = finDocsFor('contract:' + c.id);
   const ref = 'contract:' + c.id;
   let defType = docs.length ? 'invoice' : 'contract';
-  if (c.cancel && !docs.some(d => d.type === 'kuendigung')) defType = 'kuendigung';
-  if (c.cancel && !c.cancel.confirmed) defType = 'bestaetigung';
+  if (c.cancel && !docs.some(d => d.type === 'cancellation')) defType = 'cancellation';
+  if (c.cancel && !c.cancel.confirmed) defType = 'confirmation';
   const docTypeOpts = FIN_DOC_TYPES.filter(t => t.id !== 'receipt' && !t.fz).map(t => `<option value="${t.id}"${t.id === defType ? ' selected' : ''}>${escapeHtml(t.icon + ' ' + i18nT(t.label))}</option>`).join('');
   const docRows = finDocRowsHtml(docs, ref);
 

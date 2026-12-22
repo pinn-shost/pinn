@@ -40,11 +40,11 @@ function dbAliases(rec, kind) {
   if (!rec || typeof rec !== 'object' || !map) return rec;
   Object.keys(map).forEach(old => {
     if (Object.prototype.hasOwnProperty.call(rec, old)) return;
-    const neu = map[old];
+    const newName = map[old];
     const toFormer = dbValueMap(kind, old, true);
     const toNew = dbValueMap(kind, old, false);
     try {
-      Object.defineProperty(rec, old, { configurable: true, enumerable: false, get() { return dbMapValue(toFormer, rec[neu]); }, set(v) { rec[neu] = dbMapValue(toNew, v); } });
+      Object.defineProperty(rec, old, { configurable: true, enumerable: false, get() { return dbMapValue(toFormer, rec[newName]); }, set(v) { rec[newName] = dbMapValue(toNew, v); } });
     } catch (e) { /* frozen record */ }
   });
   return rec;

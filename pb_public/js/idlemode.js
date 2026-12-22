@@ -6,7 +6,7 @@
    It MUST stay the first script after js/storagemove.js (which only moves keys on the device and starts no timer): it replaces window.setInterval (intervals from 1 s only run while pinn. is visible,
    in idle mode at most every 5 minutes, missed runs are caught up) before any other file uses it.
    Contents: the setInterval/clearInterval wrapper, idle detection (class pinn-idle on <html>, see css/powersave.css),
-   the event pinn-wach and window.pinnRuhe(). */
+   the event pinn-wach and window.pinnIdle() (until 2.0.3 pinnRuhe, still there for add-ons). */
 
 (function () {
   var IDLE_MS = 3 * 60 * 1000;      // no interaction -> idle mode
@@ -80,7 +80,7 @@
   nativeSI.call(window, check, 20 * 1000);
 
   // For other parts of pinn.: is idle mode active right now?
-  window.pinnRuhe = function () { return quiet; };
+  window.pinnIdle = window.pinnRuhe = function () { return quiet; };
 })();
 
 // Marks this file as loaded – the start check in index.html reports missing app files

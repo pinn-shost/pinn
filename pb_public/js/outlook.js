@@ -161,8 +161,8 @@ function abBannerItem() {
   // pages of add-ons (since 1.172.0, e.g. the year in review)
   const kinds = typeof paOutlookKinds === 'function' ? paOutlookKinds() : [];
   for (const kind of kinds) {
-    const k = abDueKey(kind.art);
-    if (k && !abSeen(kind.art, k)) return { kind: kind.art, key: k };
+    const k = abDueKey(kind.kind);
+    if (k && !abSeen(kind.kind, k)) return { kind: kind.kind, key: k };
   }
   return null;
 }
@@ -187,7 +187,7 @@ function abRenderBanner() {
     const prevKey = finMonthKey(new Date(Number(it.key.slice(0, 4)), Number(it.key.slice(5, 7)) - 2, 1));
     title = abT('bM', { month: abMonthName(it.key) }); sub = abT('bMS', { prev: abMonthName(prevKey) }); icon = '💶';
   }
-  b.dataset.art = it.kind;
+  b.dataset.kind = it.kind;
   b.dataset.key = it.key;
   b.style.setProperty('--ab', abColor(it.kind));
   b.innerHTML = `<span class="ab-b-ic" aria-hidden="true">${icon}</span>
@@ -205,7 +205,7 @@ function abBannerOffset() {
   const b = document.getElementById('abBanner');
   if (!b) return;
   b.addEventListener('click', (e) => {
-    const kind = b.dataset.art, key = b.dataset.key;
+    const kind = b.dataset.kind, key = b.dataset.key;
     if (!kind) return;
     if (e.target.closest('[data-abx]')) { e.stopPropagation(); abMarkSeen(kind, key); return; }
     abOpen(kind);

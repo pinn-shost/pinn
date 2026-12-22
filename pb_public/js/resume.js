@@ -18,11 +18,11 @@ const RESUME_MAX_AGE_MS = 12 * 60 * 60 * 1000; // older notes are ignored: start
 const RESUME_SCROLL_DELAY_MS = 700;            // after scrollRecipeDetailToTop() has finished
 // Address parameters that open a place themselves (push messages, widgets, notices, returns from a login).
 // Only these stop the restore – other leftovers in the address do not.
-// English since 2.0.0 (stage F2b; js/vocab.js keeps the former name of a start link as well). gesundheit, pet,
+// English since 2.0.0 (stage F2b; js/vocab.js keeps the former name of a start link as well). health (until 2.0.2 gesundheit), pet,
 // loan, poll (until 2.0.2 leihe, abstimmung) are parameters of add-ons; the parameters of all add-ons count as well
 // (paLinkParams below).
 const RESUME_URL_TARGETS = ['page', 'sos', 'wayHome', 'notices', 'list', 'fund', 'contract', 'document',
-  'family', 'system', 'stars', 'google', 'packingList', 'whereAreYou', 'gesundheit', 'birthday', 'pet', 'trip',
+  'family', 'system', 'stars', 'google', 'packingList', 'whereAreYou', 'health', 'gesundheit', 'birthday', 'pet', 'trip',
   'weather', 'outlook', 'expense', 'vehicle', 'member', 'task', 'event', 'recipe', 'meals', 'pantry', 'lists',
   'shopping', 'account', 'loan', 'poll', 'leihe', 'abstimmung'];
 

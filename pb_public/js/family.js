@@ -46,7 +46,7 @@ function famPass(id) { const p = famPasses()[id]; return (p && typeof p === 'obj
 function famIsPet(m) { try { return lsIsPet(m); } catch (e) { return false; } }
 function famCanEdit() { return !isCurrentUserGuest() && !childLockActive(); }
 // AI (Gemini) switched on? Used by the add-ons "School & daycare" (photo of a timetable / letter) and Health (photo of a pack)
-function skKiOn() { return !!(typeof recipeKiStatus !== 'undefined' && recipeKiStatus && recipeKiStatus.aktiv); }
+function skAiOn() { return !!(typeof recipeAiStatus !== 'undefined' && recipeAiStatus && recipeAiStatus.active); }
 // Location (add-on "location", since 1.175.0): only with the add-on and not for guest accounts
 function famLocationAllowed() { return !isCurrentUserGuest() && typeof paHas === 'function' && paHas('location.devices'); }
 function famNow() { return Date.now() + famSkew; }
@@ -507,7 +507,7 @@ function famDetailHtml(m) {
        famRow(tk('family.allergiesIntolerances'), p.allergies), famRow(tk('family.illnesses'), p.conditions), famRow(tk('family.vaccinations'), p.vaccinations)].join('')
     : [famRow(tk('family.dateBirth'), famFmtDate(p.birth)), famRow(tk('family.bloodType'), p.blood), famRow(tk('family.heightWeight'), [p.height ? PINN_REGION.fmtHeight(p.height) : '', p.weight ? famWeightText(p.weight) : ''].filter(Boolean).join(' · ')),
        famRow(tk('family.allergies'), p.allergies), famRow(tk('family.preExistingConditions'), p.conditions), famRow(tk('family.vaccinations'), p.vaccinations),
-       famRow(tk('family.organDonation'), p.organDonor ? { ja: tk('family.yesIdAvailable'), nein: tk('family.no'), teilweise: tk('family.partiallySeeCard') }[p.organDonor] || p.organDonor : ''), famRow(tk('family.livingWill'), p.livingWill)].join('');
+       famRow(tk('family.organDonation'), p.organDonor ? { yes: tk('family.yesIdAvailable'), no: tk('family.no'), partial: tk('family.partiallySeeCard') }[p.organDonor] || p.organDonor : ''), famRow(tk('family.livingWill'), p.livingWill)].join('');
   const medsHtml = meds.length ? `<div class="fam-row"><div class="fam-k">${tk('lists.t.i.medication')}</div><div class="fam-v">${meds.map(x => `<div>💊 <b>${escapeHtml(x.name || '')}</b>${x.dose ? ' · ' + escapeHtml(x.dose) : ''}</div>`).join('')}</div></div>` : '';
   const careCard = pet
     ? [famRow(tk('family.vet'), p.vet, famCallBtn(p.vetPhone)), famRow(tk('family.insurance'), p.insurance), famRow(tk('family.insuranceNo'), p.insuranceNo)].join('')
@@ -647,7 +647,7 @@ function famOpenEdit(memberId) {
     ${pet ? '' : `
       <div class="fz-grid2">
         <div class="fz-field"><label class="fz-lbl" for="famF_organ">${tk('family.organDonation')}</label><select id="famF_organ" class="fz-in">
-          ${[['', tk('family.notSpecified')], ['ja', tk('family.yes')], ['nein', tk('family.no')], ['teilweise', tk('family.partially')]].map(([v, l]) => `<option value="${v}"${(p.organDonor || '') === v ? ' selected' : ''}>${l}</option>`).join('')}
+          ${[['', tk('family.notSpecified')], ['yes', tk('family.yes')], ['no', tk('family.no')], ['partial', tk('family.partially')]].map(([v, l]) => `<option value="${v}"${(p.organDonor || '') === v ? ' selected' : ''}>${l}</option>`).join('')}
         </select></div>
         ${famIn('famF_will', tk('family.livingWill'), p.livingWill, ('placeholder="' + escapeHtml(tk('family.eGFolderHallway')) + '"'))}
       </div>`}
@@ -918,7 +918,7 @@ function sosSchedule() {
   const want = typeof paCallAll === 'function' ? paCallAll('sos.poll') : [];
   let ms = (sosOpenId || want.includes('open')) ? SOS_POLL_OPEN_MS : ((sosAlarms.some(a => a.active) || want.includes('active')) ? SOS_POLL_ACTIVE_MS : SOS_POLL_IDLE_MS);
   // Saving energy: without an open/active alarm only every 2 minutes in sleep mode - a new call for help arrives by push anyway
-  if (ms === SOS_POLL_IDLE_MS && window.pinnRuhe && window.pinnRuhe()) ms = 2 * 60 * 1000;
+  if (ms === SOS_POLL_IDLE_MS && window.pinnIdle && window.pinnIdle()) ms = 2 * 60 * 1000;
   sosTimer = setTimeout(() => {
     if (document.visibilityState === 'visible') sosCheck();
     else sosSchedule();

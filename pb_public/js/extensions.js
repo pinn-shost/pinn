@@ -29,7 +29,7 @@
        provides { name: fn }   services for the core and other add-ons: pinnAddon.has(name), pinnAddon.call(name, …args).
                         Names the core uses: "share.can"/"share.open" (chat: discuss a task, an event …), "board.compose"
                         (pin board: note to a member), "board.photoUrl" (pin board: picture of a note)
-       outlook   { art, icon, color, due(date) -> key|'', defaultKey(), banner(key) -> { title, sub }, render(body, key) }
+       outlook   { kind (until 2.0.3 art), icon, color, due(date) -> key|'', defaultKey(), banner(key) -> { title, sub }, render(body, key) }
                         an extra page of the outlook (js/outlook.js: banner, page, push link ?ausblick=<art>)
        bell      { <type>: { view, allowed(a), text(a, h) -> { ico, main, sub }, link(a, q) -> url } }   entries of the server for the
                         bell (pb_hooks/pinn-notices.js) of types the add-on records itself; h = { nm, n, first, listNames, q, k }
@@ -387,7 +387,7 @@ function paAfterRegister(def) {
     if (!def.outlook || typeof abRenderBanner !== 'function') return;
     abRenderBanner();
     if (typeof abRenderSettings === 'function') abRenderSettings();
-    if (typeof abAddonOutlook === 'function') abAddonOutlook(def.outlook.art);
+    if (typeof abAddonOutlook === 'function') abAddonOutlook(PINN_VOCAB.value('outlookLink', String(def.outlook.kind || def.outlook.art || '')));
   });
   // the page was open when the add-on was not there yet (reload, "continue where you left off")
   const v = paViewOf(def.id);
@@ -502,14 +502,15 @@ function paOutlookKinds() {
   const out = [];
   Object.keys(paDefs).forEach(id => {
     const o = paDefs[id].outlook;
-    if (!o || !paEntry(id) || !/^[a-z]{2,20}$/.test(String(o.art || '')) || o.art === 'woche' || o.art === 'monat' || o.art === 'week' || o.art === 'month') return;
+    // the kind of the page in English ("jahr" of an add-on not adapted to 2.0.2 → "year"); until 2.0.3 the field was called "art"
+    const kind = o ? PINN_VOCAB.value('outlookLink', String(o.kind || o.art || '')) : '';
+    if (!o || !paEntry(id) || !/^[a-z]{2,20}$/.test(kind) || kind === 'week' || kind === 'month') return;
     if (typeof o.render !== 'function' || typeof o.due !== 'function') return;
-    // the kind of the page in English ("jahr" of an add-on not adapted to 2.0.2 → "year")
-    out.push(Object.assign({ addon: id }, o, { art: PINN_VOCAB.value('outlookLink', String(o.art)) }));
+    out.push(Object.assign({ addon: id }, o, { kind: kind }));
   });
   return out;
 }
-function paOutlookKind(kind) { return paOutlookKinds().find(k => k.art === kind) || null; }
+function paOutlookKind(kind) { return paOutlookKinds().find(k => k.kind === kind) || null; }
 
 /* ---------- bell entries recorded by add-ons (js/notices.js) ---------- */
 // The notices of the bell carry "kind" since 2.0.0 ("art" before) - until 2.0.3 the entries of add-ons were looked up by "art" only

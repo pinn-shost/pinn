@@ -33,7 +33,7 @@ and pull request; run all checks yourself with `node .github/scripts/check-all.j
   file, so browsers fetch the new files after an update).
 - The lists of the start check (`PINN_APP_PARTS`, `PINN_APP_STYLES`) are filled in by the build from the
   `<script src="js/…">` and `<link rel="stylesheet" href="css/…">` lines. A new file in `pb_public/js/` or
-  `pb_public/css/` needs its line in `frame.html` and its name in `pinn-setup.sh` (function `ziel`) – the
+  `pb_public/css/` needs its line in `frame.html` and its name in `pinn-setup.sh` (function `target_of`) – the
   build stops with a message if one of them is missing.
 - Element IDs are used by the scripts in `pb_public/js/` – keep them unchanged when you move HTML around.
 - Comments in English, app texts stay as they are (they are translated at runtime, see `js/languages.js`).

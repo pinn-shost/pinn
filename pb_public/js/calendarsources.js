@@ -99,7 +99,7 @@ function colorForCalendarEvent(ev) {
   if (ev && ev.pinnHoliday === 'addon') return ev.pinnColor || ICS_EVENT_COLOR; // entries of an add-on (since 1.188.0, e.g. shifts)
   if (ev && ev.pinnHoliday) return ev.pinnHoliday === 'schoolHoliday' ? '#2E9C7A' : '#C0392B'; // School holidays / public holidays (home)
   const pc = ev && pinnCalByName(ev.pinnCalName); // own calendar
-  if (pc) return pc.farbe || ICS_EVENT_COLOR;
+  if (pc) return pc.color || ICS_EVENT_COLOR;
   if (ev && ev.pinnCalName && appleCalendar.calendarColors[ev.pinnCalName]) {
     return appleCalendar.calendarColors[ev.pinnCalName];
   }

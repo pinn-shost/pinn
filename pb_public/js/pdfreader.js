@@ -8,7 +8,7 @@
    Contents (moved unchanged from index.html in 1.47.0, only the comments were translated):
    - Reading PDFs (pdf…) – lines of a PDF with font size, dates and amounts, invoice/receipt
      detection; pre-fills documents (docAutofillFromPdf) and expenses (expenseAutofillFromPdf)
-   - Recipes from PDF (recipeFromPdfLines, importRecipeFromPdf) and with AI (Google Gemini, recipeKi…)
+   - Recipes from PDF (recipeFromPdfLines, importRecipeFromPdf) and with AI (Google Gemini, recipeAi…)
    - Recipes from photos with text recognition (Tesseract.js, recipeOcr…, importRecipeFromPhotos)
    index.html only calls these functions later (when the user acts or from bootApp), never while it
    is still loading – that is why this file may come after the inline script. */
@@ -504,55 +504,55 @@ async function recipeOcrPdfPages(file, maxPages, show) {
    foreign code and does not know the key. If the AI fails (offline, quota, no recipe
    recognised), pinn. evaluates on the device as before.
 */
-const LS_RECIPE_KI = 'pinn.recipeAi';
-const RECIPE_KI_MAX_PDF = 12 * 1024 * 1024;
-let recipeKiStatus = null;         // { aktiv, modell } from the server
-let recipeKiStatusPromise = null;
-let recipeKiBusy = false;
+const LS_RECIPE_AI = 'pinn.recipeAi';
+const RECIPE_AI_MAX_PDF = 12 * 1024 * 1024;
+let recipeAiStatus = null;         // { active, model } from the server
+let recipeAiStatusPromise = null;
+let recipeAiBusy = false;
 
-function recipeKiLoadStatus() {
-  recipeKiUpdateToggle();
-  if (recipeKiStatus || recipeKiStatusPromise || !navigator.onLine) return recipeKiStatusPromise || Promise.resolve(recipeKiStatus);
-  recipeKiStatusPromise = (async () => {
+function recipeAiLoadStatus() {
+  recipeAiUpdateToggle();
+  if (recipeAiStatus || recipeAiStatusPromise || !navigator.onLine) return recipeAiStatusPromise || Promise.resolve(recipeAiStatus);
+  recipeAiStatusPromise = (async () => {
     try {
       const res = await apiFetch('/api/pinn/ai/status', { cache: 'no-store' });
-      if (res.ok) recipeKiStatus = await res.json();
+      if (res.ok) recipeAiStatus = await res.json();
     } catch (e) { /* offline - try again later */ }
-    recipeKiStatusPromise = null;
-    recipeKiUpdateToggle();
-    return recipeKiStatus;
+    recipeAiStatusPromise = null;
+    recipeAiUpdateToggle();
+    return recipeAiStatus;
   })();
-  return recipeKiStatusPromise;
+  return recipeAiStatusPromise;
 }
-function recipeKiWanted() {
-  try { return localStorage.getItem(LS_RECIPE_KI) !== '0'; } catch (e) { return true; }
+function recipeAiWanted() {
+  try { return localStorage.getItem(LS_RECIPE_AI) !== '0'; } catch (e) { return true; }
 }
-function recipeKiEnabled() {
-  return !!(recipeKiStatus && recipeKiStatus.active && navigator.onLine && recipeKiWanted());
+function recipeAiEnabled() {
+  return !!(recipeAiStatus && recipeAiStatus.active && navigator.onLine && recipeAiWanted());
 }
-function recipeKiUpdateToggle() {
+function recipeAiUpdateToggle() {
   const wrap = document.getElementById('recipeAiToggleWrap');
   const hint = document.getElementById('recipeAiHint');
   const box = document.getElementById('recipeAiToggle');
-  const active = !!(recipeKiStatus && recipeKiStatus.active);
+  const active = !!(recipeAiStatus && recipeAiStatus.active);
   if (wrap) wrap.style.display = active ? 'flex' : 'none';
-  if (box) box.checked = recipeKiWanted();
-  if (hint) hint.style.display = active && recipeKiWanted() ? '' : 'none';
+  if (box) box.checked = recipeAiWanted();
+  if (hint) hint.style.display = active && recipeAiWanted() ? '' : 'none';
   const ta = document.getElementById('importText');
   if (ta && !ta.dataset.basePlaceholder) ta.dataset.basePlaceholder = ta.placeholder;
-  if (ta) ta.placeholder = active && recipeKiWanted()
+  if (ta) ta.placeholder = active && recipeAiWanted()
     ? tk('recipe.import.pastePlaceholder') + '\nhttps://www.chefkoch.de/rezepte/…\n\n' + ta.dataset.basePlaceholder
     : ta.dataset.basePlaceholder;
 }
-(function initRecipeKiToggle() {
+(function initRecipeAiToggle() {
   const box = document.getElementById('recipeAiToggle');
   if (box) box.addEventListener('change', () => {
-    try { localStorage.setItem(LS_RECIPE_KI, box.checked ? '1' : '0'); } catch (e) { /* ignore */ }
-    recipeKiUpdateToggle();
+    try { localStorage.setItem(LS_RECIPE_AI, box.checked ? '1' : '0'); } catch (e) { /* ignore */ }
+    recipeAiUpdateToggle();
   });
 })();
 
-function recipeKiShowInfo(text, isErr) {
+function recipeAiShowInfo(text, isErr) {
   const info = document.getElementById('recipePdfInfo');
   if (!info) return;
   info.textContent = text;
@@ -561,7 +561,7 @@ function recipeKiShowInfo(text, isErr) {
   info.classList.remove('hidden');
 }
 
-function recipeKiReadBase64(blob) {
+function recipeAiReadBase64(blob) {
   return new Promise((resolve, reject) => {
     const fr = new FileReader();
     fr.onload = () => resolve(String(fr.result || '').replace(/^data:[^,]*,/, ''));
@@ -569,13 +569,13 @@ function recipeKiReadBase64(blob) {
     fr.readAsDataURL(blob);
   });
 }
-async function recipeKiFilePart(file, mime) {
-  return { mime: mime || file.type || 'application/octet-stream', data: await recipeKiReadBase64(file), name: file.name || '' };
+async function recipeAiFilePart(file, mime) {
+  return { mime: mime || file.type || 'application/octet-stream', data: await recipeAiReadBase64(file), name: file.name || '' };
 }
 // Shrink the photo to max. 2000 px (long side) as JPEG - saves upload and quota, the
 // text stays easy to read. If the image cannot be decoded (e.g. HEIC on a PC), the
 // original is sent along as long as it is not too big.
-async function recipeKiImagePart(file) {
+async function recipeAiImagePart(file) {
   const url = URL.createObjectURL(file);
   try {
     const img = await new Promise((resolve, reject) => {
@@ -594,10 +594,10 @@ async function recipeKiImagePart(file) {
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
     const blob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', 0.85));
     if (!blob) throw new Error(tk('recipe.import.imageCannotConverted'));
-    return { mime: 'image/jpeg', data: await recipeKiReadBase64(blob), name: file.name || '' };
+    return { mime: 'image/jpeg', data: await recipeAiReadBase64(blob), name: file.name || '' };
   } catch (e) {
     const t = String(file.type || '').toLowerCase();
-    if (/^image\/(jpeg|png|webp|heic|heif)$/.test(t) && file.size <= 4 * 1024 * 1024) return recipeKiFilePart(file, t);
+    if (/^image\/(jpeg|png|webp|heic|heif)$/.test(t) && file.size <= 4 * 1024 * 1024) return recipeAiFilePart(file, t);
     throw e;
   } finally {
     URL.revokeObjectURL(url);
@@ -605,7 +605,7 @@ async function recipeKiImagePart(file) {
 }
 
 // Take the AI result into the form (categories/devices only if the family has them)
-function recipeKiApply(r) {
+function recipeAiApply(r) {
   document.getElementById('importText').value = '';
   document.getElementById('rTitle').value = r.title || document.getElementById('rTitle').value || tk('recipe.edit.newTitle');
   document.getElementById('rIngredients').value = (r.ingredients || []).join('\n');
@@ -628,7 +628,7 @@ function recipeKiApply(r) {
 }
 
 // App language and measuring system for the AI (the server never translates a recipe on its own)
-function recipeKiLocale() {
+function recipeAiLocale() {
   const out = { language: 'en', measures: 'metric', temperature: 'C' };
   try { if (window.PINN_I18N && PINN_I18N.language && PINN_I18N.language.code) out.language = PINN_I18N.language.code; } catch (e) { /* default */ }
   try {
@@ -641,9 +641,9 @@ function recipeKiLocale() {
 }
 
 // Sends text/files to the AI. true = form filled, false = please evaluate yourself.
-async function recipeKiImport(payload, label) {
-  if (recipeKiBusy) return false;
-  recipeKiBusy = true;
+async function recipeAiImport(payload, label) {
+  if (recipeAiBusy) return false;
+  recipeAiBusy = true;
   const analyzeBtn = document.getElementById('analyzeBtn');
   const saveBtn = document.getElementById('saveRecipeBtn');
   const btnLabel = analyzeBtn ? analyzeBtn.textContent : '';
@@ -651,8 +651,8 @@ async function recipeKiImport(payload, label) {
   if (saveBtn) saveBtn.disabled = true;
   const steps = [tk('recipe.import.aiReadingRecipe'), tk('recipe.import.sortingIngredients'), tk('recipe.import.preparingMethod'), tk('recipe.import.almostDone')];
   let n = 0;
-  recipeKiShowInfo(label === 'Rezeptseite' ? tk('recipe.import.loadingRecipePage') : steps[0]);
-  const ticker = setInterval(() => { n = Math.min(n + 1, steps.length - 1); recipeKiShowInfo(steps[n]); }, 5000);
+  recipeAiShowInfo(label === 'Rezeptseite' ? tk('recipe.import.loadingRecipePage') : steps[0]);
+  const ticker = setInterval(() => { n = Math.min(n + 1, steps.length - 1); recipeAiShowInfo(steps[n]); }, 5000);
   try {
     const body = {
       text: payload.text || '',
@@ -661,7 +661,7 @@ async function recipeKiImport(payload, label) {
       tools: kitchenTools.filter(t => t.active !== false).map(t => t.label).filter(Boolean),
       // Since 1.164.1: the recipe keeps its own language; the app language is only the fallback,
       // units and oven temperature follow the region (Settings -> Language & region).
-      ...recipeKiLocale(),
+      ...recipeAiLocale(),
     };
     const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     const timer = ctrl ? setTimeout(() => ctrl.abort(), 150000) : null;
@@ -678,20 +678,20 @@ async function recipeKiImport(payload, label) {
     try { data = await res.json(); } catch (e) { data = {}; }
     if (!res.ok || !data.recipe) throw new Error(data.error || tk('home.serverError', { status: res.status }));
     const r = data.recipe;
-    recipeKiApply(r);
+    recipeAiApply(r);
     finShowToast(tk('recipe.import.aiDone', { info: recipeImportSummary(r, true) }));
     return true;
   } catch (err) {
     const msg = err && err.name === 'AbortError' ? tk('school.aiTookTooLong') : (err && err.message ? err.message : tk('home.unknownError'));
     console.warn('AI import:', err);
-    recipeKiShowInfo(label === 'Rezeptseite'
+    recipeAiShowInfo(label === 'Rezeptseite'
       ? tk('recipe.import.linkFailed', { msg })
       : tk('recipe.import.aiUnavailable', { msg }), true);
     if (label !== 'Rezeptseite') finShowToast(tk('recipe.import.aiUnavailableShort'), true);
     return false;
   } finally {
     clearInterval(ticker);
-    recipeKiBusy = false;
+    recipeAiBusy = false;
     if (analyzeBtn) { analyzeBtn.disabled = false; analyzeBtn.textContent = btnLabel || tk('recipe.edit.analyse'); }
     if (saveBtn) saveBtn.disabled = false;
   }
@@ -701,10 +701,10 @@ async function importRecipeFromPdf(file) {
   const info = document.getElementById('recipePdfInfo');
   const show = (text, isErr) => { info.textContent = text; info.classList.toggle('text-red-500', !!isErr); info.classList.toggle('text-ink/50', !isErr); info.classList.remove('hidden'); };
   if (!pinnIsPdfFile(file)) { show(tk('recipe.import.pleaseChoosePdfFile'), true); return; }
-  if (recipeKiEnabled() && file.size <= RECIPE_KI_MAX_PDF) {
+  if (recipeAiEnabled() && file.size <= RECIPE_AI_MAX_PDF) {
     let part = null;
-    try { part = await recipeKiFilePart(file, 'application/pdf'); } catch (e) { part = null; }
-    if (part && await recipeKiImport({ files: [part] }, 'PDF')) return;
+    try { part = await recipeAiFilePart(file, 'application/pdf'); } catch (e) { part = null; }
+    if (part && await recipeAiImport({ files: [part] }, 'PDF')) return;
   }
   show(tk('pdf.reading'));
   let lines = [];
@@ -1126,13 +1126,13 @@ async function importRecipeFromPhotos(files) {
   const show = (text, isErr) => { info.textContent = text; info.classList.toggle('text-red-500', !!isErr); info.classList.toggle('text-ink/50', !isErr); info.classList.remove('hidden'); };
   const images = [...files].filter(f => f && (/^image\//i.test(f.type) || /\.(jpe?g|png|webp|heic|heif|gif|bmp)$/i.test(f.name || ''))).slice(0, 6);
   if (!images.length) { show(tk('recipe.import.choosePhoto'), true); return; }
-  if (recipeKiEnabled()) {
+  if (recipeAiEnabled()) {
     show(tk('recipe.import.preparingPhotos', { n: images.length }));
     const parts = [];
     for (const img of images) {
-      try { const part = await recipeKiImagePart(img); if (part) parts.push(part); } catch (e) { /* then without this photo */ }
+      try { const part = await recipeAiImagePart(img); if (part) parts.push(part); } catch (e) { /* then without this photo */ }
     }
-    if (parts.length === images.length && await recipeKiImport({ files: parts }, images.length > 1 ? 'Fotos' : 'Foto')) return;
+    if (parts.length === images.length && await recipeAiImport({ files: parts }, images.length > 1 ? 'Fotos' : 'Foto')) return;
   }
   if (!navigator.onLine && !recipeOcrWorkerPromise && !(window.Tesseract && window.Tesseract.createWorker)) {
     show(tk('recipe.import.needNasForOcr'), true);

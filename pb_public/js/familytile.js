@@ -193,7 +193,7 @@ async function ofsTick() {
   if (ofsTileVisible()) renderFamilyTile(); // even without new data: expired live dots disappear
   ofsRefreshSheet();
   if (!ofsTileVisible() && !ofsOpenId) return;
-  const quiet = window.pinnRuhe && window.pinnRuhe();
+  const quiet = window.pinnIdle && window.pinnIdle();
   ofsSchedule(quiet || !famLocationAllowed() || ofsNoServer ? OFS_POLL_QUIET_MS : OFS_POLL_MS);
 }
 document.addEventListener('visibilitychange', () => {

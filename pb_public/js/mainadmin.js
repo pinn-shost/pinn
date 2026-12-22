@@ -18,13 +18,13 @@ async function refreshMainAdminSetupBanner(autoOpen) {
   const open = !st.finished;
   const restart = !open && !!st.restartNeeded;
   banner.classList.toggle('hidden', !open && !restart);
-  document.getElementById('mainAdminSetupBannerText').textContent = pinnSetupText(open ? 'offen' : 'neustart');
+  document.getElementById('mainAdminSetupBannerText').textContent = pinnSetupText(open ? 'open' : 'restart');
   const b = document.getElementById('mainAdminSetupBannerBtn');
   b.disabled = false;
-  b.textContent = pinnSetupText(open ? 'fortsetzen' : 'neustartBtn');
+  b.textContent = pinnSetupText(open ? 'resume' : 'restartBtn');
   b.onclick = open ? () => openPinnSetup() : async () => {
     b.disabled = true;
-    b.textContent = pinnSetupText('neustartLaeuft');
+    b.textContent = pinnSetupText('restarting');
     try {
       await postJson('/api/pinn/setup/restart', {});
       const start = Date.now();
@@ -37,7 +37,7 @@ async function refreshMainAdminSetupBanner(autoOpen) {
     } catch (e) {
       alert(e.message);
       b.disabled = false;
-      b.textContent = pinnSetupText('neustartBtn');
+      b.textContent = pinnSetupText('restartBtn');
     }
   };
   let later = false;

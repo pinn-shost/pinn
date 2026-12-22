@@ -61,11 +61,11 @@ function areaRenameMap(map, fn) {
   let moved = false;
   const out = {};
   Object.keys(map).forEach(n => {
-    const neu = Object.prototype.hasOwnProperty.call(AREA_FORMER_NAMES, n) ? AREA_FORMER_NAMES[n] : n;
-    const entry = fn(neu, map[n]);
-    if (neu !== n || entry !== map[n]) moved = true;
-    if (neu !== n && Object.prototype.hasOwnProperty.call(map, neu)) return; // both names: the new one wins
-    out[neu] = entry;
+    const newName = Object.prototype.hasOwnProperty.call(AREA_FORMER_NAMES, n) ? AREA_FORMER_NAMES[n] : n;
+    const entry = fn(newName, map[n]);
+    if (newName !== n || entry !== map[n]) moved = true;
+    if (newName !== n && Object.prototype.hasOwnProperty.call(map, newName)) return; // both names: the new one wins
+    out[newName] = entry;
   });
   return moved ? out : null;
 }
