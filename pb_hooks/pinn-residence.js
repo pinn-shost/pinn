@@ -10,7 +10,7 @@
 //    server, OpenHolidays API) in the calendar.
 //  - Sunrise/sunset (calculated by the app itself from the coordinates, also offline).
 //  - Location: the place "Home" for push on arrival/departure is created or moved automatically
-//    (add-on "Location", pinn-ortung.js -> syncHome), the family map starts at Home.
+//    (add-on "Location", pinn-location.js -> syncHome), the family map starts at Home.
 //
 // Only this server talks to third-party servers, never the app:
 //  - Address suggestions while typing: Photon (photon.komoot.io, OpenStreetMap, made for search-as-you-type),

@@ -83,13 +83,13 @@ const CARVED = [
     { id: "voice", former: "sprache", since: "1.172.0", files: ["pb_public/js/sprachsteuerung.js", "pb_hooks/sprache.pb.js", "pb_hooks/pinn-sprache.js"],
         collections: ["voice_access", "sprache_zugaenge"] },
     // since 1.173.0: School & daycare (was part of js/familie.js) and Pets (js/familie.js + two hooks)
-    { id: "school", former: "schule", since: "1.173.0", minVersion: "1.0.1", files: [], collections: [] },
+    { id: "school", former: "schule", since: "1.173.0", minVersion: "2.0.0", files: [], collections: [] },
     { id: "pets", former: "haustiere", since: "1.173.0", minVersion: "1.0.1", files: ["pb_hooks/haustiere.pb.js", "pb_hooks/pinn-haustiere.js"], collections: [] },
     // since 1.174.0: Vehicles (js/fahrzeuge.js and js/kennzeichen.js; the data stays in the finance data of pinn.)
-    { id: "vehicles", former: "fahrzeuge", since: "1.174.0", minVersion: "1.0.1", files: ["pb_public/js/fahrzeuge.js", "pb_public/js/kennzeichen.js"], collections: [] },
+    { id: "vehicles", former: "fahrzeuge", since: "1.174.0", minVersion: "2.0.0", files: ["pb_public/js/fahrzeuge.js", "pb_public/js/kennzeichen.js"], collections: [] },
     // since 1.175.0: Location (js/familie.js, js/hinweise.js, js/wobistdu.js and four hooks; the SOS, the map tiles and the address
     // search stay in the core: pinn-sos.js, pinn-map.js)
-    { id: "location", former: "ortung", since: "1.175.0", minVersion: "1.0.1", files: ["pb_public/js/wobistdu.js", "pb_hooks/ortung.pb.js", "pb_hooks/pinn-ortung.js",
+    { id: "location", former: "ortung", since: "1.175.0", minVersion: "2.0.0", files: ["pb_public/js/wobistdu.js", "pb_hooks/ortung.pb.js", "pb_hooks/pinn-ortung.js",
         "pb_hooks/wobistdu.pb.js", "pb_hooks/pinn-wobistdu.js"], collections: ["locations", "ortung"] },
     // since 1.176.0: Lending and Date polls (one script and two hooks each; the data stays in the family data of pinn.)
     { id: "lending", former: "ausleihe", since: "1.176.0", files: ["pb_public/js/ausleihe.js", "pb_hooks/ausleihe.pb.js", "pb_hooks/pinn-ausleihe.js"], collections: [] },

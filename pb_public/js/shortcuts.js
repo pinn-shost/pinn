@@ -52,7 +52,7 @@ var KZ_APPS = [
     g: '<path d="M4 18V9M10 18V5M16 18v-7M21 20H3"/>' },
   { id: 'sos', group: 'safety', c: ['#F05A55', '#B8191B'], view: 'family', notGuest: true,
     g: '<path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17v.5"/>' },
-  // 'unterwegs' ("I'm on my way") comes from the add-on "Location" since 1.175.0 (same id, group "safety")
+  // 'location.way' ("I'm on my way") comes from the add-on "Location" since 1.175.0 (group "safety")
 ];
 var KZ_GROUPS = ['health', 'everyday', 'home', 'finance', 'safety'];
 
@@ -76,8 +76,8 @@ function kzTileAvailable() { return kzEnabled.length === 0 || kzActiveApps().len
 // Can this app be used by the signed-in profile right now? (guests, child lock, finances not loaded …)
 // Locked areas behind a shortcut (js/menulock.js, since 1.168.0); SOS is never hidden
 var KZ_LOCK_SUBS = {
-  trinken: 'family:gesundheit', haende: 'family:gesundheit', medikamente: 'family:gesundheit', haustier: 'family:tiere',
-  unterwegs: 'family:ortung', expense: 'finance:expenses', income: 'finance:expenses', pflanzen: 'haus:garten',
+  'health.drink': 'family:health', 'health.hands': 'family:health', 'health.meds': 'family:health', 'pets.pet': 'family:pets',
+  'location.way': 'family:location', expense: 'finance:expenses', income: 'finance:expenses', 'home.plants': 'home:garten',
 };
 function kzAvailable(a) {
   try {
@@ -173,7 +173,7 @@ function kzGo(view, after) {
   if (typeof after === 'function') after();
 }
 // Apps whose tap opens the quick window at the bottom instead of leaving the overview (since 1.150.2)
-// ('haustier' (add-on "Pets", 1.173.0), 'unterwegs' (add-on "Location", 1.175.0), 'trinken' and 'medikamente' (add-on "Health", 1.178.0) bring their own)
+// ('pets.pet' (add-on "Pets", 1.173.0), 'location.way' (add-on "Location", 1.175.0), 'health.drink' and 'health.meds' (add-on "Health", 1.178.0) bring their own)
 var KZ_TAP_SHEET = ['shopping', 'cook', 'cleaning', 'pantry', 'sos'];
 function kzRun(id) {
   id = PINN_VOCAB.value('shortcut', id); // IDs until 2.0.0 ("einkauf", "putzplan" …)

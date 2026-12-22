@@ -7,7 +7,7 @@
    Contents (moved unchanged from index.html in 1.41.0, only the comments were translated):
    - Stacking of the notices at the top and the SOS helpers (hwLayout, hwBannerOffset, hwSosVibrate, hwSosBrowserPos)
    - Bell (notices) – open expenses, family news, version news, swipe to dismiss (nt…)
-   Since 1.175.0 part of the add-on "Location" (addons/ortung, js/heimweg.js, js/laeden.js): the shopping notice
+   Since 1.175.0 part of the add-on "Location" (addons/location, js/wayhome.js, js/shops.js): the shopping notice
    ("Going shopping?", lp…), the way home ("I'm on my way home", hw…, also its cards in the bell) and the shops with an
    address (laden…). The bell asks it through its services ("location.bell…", "shops.…").
    index.html only calls these functions later (when the user acts or from bootApp), never while
@@ -194,10 +194,11 @@ function ntApplyAuto(list) {
   let changed = false;
   shoppingPlans = shoppingPlans.map(p => {
     if (p.auto) return p;
-    const x = list.find(e => e && e.aufgabe === p.id);
+    const x = list.find(e => e && (e.task || e.aufgabe) === p.id); // former keys: add-on Location 1.x
     if (!x) return p;
     changed = true;
-    return { ...p, auto: { zeit: Number(x.zeit) || Date.now(), memberId: x.memberId || '', wer: x.wer || '', minuten: Number(x.minuten) || 0, listen: Array.isArray(x.listen) ? x.listen : [] } };
+    const lists = x.lists || x.listen;
+    return { ...p, auto: { time: Number(x.time || x.zeit) || Date.now(), memberId: x.memberId || '', who: x.who || x.wer || '', minutes: Number(x.minutes || x.minuten) || 0, lists: Array.isArray(lists) ? lists : [] } };
   });
   if (changed) { persistState(); ntRefresh(); }
 }
@@ -452,7 +453,7 @@ function ntActQuote(t) {
 var NT_PUSH_ICONS = {
   event: '⏰', daily: '☀️', assignment: '📌', child: '⭐', all: '🎉', document: '📄',
   contract: '📝', fund: '💶', settlement: '💸', shopping: '🛒', task: '✅', birthday: '🎂', waste: '🗑️', update: '🆕', sos: '🆘',
-  board: '🧷', health: '💧', security: '🛡️', poll: '📊', loan: '🤝',
+  board: '🧷', health: '💧', security: '🛡️', poll: '📊', loan: '🤝', shop: '🛒', location: '📍', whereareyou: '📍', vehicle: '🚗',
   pinnwand: '🧷', laden: '🛒', ortung: '📍', gesundheit: '💧', fahrzeug: '🚗',
 };
 function ntEuro(v) { return typeof fmtEur === 'function' ? fmtEur(v) : (Math.round((v || 0) * 100) / 100).toFixed(2).replace('.', ',') + ' €'; }
@@ -942,14 +943,14 @@ function ntClosePanel() {
 function ntBuyCardHtml(b) {
   const a = b.plan.auto;
   const shops = b.lists.map(l => l.name || '').filter(Boolean).join(', ');
-  const autoTxt = a ? escapeHtml(a.minuten ? tk('bell.buy.autoAfter', { dur: ntDur(a.minuten) }) : tk('bell.buy.auto')) + (a.wer ? ' · ' + escapeHtml(a.wer) : '') : '';
+  const autoTxt = a ? escapeHtml(a.minutes ? tk('bell.buy.autoAfter', { dur: ntDur(a.minutes) }) : tk('bell.buy.auto')) + (a.who ? ' · ' + escapeHtml(a.who) : '') : '';
   return `<div class="nt-card buy" data-ntplan="${escapeHtml(b.plan.id)}" data-ntkey="buy:${escapeHtml(b.plan.id)}">
     <button type="button" class="nt-del" data-ntact="del" aria-label="${escapeHtml(tk('bell.removeNotice'))}" title="${escapeHtml(tk('common.remove'))}">×</button>
     <div class="flex items-center gap-2.5">
       <div class="nt-logos">${b.lists.slice(0, 3).map(l => shoppingListLogoHtml(l, 30)).join('')}</div>
       <div class="min-w-0 flex-1">
         <div class="text-sm font-medium leading-snug truncate">${escapeHtml(b.task.title || tk('lists.type.shop'))}</div>
-        <div class="text-[11px] text-ink/55 leading-snug">${escapeHtml(shops)}${b.task.doneAt || a ? ' · ' + escapeHtml(ntWhen(b.task.doneAt || (a && a.zeit))) : ''}</div>
+        <div class="text-[11px] text-ink/55 leading-snug">${escapeHtml(shops)}${b.task.doneAt || a ? ' · ' + escapeHtml(ntWhen(b.task.doneAt || (a && a.time))) : ''}</div>
         ${autoTxt ? `<div class="text-[11px] text-ink/55 leading-snug" data-no-i18n>📍 ${autoTxt}</div>` : ''}
       </div>
     </div>

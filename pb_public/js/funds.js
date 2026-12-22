@@ -506,7 +506,7 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('online', () => { if (fundsServer === true) fundsFlush(); });
 
 /* ---------- Switcher at the top (finance; the add-ons vehicles and home show the same switcher) ---------- */
-// The add-ons "vehicles" and "zuhause" still use the former IDs kassePillFz / kassePillHs until they are adapted to 2.0
+// The add-on "home" still uses the former ID kassePillHs until it is adapted to 2.0 (kassePillFz: add-on Vehicles 1.x)
 // (stage G); the core gives every switcher its class, so they look right either way.
 const FUND_PILL_IDS = ['fundPillFin', 'fundPillFz', 'fundPillHs', 'kassePillFz', 'kassePillHs'];
 function renderFundPills() {

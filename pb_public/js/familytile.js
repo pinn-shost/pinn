@@ -421,7 +421,7 @@ function ofsWire(body) {
     else if (k === 'school') { ofsClose(); paCall('school.open', id); }
     else if (k === 'letter') { ofsClose(); paCall('school.open', id, b.dataset.id); }
     else if (k === 'hwtoggle') { paCall('school.toggleHomework', b.dataset.id); setTimeout(() => { ofsRefreshSheet(); renderFamilyTile(); }, 60); }
-    // location, way home, "Where are you?" (add-on "Location": karte, heimweg, unterwegs, wobistdu, wbview)
+    // location, way home, "Where are you?" (add-on "Location": map, wayhome, on_way, whereareyou, wbview)
     else if (famLocationAllowed()) await paCall('location.sheetAction', k, b, m, st);
   });
 }

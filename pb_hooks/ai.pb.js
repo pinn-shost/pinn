@@ -43,9 +43,9 @@
     const started = Date.now();
     try {
         const recipe = lib.analyzeRecipe(body);
-        console.log("[AI] Rezept \"" + recipe.title + "\" ausgewertet (" + recipe.modell + ", "
-            + Math.round((Date.now() - started) / 100) / 10 + " s, " + recipe.ingredients.length + " Zutaten, "
-            + recipe.steps.length + " Schritte).");
+        console.log("[AI] Recipe \"" + recipe.title + "\" read (" + recipe.model + ", "
+            + Math.round((Date.now() - started) / 100) / 10 + " s, " + recipe.ingredients.length + " ingredients, "
+            + recipe.steps.length + " steps).");
         return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { recipe: require(`${__hooks}/pinn-routes.js`).data(e, "aiRecipe", recipe) }));
     } catch (err) {
         console.log("[AI] Recipe analysis failed: " + err.message);
@@ -63,7 +63,7 @@
     try { body = require(`${__hooks}/pinn-routes.js`).input(e) || {}; } catch (err) { body = {}; }
     try {
         const z = lib.analyzeMeter(body);
-        console.log("[AI] Meter reading read (" + z.modell + ", sicher " + Math.round(z.sicher * 100) + " %).");
+        console.log("[AI] Meter reading read (" + z.model + ", confidence " + Math.round(z.confidence * 100) + " %).");
         return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { meter: require(`${__hooks}/pinn-routes.js`).data(e, "aiMeter", z) }));
     } catch (err) {
         console.log("[AI] Meter reading not readable: " + err.message);
@@ -81,7 +81,7 @@
     try { body = require(`${__hooks}/pinn-routes.js`).input(e) || {}; } catch (err) { body = {}; }
     try {
         const z = lib.analyzePack(body);
-        console.log("[AI] Packung gelesen (" + z.modell + ").");
+        console.log("[AI] Pack read (" + z.model + ").");
         return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { pack: require(`${__hooks}/pinn-routes.js`).data(e, "aiPack", z) }));
     } catch (err) {
         console.log("[AI] Pack not readable: " + err.message);
@@ -99,7 +99,7 @@
     try { body = require(`${__hooks}/pinn-routes.js`).input(e) || {}; } catch (err) { body = {}; }
     try {
         const r = lib.analyzeTimetable(body);
-        console.log("[AI] Timetable read (" + r.modell + ", " + r.stunden.length + " lessons).");
+        console.log("[AI] Timetable read (" + r.model + ", " + (r.lessons || []).length + " lessons).");
         return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { timetable: require(`${__hooks}/pinn-routes.js`).data(e, "aiTimetable", r) }));
     } catch (err) {
         console.log("[AI] Timetable not readable: " + err.message);
@@ -117,7 +117,7 @@
     try { body = require(`${__hooks}/pinn-routes.js`).input(e) || {}; } catch (err) { body = {}; }
     try {
         const r = lib.analyzeLetter(body);
-        console.log("[AI] Parent letter read (" + r.modell + ", " + r.schliesstage.length + " closing days).");
+        console.log("[AI] Parent letter read (" + r.model + ", " + (r.closures || []).length + " closing days).");
         return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { letter: require(`${__hooks}/pinn-routes.js`).data(e, "aiLetter", r) }));
     } catch (err) {
         console.log("[AI] Parent letter not readable: " + err.message);

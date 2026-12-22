@@ -1144,7 +1144,7 @@ function openDocEditModal(id = null, opts = {}) {
     vehicles: vehIds,
     vehStart: vehIds.slice().sort().join(','),
     vehTouched: !!d || !!pre,
-    fzTyp: pre ? pre.typ : '',
+    vehicleDocType: pre ? (pre.docType || pre.typ || '') : '',   // pre.typ: add-on Vehicles 1.x
     fzTitle: pre ? pre.title : '',
     buyFields: !!(pre && pre.buy),
     autoBuy: pre ? (pre.purchase_date || '') : '',
@@ -1425,7 +1425,7 @@ async function saveDocFromModal() {
   }
   // Vehicles: maintain the assignment in both directions, hand the details back to the vehicle
   const vehIds = docDraft.vehicles.filter(x => docVehGet(x));
-  const fzType = docDraft.fzTyp;
+  const fzType = docDraft.vehicleDocType;
   const docHsRef = docDraft.hsRef;
   let fzNotes = [];
   let fzChanged = false;

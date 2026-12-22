@@ -1,19 +1,19 @@
 // pb_hooks/pinn-sos.js
 // Not a *.pb.js file -> it is NOT loaded automatically as a hook, only pulled in via require().
 //
-// SOS – call for help (core of pinn. since 1.175.0; until 1.174 part of pinn-ortung.js). A safety function: it works without
+// SOS – call for help (core of pinn. since 1.175.0; until 1.174 part of the location module). A safety function: it works without
 // any add-on.
 //  - The SOS button in pinn. (Family, shortcut "SOS", way-home popup of the add-on "Location"): route /api/pinn/sos/trigger.
 //    The location comes from the browser (only if it is already allowed) - with the add-on "Location" also from the last report
 //    of the own phone ("Traccar Client"), whichever is more useful.
-//  - The add-on "Location" (pinn-ortung.js) reports distress calls from "Traccar Client" and from GPS trackers with an SOS button
+//  - The add-on "Location" (pinn-location.js) reports distress calls from "Traccar Client" and from GPS trackers with an SOS button
 //    (trigger), supplies the current location of the person while an SOS is running (sosLivePos) and adds the ways home and the
 //    shops nearby to the same query (sosExtras). The core asks it only through pinn-addons.js serverModule("location").
 //  - Push to all profiles of the family (except guest accounts), feedback to the person themselves; tag "sos-<ID>", link /?sos=<ID>.
 //    The German texts are translated per profile by pinn-pushtext.js (fixed patterns - do not change them).
 //  - Against duplicate alarms: lock per family, the same report (same time stamp of the position) triggers nothing new,
 //    a second way (app directly + Traccar event) within 3 minutes only adds the location, pressed again: push again at the
-//    earliest after 2 minutes ("anzahl" counts it).
+//    earliest after 2 minutes ("count" counts it).
 //
 // Data per family: collection "sos_alarms" (locked, only via the routes in sos.pb.js), field "data":
 //   { alarms: [{ id, device (device of the add-on "Location", may be empty), memberId, name, time, last,
@@ -122,13 +122,15 @@ function oldAlarms(familyId) {
     const key = "pinnSosOldChecked:" + familyId;
     try { if ($app.store().get(key)) return []; } catch (e) { /* continue */ }
     let list = [];
-    if (findCol("ortung")) {
+    // the add-on "Location" 2.0.0 renames the collection to "locations" (fields family, data)
+    [["ortung", "familie", "daten"], ["locations", "family", "data"]].forEach(([col, family, data]) => {
+        if (list.length || !findCol(col)) return;
         try {
-            const r = $app.findFirstRecordByFilter("ortung", "family = {:f}", { f: String(familyId) });
-            const d = JSON.parse(r.getString("data") || "{}");
+            const r = $app.findFirstRecordByFilter(col, family + " = {:f}", { f: String(familyId) });
+            const d = JSON.parse(r.getString(data) || "{}");
             list = Array.isArray(d.sos) ? d.sos.filter(x => x && x.id && x.geraet) : [];
-        } catch (e) { list = []; }
-    }
+        } catch (e) { /* none */ }
+    });
     // nothing to take over: do not look again until the next start
     if (!list.length) { try { $app.store().set(key, 1); } catch (e) { /* ignore */ } }
     return list;
@@ -326,7 +328,7 @@ function raise(e, body) {
     const own = ext("sosButtonPos");
     if (own) {
         try {
-            // answer of the add-on: { pos, geraet, name } (former keys until stage G)
+            // answer of the add-on: { pos, device, name } (add-on 1.x: geraet)
             const x = require(`${__hooks}/pinn-apikeys.js`).toNew(own(familyId, me) || {});
             pos = posNew(x.pos); device = x.device || ""; name = x.name || "";
         } catch (err) { pos = null; }
@@ -395,7 +397,7 @@ function list(e) {
         // During an SOS the family sees the current location even if the person does not share it otherwise
         if (row.active && live) {
             let p = null;
-            // the add-on reads { geraet, memberId } and answers { lat, lon, genau, zeit, akku, tempo } (former keys until stage G)
+            // the add-on reads { device, memberId } and answers { lat, lon, accuracy, time, battery, speed } (add-on 1.x: former keys)
             try { p = posNew(live(familyId, { device: a.device, geraet: a.device, memberId: a.memberId })); } catch (err) { p = null; }
             if (p && isFinite(p.lat) && (!a.pos || Number(p.time || 0) > Number(a.pos.time || 0))) {
                 const current = { lat: p.lat, lon: p.lon, accuracy: p.accuracy, time: p.time, battery: p.battery, speed: p.speed, address: "" };
@@ -410,15 +412,17 @@ function list(e) {
     if (more) {
         try {
             const x = more(e, familyId, now) || {};
-            if (Array.isArray(x.heimwege)) out.waysHome = x.heimwege;
-            if (x.zuhause) out.home = x.zuhause;
-            if (Array.isArray(x.laeden)) out.shops = x.laeden;
+            // (add-on 1.x: heimwege, zuhause, laeden with the former keys)
+            const ways = x.waysHome || x.heimwege, shops = x.shops || x.laeden, home = x.home || x.zuhause;
+            if (Array.isArray(ways)) out.waysHome = ways;
+            if (home) out.home = home;
+            if (Array.isArray(shops)) out.shops = shops;
         } catch (err) { console.log("[SOS] Ways home/shops: " + err.message); }
     }
     return out;
 }
-// Running distress calls in short (for the location status of the add-on): { id, device, memberId, time } – the add-on
-// reads geraet and zeit (hidden getters until stage G)
+// Running distress calls in short (for the location status of the add-on): { id, device, memberId, time } – add-on 1.x
+// reads geraet and zeit (hidden getters)
 function activeBrief(familyId) {
     if (!familyId) return [];
     return withFormerNames(load(familyId).alarms.filter(a => active(a) && !a.test).map(a => ({ id: a.id, device: a.device || "", memberId: a.memberId || "", time: a.time })));

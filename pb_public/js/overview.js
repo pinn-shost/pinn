@@ -100,7 +100,7 @@ function applyOverviewPrefs(w) {
 // Menus/areas whose lock hides a tile (js/menulock.js, since 1.168.0)
 const OVERVIEW_LOCK_KEYS = {
   calendar: 'calendar', meals: 'recipes', tasks: 'tasks', birthdays: 'family', contracts: ['finance', 'finance:contracts'],
-  family: ['family', 'family:ortung'],
+  family: ['family', 'family:location'],
 };
 // Can the tile appear at all right now (regardless of the setting)?
 function overviewTileAvailable(id) {

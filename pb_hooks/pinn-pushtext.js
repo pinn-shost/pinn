@@ -565,22 +565,23 @@ const DE_GROUPS = [
         [/^([\s\S]+) · (\d\d:\d\d) Uhr( \(± \d+ m\))?$/, "push.sos.whereTime", { where: "{1}", time: "<2>", accuracy: "<3>" }],
         [/^Standort (-?\d+\.\d+), (-?\d+\.\d+)$/, "push.sos.coords", { lat: "<1>", lon: "<2>" }],
     ] },
-    // --- Location: location sharing changed ---
-    { tag: /^ortung-teilen-/, rules: [
+    // --- Location (add-on "location", pinn-location.js; tags "ortung-…" and "laden-…" until 2.0.3): location sharing changed ---
+    { tag: /^location-share-/, rules: [
         [/^Standort geteilt$/, "push.share.on", {}],
         [/^Standort nicht mehr geteilt$/, "push.share.off", {}],
         [/^(.+) hat deine Standortfreigabe in pinn\. eingeschaltet\.$/, "push.share.turnedOn", { name: "<1>" }],
         [/^(.+) hat deine Standortfreigabe in pinn\. ausgeschaltet\.$/, "push.share.turnedOff", { name: "<1>" }],
     ] },
     // --- Location: "I'm on my way home" ---
-    { tag: /^ortung-unterwegs-/, rules: [
+    { tag: /^location-way-/, rules: [
         [/^(.+) ist unterwegs nach Hause$/, "push.wayHome.onWay", { name: "<1>" }],
         [/^(.+) ist zu Hause angekommen$/, "push.wayHome.arrived", { name: "<1>" }],
         [/^Antippen für Live-Standort, Karte und Anruf\. Meldung kommt beim Ankommen\.$/, "push.wayHome.tap", {}],
         [/^Heimweg beendet \((.+)\)\.$/, "push.wayHome.ended", { info: "{1}" }],
     ] },
+    { tag: /^location-once-/, rules: [] },
     // --- Location: arriving at / leaving a place ---
-    { tag: /^ortung-/, rules: [
+    { tag: /^location-/, rules: [
         [/^(.+) \((\d\d:\d\d) Uhr\)$/, "push.place.titleTime", { title: "{1}", time: "<2>" }],
         [/^(.+) ist zu Hause angekommen\.$/, "push.place.arrivedHome", { name: "<1>" }],
         [/^(.+) ist bei „(.+)“ angekommen\.$/, "push.place.arrivedAt", { name: "<1>", place: "<2>" }],
@@ -593,7 +594,7 @@ const DE_GROUPS = [
         [/^(.+) ist erledigt \((\d+) Min\. bei (.+)\)\. Tippe hier, um den Betrag einzutragen\.$/, "push.shop.doneTap", { task: "{1}", min: "<2>", shop: "<3>" }],
     ] },
     // --- Location: arrived at a shop ---
-    { tag: /^laden-/, rules: [
+    { tag: /^shop-/, rules: [
         [/^Du bist bei (.+)$/, "push.store.youreAt", { shop: "<1>" }],
         [/^Geplant: (.+)\. Tippe hier für die Einkaufsliste\.$/, "push.store.planned", { items: "<1>" }],
         [/^Tippe hier für die Einkaufsliste\.$/, "push.store.tapList", {}],
@@ -823,6 +824,11 @@ const EN_EXTRA = [
     { tag: /^packing-list-/, rules: [
         ["push.packing.title", { name: "<" }], ["push.packing.text", { n: "<" }], ["push.packing.textDone", {}],
     ] },
+    { tag: /^location-share-/, rules: [
+        ["push.share.shares", { name: "<" }], ["push.share.untilTime", { until: "<" }], ["push.share.untilHome", {}],
+        ["push.share.untilStopped", {}], ["push.share.welcomeHome", {}], ["push.share.endedHome", {}],
+    ] },
+    { tag: /^location-once-/, rules: [["push.share.sentOnce", { name: "<" }], ["push.share.where", { where: "<" }]] },
     { tag: /^test$/, rules: [["push.test.title", {}]] },
 ];
 const EN_SHARED_SPEC = [

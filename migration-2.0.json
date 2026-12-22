@@ -50,9 +50,9 @@
   {
    "former": "fahrzeuge",
    "id": "vehicles",
-   "adapted": false,
-   "version": "1.0.1",
-   "minCore": "1.174.0"
+   "adapted": true,
+   "version": "2.0.0",
+   "minCore": "2.0.4"
   },
   {
    "former": "gesundheit",
@@ -71,9 +71,9 @@
   {
    "former": "homeassistant",
    "id": "homeassistant",
-   "adapted": false,
-   "version": "1.0.0",
-   "minCore": "1.191.0"
+   "adapted": true,
+   "version": "2.0.0",
+   "minCore": "2.0.3"
   },
   {
    "former": "kinder",
@@ -85,9 +85,9 @@
   {
    "former": "ortung",
    "id": "location",
-   "adapted": false,
-   "version": "1.0.1",
-   "minCore": "1.175.0"
+   "adapted": true,
+   "version": "2.0.0",
+   "minCore": "2.0.4"
   },
   {
    "former": "pinnwand",
@@ -106,9 +106,9 @@
   {
    "former": "schule",
    "id": "school",
-   "adapted": false,
-   "version": "1.2.0",
-   "minCore": "1.173.0"
+   "adapted": true,
+   "version": "2.0.0",
+   "minCore": "2.0.4"
   },
   {
    "former": "sicherheit",
@@ -168,6 +168,10 @@
   "gesundheit": {
    "to": "health",
    "addon": "health"
+  },
+  "ortung": {
+   "to": "locations",
+   "addon": "location"
   },
   "pinnwand_bilder": {
    "to": "board_images",
@@ -471,6 +475,30 @@
    "collection": "health",
    "formerCollection": "gesundheit"
   },
+  "homeassistant.family": {
+   "from": "familie",
+   "to": "family",
+   "collection": "homeassistant",
+   "formerCollection": "homeassistant"
+  },
+  "homeassistant.settings": {
+   "from": "einstellungen",
+   "to": "settings",
+   "collection": "homeassistant",
+   "formerCollection": "homeassistant"
+  },
+  "locations.data": {
+   "from": "daten",
+   "to": "data",
+   "collection": "locations",
+   "formerCollection": "ortung"
+  },
+  "locations.family": {
+   "from": "familie",
+   "to": "family",
+   "collection": "locations",
+   "formerCollection": "ortung"
+  },
   "security.family": {
    "from": "familie",
    "to": "family",
@@ -544,6 +572,30 @@
   "/api/pinn/dienste": "/api/pinn/shifts",
   "/api/pinn/dienste/{action}": "/api/pinn/shifts/{action}",
   "/api/pinn/gesundheit": "/api/pinn/health",
+  "/api/pinn/homeassistant/bereiche": "/api/pinn/homeassistant/areas",
+  "/api/pinn/homeassistant/daten": "/api/pinn/homeassistant/data",
+  "/api/pinn/homeassistant/entitaeten": "/api/pinn/homeassistant/entities",
+  "/api/pinn/homeassistant/favoriten": "/api/pinn/homeassistant/favorites",
+  "/api/pinn/homeassistant/kamera": "/api/pinn/homeassistant/camera",
+  "/api/pinn/homeassistant/schalten": "/api/pinn/homeassistant/switch",
+  "/api/pinn/homeassistant/speichern": "/api/pinn/homeassistant/save",
+  "/api/pinn/homeassistant/zustaende": "/api/pinn/homeassistant/states",
+  "/api/pinn/ortung/einkaeufe": "/api/pinn/location/plans",
+  "/api/pinn/ortung/geraet": "/api/pinn/location/device",
+  "/api/pinn/ortung/geraet-loeschen": "/api/pinn/location/device-delete",
+  "/api/pinn/ortung/laden": "/api/pinn/location/shop",
+  "/api/pinn/ortung/ort": "/api/pinn/location/place",
+  "/api/pinn/ortung/ort-loeschen": "/api/pinn/location/place-delete",
+  "/api/pinn/ortung/osmand": "/api/pinn/location/osmand",
+  "/api/pinn/ortung/protokoll": "/api/pinn/location/log",
+  "/api/pinn/ortung/sos-test": "/api/pinn/location/sos-test",
+  "/api/pinn/ortung/spur": "/api/pinn/location/track",
+  "/api/pinn/ortung/standort": "/api/pinn/location/position",
+  "/api/pinn/ortung/standort-einmal": "/api/pinn/location/share-once",
+  "/api/pinn/ortung/standort-teilen": "/api/pinn/location/share",
+  "/api/pinn/ortung/status": "/api/pinn/location/status",
+  "/api/pinn/ortung/teilen": "/api/pinn/location/sharing",
+  "/api/pinn/ortung/unterwegs": "/api/pinn/location/way",
   "/api/pinn/sicherheit/dashboard": "/api/pinn/security/dashboard",
   "/api/pinn/sicherheit/einstellungen": "/api/pinn/security/settings",
   "/api/pinn/sicherheit/entitaeten": "/api/pinn/security/entities",
@@ -553,7 +605,9 @@
   "/api/pinn/sprache/ausschalten": "/api/pinn/voice/off",
   "/api/pinn/sprache/einrichten": "/api/pinn/voice/setup",
   "/api/pinn/sprache/status": "/api/pinn/voice/status",
-  "/api/pinn/widget/abhaken": "/api/pinn/widget/tick"
+  "/api/pinn/widget/abhaken": "/api/pinn/widget/tick",
+  "/api/pinn/wobistdu": "/api/pinn/whereareyou",
+  "/api/pinn/wobistdu/antwort": "/api/pinn/whereareyou/answer"
  },
  "shiftsActions": {
   "vorlage": "template",
@@ -1820,6 +1874,11 @@
    "familie": "family",
    "wg": "shared_flat"
   },
+  "huResult": {
+   "ohne Mängel": "none",
+   "geringe Mängel": "minor",
+   "erhebliche Mängel": "major"
+  },
   "kidPeriod": {
    "ganztags": "allday",
    "morgens": "morning",
@@ -1827,6 +1886,13 @@
    "nachmittags": "afternoon",
    "abends": "evening",
    "nacht": "night"
+  },
+  "letterAction": {
+   "unterschreiben": "sign",
+   "bezahlen": "pay",
+   "mitbringen": "bring",
+   "anmelden": "register",
+   "lesen": "read"
   },
   "linkParam": {
    "aufgabe": "task",
@@ -1991,6 +2057,12 @@
   "rotate": {
    "reihum": "round_robin"
   },
+  "schoolType": {
+   "schule": "school",
+   "kita": "daycare",
+   "hort": "afterschool",
+   "kurs": "course"
+  },
   "settingsGroup": {
    "profil": "profile",
    "aussehen": "appearance",
@@ -2089,7 +2161,13 @@
    "pinnwand-antwort": "board-reply",
    "pinnwand-reaktion": "board-reaction",
    "pinnwand-stimme": "board-vote",
-   "pinnwand-erinnerung": "board-reminder"
+   "pinnwand-erinnerung": "board-reminder",
+   "ortung": "location",
+   "ortung-teilen": "location-share",
+   "ortung-unterwegs": "location-way",
+   "ortung-einmal": "location-once",
+   "laden": "shop",
+   "wobistdu": "whereareyou"
   },
   "tile": {
    "wetter": "weather",
@@ -2101,6 +2179,42 @@
    "aufgaben": "tasks",
    "pinnwand": "board.board",
    "sicherheit": "security.status"
+  },
+  "tireMode": {
+   "wechsel": "seasonal",
+   "ganzjahr": "allseason",
+   "keine": "none"
+  },
+  "tireSeason": {
+   "sommer": "summer",
+   "ganzjahr": "allseason"
+  },
+  "vehicleDrive": {
+   "benzin": "petrol",
+   "elektro": "electric",
+   "wasserstoff": "hydrogen"
+  },
+  "vehicleFuel": {
+   "benzin": "petrol",
+   "strom": "electricity"
+  },
+  "vehicleKind": {
+   "auto": "car",
+   "motorrad": "motorcycle",
+   "wohnmobil": "camper",
+   "anhaenger": "trailer",
+   "fahrrad": "bicycle"
+  },
+  "vehicleLogType": {
+   "tanken": "refuel",
+   "laden": "charge",
+   "wartung": "service",
+   "reparatur": "repair",
+   "reifen": "tires",
+   "pflege": "care",
+   "parken": "parking",
+   "zubehoer": "accessories",
+   "sonstiges": "other"
   },
   "view": {
    "uebersicht": "overview",

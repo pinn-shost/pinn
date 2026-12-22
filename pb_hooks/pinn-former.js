@@ -122,6 +122,7 @@ const DATA = {
     aiLetter: {
         keys: { titel: "title", absender: "sender", aktion: "action", frist: "deadline", betrag: "amount", zusammenfassung: "summary",
             schliesstage: "closures", hinweis: "note", modell: "model" },
+        values: { action: require(`${__hooks}/pinn-vocab.js`).VOCAB.letterAction },
         each: { closures: { keys: { von: "from", bis: "until", grund: "reason" } } },
     },
 };

@@ -1,7 +1,7 @@
 // pb_hooks/pinn-map.js
 // Not a *.pb.js file -> it is NOT loaded automatically as a hook, only pulled in via require().
 //
-// Map service of pinn. (core since 1.175.0; until 1.174 part of pinn-ortung.js): map tiles (OpenStreetMap) and the address
+// Map service of pinn. (core since 1.175.0; until 1.174 part of the location module): map tiles (OpenStreetMap) and the address
 // search go through the own server, so the app only ever talks to the NAS. Used by the SOS popup of the core, by the
 // add-on "Location" (map, places, ways home, "Where are you?") and by the chat (location in a message).
 //  - tile(z, x, y): tile from the cache (pb_data/pinn_tiles) or from tile.openstreetmap.org (then cached)

@@ -19,7 +19,7 @@
 //
 // "From the internet" = the visitor address is neither loopback, private, link-local, unique-local nor 100.64.0.0/10
 // (carrier-grade NAT, used by Tailscale). Used by network.pb.js to keep the PocketBase administration and the default
-// password away from the internet, and by pinn-ortung.js to slow down guessing of tracker IDs.
+// password away from the internet, and by pinn-location.js to slow down guessing of tracker IDs.
 //
 // Pure functions (parseIp, inNet, …) work without PocketBase - tested with node.
 

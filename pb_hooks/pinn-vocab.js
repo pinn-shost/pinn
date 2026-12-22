@@ -85,7 +85,9 @@
       'ausblick': 'outlook', 'ausblick-jahr': 'outlook-year', 'vorrat': 'pantry', 'vorrat-ablauf': 'pantry-expiry', 'packliste': 'packing-list', 'sicherheit': 'security',
       // add-ons (stage G, 2.0.2; health 2.0.3; board 2.0.4)
       'abstimmung': 'poll', 'ausleihe': 'loan', 'gesundheit': 'health', 'pinnwand': 'board', 'pinnwand-antwort': 'board-reply',
-      'pinnwand-reaktion': 'board-reaction', 'pinnwand-stimme': 'board-vote', 'pinnwand-erinnerung': 'board-reminder' },
+      'pinnwand-reaktion': 'board-reaction', 'pinnwand-stimme': 'board-vote', 'pinnwand-erinnerung': 'board-reminder',
+      'ortung': 'location', 'ortung-teilen': 'location-share', 'ortung-unterwegs': 'location-way', 'ortung-einmal': 'location-once',
+      'laden': 'shop', 'wobistdu': 'whereareyou' },
     // app links "/?<parameter>=<value>": parameters of the core (add-ons keep theirs until they are adapted)
     linkParam: { 'aufgabe': 'task', 'termin': 'event', 'familie': 'family', 'ausblick': 'outlook', 'wobistdu': 'whereAreYou',
       'seite': 'page', 'kasse': 'fund', 'heimweg': 'wayHome', 'liste': 'list', 'hinweise': 'notices', 'hinweis': 'note',
@@ -192,6 +194,18 @@
       'unterwegs': 'location.way', 'dienstplan': 'shifts.app', 'pflanzen': 'home.plants', 'haustier': 'pets.pet' },
     // personal design: automatic dark mode (stage F2c)
     darkAuto: { 'aus': 'off', 'zeit': 'time', 'sonne': 'sun' },
+    // school (add-on, stage G4, 2.0.4): kind of an entry of a child, what the parents have to do with a letter
+    schoolType: { 'schule': 'school', 'kita': 'daycare', 'hort': 'afterschool', 'kurs': 'course' },
+    letterAction: { 'unterschreiben': 'sign', 'bezahlen': 'pay', 'mitbringen': 'bring', 'anmelden': 'register', 'lesen': 'read' },
+    // vehicles (add-on, stage G4, 2.0.4): kind, drive, fuel, type of a log entry, tire change, tires, result of the inspection
+    vehicleKind: { 'auto': 'car', 'motorrad': 'motorcycle', 'wohnmobil': 'camper', 'anhaenger': 'trailer', 'fahrrad': 'bicycle' },
+    vehicleDrive: { 'benzin': 'petrol', 'elektro': 'electric', 'wasserstoff': 'hydrogen' },
+    vehicleFuel: { 'benzin': 'petrol', 'strom': 'electricity' },
+    vehicleLogType: { 'tanken': 'refuel', 'laden': 'charge', 'wartung': 'service', 'reparatur': 'repair', 'reifen': 'tires',
+      'pflege': 'care', 'parken': 'parking', 'zubehoer': 'accessories', 'sonstiges': 'other' },
+    tireMode: { 'wechsel': 'seasonal', 'ganzjahr': 'allseason', 'keine': 'none' },
+    tireSeason: { 'sommer': 'summer', 'ganzjahr': 'allseason' },
+    huResult: { 'ohne Mängel': 'none', 'geringe Mängel': 'minor', 'erhebliche Mängel': 'major' },
     // smart home: type of a device (area "household" → smartDevices[].type)
     smartType: { 'sauger': 'vacuum', 'maeher': 'mower', 'bewaesserung': 'watering', 'futter': 'feeder', 'licht': 'light',
       'steckdose': 'plug', 'lautsprecher': 'speaker', 'sonstiges': 'other' },
@@ -229,7 +243,11 @@
     shoppingIngredientRules: { each: { values: { preset: 'store' } } },
     shoppingMealTarget: { values: { listId: 'shoppingList' } },
     shoppingListOrder: { list: 'shoppingList' },
-    shoppingPlans: { each: { values: { listIds: 'shoppingList' } } },
+    shoppingPlans: { each: { values: { listIds: 'shoppingList' },
+      children: { auto: { keys: { 'zeit': 'time', 'wer': 'who', 'minuten': 'minutes', 'listen': 'lists' }, values: { lists: 'shoppingList' } } } } },   // keys: stage G4, 2.0.4
+    // stage G4, 2.0.4 (add-on School)
+    schoolProfiles: { each: { values: { type: 'schoolType' } } },
+    schoolLetters: { each: { values: { action: 'letterAction' } } },
     // stage F2b (kid times of day and kidStarBase: stage F2c; the period VALUES of the tasks: stage G, 2.0.4)
     members: { each: { children: {
       kid: { keys: { 'sonne': 'sunset' }, children: {
@@ -257,6 +275,10 @@
     contractAutoSkip: { list: 'contractAuto' },
     depots: { each: { values: { id: 'depotId' } } },
     savingsGoals: { each: { values: { kind: 'goalKind', depot: 'depotId' } } },
+    // stage G4, 2.0.4 (add-on Vehicles)
+    vehicles: { each: { values: { kind: 'vehicleKind', drive: 'vehicleDrive' },
+      children: { tires: { values: { mode: 'tireMode', mounted: 'tireSeason' }, children: { sets: { keys: { 'sommer': 'summer', 'ganzjahr': 'allseason' } } } } } } },
+    vehicleLog: { each: { values: { type: 'vehicleLogType', fuel: 'vehicleFuel', huResult: 'huResult', tireSwitch: 'tireSeason' } } },
   };
   // The values of the personal design of a profile (profiles.design_settings.values, stage F2c)
   var DESIGN = {

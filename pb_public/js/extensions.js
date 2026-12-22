@@ -51,9 +51,9 @@
          "sos.data"(body), "sos.applied"(), "sos.poll"() -> "open"|"active"|""   the SOS query of the core (/api/pinn/sos)
                         carries more data for add-ons (ways home, shops nearby) and polls faster while they need it
          "view.changed"(view)   a page of pinn. was opened
-       providers the core asks:  "location.*" (Location add-on: tab "ortung" of the family page, family tile, profiles, bell,
+       providers the core asks:  "location.*" (Location add-on: tab "location" of the family page, family tile, profiles, bell,
                         map start, home), "shops.*" (addresses of the shopping lists, planned shopping trips) – see
-                        addons/ortung/COMPATIBILITY.md
+                        addons/location/COMPATIBILITY.md
      since 1.176.0 (interface version 5), more places for pinnAddon.callAll:
        "lists.tabs"() -> [{ id, icon, label(), intro(), newLabel(), count(), render(el), create() }]   own tabs on the Lists page next to
                         Packing, Gifts … (js/lists.js; e.g. "leihe" of the add-on "lending"); render draws into #listsExtra,

@@ -39,20 +39,20 @@ pinn. 2.0 gave every name of the core an English name: database collections and 
 | `baby` | `baby` | 2.0.0 (minCore 2.0.3) |
 | `chat` | `chat` | 2.0.0 (minCore 2.0.3) |
 | `dienstplan` | `shifts` | 2.0.0 (minCore 2.0.3) |
-| `fahrzeuge` | `vehicles` | not yet |
+| `fahrzeuge` | `vehicles` | 2.0.0 (minCore 2.0.4) |
 | `gesundheit` | `health` | 2.0.0 (minCore 2.0.3) |
 | `haustiere` | `pets` | not yet |
-| `homeassistant` | `homeassistant` | not yet |
+| `homeassistant` | `homeassistant` | 2.0.0 (minCore 2.0.3) |
 | `kinder` | `kids` | 2.0.0 (minCore 2.0.4) |
-| `ortung` | `location` | not yet |
+| `ortung` | `location` | 2.0.0 (minCore 2.0.4) |
 | `pinnwand` | `board` | 2.0.0 (minCore 2.0.4) |
 | `rueckblick` | `review` | 2.0.0 (minCore 2.0.2) |
-| `schule` | `school` | not yet |
+| `schule` | `school` | 2.0.0 (minCore 2.0.4) |
 | `sicherheit` | `security` | 2.0.0 (minCore 2.0.3) |
 | `sprache` | `voice` | 2.0.0 (minCore 2.0.3) |
 | `zuhause` | `home` | not yet |
 
-<details><summary>Collections of add-ons (12)</summary>
+<details><summary>Collections of add-ons (13)</summary>
 
 | Former | New | Add-on |
 |---|---|---|
@@ -65,12 +65,13 @@ pinn. 2.0 gave every name of the core an English name: database collections and 
 | `chat_schluessel` | `chat_keys` | chat |
 | `dienstplaene` | `shift_plans` | shifts |
 | `gesundheit` | `health` | health |
+| `ortung` | `locations` | location |
 | `pinnwand_bilder` | `board_images` | board |
 | `sicherheit` | `security` | security |
 | `sprache_zugaenge` | `voice_access` | voice |
 
 </details>
-<details><summary>Fields of add-on collections (58)</summary>
+<details><summary>Fields of add-on collections (62)</summary>
 
 | Collection | Former field | New field |
 |---|---|---|
@@ -122,6 +123,10 @@ pinn. 2.0 gave every name of the core an English name: database collections and 
 | `health` | `daten` | `data` |
 | `health` | `familie` | `family` |
 | `health` | `mitglied` | `member` |
+| `homeassistant` | `familie` | `family` |
+| `homeassistant` | `einstellungen` | `settings` |
+| `locations` | `daten` | `data` |
+| `locations` | `familie` | `family` |
 | `security` | `familie` | `family` |
 | `security` | `gesendet` | `sent` |
 | `security` | `einstellungen` | `settings` |
@@ -134,7 +139,7 @@ pinn. 2.0 gave every name of the core an English name: database collections and 
 | `voice_access` | `benutzer` | `profile` |
 
 </details>
-<details><summary>Routes of add-ons (21)</summary>
+<details><summary>Routes of add-ons (47)</summary>
 
 | Former | New |
 |---|---|
@@ -149,6 +154,30 @@ pinn. 2.0 gave every name of the core an English name: database collections and 
 | `/api/pinn/dienste` | `/api/pinn/shifts` |
 | `/api/pinn/dienste/{action}` | `/api/pinn/shifts/{action}` |
 | `/api/pinn/gesundheit` | `/api/pinn/health` |
+| `/api/pinn/homeassistant/bereiche` | `/api/pinn/homeassistant/areas` |
+| `/api/pinn/homeassistant/daten` | `/api/pinn/homeassistant/data` |
+| `/api/pinn/homeassistant/entitaeten` | `/api/pinn/homeassistant/entities` |
+| `/api/pinn/homeassistant/favoriten` | `/api/pinn/homeassistant/favorites` |
+| `/api/pinn/homeassistant/kamera` | `/api/pinn/homeassistant/camera` |
+| `/api/pinn/homeassistant/schalten` | `/api/pinn/homeassistant/switch` |
+| `/api/pinn/homeassistant/speichern` | `/api/pinn/homeassistant/save` |
+| `/api/pinn/homeassistant/zustaende` | `/api/pinn/homeassistant/states` |
+| `/api/pinn/ortung/einkaeufe` | `/api/pinn/location/plans` |
+| `/api/pinn/ortung/geraet` | `/api/pinn/location/device` |
+| `/api/pinn/ortung/geraet-loeschen` | `/api/pinn/location/device-delete` |
+| `/api/pinn/ortung/laden` | `/api/pinn/location/shop` |
+| `/api/pinn/ortung/ort` | `/api/pinn/location/place` |
+| `/api/pinn/ortung/ort-loeschen` | `/api/pinn/location/place-delete` |
+| `/api/pinn/ortung/osmand` | `/api/pinn/location/osmand` |
+| `/api/pinn/ortung/protokoll` | `/api/pinn/location/log` |
+| `/api/pinn/ortung/sos-test` | `/api/pinn/location/sos-test` |
+| `/api/pinn/ortung/spur` | `/api/pinn/location/track` |
+| `/api/pinn/ortung/standort` | `/api/pinn/location/position` |
+| `/api/pinn/ortung/standort-einmal` | `/api/pinn/location/share-once` |
+| `/api/pinn/ortung/standort-teilen` | `/api/pinn/location/share` |
+| `/api/pinn/ortung/status` | `/api/pinn/location/status` |
+| `/api/pinn/ortung/teilen` | `/api/pinn/location/sharing` |
+| `/api/pinn/ortung/unterwegs` | `/api/pinn/location/way` |
 | `/api/pinn/sicherheit/dashboard` | `/api/pinn/security/dashboard` |
 | `/api/pinn/sicherheit/einstellungen` | `/api/pinn/security/settings` |
 | `/api/pinn/sicherheit/entitaeten` | `/api/pinn/security/entities` |
@@ -159,6 +188,8 @@ pinn. 2.0 gave every name of the core an English name: database collections and 
 | `/api/pinn/sprache/einrichten` | `/api/pinn/voice/setup` |
 | `/api/pinn/sprache/status` | `/api/pinn/voice/status` |
 | `/api/pinn/widget/abhaken` | `/api/pinn/widget/tick` |
+| `/api/pinn/wobistdu` | `/api/pinn/whereareyou` |
+| `/api/pinn/wobistdu/antwort` | `/api/pinn/whereareyou/answer` |
 
 Shift plan actions (`/api/pinn/shifts/{action}`):
 
@@ -1368,7 +1399,7 @@ Shift plan actions (`/api/pinn/shifts/{action}`):
 | `zeitSyncing` | `timeSyncing` |
 
 </details>
-<details><summary>Stored vocabulary (46 tables: link parameters, tags, categories, views, tiles …)</summary>
+<details><summary>Stored vocabulary (55 tables: link parameters, tags, categories, views, tiles …)</summary>
 
 **`addon`**
 
@@ -1621,6 +1652,14 @@ Shift plan actions (`/api/pinn/shifts/{action}`):
 | `familie` | `family` |
 | `wg` | `shared_flat` |
 
+**`huResult`**
+
+| Former | New |
+|---|---|
+| `ohne Mängel` | `none` |
+| `geringe Mängel` | `minor` |
+| `erhebliche Mängel` | `major` |
+
 **`kidPeriod`**
 
 | Former | New |
@@ -1631,6 +1670,16 @@ Shift plan actions (`/api/pinn/shifts/{action}`):
 | `nachmittags` | `afternoon` |
 | `abends` | `evening` |
 | `nacht` | `night` |
+
+**`letterAction`**
+
+| Former | New |
+|---|---|
+| `unterschreiben` | `sign` |
+| `bezahlen` | `pay` |
+| `mitbringen` | `bring` |
+| `anmelden` | `register` |
+| `lesen` | `read` |
 
 **`linkParam`**
 
@@ -1837,6 +1886,15 @@ Shift plan actions (`/api/pinn/shifts/{action}`):
 |---|---|
 | `reihum` | `round_robin` |
 
+**`schoolType`**
+
+| Former | New |
+|---|---|
+| `schule` | `school` |
+| `kita` | `daycare` |
+| `hort` | `afterschool` |
+| `kurs` | `course` |
+
 **`settingsGroup`**
 
 | Former | New |
@@ -1963,6 +2021,12 @@ Shift plan actions (`/api/pinn/shifts/{action}`):
 | `pinnwand-reaktion` | `board-reaction` |
 | `pinnwand-stimme` | `board-vote` |
 | `pinnwand-erinnerung` | `board-reminder` |
+| `ortung` | `location` |
+| `ortung-teilen` | `location-share` |
+| `ortung-unterwegs` | `location-way` |
+| `ortung-einmal` | `location-once` |
+| `laden` | `shop` |
+| `wobistdu` | `whereareyou` |
 
 **`tile`**
 
@@ -1977,6 +2041,60 @@ Shift plan actions (`/api/pinn/shifts/{action}`):
 | `aufgaben` | `tasks` |
 | `pinnwand` | `board.board` |
 | `sicherheit` | `security.status` |
+
+**`tireMode`**
+
+| Former | New |
+|---|---|
+| `wechsel` | `seasonal` |
+| `ganzjahr` | `allseason` |
+| `keine` | `none` |
+
+**`tireSeason`**
+
+| Former | New |
+|---|---|
+| `sommer` | `summer` |
+| `ganzjahr` | `allseason` |
+
+**`vehicleDrive`**
+
+| Former | New |
+|---|---|
+| `benzin` | `petrol` |
+| `elektro` | `electric` |
+| `wasserstoff` | `hydrogen` |
+
+**`vehicleFuel`**
+
+| Former | New |
+|---|---|
+| `benzin` | `petrol` |
+| `strom` | `electricity` |
+
+**`vehicleKind`**
+
+| Former | New |
+|---|---|
+| `auto` | `car` |
+| `motorrad` | `motorcycle` |
+| `wohnmobil` | `camper` |
+| `anhaenger` | `trailer` |
+| `fahrrad` | `bicycle` |
+
+**`vehicleLogType`**
+
+| Former | New |
+|---|---|
+| `tanken` | `refuel` |
+| `laden` | `charge` |
+| `wartung` | `service` |
+| `reparatur` | `repair` |
+| `reifen` | `tires` |
+| `pflege` | `care` |
+| `parken` | `parking` |
+| `zubehoer` | `accessories` |
+| `sonstiges` | `other` |
 
 **`view`**
 

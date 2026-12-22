@@ -299,9 +299,9 @@ async function docAutofillFromPdf(file) {
   if (cat.fields === 'expiry' && !docDraft.buyFields) document.getElementById('docExpiryBlock').open = true;
   // Title
   const titleEl = document.getElementById('docTitleInput');
-  if (docDraft.fzTyp) {
+  if (docDraft.vehicleDocType) {
     // Uploaded on a vehicle: keep the vehicle title, append shop/garage or item
-    const add = (docDraft.fzTyp === 'rechnung' && r.product) ? r.product : r.issuer;
+    const add = (['invoice', 'rechnung'].includes(docDraft.vehicleDocType) && r.product) ? r.product : r.issuer;
     if (add && docDraft.fzTitle && titleEl.value === docDraft.fzTitle) { titleEl.value = (docDraft.fzTitle + ' · ' + add).slice(0, 200); filled.push(tk('pdf.field.title')); }
   } else {
     let title = '';
@@ -341,7 +341,7 @@ async function docAutofillFromPdf(file) {
     const noLine = /(bestell|auftrag)/i.test(r.type) ? tk('pdf.orderNo', { no: r.invoiceNo }) : tk('pdf.invoiceNo', { no: r.invoiceNo });
     const noteEl = document.getElementById('docNoteInput');
     if (!noteEl.value.trim()) { noteEl.value = noLine; filled.push(tk('pdf.field.invoiceNo')); }
-    else if (docDraft.fzTyp && !noteEl.value.includes(r.invoiceNo)) { noteEl.value = (noLine + '\n' + noteEl.value).slice(0, 4000); filled.push(tk('pdf.field.invoiceNo')); }
+    else if (docDraft.vehicleDocType && !noteEl.value.includes(r.invoiceNo)) { noteEl.value = (noLine + '\n' + noteEl.value).slice(0, 4000); filled.push(tk('pdf.field.invoiceNo')); }
   }
   updateDocEditUi();
   if (filled.length) show(tk('pdf.takenFromPdf', { fields: filled.join(', ') }));

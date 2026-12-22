@@ -26,7 +26,7 @@
        { birth, blood, height, weight, allergies, conditions, meds: [{ name, dose }], vaccinations,
          organDonor, livingWill, insurance, insuranceNo, doctor, doctorPhone, contacts: [{ name,
          relation, phone }], notes, species, chip, vet, vetPhone, updated, updatedBy }
-   - Location (map, devices, places, sharing, way home, "Where are you?") is the add-on "Location" (addons/ortung, since
+   - Location (map, devices, places, sharing, way home, "Where are you?") is the add-on "Location" (addons/location, since
      1.175.0). The core asks it only through its services (provides "location.*", js/extensions.js); without it the tab
      "Location" is hidden and the location parts of the profiles, the passes and the family tile stay empty.
    - SOS stays part of the core (safety): the SOS button (also without the add-on, then with the location of the browser),
@@ -808,7 +808,7 @@ function famOpenMember(memberId) {
   const sc = document.getElementById('famScroll');
   if (sc) sc.scrollTop = 0;
 }
-// Push message tapped: /?familie=<member ID>
+// Push message tapped: /?family=<member ID>
 function famOpenFromUrl() {
   let id = '';
   try { id = new URLSearchParams(location.search).get('family') || ''; } catch (e) { id = ''; }
@@ -824,7 +824,7 @@ function famOpenFromUrl() {
 /* ==========================================================
    SOS – call for help from "Traccar Client" (or the SOS button on the GPS tracker)
    ----------------------------------------------------------
-   - The server (pinn-ortung.js) detects the call for help and sends a push message to all profiles
+   - The server (pinn-location.js of the add-on "Location") detects the call for help and sends a push message to all profiles
      of the family (tag "sos-<ID>", link /?sos=<ID>).
    - The app queries /api/pinn/sos: on start, when returning to the app, on an
      SOS push message (the service worker reports it) and otherwise every 30 seconds; with the popup open

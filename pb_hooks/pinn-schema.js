@@ -817,6 +817,10 @@ const MIGRATIONS = [
     // 2.0.4 (stage G3): values the add-ons kept until they were adapted – the periods of the tasks of the kids' page ("morgens" →
     // "morning" …) in the area "members" and the links of the bell to the board ("?pinnwand=" → "?board=") (same rewrite as step 10)
     { version: 12, name: "English values of the add-ons", up: englishViews },
+    // 2.0.4 (stage G4): values of the add-ons School (kind of an entry, action of a letter), Vehicles (kind, drive, fuel, log, tires,
+    // inspection) and Location (shopping trips ticked off by the server; tags and links of its push notices in the bell) – areas,
+    // finance data and notices, same rewrite as step 7 (the tables of pinn-vocab.js grew)
+    { version: 13, name: "English values of the add-ons (2)", up: englishFinance },
 ];
 
 function latest() {

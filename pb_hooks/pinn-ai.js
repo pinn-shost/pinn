@@ -865,9 +865,9 @@ function analyzeTimetable(input) {
 // title, summary, reason and note come in the app language (since 1.167.0) - a letter in German is
 // summarised e.g. in Ukrainian for a family that uses the app in Ukrainian.
 // -> { title, sender, action, deadline, amount, summary, closures: [{ from, until, reason }], note, model }
-const LETTER_ACTIONS = ["unterschreiben", "bezahlen", "mitbringen", "anmelden", "lesen"];
+const LETTER_ACTIONS = ["sign", "pay", "bring", "register", "read"];
 function letterInstructions(today, kids, places, lang) {
-    // The action values stay German (the app stores them)
+    // The action values are the ones the app stores (English since 2.0.4; the former address answers with the former ones)
     return [
         "You read parent letters from school or daycare (photo or PDF) for the family app pinn.",
         "Today is " + today + ". Convert relative dates like \"by Friday\" or \"by next week\" into a date counted from today. Dates without a year: the next matching date from today.",
@@ -876,7 +876,7 @@ function letterInstructions(today, kids, places, lang) {
         "Rules:",
         "- title: what it is about, short (max. 60 characters), e.g. \"Trip to the zoo\" or \"Parents' evening\" – written in " + lang + ".",
         "- sender: who writes the letter (e.g. the class teacher Mrs Müller, the daycare management), otherwise empty.",
-        "- action: what the parents have to do – unterschreiben (sign: return a slip or consent), bezahlen (pay: give money along or transfer it), mitbringen (bring: give things along), anmelden (register: reply, sign up, confirm an appointment) or lesen (read: information only).",
+        "- action: what the parents have to do – sign (return a slip or consent), pay (give money along or transfer it), bring (give things along), register (reply, sign up, confirm an appointment) or read (information only).",
         "- deadline: by when (YYYY-MM-DD), otherwise empty. For an event without a return deadline: the date of the event.",
         "- amount: amount as a number (in the currency of the letter), otherwise 0.",
         "- summary: the most important points in 1–3 short sentences in " + lang + " (date, time, what to bring).",
@@ -916,7 +916,7 @@ function analyzeLetter(input) {
     return {
         title: cleanText(r.title, 150),
         sender: cleanText(r.sender, 100),
-        action: LETTER_ACTIONS.indexOf(r.action) >= 0 ? r.action : "lesen",
+        action: LETTER_ACTIONS.indexOf(r.action) >= 0 ? r.action : "read",
         deadline: isIso(r.deadline) ? r.deadline : "",
         amount: isFinite(amount) && amount > 0 ? Math.round(amount * 100) / 100 : 0,
         summary: cleanText(r.summary, 600),

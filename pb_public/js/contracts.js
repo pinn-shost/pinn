@@ -2,7 +2,7 @@
    Part of the pinn. web app (pb_public/index.html). Loaded as a classic <script>, no build step:
    all top-level functions and variables share one global scope with the inline script in
    index.html and the other files in js/. Load order matters – see index.html.
-   Loaded first of the files in js/, right before js/fahrzeuge.js (js/outlook.js stays last and
+   Loaded first of the files in js/, before the pages that use contracts (js/outlook.js stays last and
    starts the app with bootApp()).
 
    Contents (moved unchanged from index.html in 1.51.0, only the comments were translated):
