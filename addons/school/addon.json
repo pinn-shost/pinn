@@ -1,0 +1,162 @@
+{
+  "id": "school",
+  "version": "2.0.0",
+  "minCore": "2.0.4",
+  "former": {
+    "id": "schule"
+  },
+  "icon": "🎒",
+  "name": {
+    "de": "Schule & Kita",
+    "en": "School & daycare",
+    "fr": "École & crèche",
+    "es": "Escuela y guardería",
+    "it": "Scuola e asilo",
+    "pt": "Escola e creche",
+    "zh": "学校与幼儿园",
+    "ja": "学校・保育園",
+    "ko": "학교 및 어린이집",
+    "ru": "Школа и детский сад",
+    "nl": "School & opvang",
+    "tr": "Okul ve kreş",
+    "pl": "Szkoła i przedszkole",
+    "uk": "Школа й дитсадок",
+    "cs": "Škola a školka",
+    "sv": "Skola och förskola",
+    "da": "Skole og dagpleje",
+    "nb": "Skole og barnehage",
+    "fi": "Koulu ja päiväkoti",
+    "hu": "Iskola és óvoda"
+  },
+  "text": {
+    "de": "Stundenplan, Betreuungs- und Bringzeiten, Hausaufgaben, Elternbriefe mit Aufgabe und Schließtage für jedes Kind – mit Kalender, Kinderseite und KI-Foto.",
+    "en": "Timetable, care and drop-off times, homework, parent letters with a task and closure days for every child – with calendar, kids’ page and AI photo.",
+    "fr": "Emploi du temps, horaires de garde et de dépôt, devoirs, lettres aux parents avec tâche et jours de fermeture pour chaque enfant – avec agenda, page enfant et photo IA.",
+    "es": "Horario, horas de cuidado y de entrega, deberes, cartas a los padres con tarea y días de cierre para cada niño, con calendario, página infantil y foto con IA.",
+    "it": "Orario, orari di assistenza e di accompagnamento, compiti, avvisi ai genitori con attività e giorni di chiusura per ogni bambino – con calendario, pagina bimbi e foto IA.",
+    "pt": "Horário, horários de cuidado e de entrega, trabalhos de casa, cartas aos pais com tarefa e dias de encerramento para cada criança – com calendário, página infantil e foto com IA.",
+    "zh": "每个孩子的课程表、托管与接送时间、作业、带任务的家长通知和停课日——含日历、儿童页面和 AI 拍照识别。",
+    "ja": "子どもごとの時間割、保育・送迎時間、宿題、タスク付きのお便り、休園日 ― カレンダー、キッズページ、AI 写真読み取り付き。",
+    "ko": "아이별 시간표, 돌봄·등하원 시간, 숙제, 할 일이 있는 가정통신문, 휴원일 – 캘린더, 키즈 페이지, AI 사진 인식 포함.",
+    "ru": "Расписание, часы присмотра и время привода, домашние задания, письма родителям с задачей и выходные дни для каждого ребёнка – с календарём, детской страницей и фото с ИИ.",
+    "nl": "Rooster, opvang- en breng­tijden, huiswerk, ouderbrieven met taak en sluitingsdagen voor elk kind – met agenda, kinderpagina en AI-foto.",
+    "tr": "Her çocuk için ders programı, bakım ve bırakma saatleri, ödevler, görevli veli mektupları ve kapalı günler – takvim, çocuk sayfası ve yapay zekâ fotoğrafı ile.",
+    "pl": "Plan lekcji, godziny opieki i odprowadzania, zadania domowe, listy do rodziców z zadaniem i dni zamknięcia dla każdego dziecka – z kalendarzem, stroną dziecka i zdjęciem AI.",
+    "uk": "Розклад, години догляду й приведення, домашні завдання, листи батькам із завданням і вихідні дні для кожної дитини – з календарем, дитячою сторінкою та фото з ШІ.",
+    "cs": "Rozvrh, časy péče a předávání, úkoly, dopisy rodičům s úkolem a zavírací dny pro každé dítě – s kalendářem, dětskou stránkou a fotkou s AI.",
+    "sv": "Schema, omsorgs- och lämningstider, läxor, föräldrabrev med uppgift och stängningsdagar för varje barn – med kalender, barnsida och AI-foto.",
+    "da": "Skema, pasnings- og afleveringstider, lektier, forældrebreve med opgave og lukkedage for hvert barn – med kalender, børneside og AI-foto.",
+    "nb": "Timeplan, omsorgs- og leveringstider, lekser, foreldrebrev med oppgave og stengte dager for hvert barn – med kalender, barneside og KI-bilde.",
+    "fi": "Lukujärjestys, hoito- ja vientiajat, läksyt, tehtävälliset vanhempainkirjeet ja sulkupäivät jokaiselle lapselle – kalenterin, lasten sivun ja tekoälykuvan kera.",
+    "hu": "Órarend, felügyeleti és hozási idők, házi feladatok, feladattal járó szülői levelek és zárvatartási napok minden gyereknek – naptárral, gyerekoldallal és MI-fotóval."
+  },
+  "client": {
+    "css": [
+      "css/school.css"
+    ],
+    "js": [
+      "js/school.js"
+    ],
+    "i18n": [
+      "school"
+    ],
+    "links": []
+  },
+  "data": {
+    "collections": [],
+    "areas": [
+      "school"
+    ],
+    "localStorage": []
+  },
+  "files": [
+    {
+      "path": "pb_public/css/school.css",
+      "sha256": "a078cda30bca47cb68effa026d53fbd64c0c88e29f1208a658b8ab8ad546bf16"
+    },
+    {
+      "path": "pb_public/i18n/school.cs.js",
+      "sha256": "9f1fd0b100439fa5f7b1f607941b18d861e88ed243c2b8e3f5e7256580f07c30"
+    },
+    {
+      "path": "pb_public/i18n/school.da.js",
+      "sha256": "f7d5a9d099dd8c0a6a93670e97a831785f45a0ffe3d011e3ddbc93d3e1376007"
+    },
+    {
+      "path": "pb_public/i18n/school.de.js",
+      "sha256": "ee49bf18d1eb1a4836b6e5b8dfffa29030df6b40e975e06b14223725ec8d1217"
+    },
+    {
+      "path": "pb_public/i18n/school.en.js",
+      "sha256": "b4c2afb11a31b3684e4fa0f1c1514de1f53ddc3a92f5bb1b98d7fba97c6c3ee8"
+    },
+    {
+      "path": "pb_public/i18n/school.es.js",
+      "sha256": "86da04e77ee970a4171fcc869d1c721cc15fc535bef190688109520435e5051b"
+    },
+    {
+      "path": "pb_public/i18n/school.fi.js",
+      "sha256": "b07c3cd331d8d2a1a55957c09b0ab49fd42e4021b1a75ce3a50283d0d93d10f7"
+    },
+    {
+      "path": "pb_public/i18n/school.fr.js",
+      "sha256": "76fea632af3e0a2fa0f1deb16984213a5412c39bc0fe0d946e065f8830449cd2"
+    },
+    {
+      "path": "pb_public/i18n/school.hu.js",
+      "sha256": "8d9cffcee9200b49ad2b0eb530405963de67099e645dd217164a6634cc73b6ae"
+    },
+    {
+      "path": "pb_public/i18n/school.it.js",
+      "sha256": "e55dcdd9861aea07f55edb0bd43c38a5cc133c7b8f3a82befb5606106d4390c6"
+    },
+    {
+      "path": "pb_public/i18n/school.ja.js",
+      "sha256": "9774cbe4599b841c17782ee2977efd011dc404fa8455ccea9a39f7ff0685f99b"
+    },
+    {
+      "path": "pb_public/i18n/school.ko.js",
+      "sha256": "add61949e9ffc61449db6d18ecfef5731b717d3224789f89cb8886f3581de954"
+    },
+    {
+      "path": "pb_public/i18n/school.nb.js",
+      "sha256": "01ee5ce3191e9e3c68e067ceecbeabc2fbc9c4f07032fa741a146d9149fba599"
+    },
+    {
+      "path": "pb_public/i18n/school.nl.js",
+      "sha256": "a664a725b19a3b010f4c57e4de5f4842eca981b4c3875fd3d7b937f2dee17db3"
+    },
+    {
+      "path": "pb_public/i18n/school.pl.js",
+      "sha256": "16011fcc89aa124c68152456c55beedaa4227c30f55f59bdf32e0898225afd04"
+    },
+    {
+      "path": "pb_public/i18n/school.pt.js",
+      "sha256": "4a20a9c552af47d46a0fb99f90b19903edf3d19abad9d4526441126fcfc40976"
+    },
+    {
+      "path": "pb_public/i18n/school.ru.js",
+      "sha256": "4a8da9d64e6ef677030a85d4fa0174c8e81f1a4364c7084e478cde05f638d54f"
+    },
+    {
+      "path": "pb_public/i18n/school.sv.js",
+      "sha256": "37175ebebf8d5abd404dc8321ef120305da6346451d4a1028ad901e98d90332f"
+    },
+    {
+      "path": "pb_public/i18n/school.tr.js",
+      "sha256": "ee6b3a2ca0f9c9f402ee42e3f94486ca38c26a87becaf9721a42b064835088ae"
+    },
+    {
+      "path": "pb_public/i18n/school.uk.js",
+      "sha256": "a978d229e964b2b836d3fbaba92cd986f7f59d0c0435ea1b40073b5170b74fc4"
+    },
+    {
+      "path": "pb_public/i18n/school.zh.js",
+      "sha256": "5a05903bfd756cba3a355042c477b1e89fdc6a227f2200e5b896969e12d9eaad"
+    },
+    {
+      "path": "pb_public/js/school.js",
+      "sha256": "e866be98d997524caba85261fb0dc40ee1e0c53c5bb4cda628907a6276992769"
+    }
+  ]
+}

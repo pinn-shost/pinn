@@ -1,0 +1,177 @@
+{
+  "id": "vehicles",
+  "version": "2.0.0",
+  "minCore": "2.0.4",
+  "former": {
+    "id": "fahrzeuge"
+  },
+  "icon": "🚗",
+  "name": {
+    "de": "Fahrzeuge",
+    "en": "Vehicles",
+    "fr": "Véhicules",
+    "es": "Vehículos",
+    "it": "Veicoli",
+    "pt": "Veículos",
+    "zh": "车辆",
+    "ja": "乗り物",
+    "ko": "탈것",
+    "ru": "Транспорт",
+    "nl": "Voertuigen",
+    "tr": "Araçlar",
+    "pl": "Pojazdy",
+    "uk": "Транспорт",
+    "cs": "Vozidla",
+    "sv": "Fordon",
+    "da": "Køretøjer",
+    "nb": "Kjøretøy",
+    "fi": "Ajoneuvot",
+    "hu": "Járművek"
+  },
+  "text": {
+    "de": "Autos, Motorräder, Wohnmobile, Anhänger und Fahrräder: Tanken und Laden, Werkstatt, Reifen, HU und Inspektion, Kosten-Bilanz, Rechner und automatische Aufgaben.",
+    "en": "Cars, motorcycles, motorhomes, trailers and bikes: refuelling and charging, workshop, tyres, inspections, cost balance, calculators and automatic tasks.",
+    "fr": "Voitures, motos, camping-cars, remorques et vélos : carburant et recharge, garage, pneus, contrôle technique et entretien, bilan des coûts, calculateurs et tâches automatiques.",
+    "es": "Coches, motos, autocaravanas, remolques y bicicletas: repostaje y carga, taller, neumáticos, ITV y revisiones, balance de costes, calculadoras y tareas automáticas.",
+    "it": "Auto, moto, camper, rimorchi e bici: rifornimento e ricarica, officina, pneumatici, revisione e tagliandi, bilancio dei costi, calcolatori e attività automatiche.",
+    "pt": "Carros, motos, autocaravanas, reboques e bicicletas: abastecimento e carregamento, oficina, pneus, inspeções, balanço de custos, calculadoras e tarefas automáticas.",
+    "zh": "汽车、摩托车、房车、拖车和自行车：加油与充电、维修、轮胎、年检与保养、费用统计、计算器和自动任务。",
+    "ja": "車、バイク、キャンピングカー、トレーラー、自転車：給油と充電、整備、タイヤ、車検と点検、費用の収支、計算ツール、自動タスク。",
+    "ko": "자동차, 오토바이, 캠핑카, 트레일러, 자전거: 주유와 충전, 정비, 타이어, 검사와 점검, 비용 결산, 계산기, 자동 할 일.",
+    "ru": "Автомобили, мотоциклы, автодома, прицепы и велосипеды: заправка и зарядка, ремонт, шины, техосмотр и ТО, баланс расходов, калькуляторы и автоматические задачи.",
+    "nl": "Auto’s, motoren, campers, aanhangers en fietsen: tanken en laden, garage, banden, APK en onderhoud, kostenbalans, rekenhulpen en automatische taken.",
+    "tr": "Otomobil, motosiklet, karavan, römork ve bisiklet: yakıt ve şarj, servis, lastikler, muayene ve bakım, maliyet bilançosu, hesaplayıcılar ve otomatik görevler.",
+    "pl": "Samochody, motocykle, kampery, przyczepy i rowery: tankowanie i ładowanie, warsztat, opony, przeglądy, bilans kosztów, kalkulatory i automatyczne zadania.",
+    "uk": "Автомобілі, мотоцикли, автобудинки, причепи та велосипеди: заправка й зарядка, ремонт, шини, техогляд і ТО, баланс витрат, калькулятори та автоматичні завдання.",
+    "cs": "Auta, motorky, obytné vozy, přívěsy a kola: tankování a nabíjení, servis, pneumatiky, STK a prohlídky, bilance nákladů, kalkulačky a automatické úkoly.",
+    "sv": "Bilar, motorcyklar, husbilar, släp och cyklar: tankning och laddning, verkstad, däck, besiktning och service, kostnadsbalans, kalkylatorer och automatiska uppgifter.",
+    "da": "Biler, motorcykler, autocampere, trailere og cykler: tankning og opladning, værksted, dæk, syn og service, omkostningsbalance, beregnere og automatiske opgaver.",
+    "nb": "Biler, motorsykler, bobiler, tilhengere og sykler: tanking og lading, verksted, dekk, EU-kontroll og service, kostnadsbalanse, kalkulatorer og automatiske oppgaver.",
+    "fi": "Autot, moottoripyörät, matkailuautot, perävaunut ja polkupyörät: tankkaus ja lataus, korjaamo, renkaat, katsastus ja huolto, kulutase, laskurit ja automaattiset tehtävät.",
+    "hu": "Autók, motorok, lakóautók, utánfutók és kerékpárok: tankolás és töltés, szerviz, gumik, műszaki vizsga és karbantartás, költségmérleg, kalkulátorok és automatikus feladatok."
+  },
+  "client": {
+    "css": [
+      "css/vehiclespage.css"
+    ],
+    "js": [
+      "js/plates.js",
+      "js/vehicles.js"
+    ],
+    "i18n": [
+      "vehicles"
+    ],
+    "view": {
+      "id": "vehicles",
+      "section": "vehiclesSection",
+      "icon": "🚗",
+      "before": "home",
+      "after": "documents",
+      "guests": false,
+      "kids": false
+    },
+    "links": [
+      "vehicle",
+      "fahrzeug"
+    ]
+  },
+  "data": {
+    "collections": [],
+    "areas": [],
+    "localStorage": []
+  },
+  "files": [
+    {
+      "path": "pb_public/css/vehiclespage.css",
+      "sha256": "5e3d8dfc2a8184db98f7bc33ec53f8960c9342bfae1442a087aeb70c4a8c54f2"
+    },
+    {
+      "path": "pb_public/i18n/vehicles.cs.js",
+      "sha256": "87a61b56694e865457431c92c3b7396ff5c50f1611d4445b3b7697237ed0a142"
+    },
+    {
+      "path": "pb_public/i18n/vehicles.da.js",
+      "sha256": "fcf341b1f8edaa11b6ecddcb0685eae1caf72304e47d09686358db4142ccdedd"
+    },
+    {
+      "path": "pb_public/i18n/vehicles.de.js",
+      "sha256": "5ad26f7e6421933d7ec3a2809e50f1385b63d81a79cfd2a1348671b18bff300f"
+    },
+    {
+      "path": "pb_public/i18n/vehicles.en.js",
+      "sha256": "6ace26ce917c9b8d7946c10da5f822445240c16ba69c49abebe0cd87b0b4b6c0"
+    },
+    {
+      "path": "pb_public/i18n/vehicles.es.js",
+      "sha256": "f34e65033241b0fb65182776320734544cc41a2484873c7a7afccf6ef009d03a"
+    },
+    {
+      "path": "pb_public/i18n/vehicles.fi.js",
+      "sha256": "13fc7923d7248d503690d9c5a552bc86d31906c3bab5220138ba0155affc74c0"
+    },
+    {
+      "path": "pb_public/i18n/vehicles.fr.js",
+      "sha256": "fe99cf98d3e1027166b6f7b211539c2eff3e84dbcbb8b7c7e3312f9f40eab568"
+    },
+    {
+      "path": "pb_public/i18n/vehicles.hu.js",
+      "sha256": "f8095779305a8e28759d59e176f5f50db735f431ac6bc685bfd8c6abafd54ab3"
+    },
+    {
+      "path": "pb_public/i18n/vehicles.it.js",
+      "sha256": "d91c1e4f6b5cab5113454f79065436f923a87795b719276a20e95a3a382ec087"
+    },
+    {
+      "path": "pb_public/i18n/vehicles.ja.js",
+      "sha256": "a2a23d9cce76fb452c763fa1f6ff96bdb3608d5e55eac411ea9713516e44f650"
+    },
+    {
+      "path": "pb_public/i18n/vehicles.ko.js",
+      "sha256": "c211d0f39e052f8698b1d7e942d7dd4ab667a1ae920819ff109991fba12d9d95"
+    },
+    {
+      "path": "pb_public/i18n/vehicles.nb.js",
+      "sha256": "4bf6ac203f491bb1a81c9ee7336261b1a8a8e769f7dbf0cb822543a69de4160b"
+    },
+    {
+      "path": "pb_public/i18n/vehicles.nl.js",
+      "sha256": "394c22636b0fd6d55b8aba0553d54e102ed8e53551d2025e77059304442dbb3e"
+    },
+    {
+      "path": "pb_public/i18n/vehicles.pl.js",
+      "sha256": "fe17bc6423c175eaeba7e6837b0b8a033f1d754566e48cccdee0102df5dd2776"
+    },
+    {
+      "path": "pb_public/i18n/vehicles.pt.js",
+      "sha256": "be24189bacadce22ff761aaaf56e6921247b28410bb94df43c00e68c0c1711ba"
+    },
+    {
+      "path": "pb_public/i18n/vehicles.ru.js",
+      "sha256": "149c6a745a2ae1c822ad77688c8316e19fba7cbbe72a48ffe72b042e4be2c896"
+    },
+    {
+      "path": "pb_public/i18n/vehicles.sv.js",
+      "sha256": "b1b0ed1fbdd8a38299d4f02a885c3050273a69f5102710b07fa2eb8cf3105a74"
+    },
+    {
+      "path": "pb_public/i18n/vehicles.tr.js",
+      "sha256": "4ddf1a7d60bf6929b060a323222d98a7837d70af05996207a949213feadfc8a3"
+    },
+    {
+      "path": "pb_public/i18n/vehicles.uk.js",
+      "sha256": "d53c59ffdb89ccd2b2acf13779111390990ba2dd54f9240eb13b4e51538b2053"
+    },
+    {
+      "path": "pb_public/i18n/vehicles.zh.js",
+      "sha256": "876319640652393a066e034e21ae868914aa0f816d553eb4d43d5b179fd2881f"
+    },
+    {
+      "path": "pb_public/js/plates.js",
+      "sha256": "abd7ef39879fc51a9ffb0477efee4fc139882c71321714d74c20be162e1d3cfc"
+    },
+    {
+      "path": "pb_public/js/vehicles.js",
+      "sha256": "60f144f66268eb1e5358ab9df58dfafcc7f2e9cce43094399b74e5b2cae29896"
+    }
+  ]
+}
