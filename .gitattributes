@@ -1,10 +1,10 @@
-# Was nur für die GitHub-Seite gebraucht wird (Bilder, Vorlagen, deutsche Projektbeschreibung),
-# landet nicht im ZIP-Download der Releases – auf dem NAS bleibt so nichts davon liegen.
+# What only the GitHub page needs (pictures, templates, the German project page) is left out of the ZIP download
+# of the releases, so none of it ends up on the NAS.
 .github        export-ignore
 .gitattributes export-ignore
 README.de.md   export-ignore
 
-# Einheitliche Zeilenenden, damit Shell-Skripte auf dem NAS laufen
+# The same line endings everywhere, so that shell scripts run on the NAS
 *.sh   text eol=lf
 *.yaml text eol=lf
 *.js   text eol=lf
