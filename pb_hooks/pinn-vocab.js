@@ -284,6 +284,7 @@
     pantryCategories: { each: { values: { id: 'pantryCategory' } } },
     pantryLocations: { each: { values: { id: 'pantryLocation' } } },
     shoppingItems: { each: { values: { cat: 'pantryCategory', listId: 'shoppingList' } } },
+    shoppingHistory: { each: { values: { cat: 'pantryCategory' } } },   // remembered category of an item (since 2.0.6)
     shoppingCategoryOrder: { list: 'pantryCategory' },
     shoppingLists: { each: { keys: { 'kasse': 'fund' }, values: { store: 'store' } } },
     shoppingIngredientRules: { each: { values: { preset: 'store' } } },

@@ -485,7 +485,7 @@ function shoppingGroupedBodyHtml(manual, recipeItems, showRoute) {
   const groups = shoppingCategoriesOrdered().map(c => ({
     cat: c,
     manual: openManual.filter(it => shoppingItemCategory(it) === c.id),
-    recipe: openRecipe.filter(i => shoppingAutoCategory(shoppingRecipeLabelQty(i).label) === c.id),
+    recipe: openRecipe.filter(i => shoppingRecipeCategory(i) === c.id),
   })).filter(g => g.manual.length || g.recipe.length);
   const impHtml = impManual.length ? `
     <div class="shop-group">
@@ -519,7 +519,7 @@ function toggleAllShoppingItemsOfList(listId, onlyIds = null) {
   renderShoppingList();
 }
 // Own entries: tap = check off (in the cart), long press = sheet "important on/off" / "edit" (since 1.168.0; before: edit).
-// Recipe ingredients: tap = "Hab ich noch zu Hause", long press = breakdown.
+// Recipe ingredients: tap = "Hab ich noch zu Hause", long press = breakdown and category.
 // Plus/minus: change the quantity directly (recipe ingredients only for this shopping trip).
 function wireShoppingRows(rootEl, recipeItems, from, to) {
   rootEl.querySelectorAll('.shopping-manual-row').forEach(row => {

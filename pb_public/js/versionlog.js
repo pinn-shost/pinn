@@ -60,6 +60,8 @@ const PINN_CHANGELOG = [
       ['info', '2.0.4 für Entwickler: Aufgeräumt. GLOSSARY.md ist weg, alles steht in MIGRATION-2.0.md, jetzt auch die Schlüssel in gespeicherten Daten und im Gerätespeicher. Anleitungen für Mitwirkende und Add-ons sind auf dem Stand von 2.0. Die letzten deutschen Werte in den Daten sind englisch (Schema-Schritt 15), Rollen in der Server-Schnittstelle für Add-ons ebenfalls. Setup-Skript und Prüfungen nutzen englische Namen.'],
       ['fix', '2.0.5: Private Add-ons, die du als ZIP hochlädst, benennen ihre Daten beim Umstieg auf pinn. 2.0 jetzt auch um. Bisher ging das nur bei Add-ons aus dem Katalog, die alten Einträge fehlten dann in der neuen Version. Wer schon hochgeladen hat: pinn. holt es nach dem Update selbst nach, solange in der neuen Version noch nichts eingetragen ist. Eine private ZIP mit neuer Add-on-ID ersetzt jetzt die alte Fassung.'],
       ['info', '2.0.5: Richtiggestellt: Selbst gebaute Add-ons für pinn. 1.x laufen auf 2.0 nicht alle von allein weiter. Wer eins mit eigenem Server-Teil hat, passt es selbst an. MIGRATION-2.0.md beschreibt das jetzt Schritt für Schritt, auch mit Hilfe einer KI. Die 17 Add-ons aus dem Katalog sind fertig umgestellt.'],
+      ['fix', '2.0.6: Einkaufsliste: Selbst gewählte Kategorien von Artikeln gelten wieder. Seit dem Update auf 2.0 hat pinn. sie nicht mehr erkannt. Nur wer einen Artikel seitdem mit „Automatisch“ neu gespeichert hat, muss die Kategorie noch einmal wählen.'],
+      ['new', '2.0.6: Die Einkaufsliste erkennt die Kategorie jetzt in allen 20 Sprachen der App, bisher ging das nur auf Deutsch. Auch bei Zutaten aus dem Essensplan lässt sich die Kategorie jetzt ändern: Zutat lange drücken und auswählen. pinn. merkt sie sich für die ganze Familie.'],
     ],
   },
   {

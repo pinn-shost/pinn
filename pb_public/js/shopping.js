@@ -167,8 +167,22 @@ function showIngredientBreakdown(item, fromISO, toISO) {
       </div>
     `;
   }
+  renderIngredientCategorySelect(item);
   document.getElementById('ingredientBreakdownModal').classList.remove('hidden');
 }
+// Category of the ingredient, changeable since 2.0.6: remembered by name like for own entries
+let ingredientBreakdownName = '';
+function renderIngredientCategorySelect(item) {
+  ingredientBreakdownName = shoppingRecipeLabelQty(item).label;
+  const sel = document.getElementById('ingredientCategorySelect');
+  fillShoppingCategorySelect(sel, shoppingAutoCategory(ingredientBreakdownName), shoppingRememberedCategory(ingredientBreakdownName));
+}
+document.getElementById('ingredientCategorySelect').addEventListener('change', (e) => {
+  if (!ingredientBreakdownName) return;
+  rememberShoppingCategory(ingredientBreakdownName, e.target.value);
+  persistState();
+  renderShoppingList();
+});
 function closeIngredientBreakdownModal() {
   document.getElementById('ingredientBreakdownModal').classList.add('hidden');
 }
@@ -235,7 +249,9 @@ function manualItemQtyNote(it) {
    Every item automatically lands in a category (the same categories as in the pantry). It is detected
    by keywords in the name - the longest match wins ("Erdbeerjoghurt" -> Milch, not
    Obst; "Paprikapulver" -> Gewürze). "=wort" only matches as a whole word ("=ei" does not catch "Eier"
-   in "Eiernudeln"). A pantry item brings its own category; a category chosen in the item popup
+   in "Eiernudeln"). The German words are in this file; since 2.0.6 every app language adds its own words in the text
+   keys "shop.words.<category>" (same rules, separated by commas), so only the chosen language is loaded. The words of
+   the app language count first, the German ones after them. A pantry item brings its own category; a category chosen in the item popup
    always takes precedence and is remembered for the next shopping trip. The order
    (e.g. how the shop is laid out) is set by the family under Settings → Shopping. */
 const SHOPPING_CATEGORIES = PANTRY_DEFAULT_CATEGORIES;
@@ -258,13 +274,16 @@ const SHOPPING_CATEGORY_KEYWORDS = {
 // With equally long matches the earlier category in this list wins
 const SHOPPING_CATEGORY_PRIORITY = ['frozen', 'toiletries', 'household', 'drinks', 'canned', 'meat_fish', 'dairy', 'bread', 'baking', 'breakfast', 'sweets', 'spices', 'pasta_rice', 'fruit_veg'];
 function shoppingCategoryById(id) { return SHOPPING_CATEGORIES.find(c => c.id === id) || null; }
-function shoppingAutoCategory(name) {
-  const text = String(name || '').toLowerCase().replace(/\s+/g, ' ').trim();
-  if (!text) return 'other';
-  const words = new Set(text.split(/[^a-zäöüß0-9]+/).filter(Boolean));
-  let best = 'other', bestLen = 0;
+// Same spelling on both sides: lower case, straight apostrophes, no accents ("crème" = "creme", "İ" = "i")
+function shoppingFoldWord(text) {
+  return String(text || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC')
+    .replace(/ı/g, 'i').replace(/[’ʼ`´]/g, "'");
+}
+// Longest match in a list of keywords ({ category: [word, …] }); '' = nothing found
+function shoppingMatchCategory(text, words, keywords) {
+  let best = '', bestLen = 0;
   SHOPPING_CATEGORY_PRIORITY.forEach(cat => {
-    (SHOPPING_CATEGORY_KEYWORDS[cat] || []).forEach(kw => {
+    (keywords[cat] || []).forEach(kw => {
       const whole = kw.charAt(0) === '=';
       const k = whole ? kw.slice(1) : kw;
       const hit = whole ? words.has(k) : text.includes(k);
@@ -272,6 +291,37 @@ function shoppingAutoCategory(name) {
     });
   });
   return best;
+}
+// Keywords of the app language (text keys "shop.words.<category>"), read once. German: added to the list above, umlauts count
+let shoppingLanguageWords = null;
+function shoppingWordsOfLanguage(german) {
+  if (shoppingLanguageWords) return shoppingLanguageWords;
+  const out = {};
+  SHOPPING_CATEGORY_PRIORITY.forEach(cat => {
+    const own = tk('shop.words.' + cat).split(',').map(w => w.trim()).filter(Boolean);
+    out[cat] = german ? SHOPPING_CATEGORY_KEYWORDS[cat].concat(own) : own.map(shoppingFoldWord);
+  });
+  shoppingLanguageWords = out;
+  return out;
+}
+function shoppingAutoCategory(name) {
+  const text = String(name || '').toLowerCase().replace(/\s+/g, ' ').trim();
+  if (!text) return 'other';
+  const split = t => new Set(t.split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean));
+  const german = !!window.PINN_I18N && PINN_I18N.current === 'de';
+  const own = german ? text : shoppingFoldWord(text);
+  return shoppingMatchCategory(own, split(own), shoppingWordsOfLanguage(german)) ||
+    (german ? '' : shoppingMatchCategory(text, split(text), SHOPPING_CATEGORY_KEYWORDS)) || 'other';
+}
+// Category the family chose for an item of this name ('' = none, detected automatically)
+function shoppingRememberedCategory(name) {
+  const h = shoppingHistory.find(x => x.id === shoppingHistoryKey(name || ''));
+  return h && h.cat && shoppingCategoryById(h.cat) ? h.cat : '';
+}
+// Category of a recipe ingredient (since 2.0.6): chosen by the family > detected automatically
+function shoppingRecipeCategory(item) {
+  const name = shoppingRecipeLabelQty(item).label;
+  return shoppingRememberedCategory(name) || shoppingAutoCategory(name);
 }
 // Category of an own entry: chosen by the user > pantry item > detected automatically
 function shoppingItemCategory(it) {

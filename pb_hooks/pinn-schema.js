@@ -828,6 +828,9 @@ const MIGRATIONS = [
     // 2.0.4: the last German values of the core – "oeffentlich" of a recipe → "public", the state of a gift, the organ donor card of an
     // emergency pass – same rewrite as step 14
     { version: 15, name: "Last English values", up: englishFinance },
+    // 2.0.6: the category a family chose for an item, remembered in "shoppingHistory", was missing in pinn-vocab.js – same rewrite
+    // as step 6 (the tables grew)
+    { version: 16, name: "Remembered shopping categories", up: englishValues },
 ];
 
 function latest() {

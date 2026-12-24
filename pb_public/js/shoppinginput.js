@@ -117,7 +117,7 @@ function openShoppingItemModal({ name = '', editId = null } = {}) {
   }
 
   // Category: detected automatically or chosen by the user (remembered for the next shopping trip)
-  const histCat = (() => { const h = shoppingHistory.find(x => x.id === shoppingHistoryKey(nameInput.value)); return h && h.cat && shoppingCategoryById(h.cat) ? h.cat : ''; })();
+  const histCat = shoppingRememberedCategory(nameInput.value);
   const catSel = document.getElementById('shoppingItemCategorySelect');
   catSel.dataset.cat = existing ? (existing.cat && shoppingCategoryById(existing.cat) ? existing.cat : '') : histCat;
   renderShoppingItemCategorySelect();
@@ -149,6 +149,10 @@ function renderShoppingItemCategorySelect() {
   const chosen = sel.dataset.cat || '';
   const it = shoppingModalEditId ? shoppingItems.find(x => x.id === shoppingModalEditId) : null;
   const auto = shoppingItemCategory({ name: document.getElementById('shoppingItemNameInput').value, pantryId: it ? it.pantryId : '' });
+  fillShoppingCategorySelect(sel, auto, chosen);
+}
+// Also used for the ingredients of the meal plan (js/shopping.js)
+function fillShoppingCategorySelect(sel, auto, chosen) {
   const autoCat = shoppingCategoryById(auto);
   sel.innerHTML = `<option value="">${escapeHtml(tk('shop.entry.auto'))}${autoCat ? ' · ' + escapeHtml(i18nT(autoCat.label)) : ''}</option>` +
     shoppingCategoriesOrdered().map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml((c.icon ? c.icon + ' ' : '') + i18nT(c.label))}</option>`).join('');
@@ -249,6 +253,17 @@ function rememberShoppingInput(name, qty, cat) {
       .slice(0, MAX_HISTORY)
       .map(x => x.id));
     shoppingHistory = shoppingHistory.filter(x => keep.has(x.id));
+  }
+}
+
+// Only the category (ingredient of the meal plan): no purchase is counted and the last quantity stays as it is
+function rememberShoppingCategory(name, cat) {
+  const id = shoppingHistoryKey(name);
+  const value = shoppingCategoryById(cat) ? cat : '';
+  if (shoppingHistory.some(x => x.id === id)) {
+    shoppingHistory = shoppingHistory.map(x => x.id === id ? { ...x, cat: value, lastUsed: Date.now() } : x);
+  } else if (value) {
+    shoppingHistory = [...shoppingHistory, { id, name, count: 0, lastUsed: Date.now(), lastQty: '', cat: value }];
   }
 }
 
