@@ -6,6 +6,18 @@
 
 pinn. 2.0 gave every name of the core an English name: database collections and fields, stored values, routes, keys of answers, server modules and global functions. This page lists what became what, so that you can adapt your own add-on. The same tables are in [`migration-2.0.json`](migration-2.0.json) – you can hand that file to Claude or another AI together with your add-on. Generated from the code of pinn. 2.0.4.
 
+### Adapting your own add-on, step by step
+
+The 17 add-ons of the catalogue are adapted, pinn. replaces them on its own. An add-on you built yourself you adapt yourself. You do not have to be a developer for it, an AI such as Claude can do most of the work:
+
+1. Make a backup of pinn. (Settings → System) and keep the ZIP of your add-on.
+2. Give the AI three things: your add-on, this file and [`addons/README.md`](addons/README.md). You can use this text:
+   > This is an add-on for pinn. 1.x. Adapt it to pinn. 2.0 with the tables and the checklist in MIGRATION-2.0.md. Go through every file in pb_hooks and pb_public. All stored data must be kept. Raise the version, set "minCore" to "2.0.5" and give me the complete add-on as a ZIP with addon.json at the top.
+3. Upload the complete ZIP under Settings → Add-ons → "Upload an add-on as a ZIP".
+4. Open every page of the add-on once and check that your former entries are there. If something is wrong, "Back to version x.y" brings back the former files. Collections and fields that were renamed keep their new names, for those you need the backup.
+
+An add-on without a server part (no `pb_hooks` folder) often keeps working as it is. Try it out first.
+
 ### What breaks, what keeps working
 
 | Name | Before | Since 2.0 | Former name still works? |
@@ -43,7 +55,7 @@ Comments in the code mention "stage A" to "stage G": these were the steps of the
 1. Server: `requireAuth("profiles")`; read profiles with `family`, `role`, `member` (roles `main_admin`, `admin`, `member`, `guest`).
 2. Use the new names of collections and fields in queries, filters and rules (tables below).
 3. Your own collections: give them English names and list the old ones in `addon.json`:
-   `"former": { "collections": [["old_name", "new_name", { "old_field": "new_field" }]] }` – pinn. renames them with all data when the add-on is installed. A field-only rename (same collection name) needs `"minCore": "2.0.3"`.
+   `"former": { "collections": [["old_name", "new_name", { "old_field": "new_field" }]] }` – pinn. renames them with all data when the add-on is installed. A field-only rename (same collection name) needs `"minCore": "2.0.3"`. For a private add-on uploaded as a ZIP this works since pinn. 2.0.5.
 4. New add-on ID: `"former": { "id": "old-id" }` – pinn. replaces the installed add-on with the old ID by the new one.
 5. App side: call routes with `apiFetch` (sends `X-Pinn-Api: 2`) and read the English keys; use the new route addresses.
 6. Keep your own former routes and request keys as a second address for a while (app windows with the old script in the cache).
@@ -2592,6 +2604,18 @@ Shift plan actions (`/api/pinn/shifts/{action}`):
 
 pinn. 2.0 hat jedem Namen des Cores einen englischen Namen gegeben: Sammlungen und Felder der Datenbank, gespeicherte Werte, Routen, Schlüssel der Antworten, Server-Module und globale Funktionen. Die Tabellen oben zeigen, was zu was geworden ist. Dieselben Tabellen stehen maschinenlesbar in [`migration-2.0.json`](migration-2.0.json) – die Datei kann man zusammen mit dem eigenen Add-on z. B. Claude geben.
 
+### Ein eigenes Add-on anpassen, Schritt für Schritt
+
+Die 17 Add-ons aus dem Katalog sind umgestellt, pinn. ersetzt sie von allein. Ein selbst gebautes Add-on passt du selbst an. Du musst dafür nicht programmieren können, eine KI wie Claude nimmt dir das meiste ab:
+
+1. Sicherung von pinn. machen (Einstellungen → System) und die ZIP deines Add-ons aufheben.
+2. Der KI drei Dinge geben: dein Add-on, diese Datei und [`addons/README.md`](addons/README.md). Diesen Text kannst du übernehmen:
+   > Das ist ein Add-on für pinn. 1.x. Passe es mit den Tabellen und der Checkliste aus MIGRATION-2.0.md an pinn. 2.0 an. Geh jede Datei in pb_hooks und pb_public durch. Alle gespeicherten Daten müssen erhalten bleiben. Erhöhe die Version, setze "minCore" auf "2.0.5" und gib mir das vollständige Add-on als ZIP mit addon.json ganz oben.
+3. Die vollständige ZIP unter Einstellungen → Add-ons → „Add-on als ZIP hochladen“ hochladen.
+4. Jede Seite des Add-ons einmal öffnen und prüfen, ob die alten Einträge da sind. Stimmt etwas nicht, holt „Zurück zu Version x.y“ die alten Dateien zurück. Umbenannte Sammlungen und Felder behalten ihre neuen Namen, dafür brauchst du die Sicherung.
+
+Ein Add-on ohne Server-Teil (kein Ordner `pb_hooks`) läuft oft unverändert weiter. Probier es zuerst aus.
+
 ### Was bricht, was weiter geht
 
 - **Bricht:** `requireAuth("benutzer")` (403) sowie alte Sammlungs- und Feldnamen und alte Werte in Abfragen und Regeln („no rows“).
@@ -2607,7 +2631,7 @@ Diese Namen gehören zu Installationen, Geräten oder anderen Apps, ein Umbenenn
 
 1. Server: `requireAuth("profiles")`; Profile mit `family`, `role`, `member` lesen (Rollen `main_admin`, `admin`, `member`, `guest`).
 2. Neue Namen der Sammlungen und Felder in Abfragen, Filtern und Regeln verwenden.
-3. Eigene Sammlungen englisch benennen und die alten in `addon.json` eintragen: `"former": { "collections": [["alt", "neu", { "altes_feld": "neues_feld" }]] }` – pinn. benennt sie beim Installieren mit allen Daten um. Nur Felder umbenennen (gleicher Sammlungsname) braucht `"minCore": "2.0.3"`.
+3. Eigene Sammlungen englisch benennen und die alten in `addon.json` eintragen: `"former": { "collections": [["alt", "neu", { "altes_feld": "neues_feld" }]] }` – pinn. benennt sie beim Installieren mit allen Daten um. Nur Felder umbenennen (gleicher Sammlungsname) braucht `"minCore": "2.0.3"`. Bei einem privaten Add-on aus einer ZIP geht das seit pinn. 2.0.5.
 4. Neue Add-on-ID: `"former": { "id": "alte-id" }` – pinn. ersetzt das installierte Add-on mit der alten ID selbst.
 5. App: Routen mit `apiFetch` aufrufen (schickt `X-Pinn-Api: 2`), englische Schlüssel lesen, neue Adressen nutzen.
 6. Eigene alte Routen und Anfrage-Schlüssel eine Weile als zweite Adresse behalten (App-Fenster mit altem Skript im Cache).

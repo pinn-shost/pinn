@@ -855,32 +855,37 @@ function zipPrepare(raw, files) {
     const man = cleanManifest(Object.assign({}, raw, { private: !linked, files: loaded.map(f => ({ path: f.path, sha256: f.sha256 })) }), id);
     if (!man) throw error("manifest", srvMsg("srv.addonManifestBad"));
     if (!man.version) throw error("manifest", srvMsg("srv.addonNoVersion"));
-    const others = installedIds().filter(x => x !== id).map(readManifest).filter(Boolean);
+    // since 2.0.5: a private add-on that got a new ID ("former": { "id" }) takes the place of the private one installed under the former ID
+    const formerId = !prev && man.former && man.former.id ? man.former.id : "";
+    const formerMan = formerId ? readManifest(formerId) : null;
+    const replaced = formerMan && (formerMan.private || (st.addons[formerId] || {}).source === "local") ? formerMan : null;
+    const others = installedIds().filter(x => x !== id && !(replaced && x === formerId)).map(readManifest).filter(Boolean);
     const carved = carvedEntry(id);
     loaded.forEach(f => {
         if (!f.target) throw error("path", srvMsg("srv.addonPathNotAllowed", { file: f.path }));
         if (others.some(o => ownsPath(o, f.path))) throw error("path", srvMsg("srv.addonFileOther", { file: f.path }));
         const wasCore = !!(carved && prev && (carved.files || []).indexOf(f.path) >= 0);
-        if (exists(f.target) && !wasCore && !ownsPath(prev, f.path) && !ownsPath(legacyManifest(id), f.path)) throw error("path", srvMsg("srv.addonFileCore", { file: f.path }));
+        if (exists(f.target) && !wasCore && !ownsPath(prev, f.path) && !ownsPath(replaced, f.path) && !ownsPath(legacyManifest(id), f.path)) throw error("path", srvMsg("srv.addonFileCore", { file: f.path }));
     });
-    return { id: id, man: man, prev: prev, loaded: loaded, seen: seen, linked: linked, state: a };
+    return { id: id, man: man, prev: prev, loaded: loaded, seen: seen, linked: linked, state: a, replaced: replaced };
 }
 // What the ZIP would do – shown to the admin before anything is written
 function zipPlan(raw, files) {
     const z = zipPrepare(raw, files);
+    const base = z.prev || z.replaced;
     const prevFiles = {};
-    ((z.prev && z.prev.files) || []).forEach(f => { prevFiles[f.path] = true; });
+    ((base && base.files) || []).forEach(f => { prevFiles[f.path] = true; });
     const c = { changed: 0, new: 0, removed: 0, same: 0 };
-    let hooks = !z.prev && z.loaded.some(f => f.path.indexOf("pb_hooks/") === 0);
+    let hooks = !base && z.loaded.some(f => f.path.indexOf("pb_hooks/") === 0);
     z.loaded.forEach(f => {
         if (!prevFiles[f.path]) { c.new++; if (f.path.indexOf("pb_hooks/") === 0) hooks = true; return; }
         if (readText(f.target) === f.text && exists(f.target)) c.same++;
         else { c.changed++; if (f.path.indexOf("pb_hooks/") === 0) hooks = true; }
     });
     Object.keys(prevFiles).forEach(rel => { if (!z.seen[rel] && exists(livePath(rel) || "")) { c.removed++; if (rel.indexOf("pb_hooks/") === 0) hooks = true; } });
-    const kind = !z.prev ? "new" : cmp(z.man.version, z.prev.version) > 0 ? "update" : cmp(z.man.version, z.prev.version) < 0 ? "older" : "repair";
+    const kind = !base ? "new" : z.replaced || cmp(z.man.version, base.version) > 0 ? "update" : cmp(z.man.version, base.version) < 0 ? "older" : "repair";
     return {
-        ok: true, id: z.id, name: z.man.name, version: z.man.version, installed: z.prev ? z.prev.version : "", kind: kind,
+        ok: true, id: z.id, name: z.man.name, version: z.man.version, installed: base ? base.version : "", kind: kind,
         github: z.linked, changes: c, restart: hooks, permissions: z.man.permissions || [], previous: prevInfo(z.id),
         missing: Object.keys(z.man.requires || {}).map(dep => depState(dep, z.man.requires[dep], state())).filter(d => !d.ok).map(d => d.id),
     };
@@ -903,6 +908,8 @@ function installPrivate(raw, files, opts) {
         try { writeText(FILES_DIR + "/" + id + "/" + x.path, x.text, 0o644); } catch (e) { /* copy for the image only */ }
     });
     if (dropOldFiles(id, prev, seen)) hooksChanged = true;
+    const formerId = z.replaced ? z.replaced.id : "";
+    if (formerId && dropOldFiles(formerId, z.replaced, seen)) hooksChanged = true;
     writeJson(manifestPath(id), man);
     try { writeJson(FILES_DIR + "/" + id + "/pb_hooks/addons/" + id + ".json", man); } catch (e) { /* copy for the image only */ }
     const st = state();
@@ -910,11 +917,23 @@ function installPrivate(raw, files, opts) {
     st.addons[id] = z.linked
         ? { on: true, auto: a.auto !== false, version: man.version, source: a.source, at: nowIso(), zip: true }
         : { on: true, auto: false, version: man.version, source: "local", at: nowIso() };
+    if (formerId) {
+        delete st.addons[formerId];
+        try { $os.remove(manifestPath(formerId)); } catch (e) { /* gone already */ }
+        try { $os.removeAll(FILES_DIR + "/" + formerId); } catch (e) { /* no copy */ }
+    }
     saveState(st);
+    // collections named in "former" get their new names before the new hooks start (since 2.0.5 for a ZIP too, not only from the catalogue)
+    if (adoptQuietly(id, man)) hooksChanged = true;
     console.log("[Add-ons] \"" + id + "\" " + man.version + " from a ZIP (" + loaded.length + " files" + (z.linked ? ", stays connected to GitHub" : ", private") + ").");
     const restartNeeded = depRestart || hooksChanged;
     if (restartNeeded) restart();
     return { ok: true, id: id, version: man.version, restart: !!restartNeeded, github: z.linked };
+}
+// adoptFormerData() for add-ons that do not come from the catalogue: a problem is only logged, the data stays as it is
+function adoptQuietly(id, man) {
+    try { return adoptFormerData(id, man); } catch (e) { console.log("[Add-ons] \"" + id + "\": renaming the data of the former version failed: " + e.message); }
+    return false;
 }
 // Files of the old version that the new one no longer has: out of the way (kept in the copy folder "_old"). True = a hook went.
 function dropOldFiles(id, prev, keep) {
@@ -1523,6 +1542,19 @@ function cron() {
         storeSet(key, Date.now());
         try { install(c.id, { auto: true }); n++; } catch (e) { console.log("[Add-ons] \"" + c.id + "\" " + m.version + " is too old for this pinn. (needs " + c.minVersion + "), update failed: " + e.message); }
     });
+    // private add-ons whose data still has the former names (since 2.0.5): copied into the folders by hand, or uploaded as a ZIP to
+    // pinn. 2.0.2 – 2.0.4, which did not rename the data then. Looked at once per start and version.
+    let renamed = false;
+    installedIds().forEach(id => {
+        const m = readManifest(id);
+        if (!m || !m.former || !m.former.collections.length) return;
+        if (!m.private && (st.addons[id] || {}).source !== "local") return;
+        const key = "pinnAddonAdopt:" + id;
+        if (storeGet(key) === m.version) return;
+        storeSet(key, m.version);
+        if (adoptQuietly(id, m)) renamed = true;
+    });
+    if (renamed) { restart(); n++; }
     const h = new Date().getHours();
     const today = new Date().toISOString().slice(0, 10);
     if (h >= 3 && h < 6 && storeGet("pinnAddonAutoDay") !== today) {

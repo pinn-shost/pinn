@@ -82,7 +82,8 @@ addons/<id>/
 - `former` (since pinn. 2.0.2): what the add-on was called before – `{ "id": "<former ID>", "collections": [["<former name>", "<new name>",
   { "<former field>": "<new field>" }]] }`. pinn. replaces an add-on installed under the former ID by this one on its own (switched on or off
   as before) and renames those collections with their fields, rules and indexes before the new hooks start. Only needed when an add-on gets
-  a new ID or new collection names; the add-ons of this repository got English IDs in pinn. 2.0 this way (`abstimmung` → `polls` …).
+  a new ID or new collection names; since pinn. 2.0.5 this also works for a private add-on uploaded as a ZIP (before, only for add-ons from
+  the catalogue); the add-ons of this repository got English IDs in pinn. 2.0 this way (`abstimmung` → `polls` …).
 - `client.js` / `client.css`: loaded in this order after the app has started; `client.i18n`: text files loaded **before** the scripts.
 - `client.view` (only if it has a page): `section` = id of the page container pinn. creates for you; since 1.188.0 `calendar: true` = the page is the calendar of pinn. (every view of it) and `view.show(bar)` draws into the bar above it instead of an own page (example `shifts`); `after` / `before` = position in the menu
   (an id of a page of pinn., e.g. `overview`, `calendar`, `recipes`, `lists`, `tasks`, `finance`, `documents`, `family`; the former German IDs
@@ -314,7 +315,7 @@ script – see [`vehicles/COMPATIBILITY.md`](vehicles/COMPATIBILITY.md) for a co
   and sizes like a download, never overwrites a file of pinn. or of another add-on, computes the checksums itself and restarts PocketBase when
   hooks came with it. Since 1.192.1 the same button also **updates or repairs** an installed add-on: pinn. compares the ZIP with what is
   installed and shows "update", "repair" (same version: only damaged or different files are written again) or "older version", with the
-  number of changed, new, dropped and unchanged files. Your data is never touched. The version before is kept as a backup – "Back to
+  number of changed, new, dropped and unchanged files. Your data is never touched, only collections listed in `former` get their new names. The version before is kept as a backup – "Back to
   version x.y" in the card switches back (and keeps the replaced one, so you can switch again). An add-on that came from GitHub stays
   connected: a newer release on GitHub replaces the ZIP version as usual. A new add-on from a ZIP is private.
 - By hand: copy the files of your add-on (same paths) into a test installation of pinn., put `addon.json` there as
@@ -352,7 +353,8 @@ Dateinamen klein, App-Dateien ohne Bindestrich, nie Wörter, die Werbeblocker sp
 Punkt: `garden.pb.js`.
 
 **2. Manifest** – siehe Beispiel oben: `id`, `version`, `minCore` (älteste passende pinn.-Version), `former` (seit pinn. 2.0.2: frühere ID und
-umbenannte Sammlungen – pinn. ersetzt ein unter der früheren ID installiertes Add-on selbst und benennt die Sammlungen um), `icon`, `name` und `text` in allen 20 Sprachen,
+umbenannte Sammlungen – pinn. ersetzt ein unter der früheren ID installiertes Add-on selbst und benennt die Sammlungen um, seit 2.0.5 auch bei
+privaten Add-ons aus einer ZIP), `icon`, `name` und `text` in allen 20 Sprachen,
 `client` (Skripte, Styles, Texte, eigene Seite mit Position im Menü `after`/`before`, Gäste/Kinder, Links), `server.module`, `data` (Sammlungen,
 Datenbereiche, Browser-Speicher – für „Daten löschen“, immer mit Sicherung). `files` füllt das Prüfskript. Seit 1.181.0 braucht eine eigene Seite ein Symbol
 (`client.view.icon`), für das pinn. ein Linien-Symbol hat (`SYM_MAP` in `pb_public/js/symbols*.js`) – die Menüleiste unten zeigt nur Symbole.
@@ -425,7 +427,7 @@ Request für die Schnittstelle vorschlagen. Kommentare auf Englisch. Nach **jede
 **8. Ausprobieren** – seit 1.192.0 am einfachsten unter Einstellungen → Add-ons → „Privates Add-on hochladen (ZIP)“ (Ordner `addons/<id>/` zippen;
 der Server prüft wie bei einem Download und überschreibt nie Dateien von pinn. oder anderen Add-ons). Seit 1.192.1 aktualisiert oder repariert
 derselbe Knopf auch installierte Add-ons: pinn. vergleicht vorher und zeigt, was sich ändert; die vorherige Version bleibt als Sicherung („Zurück zu
-Version …“), Add-ons von GitHub bleiben mit GitHub verbunden, Daten werden nie angefasst. Von Hand: Dateien in eine Test-Installation kopieren, `addon.json` als `pb_hooks/addons/<id>.json` mit `"private": true` ablegen,
+Version …“), Add-ons von GitHub bleiben mit GitHub verbunden, Daten werden nie angefasst (nur in `former` genannte Sammlungen bekommen ihre neuen Namen). Von Hand: Dateien in eine Test-Installation kopieren, `addon.json` als `pb_hooks/addons/<id>.json` mit `"private": true` ablegen,
 PocketBase neu starten: die Karte „Add-ons“ zeigt es als „privat“. Ein- und ausgeschaltet testen, als Admin, Gast und Kinderprofil, am Handy und
 am PC, in mindestens einer weiteren Sprache.
 
