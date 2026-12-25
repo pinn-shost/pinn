@@ -118,7 +118,7 @@ Tap any picture to open it in full size.
 
 | | |
 |---|---|
-| 📅 **Calendar** | iCloud, Google and own CalDAV calendars (Baïkal, Radicale, Nextcloud …) per person, private or shared with the family. Public and school holidays, waste collection dates and birthdays from your contacts appear automatically. Date polls: propose several dates, every profile answers Yes / No / Maybe, and the winning date becomes a calendar entry. Views: calendar, list, a timeline with one row per person and a split view with one column per person – with a line for the current time and “Up next”. |
+| 📅 **Calendar** | iCloud, Google and own CalDAV calendars (Baïkal, Radicale, Nextcloud …) per person, private, shared with the family or only with selected people. Public and school holidays, waste collection dates and birthdays from your contacts appear automatically. Date polls: propose several dates, every profile answers Yes / No / Maybe, and the winning date becomes a calendar entry. Views: calendar, list, a timeline with one row per person and a split view with one column per person – with a line for the current time and “Up next”. |
 | 🍝 **Meals & recipes** | Plan the week, then send the ingredients straight to the shopping list. Import recipes from text, PDF, photos or a link – optionally with AI. Share favourite recipes with other families on your server. Cooking mode with step-by-step view, timers and voice control, star ratings per person, notes, diet and allergy hints, price per serving from your e-receipts, collections, leftovers, print and recipe files. |
 | 🛒 **Lists** | Shopping lists per shop, a pantry that refills the list when stock runs low, packing lists from templates (holiday, hospital bag, party), gift and wish lists with a “who gives what” planner that the recipient never sees. A lending list tracks who has what from whom (flatmates or third parties) with push reminders until it is back. E-receipts (PDF from REWE, dm & co.) tick off the list, fill the pantry and book the shopping in Finance – bonus points stay in the note. |
 | ✅ **Tasks & household** | Tasks with push reminders, cleaning plans and bins – plus a kids' page with animated routines that only shows what fits the time of day. |
@@ -195,6 +195,8 @@ The image comes ready-made from `ghcr.io/pinn-shost/pinn` (amd64 and arm64). Dat
 
 **Updating:** Stack → Editor → *Update the stack* with *Re-pull image and redeploy*. **Backups:** the `wartung` block of the stack makes a backup every night (7 days + 4 weeks kept) and powers the buttons “Back up now” and “Restore” in pinn. → Settings → System. The backups land in the volume `backups` – or in a NAS folder if you set `PINN_BACKUP_DIR` (e.g. `/volume1/docker/pinn-backups`). It needs the Docker socket to stop pinn. briefly for a restore; delete the block if you back up the volumes yourself. Updates are done in Portainer, not by button. Optional, commented out at the end of the file (remove the `#` to switch on): Traccar (GPS trackers with a SIM card) and the Home Assistant detour – phones need neither.
 
+**Not as root (optional):** set `PUID` and `PGID` (e.g. `1000`) and pinn. runs as this user, its files belong to it too. Empty = root. The `wartung` service stays root.
+
 ### Access from the internet with your own reverse proxy
 
 Your family does not want to use Tailscale? Then put pinn. behind a reverse proxy: it takes the requests from the internet, provides HTTPS for your own domain and passes them on to pinn.
@@ -205,6 +207,7 @@ Your family does not want to use Tailscale? Then put pinn. behind a reverse prox
    - **Traefik, Caddy and others:** a router/site for your domain that forwards to `http://<NAS-IP>:8090`.
 2. Open `https://<domain>` on every phone, sign in, add it to the home screen again and turn notifications on again (the app belongs to its address).
 3. Google calendars (optional): add `https://<domain>/api/pinn/google/callback` as an authorized redirect URI in the Google Cloud console.
+4. In the set-up of pinn. choose “I already have my own address” and enter `https://<domain>`. DuckDNS and the router steps are skipped then.
 
 What pinn. does by itself: it only believes the visitor address passed on by the proxy (`X-Forwarded-For`) if the request comes from the home network, a Docker network or Tailscale – so the lock after wrong passwords cannot be dodged. From the internet, the PocketBase administration (`/_/`) is blocked and the start password `Admin` does not work. Is your proxy somewhere else (a rented server, or Cloudflare's orange cloud in front of your proxy)? Then set `PINN_PROXY_NETZE` (in `.env` or the stack's environment variables), e.g. `privat, cloudflare` or `privat, 203.0.113.5`.
 

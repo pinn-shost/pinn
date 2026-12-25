@@ -106,7 +106,7 @@ Tryk på et billede for at åbne det i fuld størrelse.
 
 ## Hvad pinn. kan
 
-- 📅 **Kalender** – fælles familiekalender, forbindelse til iCloud, Google og egen CalDAV-server (Baïkal, Nextcloud …), helligdage og skoleferier. Datoafstemninger: foreslå flere datoer, hver profil svarer Ja / Nej / Måske, og vinderdatoen bliver en kalenderaftale. Visninger: kalender, liste, tidslinje (en række pr. person) og delt visning (en kolonne pr. person) – med en linje for det aktuelle klokkeslæt og »Næste«.
+- 📅 **Kalender** – fælles familiekalender, egne kalendere kun til dig eller til udvalgte personer, forbindelse til iCloud, Google og egen CalDAV-server (Baïkal, Nextcloud …), helligdage og skoleferier. Datoafstemninger: foreslå flere datoer, hver profil svarer Ja / Nej / Måske, og vinderdatoen bliver en kalenderaftale. Visninger: kalender, liste, tidslinje (en række pr. person) og delt visning (en kolonne pr. person) – med en linje for det aktuelle klokkeslæt og »Næste«.
 - ✅ **Opgaver og husholdning** – opgaver, rotation, skrald, rengøring, »Hvem gør hvor meget?«. En udlånsliste noterer, hvem der har hvad af hvem (bofæller eller andre), med push-påmindelser, indtil det er tilbage.
 - 🍽️ **Måltider** – ugemenu, opskriftsimport, spisekammer med scanner, indkøbsliste. E-boner (PDF) krydser listen af, fylder forrådet op og bogføres i økonomien. Madlavningstilstand med timere og stemme, bedømmelser, noter, allergihints, pris pr. portion, samlinger, udskrift.
 - 💶 **Økonomi** – udgifter, budget, kasser med udligning, kontrakter med opsigelsesfrister, lommepenge. Kontoudtog kan importeres som CSV: indtægter og udgifter genkendes og kategoriseres automatisk; lignende eksisterende posteringer (samme beløb inden for 7 dage) vises, så du kan importere eller ignorere dem, og du kan vælge en periode fra filen.
@@ -155,6 +155,8 @@ Det færdige image hentes fra `ghcr.io/pinn-shost/pinn` (amd64 og arm64). Data g
 
 **Opdatering:** Stack → Editor → *Update the stack* med *Re-pull image and redeploy* slået til. **Sikkerhedskopier:** Blokken `wartung` i stakken tager en kopi hver nat (gemmer 7 dage + 4 uger) og ligger bag knapperne »Sikkerhedskopiér nu« og »Gendan« i pinn. → Indstillinger → System. Kopierne ligger i volumenet `backups` – eller i en NAS-mappe, hvis du sætter `PINN_BACKUP_DIR` (fx `/volume1/docker/pinn-backups`). Til gendannelse skal den have Docker-adgang for kortvarigt at stoppe pinn.; sikkerhedskopierer du volumenerne selv, fjerner du blokken. Opdateringer foretages i Portainer, ikke med knappen.
 
+**Ikke som root (valgfrit):** Med `PUID` og `PGID` (f.eks. `1000`) kører pinn. som denne bruger, og filerne tilhører den også. Tom = root. Tjenesten `wartung` forbliver root.
+
 ### Adgang fra internettet via en egen omvendt proxy
 
 Vil familien ikke bruge Tailscale? Så sæt pinn. bag en omvendt proxy: Den tager imod kald fra internettet, tager sig af HTTPS for dit domæne og sender videre til pinn.
@@ -165,6 +167,7 @@ Vil familien ikke bruge Tailscale? Så sæt pinn. bag en omvendt proxy: Den tage
    - **Traefik, Caddy med flere:** en router/hjemmeside for dit domæne, der videresender til `http://<NAS-IP>:8090`.
 2. Åbn `https://<domæne>` på hver telefon, log ind, føj til startskærmen igen, og slå beskeder til påny (appen er knyttet til sin adresse).
 3. Google-kalendere (valgfrit): Tilføj `https://<domæne>/api/pinn/google/callback` som tilladt omdirigerings-URI i Google Cloud-konsollen.
+4. Vælg »Jeg har allerede min egen adresse« i opsætningen af pinn., og indtast `https://<domæne>`. Så springes DuckDNS og routertrinnene over.
 
 Hvad pinn. selv gør: Den stoler kun på den besøgendes adresse fra proxyen (`X-Forwarded-For`), når kaldet kom fra hjemmenetværket, Docker-netværket eller Tailscale – spærringen efter forkerte adgangskoder kan derfor ikke omgås. Fra internettet er PocketBase-administrationen (`/_/`) lukket, og startadgangskoden `Admin` virker ikke. Står proxyen et andet sted (lejet server eller Cloudflares orange sky foran din proxy)? Så indstil `PINN_PROXY_NETZE` (i `.env` eller stakkens miljøvariabler), fx `privat, cloudflare` eller `privat, 203.0.113.5`.
 

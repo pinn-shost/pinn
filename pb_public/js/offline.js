@@ -218,7 +218,7 @@ function calWritableCalendars() {
   const srcTag = c => c.source === 'apple' ? ' · iCloud' : c.source === 'google' ? ' · Google' : '';
   try { (appleCalendar.selectedCalendars || []).forEach(n => out.push({ value: n, label: n, group: 'family' })); } catch (e) { /* not set up */ }
   try {
-    (pinnCals || []).filter(c => !c.readOnly).forEach(c => out.push({ value: PINN_CAL_PREFIX + c.id, label: (c.shared ? '' : '🔒 ') + c.name + srcTag(c), group: c.shared ? 'shared' : 'mine' }));
+    (pinnCals || []).filter(c => !c.readOnly).forEach(c => out.push({ value: PINN_CAL_PREFIX + c.id, label: (pinnCalMark(c) ? pinnCalMark(c) + ' ' : '') + c.name + srcTag(c), group: c.shared ? 'shared' : 'mine' }));
   } catch (e) { /* none */ }
   return out;
 }

@@ -1,6 +1,6 @@
 {
   "id": "voice",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "minCore": "2.0.3",
   "former": {
     "id": "sprache",
@@ -78,7 +78,7 @@
   "files": [
     {
       "path": "pb_hooks/pinn-voice.js",
-      "sha256": "9c83316ff456472e22604129d586d046a02d78b5f7e5fc65b0b58093e52c0829"
+      "sha256": "e4b736261585e2753d2720c885be70691b4f2d57458d5f118cdaa6fdf4bf7a06"
     },
     {
       "path": "pb_hooks/voice.pb.js",

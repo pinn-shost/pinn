@@ -16,7 +16,7 @@ ARG TESSERACT_CORE_VERSION=5.1.1
 ARG TESSERACT_DEU_VERSION=1.0.0
 
 RUN set -e; \
-    apk add --no-cache ca-certificates tzdata curl; \
+    apk add --no-cache ca-certificates tzdata curl su-exec; \
     case "$(uname -m)" in \
       x86_64) A=amd64 ;; aarch64) A=arm64 ;; armv7l) A=armv7 ;; \
       *) echo "Unknown architecture: $(uname -m)"; exit 1 ;; \
@@ -50,6 +50,7 @@ RUN chmod +x /usr/local/bin/pinn-start /usr/local/bin/pinn-maintenance.sh /usr/l
 # Tells the app (and pinn-maintenance.sh) that it runs as an image: updates are done in Portainer, backups by the service "wartung"
 ENV PINN_BETRIEB=image
 ENV TZ=Europe/Berlin
+# Optional (since 2.1.0): PUID/PGID = user and group pinn. runs as and its files belong to (empty or 0 = root, as before)
 
 VOLUME ["/pb_data", "/pinn_konfig"]
 EXPOSE 80

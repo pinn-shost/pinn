@@ -30,11 +30,14 @@ routerAdd("POST", "/api/update-calendar-event", (e) => {
     } catch (err) { previousAssignees = []; }
 
     let isPrivate = false;
+    let audience = null; // calendar for selected people: only they are told
     const pinnInvolved = /^pinn-termin:[a-z0-9]{15}$/.test(String(body.href)) || /^pinn:[a-z0-9]{15}$/.test(String(body.calendarName || ""));
     if (pinnInvolved) {
         // Own calendar involved (change or move)
         try {
-            isPrivate = require(`${__hooks}/pinn-calendars.js`).updateEvent(e, body.href, body.uid, body).isPrivate;
+            const reach = require(`${__hooks}/pinn-calendars.js`).updateEvent(e, body.href, body.uid, body);
+            isPrivate = reach.isPrivate;
+            audience = reach.audience;
         } catch (err) {
             return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { error: err.message }));
         }
@@ -50,7 +53,7 @@ routerAdd("POST", "/api/update-calendar-event", (e) => {
     if (isPrivate) return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { success: true }));
 
     try {
-        require(`${__hooks}/pinn-push.js`).notifyAssignment(body, e.auth.id, previousAssignees);
+        require(`${__hooks}/pinn-push.js`).notifyAssignment(body, e.auth.id, previousAssignees, audience);
     } catch (err) {
         console.log("[Push] " + err.message);
     }

@@ -6,7 +6,7 @@
 // Signed in (profiles of a family):
 //   GET  /api/pinn/calendar/own            { kalender: [{ id, name, farbe, geteilt, mein, von, darf }] }
 // Signed in, no guests:
-//   POST /api/pinn/calendar/own/save  { id?, name, farbe, geteilt }  -> { kalender, id }
+//   POST /api/pinn/calendar/own/save  { id?, name, color, shared, members? }  -> { calendars, id }   (members = profile IDs, since 2.1.0)
 //   POST /api/pinn/calendar/own/delete   { id }                         -> { kalender }  (with all events)
 //
 // Personal accounts per profile (iCloud/Google/CalDAV, pinn-calendar-accounts.js), no guests:
@@ -63,6 +63,16 @@ onRecordAfterDeleteSuccess((e) => {
         return e.json(400, require(`${__hooks}/pinn-routes.js`).answer(e, { error: err.message }));
     }
 }, $apis.requireAuth("profiles")));
+
+// The app was opened or came back to the front (since 2.1.0): bring all calendars the profile sees up to date
+routerAdd("POST", "/api/pinn/calendar/opened", (e) => {
+    try {
+        const familyId = require(`${__hooks}/pinn-users.js`).familyOf(e);
+        return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { synced: require(`${__hooks}/pinn-calendars.js`).syncOnOpen(familyId, e.auth.id) }));
+    } catch (err) {
+        return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { synced: false, error: err.message }));
+    }
+}, $apis.requireAuth("profiles"));
 
 // Sync linked calendars (iCloud/Google/CalDAV) of all profiles - offset from the family cron (*/15)
 cronAdd("pinnOwnCalendarsSync", "7,22,37,52 * * * *", () => {

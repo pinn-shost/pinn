@@ -26,7 +26,7 @@
     serverMissing: "Auf dem Server fehlen noch setupwizard.pb.js und pinn-setupwizard.js (pb_hooks).",
     detected: "Erkannt aus der Adresszeile: {0}", yourAddress: "Deine pinn.-Adresse:", ph_sub: "z. B. familie-meier",
     L_PORT: "HTTPS-Port", h_port: "Nur ändern, wenn du den Port 8443 in der docker-compose.yaml geändert hast.",
-    requiredInfo: "Pflicht sind nur „Heimnetz“ und „DuckDNS“. Alles andere kannst du überspringen und jederzeit nachholen: Hauptadmin → Einrichtung.",
+    requiredInfo: "Pflicht sind nur die Schritte zu deiner Adresse. Alles andere kannst du überspringen und jederzeit nachholen: Hauptadmin → Einrichtung.",
     serverOk: "pinn. läuft und kann die Einstellungen speichern ✓",
     alreadyDone: "Die Einrichtung wurde schon abgeschlossen. Du kannst alles prüfen und ändern – am Ende mit „Speichern & starten“ übernehmen.",
     pleaseChoose: "Bitte eine Möglichkeit auswählen (oder „Überspringen“).",
@@ -46,6 +46,14 @@
       "ein Konto bei Google, GitHub oder Reddit für den kostenlosen Dienst DuckDNS",
       "optional: ein Google-Konto für Android-Kalender und die KI",
     ],
+
+    t_address: "Wie willst du pinn. aufrufen?",
+    i_address: "Für Push-Nachrichten, die App auf dem Home-Bildschirm und Google braucht pinn. eine Adresse mit https://.",
+    c_dd: "Kostenlose Adresse über DuckDNS", c_dd_d: "Empfohlen, wenn du noch keine eigene Adresse hast. Die nächsten Schritte führen dich durch.",
+    c_own: "Ich habe schon eine eigene Adresse", c_own_d: "Mit eigener Domain und HTTPS, zum Beispiel über Caddy, Nginx Proxy Manager, Traefik oder Cloudflare. DuckDNS brauchst du dann nicht.",
+    h_own: "Genau so, wie du pinn. im Browser öffnest, mit https:// und Port, falls nötig.",
+    ownError: "{0} antwortet auf diesem Gerät nicht. Prüfe, ob dein Proxy auf http://<NAS-IP>:8090 weiterleitet und das Zertifikat gültig ist.",
+    c_own_remote: "Nicht nötig, meine Adresse funktioniert auch unterwegs",
 
     t_network: "Heimnetz: Adresse des NAS",
     i_network: "pinn. muss wissen, unter welcher Adresse dein NAS im Heimnetz zu finden ist. Damit sich diese Adresse nie ändert, merkt sich der Router sie fest.",
@@ -218,7 +226,7 @@
     checkingHttps: "HTTPS wird geprüft …", checkingAll: "Alles wird geprüft …",
     certificateTakes: "Das Sicherheitszertifikat wird beim ersten Mal geholt – das kann 1–2 Minuten dauern …",
     httpsOk: "{0} ist erreichbar ✓",
-    httpsError: "{0} antwortet noch nicht. Häufige Ursachen: DNS-Rebind-Schutz im Router (Schritt 5), dieses Gerät ist nicht im Heimnetz, oder das Zertifikat braucht noch etwas. Später mit „Erneut prüfen“ testen.",
+    httpsError: "{0} antwortet noch nicht. Häufige Ursachen: DNS-Rebind-Schutz im Router (Schritt 6), dieses Gerät ist nicht im Heimnetz, oder das Zertifikat braucht noch etwas. Später mit „Erneut prüfen“ testen.",
     httpsOff: "Keine HTTPS-Adresse eingerichtet (Schritt DuckDNS).",
     t_finished: "Geschafft! 🎉",
     finishedText: "pinn. ist eingerichtet. Öffne pinn. ab jetzt über diese Adresse und speichere sie auf allen Handys (siehe „Apps & Geräte“). Als Nächstes legst du in der Familienverwaltung deine erste Familie an.",
@@ -238,7 +246,7 @@
     serverMissing: "setupwizard.pb.js and pinn-setupwizard.js (pb_hooks) are still missing on the server.",
     detected: "Detected from the address bar: {0}", yourAddress: "Your pinn. address:", ph_sub: "e.g. smith-family",
     L_PORT: "HTTPS port", h_port: "Only change this if you changed port 8443 in the docker-compose.yaml.",
-    requiredInfo: "Only “Home network” and “DuckDNS” are required. You can skip everything else and come back any time: Main admin → Setup.",
+    requiredInfo: "Only the steps for your address are required. You can skip everything else and come back any time: Main admin → Setup.",
     serverOk: "pinn. is running and can save the settings ✓",
     alreadyDone: "Setup has already been completed. You can check and change everything – apply it at the end with “Save & start”.",
     pleaseChoose: "Please choose an option (or “Skip”).",
@@ -258,6 +266,14 @@
       "a Google, GitHub or Reddit account for the free DuckDNS service",
       "optional: a Google account for Android calendars and the AI",
     ],
+
+    t_address: "How do you want to open pinn.?",
+    i_address: "For push notifications, the home screen app and Google, pinn. needs an address with https://.",
+    c_dd: "Free address from DuckDNS", c_dd_d: "Recommended if you don't have an address of your own yet. The next steps guide you through it.",
+    c_own: "I already have my own address", c_own_d: "With your own domain and HTTPS, for example through Caddy, Nginx Proxy Manager, Traefik or Cloudflare. You don't need DuckDNS then.",
+    h_own: "Exactly as you open pinn. in the browser, with https:// and the port if needed.",
+    ownError: "{0} doesn't answer on this device. Check that your proxy forwards to http://<NAS-IP>:8090 and that the certificate is valid.",
+    c_own_remote: "Not needed, my address also works on the go",
 
     t_network: "Home network: NAS address",
     i_network: "pinn. needs to know the address of your NAS on your home network. So that this address never changes, the router reserves it permanently.",
@@ -430,7 +446,7 @@
     checkingHttps: "Checking HTTPS …", checkingAll: "Checking everything …",
     certificateTakes: "The security certificate is fetched the first time – this can take 1–2 minutes …",
     httpsOk: "{0} is reachable ✓",
-    httpsError: "{0} isn't responding yet. Common causes: DNS rebind protection in the router (step 5), this device isn't on the home network, or the certificate needs a little longer. Test later with “Check again”.",
+    httpsError: "{0} isn't responding yet. Common causes: DNS rebind protection in the router (step 6), this device isn't on the home network, or the certificate needs a little longer. Test later with “Check again”.",
     httpsOff: "No HTTPS address set up (DuckDNS step).",
     t_finished: "Done! 🎉",
     finishedText: "pinn. is set up. From now on open pinn. via this address and save it on all phones (see “Apps & devices”). Next, create your first family in the family management.",
@@ -450,7 +466,7 @@
     serverMissing: "setupwizard.pb.js et pinn-setupwizard.js (pb_hooks) manquent encore sur le serveur.",
     detected: "Détecté dans la barre d'adresse : {0}", yourAddress: "Votre adresse pinn. :", ph_sub: "p. ex. famille-martin",
     L_PORT: "Port HTTPS", h_port: "À modifier uniquement si vous avez changé le port 8443 dans le docker-compose.yaml.",
-    requiredInfo: "Seules les étapes « Réseau domestique » et « DuckDNS » sont obligatoires. Tout le reste peut être passé et repris à tout moment : Administrateur principal → Configuration.",
+    requiredInfo: "Seules les étapes concernant votre adresse sont obligatoires. Tout le reste peut être passé et repris à tout moment : Administrateur principal → Configuration.",
     serverOk: "pinn. fonctionne et peut enregistrer les réglages ✓",
     alreadyDone: "La configuration est déjà terminée. Vous pouvez tout vérifier et modifier – puis valider à la fin avec « Enregistrer et démarrer ».",
     pleaseChoose: "Veuillez choisir une option (ou « Passer »).",
@@ -470,6 +486,14 @@
       "un compte Google, GitHub ou Reddit pour le service gratuit DuckDNS",
       "facultatif : un compte Google pour les agendas Android et l'IA",
     ],
+
+    t_address: "Comment voulez-vous ouvrir pinn. ?",
+    i_address: "Pour les notifications push, l'app sur l'écran d'accueil et Google, pinn. a besoin d'une adresse en https://.",
+    c_dd: "Adresse gratuite via DuckDNS", c_dd_d: "Recommandé si vous n'avez pas encore votre propre adresse. Les étapes suivantes vous guident.",
+    c_own: "J'ai déjà ma propre adresse", c_own_d: "Avec votre propre domaine et HTTPS, par exemple via Caddy, Nginx Proxy Manager, Traefik ou Cloudflare. DuckDNS n'est alors pas nécessaire.",
+    h_own: "Exactement comme vous ouvrez pinn. dans le navigateur, avec https:// et le port si nécessaire.",
+    ownError: "{0} ne répond pas sur cet appareil. Vérifiez que votre proxy redirige vers http://<NAS-IP>:8090 et que le certificat est valide.",
+    c_own_remote: "Pas nécessaire, mon adresse fonctionne aussi en déplacement",
 
     t_network: "Réseau domestique : adresse du NAS",
     i_network: "pinn. doit connaître l'adresse de votre NAS sur le réseau domestique. Pour qu'elle ne change jamais, le routeur la réserve de façon fixe.",
@@ -642,7 +666,7 @@
     checkingHttps: "Vérification de HTTPS …", checkingAll: "Vérification de l'ensemble …",
     certificateTakes: "Le certificat de sécurité est obtenu la première fois – cela peut prendre 1 à 2 minutes …",
     httpsOk: "{0} est joignable ✓",
-    httpsError: "{0} ne répond pas encore. Causes fréquentes : protection DNS rebind du routeur (étape 5), cet appareil n'est pas sur le réseau domestique, ou le certificat a besoin d'un peu plus de temps. Testez plus tard avec « Vérifier à nouveau ».",
+    httpsError: "{0} ne répond pas encore. Causes fréquentes : protection DNS rebind du routeur (étape 6), cet appareil n'est pas sur le réseau domestique, ou le certificat a besoin d'un peu plus de temps. Testez plus tard avec « Vérifier à nouveau ».",
     httpsOff: "Aucune adresse HTTPS configurée (étape DuckDNS).",
     t_finished: "C'est fait ! 🎉",
     finishedText: "pinn. est configuré. Ouvrez désormais pinn. via cette adresse et enregistrez-la sur tous les téléphones (voir « Apps et appareils »). Ensuite, créez votre première famille dans la gestion des familles.",
@@ -662,7 +686,7 @@
     serverMissing: "Todavía faltan setupwizard.pb.js y pinn-setupwizard.js (pb_hooks) en el servidor.",
     detected: "Detectado en la barra de direcciones: {0}", yourAddress: "Tu dirección de pinn.:", ph_sub: "p. ej. familia-garcia",
     L_PORT: "Puerto HTTPS", h_port: "Cámbialo solo si has cambiado el puerto 8443 en el docker-compose.yaml.",
-    requiredInfo: "Solo «Red de casa» y «DuckDNS» son obligatorios. Todo lo demás puedes omitirlo y completarlo cuando quieras: Administrador principal → Configuración.",
+    requiredInfo: "Solo son obligatorios los pasos de tu dirección. Todo lo demás puedes omitirlo y completarlo cuando quieras: Administrador principal → Configuración.",
     serverOk: "pinn. funciona y puede guardar los ajustes ✓",
     alreadyDone: "La configuración ya se completó. Puedes revisarlo y cambiarlo todo – y aplicarlo al final con «Guardar e iniciar».",
     pleaseChoose: "Elige una opción (u «Omitir»).",
@@ -682,6 +706,14 @@
       "una cuenta de Google, GitHub o Reddit para el servicio gratuito DuckDNS",
       "opcional: una cuenta de Google para calendarios de Android y la IA",
     ],
+
+    t_address: "¿Cómo quieres abrir pinn.?",
+    i_address: "Para las notificaciones push, la app en la pantalla de inicio y Google, pinn. necesita una dirección con https://.",
+    c_dd: "Dirección gratuita con DuckDNS", c_dd_d: "Recomendado si aún no tienes una dirección propia. Los siguientes pasos te guían.",
+    c_own: "Ya tengo mi propia dirección", c_own_d: "Con tu propio dominio y HTTPS, por ejemplo mediante Caddy, Nginx Proxy Manager, Traefik o Cloudflare. Entonces no necesitas DuckDNS.",
+    h_own: "Exactamente como abres pinn. en el navegador, con https:// y el puerto si hace falta.",
+    ownError: "{0} no responde en este dispositivo. Comprueba que tu proxy redirige a http://<NAS-IP>:8090 y que el certificado es válido.",
+    c_own_remote: "No hace falta, mi dirección también funciona fuera de casa",
 
     t_network: "Red de casa: dirección del NAS",
     i_network: "pinn. necesita saber en qué dirección de tu red está el NAS. Para que nunca cambie, el router la reserva de forma fija.",
@@ -854,7 +886,7 @@
     checkingHttps: "Comprobando HTTPS …", checkingAll: "Comprobando todo …",
     certificateTakes: "El certificado de seguridad se obtiene la primera vez – puede tardar 1–2 minutos …",
     httpsOk: "{0} está accesible ✓",
-    httpsError: "{0} todavía no responde. Causas habituales: protección DNS rebind del router (paso 5), este dispositivo no está en la red de casa o el certificado necesita algo más de tiempo. Prueba más tarde con «Comprobar de nuevo».",
+    httpsError: "{0} todavía no responde. Causas habituales: protección DNS rebind del router (paso 6), este dispositivo no está en la red de casa o el certificado necesita algo más de tiempo. Prueba más tarde con «Comprobar de nuevo».",
     httpsOff: "No hay dirección HTTPS configurada (paso DuckDNS).",
     t_finished: "¡Listo! 🎉",
     finishedText: "pinn. está configurado. A partir de ahora abre pinn. con esta dirección y guárdala en todos los móviles (ver «Apps y dispositivos»). Después, crea tu primera familia en la gestión de familias.",
@@ -896,7 +928,7 @@
     ph_sub: "ad es. famiglia-rossi",
     L_PORT: "Porta HTTPS",
     h_port: "Cambiala solo se hai modificato la porta 8443 in docker-compose.yaml.",
-    requiredInfo: "Sono obbligatori solo «Rete domestica» e «DuckDNS». Tutto il resto puoi saltarlo e recuperarlo in qualsiasi momento: Amministratore principale → Configurazione.",
+    requiredInfo: "Sono obbligatori solo i passi per il tuo indirizzo. Tutto il resto puoi saltarlo e recuperarlo in qualsiasi momento: Amministratore principale → Configurazione.",
     serverOk: "pinn. è in esecuzione e può salvare le impostazioni ✓",
     alreadyDone: "La configurazione è già stata completata. Puoi controllare e modificare tutto: alla fine applica con «Salva e avvia».",
     pleaseChoose: "Scegli un’opzione (oppure «Salta»).",
@@ -919,6 +951,14 @@
       "un account Google, GitHub o Reddit per il servizio gratuito DuckDNS",
       "facoltativo: un account Google per i calendari Android e l’IA",
     ],
+    t_address: "Come vuoi aprire pinn.?",
+    i_address: "Per le notifiche push, l’app nella schermata Home e Google, pinn. ha bisogno di un indirizzo con https://.",
+    c_dd: "Indirizzo gratuito con DuckDNS", c_dd_d: "Consigliato se non hai ancora un indirizzo tuo. I prossimi passi ti guidano.",
+    c_own: "Ho già un mio indirizzo", c_own_d: "Con il tuo dominio e HTTPS, per esempio tramite Caddy, Nginx Proxy Manager, Traefik o Cloudflare. In questo caso DuckDNS non serve.",
+    h_own: "Esattamente come apri pinn. nel browser, con https:// e la porta se necessaria.",
+    ownError: "{0} non risponde su questo dispositivo. Controlla che il tuo proxy inoltri a http://<NAS-IP>:8090 e che il certificato sia valido.",
+    c_own_remote: "Non serve, il mio indirizzo funziona anche fuori casa",
+
     t_network: "Rete domestica: indirizzo del NAS",
     i_network: "pinn. deve sapere a quale indirizzo si trova il tuo NAS nella rete di casa. Perché questo indirizzo non cambi mai, il router lo riserva in modo permanente.",
     L_NAS_IP: "Indirizzo IP del NAS",
@@ -1102,7 +1142,7 @@
     checkingAll: "Verifica di tutto in corso …",
     certificateTakes: "Il certificato di sicurezza viene richiesto la prima volta: può volerci 1–2 minuti …",
     httpsOk: "{0} è raggiungibile ✓",
-    httpsError: "{0} non risponde ancora. Cause frequenti: la protezione DNS rebind nel router (passo 5), questo dispositivo non è nella rete di casa oppure il certificato impiega ancora un po’. Riprova più tardi con «Verifica di nuovo».",
+    httpsError: "{0} non risponde ancora. Cause frequenti: la protezione DNS rebind nel router (passo 6), questo dispositivo non è nella rete di casa oppure il certificato impiega ancora un po’. Riprova più tardi con «Verifica di nuovo».",
     httpsOff: "Nessun indirizzo HTTPS configurato (passo DuckDNS).",
     t_finished: "Fatto! 🎉",
     finishedText: "pinn. è configurato. D’ora in poi apri pinn. da questo indirizzo e salvalo su tutti i telefoni (vedi «App e dispositivi»). Poi crea la tua prima famiglia nella gestione famiglie.",
@@ -1145,7 +1185,7 @@
     ph_sub: "ex.: familia-silva",
     L_PORT: "Porta HTTPS",
     h_port: "Só altere se você mudou a porta 8443 no docker-compose.yaml.",
-    requiredInfo: "Só “Rede doméstica” e “DuckDNS” são obrigatórios. Você pode pular o resto e voltar quando quiser: Administrador principal → Configuração.",
+    requiredInfo: "Só os passos do seu endereço são obrigatórios. Você pode pular o resto e voltar quando quiser: Administrador principal → Configuração.",
     serverOk: "O pinn. está em execução e consegue salvar as configurações ✓",
     alreadyDone: "A configuração já foi concluída. Você pode conferir e alterar tudo – no fim, aplique com “Salvar e iniciar”.",
     pleaseChoose: "Escolha uma opção (ou “Pular”).",
@@ -1168,6 +1208,14 @@
       "uma conta do Google, GitHub ou Reddit para o serviço gratuito DuckDNS",
       "opcional: uma conta do Google para os calendários do Android e a IA",
     ],
+    t_address: "Como você quer abrir o pinn.?",
+    i_address: "Para notificações push, o app na tela de início e o Google, o pinn. precisa de um endereço com https://.",
+    c_dd: "Endereço gratuito com DuckDNS", c_dd_d: "Recomendado se você ainda não tem um endereço próprio. Os próximos passos orientam você.",
+    c_own: "Já tenho meu próprio endereço", c_own_d: "Com seu próprio domínio e HTTPS, por exemplo com Caddy, Nginx Proxy Manager, Traefik ou Cloudflare. Nesse caso você não precisa do DuckDNS.",
+    h_own: "Exatamente como você abre o pinn. no navegador, com https:// e a porta, se necessário.",
+    ownError: "{0} não responde neste dispositivo. Verifique se o seu proxy encaminha para http://<NAS-IP>:8090 e se o certificado é válido.",
+    c_own_remote: "Não preciso, meu endereço também funciona fora de casa",
+
     t_network: "Rede doméstica: endereço do NAS",
     i_network: "O pinn. precisa saber em qual endereço o seu NAS está na rede de casa. Para que esse endereço nunca mude, o roteador o reserva de forma permanente.",
     L_NAS_IP: "Endereço IP do NAS",
@@ -1351,7 +1399,7 @@
     checkingAll: "Verificando tudo …",
     certificateTakes: "O certificado de segurança é obtido na primeira vez – isso pode levar 1–2 minutos …",
     httpsOk: "{0} está acessível ✓",
-    httpsError: "{0} ainda não responde. Causas comuns: a proteção contra DNS rebind no roteador (passo 5), este aparelho não está na rede de casa ou o certificado precisa de mais um tempinho. Teste depois com “Verificar de novo”.",
+    httpsError: "{0} ainda não responde. Causas comuns: a proteção contra DNS rebind no roteador (passo 6), este aparelho não está na rede de casa ou o certificado precisa de mais um tempinho. Teste depois com “Verificar de novo”.",
     httpsOff: "Nenhum endereço HTTPS configurado (etapa DuckDNS).",
     t_finished: "Pronto! 🎉",
     finishedText: "O pinn. está configurado. A partir de agora, abra o pinn. por este endereço e salve-o em todos os celulares (veja “Apps e aparelhos”). Em seguida, crie a sua primeira família no gerenciamento de famílias.",
@@ -1394,7 +1442,7 @@
     ph_sub: "例如 wang-family",
     L_PORT: "HTTPS 端口",
     h_port: "只有在你修改了 docker-compose.yaml 中的 8443 端口时才需要更改。",
-    requiredInfo: "只有“家庭网络”和“DuckDNS”是必填的。其他都可以跳过，之后随时补上：主管理员 → 设置向导。",
+    requiredInfo: "只有与你的地址相关的步骤是必填的。其他都可以跳过，之后随时补上：主管理员 → 设置向导。",
     serverOk: "pinn. 正在运行，可以保存设置 ✓",
     alreadyDone: "设置已经完成。你可以检查和更改一切——最后用“保存并启动”来应用。",
     pleaseChoose: "请选择一个选项（或点“跳过”）。",
@@ -1417,6 +1465,14 @@
       "一个 Google、GitHub 或 Reddit 账号，用于免费的 DuckDNS 服务",
       "可选：一个 Google 账号，用于 Android 日历和 AI",
     ],
+    t_address: "你想如何打开 pinn.？",
+    i_address: "推送通知、主屏幕应用和 Google 都需要 pinn. 有一个 https:// 地址。",
+    c_dd: "通过 DuckDNS 获取免费地址", c_dd_d: "如果你还没有自己的地址，推荐选这个。接下来的步骤会一步步带你完成。",
+    c_own: "我已经有自己的地址", c_own_d: "使用你自己的域名和 HTTPS，例如通过 Caddy、Nginx Proxy Manager、Traefik 或 Cloudflare。这样就不需要 DuckDNS。",
+    h_own: "与你在浏览器中打开 pinn. 的地址完全一致，包含 https://，必要时加上端口。",
+    ownError: "{0} 在此设备上没有响应。请检查代理是否转发到 http://<NAS-IP>:8090，以及证书是否有效。",
+    c_own_remote: "不需要，我的地址在外面也能用",
+
     t_network: "家庭网络：NAS 的地址",
     i_network: "pinn. 需要知道你的 NAS 在家庭网络中的地址。为了让这个地址永远不变，路由器会把它固定下来。",
     L_NAS_IP: "NAS 的 IP 地址",
@@ -1600,7 +1656,7 @@
     checkingAll: "正在检查全部 …",
     certificateTakes: "安全证书首次需要获取——这可能需要 1–2 分钟 …",
     httpsOk: "可以访问 {0} ✓",
-    httpsError: "{0} 暂时还没有响应。常见原因：路由器中的 DNS 重绑定保护（第 5 步）、此设备不在家庭网络中，或证书还需要一点时间。稍后用“再次检查”再试。",
+    httpsError: "{0} 暂时还没有响应。常见原因：路由器中的 DNS 重绑定保护（第 6 步）、此设备不在家庭网络中，或证书还需要一点时间。稍后用“再次检查”再试。",
     httpsOff: "没有设置 HTTPS 地址（DuckDNS 步骤）。",
     t_finished: "完成！🎉",
     finishedText: "pinn. 已设置完成。从现在起，请通过这个地址打开 pinn.，并把它保存到所有手机上（见“应用与设备”）。接下来，在家庭管理中创建你的第一个家庭。",
@@ -1621,7 +1677,7 @@
     serverMissing: "サーバーに setupwizard.pb.js と pinn-setupwizard.js（pb_hooks）がまだありません。",
     detected: "アドレスバーから検出：{0}", yourAddress: "あなたの pinn. のアドレス：", ph_sub: "例：yamada-family",
     L_PORT: "HTTPS ポート", h_port: "docker-compose.yaml でポート 8443 を変更した場合のみ変更してください。",
-    requiredInfo: "必須なのは「ホームネットワーク」と「DuckDNS」だけです。それ以外はスキップして、いつでも戻ってこられます：メイン管理者 → 初期設定。",
+    requiredInfo: "必須なのはアドレスに関するステップだけです。それ以外はスキップして、いつでも戻ってこられます：メイン管理者 → 初期設定。",
     serverOk: "pinn. は動作中で、設定を保存できます ✓",
     alreadyDone: "初期設定はすでに完了しています。すべて確認・変更でき、最後に「保存して開始」で反映します。",
     pleaseChoose: "いずれかを選んでください（または「スキップ」）。",
@@ -1641,6 +1697,14 @@
       "無料サービス DuckDNS 用の Google、GitHub または Reddit のアカウント",
       "任意：Android のカレンダーと AI 用の Google アカウント",
     ],
+
+    t_address: "pinn. をどのアドレスで開きますか？",
+    i_address: "プッシュ通知、ホーム画面のアプリ、Google を使うには、https:// で始まるアドレスが必要です。",
+    c_dd: "DuckDNS の無料アドレス", c_dd_d: "自分のアドレスをまだ持っていない場合におすすめです。次のステップで順番に案内します。",
+    c_own: "自分のアドレスをすでに持っている", c_own_d: "自分のドメインと HTTPS を使います（例：Caddy、Nginx Proxy Manager、Traefik、Cloudflare）。この場合 DuckDNS は不要です。",
+    h_own: "ブラウザで pinn. を開くときのアドレスをそのまま入力してください。https:// と、必要ならポートも付けます。",
+    ownError: "{0} がこの端末で応答しません。プロキシが http://<NAS-IP>:8090 に転送しているか、証明書が有効か確認してください。",
+    c_own_remote: "不要（自分のアドレスは外出先でも使える）",
 
     t_network: "ホームネットワーク：NAS のアドレス",
     i_network: "pinn. は自宅のネットワーク内での NAS のアドレスを知る必要があります。このアドレスが変わらないよう、ルーターで固定で割り当てます。",
@@ -1813,7 +1877,7 @@
     checkingHttps: "HTTPS を確認中 …", checkingAll: "すべて確認中 …",
     certificateTakes: "初回はセキュリティ証明書を取得します。1～2分かかることがあります …",
     httpsOk: "{0} に接続できます ✓",
-    httpsError: "{0} がまだ応答しません。よくある原因：ルーターの DNS リバインディング保護（ステップ5）、この端末が自宅のネットワークにない、または証明書の取得にもう少し時間がかかっている。あとで「もう一度確認」で試してください。",
+    httpsError: "{0} がまだ応答しません。よくある原因：ルーターの DNS リバインディング保護（ステップ6）、この端末が自宅のネットワークにない、または証明書の取得にもう少し時間がかかっている。あとで「もう一度確認」で試してください。",
     httpsOff: "HTTPS アドレスが設定されていません（DuckDNS のステップ）。",
     t_finished: "完了！🎉",
     finishedText: "pinn. の設定が完了しました。これからはこのアドレスで pinn. を開き、すべてのスマートフォンに保存してください（「アプリと端末」を参照）。次に、家族の管理で最初の家族を作成しましょう。",
@@ -1833,7 +1897,7 @@
     serverMissing: "서버에 setupwizard.pb.js와 pinn-setupwizard.js(pb_hooks)가 아직 없어요.",
     detected: "주소 표시줄에서 감지됨: {0}", yourAddress: "내 pinn. 주소:", ph_sub: "예: kim-family",
     L_PORT: "HTTPS 포트", h_port: "docker-compose.yaml에서 포트 8443을 바꾼 경우에만 변경하세요.",
-    requiredInfo: "필수는 “홈 네트워크”와 “DuckDNS”뿐이에요. 나머지는 건너뛰고 언제든 다시 올 수 있어요: 메인 관리자 → 초기 설정.",
+    requiredInfo: "필수는 주소 관련 단계뿐이에요. 나머지는 건너뛰고 언제든 다시 올 수 있어요: 메인 관리자 → 초기 설정.",
     serverOk: "pinn.이 실행 중이며 설정을 저장할 수 있어요 ✓",
     alreadyDone: "초기 설정이 이미 완료됐어요. 모든 항목을 확인하고 바꿀 수 있으며, 마지막에 “저장하고 시작”으로 적용해요.",
     pleaseChoose: "옵션을 하나 선택해 주세요(또는 “건너뛰기”).",
@@ -1853,6 +1917,14 @@
       "무료 서비스 DuckDNS용 Google, GitHub 또는 Reddit 계정",
       "선택: Android 캘린더와 AI용 Google 계정",
     ],
+
+    t_address: "pinn.을 어떤 주소로 열까요?",
+    i_address: "푸시 알림, 홈 화면 앱, Google을 쓰려면 https://로 시작하는 주소가 필요해요.",
+    c_dd: "DuckDNS 무료 주소", c_dd_d: "아직 내 주소가 없다면 추천해요. 다음 단계에서 차근차근 안내해요.",
+    c_own: "이미 내 주소가 있어요", c_own_d: "내 도메인과 HTTPS를 사용해요. 예: Caddy, Nginx Proxy Manager, Traefik, Cloudflare. 이 경우 DuckDNS는 필요 없어요.",
+    h_own: "브라우저에서 pinn.을 여는 주소 그대로 입력하세요. https://와 필요하면 포트까지 포함해요.",
+    ownError: "{0}이(가) 이 기기에서 응답하지 않아요. 프록시가 http://<NAS-IP>:8090으로 전달하는지, 인증서가 유효한지 확인하세요.",
+    c_own_remote: "필요 없어요. 내 주소는 밖에서도 돼요",
 
     t_network: "홈 네트워크: NAS 주소",
     i_network: "pinn.은 집 네트워크에서 NAS의 주소를 알아야 해요. 이 주소가 바뀌지 않도록 공유기에서 고정으로 예약해요.",
@@ -2025,7 +2097,7 @@
     checkingHttps: "HTTPS 확인 중 …", checkingAll: "모두 확인 중 …",
     certificateTakes: "처음에는 보안 인증서를 받아 와요 – 1~2분 걸릴 수 있어요 …",
     httpsOk: "{0}에 연결돼요 ✓",
-    httpsError: "{0}이(가) 아직 응답하지 않아요. 흔한 원인: 공유기의 DNS 리바인딩 보호(5단계), 이 기기가 집 네트워크에 없음, 또는 인증서에 시간이 조금 더 걸림. 나중에 “다시 확인”으로 시도하세요.",
+    httpsError: "{0}이(가) 아직 응답하지 않아요. 흔한 원인: 공유기의 DNS 리바인딩 보호(6단계), 이 기기가 집 네트워크에 없음, 또는 인증서에 시간이 조금 더 걸림. 나중에 “다시 확인”으로 시도하세요.",
     httpsOff: "HTTPS 주소가 설정되지 않았어요(DuckDNS 단계).",
     t_finished: "완료! 🎉",
     finishedText: "pinn. 설정이 끝났어요. 이제부터 이 주소로 pinn.을 열고 모든 휴대폰에 저장하세요(“앱과 기기” 참고). 다음으로 가족 관리에서 첫 가족을 만드세요.",
@@ -2045,7 +2117,7 @@
     serverMissing: "На сервере ещё нет setupwizard.pb.js и pinn-setupwizard.js (pb_hooks).",
     detected: "Определено по адресной строке: {0}", yourAddress: "Ваш адрес pinn.:", ph_sub: "например, semya-ivanovy",
     L_PORT: "Порт HTTPS", h_port: "Меняйте, только если вы изменили порт 8443 в docker-compose.yaml.",
-    requiredInfo: "Обязательны только «Домашняя сеть» и «DuckDNS». Всё остальное можно пропустить и сделать в любое время позже: Главный администратор → Настройка.",
+    requiredInfo: "Обязательны только шаги, связанные с вашим адресом. Всё остальное можно пропустить и сделать в любое время позже: Главный администратор → Настройка.",
     serverOk: "pinn. работает и может сохранять настройки ✓",
     alreadyDone: "Настройка уже завершена. Вы можете всё проверить и изменить – в конце примените через «Сохранить и запустить».",
     pleaseChoose: "Пожалуйста, выберите вариант (или «Пропустить»).",
@@ -2065,6 +2137,14 @@
       "аккаунт Google, GitHub или Reddit для бесплатного сервиса DuckDNS",
       "необязательно: аккаунт Google для календарей Android и ИИ",
     ],
+
+    t_address: "Как вы хотите открывать pinn.?",
+    i_address: "Для push-уведомлений, приложения на главном экране и Google нужен адрес с https://.",
+    c_dd: "Бесплатный адрес через DuckDNS", c_dd_d: "Рекомендуется, если своего адреса ещё нет. Следующие шаги всё объяснят.",
+    c_own: "У меня уже есть свой адрес", c_own_d: "Со своим доменом и HTTPS, например через Caddy, Nginx Proxy Manager, Traefik или Cloudflare. Тогда DuckDNS не нужен.",
+    h_own: "Точно так, как вы открываете pinn. в браузере: с https:// и портом, если он нужен.",
+    ownError: "{0} не отвечает на этом устройстве. Проверьте, что прокси перенаправляет на http://<NAS-IP>:8090 и что сертификат действителен.",
+    c_own_remote: "Не нужно, мой адрес работает и вне дома",
 
     t_network: "Домашняя сеть: адрес NAS",
     i_network: "pinn. должен знать адрес вашего NAS в домашней сети. Чтобы этот адрес никогда не менялся, роутер закрепляет его навсегда.",
@@ -2237,7 +2317,7 @@
     checkingHttps: "Проверка HTTPS …", checkingAll: "Проверка всего …",
     certificateTakes: "Сертификат безопасности запрашивается в первый раз – это может занять 1–2 минуты …",
     httpsOk: "{0} доступен ✓",
-    httpsError: "{0} пока не отвечает. Частые причины: защита от DNS rebind в роутере (шаг 5), это устройство не в домашней сети, или сертификату нужно чуть больше времени. Проверьте позже через «Проверить снова».",
+    httpsError: "{0} пока не отвечает. Частые причины: защита от DNS rebind в роутере (шаг 6), это устройство не в домашней сети, или сертификату нужно чуть больше времени. Проверьте позже через «Проверить снова».",
     httpsOff: "HTTPS-адрес не настроен (шаг DuckDNS).",
     t_finished: "Готово! 🎉",
     finishedText: "pinn. настроен. Теперь открывайте pinn. по этому адресу и сохраните его на всех телефонах (см. «Приложения и устройства»). Затем создайте первую семью в управлении семьями.",
@@ -2259,7 +2339,7 @@
     serverMissing: "Op de server ontbreken nog setupwizard.pb.js en pinn-setupwizard.js (pb_hooks).",
     detected: "Herkend uit de adresbalk: {0}", yourAddress: "Jouw pinn.-adres:", ph_sub: "bijv. familie-jansen",
     L_PORT: "HTTPS-poort", h_port: "Wijzig dit alleen als je poort 8443 in de docker-compose.yaml hebt aangepast.",
-    requiredInfo: "Alleen “Thuisnetwerk” en “DuckDNS” zijn verplicht. Al het andere kun je overslaan en altijd later doen: hoofdbeheerder → Installatie.",
+    requiredInfo: "Alleen de stappen voor je adres zijn verplicht. Al het andere kun je overslaan en altijd later doen: hoofdbeheerder → Installatie.",
     serverOk: "pinn. draait en kan de instellingen opslaan ✓",
     alreadyDone: "De installatie is al afgerond. Je kunt alles controleren en wijzigen – bevestig het aan het eind met “Opslaan & starten”.",
     pleaseChoose: "Kies een mogelijkheid (of “Overslaan”).",
@@ -2279,6 +2359,14 @@
       "een Google-, GitHub- of Reddit-account voor de gratis dienst DuckDNS",
       "optioneel: een Google-account voor Android-agenda’s en de AI",
     ],
+
+    t_address: "Hoe wil je pinn. openen?",
+    i_address: "Voor pushmeldingen, de app op het beginscherm en Google heeft pinn. een adres met https:// nodig.",
+    c_dd: "Gratis adres via DuckDNS", c_dd_d: "Aanbevolen als je nog geen eigen adres hebt. De volgende stappen helpen je op weg.",
+    c_own: "Ik heb al een eigen adres", c_own_d: "Met je eigen domein en HTTPS, bijvoorbeeld via Caddy, Nginx Proxy Manager, Traefik of Cloudflare. DuckDNS heb je dan niet nodig.",
+    h_own: "Precies zoals je pinn. in de browser opent, met https:// en de poort als dat nodig is.",
+    ownError: "{0} reageert niet op dit apparaat. Controleer of je proxy doorstuurt naar http://<NAS-IP>:8090 en of het certificaat geldig is.",
+    c_own_remote: "Niet nodig, mijn adres werkt ook onderweg",
 
     t_network: "Thuisnetwerk: adres van de NAS",
     i_network: "pinn. moet het adres van je NAS op je thuisnetwerk kennen. Zodat dit adres nooit verandert, reserveert de router het blijvend.",
@@ -2451,7 +2539,7 @@
     checkingHttps: "HTTPS controleren …", checkingAll: "Alles controleren …",
     certificateTakes: "Het beveiligingscertificaat wordt de eerste keer opgehaald – dat kan 1–2 minuten duren …",
     httpsOk: "{0} is bereikbaar ✓",
-    httpsError: "{0} reageert nog niet. Vaak voorkomende oorzaken: DNS-rebind-bescherming in de router (stap 5), dit apparaat zit niet op het thuisnetwerk, of het certificaat heeft nog even nodig. Test later opnieuw met “Opnieuw controleren”.",
+    httpsError: "{0} reageert nog niet. Vaak voorkomende oorzaken: DNS-rebind-bescherming in de router (stap 6), dit apparaat zit niet op het thuisnetwerk, of het certificaat heeft nog even nodig. Test later opnieuw met “Opnieuw controleren”.",
     httpsOff: "Geen HTTPS-adres ingesteld (stap DuckDNS).",
     t_finished: "Gelukt! 🎉",
     finishedText: "pinn. is ingesteld. Open pinn. voortaan via dit adres en bewaar het op alle telefoons (zie “Apps & apparaten”). Maak daarna in het gezinsbeheer je eerste gezin aan.",
@@ -2473,7 +2561,7 @@
     serverMissing: "setupwizard.pb.js ve pinn-setupwizard.js (pb_hooks) sunucuda hâlâ eksik.",
     detected: "Adres çubuğundan algılandı: {0}", yourAddress: "pinn. adresin:", ph_sub: "örn. yilmaz-ailesi",
     L_PORT: "HTTPS bağlantı noktası", h_port: "Bunu yalnızca docker-compose.yaml içindeki 8443 numaralı bağlantı noktasını değiştirdiysen değiştir.",
-    requiredInfo: "Yalnızca “Ev ağı” ve “DuckDNS” zorunludur. Diğer her şeyi atlayıp istediğin zaman geri dönebilirsin: Ana yönetici → Kurulum.",
+    requiredInfo: "Yalnızca adresinle ilgili adımlar zorunludur. Diğer her şeyi atlayıp istediğin zaman geri dönebilirsin: Ana yönetici → Kurulum.",
     serverOk: "pinn. çalışıyor ve ayarları kaydedebiliyor ✓",
     alreadyDone: "Kurulum zaten tamamlandı. Her şeyi kontrol edip değiştirebilirsin – en sonda “Kaydet ve başlat” ile uygula.",
     pleaseChoose: "Lütfen bir seçenek seç (veya “Atla”).",
@@ -2493,6 +2581,14 @@
       "ücretsiz DuckDNS hizmeti için bir Google, GitHub veya Reddit hesabı",
       "isteğe bağlı: Android takvimleri ve yapay zekâ için bir Google hesabı",
     ],
+
+    t_address: "pinn.'i nasıl açmak istiyorsun?",
+    i_address: "Anlık bildirimler, ana ekran uygulaması ve Google için pinn.'in https:// ile başlayan bir adrese ihtiyacı var.",
+    c_dd: "DuckDNS ile ücretsiz adres", c_dd_d: "Henüz kendi adresin yoksa önerilir. Sonraki adımlar sana yol gösterir.",
+    c_own: "Zaten kendi adresim var", c_own_d: "Kendi alan adın ve HTTPS ile, örneğin Caddy, Nginx Proxy Manager, Traefik veya Cloudflare üzerinden. Bu durumda DuckDNS gerekmez.",
+    h_own: "pinn.'i tarayıcıda açtığın adresin aynısı: https:// ve gerekiyorsa port ile.",
+    ownError: "{0} bu cihazda yanıt vermiyor. Proxy'nin http://<NAS-IP>:8090 adresine yönlendirdiğini ve sertifikanın geçerli olduğunu kontrol et.",
+    c_own_remote: "Gerek yok, adresim dışarıda da çalışıyor",
 
     t_network: "Ev ağı: NAS adresi",
     i_network: "pinn.'in ev ağındaki NAS adresini bilmesi gerekir. Bu adres hiç değişmesin diye yönlendirici onu kalıcı olarak ayırır.",
@@ -2665,7 +2761,7 @@
     checkingHttps: "HTTPS kontrol ediliyor …", checkingAll: "Her şey kontrol ediliyor …",
     certificateTakes: "Güvenlik sertifikası ilk seferde alınır – bu 1–2 dakika sürebilir …",
     httpsOk: "Ulaşılabiliyor: {0} ✓",
-    httpsError: "Henüz yanıt vermiyor: {0}. Sık nedenler: yönlendiricideki DNS rebind koruması (5. adım), bu cihazın ev ağında olmaması veya sertifikanın biraz daha zamana ihtiyaç duyması. Daha sonra “Tekrar kontrol et” ile dene.",
+    httpsError: "Henüz yanıt vermiyor: {0}. Sık nedenler: yönlendiricideki DNS rebind koruması (6. adım), bu cihazın ev ağında olmaması veya sertifikanın biraz daha zamana ihtiyaç duyması. Daha sonra “Tekrar kontrol et” ile dene.",
     httpsOff: "HTTPS adresi kurulmadı (DuckDNS adımı).",
     t_finished: "Tamam! 🎉",
     finishedText: "pinn. kuruldu. Bundan sonra pinn.'i bu adresten aç ve tüm telefonlara kaydet (“Uygulamalar ve cihazlar” adımına bak). Ardından aile yönetiminde ilk aileni oluştur.",
@@ -2687,7 +2783,7 @@
     serverMissing: "Na serwerze nadal brakuje plików setupwizard.pb.js i pinn-setupwizard.js (pb_hooks).",
     detected: "Rozpoznano z paska adresu: {0}", yourAddress: "Twój adres pinn.:", ph_sub: "np. rodzina-kowalskich",
     L_PORT: "Port HTTPS", h_port: "Zmieniaj tylko wtedy, gdy port 8443 w pliku docker-compose.yaml jest inny.",
-    requiredInfo: "Obowiązkowe są tylko „Sieć domowa” i „DuckDNS”. Resztę możesz pominąć i wrócić w dowolnej chwili: Główny administrator → Konfiguracja.",
+    requiredInfo: "Obowiązkowe są tylko kroki dotyczące twojego adresu. Resztę możesz pominąć i wrócić w dowolnej chwili: Główny administrator → Konfiguracja.",
     serverOk: "pinn. działa i może zapisywać ustawienia ✓",
     alreadyDone: "Konfiguracja jest już zakończona. Możesz wszystko sprawdzić i zmienić – na końcu zastosuj zmiany przyciskiem „Zapisz i uruchom”.",
     pleaseChoose: "Wybierz opcję (albo „Pomiń”).",
@@ -2707,6 +2803,14 @@
       "konto Google, GitHub lub Reddit do bezpłatnej usługi DuckDNS",
       "opcjonalnie: konto Google do kalendarzy Androida i sztucznej inteligencji",
     ],
+
+    t_address: "Jak chcesz otwierać pinn.?",
+    i_address: "Do powiadomień push, aplikacji na ekranie głównym i Google pinn. potrzebuje adresu z https://.",
+    c_dd: "Bezpłatny adres z DuckDNS", c_dd_d: "Zalecane, jeśli nie masz jeszcze własnego adresu. Kolejne kroki poprowadzą cię dalej.",
+    c_own: "Mam już własny adres", c_own_d: "Z własną domeną i HTTPS, na przykład przez Caddy, Nginx Proxy Manager, Traefik lub Cloudflare. DuckDNS nie jest wtedy potrzebny.",
+    h_own: "Dokładnie tak, jak otwierasz pinn. w przeglądarce, z https:// i portem, jeśli jest potrzebny.",
+    ownError: "{0} nie odpowiada na tym urządzeniu. Sprawdź, czy proxy przekierowuje na http://<NAS-IP>:8090 i czy certyfikat jest ważny.",
+    c_own_remote: "Niepotrzebne, mój adres działa też poza domem",
 
     t_network: "Sieć domowa: adres NAS-a",
     i_network: "pinn. musi znać adres NAS-a w sieci domowej. Router rezerwuje go na stałe, żeby nigdy się nie zmieniał.",
@@ -2879,7 +2983,7 @@
     checkingHttps: "Sprawdzanie HTTPS …", checkingAll: "Sprawdzanie wszystkiego …",
     certificateTakes: "Certyfikat bezpieczeństwa jest pobierany za pierwszym razem – może to potrwać 1–2 minuty …",
     httpsOk: "Osiągalny: {0} ✓",
-    httpsError: "Jeszcze nie odpowiada: {0}. Częste przyczyny: ochrona przed DNS rebind w routerze (krok 5), urządzenie poza siecią domową albo certyfikat potrzebuje jeszcze chwili. Spróbuj później przez „Sprawdź ponownie”.",
+    httpsError: "Jeszcze nie odpowiada: {0}. Częste przyczyny: ochrona przed DNS rebind w routerze (krok 6), urządzenie poza siecią domową albo certyfikat potrzebuje jeszcze chwili. Spróbuj później przez „Sprawdź ponownie”.",
     httpsOff: "Adres HTTPS nie został skonfigurowany (krok DuckDNS).",
     t_finished: "Gotowe! 🎉",
     finishedText: "pinn. jest skonfigurowany. Od teraz otwieraj pinn. pod tym adresem i zapisz go na wszystkich telefonach (zobacz krok „Aplikacje i urządzenia”). Następnie utwórz w zarządzaniu rodzinami swoją pierwszą rodzinę.",
@@ -2899,7 +3003,7 @@
     serverMissing: "Na serveru stále chybí setupwizard.pb.js a pinn-setupwizard.js (pb_hooks).",
     detected: "Rozpoznáno z adresního řádku: {0}", yourAddress: "Tvá adresa pinn.:", ph_sub: "např. rodina-novakova",
     L_PORT: "Port HTTPS", h_port: "Měň jen tehdy, pokud jsi v docker-compose.yaml změnil(a) port 8443.",
-    requiredInfo: "Povinné jsou jen „Domácí síť“ a „DuckDNS“. Vše ostatní můžeš přeskočit a kdykoli se vrátit: Hlavní správce → Nastavení.",
+    requiredInfo: "Povinné jsou jen kroky k tvé adrese. Vše ostatní můžeš přeskočit a kdykoli se vrátit: Hlavní správce → Nastavení.",
     serverOk: "pinn. běží a může ukládat nastavení ✓",
     alreadyDone: "Nastavení už bylo dokončeno. Můžeš vše zkontrolovat a změnit – na konci to použij tlačítkem „Uložit a spustit“.",
     pleaseChoose: "Vyber prosím možnost (nebo „Přeskočit“).",
@@ -2919,6 +3023,14 @@
       "účet Google, GitHub nebo Reddit pro bezplatnou službu DuckDNS",
       "volitelně: účet Google pro kalendáře Android a AI",
     ],
+
+    t_address: "Jak chceš pinn. otevírat?",
+    i_address: "Pro push oznámení, aplikaci na ploše a Google potřebuje pinn. adresu s https://.",
+    c_dd: "Bezplatná adresa přes DuckDNS", c_dd_d: "Doporučeno, pokud ještě nemáš vlastní adresu. Další kroky tě provedou.",
+    c_own: "Už mám vlastní adresu", c_own_d: "S vlastní doménou a HTTPS, například přes Caddy, Nginx Proxy Manager, Traefik nebo Cloudflare. DuckDNS pak nepotřebuješ.",
+    h_own: "Přesně tak, jak pinn. otevíráš v prohlížeči, s https:// a případně portem.",
+    ownError: "{0} na tomto zařízení neodpovídá. Zkontroluj, zda proxy přesměrovává na http://<NAS-IP>:8090 a zda je certifikát platný.",
+    c_own_remote: "Není potřeba, moje adresa funguje i mimo domov",
 
     t_network: "Domácí síť: adresa NAS",
     i_network: "pinn. potřebuje znát adresu tvého NAS v domácí síti. Aby se tato adresa nikdy nezměnila, router ji trvale rezervuje.",
@@ -3091,7 +3203,7 @@
     checkingHttps: "Ověřuje se HTTPS …", checkingAll: "Ověřuje se vše …",
     certificateTakes: "Bezpečnostní certifikát se poprvé stahuje – může to trvat 1–2 minuty …",
     httpsOk: "{0} je dosažitelné ✓",
-    httpsError: "{0} zatím neodpovídá. Časté příčiny: ochrana DNS rebind v routeru (krok 5), toto zařízení není v domácí síti, nebo certifikát potřebuje trochu víc času. Vyzkoušej později přes „Ověřit znovu“.",
+    httpsError: "{0} zatím neodpovídá. Časté příčiny: ochrana DNS rebind v routeru (krok 6), toto zařízení není v domácí síti, nebo certifikát potřebuje trochu víc času. Vyzkoušej později přes „Ověřit znovu“.",
     httpsOff: "Není nastavena žádná adresa HTTPS (krok DuckDNS).",
     t_finished: "Hotovo! 🎉",
     finishedText: "pinn. je nastaveno. Od teď otevírej pinn. přes tuto adresu a ulož ji na všechny telefony (viz „Aplikace a zařízení“). Dále ve správě rodiny vytvoř svou první rodinu.",
@@ -3113,7 +3225,7 @@
     serverMissing: "setupwizard.pb.js och pinn-setupwizard.js (pb_hooks) saknas fortfarande på servern.",
     detected: "Hittad i adressfältet: {0}", yourAddress: "Din pinn.-adress:", ph_sub: "t.ex. svensson",
     L_PORT: "HTTPS-port", h_port: "Ändra bara om du har ändrat port 8443 i docker-compose.yaml.",
-    requiredInfo: "Bara ”Hemnätverk” och ”DuckDNS” är obligatoriska. Du kan hoppa över allt annat och komma tillbaka när som helst: Huvudadministratör → Inställning.",
+    requiredInfo: "Bara stegen för din adress är obligatoriska. Du kan hoppa över allt annat och komma tillbaka när som helst: Huvudadministratör → Inställning.",
     serverOk: "pinn. körs och kan spara inställningarna ✓",
     alreadyDone: "Inställningen är redan slutförd. Du kan kontrollera och ändra allt – tillämpa det i slutet med ”Spara och starta”.",
     pleaseChoose: "Välj ett alternativ (eller ”Hoppa över”).",
@@ -3133,6 +3245,14 @@
       "ett Google-, GitHub- eller Reddit-konto för den kostnadsfria tjänsten DuckDNS",
       "valfritt: ett Google-konto för Android-kalendrar och AI",
     ],
+
+    t_address: "Hur vill du öppna pinn.?",
+    i_address: "För push-notiser, appen på hemskärmen och Google behöver pinn. en adress med https://.",
+    c_dd: "Gratis adress via DuckDNS", c_dd_d: "Rekommenderas om du inte har en egen adress ännu. Nästa steg visar hur du gör.",
+    c_own: "Jag har redan en egen adress", c_own_d: "Med egen domän och HTTPS, till exempel via Caddy, Nginx Proxy Manager, Traefik eller Cloudflare. Då behöver du inte DuckDNS.",
+    h_own: "Precis som du öppnar pinn. i webbläsaren, med https:// och port om det behövs.",
+    ownError: "{0} svarar inte på den här enheten. Kontrollera att din proxy skickar vidare till http://<NAS-IP>:8090 och att certifikatet är giltigt.",
+    c_own_remote: "Behövs inte, min adress fungerar även på språng",
 
     t_network: "Hemnätverk: NAS-adress",
     i_network: "pinn. behöver känna till adressen till din NAS på hemnätverket. För att den adressen aldrig ska ändras reserverar routern den permanent.",
@@ -3305,7 +3425,7 @@
     checkingHttps: "Kontrollerar HTTPS …", checkingAll: "Kontrollerar allt …",
     certificateTakes: "Säkerhetscertifikatet hämtas första gången – det kan ta 1–2 minuter …",
     httpsOk: "{0} kan nås ✓",
-    httpsError: "{0} svarar inte än. Vanliga orsaker: DNS-rebind-skydd i routern (steg 5), den här enheten är inte på hemnätverket eller certifikatet behöver lite längre tid. Testa senare med ”Kontrollera igen”.",
+    httpsError: "{0} svarar inte än. Vanliga orsaker: DNS-rebind-skydd i routern (steg 6), den här enheten är inte på hemnätverket eller certifikatet behöver lite längre tid. Testa senare med ”Kontrollera igen”.",
     httpsOff: "Ingen HTTPS-adress inställd (steget DuckDNS).",
     t_finished: "Klart! 🎉",
     finishedText: "pinn. är inställt. Från och med nu öppnar du pinn. via den här adressen och sparar den på alla telefoner (se ”Appar och enheter”). Skapa sedan din första familj i familjehanteringen.",
@@ -3327,7 +3447,7 @@
     serverMissing: "setupwizard.pb.js og pinn-setupwizard.js (pb_hooks) mangler stadig på serveren.",
     detected: "Fundet i adresselinjen: {0}", yourAddress: "Din pinn.-adresse:", ph_sub: "fx hansen",
     L_PORT: "HTTPS-port", h_port: "Skift den kun, hvis du har ændret port 8443 i docker-compose.yaml.",
-    requiredInfo: "Kun »Hjemmenetværk« og »DuckDNS« er obligatoriske. Alt andet kan du springe over og vende tilbage til når som helst: Hovedadministrator → Opsætning.",
+    requiredInfo: "Kun trinnene til din adresse er obligatoriske. Alt andet kan du springe over og vende tilbage til når som helst: Hovedadministrator → Opsætning.",
     serverOk: "pinn. kører og kan gemme indstillingerne ✓",
     alreadyDone: "Opsætningen er allerede gennemført. Du kan kontrollere og ændre alt – anvend det til sidst med »Gem og start«.",
     pleaseChoose: "Vælg en mulighed (eller »Spring over«).",
@@ -3347,6 +3467,14 @@
       "en Google-, GitHub- eller Reddit-konto til den gratis tjeneste DuckDNS",
       "valgfrit: en Google-konto til Android-kalendere og AI",
     ],
+
+    t_address: "Hvordan vil du åbne pinn.?",
+    i_address: "Til push-beskeder, appen på hjemmeskærmen og Google skal pinn. bruge en adresse med https://.",
+    c_dd: "Gratis adresse via DuckDNS", c_dd_d: "Anbefales, hvis du ikke har din egen adresse endnu. De næste trin viser dig hvordan.",
+    c_own: "Jeg har allerede min egen adresse", c_own_d: "Med dit eget domæne og HTTPS, for eksempel via Caddy, Nginx Proxy Manager, Traefik eller Cloudflare. Så har du ikke brug for DuckDNS.",
+    h_own: "Præcis som du åbner pinn. i browseren, med https:// og port, hvis det er nødvendigt.",
+    ownError: "{0} svarer ikke på denne enhed. Tjek, at din proxy sender videre til http://<NAS-IP>:8090, og at certifikatet er gyldigt.",
+    c_own_remote: "Ikke nødvendigt, min adresse virker også på farten",
 
     t_network: "Hjemmenetværk: NAS-adresse",
     i_network: "pinn. skal kende adressen på din NAS på hjemmenetværket. For at adressen aldrig ændrer sig, reserverer routeren den permanent.",
@@ -3519,7 +3647,7 @@
     checkingHttps: "Kontrollerer HTTPS …", checkingAll: "Kontrollerer alt …",
     certificateTakes: "Sikkerhedscertifikatet hentes første gang – det kan tage 1–2 minutter …",
     httpsOk: "{0} kan nås ✓",
-    httpsError: "{0} svarer ikke endnu. Almindelige årsager: DNS-rebind-beskyttelse i routeren (trin 5), denne enhed er ikke på hjemmenetværket, eller certifikatet skal have lidt længere tid. Prøv senere med »Kontrollér igen«.",
+    httpsError: "{0} svarer ikke endnu. Almindelige årsager: DNS-rebind-beskyttelse i routeren (trin 6), denne enhed er ikke på hjemmenetværket, eller certifikatet skal have lidt længere tid. Prøv senere med »Kontrollér igen«.",
     httpsOff: "Ingen HTTPS-adresse angivet (trinnet DuckDNS).",
     t_finished: "Færdig! 🎉",
     finishedText: "pinn. er sat op. Fra nu af åbner du pinn. via denne adresse og gemmer den på alle telefoner (se »Apps og enheder«). Opret derefter din første familie i familieadministrationen.",
@@ -3541,7 +3669,7 @@
     serverMissing: "setupwizard.pb.js og pinn-setupwizard.js (pb_hooks) mangler fortsatt på serveren.",
     detected: "Funnet i adressefeltet: {0}", yourAddress: "Din pinn.-adresse:", ph_sub: "f.eks. hansen",
     L_PORT: "HTTPS-port", h_port: "Endre den bare hvis du har endret port 8443 i docker-compose.yaml.",
-    requiredInfo: "Bare «Hjemmenettverk» og «DuckDNS» er obligatoriske. Alt annet kan du hoppe over og komme tilbake til når som helst: Hovedadministrator → Oppsett.",
+    requiredInfo: "Bare trinnene for adressen din er obligatoriske. Alt annet kan du hoppe over og komme tilbake til når som helst: Hovedadministrator → Oppsett.",
     serverOk: "pinn. kjører og kan lagre innstillingene ✓",
     alreadyDone: "Oppsettet er allerede gjennomført. Du kan kontrollere og endre alt – ta det i bruk til slutt med «Lagre og start».",
     pleaseChoose: "Velg et alternativ (eller «Hopp over»).",
@@ -3561,6 +3689,14 @@
       "en Google-, GitHub- eller Reddit-konto til den gratis tjenesten DuckDNS",
       "valgfritt: en Google-konto til Android-kalendere og AI",
     ],
+
+    t_address: "Hvordan vil du åpne pinn.?",
+    i_address: "For push-varsler, appen på hjemmeskjermen og Google trenger pinn. en adresse med https://.",
+    c_dd: "Gratis adresse via DuckDNS", c_dd_d: "Anbefales hvis du ikke har en egen adresse ennå. De neste trinnene viser deg hvordan.",
+    c_own: "Jeg har allerede en egen adresse", c_own_d: "Med eget domene og HTTPS, for eksempel via Caddy, Nginx Proxy Manager, Traefik eller Cloudflare. Da trenger du ikke DuckDNS.",
+    h_own: "Akkurat slik du åpner pinn. i nettleseren, med https:// og port om nødvendig.",
+    ownError: "{0} svarer ikke på denne enheten. Sjekk at proxyen din videresender til http://<NAS-IP>:8090, og at sertifikatet er gyldig.",
+    c_own_remote: "Ikke nødvendig, adressen min virker også på farten",
 
     t_network: "Hjemmenettverk: NAS-adresse",
     i_network: "pinn. må kjenne adressen til NAS-en din på hjemmenettverket. For at adressen aldri skal endre seg, reserverer ruteren den permanent.",
@@ -3733,7 +3869,7 @@
     checkingHttps: "Kontrollerer HTTPS …", checkingAll: "Kontrollerer alt …",
     certificateTakes: "Sikkerhetssertifikatet hentes første gang – det kan ta 1–2 minutter …",
     httpsOk: "{0} kan nås ✓",
-    httpsError: "{0} svarer ikke ennå. Vanlige årsaker: DNS-rebind-beskyttelse i ruteren (trinn 5), denne enheten er ikke på hjemmenettverket, eller sertifikatet trenger litt lengre tid. Prøv senere med «Kontroller på nytt».",
+    httpsError: "{0} svarer ikke ennå. Vanlige årsaker: DNS-rebind-beskyttelse i ruteren (trinn 6), denne enheten er ikke på hjemmenettverket, eller sertifikatet trenger litt lengre tid. Prøv senere med «Kontroller på nytt».",
     httpsOff: "Ingen HTTPS-adresse angitt (trinnet DuckDNS).",
     t_finished: "Ferdig! 🎉",
     finishedText: "pinn. er satt opp. Fra nå av åpner du pinn. via denne adressen og lagrer den på alle telefoner (se «Apper og enheter»). Opprett deretter din første familie i familieadministrasjonen.",
@@ -3755,7 +3891,7 @@
     serverMissing: "Tiedostot setupwizard.pb.js ja pinn-setupwizard.js (pb_hooks) puuttuvat vielä palvelimelta.",
     detected: "Löytyi osoiterivistä: {0}", yourAddress: "pinn.-osoitteesi:", ph_sub: "esim. virtanen",
     L_PORT: "HTTPS-portti", h_port: "Muuta vain, jos olet muuttanut portin 8443 tiedostossa docker-compose.yaml.",
-    requiredInfo: "Vain ”Kotiverkko” ja ”DuckDNS” ovat pakollisia. Kaiken muun voit ohittaa ja palata siihen milloin tahansa: Pääylläpitäjä → Käyttöönotto.",
+    requiredInfo: "Vain osoitteeseesi liittyvät vaiheet ovat pakollisia. Kaiken muun voit ohittaa ja palata siihen milloin tahansa: Pääylläpitäjä → Käyttöönotto.",
     serverOk: "pinn. on käynnissä ja voi tallentaa asetukset ✓",
     alreadyDone: "Käyttöönotto on jo tehty. Voit tarkistaa ja muuttaa kaiken – ota muutokset lopuksi käyttöön painikkeella ”Tallenna ja käynnistä”.",
     pleaseChoose: "Valitse vaihtoehto (tai ”Ohita”).",
@@ -3775,6 +3911,14 @@
       "Google-, GitHub- tai Reddit-tili ilmaista DuckDNS-palvelua varten",
       "valinnaisesti: Google-tili Android-kalentereita ja tekoälyä varten",
     ],
+
+    t_address: "Miten haluat avata pinn.:n?",
+    i_address: "Push-ilmoituksia, kotinäytön sovellusta ja Googlea varten pinn. tarvitsee osoitteen, joka alkaa https://.",
+    c_dd: "Ilmainen osoite DuckDNS:stä", c_dd_d: "Suositellaan, jos sinulla ei vielä ole omaa osoitetta. Seuraavat vaiheet opastavat sinua.",
+    c_own: "Minulla on jo oma osoite", c_own_d: "Omalla verkkotunnuksella ja HTTPS:llä, esimerkiksi Caddyn, Nginx Proxy Managerin, Traefikin tai Cloudflaren kautta. Silloin et tarvitse DuckDNS:ää.",
+    h_own: "Täsmälleen niin kuin avaat pinn.:n selaimessa, mukana https:// ja tarvittaessa portti.",
+    ownError: "{0} ei vastaa tällä laitteella. Tarkista, että välityspalvelin ohjaa osoitteeseen http://<NAS-IP>:8090 ja että varmenne on voimassa.",
+    c_own_remote: "Ei tarvita, osoitteeni toimii myös muualla",
 
     t_network: "Kotiverkko: NAS-osoite",
     i_network: "pinn.:n täytyy tuntea NAS-laitteesi osoite kotiverkossa. Jotta osoite ei koskaan muutu, reititin varaa sen pysyvästi.",
@@ -3947,7 +4091,7 @@
     checkingHttps: "Tarkistetaan HTTPS:ää …", checkingAll: "Tarkistetaan kaikki …",
     certificateTakes: "Suojausvarmenne haetaan ensimmäisellä kerralla – se voi kestää 1–2 minuuttia …",
     httpsOk: "{0} on tavoitettavissa ✓",
-    httpsError: "{0} ei vastaa vielä. Tavallisia syitä: reitittimen DNS-rebind-suojaus (vaihe 5), tämä laite ei ole kotiverkossa tai varmenne tarvitsee hieman enemmän aikaa. Yritä myöhemmin uudelleen painikkeella ”Tarkista uudelleen”.",
+    httpsError: "{0} ei vastaa vielä. Tavallisia syitä: reitittimen DNS-rebind-suojaus (vaihe 6), tämä laite ei ole kotiverkossa tai varmenne tarvitsee hieman enemmän aikaa. Yritä myöhemmin uudelleen painikkeella ”Tarkista uudelleen”.",
     httpsOff: "HTTPS-osoitetta ei ole annettu (vaihe DuckDNS).",
     t_finished: "Valmis! 🎉",
     finishedText: "pinn. on otettu käyttöön. Tästä lähtien avaat pinn.:n tällä osoitteella ja tallennat sen kaikkiin puhelimiin (katso ”Sovellukset ja laitteet”). Luo sen jälkeen ensimmäinen perheesi perhehallinnassa.",
@@ -3969,7 +4113,7 @@
     serverMissing: "Az setupwizard.pb.js és a pinn-setupwizard.js (pb_hooks) fájlok még hiányoznak a szerverről.",
     detected: "A címsorban található: {0}", yourAddress: "A pinn.-címed:", ph_sub: "pl. kovacs",
     L_PORT: "HTTPS-port", h_port: "Csak akkor módosítsd, ha a docker-compose.yaml fájlban megváltoztattad a 8443-as portot.",
-    requiredInfo: "Csak az „Otthoni hálózat” és a „DuckDNS” kötelező. Minden mást kihagyhatsz, és bármikor pótolhatod: Főadminisztrátor → Beüzemelés.",
+    requiredInfo: "Csak a címedhez tartozó lépések kötelezőek. Minden mást kihagyhatsz, és bármikor pótolhatod: Főadminisztrátor → Beüzemelés.",
     serverOk: "A pinn. fut, és menteni tudja a beállításokat ✓",
     alreadyDone: "A beüzemelés már megtörtént. Mindent ellenőrizhetsz és módosíthatsz – a módosításokat végül a „Mentés és indítás” gombbal léptetheted életbe.",
     pleaseChoose: "Kérjük, válassz egy lehetőséget (vagy a „Kihagyás” gombot).",
@@ -3989,6 +4133,14 @@
       "Google-, GitHub- vagy Reddit-fiók az ingyenes DuckDNS-szolgáltatáshoz",
       "opcionálisan: Google-fiók az Android-naptárakhoz és az MI-hez",
     ],
+
+    t_address: "Hogyan szeretnéd megnyitni a pinn.-t?",
+    i_address: "A push-értesítésekhez, a kezdőképernyős alkalmazáshoz és a Google-hoz a pinn.-nek https:// címre van szüksége.",
+    c_dd: "Ingyenes cím a DuckDNS-szel", c_dd_d: "Akkor ajánlott, ha még nincs saját címed. A következő lépések végigvezetnek rajta.",
+    c_own: "Már van saját címem", c_own_d: "Saját domainnel és HTTPS-sel, például Caddy, Nginx Proxy Manager, Traefik vagy Cloudflare segítségével. Ekkor nincs szükség DuckDNS-re.",
+    h_own: "Pontosan úgy, ahogy a pinn.-t a böngészőben megnyitod, https://-sel és szükség esetén porttal.",
+    ownError: "{0} nem válaszol ezen az eszközön. Ellenőrizd, hogy a proxy a http://<NAS-IP>:8090 címre továbbít-e, és érvényes-e a tanúsítvány.",
+    c_own_remote: "Nem kell, a címem útközben is működik",
 
     t_network: "Otthoni hálózat: a NAS címe",
     i_network: "A pinn.-nek ismernie kell a NAS-od címét az otthoni hálózatban. Hogy ez a cím soha ne változzon, az útválasztó tartósan lefoglalja.",
@@ -4161,7 +4313,7 @@
     checkingHttps: "A HTTPS ellenőrzése …", checkingAll: "Minden ellenőrzése …",
     certificateTakes: "A védelmi tanúsítványt első alkalommal kérjük le – ez 1–2 percig tarthat …",
     httpsOk: "A(z) {0} elérhető ✓",
-    httpsError: "A(z) {0} még nem válaszol. Szokásos okok: az útválasztó DNS-rebind-védelme (5. lépés), ez az eszköz nincs az otthoni hálózatban, vagy a tanúsítványnak egy kis idő kell. Próbáld újra később az „Ellenőrzés újra” gombbal.",
+    httpsError: "A(z) {0} még nem válaszol. Szokásos okok: az útválasztó DNS-rebind-védelme (6. lépés), ez az eszköz nincs az otthoni hálózatban, vagy a tanúsítványnak egy kis idő kell. Próbáld újra később az „Ellenőrzés újra” gombbal.",
     httpsOff: "Nincs megadott HTTPS-cím (DuckDNS lépés).",
     t_finished: "Kész! 🎉",
     finishedText: "A pinn. beüzemelése megtörtént. Mostantól ezen a címen nyitod meg a pinn.-t, és ezt mented el minden telefonra (lásd „Alkalmazások és eszközök”). Ezután hozd létre az első családodat a családkezelésben.",
@@ -4182,7 +4334,7 @@
     serverMissing: "На сервері ще немає setupwizard.pb.js і pinn-setupwizard.js (pb_hooks).",
     detected: "Визначено за адресним рядком: {0}", yourAddress: "Твоя адреса pinn.:", ph_sub: "наприклад, rodyna-kovalenko",
     L_PORT: "Порт HTTPS", h_port: "Змінюй, лише якщо ти змінив(-ла) порт 8443 у docker-compose.yaml.",
-    requiredInfo: "Обов’язкові лише «Домашня мережа» та «DuckDNS». Усе інше можна пропустити й наздогнати будь-коли пізніше: Головний адміністратор → Конфігурація.",
+    requiredInfo: "Обов’язкові лише кроки, що стосуються твоєї адреси. Усе інше можна пропустити й наздогнати будь-коли пізніше: Головний адміністратор → Конфігурація.",
     serverOk: "pinn. працює й може зберігати налаштування ✓",
     alreadyDone: "Конфігурацію вже завершено. Ти можеш усе перевірити й змінити – наприкінці застосуй через «Зберегти й запустити».",
     pleaseChoose: "Будь ласка, обери варіант (або «Пропустити»).",
@@ -4202,6 +4354,14 @@
       "обліковий запис Google, GitHub або Reddit для безкоштовного сервісу DuckDNS",
       "необов’язково: обліковий запис Google для календарів Android і ШІ",
     ],
+
+    t_address: "Як ти хочеш відкривати pinn.?",
+    i_address: "Для push-сповіщень, застосунку на головному екрані та Google pinn. потрібна адреса з https://.",
+    c_dd: "Безкоштовна адреса через DuckDNS", c_dd_d: "Рекомендовано, якщо власної адреси ще немає. Наступні кроки все пояснять.",
+    c_own: "У мене вже є власна адреса", c_own_d: "Із власним доменом і HTTPS, наприклад через Caddy, Nginx Proxy Manager, Traefik або Cloudflare. Тоді DuckDNS не потрібен.",
+    h_own: "Точно так, як ти відкриваєш pinn. у браузері: з https:// і портом, якщо він потрібен.",
+    ownError: "{0} не відповідає на цьому пристрої. Перевір, чи проксі переспрямовує на http://<NAS-IP>:8090 і чи дійсний сертифікат.",
+    c_own_remote: "Не потрібно, моя адреса працює і поза домом",
 
     t_network: "Домашня мережа: адреса NAS",
     i_network: "pinn. має знати адресу твого NAS у домашній мережі. Щоб ця адреса ніколи не змінювалася, роутер закріплює її назавжди.",
@@ -4374,20 +4534,23 @@
     checkingHttps: "Перевірка HTTPS …", checkingAll: "Перевірка всього …",
     certificateTakes: "Сертифікат безпеки завантажується вперше – це може тривати 1–2 хвилини …",
     httpsOk: "{0} доступний ✓",
-    httpsError: "{0} ще не відповідає. Типові причини: захист від DNS rebind у роутері (крок 5), цей пристрій не в домашній мережі або сертифікату потрібно трохи більше часу. Перевір пізніше через «Перевірити ще раз».",
+    httpsError: "{0} ще не відповідає. Типові причини: захист від DNS rebind у роутері (крок 6), цей пристрій не в домашній мережі або сертифікату потрібно трохи більше часу. Перевір пізніше через «Перевірити ще раз».",
     httpsOff: "Адресу HTTPS не налаштовано (крок DuckDNS).",
     t_finished: "Готово! 🎉",
     finishedText: "pinn. налаштовано. Відтепер відкривай pinn. за цією адресою й збережи її на всіх телефонах (див. «Застосунки та пристрої»). Далі створи свою першу сім’ю в керуванні сім’ями.",
     checkAgain: "Перевірити ще раз", toManagement: "До керування сім’ями",
   };
 
-  var STEPS = [
+  // Steps for DuckDNS only (home network, DuckDNS, DNS rebind) are left out with an address of one's own (since 2.1.0,
+  // e.g. an existing reverse proxy): refreshSteps(). They all come after the choice, so the current step keeps its number.
+  var ALL_STEPS = [
     { id: 'language' },
     { id: 'start' },
-    { id: 'network', keys: ['NAS_IP'], required: true },
-    { id: 'duckdns', keys: ['DUCKDNS_SUBDOMAIN', 'DUCKDNS_TOKEN', 'PINN_ADRESSE'], required: true },
-    { id: 'rebind' },
-    { id: 'remote', keys: ['TS_AUTHKEY'] },
+    { id: 'address', keys: ['PINN_ADRESSE'], required: true },
+    { id: 'network', duck: true, keys: ['NAS_IP'], required: true },
+    { id: 'duckdns', duck: true, keys: ['DUCKDNS_SUBDOMAIN', 'DUCKDNS_TOKEN', 'PINN_ADRESSE'], required: true },
+    { id: 'rebind', duck: true },
+    { id: 'remote', keys: ['TS_AUTHKEY', 'NAS_IP'] },
     { id: 'google', keys: ['PINN_GOOGLE_CLIENT_ID', 'PINN_GOOGLE_CLIENT_SECRET'], optional: true },
     { id: 'ai', keys: ['PINN_GEMINI_KEY', 'PINN_GEMINI_MODELL'], optional: true },
     { id: 'location', keys: ['PINN_TRACCAR_EMAIL', 'PINN_TRACCAR_PASSWORT'], optional: true },
@@ -4395,6 +4558,7 @@
     { id: 'apps' },
     { id: 'done', keys: ['PINN_PUSH_KONTAKT', 'PINN_CALDAV_HOSTS'] },
   ];
+  var STEPS = ALL_STEPS;
   var SECRET = { DUCKDNS_TOKEN: 1, PINN_GOOGLE_CLIENT_SECRET: 1, PINN_GEMINI_KEY: 1, PINN_TRACCAR_PASSWORT: 1, TS_AUTHKEY: 1 };
   var LS_STEP = 'pinn.setup.step';
   var SS_LATER = 'pinn.setup.later';
@@ -4441,6 +4605,18 @@
     if (S.draft && Object.prototype.hasOwnProperty.call(S.draft, key)) return S.draft[key];
     return fieldValue(key).value || '';
   }
+  // Address of one's own: "https://" in front, nothing behind the host (and port)
+  function ownAddress() { return S.meta.address === 'own'; }
+  function cleanAddress(v) {
+    var m = /^(?:https?:\/\/)?([^\/\s]+)/i.exec(String(v || '').trim());
+    return m ? 'https://' + m[1].toLowerCase() : '';
+  }
+  function refreshSteps() {
+    STEPS = ALL_STEPS.filter(function (s) { return !(s.duck && ownAddress()); });
+    S.maxStep = Math.min(S.maxStep, STEPS.length - 1);
+  }
+  // This page already runs over HTTPS (a proxy in front of pinn.): its address
+  function httpsOrigin() { return location.protocol === 'https:' ? location.origin : ''; }
   function hostIp() {
     var h = location.hostname || '';
     return /^\d{1,3}(\.\d{1,3}){3}$/.test(h) ? h : '';
@@ -4463,6 +4639,7 @@
     return m ? m[1] : '';
   }
   function address() {
+    if (ownAddress()) return cleanAddress(cur('PINN_ADRESSE'));
     var s = sub();
     if (s) return 'https://' + s + '.duckdns.org' + (S.port && S.port !== '443' ? ':' + S.port : '');
     return fieldValue('PINN_ADRESSE').value || '';
@@ -4551,6 +4728,12 @@
       S.meta = Object.assign({}, st.meta || {}, S.meta);
       if (!S.meta.homeAssistant && fieldValue('HA_IP').value) S.meta.homeAssistant = 'vm';
       if (!S.meta.remoteAccess && fieldValue('TS_AUTHKEY').isSet) S.meta.remoteAccess = 'tailscale';
+      if (!S.meta.address) {
+        var a = fieldValue('PINN_ADRESSE').value || httpsOrigin();
+        if (fieldValue('DUCKDNS_SUBDOMAIN').value || fieldValue('DUCKDNS_TOKEN').isSet || /\.duckdns\.org(:\d+)?$/i.test(a)) S.meta.address = 'duckdns';
+        else if (a) S.meta.address = 'own';
+      }
+      refreshSteps();
       var p = portOff(fieldValue('PINN_ADRESSE').value);
       if (p) S.port = p; else S.port = st.portDefault || '8443';
       return st;
@@ -4570,6 +4753,9 @@
         values[k] = v;
       }
     });
+    if (step.id === 'address') {
+      values = ownAddress() ? { PINN_ADRESSE: cleanAddress(inputVal('PINN_ADRESSE')) } : {};
+    }
     if (step.id === 'duckdns') {
       var p = S.root.querySelector('#ps_port');
       if (p) S.port = String(p.value || '').replace(/\D/g, '') || '8443';
@@ -4588,12 +4774,14 @@
   function metaFor(step) {
     // details of the set-up (English keys and choices since 2.0.0, stage F2c)
     var m = { language: S.lang };
+    if (step.id === 'address') m.address = S.meta.address || '';
     if (step.id === 'rebind') m.rebind = S.meta.rebind || '';
     if (step.id === 'remote') m.remoteAccess = S.meta.remoteAccess || '';
     if (step.id === 'homeassistant') m.homeAssistant = S.meta.homeAssistant || '';
     return m;
   }
   function requiredMissing(step, values) {
+    if (step.id === 'address') return ownAddress() && !values.PINN_ADRESSE;
     if (step.id === 'network') return !values.NAS_IP;
     if (step.id === 'duckdns') {
       return !values.DUCKDNS_SUBDOMAIN || !(values.DUCKDNS_TOKEN || (fieldValue('DUCKDNS_TOKEN').isSet && !S.clear.DUCKDNS_TOKEN));
@@ -4697,6 +4885,19 @@
     if (st.finished) h += msg('info', esc(t('alreadyDone')));
     return h;
   };
+  R.address = function () {
+    var v = S.meta.address || '';
+    var h = '<h2 class="ps-h">' + esc(t('t_address')) + '</h2><p class="ps-p">' + esc(t('i_address')) + '</p>';
+    h += choice('address', 'duckdns', t('c_dd'), t('c_dd_d'));
+    h += choice('address', 'own', t('c_own'), t('c_own_d'));
+    if (v === 'own') {
+      h += field('PINN_ADRESSE', { ph: 'https://pinn.example.org', inputmode: 'url', vorschlag: httpsOrigin(), hint: esc(t('h_own')) });
+      var r = S.tests.address;
+      h += '<div class="ps-testrow"><button type="button" class="ps-btn2" data-test="address">' + esc(r === 'running' ? t('checking') : t('check')) + '</button></div>';
+      if (r && r !== 'running') h += msg(r.ok ? 'ok' : 'err', esc(t(r.ok ? 'httpsOk' : 'ownError', r.address)));
+    }
+    return h;
+  };
   R.network = function () {
     var ip = hostIp();
     var h = '<h2 class="ps-h">' + esc(t('t_network')) + '</h2><p class="ps-p">' + esc(t('i_network')) + '</p>';
@@ -4727,15 +4928,16 @@
     var h = '<h2 class="ps-h">' + esc(t('t_remote')) + '</h2><p class="ps-p">' + esc(t('i_remote')) + '</p>';
     h += choice('remoteAccess', 'wireguard', t('c_wg'), t('c_wg_d'));
     h += choice('remoteAccess', 'tailscale', t('c_ts'), t('c_ts_d'));
-    h += choice('remoteAccess', 'none', t('c_none'), t('c_none_d'));
+    h += choice('remoteAccess', 'none', ownAddress() ? t('c_own_remote') : t('c_none'), ownAddress() ? '' : t('c_none_d'));
     if (v === 'wireguard') {
       h += guide('g_wireguard', true);
       h += '<div class="ps-box"><b>' + esc(t('wgOnlyPinnTitle')) + '</b><p>' + rich(t('wgOnlyPinn')) + '</p></div>';
       h += msg('info', rich(t('wgDsLite')));
     } else if (v === 'tailscale') {
+      if (ownAddress()) h += field('NAS_IP', { ph: '192.168.178.20', inputmode: 'decimal', vorschlag: hostIp() });
       h += field('TS_AUTHKEY', { ph: 'tskey-auth-…' });
       h += guide('g_tailscale', true);
-    } else if (v === 'none') {
+    } else if (v === 'none' && !ownAddress()) {
       h += msg('info', esc(t('noRemote')));
     }
     return h;
@@ -4820,11 +5022,13 @@
     var F = function (k) { return fieldValue(k); };
     var h = '<h2 class="ps-h">' + esc(t('t_summary')) + '</h2><p class="ps-p">' + esc(t('i_summary')) + '</p><div class="ps-sum">';
     h += sumRow(t('S_ADDRESS'), F('PINN_ADRESSE').value ? esc(F('PINN_ADRESSE').value) : '<span class="ps-dim">' + esc(t('notSet')) + '</span>', F('PINN_ADRESSE').value ? 'ok' : 'err');
+    if (!ownAddress()) {
     h += sumRow(t('L_NAS_IP'), esc(F('NAS_IP').value || '–'), F('NAS_IP').value ? 'ok' : 'err');
     h += sumRow('DuckDNS', F('DUCKDNS_TOKEN').isSet ? esc((F('DUCKDNS_SUBDOMAIN').value || '') + '.duckdns.org') : '<span class="ps-dim">' + esc(t('notSet')) + '</span>', F('DUCKDNS_TOKEN').isSet ? 'ok' : 'err');
     h += sumRow(t('S_REBIND'), esc(S.meta.rebind === 'yes' ? t('doneShort') : t('open')), S.meta.rebind === 'yes' ? 'ok' : 'off');
+    }
     var fz = S.meta.remoteAccess;
-    h += sumRow(t('S_REMOTE'), esc(fz === 'wireguard' ? t('c_wg') : fz === 'tailscale' ? t('c_ts') : fz === 'none' ? t('c_none') : t('open')), fz && fz !== 'none' ? 'ok' : 'off');
+    h += sumRow(t('S_REMOTE'), esc(fz === 'wireguard' ? t('c_wg') : fz === 'tailscale' ? t('c_ts') : fz === 'none' ? t(ownAddress() ? 'c_own_remote' : 'c_none') : t('open')), fz && fz !== 'none' ? 'ok' : 'off');
     h += sumRow('Google', F('PINN_GOOGLE_CLIENT_ID').value ? esc(t('setUp')) : esc(t('off')), F('PINN_GOOGLE_CLIENT_ID').value ? 'ok' : 'off');
     h += sumRow(t('S_AI'), F('PINN_GEMINI_KEY').isSet ? secretText('PINN_GEMINI_KEY') : esc(t('off')), F('PINN_GEMINI_KEY').isSet ? 'ok' : 'off');
     var ha = S.meta.homeAssistant;
@@ -4850,8 +5054,20 @@
   }
 
   /* ---------- Check ---------- */
+  // Address of one's own: asked by this device, as the phones will do it later
+  function testOwnAddress() {
+    var a = address();
+    if (!a) { flash(t('requiredMissing')); markErr('PINN_ADRESSE'); return; }
+    S.tests.address = 'running';
+    render(true);
+    fetchTimeout(a + '/api/health', 10000).then(function (r) { return r.ok; }, function () { return false; }).then(function (ok) {
+      S.tests.address = { ok: ok, address: a };
+      render(true);
+    });
+  }
   function runTest(kind) {
     if (S.tests[kind] === 'running') return;
+    if (kind === 'address') { testOwnAddress(); return; }
     var step = STEPS[S.step];
     var values = collect(step);
     S.tests[kind] = 'running';
@@ -4869,7 +5085,7 @@
     var values = collect(step);
     var meta = metaFor(step);
     var hasValues = Object.keys(values).some(function (k) { return values[k] !== null; });
-    if (!hasValues && step.id !== 'rebind' && step.id !== 'remote' && step.id !== 'homeassistant' && step.id !== 'language') {
+    if (!hasValues && step.id !== 'rebind' && step.id !== 'remote' && step.id !== 'homeassistant' && step.id !== 'language' && step.id !== 'address') {
       return Promise.resolve();
     }
     return post('/api/pinn/setup/save', { values: values, meta: meta }).then(function (st) {
@@ -4884,14 +5100,15 @@
     var next = Math.max(0, Math.min(STEPS.length - 1, S.step + delta));
     if (delta < 0) { keepDraft(); S.step = next; render(); return; }
     if (step.id === 'remote' && !S.meta.remoteAccess && !skip) { flash(t('pleaseChoose')); return; }
+    if (step.id === 'address' && !S.meta.address && !skip) { flash(t('pleaseChoose')); return; }
     if (skip) {
-      if (step.required && !window.confirm(t('skipRequired'))) return;
+      if (step.required && !httpsOrigin() && !window.confirm(t('skipRequired'))) return;
       S.step = next; S.maxStep = Math.max(S.maxStep, next); keepDraft(); render(); return;
     }
     var values = collect(step);
     if (step.required && requiredMissing(step, values)) {
       flash(t('requiredMissing'));
-      markErr(step.id === 'network' ? 'NAS_IP' : (!values.DUCKDNS_SUBDOMAIN ? 'DUCKDNS_SUBDOMAIN' : 'DUCKDNS_TOKEN'));
+      markErr(step.id === 'address' ? 'PINN_ADRESSE' : step.id === 'network' ? 'NAS_IP' : (!values.DUCKDNS_SUBDOMAIN ? 'DUCKDNS_SUBDOMAIN' : 'DUCKDNS_TOKEN'));
       return;
     }
     S.busy = true;
@@ -4997,7 +5214,7 @@
     var addr = fieldValue('PINN_ADRESSE').value;
     S.checksBusy = t('checkingHttps'); render(true);
     return checkHttps(addr).then(function (ok) {
-      S.checks.push({ label: 'HTTPS', text: ok ? esc(t('httpsOk', addr)) : esc(addr ? t('httpsError', addr) : t('httpsOff')), state: ok ? 'ok' : (addr ? 'err' : 'off') });
+      S.checks.push({ label: 'HTTPS', text: ok ? esc(t('httpsOk', addr)) : esc(addr ? t(ownAddress() ? 'ownError' : 'httpsError', addr) : t('httpsOff')), state: ok ? 'ok' : (addr ? 'err' : 'off') });
       S.checksBusy = t('checkingAll'); render(true);
       var jobs = [];
       if (fieldValue('PINN_GOOGLE_CLIENT_ID').value) jobs.push(['google', 'Google']);
@@ -5058,8 +5275,7 @@
     '.ps-btn:disabled{opacity:.55;cursor:default}' +
     '.ps-btn2{border:1px solid rgba(37,35,31,.18);border-radius:.7rem;padding:.6rem 1rem;font-size:.85rem;font-weight:500;background:transparent;color:inherit;cursor:pointer;font-family:inherit}' +
     '.ps-small{padding:.35rem .7rem;font-size:.75rem;border-radius:.55rem;white-space:nowrap}' +
-    '.ps-ghost{border:0;background:none;color:inherit;opacity:.6;font-size:.82rem;cursor:pointer;padding:.6rem .4rem;font-family:inherit}' +
-    '.ps-nav{display:flex;gap:.5rem;margin-top:1.2rem;align-items:center}.ps-nav .ps-btn{margin-left:auto}' +
+    '.ps-nav{display:flex;gap:.5rem;margin-top:1.2rem;align-items:center;flex-wrap:wrap}.ps-nav .ps-btn{margin-left:auto}' +
     '.ps-testrow{margin-top:.8rem}' +
     '.ps-guide,.ps-adv{margin-top:1rem;border-top:1px dashed rgba(37,35,31,.16);padding-top:.8rem}' +
     'html.dark .ps-guide,html.dark .ps-adv{border-color:rgba(255,255,255,.15)}' +
@@ -5147,7 +5363,7 @@
     if (!S.done) {
       h += '<div class="ps-nav">';
       if (S.step > 0) h += '<button type="button" class="ps-btn2" data-nav="back">' + esc(t('back')) + '</button>';
-      if (step.optional || step.required || step.id === 'rebind' || step.id === 'remote') h += '<button type="button" class="ps-ghost" data-nav="skip">' + esc(t('skip')) + '</button>';
+      if (step.optional || step.required || step.id === 'rebind' || step.id === 'remote') h += '<button type="button" class="ps-btn2" data-nav="skip">' + esc(t('skip')) + '</button>';
       h += '<button type="button" class="ps-btn" data-nav="next">' + esc(S.step === total - 1 ? t('saveAndStart') : t('next')) + '</button></div>';
     } else if (!S.checksBusy) {
       h += '<div class="ps-nav"><button type="button" class="ps-btn2" data-nav="again">' + esc(t('checkAgain')) + '</button>' +
@@ -5175,7 +5391,7 @@
       try { window.PINN_I18N && window.PINN_I18N.switchTo(d.lang, true); } catch (e) { /* ignore */ }
       render(true); return;
     }
-    if (d.choice) { keepDraft(); S.meta[d.choice] = d.value; render(true); return; }
+    if (d.choice) { keepDraft(); S.meta[d.choice] = d.value; if (d.choice === 'address') refreshSteps(); render(true); return; }
     if (d.eye) { var inp = S.root.querySelector('[data-key="' + d.eye + '"]'); if (inp) inp.type = inp.type === 'password' ? 'text' : 'password'; return; }
     if (d.clear) { if (window.confirm(t('removeQuestion'))) { S.clear[d.clear] = true; render(true); } return; }
     if (d.test) { runTest(d.test); return; }
@@ -5196,7 +5412,7 @@
     }
     if (k && S.tests && STEPS[S.step]) {
       // after a change the old check result no longer applies
-      var kind = { DUCKDNS_SUBDOMAIN: 'duckdns', DUCKDNS_TOKEN: 'duckdns', PINN_GOOGLE_CLIENT_ID: 'google', PINN_GOOGLE_CLIENT_SECRET: 'google', PINN_GEMINI_KEY: 'gemini', HA_IP: 'homeassistant' }[k];
+      var kind = { PINN_ADRESSE: 'address', DUCKDNS_SUBDOMAIN: 'duckdns', DUCKDNS_TOKEN: 'duckdns', PINN_GOOGLE_CLIENT_ID: 'google', PINN_GOOGLE_CLIENT_SECRET: 'google', PINN_GEMINI_KEY: 'gemini', HA_IP: 'homeassistant' }[k];
       if (kind && S.tests[kind] && S.tests[kind] !== 'running') delete S.tests[kind];
     }
   }

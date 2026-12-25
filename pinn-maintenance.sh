@@ -142,6 +142,13 @@ lock() {
 }
 unlock() { rmdir "$W/.lock" 2>/dev/null; }
 
+# With PUID/PGID pinn. does not run as root: what is written for the app must belong to the owner of the database
+for_app() {
+  OWNER=$(stat -c %u:%g "$P/pb_data" 2>/dev/null)
+  if [ -n "$OWNER" ] && [ "$OWNER" != "0:0" ]; then chown "$OWNER" "$W" "$@" 2>/dev/null; fi
+  return 0
+}
+
 # ── Status for the app ──────────────────────────────────────
 JOB_ID=""; JOB_KIND=""; JOB_FILE=""; JOB_VERSION=""; JOB_SCOPE=""; JOB_START=0; JOB_TAG=""
 status() {  # status <state: waiting|running|done|error> <step> [error code] [message]
@@ -150,14 +157,14 @@ status() {  # status <state: waiting|running|done|error> <step> [error code] [me
         --arg scope "$JOB_SCOPE" --argjson start "${JOB_START:-0}" --argjson time "$(date +%s)" \
         '{id:$id, kind:$kind, state:$state, step:$step, error:$error, message:$message, file:$file,
           version:$version, scope:$scope, start:$start, time:$time}' \
-        > "$W/status.json.new" 2>/dev/null && mv "$W/status.json.new" "$W/status.json"
+        > "$W/status.json.new" 2>/dev/null && for_app "$W/status.json.new" && mv "$W/status.json.new" "$W/status.json"
 }
 alive() {
   D=false; docker_ok && D=true
   jq -n --argjson time "$(date +%s)" --argjson docker "$D" --arg clock "$BACKUP_TIME" \
         --argjson days "$KEEP_DAYS" --argjson weeks "$KEEP_WEEKS" --arg repo "$REPO" \
         '{time:$time, docker:$docker, clock:$clock, days:$days, weeks:$weeks, repo:$repo}' \
-        > "$W/alive.json.new" 2>/dev/null && mv "$W/alive.json.new" "$W/alive.json"
+        > "$W/alive.json.new" 2>/dev/null && for_app "$W/alive.json.new" && mv "$W/alive.json.new" "$W/alive.json"
 }
 
 # Kind of a backup from its file name (also the former names before 2.0.0)
@@ -178,7 +185,7 @@ backup_list() {
       jq -n --arg f "$N" --arg k "$(backup_kind "$N")" --argjson s "$(stat -c %s "$F")" --argjson t "$(stat -c %Y "$F")" \
             '{file:$f, kind:$k, size:$s, time:$t}'
     done
-  ) | jq -s 'sort_by(-.time)' > "$W/backups.json.new" 2>/dev/null && mv "$W/backups.json.new" "$W/backups.json"
+  ) | jq -s 'sort_by(-.time)' > "$W/backups.json.new" 2>/dev/null && for_app "$W/backups.json.new" && mv "$W/backups.json.new" "$W/backups.json"
 }
 
 # ── Backup ──────────────────────────────────────────────────
@@ -421,7 +428,7 @@ job_update() {
   PN=$(docker inspect -f '{{index .Config.Labels "com.docker.compose.project"}}' "$SELF" 2>/dev/null)
   IMG=$(docker inspect -f '{{.Config.Image}}' "$SELF" 2>/dev/null)
   if [ -z "$HOST" ] || [ -z "$IMG" ]; then status error install docker; return; fi
-  rm -f "$W/update.exit"; : > "$W/update.log"
+  rm -f "$W/update.exit"; : > "$W/update.log"; for_app "$W/update.log"
   jq -n --arg id "$JOB_ID" --arg version "$JOB_VERSION" --argjson start "$JOB_START" \
         '{id:$id, version:$version, start:$start}' > "$W/update.running"
   docker rm -f pinn-update >/dev/null 2>&1

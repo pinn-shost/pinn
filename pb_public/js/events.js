@@ -129,16 +129,18 @@ function fillEventForm(data) {
   document.querySelector(`input[name="repeatEnd"][value="${data.repeatEnd || 'never'}"]`).checked = true;
   document.getElementById('eventAlertSelect').value = data.alert || 'none';
 
-  // Calendar choice: family calendar (iCloud/Google), shared own calendars, private own calendars
+  // Calendar choice: family calendar (iCloud/Google), shared own calendars, calendars for selected people, private own calendars
   const calSelect = document.getElementById('eventCalendarSelect');
   const famCals = appleCalendar.selectedCalendars;
   const sharedCals = pinnCals.filter(c => c.shared && !c.readOnly); // do not offer read-only ones for creating
-  const myCals = pinnCals.filter(c => !c.shared);
+  const chosenCals = pinnCals.filter(c => pinnCalForSelected(c) && !c.readOnly);
+  const myCals = pinnCals.filter(c => !c.shared && !pinnCalForSelected(c));
   const opt = (v, l) => `<option value="${escapeHtml(v)}">${escapeHtml(l)}</option>`;
   const groups = [];
   if (famCals.length) groups.push([tk('event.familyCalendar'), famCals.map(n => opt(n, n))]);
   const srcTag = c => c.source === 'apple' ? ' · iCloud' : c.source === 'google' ? ' · Google' : '';
   if (sharedCals.length) groups.push([tk('event.groupFamily'), sharedCals.map(c => opt(PINN_CAL_PREFIX + c.id, c.name + (c.mine ? srcTag(c) : (!c.source && c.from ? ' · ' + c.from : ''))))]);
+  if (chosenCals.length) groups.push([tk('event.groupSelected'), chosenCals.map(c => opt(PINN_CAL_PREFIX + c.id, '👥 ' + c.name + (c.mine ? srcTag(c) : c.from ? ' · ' + c.from : '')))]);
   const myWritable = myCals.filter(c => !c.readOnly); // do not offer read-only (linked) calendars for creating
   if (myWritable.length) groups.push([tk('event.groupForMe'), myWritable.map(c => opt(PINN_CAL_PREFIX + c.id, '🔒 ' + c.name + srcTag(c)))]);
   calSelect.innerHTML = groups.length > 1

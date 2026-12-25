@@ -253,6 +253,23 @@ function downloadCalendarEvents(host, xmlHeaders, href, acc) {
     return resources;
 }
 
+// Change marker of one calendar (ctag, otherwise sync-token) of iCloud, Google or an own CalDAV server; "" if there is none
+function changeTag(acc, href) {
+    try {
+        const res = accSend(acc, {
+            url: acc && acc.dav ? accUrl(acc, href) : resolveHref(acc.host, href),
+            method: "PROPFIND",
+            timeout: 20,
+            headers: Object.assign({ "Depth": "0" }, acc.xmlHeaders),
+            body: '<d:propfind xmlns:d="DAV:" xmlns:cs="http://calendarserver.org/ns/"><d:prop><cs:getctag/><d:sync-token/></d:prop></d:propfind>',
+        });
+        if (res.statusCode !== 207 && res.statusCode !== 200) return "";
+        const raw = String(res.text !== undefined ? res.text : (res.raw || ""));
+        const m = raw.match(/<(?:[\w-]+:)?getctag(?:\s[^>]*[^>\/])?>([^<]+)</i) || raw.match(/<(?:[\w-]+:)?sync-token(?:\s[^>]*[^>\/])?>([^<]+)</i);
+        return m ? m[1].trim() : "";
+    } catch (e) { return ""; }
+}
+
 // For the cron sync: loads events of all SELECTED calendars and writes them together into one ICS file.
 // Each VEVENT block additionally gets two custom X properties (X-PINN-HREF, X-PINN-CALNAME)
 // embedded - standard calendar programs simply ignore unknown X properties, but our
@@ -1067,9 +1084,13 @@ function plog(kind, area, message, opts) {
     try { require(`${__hooks}/pinn-errorlog.js`)[kind](area, message, opts || {}); } catch (e) { /* log not available */ }
 }
 
-function syncFamily(familyId) {
+// onlyIfChanged (the app was opened): nothing is loaded while the change markers of all selected calendars are the ones of
+// the last complete sync. The cron and every change made in pinn. always load everything.
+function syncFamily(familyId, onlyIfChanged) {
     const path = calendarPath(familyId);
     if (!path) return;
+    const tagKey = "pinnFamCalTag:" + familyId;
+    try { $app.store().set("pinnFamCalAt:" + familyId, Date.now()); } catch (e) { /* optional */ }
     try {
         const { config, configured, error } = loadAppleConfig(familyId);
         let google = null;
@@ -1096,17 +1117,29 @@ function syncFamily(familyId) {
         const googleNames = selected.filter(n => isGoogleCalendarName(n));
         const result = { blocks: [], synced: [], skipped: [] };
 
-        if (configured && appleNames.length) {
-            console.log("[Calendar sync] Family " + familyId + " (iCloud " + maskEmail(config.email) + "): " + appleNames.join(", "));
-            collectAccountBlocks(appleAccount(config.email, config.appPassword), appleNames, result);
+        const jobs = [];
+        if (configured && appleNames.length) jobs.push({ acc: appleAccount(config.email, config.appPassword), names: appleNames, label: "iCloud " + maskEmail(config.email) });
+        if (googleConnected && googleNames.length) jobs.push({ acc: google.account(familyId), names: googleNames, label: "Google" });
+        // read before the events are loaded: a change in between then only causes one more download
+        let complete = jobs.length > 0;
+        const tag = jobs.map(j => j.acc.calendars.filter(c => j.names.indexOf(c.name) !== -1).map(c => {
+            const t = changeTag(j.acc, c.href);
+            if (!t) complete = false;
+            return c.href + "=" + t;
+        }).join("\n")).join("\n");
+        if (onlyIfChanged && complete) {
+            let known = "";
+            try { known = String($app.store().get(tagKey) || ""); } catch (e) { known = ""; }
+            if (known === tag) return;
         }
-        if (googleConnected && googleNames.length) {
-            console.log("[Calendar sync] Family " + familyId + " (Google): " + googleNames.join(", "));
-            collectAccountBlocks(google.account(familyId), googleNames, result);
-        }
+        jobs.forEach(j => {
+            console.log("[Calendar sync] Family " + familyId + " (" + j.label + "): " + j.names.join(", "));
+            collectAccountBlocks(j.acc, j.names, result);
+        });
 
         const finalIcs = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\n" + result.blocks.join("\r\n") + "\r\nEND:VCALENDAR\r\n";
         $os.writeFile(path, finalIcs, 420);
+        try { if (complete) $app.store().set(tagKey, tag); else $app.store().remove(tagKey); } catch (e) { /* optional */ }
         const msg = result.skipped.length
             ? srvMsg("srv.syncDoneSkipped", { count: result.blocks.length, cals: result.synced.length, list: result.skipped.join(", ") })
             : srvMsg("srv.syncDone", { count: result.blocks.length, cals: result.synced.length });
@@ -1177,6 +1210,19 @@ function syncFamily(familyId) {
 // up to date immediately.
 function syncCalendarFileOnly(familyId) {
     syncFamily(familyId);
+}
+
+// The app was opened: the family calendars, unless they were synced within the last minMs. Returns true if it asked for changes.
+function syncFamilyOnOpen(familyId, minMs) {
+    let at = 0;
+    try { at = Number($app.store().get("pinnFamCalAt:" + familyId)) || 0; } catch (e) { at = 0; }
+    if (Date.now() - at < minMs) return false;
+    let connected = false;
+    try { connected = require(`${__hooks}/pinn-apple.js`).familiesWithCredentials().indexOf(familyId) !== -1; } catch (e) { connected = false; }
+    if (!connected) { try { connected = googleLib().hasCredentials(familyId); } catch (e) { connected = false; } }
+    if (!connected) return false;
+    syncFamily(familyId, true);
+    return true;
 }
 
 // Cron tick (every 15 min) and "Refresh now". With a family ID only that family, otherwise
@@ -1375,7 +1421,7 @@ function deleteHouseholdTasks(email, password, taskCalendarName, cleaningCategor
 
 module.exports = {
     resolveHref, discoverCalendars, syncSelectedCalendars, runCronSync, syncCalendarFileOnly, syncFamily, deleteCalendarEvent, createCalendarEvent, updateCalendarEvent, fetchRawEvent, parseRecordData, bytesToText,
-    calendarPath, readCalendarText, writeEmptyCalendar, removeCalendarFile, LEGACY_CALENDAR_FILE_PATH, EMPTY_ICS,
+    changeTag, syncFamilyOnOpen, calendarPath, readCalendarText, writeEmptyCalendar, removeCalendarFile, LEGACY_CALENDAR_FILE_PATH, EMPTY_ICS,
     getHouseholdProgress,
     // AUSGEKLAMMERT (Aufgaben-Kalender): deleteHouseholdTasks, deleteTodayHouseholdTask,
     getAppleCredentials, loadAppleConfig, stripAppleSecrets, getAppleStatus, getLastSync,

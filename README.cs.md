@@ -107,7 +107,7 @@ Klepnutím na obrázek ho otevřeš v plné velikosti.
 
 ## Co pinn. umí
 
-- 📅 **Kalendář** – společný rodinný kalendář, propojení s iCloudem, Googlem a vlastním serverem CalDAV (Baïkal, Nextcloud …), státní svátky a školní prázdniny. Hlasování o termínu: navrhněte několik termínů, každý profil odpoví Ano / Ne / Možná a vítězný termín se stane záznamem v kalendáři. Zobrazení: kalendář, seznam, časová osa (řádek na osobu) a rozdělené zobrazení (sloupec na osobu) – s čárou aktuálního času a „Následuje“.
+- 📅 **Kalendář** – společný rodinný kalendář, vlastní kalendáře jen pro tebe nebo pro vybrané osoby, propojení s iCloudem, Googlem a vlastním serverem CalDAV (Baïkal, Nextcloud …), státní svátky a školní prázdniny. Hlasování o termínu: navrhněte několik termínů, každý profil odpoví Ano / Ne / Možná a vítězný termín se stane záznamem v kalendáři. Zobrazení: kalendář, seznam, časová osa (řádek na osobu) a rozdělené zobrazení (sloupec na osobu) – s čárou aktuálního času a „Následuje“.
 - ✅ **Úkoly a domácnost** – úkoly, střídání, odpad, úklid, „Kdo kolik dělá?“. Seznam půjček eviduje, kdo má co od koho (spolubydlící nebo cizí lidé), a připomíná push zprávami, dokud se věc nevrátí.
 - 🍽️ **Jídla** – týdenní plán jídel, import receptů, spíž se skenerem, nákupní seznam. E-účtenky (PDF) odškrtnou seznam, doplní spíž a zaúčtují nákup. Režim vaření s časovači a hlasem, hodnocení, poznámky, upozornění na alergie, cena za porci, sbírky, tisk.
 - 💶 **Finance** – výdaje, rozpočet, pokladny s vyrovnáním, smlouvy s výpovědními lhůtami, kapesné. Bankovní výpisy lze importovat jako CSV: příjmy a výdaje se rozpoznají a zařadí do kategorií samy; podobné už zapsané položky (stejná částka do 7 dnů) se zobrazí k importu nebo přeskočení a lze zvolit období ze souboru.
@@ -156,6 +156,8 @@ Hotový obraz se bere z `ghcr.io/pinn-shost/pinn` (amd64 a arm64). Data jsou ulo
 
 **Aktualizace:** Stack → Editor → *Update the stack* se zapnutým *Re-pull image and redeploy*. **Zálohy:** blok `wartung` stacku dělá zálohu každou noc (uchovává 7 dní + 4 týdny) a stojí za tlačítky „Uložit nyní“ a „Obnovit“ v pinn. → Nastavení → Systém. Zálohy leží ve svazku `backups` – nebo ve složce NAS, pokud nastavíš `PINN_BACKUP_DIR` (např. `/volume1/docker/pinn-backups`). K obnovení potřebuje přístup k Dockeru, aby pinn. nakrátko zastavil; pokud svazky zálohuješ sám, blok odstraň. Aktualizace se dělají v Portaineru, ne tlačítkem.
 
+**Bez roota (volitelné):** s `PUID` a `PGID` (např. `1000`) běží pinn. jako tento uživatel a patří mu i soubory. Prázdné = root. Služba `wartung` zůstává root.
+
 ### Přístup z internetu přes vlastní reverzní proxy
 
 Rodina nechce používat Tailscale? Pak dej pinn. za reverzní proxy: přijímá požadavky z internetu, zajišťuje HTTPS pro tvou doménu a předává je pinn.
@@ -166,6 +168,7 @@ Rodina nechce používat Tailscale? Pak dej pinn. za reverzní proxy: přijímá
    - **Traefik, Caddy a další:** router/web pro tvou doménu s přesměrováním na `http://<IP-NAS>:8090`.
 2. Na každém telefonu otevři `https://<doména>`, přihlas se, znovu přidej na plochu a znovu zapni oznámení (aplikace je vázaná na svou adresu).
 3. Kalendáře Google (volitelné): přidej `https://<doména>/api/pinn/google/callback` jako povolený URI pro přesměrování v konzoli Google Cloud.
+4. V nastavení pinn. zvol „Už mám vlastní adresu“ a zadej `https://<doména>`. DuckDNS a kroky pro router se pak přeskočí.
 
 Co pinn. dělá samo: adrese návštěvníka od proxy (`X-Forwarded-For`) věří, jen když požadavek přišel z domácí sítě, sítě Dockeru nebo Tailscale – blokování po chybných heslech se tak nedá obejít. Z internetu je administrace PocketBase (`/_/`) zavřená a počáteční heslo `Admin` nefunguje. Stojí proxy jinde (pronajatý server nebo oranžový mrak Cloudflare před tvou proxy)? Pak nastav `PINN_PROXY_NETZE` (v `.env` nebo proměnných prostředí stacku), např. `privat, cloudflare` nebo `privat, 203.0.113.5`.
 

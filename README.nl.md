@@ -106,7 +106,7 @@ Tik op een plaatje om het op volledige grootte te openen.
 
 ## Wat pinn. kan
 
-- 📅 **Agenda** – gedeelde gezinsagenda, iCloud, Google en een eigen CalDAV-server (Baïkal, Nextcloud …) koppelen, feestdagen en schoolvakanties. Datumstemmingen: stel meerdere data voor, elk profiel antwoordt Ja / Nee / Misschien en de winnende datum wordt een agenda-item. Weergaven: agenda, lijst, tijdlijn (een rij per persoon) en gesplitste weergave (een kolom per persoon) – met een lijn voor de huidige tijd en “Hierna”.
+- 📅 **Agenda** – gedeelde gezinsagenda, eigen agenda’s alleen voor jou of voor gekozen personen, iCloud, Google en een eigen CalDAV-server (Baïkal, Nextcloud …) koppelen, feestdagen en schoolvakanties. Datumstemmingen: stel meerdere data voor, elk profiel antwoordt Ja / Nee / Misschien en de winnende datum wordt een agenda-item. Weergaven: agenda, lijst, tijdlijn (een rij per persoon) en gesplitste weergave (een kolom per persoon) – met een lijn voor de huidige tijd en “Hierna”.
 - ✅ **Taken & huishouden** – taken, beurtenrooster, afval, schoonmaak, “Wie doet hoeveel?”. Een uitleenlijst houdt bij wie wat van wie heeft (huisgenoten of derden), met pushmeldingen tot het terug is.
 - 🍽️ **Maaltijden** – weekmenu, recepten importeren, voorraadkast met scanner, boodschappenlijst. E-bonnen (pdf) vinken de lijst af, vullen de voorraad aan en komen in Financiën. Kookmodus met timers en spraak, beoordelingen, notities, allergiehints, prijs per portie, collecties, afdrukken.
 - 💶 **Financiën** – uitgaven, budget, kassen met verrekening, contracten met opzegtermijnen, zakgeld. Bankafschriften kunnen als CSV worden geïmporteerd: inkomsten en uitgaven worden herkend en gecategoriseerd; vergelijkbare bestaande boekingen (zelfde bedrag binnen 7 dagen) worden getoond om te importeren of te negeren, en je kunt een periode uit het bestand kiezen.
@@ -155,6 +155,8 @@ De image komt kant-en-klaar van `ghcr.io/pinn-shost/pinn` (amd64 en arm64). De g
 
 **Bijwerken:** Stack → Editor → *Update the stack* met *Re-pull image and redeploy* aan. **Back-ups:** het blok `wartung` van de stack maakt elke nacht een back-up (7 dagen + 4 weken bewaard) en zit achter de knoppen “Nu back-uppen” en “Herstellen” in pinn. → Instellingen → Systeem. De back-ups komen in het volume `backups` – of in een NAS-map als je `PINN_BACKUP_DIR` instelt (bijv. `/volume1/docker/pinn-backups`). Het heeft Docker-toegang nodig om pinn. bij een herstel kort te stoppen; back je de volumes zelf up, verwijder dan het blok. Updates doe je in Portainer, niet met een knop. Optioneel, onderaan het bestand in commentaar (haal de `#` weg om aan te zetten): Traccar (gps-trackers met simkaart) en de omleiding naar Home Assistant – telefoons hebben geen van beide nodig.
 
+**Niet als root (optioneel):** met `PUID` en `PGID` (bijv. `1000`) draait pinn. als deze gebruiker en zijn de bestanden ook van hem. Leeg = root. De dienst `wartung` blijft root.
+
 ### Toegang vanaf internet met je eigen reverse proxy
 
 Wil je gezin geen Tailscale gebruiken? Zet pinn. dan achter een reverse proxy: die neemt de verzoeken van internet aan, zorgt voor HTTPS op je eigen domein en geeft ze door aan pinn.
@@ -165,6 +167,7 @@ Wil je gezin geen Tailscale gebruiken? Zet pinn. dan achter een reverse proxy: d
    - **Traefik, Caddy en andere:** een router/site voor je domein die doorstuurt naar `http://<NAS-IP>:8090`.
 2. Open op elke telefoon `https://<domain>`, log in, zet het opnieuw op het beginscherm en zet meldingen weer aan (de app hoort bij zijn adres).
 3. Google-agenda’s (optioneel): voeg `https://<domain>/api/pinn/google/callback` toe als geautoriseerde omleidings-URI in de Google Cloud-console.
+4. Kies in de installatie van pinn. “Ik heb al een eigen adres” en vul `https://<domain>` in. DuckDNS en de routerstappen vervallen dan.
 
 Wat pinn. zelf doet: het gelooft het bezoekersadres dat de proxy doorgeeft (`X-Forwarded-For`) alleen als het verzoek uit het thuisnetwerk, een Docker-netwerk of Tailscale komt – zo is de blokkade na verkeerde wachtwoorden niet te omzeilen. Vanaf internet is het PocketBase-beheer (`/_/`) geblokkeerd en werkt het startwachtwoord `Admin` niet. Staat je proxy ergens anders (gehuurde server, of Cloudflares oranje wolk vóór je proxy)? Stel dan `PINN_PROXY_NETZE` in (in `.env` of de omgevingsvariabelen van de stack), bijv. `privat, cloudflare` of `privat, 203.0.113.5`.
 

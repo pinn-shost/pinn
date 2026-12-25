@@ -106,7 +106,7 @@ Tam boyutta açmak için bir resme dokun.
 
 ## pinn. neler yapar
 
-- 📅 **Takvim** – ortak aile takvimi, iCloud, Google ve kendi CalDAV sunucusu (Baïkal, Nextcloud …) bağlantısı, resmî tatiller ve okul tatilleri. Tarih oylamaları: birkaç tarih öner, her profil Evet / Hayır / Belki ile yanıtlar ve kazanan tarih takvim kaydı olur. Görünümler: takvim, liste, zaman şeridi (kişi başına bir satır) ve bölünmüş görünüm (kişi başına bir sütun) – şimdiki zaman çizgisi ve “Sıradaki” ile.
+- 📅 **Takvim** – ortak aile takvimi, yalnızca sana veya seçtiğin kişilere özel takvimler, iCloud, Google ve kendi CalDAV sunucusu (Baïkal, Nextcloud …) bağlantısı, resmî tatiller ve okul tatilleri. Tarih oylamaları: birkaç tarih öner, her profil Evet / Hayır / Belki ile yanıtlar ve kazanan tarih takvim kaydı olur. Görünümler: takvim, liste, zaman şeridi (kişi başına bir satır) ve bölünmüş görünüm (kişi başına bir sütun) – şimdiki zaman çizgisi ve “Sıradaki” ile.
 - ✅ **Görevler ve ev işleri** – görevler, nöbet sırası, atık, temizlik, “Kim ne kadar yapıyor?”. Bir ödünç listesi kimin kimden ne aldığını (ev arkadaşları veya üçüncü kişiler) tutar ve geri gelene kadar anlık bildirimle hatırlatır.
 - 🍽️ **Yemekler** – haftalık yemek planı, tarif içe aktarma, tarayıcılı kiler, alışveriş listesi. E-fişler (PDF) listeyi işaretler, kileri doldurur ve finansa kaydedilir. Zamanlayıcılı ve sesli pişirme modu, puanlar, notlar, alerji uyarıları, porsiyon başı fiyat, koleksiyonlar, yazdırma.
 - 💶 **Finans** – giderler, bütçe, hesaplaşmalı kasalar, fesih sürelerine sahip sözleşmeler, harçlık. Banka ekstreleri CSV olarak içe aktarılabilir: gelir ve giderler otomatik tanınır ve kategorilere ayrılır; zaten girilmiş benzer kayıtlar (7 gün içinde aynı tutar) içe aktarmak veya yok saymak için gösterilir, dosyanın bir dönemi de seçilebilir.
@@ -155,6 +155,8 @@ Portainer’ı mı tercih ediyorsun? O zaman ne SSH ne de kurulum betiği gereki
 
 **Güncelleme:** Stack → Editor → *Update the stack*, *Re-pull image and redeploy* açık olsun. **Yedekler:** stack’in `wartung` bloğu her gece yedek alır (7 gün + 4 hafta saklanır) ve pinn. → Ayarlar → Sistem’deki “Şimdi yedekle” ve “Geri yükle” düğmelerinin arkasındadır. Yedekler `backups` biriminde durur – `PINN_BACKUP_DIR` ayarlarsan (örn. `/volume1/docker/pinn-backups`) bir NAS klasöründe. Geri yüklerken pinn.’i kısaca durdurmak için Docker erişimine ihtiyaç duyar; birimleri kendin yedekliyorsan bloğu sil. Güncellemeler düğmeyle değil Portainer’da yapılır. İsteğe bağlı, dosyanın sonunda yorum satırı (açmak için `#` işaretini kaldır): Traccar (SIM kartlı GPS izleyiciler) ve Home Assistant’a dolambaçlı yol – telefonların ikisine de ihtiyacı yok.
 
+**Root olmadan (isteğe bağlı):** `PUID` ve `PGID` (ör. `1000`) ayarlanırsa pinn. bu kullanıcıyla çalışır, dosyalar da ona ait olur. Boş = root. `wartung` hizmeti root olarak kalır.
+
 ### Kendi ters proxy’nle internetten erişim
 
 Ailen Tailscale kullanmak istemiyor mu? O zaman pinn.’i bir ters proxy’nin arkasına koy: internetten gelen istekleri alır, kendi alan adın için HTTPS sağlar ve pinn.’e iletir.
@@ -165,6 +167,7 @@ Ailen Tailscale kullanmak istemiyor mu? O zaman pinn.’i bir ters proxy’nin a
    - **Traefik, Caddy ve diğerleri:** alan adın için `http://<NAS-IP>:8090` adresine ileten bir router/site.
 2. Her telefonda `https://<domain>` adresini aç, giriş yap, yeniden ana ekrana ekle ve bildirimleri yeniden aç (uygulama kendi adresine bağlıdır).
 3. Google takvimleri (isteğe bağlı): Google Cloud konsolunda `https://<domain>/api/pinn/google/callback` adresini yetkili yönlendirme URI’si olarak ekle.
+4. pinn. kurulumunda “Zaten kendi adresim var” seçeneğini seç ve `https://<domain>` yaz. DuckDNS ve yönlendirici adımları atlanır.
 
 pinn.’in kendiliğinden yaptığı: proxy’nin ilettiği ziyaretçi adresine (`X-Forwarded-For`) yalnızca istek ev ağından, bir Docker ağından veya Tailscale’den geliyorsa inanır – böylece yanlış parolalardan sonraki kilit atlatılamaz. İnternetten PocketBase yönetimi (`/_/`) engellidir ve başlangıç parolası `Admin` çalışmaz. Proxy’n başka bir yerde mi (kiralık sunucu ya da proxy’nin önünde Cloudflare’in turuncu bulutu)? O zaman `PINN_PROXY_NETZE` ayarla (`.env` içinde ya da yığının ortam değişkenlerinde), örn. `privat, cloudflare` veya `privat, 203.0.113.5`.
 

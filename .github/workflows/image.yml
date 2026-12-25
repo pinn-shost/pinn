@@ -105,6 +105,22 @@ jobs:
           docker exec pinn-test sh -n /usr/local/bin/pinn-wartung.sh
           docker rm -f pinn-test
 
+      - name: Start the image as another user (PUID/PGID)
+        run: |
+          mkdir -p /tmp/pinn-data /tmp/pinn-konfig
+          docker run -d --name pinn-user -p 8091:80 -e PUID=1234 -e PGID=1235 --security-opt no-new-privileges:true \
+            -v /tmp/pinn-data:/pb_data -v /tmp/pinn-konfig:/pinn_konfig pinn-test:latest
+          ok=0
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8091/api/health >/dev/null 2>&1; then ok=1; break; fi
+            sleep 2
+          done
+          docker logs pinn-user || true
+          [ "$ok" = 1 ] || { echo "The image did not become healthy with PUID/PGID"; exit 1; }
+          [ "$(docker exec pinn-user stat -c %u:%g /pb_data/data.db)" = "1234:1235" ] || { echo "The database does not belong to PUID/PGID"; exit 1; }
+          docker exec pinn-user grep -q "^Uid:.1234" /proc/1/status || { echo "pinn. does not run as PUID"; exit 1; }
+          docker rm -f pinn-user
+
       - name: Log in to ghcr.io
         uses: docker/login-action@v3
         with:

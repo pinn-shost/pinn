@@ -24,10 +24,13 @@ routerAdd("POST", "/api/create-calendar-event", (e) => {
     }
 
     let isPrivate = false;
+    let audience = null; // calendar for selected people: only they are told
     if (/^pinn:[a-z0-9]{15}$/.test(String(body.calendarName))) {
         // Own calendar on the pinn. server
         try {
-            isPrivate = require(`${__hooks}/pinn-calendars.js`).createEvent(e, body).isPrivate;
+            const reach = require(`${__hooks}/pinn-calendars.js`).createEvent(e, body);
+            isPrivate = reach.isPrivate;
+            audience = reach.audience;
         } catch (err) {
             return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { error: err.message }));
         }
@@ -43,12 +46,12 @@ routerAdd("POST", "/api/create-calendar-event", (e) => {
     if (isPrivate) return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { success: true }));
 
     try {
-        require(`${__hooks}/pinn-push.js`).notifyAssignment(body, e.auth.id, []);
+        require(`${__hooks}/pinn-push.js`).notifyAssignment(body, e.auth.id, [], audience);
     } catch (err) {
         console.log("[Push] " + err.message);
     }
     try {
-        require(`${__hooks}/pinn-notices.js`).eventCreated(familyId, body, e.auth);
+        require(`${__hooks}/pinn-notices.js`).eventCreated(familyId, body, e.auth, audience);
     } catch (err) {
         console.log("[Hinweise] " + err.message);
     }

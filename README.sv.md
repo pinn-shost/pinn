@@ -105,7 +105,7 @@ Tryck på en bild för att öppna den i full storlek.
 
 ## Vad pinn. kan
 
-- 📅 **Kalender** – gemensam familjekalender, koppling till iCloud, Google och egen CalDAV-server (Baïkal, Nextcloud …), helgdagar och skollov. Datumomröstningar: föreslå flera datum, varje profil svarar Ja / Nej / Kanske och det vinnande datumet blir en kalenderpost. Vyer: kalender, lista, tidslinje (en rad per person) och delad vy (en kolumn per person) – med en linje för aktuell tid och ”Härnäst”.
+- 📅 **Kalender** – gemensam familjekalender, egna kalendrar bara för dig eller för utvalda personer, koppling till iCloud, Google och egen CalDAV-server (Baïkal, Nextcloud …), helgdagar och skollov. Datumomröstningar: föreslå flera datum, varje profil svarar Ja / Nej / Kanske och det vinnande datumet blir en kalenderpost. Vyer: kalender, lista, tidslinje (en rad per person) och delad vy (en kolumn per person) – med en linje för aktuell tid och ”Härnäst”.
 - ✅ **Uppgifter och hushåll** – uppgifter, turordning, sopor, städning, ”Vem gör hur mycket?”. En utlåningslista noterar vem som har vad av vem (bofränder eller utomstående), med pushpåminnelser tills det är tillbaka.
 - 🍽️ **Måltider** – veckomeny, receptimport, skafferi med skanner, inköpslista. E-kvitton (PDF) bockar av listan, fyller på förrådet och bokförs i ekonomin. Matlagningsläge med timer och röst, betyg, anteckningar, allergivarningar, pris per portion, samlingar, utskrift.
 - 💶 **Ekonomi** – utgifter, budget, kassor med utjämning, avtal med uppsägningstider, fickpengar. Kontoutdrag kan importeras som CSV: inkomster och utgifter känns igen och kategoriseras automatiskt; liknande befintliga poster (samma belopp inom 7 dagar) visas så att du kan importera eller ignorera dem, och du kan välja en period ur filen.
@@ -154,6 +154,8 @@ Den färdiga avbilden hämtas från `ghcr.io/pinn-shost/pinn` (amd64 och arm64).
 
 **Uppdatering:** Stack → Editor → *Update the stack* med *Re-pull image and redeploy* påslaget. **Säkerhetskopior:** blocket `wartung` i stacken tar en kopia varje natt (sparar 7 dagar + 4 veckor) och ligger bakom knapparna ”Spara nu” och ”Återställ” i pinn. → Inställningar → System. Kopiorna ligger i volymen `backups` – eller i en NAS-mapp om du sätter `PINN_BACKUP_DIR` (t.ex. `/volume1/docker/pinn-backups`). För återställning behöver det Docker-åtkomst för att kort stoppa pinn.; säkerhetskopierar du volymerna själv tar du bort blocket. Uppdateringar görs i Portainer, inte med knappen.
 
+**Inte som root (valfritt):** Med `PUID` och `PGID` (t.ex. `1000`) körs pinn. som den användaren och filerna tillhör den också. Tomt = root. Tjänsten `wartung` förblir root.
+
 ### Åtkomst från internet via en egen omvänd proxy
 
 Vill familjen inte använda Tailscale? Sätt då pinn. bakom en omvänd proxy: den tar emot anrop från internet, sköter HTTPS för din domän och skickar vidare till pinn.
@@ -164,6 +166,7 @@ Vill familjen inte använda Tailscale? Sätt då pinn. bakom en omvänd proxy: d
    - **Traefik, Caddy med flera:** en router/webbplats för din domän som vidarebefordrar till `http://<NAS-IP>:8090`.
 2. Öppna `https://<domän>` på varje telefon, logga in, lägg till på hemskärmen igen och slå på aviseringar på nytt (appen är knuten till sin adress).
 3. Google-kalendrar (valfritt): lägg till `https://<domän>/api/pinn/google/callback` som tillåten omdirigerings-URI i Google Cloud-konsolen.
+4. Välj ”Jag har redan en egen adress” i inställningen av pinn. och ange `https://<domän>`. Då hoppas DuckDNS och routerstegen över.
 
 Vad pinn. gör själv: besökarens adress från proxyn (`X-Forwarded-For`) litar den på bara när anropet kom från hemnätet, Docker-nätet eller Tailscale – spärren efter felaktiga lösenord går därför inte att kringgå. Från internet är PocketBase-administrationen (`/_/`) stängd och startlösenordet `Admin` fungerar inte. Står proxyn någon annanstans (hyrd server eller Cloudflares orange moln framför din proxy)? Ställ då in `PINN_PROXY_NETZE` (i `.env` eller stackens miljövariabler), t.ex. `privat, cloudflare` eller `privat, 203.0.113.5`.
 

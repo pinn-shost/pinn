@@ -18,6 +18,7 @@ const PINN_SETUP_TEXTS = {
   de: {
     btn: '⚙︎ Einrichtung',
     open: 'Die Einrichtung von pinn. ist noch nicht abgeschlossen. Ohne sie fehlen HTTPS, Push-Nachrichten und die App auf dem Home-Bildschirm.',
+    openHttps: 'Die Einrichtung von pinn. ist noch nicht abgeschlossen. HTTPS läuft schon, die übrigen Schritte sind schnell erledigt oder übersprungen.',
     resume: 'Einrichtung fortsetzen',
     restart: 'Gespeicherte Einstellungen werden erst nach einem Neustart von pinn. wirksam.',
     restartBtn: 'Jetzt übernehmen (kurzer Neustart)',
@@ -30,6 +31,7 @@ const PINN_SETUP_TEXTS = {
   en: {
     btn: '⚙︎ Setup',
     open: 'The setup of pinn. is not finished yet. Without it, HTTPS, push notifications and the home screen app are missing.',
+    openHttps: 'The setup of pinn. is not finished yet. HTTPS is already working, the remaining steps are quickly done or skipped.',
     resume: 'Continue setup',
     restart: 'Saved settings only take effect after pinn. restarts.',
     restartBtn: 'Apply now (short restart)',
@@ -42,6 +44,7 @@ const PINN_SETUP_TEXTS = {
   fr: {
     btn: '⚙︎ Configuration',
     open: 'La configuration de pinn. n\'est pas encore terminée. Sans elle, HTTPS, les notifications push et l\'app sur l\'écran d\'accueil manquent.',
+    openHttps: 'La configuration de pinn. n\'est pas encore terminée. HTTPS fonctionne déjà, les étapes restantes sont vite faites ou passées.',
     resume: 'Poursuivre la configuration',
     restart: 'Les réglages enregistrés ne prennent effet qu\'après un redémarrage de pinn.',
     restartBtn: 'Appliquer maintenant (court redémarrage)',
@@ -54,6 +57,7 @@ const PINN_SETUP_TEXTS = {
   es: {
     btn: '⚙︎ Configuración',
     open: 'La configuración de pinn. aún no ha terminado. Sin ella faltan HTTPS, las notificaciones push y la app en la pantalla de inicio.',
+    openHttps: 'La configuración de pinn. aún no ha terminado. HTTPS ya funciona; los pasos restantes se hacen o se omiten rápido.',
     resume: 'Continuar la configuración',
     restart: 'Los ajustes guardados solo se aplican tras reiniciar pinn.',
     restartBtn: 'Aplicar ahora (reinicio breve)',
@@ -66,6 +70,7 @@ const PINN_SETUP_TEXTS = {
   it: {
     btn: '⚙︎ Configurazione',
     open: 'La configurazione di pinn. non è ancora terminata. Senza di essa mancano HTTPS, le notifiche push e l’app nella schermata Home.',
+    openHttps: 'La configurazione di pinn. non è ancora terminata. HTTPS funziona già, i passi restanti si fanno o si saltano in fretta.',
     resume: 'Continua la configurazione',
     restart: 'Le impostazioni salvate diventano attive solo dopo il riavvio di pinn.',
     restartBtn: 'Applica ora (breve riavvio)',
@@ -78,6 +83,7 @@ const PINN_SETUP_TEXTS = {
   pt: {
     btn: '⚙︎ Configuração',
     open: 'A configuração do pinn. ainda não foi concluída. Sem ela, faltam HTTPS, notificações push e o app na tela de início.',
+    openHttps: 'A configuração do pinn. ainda não foi concluída. O HTTPS já funciona, e os passos restantes são rápidos de fazer ou pular.',
     resume: 'Continuar a configuração',
     restart: 'As configurações salvas só passam a valer depois que o pinn. reiniciar.',
     restartBtn: 'Aplicar agora (reinício rápido)',
@@ -90,6 +96,7 @@ const PINN_SETUP_TEXTS = {
   zh: {
     btn: '⚙︎ 设置向导',
     open: 'pinn. 的设置尚未完成。没有它，就缺少 HTTPS、推送通知和主屏幕上的应用。',
+    openHttps: 'pinn. 的设置尚未完成。HTTPS 已经可用，剩下的步骤很快就能完成或跳过。',
     resume: '继续设置',
     restart: '保存的设置要在 pinn. 重启后才会生效。',
     restartBtn: '立即应用（短暂重启）',
@@ -102,6 +109,7 @@ const PINN_SETUP_TEXTS = {
   ja: {
     btn: '⚙︎ 初期設定',
     open: 'pinn. の初期設定はまだ完了していません。完了しないと、HTTPS、プッシュ通知、ホーム画面のアプリが使えません。',
+    openHttps: 'pinn. の初期設定はまだ完了していません。HTTPS はすでに使えます。残りのステップはすぐに終わるか、スキップできます。',
     resume: '初期設定を続ける',
     restart: '保存した設定は pinn. の再起動後に反映されます。',
     restartBtn: '今すぐ反映（短い再起動）',
@@ -114,6 +122,7 @@ const PINN_SETUP_TEXTS = {
   ko: {
     btn: '⚙︎ 초기 설정',
     open: 'pinn. 초기 설정이 아직 끝나지 않았어요. 설정하지 않으면 HTTPS, 푸시 알림, 홈 화면 앱을 쓸 수 없어요.',
+    openHttps: 'pinn. 초기 설정이 아직 끝나지 않았어요. HTTPS는 이미 작동하고, 남은 단계는 금방 끝내거나 건너뛸 수 있어요.',
     resume: '초기 설정 계속하기',
     restart: '저장한 설정은 pinn.을 다시 시작한 뒤에 적용돼요.',
     restartBtn: '지금 적용(잠깐 다시 시작)',
@@ -127,6 +136,7 @@ const PINN_SETUP_TEXTS = {
   ru: {
     btn: '⚙︎ Настройка',
     open: 'Настройка pinn. ещё не завершена. Без неё не будут работать HTTPS, push-уведомления и приложение на главном экране.',
+    openHttps: 'Настройка pinn. ещё не завершена. HTTPS уже работает, остальные шаги можно быстро выполнить или пропустить.',
     resume: 'Продолжить настройку',
     restart: 'Сохранённые настройки вступят в силу только после перезапуска pinn.',
     restartBtn: 'Применить сейчас (короткий перезапуск)',
@@ -140,6 +150,7 @@ const PINN_SETUP_TEXTS = {
   nl: {
     btn: '⚙︎ Installatie',
     open: 'De installatie van pinn. is nog niet afgerond. Zonder installatie ontbreken HTTPS, pushmeldingen en de app op het beginscherm.',
+    openHttps: 'De installatie van pinn. is nog niet afgerond. HTTPS werkt al, de overige stappen zijn snel gedaan of overgeslagen.',
     resume: 'Installatie voortzetten',
     restart: 'Opgeslagen instellingen gaan pas in nadat pinn. opnieuw is opgestart.',
     restartBtn: 'Nu toepassen (korte herstart)',
@@ -153,6 +164,7 @@ const PINN_SETUP_TEXTS = {
   tr: {
     btn: '⚙︎ Kurulum',
     open: 'pinn. kurulumu henüz tamamlanmadı. Kurulum olmadan HTTPS, anlık bildirimler ve ana ekran uygulaması çalışmaz.',
+    openHttps: 'pinn. kurulumu henüz tamamlanmadı. HTTPS zaten çalışıyor, kalan adımlar hızlıca yapılabilir veya atlanabilir.',
     resume: 'Kuruluma devam et',
     restart: 'Kaydedilen ayarlar ancak pinn. yeniden başladıktan sonra geçerli olur.',
     restartBtn: 'Şimdi uygula (kısa yeniden başlatma)',
@@ -166,6 +178,7 @@ const PINN_SETUP_TEXTS = {
   pl: {
     btn: '⚙︎ Konfiguracja',
     open: 'Konfiguracja pinn. nie jest jeszcze zakończona. Bez niej nie działają HTTPS, powiadomienia push ani aplikacja na ekranie głównym.',
+    openHttps: 'Konfiguracja pinn. nie jest jeszcze zakończona. HTTPS już działa, pozostałe kroki można szybko wykonać lub pominąć.',
     resume: 'Kontynuuj konfigurację',
     restart: 'Zapisane ustawienia zaczną obowiązywać dopiero po ponownym uruchomieniu pinn.',
     restartBtn: 'Zastosuj teraz (krótki restart)',
@@ -178,6 +191,7 @@ const PINN_SETUP_TEXTS = {
   cs: {
     btn: '⚙︎ Nastavení',
     open: 'Nastavení pinn. ještě nebylo dokončeno. Bez něj nefungují HTTPS, push oznámení a aplikace na ploše.',
+    openHttps: 'Nastavení pinn. ještě nebylo dokončeno. HTTPS už funguje, zbývající kroky rychle dokončíš nebo přeskočíš.',
     resume: 'Pokračovat v nastavení',
     restart: 'Uložená nastavení se projeví až po restartu pinn.',
     restartBtn: 'Použít nyní (krátký restart)',
@@ -190,6 +204,7 @@ const PINN_SETUP_TEXTS = {
   sv: {
     btn: '⚙︎ Inställning',
     open: 'Inställningen av pinn. är inte klar än. Utan den fungerar inte HTTPS, push-notiser och appen på hemskärmen.',
+    openHttps: 'Inställningen av pinn. är inte klar än. HTTPS fungerar redan, och de steg som är kvar går snabbt att göra eller hoppa över.',
     resume: 'Fortsätt inställningen',
     restart: 'De sparade inställningarna gäller först efter en omstart av pinn.',
     restartBtn: 'Tillämpa nu (kort omstart)',
@@ -203,6 +218,7 @@ const PINN_SETUP_TEXTS = {
   da: {
     btn: '⚙︎ Opsætning',
     open: 'Opsætningen af pinn. er ikke færdig endnu. Uden den virker HTTPS, push-beskeder og appen på hjemmeskærmen ikke.',
+    openHttps: 'Opsætningen af pinn. er ikke færdig endnu. HTTPS virker allerede, og de resterende trin er hurtigt klaret eller sprunget over.',
     resume: 'Fortsæt opsætningen',
     restart: 'De gemte indstillinger træder først i kraft efter en genstart af pinn.',
     restartBtn: 'Anvend nu (kort genstart)',
@@ -216,6 +232,7 @@ const PINN_SETUP_TEXTS = {
   nb: {
     btn: '⚙︎ Oppsett',
     open: 'Oppsettet av pinn. er ikke ferdig ennå. Uten det fungerer ikke HTTPS, push-varsler og appen på hjemmeskjermen.',
+    openHttps: 'Oppsettet av pinn. er ikke ferdig ennå. HTTPS virker allerede, og trinnene som gjenstår er raskt gjort eller hoppet over.',
     resume: 'Fortsett oppsettet',
     restart: 'De lagrede innstillingene trer først i kraft etter en omstart av pinn.',
     restartBtn: 'Ta i bruk nå (kort omstart)',
@@ -229,6 +246,7 @@ const PINN_SETUP_TEXTS = {
   fi: {
     btn: '⚙︎ Käyttöönotto',
     open: 'pinn.:n käyttöönotto ei ole vielä valmis. Ilman sitä HTTPS, push-ilmoitukset ja kotinäytön sovellus eivät toimi.',
+    openHttps: 'pinn.:n käyttöönotto ei ole vielä valmis. HTTPS toimii jo, ja loput vaiheet voi tehdä tai ohittaa nopeasti.',
     resume: 'Jatka käyttöönottoa',
     restart: 'Tallennetut asetukset tulevat voimaan vasta pinn.:n uudelleenkäynnistyksen jälkeen.',
     restartBtn: 'Ota käyttöön nyt (lyhyt uudelleenkäynnistys)',
@@ -242,6 +260,7 @@ const PINN_SETUP_TEXTS = {
   hu: {
     btn: '⚙︎ Beüzemelés',
     open: 'A pinn. beüzemelése még nem fejeződött be. Enélkül a HTTPS, a push-értesítések és a kezdőképernyős alkalmazás nem működik.',
+    openHttps: 'A pinn. beüzemelése még nem fejeződött be. A HTTPS már működik, a hátralévő lépések gyorsan elvégezhetők vagy kihagyhatók.',
     resume: 'Beüzemelés folytatása',
     restart: 'A mentett beállítások csak a pinn. újraindítása után lépnek életbe.',
     restartBtn: 'Alkalmazás most (rövid újraindítás)',
@@ -254,6 +273,7 @@ const PINN_SETUP_TEXTS = {
   uk: {
     btn: '⚙︎ Конфігурація',
     open: 'Конфігурацію pinn. ще не завершено. Без неї не працюють HTTPS, push-сповіщення та застосунок на головному екрані.',
+    openHttps: 'Конфігурацію pinn. ще не завершено. HTTPS уже працює, решту кроків можна швидко виконати або пропустити.',
     resume: 'Продовжити конфігурацію',
     restart: 'Збережені налаштування набудуть чинності лише після перезапуску pinn.',
     restartBtn: 'Застосувати зараз (короткий перезапуск)',

@@ -55,7 +55,7 @@ services:
         FROM alpine:3.20
         ARG PB_VERSION
         RUN set -e; \
-            apk add --no-cache ca-certificates tzdata wget curl; \
+            apk add --no-cache ca-certificates tzdata wget curl su-exec; \
             case "$$(uname -m)" in \
               x86_64) A=amd64 ;; aarch64) A=arm64 ;; armv7l) A=armv7 ;; \
               *) echo "Unbekannte Architektur: $$(uname -m)"; exit 1 ;; \
@@ -88,7 +88,23 @@ services:
           if ( . "$$K" ) >/dev/null 2>&1; then set -a; . "$$K"; set +a
           else echo "Einrichtung: $$K ist fehlerhaft und wird ignoriert"; fi
         fi
-        exec pocketbase serve --http=0.0.0.0:80 --dir=/pb_data --publicDir=/pb_public --hooksDir=/pb_hooks --hooksWatch=false
+        # PUID/PGID from the .env (since 2.1.0): run as this user instead of root, see env.txt. Files that still belong to
+        # root (first start with PUID, restored backup, update) are handed over before the start.
+        AS=""
+        PUID="$${PUID:-0}"; PGID="$${PGID:-$$PUID}"
+        case "$$PUID$$PGID" in *[!0-9]*) echo "PUID/PGID must be numbers – pinn. runs as root"; PUID=0 ;; esac
+        if [ "$$PUID" != 0 ]; then
+          if [ "$$(cat /proc/sys/net/ipv4/ip_unprivileged_port_start 2>/dev/null || echo 1024)" -gt 80 ] || ! command -v su-exec >/dev/null 2>&1; then
+            echo "PUID/PGID: not possible with this Docker version – pinn. runs as root"
+          else
+            for D in /pb_data /pinn_konfig /pinn_wartung /pb_hooks /pb_public; do
+              [ -d "$$D" ] && find "$$D" \( ! -user "$$PUID" -o ! -group "$$PGID" \) -exec chown -h "$$PUID:$$PGID" {} +
+            done
+            AS="su-exec $$PUID:$$PGID"
+            echo "pinn. runs as $$PUID:$$PGID"
+          fi
+        fi
+        exec $$AS pocketbase serve --http=0.0.0.0:80 --dir=/pb_data --publicDir=/pb_public --hooksDir=/pb_hooks --hooksWatch=false
     env_file:
       - .env               # optional defaults (key, Google, AI, Traccar) – the set-up in pinn. takes precedence
     environment:

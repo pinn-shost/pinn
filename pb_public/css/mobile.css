@@ -145,9 +145,14 @@ html.dark .pinn-cal-colors button.on { box-shadow: 0 0 0 2px #fff; }
 .pinn-cal-fam .pcf-txt b { font-weight: 500; }
 .pinn-cal-fam .pcf-txt small { display: block; font-size: 0.68rem; opacity: 0.55; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pcs-tbl { display: flex; flex-direction: column; }
-.pcs-row { display: grid; grid-template-columns: minmax(0, 1fr) 3.6rem 3.6rem; align-items: center; gap: 0.25rem; padding: 0.45rem 0; border-top: 1px solid rgba(37,35,31,0.07); }
+.pcs-row { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, 3.35rem); align-items: center; gap: 0.25rem; padding: 0.45rem 0; border-top: 1px solid rgba(37,35,31,0.07); }
 .pcs-row.head { border-top: 0; padding: 0 0 0.3rem; font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.5; }
-.pcs-row.head span:not(:first-child) { text-align: center; }
+.pcs-row.head span:not(:first-child) { text-align: center; letter-spacing: 0; }
+.pcs-who { display: flex; flex-wrap: wrap; gap: 0.35rem; padding: 0.1rem 0 0.6rem; }
+.pcs-who small { flex-basis: 100%; font-size: 0.7rem; opacity: 0.6; }
+.pcs-who .fund-chip { opacity: .6; }
+.pcs-who .fund-chip.on { opacity: 1; }
+.pcs-who-empty { padding: 0 0 0.6rem; font-size: 0.75rem; opacity: 0.6; }
 .pcs-name { min-width: 0; font-size: 0.82rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pcs-name small { display: inline; margin-left: 0.35rem; font-size: 0.65rem; opacity: 0.5; }
 .pcs-chk { justify-self: center; width: 1.45rem; height: 1.45rem; border-radius: 7px; border: 1.5px solid rgba(37,35,31,0.25); background: #fff; display: grid; place-items: center; transition: background .15s, border-color .15s; }

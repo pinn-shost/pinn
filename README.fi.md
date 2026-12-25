@@ -106,7 +106,7 @@ Napauta kuvaa avataksesi sen täysikokoisena.
 
 ## Mitä pinn. osaa
 
-- 📅 **Kalenteri** – yhteinen perhekalenteri, iCloud-, Google- ja oma CalDAV-yhteys (Baïkal, Nextcloud …), pyhäpäivät ja koululomat. Päivämääräkyselyt: ehdota useita päiviä, jokainen profiili vastaa Kyllä / Ei / Ehkä, ja voittanut päivä tulee kalenterimerkinnäksi. Näkymät: kalenteri, lista, aikajana (rivi henkilöä kohden) ja jaettu näkymä (sarake henkilöä kohden) – nykyisen ajan viivalla ja ”Seuraavaksi”.
+- 📅 **Kalenteri** – yhteinen perhekalenteri, omat kalenterit vain sinulle tai valituille henkilöille, iCloud-, Google- ja oma CalDAV-yhteys (Baïkal, Nextcloud …), pyhäpäivät ja koululomat. Päivämääräkyselyt: ehdota useita päiviä, jokainen profiili vastaa Kyllä / Ei / Ehkä, ja voittanut päivä tulee kalenterimerkinnäksi. Näkymät: kalenteri, lista, aikajana (rivi henkilöä kohden) ja jaettu näkymä (sarake henkilöä kohden) – nykyisen ajan viivalla ja ”Seuraavaksi”.
 - ✅ **Tehtävät ja kotityöt** – tehtävät, vuorottelu, jäte, siivous, ”Kuka tekee paljonko?”. Lainalista kirjaa, kuka on lainannut mitä keneltä (kämppikset tai ulkopuoliset), ja muistuttaa push-ilmoituksin, kunnes tavara on palautettu.
 - 🍽️ **Ateriat** – viikon ruokalista, reseptien tuonti, ruokakomero skannerilla, ostoslista. Sähköiset kuitit (PDF) merkitsevät ostokset, täydentävät varaston ja kirjautuvat raha-asioihin. Kokkaustila ajastimilla ja puheella, arviot, muistiinpanot, allergiavaroitukset, annoshinta, kokoelmat, tulostus.
 - 💶 **Talous** – menot, budjetti, kassat tilityksineen, sopimukset irtisanomisaikoineen, viikkorahat. Tiliotteet voi tuoda CSV-tiedostona: tulot ja menot tunnistetaan ja luokitellaan automaattisesti; jo kirjatut samankaltaiset tapahtumat (sama summa 7 päivän sisällä) näytetään, jotta voit tuoda tai ohittaa ne, ja tiedostosta voi valita ajanjakson.
@@ -155,6 +155,8 @@ Valmis levykuva haetaan osoitteesta `ghcr.io/pinn-shost/pinn` (amd64 ja arm64). 
 
 **Päivitys:** Stack → Editor → *Update the stack*, *Re-pull image and redeploy* päällä. **Varmuuskopiot:** stackin lohko `wartung` ottaa kopion joka yö (säilyttää 7 päivää + 4 viikkoa) ja on pinn.:n painikkeiden ”Ota varmuuskopio nyt” ja ”Palauta” takana kohdassa Asetukset → Järjestelmä. Kopiot ovat taltiossa `backups` – tai NAS-kansiossa, jos asetat `PINN_BACKUP_DIR` (esim. `/volume1/docker/pinn-backups`). Palautusta varten sillä on oltava Docker-oikeudet pinn.:n pysäyttämiseksi hetkeksi; jos varmuuskopioit taltiot itse, poista lohko. Päivitykset tehdään Portainerissa, ei painikkeella.
 
+**Ilman rootia (valinnainen):** Kun asetat `PUID` ja `PGID` (esim. `1000`), pinn. toimii tänä käyttäjänä ja tiedostotkin kuuluvat sille. Tyhjä = root. Palvelu `wartung` pysyy rootina.
+
 ### Käyttö internetistä oman käänteisen välityspalvelimen kautta
 
 Eikö perhe halua käyttää Tailscalea? Silloin asetat pinn.:n käänteisen välityspalvelimen taakse: se vastaanottaa kutsut internetistä, hoitaa verkkotunnuksesi HTTPS:n ja välittää eteenpäin pinn.:lle.
@@ -165,6 +167,7 @@ Eikö perhe halua käyttää Tailscalea? Silloin asetat pinn.:n käänteisen vä
    - **Traefik, Caddy ym.:** reititin/isäntä verkkotunnuksellesi, joka välittää osoitteeseen `http://<NAS-IP>:8090`.
 2. Avaa `https://<verkkotunnus>` jokaisessa puhelimessa, kirjaudu sisään, lisää uudelleen kotinäytölle ja kytke ilmoitukset uudelleen päälle (sovellus on sidottu osoitteeseensa).
 3. Google-kalenterit (valinnainen): lisää `https://<verkkotunnus>/api/pinn/google/callback` sallituksi uudelleenohjaus-URI:ksi Google Cloud Consolessa.
+4. Valitse pinn.:n käyttöönotossa ”Minulla on jo oma osoite” ja anna `https://<verkkotunnus>`. DuckDNS ja reitittimen vaiheet ohitetaan silloin.
 
 Mitä pinn. itse tekee: se luottaa kävijän osoitteeseen välityspalvelimelta (`X-Forwarded-For`) vain, jos kutsu tuli kotiverkosta, Docker-verkosta tai Tailscalesta – väärän salasanan jälkeistä estoa ei siis voi kiertää. Internetistä PocketBase-hallinta (`/_/`) on suljettu eikä aloitussalasana `Admin` toimi. Onko välityspalvelin muualla (vuokrattu palvelin tai Cloudflaren oranssi pilvi välityspalvelimesi edessä)? Silloin määrität `PINN_PROXY_NETZE` (tiedostossa `.env` tai stackin ympäristömuuttujissa), esim. `privat, cloudflare` tai `privat, 203.0.113.5`.
 

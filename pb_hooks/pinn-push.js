@@ -188,6 +188,7 @@ function parseIcsEvents(text) {
             else if (name === "X-PINN-CALNAME") ev.calName = value.trim();
             else if (name === "X-PINN-HREF") ev.href = value.trim();
             else if (name === "X-PINN-OWNER") ev.owner = value.trim(); // private own calendar (pinn-calendars.js)
+            else if (name === "X-PINN-MEMBERS") ev.sharedWith = value.trim().split(","); // calendar for selected people: the others besides the owner
             else if (name === "EXDATE") value.split(",").forEach(x => { const d = parseIcsDate(x, params); if (d) ev.exdates[d.allDay ? wallIsoDate(d.wall) : String(d.wall)] = true; });
         });
         if (ev.start && ev.title) events.push(ev);
@@ -974,6 +975,12 @@ function isRelevantFor(person, assign) {
     if (assign.all) return true;
     return !!person.memberId && assign.memberIds.indexOf(person.memberId) !== -1;
 }
+// Private calendars only for their profile, calendars for selected people only for them (there the assignment counts as usual)
+function eventReaches(ev, person, assign) {
+    if (!ev.owner) return isRelevantFor(person, assign);
+    if (!ev.sharedWith) return ev.owner === person.userId;
+    return (ev.owner === person.userId || ev.sharedWith.indexOf(person.userId) !== -1) && isRelevantFor(person, assign);
+}
 function otherNames(person, assign, members) {
     if (!assign.line || assign.all) return [];
     return assign.memberIds.filter(id => id !== person.memberId).map(id => {
@@ -1105,7 +1112,7 @@ function runFamilyReminders(ctx, people, events, last, until, now, status) {
                 if (ev.start.allDay || (taskCal && ev.calName === taskCal)) return;
                 if (ev.title.indexOf(DONE_PREFIX) === 0) return;
                 const assign = assigneesFromText(ev.description, ctx.members);
-                if (ev.owner ? ev.owner !== p.userId : !isRelevantFor(p, assign)) return; // private calendars only for their profile
+                if (!eventReaches(ev, p, assign)) return;
                 occurrencesInRange(ev, fromWall, toWall).forEach(w => {
                     const startUtc = wallToUtc(w, clk);
                     if (startUtc < now - 60000) return; // The event has already started (during a restart)
@@ -1297,7 +1304,7 @@ function buildDigest(person, ctx, events, taskCal, dayWall, hour, clk) {
     events.forEach(ev => {
         if (hideTaskCal && ev.calName === taskCal) return;
         const assign = assigneesFromText(ev.description, ctx.members);
-        if (ev.owner ? ev.owner !== person.userId : !isRelevantFor(person, assign)) return; // private calendars only for their profile
+        if (!eventReaches(ev, person, assign)) return;
         occurrencesInRange(ev, dayWall, dayEnd).forEach(w => {
             eventsValue.push({ w: w, text: (ev.start.allDay ? "" : wallHHMM(w) + " ") + ev.title, allDay: ev.start.allDay });
         });
@@ -1382,7 +1389,8 @@ function assigneesForHref(href, familyId) {
 function termKeyFor(day, title) {
     try { return require(`${__hooks}/pinn-notices.js`).termKey(day, title); } catch (e) { return ""; }
 }
-function notifyAssignment(body, actorUserId, previousMemberIds) {
+// audience: profile IDs that may know about it (calendar for selected people), null = whole family
+function notifyAssignment(body, actorUserId, previousMemberIds, audience) {
     try {
         if (!engineSupportsPush()) return;
         let familyId = "";
@@ -1400,6 +1408,7 @@ function notifyAssignment(body, actorUserId, previousMemberIds) {
         const dayWall = dp.length === 3 ? Date.UTC(+dp[0], +dp[1] - 1, +dp[2]) : 0;
         ctx.people.forEach(p => {
             if (p.userId === actorUserId || !p.memberId || !p.settings.assignments) return;
+            if (audience && audience.indexOf(p.userId) === -1) return;
             if (assign.memberIds.indexOf(p.memberId) === -1 || before.indexOf(p.memberId) !== -1) return;
             const parts = [String(body.title || "")];
             if (dayWall) {

@@ -173,8 +173,8 @@ function lock(z) {
     } catch (err) { console.log("[Export] Funds could not be checked: " + err.message); }
     try {
         if (findCol("calendars")) {
-            $app.findRecordsByFilter("calendars", "family = {:f} && shared = false && owner != {:u}", "", 0, 0,
-                { f: z.family, u: z.user.id }).forEach(r => { s.calendars[r.id] = 1; s.count.calendars++; });
+            $app.findRecordsByFilter("calendars", "family = {:f} && shared = false && owner != {:u} && members !~ {:m}", "", 0, 0,
+                { f: z.family, u: z.user.id, m: "|" + z.user.id + "|" }).forEach(r => { s.calendars[r.id] = 1; s.count.calendars++; });
         }
     } catch (err) { console.log("[Export] Calendars could not be checked: " + err.message); }
     return s;

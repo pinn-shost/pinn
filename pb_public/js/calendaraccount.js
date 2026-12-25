@@ -1150,7 +1150,7 @@ document.getElementById('disconnectAppleCalendar').addEventListener('click', asy
 /* ---------- Settings → Calendar (add calendar) ----------
    Every profile (except guests) signs in with ITS OWN iCloud or Google account and ticks the
    calendars from it in two columns: „Für mich“ (only the own profile sees them) or „Familie“
-   (everyone in the family sees and uses them). The other profiles see other people's family calendars only
+   (everyone in the family sees and uses them) or „Auswahl“ (only the ticked people, since 2.1.0). The other profiles see other people's family calendars only
    as a hint with a masked account (m**l@g***l.com). Without an account, a calendar can also live only
    on the pinn. server. Server: pinn-calendars.js + pinn-calendar-accounts.js (routes /api/pinn/calendar/…).
    The former family connection (Bearbeiten → „Kalender verbinden“) only appears as long as calendars
@@ -1166,11 +1166,32 @@ function pinnCalSrcTag(c) {
   return c.source ? PINN_CAL_SRC_ICON[c.source] + ' ' + PINN_CAL_SRC_LABEL[c.source] : '🗄 pinn.';
 }
 function pinnCalSubLabel(c) {
-  let t = escapeHtml(c.shared ? tk('settings.calendar.tagFamily') : tk('settings.calendar.tagMine')) + ' · ' + pinnCalSrcTag(c);
+  let t = escapeHtml(c.shared ? tk('settings.calendar.tagFamily')
+    : pinnCalForSelected(c) ? tk('settings.calendar.tagSelected') + ': ' + pinnCalPeopleNames(c.members) : tk('settings.calendar.tagMine')) + ' · ' + pinnCalSrcTag(c);
   if (c.source && c.externalName && c.externalName !== c.name) t += ' „' + escapeHtml(c.externalName) + '“';
   if (c.readOnly) t += ' · ' + escapeHtml(tk('settings.calendar.readOnly'));
   return t;
 }
+
+/* ----- Calendars for selected people ----- */
+// Everyone who can be chosen: the other profiles of the family
+function pinnCalPeople() {
+  const me = currentUser();
+  return familyProfiles.filter(p => p && p.role !== 'main_admin' && !(me && p.id === me.id));
+}
+function pinnCalPeopleNames(ids) {
+  return pinnCalPeople().filter(p => (ids || []).includes(p.id)).map(p => fundProfileName(p.id)).join(', ') || '–';
+}
+// Chips to tap; attrs says which calendar they belong to
+function pinnCalPeopleHtml(ids, attrs, locked) {
+  const people = pinnCalPeople();
+  if (!people.length) return `<p class="pcs-who-empty">${escapeHtml(tk('calForm.noOthers'))}</p>`;
+  return `<div class="pcs-who" role="group" aria-label="${escapeHtml(tk('calForm.whoSees'))}"><small>${escapeHtml(tk('calForm.whoSees'))}</small>${people.map(p => {
+    const on = (ids || []).includes(p.id);
+    return `<button type="button" class="fund-chip${on ? ' on' : ''}" data-who="${escapeHtml(p.id)}" ${attrs} aria-pressed="${on}"${locked ? ' disabled' : ''}>${fundProfileAvatar(p.id, 22)}<span>${escapeHtml(fundProfileName(p.id))}</span></button>`;
+  }).join('')}</div>`;
+}
+function pinnCalToggle(ids, id) { return ids.includes(id) ? ids.filter(x => x !== id) : [...ids, id]; }
 
 let pinnCalAccounts = null;    // Status of the own accounts (null = not loaded yet)
 let pinnCalAccountsErr = '';
@@ -1207,19 +1228,20 @@ function renderPinnCalSettings() {
   const guest = isCurrentUserGuest();
   document.getElementById('pinnCalBtns').classList.toggle('hidden', guest);
   const mine = pinnCals.filter(c => c.mine);
-  const order = [...mine.filter(c => !c.shared), ...mine.filter(c => c.shared)];
+  const rank = c => (c.shared ? 2 : pinnCalForSelected(c) ? 1 : 0);
+  const order = [0, 1, 2].flatMap(r => mine.filter(c => rank(c) === r));
   list.innerHTML = order.map(c => `<li class="pinn-cal-item">
       <span class="pc-dot" style="background:${escapeHtml(c.color || PINN_CAL_COLORS[0])}"></span>
       <span class="pc-txt"><b>${escapeHtml(c.name)}</b><small>${pinnCalSubLabel(c)}</small>${c.error ? `<small class="err">⚠️ ${escapeHtml(pinnCalServerText(c.error))}</small>` : ''}</span>
       ${c.allowed ? `<button type="button" class="pc-edit" data-pinncal="${escapeHtml(c.id)}">${escapeHtml(tk('common.edit'))}</button>` : ''}
     </li>`).join('');
-  // Other people's family calendars: only as a hint about which (masked) account they come from
-  const fam = pinnCals.filter(c => c.shared && !c.mine);
+  // Calendars of other people (family or shared with me): only as a hint about which (masked) account they come from
+  const fam = pinnCals.filter(c => !c.mine);
   const famBox = document.getElementById('pinnCalFamily');
   famBox.classList.toggle('hidden', !fam.length);
   famBox.innerHTML = fam.length ? `<p class="pcf-title">${escapeHtml(tk('settings.calendar.familyCalendars'))}</p>` + fam.map(c => `<div class="pcf-row">
       <span class="pc-dot" style="background:${escapeHtml(c.color || PINN_CAL_COLORS[0])}"></span>
-      <span class="pcf-txt"><b>${escapeHtml(c.name)}</b><small>${escapeHtml(c.source
+      <span class="pcf-txt"><b>${escapeHtml(c.name)}</b><small>${c.shared ? '' : escapeHtml(tk('settings.calendar.tagSelected')) + ' · '}${escapeHtml(c.source
         ? tk('settings.calendar.via', { account: c.account || PINN_CAL_SRC_LABEL[c.source], source: PINN_CAL_SRC_LABEL[c.source] })
         : (c.from ? tk('settings.calendar.from', { name: c.from }) : tk('settings.calendar.fromFamily')))}${c.readOnly ? ' · ' + escapeHtml(tk('settings.calendar.readOnly')) : ''}</small></span>
     </div>`).join('') : '';
@@ -1260,20 +1282,24 @@ async function loadPinnCalAccounts() {
 /* ----- Form "Add calendar" / "Edit calendar" ----- */
 let pinnCalEditing = null;   // Calendar being edited, null = add
 let pinnCalColor = PINN_CAL_COLORS[0];
-let pinnCalShared = false;   // Calendar without an account or while editing: "Family" ticked
+let pinnCalTarget = 'me';    // Calendar without an account or while editing: ticked column 'me' | 'family' | 'selected'
+let pinnCalMembers = [];     // … and the chosen people (profile IDs) of 'selected'
 let pinnCalSource = 'apple'; // 'apple' | 'google' | 'caldav' | '' (without an account, pinn. server only)
 let pinnCalExtern = { apple: null, google: null, caldav: null };   // Calendars of the accounts (null = not loaded yet)
 let pinnCalExternErr = { apple: '', google: '', caldav: '' };
-let pinnCalSel = { apple: {}, google: {}, caldav: {} };            // href -> 'me' | 'family' | '' (ticked)
+let pinnCalSel = { apple: {}, google: {}, caldav: {} };            // href -> 'me' | 'family' | 'selected' | '' (ticked)
 let pinnCalSelOrig = { apple: {}, google: {}, caldav: {} };        // State from the server
+let pinnCalSelWho = { apple: {}, google: {}, caldav: {} };         // href -> chosen people of 'selected'
+let pinnCalSelWhoOrig = { apple: {}, google: {}, caldav: {} };
 let pinnCalSrcBusy = false;
 let pinnCalSrcMsg = '';
 
+const PINN_CAL_TARGETS = { me: 'calForm.forMe', family: 'calForm.family', selected: 'calForm.selected' };
 function pinnCalChecks(cur, attrs, locked) {
-  return ['me', 'family'].map(z => `<button type="button" class="pcs-chk${cur === z ? ' on' : ''}" data-target="${z}" ${attrs}${locked ? ' disabled' : ''} aria-label="${escapeHtml(z === 'me' ? tk('calForm.forMe') : tk('calForm.family'))}" aria-pressed="${cur === z}"></button>`).join('');
+  return Object.keys(PINN_CAL_TARGETS).map(z => `<button type="button" class="pcs-chk${cur === z ? ' on' : ''}" data-target="${z}" ${attrs}${locked ? ' disabled' : ''} aria-label="${escapeHtml(tk(PINN_CAL_TARGETS[z]))}" aria-pressed="${cur === z}"></button>`).join('');
 }
 function pinnCalTableHead(first) {
-  return `<div class="pcs-row head"><span>${escapeHtml(first)}</span><span>${escapeHtml(tk('calForm.forMe'))}</span><span>${escapeHtml(tk('calForm.family'))}</span></div>`;
+  return `<div class="pcs-row head"><span>${escapeHtml(first)}</span>${Object.values(PINN_CAL_TARGETS).map(k => `<span>${escapeHtml(tk(k))}</span>`).join('')}</div>`;
 }
 
 function renderPinnCalSource() {
@@ -1364,8 +1390,8 @@ function renderPinnCalSource() {
     picker = `<div class="pcs-tbl">${pinnCalTableHead(tk('calForm.calendar'))}${list.map((c, i) => `<div class="pcs-row">
         <span class="pcs-name">${escapeHtml(c.name)}${c.readOnly ? `<small>${escapeHtml(tk('settings.calendar.readOnly'))}</small>` : ''}</span>
         ${pinnCalChecks(sel[c.href] || '', `data-i="${i}"`, pinnCalSrcBusy)}
-      </div>`).join('')}</div>
-      <small style="margin-top:0.5rem">${escapeHtml(tk('calForm.pickHint', { source: lbl }))}</small>`;
+      </div>${sel[c.href] === 'selected' ? pinnCalPeopleHtml(pinnCalSelWho[kind][c.href], `data-i="${i}"`, pinnCalSrcBusy) : ''}`).join('')}</div>
+      <small style="margin-top:0.5rem">${escapeHtml(tk('calForm.pickHint', { source: lbl }))} ${escapeHtml(tk('calForm.selectedHint'))}</small>`;
     saveBtn.classList.remove('hidden');
     saveBtn.textContent = tk('common.apply');
   }
@@ -1380,12 +1406,12 @@ function renderPinnCalModalParts() {
   const locked = !!(c && !c.mine);
   document.getElementById('pinnCalVisRow').innerHTML = pinnCalTableHead(tk('calForm.visibleFor')) + `<div class="pcs-row">
       <span class="pcs-name">${escapeHtml((document.getElementById('pinnCalNameInput').value || '').trim() || (c ? c.name : tk('calForm.newCalendar')))}</span>
-      ${pinnCalChecks(pinnCalShared ? 'family' : 'me', 'data-own="1"', locked)}
-    </div>`;
+      ${pinnCalChecks(pinnCalTarget, 'data-own="1"', locked)}
+    </div>${pinnCalTarget === 'selected' && !locked ? pinnCalPeopleHtml(pinnCalMembers, 'data-own-who="1"', false) : ''}`;
   let hint;
   if (locked) hint = tk('calForm.lockedHint');
   else if (c && c.source) hint = tk('calForm.linkedTo', { source: PINN_CAL_SRC_LABEL[c.source], name: c.externalName || c.name, extra: (c.readOnly ? ' (' + tk('settings.calendar.readOnly') + ')' : '') + (c.account ? ' · ' + c.account : '') });
-  else hint = pinnCalShared ? tk('calForm.sharedHint') : tk('calForm.privateHint');
+  else hint = tk({ me: 'calForm.privateHint', family: 'calForm.sharedHint', selected: 'calForm.selectedHint' }[pinnCalTarget]);
   document.getElementById('pinnCalShareHint').textContent = hint;
   document.getElementById('pinnCalDeleteBtn').textContent = (c && c.source) ? tk('common.remove') : tk('common.delete');
   renderPinnCalSource();
@@ -1396,7 +1422,8 @@ function openPinnCalModal(cal, opts) {
   pinnCalEditing = cal || null;
   const used = pinnCals.map(c => (c.color || '').toUpperCase());
   pinnCalColor = cal ? (cal.color || PINN_CAL_COLORS[0]) : (PINN_CAL_COLORS.find(c => !used.includes(c.toUpperCase())) || PINN_CAL_COLORS[pinnCals.length % PINN_CAL_COLORS.length]);
-  pinnCalShared = cal ? !!cal.shared : false;
+  pinnCalTarget = !cal ? 'me' : cal.shared ? 'family' : pinnCalForSelected(cal) ? 'selected' : 'me';
+  pinnCalMembers = cal && Array.isArray(cal.members) ? cal.members.slice() : [];
   if (!cal) {
     const on = (kind) => !!(pinnCalAccounts && pinnCalAccounts[kind] && pinnCalAccounts[kind].connected);
     if (opts.source !== undefined) pinnCalSource = opts.source;
@@ -1408,6 +1435,8 @@ function openPinnCalModal(cal, opts) {
   pinnCalExternErr = { apple: '', google: '', caldav: '' };
   pinnCalSel = { apple: {}, google: {}, caldav: {} };
   pinnCalSelOrig = { apple: {}, google: {}, caldav: {} };
+  pinnCalSelWho = { apple: {}, google: {}, caldav: {} };
+  pinnCalSelWhoOrig = { apple: {}, google: {}, caldav: {} };
   document.getElementById('pinnCalModalTitle').textContent = cal ? tk('calForm.editTitle') : tk('calForm.addTitle');
   const saveBtn = document.getElementById('pinnCalSaveBtn');
   saveBtn.textContent = cal ? tk('common.save') : tk('common.create');
@@ -1443,13 +1472,19 @@ function pinnCalSetExtern(kind, list) {
   pinnCalExtern[kind] = list;
   pinnCalSel[kind] = {};
   pinnCalSelOrig[kind] = {};
-  // the column of each calendar: 'me' / 'family' (a former 'ich' / 'familie' is understood as well)
+  pinnCalSelWho[kind] = {};
+  pinnCalSelWhoOrig[kind] = {};
+  list.forEach(c => { pinnCalSelWho[kind][c.href] = c.members || []; pinnCalSelWhoOrig[kind][c.href] = c.members || []; });
+  // the column of each calendar: 'me' / 'family' / 'selected' (a former 'ich' / 'familie' is understood as well)
   list.forEach(c => { const z = c.target ? PINN_VOCAB.value('calendarTarget', c.target) : ''; pinnCalSel[kind][c.href] = z; pinnCalSelOrig[kind][c.href] = z; });
 }
 function pinnCalSelChanges(kind) {
   const out = [];
   Object.keys(pinnCalSel[kind] || {}).forEach(href => {
-    if ((pinnCalSel[kind][href] || '') !== (pinnCalSelOrig[kind][href] || '')) out.push({ href, target: pinnCalSel[kind][href] || '' });
+    const target = pinnCalSel[kind][href] || '';
+    const who = pinnCalSelWho[kind][href] || [], before = pinnCalSelWhoOrig[kind][href] || [];
+    const sameWho = target !== 'selected' || (who.length === before.length && who.every(id => before.includes(id)));
+    if (target !== (pinnCalSelOrig[kind][href] || '') || !sameWho) out.push(target === 'selected' ? { href, target, members: who } : { href, target });
   });
   return out;
 }
@@ -1480,9 +1515,12 @@ document.getElementById('pinnCalNameInput').addEventListener('input', () => {
 });
 // Tick for the own calendar (without an account / editing): exactly one column
 document.getElementById('pinnCalVisRow').addEventListener('click', (ev) => {
+  const who = ev.target.closest('[data-own-who]');
+  if (who) { pinnCalMembers = pinnCalToggle(pinnCalMembers, who.dataset.who); document.getElementById('pinnCalModalStatus').textContent = ''; renderPinnCalModalParts(); return; }
   const b = ev.target.closest('[data-own]');
   if (!b || b.disabled) return;
-  pinnCalShared = b.dataset.target === 'family';
+  pinnCalTarget = b.dataset.target;
+  document.getElementById('pinnCalModalStatus').textContent = '';
   renderPinnCalModalParts();
 });
 document.getElementById('pinnCalSourceSeg').addEventListener('click', (ev) => {
@@ -1572,6 +1610,16 @@ async function pinnCalSaveGoogleClient() {
   }
 }
 document.getElementById('pinnCalSourceBody').addEventListener('click', async (ev) => {
+  // People of a calendar with the tick "Selected"
+  const who = ev.target.closest('[data-who]');
+  if (who) {
+    const cal = (pinnCalExtern[pinnCalSource] || [])[parseInt(who.dataset.i, 10)];
+    if (!cal) return;
+    pinnCalSelWho[pinnCalSource][cal.href] = pinnCalToggle(pinnCalSelWho[pinnCalSource][cal.href] || [], who.dataset.who);
+    document.getElementById('pinnCalModalStatus').textContent = '';
+    renderPinnCalSource();
+    return;
+  }
   // Ticks in the account's calendar list: one column per calendar, tap again = untick
   const chk = ev.target.closest('.pcs-chk[data-i]');
   if (chk) {
@@ -1581,12 +1629,7 @@ document.getElementById('pinnCalSourceBody').addEventListener('click', async (ev
     if (!cal) return;
     const z = chk.dataset.target;
     pinnCalSel[kind][cal.href] = pinnCalSel[kind][cal.href] === z ? '' : z;
-    const row = chk.parentElement;
-    row.querySelectorAll('.pcs-chk').forEach(b => {
-      const on = pinnCalSel[kind][cal.href] === b.dataset.target;
-      b.classList.toggle('on', on);
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    });
+    renderPinnCalSource();
     document.getElementById('pinnCalModalStatus').textContent = '';
     return;
   }
@@ -1648,6 +1691,7 @@ async function pinnCalSaveSelection() {
   const st = document.getElementById('pinnCalModalStatus');
   const changes = pinnCalSelChanges(kind);
   if (!changes.length) { closePinnCalModal(); return; }
+  if (changes.some(c => c.target === 'selected' && !c.members.length)) { st.textContent = tk('srv.calChoosePeople'); return; }
   const removing = changes.filter(c => !c.target).length;
   if (removing && !confirm(tk('calForm.confirmRemoveN', { n: removing, source: PINN_CAL_SRC_LABEL[kind] }))) return;
   const btn = document.getElementById('pinnCalSaveBtn');
@@ -1674,13 +1718,15 @@ document.getElementById('pinnCalSaveBtn').addEventListener('click', async () => 
   const name = document.getElementById('pinnCalNameInput').value.trim();
   const st = document.getElementById('pinnCalModalStatus');
   if (!name) { st.textContent = tk('common.needName'); return; }
+  const owned = !pinnCalEditing || pinnCalEditing.mine;
+  if (owned && pinnCalTarget === 'selected' && !pinnCalMembers.length) { st.textContent = tk('srv.calChoosePeople'); return; }
   const btn = document.getElementById('pinnCalSaveBtn');
   btn.disabled = true;
   st.textContent = '';
   try {
     const payload = { name, color: pinnCalColor };
     if (pinnCalEditing) payload.id = pinnCalEditing.id;
-    if (!pinnCalEditing || pinnCalEditing.mine) payload.shared = pinnCalShared;
+    if (owned) { payload.shared = pinnCalTarget === 'family'; payload.members = pinnCalTarget === 'selected' ? pinnCalMembers : []; }
     const res = await postJson('/api/pinn/calendar/own/save', payload);
     closePinnCalModal();
     document.getElementById('pinnCalStatus').textContent = pinnCalEditing

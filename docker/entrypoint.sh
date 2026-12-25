@@ -22,4 +22,24 @@ for A in /pb_data/pinn_erweiterungen/dateien /pb_data/pinn_addons/files; do
     [ -d "${d}pb_public" ] && cp -R "${d}pb_public/." /pb_public/ 2>/dev/null
   done
 done
-exec pocketbase serve --http=0.0.0.0:80 --dir=/pb_data --publicDir=/pb_public --hooksDir=/pb_hooks --hooksWatch=false
+# PUID/PGID (since 2.1.0): run as this user instead of root. Port 80 stays – Docker lets every user open it inside a container
+# (net.ipv4.ip_unprivileged_port_start = 0, Docker 20.10 or newer); where that is not the case, pinn. stays root.
+# Files that still belong to root (first start with PUID, restored backup, update) are handed over before the start.
+AS=""
+PUID="${PUID:-0}"; PGID="${PGID:-$PUID}"
+case "$PUID$PGID" in *[!0-9]*) echo "PUID/PGID must be numbers – pinn. runs as root"; PUID=0 ;; esac
+if [ "$(id -u)" != 0 ]; then
+  echo "pinn. was started with \"user:\" – better set PUID and PGID, otherwise add-ons cannot be installed"
+elif [ "$PUID" != 0 ]; then
+  if [ "$(cat /proc/sys/net/ipv4/ip_unprivileged_port_start 2>/dev/null || echo 1024)" -gt 80 ] || ! command -v su-exec >/dev/null 2>&1; then
+    echo "PUID/PGID: not possible with this Docker version – pinn. runs as root"
+  else
+    for D in /pb_data /pinn_konfig /pinn_wartung /pb_hooks /pb_public; do
+      [ -d "$D" ] && find "$D" \( ! -user "$PUID" -o ! -group "$PGID" \) -exec chown -h "$PUID:$PGID" {} +
+    done
+    AS="su-exec $PUID:$PGID"
+    echo "pinn. runs as $PUID:$PGID"
+  fi
+fi
+# shellcheck disable=SC2086
+exec $AS pocketbase serve --http=0.0.0.0:80 --dir=/pb_data --publicDir=/pb_public --hooksDir=/pb_hooks --hooksWatch=false

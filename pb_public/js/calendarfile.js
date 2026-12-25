@@ -2,7 +2,8 @@
    Part of the app code that used to be a single block in index.html. Classic script, no build step:
    it is loaded right after the inline script of index.html and before the other files in js/
    (the load order is listed at the bottom of index.html and in pinn-setup.sh).
-   Contents: syncAppleCalendarFile (loads kalender.ics, skips unchanged files, falls back to the device cache when offline)
+   Contents: syncAppleCalendarFile (loads kalender.ics, skips unchanged files, falls back to the device cache when offline),
+   bringing the calendars up to date when the app is opened (calSyncOnOpen)
    and the sync status line under Settings (updateCalendarSyncStatus). */
 
 var icsLastParsedAt = 0;
@@ -43,6 +44,18 @@ async function syncAppleCalendarFile(showErrors) {
     renderTasks();
     if (showErrors) updateCalendarSyncStatus(err);
   }
+}
+// Opening the app or coming back to it: the server asks iCloud, Google and CalDAV for changes instead of waiting for its
+// next run (every 15 minutes). At most every 3 minutes per device, and the server limits it once more for the whole family.
+var calOpenSyncAt = 0;
+async function calSyncOnOpen() {
+  if (document.visibilityState !== 'visible' || navigator.onLine === false || Date.now() - calOpenSyncAt < 3 * 60 * 1000) return;
+  calOpenSyncAt = Date.now();
+  try {
+    const res = await apiFetch('/api/pinn/calendar/opened', { method: 'POST' });
+    const body = res.ok ? await res.json() : {};
+    if (body.synced) await syncAppleCalendarFile(false);
+  } catch (err) { /* the regular sync follows */ }
 }
 function updateCalendarSyncStatus(err) {
   const el = document.getElementById('icsSyncStatus');

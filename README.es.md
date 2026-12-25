@@ -118,7 +118,7 @@ Pulsa cualquier imagen para verla en tamaño completo.
 
 | | |
 |---|---|
-| 📅 **Calendario** | Calendarios de iCloud, Google y CalDAV propio (Baïkal, Radicale, Nextcloud …) por persona, privados o compartidos con la familia. Festivos, vacaciones escolares, días de recogida de basura y cumpleaños de tus contactos aparecen automáticamente. Votaciones de fecha: propón varias fechas, cada perfil responde Sí / No / Quizá y la fecha ganadora pasa al calendario. Vistas: calendario, lista, línea de tiempo (una fila por persona) y vista dividida (una columna por persona), con una línea de la hora actual y «A continuación». |
+| 📅 **Calendario** | Calendarios de iCloud, Google y CalDAV propio (Baïkal, Radicale, Nextcloud …) por persona, privados, compartidos con la familia o solo con personas elegidas. Festivos, vacaciones escolares, días de recogida de basura y cumpleaños de tus contactos aparecen automáticamente. Votaciones de fecha: propón varias fechas, cada perfil responde Sí / No / Quizá y la fecha ganadora pasa al calendario. Vistas: calendario, lista, línea de tiempo (una fila por persona) y vista dividida (una columna por persona), con una línea de la hora actual y «A continuación». |
 | 🍝 **Comidas y recetas** | Planifica la semana y manda los ingredientes directamente a la lista de la compra. Importa recetas desde texto, PDF, fotos o un enlace – opcionalmente con IA. Comparte tus recetas favoritas con otras familias de tu servidor. Modo cocina paso a paso con temporizadores y control por voz, valoraciones por persona, notas, dietas y alergias, precio por ración según tus tickets electrónicos, colecciones, sobras, impresión y archivos de receta. |
 | 🛒 **Listas** | Listas de la compra por tienda, una despensa que rellena la lista cuando algo se acaba, listas de equipaje a partir de plantillas (vacaciones, bolsa del hospital, fiesta), listas de regalos y de deseos con un planificador «quién regala qué» que quien recibe nunca ve. Una lista de préstamos anota quién tiene qué de quién (compañeros de piso o terceros), con avisos push hasta que vuelva. Los tickets electrónicos (PDF de REWE, dm y otros) marcan la lista, llenan la despensa y registran la compra en Finanzas; los puntos de bonificación quedan solo en la nota. |
 | ✅ **Tareas y hogar** | Tareas con recordatorios push, planes de limpieza y cubos de basura – y una página infantil con rutinas animadas que solo muestra lo que toca a esa hora del día. |
@@ -195,6 +195,8 @@ La imagen viene lista desde `ghcr.io/pinn-shost/pinn` (amd64 y arm64). Los datos
 
 **Actualizar:** Stack → Editor → *Update the stack* con *Re-pull image and redeploy* activado. **Copias de seguridad:** el bloque `wartung` del stack hace una copia cada noche (se guardan 7 días + 4 semanas) y está detrás de los botones «Copia ahora» y «Restaurar» en pinn. → Ajustes → Sistema. Las copias van al volumen `backups` – o a una carpeta del NAS si defines `PINN_BACKUP_DIR` (p. ej. `/volume1/docker/pinn-backups`). Necesita el acceso a Docker para detener pinn. un momento al restaurar; si prefieres copiar los volúmenes tú mismo, borra el bloque. Las actualizaciones se hacen en Portainer, no con un botón. Opcional, comentado al final del archivo (quita el `#` para activarlo): Traccar (rastreadores GPS con SIM) y el desvío hacia Home Assistant – los móviles no necesitan ninguno.
 
+**Sin root (opcional):** con `PUID` y `PGID` (p. ej. `1000`) pinn. se ejecuta como ese usuario y sus archivos también le pertenecen. Vacío = root. El servicio `wartung` sigue como root.
+
 ### Acceso desde internet con tu propio proxy inverso
 
 ¿Tu familia no quiere usar Tailscale? Entonces pon pinn. detrás de un proxy inverso: recibe las peticiones de internet, ofrece HTTPS con tu propio dominio y las pasa a pinn.
@@ -205,6 +207,7 @@ La imagen viene lista desde `ghcr.io/pinn-shost/pinn` (amd64 y arm64). Los datos
    - **Traefik, Caddy y otros:** un router/sitio para tu dominio que reenvíe a `http://<NAS-IP>:8090`.
 2. En cada móvil abre `https://<domain>`, inicia sesión, vuelve a añadirlo a la pantalla de inicio y vuelve a activar las notificaciones (la app pertenece a su dirección).
 3. Calendarios de Google (opcional): añade `https://<domain>/api/pinn/google/callback` como URI de redirección autorizada en la consola de Google Cloud.
+4. En la configuración de pinn. elige «Ya tengo mi propia dirección» e introduce `https://<domain>`. Así se omiten DuckDNS y los pasos del router.
 
 Lo que pinn. hace por sí mismo: solo cree la dirección del visitante que pasa el proxy (`X-Forwarded-For`) si la petición viene de la red de casa, de una red Docker o de Tailscale; así el bloqueo tras contraseñas erróneas no se puede esquivar. Desde internet, la administración de PocketBase (`/_/`) está bloqueada y la contraseña inicial `Admin` no funciona. ¿Tu proxy está en otro sitio (un servidor alquilado o la nube naranja de Cloudflare delante de tu proxy)? Entonces define `PINN_PROXY_NETZE` (en `.env` o en las variables de entorno del stack), p. ej. `privat, cloudflare` o `privat, 203.0.113.5`.
 

@@ -122,7 +122,7 @@ Tocca un’immagine per aprirla a dimensione intera.
 
 | | |
 |---|---|
-| 📅 **Calendario** | Calendari iCloud, Google e CalDAV proprio (Baïkal, Radicale, Nextcloud …) per persona, privati o condivisi con la famiglia. Festività, vacanze scolastiche, date della raccolta rifiuti e compleanni dai tuoi contatti compaiono automaticamente. Sondaggi sulla data: proponi più date, ogni profilo risponde Sì / No / Forse e la data scelta diventa un evento del calendario. Viste: calendario, elenco, timeline (una riga per persona) e vista divisa (una colonna per persona), con una linea per l’ora attuale e «A seguire». |
+| 📅 **Calendario** | Calendari iCloud, Google e CalDAV proprio (Baïkal, Radicale, Nextcloud …) per persona, privati, condivisi con la famiglia o solo con persone scelte. Festività, vacanze scolastiche, date della raccolta rifiuti e compleanni dai tuoi contatti compaiono automaticamente. Sondaggi sulla data: proponi più date, ogni profilo risponde Sì / No / Forse e la data scelta diventa un evento del calendario. Viste: calendario, elenco, timeline (una riga per persona) e vista divisa (una colonna per persona), con una linea per l’ora attuale e «A seguire». |
 | 🍝 **Pasti e ricette** | Pianifica la settimana e invia gli ingredienti direttamente alla lista della spesa. Importa ricette da testo, PDF, foto o link, se vuoi con l’IA. Condividi le ricette preferite con altre famiglie sul tuo server. Modalità cucina passo passo con timer e comandi vocali, voti per persona, note, diete e allergie, prezzo a porzione dagli scontrini digitali, raccolte, avanzi, stampa e file ricetta. |
 | 🛒 **Liste** | Liste della spesa per negozio, una dispensa che riempie la lista quando le scorte calano, liste valigia da modelli (vacanza, borsa per l’ospedale, festa), liste regalo e dei desideri con un pianificatore «chi regala cosa» che chi riceve non vede mai. Una lista dei prestiti annota chi ha cosa e da chi (coinquilini o terzi), con promemoria push finché non torna. Gli scontrini digitali (PDF di REWE, dm & co.) spuntano la lista, riempiono la dispensa e registrano la spesa in Finanze – i punti bonus restano solo nella nota. |
 | ✅ **Attività e casa** | Attività con promemoria push, piani di pulizia e bidoni – più una pagina per i bambini con routine animate che mostra solo ciò che si addice al momento della giornata. |
@@ -203,6 +203,8 @@ L’immagine arriva già pronta da `ghcr.io/pinn-shost/pinn` (amd64 e arm64). I 
 
 **Aggiornamento:** Stack → Editor → *Update the stack* con *Re-pull image and redeploy* attivo. **Backup:** il blocco `wartung` dello stack esegue un backup ogni notte (si conservano 7 giorni + 4 settimane) ed è dietro i pulsanti «Salva ora» e «Ripristina» in pinn. → Impostazioni → Sistema. I backup finiscono nel volume `backups` – o in una cartella del NAS se imposti `PINN_BACKUP_DIR` (ad es. `/volume1/docker/pinn-backups`). Per il ripristino ha bisogno dell’accesso a Docker per fermare brevemente pinn.; se salvi tu i volumi, elimina il blocco. Gli aggiornamenti si fanno in Portainer, non con un pulsante. Facoltativi, commentati a fine file (togli il `#` per attivarli): Traccar (localizzatori GPS con SIM) e la deviazione verso Home Assistant – i telefoni non ne hanno bisogno.
 
+**Senza root (facoltativo):** con `PUID` e `PGID` (es. `1000`) pinn. gira come questo utente e anche i file gli appartengono. Vuoto = root. Il servizio `wartung` resta root.
+
 ### Accesso da Internet con un tuo reverse proxy
 
 La tua famiglia non vuole usare Tailscale? Allora metti pinn. dietro un reverse proxy: riceve le richieste da Internet, fornisce l’HTTPS per il tuo dominio e le passa a pinn.
@@ -213,6 +215,7 @@ La tua famiglia non vuole usare Tailscale? Allora metti pinn. dietro un reverse 
    - **Traefik, Caddy e altri:** un router/sito per il tuo dominio che inoltra a `http://<NAS-IP>:8090`.
 2. Su ogni telefono apri `https://<domain>`, accedi, aggiungilo di nuovo alla schermata Home e riattiva le notifiche (l’app appartiene al suo indirizzo).
 3. Calendari Google (facoltativo): aggiungi `https://<domain>/api/pinn/google/callback` come URI di reindirizzamento autorizzato nella console Google Cloud.
+4. Nella configurazione di pinn. scegli «Ho già un mio indirizzo» e inserisci `https://<domain>`. DuckDNS e i passi del router vengono saltati.
 
 Cosa fa pinn. da solo: crede all’indirizzo del visitatore passato dal proxy (`X-Forwarded-For`) solo se la richiesta arriva dalla rete di casa, da una rete Docker o da Tailscale – così il blocco dopo password errate non si può aggirare. Da Internet l’amministrazione di PocketBase (`/_/`) è bloccata e la password iniziale `Admin` non funziona. Il tuo proxy è altrove (server a noleggio o nuvola arancione di Cloudflare davanti al proxy)? Allora imposta `PINN_PROXY_NETZE` (in `.env` o nelle variabili d’ambiente dello stack), ad es. `privat, cloudflare` o `privat, 203.0.113.5`.
 

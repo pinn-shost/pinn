@@ -7,7 +7,7 @@
 //  - The wizard (pb_public/setupwizard.js) sends the values (DuckDNS, Google, AI, Home Assistant ...).
 //  - They are stored in the folder /pinn_konfig (on the NAS: <project>/konfig):
 //      setup.json        = source of all values (readable by root only):
-//                          { values: { NAS_IP … }, meta: { remoteAccess, homeAssistant, language, rebind }, finished,
+//                          { values: { NAS_IP … }, meta: { address, remoteAccess, homeAssistant, language, rebind }, finished,
 //                            saved, finishedAt }
 //      pinn.env          = the same values as a shell file - read by the containers pocketbase, caddy,
 //                          duckdns, ha-netz and tailscale on start (see docker-compose.yaml)
@@ -67,6 +67,7 @@ const FIELDS = {
 };
 // Additional details without an environment variable (selection in the wizard)
 const META = {
+    address: ["duckdns", "own", ""],   // since 2.1.0: address from DuckDNS or one's own (existing reverse proxy, stored in PINN_ADRESSE)
     remoteAccess: ["wireguard", "tailscale", "none", ""],
     homeAssistant: ["none", "device", "vm", ""],
     language: ["de", "en", "fr", "es", "it", "pt", "zh", "ja", "ko", "ru", "nl", "tr", "pl", "uk", "cs", "sv", "da", "nb", "fi", "hu", ""],

@@ -24,6 +24,16 @@
    ========================================================== */
 const PINN_CHANGELOG = [
   {
+    v: '2.1', date: '25.12.2026', title: 'Kalender für ausgewählte Personen',
+    points: [
+      ['new', 'Kalender lassen sich jetzt auch nur mit bestimmten Personen teilen: Unter Einstellungen → Kalender gibt es neben „Für mich“ und „Familie“ die Spalte „Auswahl“. Wer angetippt ist, sieht den Kalender und kann Termine eintragen. Alle anderen sehen nichts davon, auch Familien-Admins nicht.'],
+      ['new', 'Änderungen aus iCloud, Google und CalDAV holt pinn. jetzt auch beim Öffnen der App, nicht mehr nur alle 15 Minuten.'],
+      ['new', 'Einrichtung: Wer schon eine eigene Adresse mit HTTPS hat, trägt sie einfach ein. DuckDNS und die Schritte für den Router entfallen dann. „Überspringen“ ist jetzt ein richtiger Knopf, und der Hinweis zu fehlendem HTTPS erscheint nur noch, wenn es wirklich fehlt.'],
+      ['new', 'Docker: Mit PUID und PGID läuft pinn. auf Wunsch nicht mehr als root. Ohne diese Angaben bleibt alles wie bisher.'],
+      ['info', 'Läuft die Verbindung zu Google jede Woche ab, erklärt pinn. jetzt den Grund. Sprache & Widgets 2.0.1 kennt die Kalender für ausgewählte Personen.'],
+    ],
+  },
+  {
     v: '2.0', date: '13.12.2026', title: 'pinn. 2.0: Der Code spricht jetzt Englisch',
     points: [
       ['info', 'Für Entwickler: Alle Funktionen, Variablen und Konstanten im Code haben jetzt englische Namen. So finden sich alle leichter zurecht, die mithelfen wollen. Danke für den Vorschlag auf GitHub. In der App ändert sich nichts.'],

@@ -106,7 +106,7 @@ Dotknij obrazu, aby otworzyć go w pełnym rozmiarze.
 
 ## Co potrafi pinn.
 
-- 📅 **Kalendarz** – wspólny kalendarz rodzinny, połączenie z iCloud, Google i własnym serwerem CalDAV (Baïkal, Nextcloud …), święta państwowe i ferie szkolne. Głosowanie nad terminem: zaproponuj kilka terminów, każdy profil odpowiada Tak / Nie / Może, a wybrany termin trafia do kalendarza. Widoki: kalendarz, lista, oś czasu (wiersz na osobę) i widok dzielony (kolumna na osobę) – z linią bieżącej godziny i „Następnie”.
+- 📅 **Kalendarz** – wspólny kalendarz rodzinny, własne kalendarze tylko dla ciebie lub dla wybranych osób, połączenie z iCloud, Google i własnym serwerem CalDAV (Baïkal, Nextcloud …), święta państwowe i ferie szkolne. Głosowanie nad terminem: zaproponuj kilka terminów, każdy profil odpowiada Tak / Nie / Może, a wybrany termin trafia do kalendarza. Widoki: kalendarz, lista, oś czasu (wiersz na osobę) i widok dzielony (kolumna na osobę) – z linią bieżącej godziny i „Następnie”.
 - ✅ **Zadania i obowiązki domowe** – zadania, kolejność dyżurów, odpady, sprzątanie, „Kto ile robi?”. Lista pożyczek notuje, kto co od kogo ma (współlokatorzy lub osoby trzecie), z powiadomieniami push, dopóki rzecz nie wróci.
 - 🍽️ **Posiłki** – tygodniowy plan posiłków, import przepisów, spiżarnia ze skanerem, lista zakupów. E-paragony (PDF) odhaczają listę, uzupełniają zapasy i trafiają do finansów. Tryb gotowania z minutnikami i głosem, oceny, notatki, ostrzeżenia o alergiach, cena za porcję, kolekcje, druk.
 - 💶 **Finanse** – wydatki, budżet, kasy z rozliczeniami, umowy z terminami wypowiedzenia, kieszonkowe. Wyciągi bankowe można importować jako CSV: przychody i wydatki są rozpoznawane i kategoryzowane automatycznie; podobne, już wpisane operacje (ta sama kwota w ciągu 7 dni) są pokazywane do zaimportowania lub pominięcia, a można też wybrać okres z pliku.
@@ -155,6 +155,8 @@ Obraz jest gotowy w `ghcr.io/pinn-shost/pinn` (amd64 i arm64). Dane leżą w wol
 
 **Aktualizacja:** Stack → Editor → *Update the stack* z włączonym *Re-pull image and redeploy*. **Kopie zapasowe:** blok `wartung` stosu robi kopię co noc (zachowywane 7 dni + 4 tygodnie) i stoi za przyciskami „Zrób kopię teraz” i „Przywróć” w pinn. → Ustawienia → System. Kopie trafiają do woluminu `backups` – albo do folderu na NAS, jeśli ustawisz `PINN_BACKUP_DIR` (np. `/volume1/docker/pinn-backups`). Do przywracania potrzebuje dostępu do Dockera, by na chwilę zatrzymać pinn.; jeśli kopiujesz woluminy sam, usuń ten blok. Aktualizacje robisz w Portainerze, nie przyciskiem. Opcjonalnie, zakomentowane na końcu pliku (usuń `#`, aby włączyć): Traccar (lokalizatory GPS z kartą SIM) i objazd do Home Assistanta – telefony nie potrzebują żadnego z nich.
 
+**Nie jako root (opcjonalnie):** z `PUID` i `PGID` (np. `1000`) pinn. działa jako ten użytkownik i do niego należą też pliki. Puste = root. Usługa `wartung` pozostaje rootem.
+
 ### Dostęp z internetu przez własny reverse proxy
 
 Twoja rodzina nie chce używać Tailscale? Wtedy postaw pinn. za reverse proxy: przyjmuje on zapytania z internetu, zapewnia HTTPS dla Twojej domeny i przekazuje je do pinn.
@@ -165,6 +167,7 @@ Twoja rodzina nie chce używać Tailscale? Wtedy postaw pinn. za reverse proxy: 
    - **Traefik, Caddy i inne:** router/strona dla Twojej domeny przekazująca do `http://<NAS-IP>:8090`.
 2. Na każdym telefonie otwórz `https://<domain>`, zaloguj się, ponownie dodaj do ekranu głównego i znów włącz powiadomienia (aplikacja należy do swojego adresu).
 3. Kalendarze Google (opcjonalnie): dodaj `https://<domain>/api/pinn/google/callback` jako autoryzowany URI przekierowania w konsoli Google Cloud.
+4. W konfiguracji pinn. wybierz „Mam już własny adres” i wpisz `https://<domain>`. DuckDNS i kroki routera zostaną wtedy pominięte.
 
 Co pinn. robi sam: wierzy adresowi odwiedzającego przekazanemu przez proxy (`X-Forwarded-For`) tylko wtedy, gdy zapytanie przychodzi z sieci domowej, sieci Dockera lub Tailscale – dzięki temu blokady po błędnych hasłach nie da się obejść. Z internetu panel PocketBase (`/_/`) jest zablokowany, a hasło startowe `Admin` nie działa. Twój proxy stoi gdzie indziej (wynajęty serwer albo pomarańczowa chmura Cloudflare przed Twoim proxy)? Ustaw wtedy `PINN_PROXY_NETZE` (w `.env` lub zmiennych środowiskowych stosu), np. `privat, cloudflare` albo `privat, 203.0.113.5`.
 

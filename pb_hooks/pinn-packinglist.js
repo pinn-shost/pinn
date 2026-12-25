@@ -11,7 +11,7 @@
 // Gentle: each family is checked once a day (first run from 09:00, until 20:00). Markers in
 // pb_data/pinn_packinglist.json (until 2.0.0 pinn_packliste.json – taken over once) – sent events are kept 60 days, so nothing comes twice.
 // Recipients: all profiles of the family except guests, the main admin and children with parental
-// controls; appointments of a private calendar only reach their owner.
+// controls; appointments of a private calendar only reach their owner (and the people chosen for it).
 // Time: since 1.150.3 the day and the hour follow the clock of the family (pinn-time.js: time zone of a family admin).
 
 const STATUS_FILE = "/pb_data/pinn_packinglist.json";
@@ -83,11 +83,12 @@ function loadEvents(familyId) {
             else if (name === "STATUS") ev.status = value.trim().toUpperCase();
             else if (name === "RECURRENCE-ID") ev.recurrence = true;
             else if (name === "X-PINN-OWNER") ev.owner = value.trim();
+            else if (name === "X-PINN-MEMBERS") ev.members = value.trim().split(",");
         });
         if (!ev.title || !ev.start || ev.status === "CANCELLED") return;
         let to = ev.start.iso;
         if (ev.end && ev.end.iso > ev.start.iso) to = ev.end.allDay ? addDays(ev.end.iso, -1) : ev.end.iso;
-        out.push({ uid: ev.uid || "", title: ev.title, location: ev.location || "", from: ev.start.iso, to: to < ev.start.iso ? ev.start.iso : to, owner: ev.owner || "" });
+        out.push({ uid: ev.uid || "", title: ev.title, location: ev.location || "", from: ev.start.iso, to: to < ev.start.iso ? ev.start.iso : to, owner: ev.owner || "", members: ev.members || [] });
     });
     return out;
 }
@@ -194,7 +195,7 @@ function runCron() {
                 (ev.location ? "&place=" + encodeURIComponent(ev.location.slice(0, 80)) : "") + "&kind=" + travelKind(ev.title) + "&key=" + encodeURIComponent(key);
             if (!push) push = require(`${__hooks}/pinn-push.js`);
             byFamily[familyId].forEach(u => {
-                if (ev.owner && ev.owner !== u.id) return;
+                if (ev.owner && ev.owner !== u.id && ev.members.indexOf(u.id) === -1) return;
                 if (kids.indexOf(u.getString("member")) >= 0) return;
                 const lang = langOf(u);
                 const when = n === 0 ? tx(lang, "today") : n === 1 ? tx(lang, "tomorrow") : tx(lang, "days", { n: n });

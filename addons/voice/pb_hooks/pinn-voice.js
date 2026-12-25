@@ -1043,6 +1043,7 @@ function parseEvents(text) {
         else if (key === "EXDATE") { line.slice(line.indexOf(":") + 1).split(",").forEach(v => { const d = parseDt("X:" + v.trim()); if (d) cur.exdates.push(d.date); }); }
         else if (key === "STATUS") cur.cancelled = /CANCELLED/i.test(line);
         else if (key === "X-PINN-OWNER") cur.owner = line.slice(line.indexOf(":") + 1).trim();
+        else if (key === "X-PINN-MEMBERS") cur.members = line.slice(line.indexOf(":") + 1).trim().split(",");
     });
     return out;
 }
@@ -1098,7 +1099,7 @@ function eventsOn(familyId, userId, day) {
     let text = "";
     try { text += require(`${__hooks}/calendar-sync.js`).readCalendarText(familyId) || ""; } catch (e) { /* ignore */ }
     try { text += "\n" + (require(`${__hooks}/pinn-calendars.js`).icsAllForFamily(familyId) || ""); } catch (e) { /* ignore */ }
-    const evs = parseEvents(text).filter(ev => !ev.cancelled && (!ev.owner || ev.owner === userId));
+    const evs = parseEvents(text).filter(ev => !ev.cancelled && (!ev.owner || ev.owner === userId || (ev.members || []).indexOf(userId) !== -1));
     const overridden = {};
     evs.filter(ev => ev.recur && ev.uid).forEach(ev => { overridden[ev.uid + "|" + ev.recur.date] = true; });
     const seen = {};

@@ -29,8 +29,8 @@ function hexToRgba(hex, alpha) {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 /* ---------- Own calendars (pb_hooks/calendars.pb.js + pinn-calendars.js) ----------
-   Every profile can create any number of own calendars – „Nur für mich“ (private) or „Ganze Familie“
-   (shared). The appointments are stored on the pinn. server. The server appends them to the calendar file
+   Every profile can create any number of own calendars – „Nur für mich“ (private), „Ganze Familie“
+   (shared) or for selected people. The appointments are stored on the pinn. server. The server appends them to the calendar file
    (/api/pinn/calendar) – only those the profile may see – and delivers the calendar list as
    X-PINN-KALENDER lines at the same time (so also offline from the cached file).
    In the app the calendars are called „pinn:<id>“ (X-PINN-CALNAME), their appointments „pinn-termin:<id>“. */
@@ -54,10 +54,14 @@ function setPinnCals(list) {
   pinnCals = next;
   if (changed) { try { renderPinnCalSettings(); } catch (e) { /* settings not built yet */ } }
 }
+// Calendar for selected people (since 2.1.0): neither the whole family nor only the owner. For the people it is shared with,
+// the server always names the members.
+function pinnCalForSelected(c) { return !!(c && !c.shared && Array.isArray(c.members) && c.members.length); }
+function pinnCalMark(c) { return c.shared ? '' : pinnCalForSelected(c) ? '👥' : '🔒'; }
 // Display name of a calendar (own calendars: name instead of „pinn:<id>“)
 function calendarLabel(name) {
   const c = pinnCalByName(name);
-  if (c) return c.name + (c.shared ? '' : ' 🔒') + (c.source === 'apple' ? ' · iCloud' : c.source === 'google' ? ' · Google' : '');
+  if (c) return c.name + (pinnCalMark(c) ? ' ' + pinnCalMark(c) : '') + (c.source === 'apple' ? ' · iCloud' : c.source === 'google' ? ' · Google' : '');
   return isPinnCalName(name) ? tk('cal.ownCalendar') : (name || '');
 }
 function calendarCount() { return appleCalendar.selectedCalendars.length + pinnCals.length; }

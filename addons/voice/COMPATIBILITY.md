@@ -40,6 +40,8 @@ Reserved names: add-on id `voice` (former `sprache`), collection `voice_access`,
   `isCurrentUserGuest`, `events`, `tasks`; the quick-access widget opens `/?page=lists|finance|tasks`.
 
 ## History
+- 2.0.1: "What's on today?" and the widgets also read events of calendars shared with selected people (pinn. 2.1.0, line
+  `X-PINN-MEMBERS` of `icsAllForFamily`); with an older pinn. nothing changes.
 - 2.0.0 (pinn. 2.0.3): new ID `voice` (was `sprache`), collection `voice_access`, English addresses, parameters and answers, works with the
   English database of pinn. 2.0 again (before: "This profile has no voice control"); every former address keeps working.
 

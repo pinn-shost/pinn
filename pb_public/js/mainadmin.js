@@ -18,7 +18,7 @@ async function refreshMainAdminSetupBanner(autoOpen) {
   const open = !st.finished;
   const restart = !open && !!st.restartNeeded;
   banner.classList.toggle('hidden', !open && !restart);
-  document.getElementById('mainAdminSetupBannerText').textContent = pinnSetupText(open ? 'open' : 'restart');
+  document.getElementById('mainAdminSetupBannerText').textContent = pinnSetupText(!open ? 'restart' : location.protocol === 'https:' ? 'openHttps' : 'open');
   const b = document.getElementById('mainAdminSetupBannerBtn');
   b.disabled = false;
   b.textContent = pinnSetupText(open ? 'resume' : 'restartBtn');

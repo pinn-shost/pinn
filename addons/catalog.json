@@ -849,8 +849,8 @@
     },
     {
       "id": "voice",
-      "version": "2.0.0",
-      "tag": "addon-voice-2.0.0",
+      "version": "2.0.1",
+      "tag": "addon-voice-2.0.1",
       "minCore": "2.0.3",
       "icon": "🎙️",
       "name": {
@@ -897,7 +897,7 @@
         "fi": "Siri- ja Android-pikakomennot (”maito ostoslistalle”), widgetit iPhonelle ja Androidille sekä Apple Watch – henkilökohtaisen linkin kautta.",
         "hu": "Siri- és Android-parancsok („tej a bevásárlólistára”), widgetek iPhone-ra és Androidra, valamint Apple Watch – személyes linken keresztül."
       },
-      "sha256": "ab94d42c0e8e578940b4e64a120c04212849da31a7916cf4098b829b961976c1",
+      "sha256": "a0b7371b85089857409dc383adbb56ceb147e0586312db8774316ce7a3b16732",
       "former": "sprache"
     }
   ]

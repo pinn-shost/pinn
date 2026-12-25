@@ -37,6 +37,8 @@ services:
     environment:
       <<: *pinn-config
       TZ: "${TZ:-Europe/Berlin}"
+      PUID: "${PUID:-}"                             # user and group pinn. runs as and its files belong to, e.g. 1000
+      PGID: "${PGID:-}"                             # (empty = root, as before; since 2.1.0)
       PINN_SCHLUESSEL: "${PINN_SCHLUESSEL:-}"
       PINN_ADRESSE: "${PINN_ADRESSE:-}"
       PINN_GOOGLE_CLIENT_ID: "${PINN_GOOGLE_CLIENT_ID:-}"

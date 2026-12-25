@@ -575,14 +575,16 @@ function taskDone(familyId, task, auth, done) {
 }
 
 // New event (from create_calendar_event.pb.js)
-function eventCreated(familyId, body, auth) {
+// audience = profile IDs of a calendar for selected people, null = whole family
+function eventCreated(familyId, body, auth, audience) {
     if (!body || !body.title) return;
     const who = authInfo(auth);
     if (!who) return;
     const id = "t" + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
     const day = String(body.startDate || "").slice(0, 10);
     const when = [niceDate(body.startDate), (!body.allDay && body.startTime) ? String(body.startTime).slice(0, 5) + " Uhr" : ""].filter(Boolean).join(", ");
-    record(familyId, who, "event", "calendar", "", "Kalender", [{ id: id, t: body.title, d: day, z: when, k: termKey(day, body.title) }]);
+    record(familyId, who, "event", "calendar", "", "Kalender", [{ id: id, t: body.title, d: day, z: when, k: termKey(day, body.title) }],
+        audience ? { recipients: audience.filter(id => id !== who.id) } : undefined);
 }
 // Same key as for the assignment push (pinn-push.js)
 function termKey(day, title) { return "termin:" + String(day || "").slice(0, 10) + ":" + cleanText(title, 40); }

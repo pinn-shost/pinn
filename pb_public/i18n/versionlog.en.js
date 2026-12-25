@@ -3,6 +3,13 @@
    language other than German. One entry per version of PINN_CHANGELOG: t = title, p = points in the same order
    (null = no translation, the German text is shown). Older versions are not translated. */
 window.PINN_CHANGELOG_EN = {
+  "2.1": {"t": "Calendars for selected people", "p": [
+    "Calendars can now be shared with certain people only: under Settings → Calendar there is the column “Selected” next to “For me” and “Family”. Whoever is ticked sees the calendar and can add events. Nobody else sees it, not even family admins.",
+    "pinn. now also fetches changes from iCloud, Google and CalDAV when you open the app, no longer only every 15 minutes.",
+    "Set-up: if you already have your own address with HTTPS, simply enter it. DuckDNS and the router steps are left out then. “Skip” is a real button now, and the note about missing HTTPS only appears when it is really missing.",
+    "Docker: with PUID and PGID pinn. no longer has to run as root. Without them everything stays as it was.",
+    "If the connection to Google expires every week, pinn. now explains why. Voice & widgets 2.0.1 knows the calendars for selected people."
+  ]},
   "2.0": {"t": "pinn. 2.0: the code now speaks English", "p": [
     "For developers: every function, variable and constant in the code now has an English name, so everyone who wants to help finds their way more easily. Thanks for the suggestion on GitHub. Nothing changes in the app.",
     "New file MIGRATION-2.0.md (GLOSSARY.md at first): it shows which former name became which new one. Former names in the app are forwarded to the new ones. Add-ons you built yourself that have their own server part still need to be adapted, the file shows what to do.",

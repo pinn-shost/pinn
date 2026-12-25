@@ -7,7 +7,7 @@ spoken sentence to pinn. – "milk and two packs of eggs on the shopping list", 
 tomorrow", "what's on today?" – in 14 languages. The same link feeds widgets for the iPhone (Scriptable), Android and the Apple Watch, where
 tasks and shopping items can be ticked off.
 
-- **Needs** pinn. 2.0.3 or newer (version 2.0.0; until version 1.0.0 the add-on was called `sprache` and needed pinn. 1.172.0 or newer).
+- **Needs** pinn. 2.0.3 or newer (version 2.0.1; until version 1.0.0 the add-on was called `sprache` and needed pinn. 1.172.0 or newer).
   pinn. replaces an installed `sprache` by this version on its own. **All personal links, Siri shortcuts and widget scripts keep
   working unchanged** – new ones use the English addresses (`/api/pinn/voice`, `view=`, `/api/pinn/widget/tick`).
 - **Install:** Settings → Add-ons → switch on "Voice & widgets" (admins). Installations that had voice control before 1.172.0 keep it, and all
@@ -29,7 +29,7 @@ schickt den gesprochenen Satz an pinn. – „Milch und zwei Packungen Eier auf 
 „Erinnere mich morgen an den Müll“, „Was steht heute an?“ – in 14 Sprachen. Derselbe Link versorgt Widgets für das iPhone (Scriptable),
 Android und die Apple Watch, in denen sich Aufgaben und Einkäufe abhaken lassen.
 
-- **Braucht** pinn. 2.0.3 oder neuer (Version 2.0.0; bis Version 1.0.0 hieß das Add-on `sprache` und brauchte pinn. 1.172.0 oder neuer).
+- **Braucht** pinn. 2.0.3 oder neuer (Version 2.0.1; bis Version 1.0.0 hieß das Add-on `sprache` und brauchte pinn. 1.172.0 oder neuer).
   pinn. ersetzt ein installiertes `sprache` selbst durch diese Version. **Alle persönlichen Links, Siri-Kurzbefehle und Widget-Skripte
   funktionieren unverändert weiter** – neue nutzen die englischen Adressen (`/api/pinn/voice`, `view=`, `/api/pinn/widget/tick`).
 - **Einrichten:** Einstellungen → Add-ons → „Sprache & Widgets“ einschalten (Admins). Wer die Sprachsteuerung vor 1.172.0 hatte, behält sie –

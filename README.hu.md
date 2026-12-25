@@ -107,7 +107,7 @@ Koppints a képre a teljes méretű megnyitáshoz.
 
 ## Mit tud a pinn.
 
-- 📅 **Naptár** – közös családi naptár, iCloud-, Google- és saját CalDAV-kapcsolat (Baïkal, Nextcloud …), munkaszüneti napok és iskolai szünetek. Időpont-szavazások: javasolj több időpontot, minden profil Igen / Nem / Talán választ ad, a nyertes időpont pedig naptárbejegyzés lesz. Nézetek: naptár, lista, idővonal (személyenként egy sor) és osztott nézet (személyenként egy oszlop) – az aktuális idő vonalával és a „Következik” résszel.
+- 📅 **Naptár** – közös családi naptár, saját naptárak csak neked vagy kiválasztott személyeknek, iCloud-, Google- és saját CalDAV-kapcsolat (Baïkal, Nextcloud …), munkaszüneti napok és iskolai szünetek. Időpont-szavazások: javasolj több időpontot, minden profil Igen / Nem / Talán választ ad, a nyertes időpont pedig naptárbejegyzés lesz. Nézetek: naptár, lista, idővonal (személyenként egy sor) és osztott nézet (személyenként egy oszlop) – az aktuális idő vonalával és a „Következik” résszel.
 - ✅ **Feladatok és házimunka** – feladatok, váltakozás, hulladék, takarítás, „Ki mennyit csinál?”. A kölcsönzési lista rögzíti, ki mit kapott kitől (lakótársak vagy kívülállók), és push-értesítéssel emlékeztet, amíg vissza nem kerül.
 - 🍽️ **Étkezések** – heti étlap, receptimport, kamra olvasóval, bevásárlólista. Az e-blokkok (PDF) kipipálják a listát, feltöltik a készletet és bekerülnek a pénzügyekbe. Főzőmód időzítőkkel és hangvezérléssel, értékelések, jegyzetek, allergiafigyelmeztetés, adagár, gyűjtemények, nyomtatás.
 - 💶 **Pénzügyek** – kiadások, költségvetés, alapok elszámolással, szerződések felmondási idővel, zsebpénz. A bankszámlakivonatok CSV-ként importálhatók: a bevételeket és kiadásokat a rendszer felismeri és kategorizálja; a már rögzített hasonló tételeket (azonos összeg 7 napon belül) megmutatja, hogy importálhasd vagy kihagyhasd, és a fájl egy időszaka is kiválasztható.
@@ -156,6 +156,8 @@ A kész képfájl a `ghcr.io/pinn-shost/pinn` címről töltődik le (amd64 és 
 
 **Frissítés:** Stack → Editor → *Update the stack*, bekapcsolt *Re-pull image and redeploy* mellett. **Biztonsági mentések:** a stack `wartung` blokkja minden éjjel másolatot készít (7 napot + 4 hetet őriz), és a pinn. „Biztonsági mentés most” és „Visszaállítás” gombjai mögött áll a Beállítások → Rendszer alatt. A másolatok a `backups` kötetben vannak – vagy egy NAS-mappában, ha beállítod a `PINN_BACKUP_DIR` változót (pl. `/volume1/docker/pinn-backups`). A visszaállításhoz Docker-jogosultság kell, hogy rövid időre leállíthassa a pinn.-t; ha a köteteket magad mented, távolítsd el a blokkot. A frissítések a Portainerben történnek, nem gombbal.
 
+**Nem rootként (nem kötelező):** a `PUID` és `PGID` (pl. `1000`) megadásával a pinn. ezzel a felhasználóval fut, és a fájlok is az övéi. Üres = root. A `wartung` szolgáltatás root marad.
+
 ### Elérés az internetről saját fordított proxyn keresztül
 
 A család nem szeretné használni a Tailscale-t? Ekkor a pinn.-t egy fordított proxy mögé teszed: az fogadja a kéréseket az internetről, kezeli a domained HTTPS-ét, és továbbítja a pinn.-nek.
@@ -166,6 +168,7 @@ A család nem szeretné használni a Tailscale-t? Ekkor a pinn.-t egy fordított
    - **Traefik, Caddy stb.:** útvonal/állomás a domainedhez, amely a `http://<NAS-IP>:8090` címre továbbít.
 2. Nyisd meg a `https://<domain>` címet minden telefonon, jelentkezz be, add hozzá újra a kezdőképernyőhöz, és kapcsold be újra az értesítéseket (az alkalmazás a címéhez kötött).
 3. Google-naptárak (nem kötelező): add hozzá a `https://<domain>/api/pinn/google/callback` címet engedélyezett átirányítási URI-ként a Google Cloud Consoleban.
+4. A pinn. beüzemelésénél válaszd a „Már van saját címem” lehetőséget, és add meg a `https://<domain>` címet. Így kimarad a DuckDNS és az útválasztó lépései.
 
 Mit tesz maga a pinn.: a látogató címét a proxytól (`X-Forwarded-For`) csak akkor fogadja el, ha a kérés az otthoni hálózatból, a Docker-hálózatból vagy a Tailscale-ből érkezett – így a hibás jelszó utáni tiltás nem kerülhető meg. Az internetről a PocketBase-adminisztráció (`/_/`) zárva van, és a `Admin` kezdőjelszó nem működik. A proxy máshol van (bérelt szerver vagy a Cloudflare narancssárga felhője a proxyd előtt)? Ekkor állítsd be a `PINN_PROXY_NETZE` változót (a `.env` fájlban vagy a stack környezeti változóiban), pl. `privat, cloudflare` vagy `privat, 203.0.113.5`.
 

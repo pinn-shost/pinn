@@ -9,6 +9,8 @@
 //     geteilt = true   "Family" - all profiles of the family (also guests) see and use it; the
 //                      others only see a note in the settings with a masked
 //                      account (e.g. m**l@g***l.com)
+//     shared = false + members  "Selected" (since 2.1.0) - only the owner and the chosen profiles see and use it; only the
+//                      owner changes the calendar and the choice, admins who are not chosen do not see it
 //   (saveSelection). Calendars without an account (events only on the pinn. server) still exist.
 //   The former family calendars from iCloud/Google (calendar-sync.js) keep running unchanged.
 // - The events live on this server. In the app the calendars are called "pinn:<id>" (X-PINN-CALNAME),
@@ -16,7 +18,7 @@
 // - Calendars from the profile's PERSONAL iCloud or Google account or own CalDAV server are linked
 //   (quelle = "apple" | "google" | "caldav", accounts: pinn-calendar-accounts.js; CalDAV since 1.182.0, pinn-caldav.js).
 //   Then iCloud/Google is the storage location: creating, changing and deleting go directly there, and every
-//   15 minutes (or on "Refresh now") syncLinkedCalendar() fetches the state from there and
+//   15 minutes (or on "Refresh now" and when the app is opened) syncLinkedCalendar() fetches the state from there and
 //   mirrors it into "kalender_termine" (field extern = address of the resource at iCloud/Google). This way
 //   the calendar file, offline display, moving and push work for these events exactly as for
 //   all other own calendars. "Remove" or unticking only deletes the link in pinn.,
@@ -31,7 +33,8 @@
 //   calendars or "pinn-termin:" addresses. Moving between iCloud/Google and
 //   own calendars works in both directions.
 // - Push (pinn-push.js) reads all events of the family via icsAllForFamily(); private ones carry
-//   X-PINN-OWNER and only go to their profile.
+//   X-PINN-OWNER and only go to their profile. Calendars for selected people also carry X-PINN-MEMBERS (the other
+//   profiles, comma separated); a reader that only knows X-PINN-OWNER keeps such events to the owner.
 //
 // Collections (locked, only via the routes):
 //   kalender_eigene:  familie, besitzer (profile ID), name, farbe, geteilt,
@@ -115,6 +118,7 @@ function ensureSchema() {
                     { name: "name", type: "text", max: 80 },
                     { name: "color", type: "text", max: 20 },
                     { name: "shared", type: "bool" },
+                    { name: "members", type: "text", max: 2000 },
                     { name: "source", type: "text", max: 10 },
                     { name: "external", type: "text", max: 1000 },
                     { name: "external_name", type: "text", max: 200 },
@@ -165,6 +169,7 @@ function ensureSchema() {
         { name: "external", type: "text", max: 1000 },
         { name: "external_name", type: "text", max: 200 },
         { name: "read_only", type: "bool" },
+        { name: "members", type: "text", max: 2000 },
     ]);
     addFields(COL_TER, [{ name: "external", type: "text", max: 1000 }]);
     try { accountsLib().setup(); } catch (err) { console.log("[Calendars] Collection for personal accounts could not be created: " + err.message); }
@@ -197,9 +202,34 @@ function calRecord(id) {
     if (!ID_RE.test(String(id || ""))) return null;
     try { return $app.findRecordById(COL_CAL, String(id)); } catch (e) { return null; }
 }
+// Chosen profiles of a calendar for selected people, stored as "|<id>|<id>|" ([] = family or private calendar)
+function membersOf(rec) {
+    if (!rec || rec.getBool("shared")) return [];
+    return rec.getString("members").split("|").filter(id => ID_RE.test(id));
+}
+function setMembers(rec, ids) { rec.set("members", ids && ids.length ? "|" + ids.join("|") + "|" : ""); }
+// Only profiles of the same family, without the owner and without duplicates
+function cleanMembers(raw, familyId, ownerId) {
+    const out = [];
+    (Array.isArray(raw) ? raw.slice(0, 60) : []).forEach(x => {
+        const id = String(x || "");
+        if (!ID_RE.test(id) || id === ownerId || out.indexOf(id) !== -1) return;
+        let p = null;
+        try { p = $app.findRecordById("profiles", id); } catch (e) { p = null; }
+        if (p && p.getString("family") === familyId) out.push(id);
+    });
+    return out;
+}
+// Who may know about an event of this calendar: { isPrivate, audience } - audience = null (whole family) or profile IDs
+function reachOf(cal) {
+    if (cal.getBool("shared")) return { isPrivate: false, audience: null };
+    const ids = membersOf(cal);
+    return { isPrivate: !ids.length, audience: [cal.getString("owner")].concat(ids) };
+}
 function canSee(rec, familyId, userId) {
     if (!rec || !familyId || rec.getString("family") !== familyId) return false;
-    return rec.getBool("shared") || (!!userId && rec.getString("owner") === userId);
+    if (rec.getBool("shared")) return true;
+    return !!userId && (rec.getString("owner") === userId || membersOf(rec).indexOf(userId) !== -1);
 }
 // Change/delete: always the owner; for shared calendars additionally the admins of the family
 function canManage(e, rec) {
@@ -212,8 +242,8 @@ function canManage(e, rec) {
 function visibleCalendars(familyId, userId) {
     if (!familyId || !ready()) return [];
     try {
-        return $app.findRecordsByFilter(COL_CAL, "family = {:f} && (shared = true || owner = {:u})", "created", 0, 0,
-            { f: String(familyId), u: String(userId || "-") });
+        return $app.findRecordsByFilter(COL_CAL, "family = {:f} && (shared = true || owner = {:u} || members ~ {:m})", "created", 0, 0,
+            { f: String(familyId), u: String(userId || "-"), m: "|" + String(userId || "-") + "|" });
     } catch (e) { return []; }
 }
 function calJson(rec, userId, isAdmin, isGuest, names) {
@@ -240,6 +270,7 @@ function calJson(rec, userId, isAdmin, isGuest, names) {
         name: rec.getString("name") || "Kalender",
         color: rec.getString("color") || COLORS[0],
         shared: rec.getBool("shared"),
+        members: membersOf(rec),
         mine: mine,
         from: from,
         allowed: !isGuest && (mine || (rec.getBool("shared") && isAdmin)),
@@ -265,7 +296,18 @@ function findExternCal(acc, href) {
     return (acc.calendars || []).find(c => cs().normUrl(c.href) === want) || null;
 }
 
-// Create or change a calendar: { id?, name, farbe, geteilt?, quelle?, extern? }
+// Take over "For me" / "Family" / "Selected" from { shared, members }. Without members (an app window of a version before
+// 2.1.0) the chosen people stay as they are.
+function applyVisibility(rec, familyId, shared, members, mustChoose) {
+    rec.set("shared", !!shared);
+    if (shared) { setMembers(rec, []); return; }
+    if (!Array.isArray(members)) return;
+    const ids = cleanMembers(members, familyId, rec.getString("owner"));
+    if (!ids.length && (mustChoose || members.length)) throw new Error(srvMsg("srv.calChoosePeople"));
+    setMembers(rec, ids);
+}
+
+// Create or change a calendar: { id?, name, color, shared?, members?, source?, external? }
 // quelle/extern only when creating: links the new calendar with a calendar from the personal
 // iCloud (quelle "apple") or Google account (quelle "google"). When changing, "geteilt" stays as it is if it is
 // not sent along.
@@ -288,8 +330,8 @@ function saveCalendar(e, body) {
         rec = calRecord(body.id);
         if (!rec || !canSee(rec, familyId, userId)) throw new Error(srvMsg("srv.calNotFound"));
         if (!canManage(e, rec)) throw new Error(srvMsg("srv.calOwnerChange"));
-        // Only the owner decides whether a calendar is "For me" or "Family"
-        if (rec.getString("owner") === userId && typeof body.shared === "boolean") rec.set("shared", body.shared);
+        // Only the owner decides whether a calendar is "For me", "Family" or for selected people
+        if (rec.getString("owner") === userId && typeof body.shared === "boolean") applyVisibility(rec, familyId, body.shared, body.members);
     } else {
         rec = new Record(findCol(COL_CAL));
         rec.set("family", familyId);
@@ -309,11 +351,9 @@ function saveCalendar(e, body) {
             rec.set("external", String(ext.href));
             rec.set("external_name", cleanText(accounts.displayName(acc, ext.name), 200));
             rec.set("read_only", source !== "apple" && ext.writable === false);
-            rec.set("shared", !!body.shared);
             newLinked = true;
-        } else {
-            rec.set("shared", !!body.shared);
         }
+        applyVisibility(rec, familyId, body.shared, body.members);
     }
     rec.set("name", name);
     rec.set("color", color);
@@ -338,7 +378,8 @@ function findLinked(userId, source, href) {
 }
 
 // Take over the selection from an account (ticks "For me" / "Family"):
-//   { kind: "apple"|"google"|"caldav", selection: [{ href, target: "me" | "family" | "" }] }
+//   { kind: "apple"|"google"|"caldav", selection: [{ href, target: "me" | "family" | "selected" | "", members? }] }
+//   members = profile IDs, only for "selected" (since 2.1.0)
 // (the former keys art / auswahl / ziel and the former values "ich" / "familie" are understood as well)
 // Newly ticked -> link the calendar (name from the account, free colour) and fetch events right away;
 // column changed -> only switch "geteilt"; tick removed -> remove the link in pinn. (everything
@@ -361,6 +402,10 @@ function saveSelection(e, body) {
     const usedColors = mine.map(r => String(r.getString("color") || "").toUpperCase());
     const isNew = [];
     let added = 0, changed = 0, removed = 0;
+    // Check the chosen people first, so that nothing is half applied
+    selection.forEach(item => {
+        if (item && item.target === "selected" && !cleanMembers(item.members, p.familyId, p.userId).length) throw new Error(srvMsg("srv.calChoosePeople"));
+    });
     selection.forEach(item => {
         if (!item || typeof item !== "object") return;
         const href = String(item.href || "").trim();
@@ -368,13 +413,16 @@ function saveSelection(e, body) {
         const want = item.target !== undefined ? item.target : item.ziel;   // "target" since 2.0.0, "ziel" before
         const target = require(`${__hooks}/pinn-vocab.js`).value("calendarTarget", String(want || ""));
         const rec = findLinked(p.userId, kind, href);
-        if (target !== "me" && target !== "family") {
+        if (target !== "me" && target !== "family" && target !== "selected") {
             if (rec) { try { removeCalendarWithEvents(rec); removed++; } catch (err) { /* next time */ } }
             return;
         }
         const shared = target === "family";
+        const members = target === "selected" ? item.members : [];
         if (rec) {
-            if (rec.getBool("shared") !== shared) { rec.set("shared", shared); $app.save(rec); changed++; }
+            const before = rec.getBool("shared") + rec.getString("members");
+            applyVisibility(rec, p.familyId, shared, members);
+            if (rec.getBool("shared") + rec.getString("members") !== before) { $app.save(rec); changed++; }
             return;
         }
         const ext = findExternCal(acc, href);
@@ -387,7 +435,7 @@ function saveSelection(e, body) {
         r.set("owner", p.userId);
         r.set("name", cleanText(extName, 60) || "Kalender");
         r.set("color", color);
-        r.set("shared", shared);
+        applyVisibility(r, p.familyId, shared, members);
         r.set("source", kind);
         r.set("external", String(ext.href));
         r.set("external_name", extName);
@@ -432,6 +480,7 @@ function removeCalendarWithEvents(rec) {
     terms.forEach(t => { try { $app.delete(t); } catch (e) { /* next time */ } });
     clearSyncError(rec.id);
     forgetStoreTag(rec.id);
+    [syncBusyKey(rec.id), syncAtKey(rec.id)].forEach(k => { try { $app.store().remove(k); } catch (e) { /* ignore */ } });
     $app.delete(rec);
 }
 
@@ -443,7 +492,17 @@ function cleanupUser(userId) {
         let recs = [];
         // private calendars and all linked to an account of the profile (the account goes with it)
         try { recs = $app.findRecordsByFilter(COL_CAL, "owner = {:u} && (shared = false || source = 'apple' || source = 'google' || source = 'caldav')", "", 0, 0, { u: String(userId) }); } catch (e) { recs = []; }
-        recs.forEach(r => { try { removeCalendarWithEvents(r); } catch (e) { /* ignore */ } });
+        recs.forEach(r => {
+            try {
+                // A calendar on this server that was shared with selected people lives on: the first of them becomes the owner
+                const ids = isLinked(r) ? [] : cleanMembers(membersOf(r), r.getString("family"), String(userId));
+                if (ids.length) { r.set("owner", ids[0]); setMembers(r, ids.slice(1)); $app.save(r); return; }
+                removeCalendarWithEvents(r);
+            } catch (e) { /* ignore */ }
+        });
+        // … and the profile leaves the calendars other people shared with it
+        try { recs = $app.findRecordsByFilter(COL_CAL, "members ~ {:m}", "", 0, 0, { m: "|" + String(userId) + "|" }); } catch (e) { recs = []; }
+        recs.forEach(r => { try { setMembers(r, membersOf(r).filter(id => id !== String(userId))); $app.save(r); } catch (e) { /* ignore */ } });
     }
     try { accountsLib().removeAll(userId); } catch (e) { /* already deleted with the profile */ }
 }
@@ -527,8 +586,9 @@ function accountCalendars(e, body) {
     const old = !!(e && require(`${__hooks}/pinn-routes.js`).former(e));
     const external = accounts.listCalendars(p.userId, kind).map(c => {
         const r = byHref[cs().normUrl(c.href)];
-        const target = r ? (r.getBool("shared") ? "family" : "me") : "";
-        return Object.assign({}, c, { target: old && target ? V.former("calendarTarget", target) : target, id: r ? r.id : "" });
+        const people = r ? membersOf(r) : [];
+        const target = r ? (r.getBool("shared") ? "family" : people.length ? "selected" : "me") : "";
+        return Object.assign({}, c, { target: old && target ? V.former("calendarTarget", target) : target, members: people, id: r ? r.id : "" });
     });
     return { external: external };
 }
@@ -577,21 +637,41 @@ function uidOfIcs(ics) {
 }
 
 // Sync one linked calendar. Returns: number of events. Throws on errors (the previous
-// state then stays in place instead of losing events).
-function syncLinkedCalendar(cal) {
+// state then stays in place instead of losing events) and returns -1 if this calendar is being synced right now
+// (cron, "Refresh now" and opening the app may meet – two runs at once would create events twice).
+// onlyIfChanged (opening the app): iCloud and Google are asked for their change marker first as well. The cron always
+// loads everything from them, so a marker that does not move can never hold events back for longer than 15 minutes.
+function syncBusyKey(id) { return "pinnCalSyncBusy:" + id; }
+function syncAtKey(id) { return "pinnCalSyncAt:" + id; }
+function storeTime(key) { try { return Number($app.store().get(key)) || 0; } catch (e) { return 0; } }
+function syncLinkedCalendar(cal, onlyIfChanged) {
     if (!isLinked(cal)) return 0;
+    if (Date.now() - storeTime(syncBusyKey(cal.id)) < 120000) return -1;
+    try { $app.store().set(syncBusyKey(cal.id), Date.now()); $app.store().set(syncAtKey(cal.id), Date.now()); } catch (e) { /* optional */ }
+    try {
+        return syncLinkedCalendarNow(cal, onlyIfChanged);
+    } finally {
+        try { $app.store().remove(syncBusyKey(cal.id)); } catch (e) { /* ignore */ }
+    }
+}
+function syncLinkedCalendarNow(cal, onlyIfChanged) {
     try {
         const t = linkedTarget(cal);
         // Own CalDAV server: skip the download while the change marker (ctag/sync-token) stays the same
         let tag = "";
-        if (t.acc.kind === "caldav") {
-            try { tag = require(`${__hooks}/pinn-caldav.js`).collectionTag(t.acc.dav, cs().collectionUrl(t.acc, t.c)); } catch (err) { tag = ""; }
+        const own = t.acc.kind === "caldav";
+        if (own) { try { tag = require(`${__hooks}/pinn-caldav.js`).collectionTag(t.acc.dav, cs().collectionUrl(t.acc, t.c)); } catch (err) { tag = ""; } }
+        else tag = cs().changeTag(t.acc, t.c.href);
+        if (own || onlyIfChanged) {
             const known = storeTag(cal.id);
             if (tag && known && known.tag === tag && known.n >= 0) {
                 clearSyncError(cal.id);
                 return known.n;
             }
         }
+        // State before the download: events that people enter meanwhile must not be taken for deleted ones
+        let existing = [];
+        try { existing = $app.findRecordsByFilter(COL_TER, "calendar = {:k}", "", 0, 0, { k: cal.id }); } catch (err) { existing = []; }
         let resources;
         try {
             resources = cs().downloadCalendarEvents(t.acc.host, t.acc.xmlHeaders, t.c.href, t.acc);
@@ -611,8 +691,6 @@ function syncLinkedCalendar(cal) {
             cal.set("read_only", ro);
             try { $app.save(cal); } catch (err) { /* next time */ }
         }
-        let existing = [];
-        try { existing = $app.findRecordsByFilter(COL_TER, "calendar = {:k}", "", 0, 0, { k: cal.id }); } catch (err) { existing = []; }
         const byExt = {};
         existing.forEach(r => { const k = cs().normUrl(r.getString("external")); if (k) byExt[k] = r; });
         const seen = {};
@@ -627,7 +705,14 @@ function syncLinkedCalendar(cal) {
             count++;
             let rec = byExt[key];
             if (rec && rec.getString("ics") === ics) return; // unchanged
-            if (!rec) {
+            if (rec) {
+                // changed or deleted in pinn. during the download: the next sync decides
+                let now = null;
+                try { now = $app.findRecordById(COL_TER, rec.id); } catch (err) { now = null; }
+                if (!now || now.getString("ics") !== rec.getString("ics")) return;
+            } else {
+                const twin = findTermInCal(cal.id, uidOfIcs(ics));
+                if (twin && cs().normUrl(twin.getString("external")) === key) return; // entered during the download
                 rec = new Record(col);
                 rec.set("family", cal.getString("family"));
                 rec.set("calendar", cal.id);
@@ -663,10 +748,11 @@ function linkedCalendars(filter, params) {
 function plog(kind, area, message, opts) {
     try { require(`${__hooks}/pinn-errorlog.js`)[kind](area, message, opts || {}); } catch (e) { /* log not available */ }
 }
-function syncList(cals) {
+function syncList(cals, onlyIfChanged) {
     cals.forEach(c => {
         try {
-            const n = syncLinkedCalendar(c);
+            const n = syncLinkedCalendar(c, onlyIfChanged);
+            if (n < 0) return; // already running
             console.log("[Calendars] Linked calendar " + c.id + " (" + c.getString("source") + "): " + n + " events.");
             plog("fixed", "sync", c.getString("family"));
         } catch (err) {
@@ -684,8 +770,18 @@ function syncAllLinked() {
 // "Refresh now": the linked calendars that a profile sees (own + family calendars of others)
 function syncLinkedVisible(familyId, userId) {
     if (!familyId) { syncLinkedForUser(userId); return; }
-    syncList(linkedCalendars("family = {:f} && " + LINKED_FILTER + " && (shared = true || owner = {:u})",
-        { f: String(familyId), u: String(userId || "-") }));
+    syncList(visibleCalendars(familyId, userId).filter(isLinked));
+}
+// The app was opened (since 2.1.0): bring the calendars this profile sees up to date – each at most every 3 minutes, no
+// matter how many devices are opened. Returns true if something was asked for (the app then reads the calendar file again).
+const OPEN_SYNC_MS = 3 * 60 * 1000;
+function syncOnOpen(familyId, userId) {
+    if (!familyId) return false;
+    let asked = false;
+    try { asked = cs().syncFamilyOnOpen(familyId, OPEN_SYNC_MS); } catch (err) { console.log("[Calendars] Sync on opening: " + err.message); }
+    const due = visibleCalendars(familyId, userId).filter(c => isLinked(c) && Date.now() - storeTime(syncAtKey(c.id)) > OPEN_SYNC_MS);
+    if (due.length) { syncList(due, true); asked = true; }
+    return asked;
 }
 // After (re)connecting: the linked calendars of a profile
 function syncLinkedForUser(userId, kind) {
@@ -846,8 +942,8 @@ function removeTerm(term, cal) {
     $app.delete(term);
 }
 
-// New event in an own calendar. Returns { privat } - private events trigger no
-// notices/pushes to the rest of the family.
+// New event in an own calendar. Returns { isPrivate, audience } (reachOf) - private events trigger no
+// notices/pushes to the rest of the family, those for selected people only reach them.
 function createEvent(e, ev) {
     const familyId = userLib().familyOf(e);
     if (!familyId) throw new Error(srvMsg("srv.calOwnFamilyOnly"));
@@ -856,7 +952,7 @@ function createEvent(e, ev) {
     const uid = newUid(ev);
     // Event queued offline that is sent again: update the same record
     writeTerm(familyId, cal, uid, ev, findTermInCal(cal.id, uid));
-    return { isPrivate: !cal.getBool("shared") };
+    return reachOf(cal);
 }
 
 // Change an existing event - also move between own (local and linked) calendars and the
@@ -885,7 +981,7 @@ function updateEvent(e, href, uid, ev) {
             writeTerm(familyId, cal, u, ev, findTermInCal(cal.id, u));
             try { removeTerm(src.term, src.cal); } catch (err) { throw partial(err); }
         }
-        return { isPrivate: !cal.getBool("shared") };
+        return reachOf(cal);
     }
     if (srcPinn && !dstPinn) {
         // Own calendar -> family calendar (iCloud/Google): create there, then delete here
@@ -894,7 +990,7 @@ function updateEvent(e, href, uid, ev) {
         calendarSync.createEventForFamily(familyId, ev.calendarName, Object.assign({}, ev, { clientUid: u }));
         try { removeTerm(src.term, src.cal); } catch (err) { throw partial(err); }
         try { calendarSync.syncCalendarFileOnly(familyId); } catch (err) { /* next sync */ }
-        return { isPrivate: false };
+        return { isPrivate: false, audience: null };
     }
     if (!srcPinn && dstPinn) {
         // Family calendar -> own calendar: create here (same UID), then delete there
@@ -908,7 +1004,7 @@ function updateEvent(e, href, uid, ev) {
             throw new Error(srvMsg("srv.moveFailed", { error: err.message }));
         }
         try { calendarSync.syncCalendarFileOnly(familyId); } catch (err) { /* next sync */ }
-        return { isPrivate: !cal.getBool("shared") };
+        return reachOf(cal);
     }
     throw new Error(srvMsg("srv.noOwnCalendar"));
 }
@@ -927,9 +1023,9 @@ function rawEvent(e, href) {
 // ---------------------------------------------------------------------------------------------
 // Calendar file
 // ---------------------------------------------------------------------------------------------
-function blockWithMeta(term, cal, owner) {
+function blockWithMeta(term, cal, owner, members) {
     const head = 'BEGIN:VEVENT\r\nX-PINN-HREF:' + HREF_PREFIX + term.id + '\r\nX-PINN-CALNAME:' + CAL_PREFIX + cal.id
-        + (owner ? '\r\nX-PINN-OWNER:' + owner : '');
+        + (owner ? '\r\nX-PINN-OWNER:' + owner : '') + (members && members.length ? '\r\nX-PINN-MEMBERS:' + members.join(',') : '');
     // A resource can have several VEVENT blocks (exceptions of a series) - mark each one
     return String(term.getString("ics") || "").split('BEGIN:VEVENT').join(head);
 }
@@ -983,7 +1079,7 @@ function icsAllForFamily(familyId) {
     termsOfFamily(familyId).forEach(t => {
         const cal = byId[t.getString("calendar")];
         if (!cal || !t.getString("ics")) return;
-        out.push(blockWithMeta(t, cal, cal.getBool("shared") ? "" : (cal.getString("owner") || "-")));
+        out.push(blockWithMeta(t, cal, cal.getBool("shared") ? "" : (cal.getString("owner") || "-"), membersOf(cal)));
     });
     return out.join("\r\n");
 }
@@ -993,7 +1089,7 @@ module.exports = {
     createEvent, updateEvent, deleteEvent, rawEvent, mergeInto, icsAllForFamily, COLORS,
     // personal accounts + linked calendars (iCloud/Google)
     accountStatus, connectApple, connectCaldav, accountCalendars, startGoogle, disconnect, saveSelection, saveGoogleClient,
-    syncLinkedCalendar, syncAllLinked, syncLinkedForUser, syncLinkedVisible,
+    syncLinkedCalendar, syncAllLinked, syncLinkedForUser, syncLinkedVisible, syncOnOpen, membersOf,
 };
 
 // Former German export names, kept so that add-ons written before 1.193.0 keep working (see MIGRATION-2.0.md).

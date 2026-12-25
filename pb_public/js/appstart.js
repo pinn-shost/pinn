@@ -90,6 +90,8 @@ async function bootApp() {
   if (dashSession) startDashboardIdleWatch();
 
   await syncAppleCalendarFile(true);
+  calSyncOnOpen(); // changes made directly in iCloud, Google or CalDAV (in the background)
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') calSyncOnOpen(); });
   await loadTaskRecords(); // also submits tasks/events created offline
   ntStart(); // Bell: open expenses of planned shopping trips, news; supply shop addresses later
   if (!guest) loadExpenses(); // load Finances in the background (and submit anything booked offline)
