@@ -3,6 +3,10 @@
    language other than German. One entry per version of PINN_CHANGELOG: t = title, p = points in the same order
    (null = no translation, the German text is shown). Older versions are not translated. */
 window.PINN_CHANGELOG_EN = {
+  "2.3": {"t": "Calendars you can only view", "p": [
+    "Calendars can be set to “View only”: Settings → Calendar → Edit. Everyone still sees the calendar, but nobody can add, change or delete events in it by hand. Only the person who created the calendar can switch this. Thanks to Blacky25 for the suggestion.",
+    "Add-ons such as the shift plan or the doctor's appointments from Baby keep writing to these calendars."
+  ]},
   "2.2": {"t": "Home Assistant as a house, categories per shop", "p": [
     "Home Assistant 2.1.0: your house now stands above the rooms. Windows glow with the light, door, garage, shutters and robots move along, day, night and weather match. A tap opens the room or the device.",
     "Home Assistant 2.1.0: solar panels, wind turbine, battery, wallbox, heat pump and grid with live figures. pinn. recognises the sensors itself, you can change them under ⚙️.",

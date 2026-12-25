@@ -6,7 +6,8 @@
 // Signed in (profiles of a family):
 //   GET  /api/pinn/calendar/own            { kalender: [{ id, name, farbe, geteilt, mein, von, darf }] }
 // Signed in, no guests:
-//   POST /api/pinn/calendar/own/save  { id?, name, color, shared, members? }  -> { calendars, id }   (members = profile IDs, since 2.1.0)
+//   POST /api/pinn/calendar/own/save  { id?, name, color, shared, members?, viewOnly? }  -> { calendars, id }   (members = profile IDs, since 2.1.0;
+//                                        viewOnly = no changes by hand, only from the owner, since 2.3.0)
 //   POST /api/pinn/calendar/own/delete   { id }                         -> { kalender }  (with all events)
 //
 // Personal accounts per profile (iCloud/Google/CalDAV, pinn-calendar-accounts.js), no guests:

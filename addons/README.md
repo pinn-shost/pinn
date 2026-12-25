@@ -175,6 +175,8 @@ api.tasks.list({ open: true, mine: true }); await api.tasks.add({ title, dueDate
 await api.tasks.done(taskId, true);
 // with "calendar"
 api.calendar.calendars(); api.calendar.events({ from, to }); api.calendar.save('watering-1', payload); api.calendar.remove('watering-1');
+//   calendars(): [{ value, label, group }] – since 2.3.0 (interface 15) also the ones that are "View only" (group 'viewOnly', always last):
+//   nobody writes there by hand, but add-ons may, for their own events (UID pinn-<id>-…)
 // with "shopping"
 api.shopping.lists(); api.shopping.items(listId); api.shopping.add({ name, qty, note, listId, important });
 // events of the core
@@ -374,6 +376,9 @@ Funktion, die Termine ausblendet, die das Add-on selbst zeigt, `calendar.layers(
 Seit 1.190.0 (Schnittstelle 10): `view.calendarMode()` einer Kalender-Seite = Ansicht, in der sie sich öffnet (`day`/`week`/`month`/`year`, Beispiel
 `shifts`); `calWritableCalendars()`, `calAddonEventSave(uid, payload)`, `calAddonEventDelete(uid)` (`js/offline.js`) = Termine des Add-ons in einem
 Kalender der Familie mit eigener UID `pinn-<id>-<…>`, über die Warteschlange von pinn. auch offline (Beispiel `baby`).
+Seit 2.3.0 (Schnittstelle 15): Kalender können auf „Nur ansehen“ stehen. Von Hand schreibt dort niemand, Add-ons schon: auf dem Server über
+`createEvent`/`deleteEvent` aus `pinn-calendars.js`, in der App über `calAddonEventSave`/`calAddonEventDelete` für Termine mit der eigenen UID
+`pinn-<id>-<…>`. `calWritableCalendars()` nennt sie zuletzt, mit `group: 'viewOnly'`.
 Seit 1.189.0 (Schnittstelle 9): `calendar.yearMarks(year)` = Tage der Jahresansicht einfärben (`fill` = runder Hintergrund in den Farben, `dots` = höchstens drei
 Punkte unter der Zahl); `pinnAddon.openSettings` von der eigenen Seite aus: „Zurück“ in den Einstellungen führt wieder auf diese Seite.
 Seit 1.184.0 (Schnittstelle 7): Die Einstellungen sind ein Menü – eigene Einstellungs-Karten (`settings`) sagen mit `group` (einer von

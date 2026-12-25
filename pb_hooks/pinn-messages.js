@@ -107,6 +107,7 @@
     "srv.calOwnerDelete": "Only its owner (or an admin for shared calendars) can delete this calendar.",
     "srv.calReadOnly": "The calendar “{name}” is read-only.",
     "srv.calReadOnlyIn": "The calendar “{name}” is read-only in {provider}.",
+    "srv.calViewOnly": "The calendar “{name}” is set to “View only”. Events in it cannot be added, changed or deleted by hand.",
     "srv.caldavAuth": "Sign-in at the CalDAV server failed – wrong user name or password.",
     "srv.caldavBadAddress": "The CalDAV server names an address that is not on the list of allowed servers.",
     "srv.caldavBadUrl": "Please enter a valid server address (e.g. https://dav.example.org/dav.php).",

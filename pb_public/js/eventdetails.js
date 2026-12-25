@@ -88,8 +88,9 @@ function showEventDetail(ev, anchorEl) {
   else locEl.classList.add('hidden');
 
   const calNameEl = document.getElementById('eventDetailCalName');
-  if (ev.pinnCalName && calendarCount() > 1) {
-    calNameEl.textContent = '🗓 ' + calendarLabel(ev.pinnCalName);
+  const viewOnly = pinnCalViewOnly(ev.pinnCalName); // no changes by hand: no "Edit" and "Delete"
+  if (ev.pinnCalName && (calendarCount() > 1 || viewOnly)) {
+    calNameEl.textContent = '🗓 ' + calendarLabel(ev.pinnCalName) + (viewOnly ? ' · ' + tk('calForm.viewOnly') : '');
     calNameEl.classList.remove('hidden');
   } else {
     calNameEl.classList.add('hidden');
@@ -110,7 +111,7 @@ function showEventDetail(ev, anchorEl) {
   deleteStatus.textContent = '';
   deleteBtn.disabled = false;
   deleteBtn.textContent = tk('event.delete');
-  deleteBtn.classList.toggle('hidden', !ev.pinnHref);
+  deleteBtn.classList.toggle('hidden', !ev.pinnHref || viewOnly);
   // Public holidays and school holidays (from the federal state under Settings → Home) are read only
   const isHoliday = !!ev.pinnHoliday;
   if (isHoliday) {
@@ -133,8 +134,9 @@ function showEventDetail(ev, anchorEl) {
     evChatBtn.classList.toggle('hidden', isHoliday || !(typeof paCanShare === 'function' && paCanShare()));
     evChatBtn.onclick = () => paShare({ k: 'event', id: ev.date + '|' + (ev.title || ''), ti: (ev.title || '') + ' · ' + dateStr }, closeEventDetail);
   }
-  editBtn.classList.toggle('hidden', isHoliday);
-  if (editBtn.parentElement) editBtn.parentElement.classList.toggle('hidden', isHoliday);
+  editBtn.classList.toggle('hidden', isHoliday || viewOnly);
+  const noButtons = isHoliday || (viewOnly && (!evChatBtn || evChatBtn.classList.contains('hidden')));
+  if (editBtn.parentElement) editBtn.parentElement.classList.toggle('hidden', noButtons);
 
   const popover = document.getElementById('eventDetailPopover');
   popover.classList.remove('hidden');
@@ -196,7 +198,7 @@ document.getElementById('closeEventDetailBtn').addEventListener('click', (e) => 
 document.getElementById('eventDetailDeleteBtn').addEventListener('click', async (e) => {
   e.stopPropagation();
   const ev = currentDetailEvent;
-  if (!ev || !ev.pinnHref) return;
+  if (!ev || !ev.pinnHref || pinnCalViewOnly(ev.pinnCalName)) return;
 
   const warning = ev.isRecurring
     ? tk('event.confirmDeleteSeries', { title: ev.title })

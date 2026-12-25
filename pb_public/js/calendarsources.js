@@ -58,6 +58,8 @@ function setPinnCals(list) {
 // the server always names the members.
 function pinnCalForSelected(c) { return !!(c && !c.shared && Array.isArray(c.members) && c.members.length); }
 function pinnCalMark(c) { return c.shared ? '' : pinnCalForSelected(c) ? '👥' : '🔒'; }
+// "View only" (since 2.3.0): nobody adds, changes or deletes events here by hand; add-ons keep writing. The server checks it too.
+function pinnCalViewOnly(name) { const c = pinnCalByName(name); return !!(c && c.viewOnly); }
 // Display name of a calendar (own calendars: name instead of „pinn:<id>“)
 function calendarLabel(name) {
   const c = pinnCalByName(name);

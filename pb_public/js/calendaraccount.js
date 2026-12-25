@@ -1170,6 +1170,7 @@ function pinnCalSubLabel(c) {
     : pinnCalForSelected(c) ? tk('settings.calendar.tagSelected') + ': ' + pinnCalPeopleNames(c.members) : tk('settings.calendar.tagMine')) + ' · ' + pinnCalSrcTag(c);
   if (c.source && c.externalName && c.externalName !== c.name) t += ' „' + escapeHtml(c.externalName) + '“';
   if (c.readOnly) t += ' · ' + escapeHtml(tk('settings.calendar.readOnly'));
+  if (c.viewOnly) t += ' · 👁 ' + escapeHtml(tk('calForm.viewOnly'));
   return t;
 }
 
@@ -1243,7 +1244,7 @@ function renderPinnCalSettings() {
       <span class="pc-dot" style="background:${escapeHtml(c.color || PINN_CAL_COLORS[0])}"></span>
       <span class="pcf-txt"><b>${escapeHtml(c.name)}</b><small>${c.shared ? '' : escapeHtml(tk('settings.calendar.tagSelected')) + ' · '}${escapeHtml(c.source
         ? tk('settings.calendar.via', { account: c.account || PINN_CAL_SRC_LABEL[c.source], source: PINN_CAL_SRC_LABEL[c.source] })
-        : (c.from ? tk('settings.calendar.from', { name: c.from }) : tk('settings.calendar.fromFamily')))}${c.readOnly ? ' · ' + escapeHtml(tk('settings.calendar.readOnly')) : ''}</small></span>
+        : (c.from ? tk('settings.calendar.from', { name: c.from }) : tk('settings.calendar.fromFamily')))}${c.readOnly ? ' · ' + escapeHtml(tk('settings.calendar.readOnly')) : ''}${c.viewOnly ? ' · 👁 ' + escapeHtml(tk('calForm.viewOnly')) : ''}</small></span>
     </div>`).join('') : '';
   renderPinnCalLegacy();
   renderPinnCalAccounts();
@@ -1412,7 +1413,12 @@ function renderPinnCalModalParts() {
   if (locked) hint = tk('calForm.lockedHint');
   else if (c && c.source) hint = tk('calForm.linkedTo', { source: PINN_CAL_SRC_LABEL[c.source], name: c.externalName || c.name, extra: (c.readOnly ? ' (' + tk('settings.calendar.readOnly') + ')' : '') + (c.account ? ' · ' + c.account : '') });
   else hint = tk({ me: 'calForm.privateHint', family: 'calForm.sharedHint', selected: 'calForm.selectedHint' }[pinnCalTarget]);
-  document.getElementById('pinnCalShareHint').textContent = hint;
+  const viewOnly = document.getElementById('pinnCalViewOnlyCheck');
+  // "you can add events" would contradict the switch
+  document.getElementById('pinnCalShareHint').textContent = viewOnly.checked && !locked && !(c && c.source) && pinnCalTarget !== 'me' ? '' : hint;
+  // Switch "View only": for calendars that Google/CalDAV already keeps read-only it would change nothing
+  viewOnly.disabled = !!(c && !c.viewOnlySwitch);
+  document.getElementById('pinnCalViewOnlyRow').classList.toggle('hidden', !!(c && c.readOnly && !c.viewOnly));
   document.getElementById('pinnCalDeleteBtn').textContent = (c && c.source) ? tk('common.remove') : tk('common.delete');
   renderPinnCalSource();
 }
@@ -1442,6 +1448,7 @@ function openPinnCalModal(cal, opts) {
   saveBtn.textContent = cal ? tk('common.save') : tk('common.create');
   saveBtn.classList.remove('hidden');
   document.getElementById('pinnCalNameInput').value = cal ? cal.name : '';
+  document.getElementById('pinnCalViewOnlyCheck').checked = !!(cal && cal.viewOnly);
   document.getElementById('pinnCalModalStatus').textContent = '';
   document.getElementById('pinnCalDeleteBtn').classList.toggle('hidden', !cal);
   renderPinnCalModalParts();
@@ -1523,6 +1530,7 @@ document.getElementById('pinnCalVisRow').addEventListener('click', (ev) => {
   document.getElementById('pinnCalModalStatus').textContent = '';
   renderPinnCalModalParts();
 });
+document.getElementById('pinnCalViewOnlyCheck').addEventListener('change', () => renderPinnCalModalParts());
 document.getElementById('pinnCalSourceSeg').addEventListener('click', (ev) => {
   const b = ev.target.closest('[data-src]');
   if (!b || b.disabled || pinnCalEditing) return;
@@ -1727,6 +1735,8 @@ document.getElementById('pinnCalSaveBtn').addEventListener('click', async () => 
     const payload = { name, color: pinnCalColor };
     if (pinnCalEditing) payload.id = pinnCalEditing.id;
     if (owned) { payload.shared = pinnCalTarget === 'family'; payload.members = pinnCalTarget === 'selected' ? pinnCalMembers : []; }
+    // only whoever may switch it sends it along (the owner; the server checks it as well)
+    if (!pinnCalEditing || pinnCalEditing.viewOnlySwitch) payload.viewOnly = document.getElementById('pinnCalViewOnlyCheck').checked;
     const res = await postJson('/api/pinn/calendar/own/save', payload);
     closePinnCalModal();
     document.getElementById('pinnCalStatus').textContent = pinnCalEditing

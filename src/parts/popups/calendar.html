@@ -87,7 +87,14 @@
       <p data-tk="calForm.color" class="text-xs uppercase tracking-wide text-ink/40 mb-1.5">Colour</p>
       <div id="pinnCalColors" class="pinn-cal-colors mb-4"></div>
       <div id="pinnCalVisRow" class="pcs-tbl pinn-cal-vis mb-1.5"></div>
-      <p id="pinnCalShareHint" class="text-[11px] text-ink/45 mb-4"></p>
+      <p id="pinnCalShareHint" class="text-[11px] text-ink/45 mb-3"></p>
+      <label id="pinnCalViewOnlyRow" class="flex items-start gap-3 rounded-xl border border-ink/10 px-3 py-2.5 mb-4 cursor-pointer select-none">
+        <span class="min-w-0 flex-1">
+          <span data-tk="calForm.viewOnly" class="block text-sm font-medium">View only</span>
+          <span data-tk="calForm.viewOnlyHint" class="block text-[11px] text-ink/45 leading-snug">Nobody can add, change or delete events here by hand. Add-ons such as the shift plan keep writing to it. Only the person who created the calendar can switch this.</span>
+        </span>
+        <span class="ov-set-switch"><input id="pinnCalViewOnlyCheck" type="checkbox" /><span class="ov-track"></span><span class="ov-knob"></span></span>
+      </label>
     </div>
     <p id="pinnCalModalStatus" class="text-xs text-red-600 min-h-[1em] mb-2"></p>
     <div class="flex items-center gap-2">

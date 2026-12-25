@@ -26,7 +26,7 @@
                   message and session
    Every call into an add-on stays guarded: a faulty add-on can only make its own parts disappear. */
 
-const PA_API_VERSION = 13;
+const PA_API_VERSION = 15;
 // Permissions an add-on can ask for in its manifest ("permissions": ["tasks", …]). The texts are shown before switching it on.
 const PA_PERMS = ['tasks', 'calendar', 'shopping', 'push', 'smarthome', 'network'];
 const PA_PERM_KEYS = {

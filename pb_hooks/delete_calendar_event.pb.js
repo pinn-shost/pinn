@@ -4,6 +4,7 @@
 // {href: "..."} in the body - the href comes from the X-PINN-HREF field that the sync embeds
 // into every event. Afterwards immediately triggers a new sync so that the calendar file is up to date.
 // Events in own calendars ("pinn-termin:<id>", pinn-calendars.js) are deleted on this server.
+// Calendars set to "View only" refuse deleting by hand (pinn-calendars.js assertEditable).
 // The credentials of the OWN family are always used (calendarSync.deleteEventForFamily).
 
 // Only for profiles of a family (see pinn-users.js).
@@ -25,9 +26,12 @@ routerAdd("POST", "/api/delete-calendar-event", (e) => {
     if (/^pinn-termin:[a-z0-9]{15}$/.test(String(eventHref))) {
         // Own calendar on the pinn. server
         try {
-            require(`${__hooks}/pinn-calendars.js`).deleteEvent(e, eventHref);
+            const cals = require(`${__hooks}/pinn-calendars.js`);
+            cals.assertEditable(e, { href: eventHref, byAddon: body.byAddon });
+            cals.deleteEvent(e, eventHref);
             return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { success: true }));
         } catch (err) {
+            if (err.pinnCode) return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { error: err.message, code: err.pinnCode }));
             // Already gone (e.g. calendar deleted in the meantime) -> goal reached
             if (/nicht gefunden|not found/i.test(err.message)) return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { success: true }));
             return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { error: err.message }));

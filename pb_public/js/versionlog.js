@@ -24,6 +24,13 @@
    ========================================================== */
 const PINN_CHANGELOG = [
   {
+    v: '2.3', date: '25.12.2026', title: 'Kalender „Nur ansehen“',
+    points: [
+      ['new', 'Kalender lassen sich auf „Nur ansehen“ stellen: Einstellungen → Kalender → Bearbeiten. Alle sehen ihn weiter, aber niemand kann darin von Hand Termine anlegen, ändern oder löschen. Umstellen kann das nur, wer den Kalender angelegt hat. Danke an Blacky25 für den Vorschlag.'],
+      ['info', 'Add-ons wie der Dienstplan oder die Arzttermine aus Baby schreiben weiter in solche Kalender.'],
+    ],
+  },
+  {
     v: '2.2', date: '25.12.2026', title: 'Home Assistant als Hausbild, Kategorien je Laden',
     points: [
       ['new', 'Home Assistant 2.1.0: Über den Räumen steht jetzt dein Haus. Fenster leuchten mit dem Licht, Tür, Garage, Rollläden und Roboter bewegen sich mit, Tag, Nacht und Wetter stimmen. Antippen öffnet den Raum oder das Gerät.'],

@@ -4,6 +4,8 @@
 // the event fields from the "Add event" form in the body. Afterwards immediately triggers a new
 // sync so that the new event shows up in the calendar file right away.
 // Own calendars (name "pinn:<id>", see pinn-calendars.js) store the event on this server.
+// Calendars set to "View only" refuse events entered by hand (code "calendar_view_only"); byAddon: true is sent by the app for
+// events an add-on writes and only counts for UIDs of that add-on (pinn-calendars.js assertEditable).
 // Assigned family members (except the person creating the event) get a
 // push notification, unless they have switched it off in their settings.
 // The credentials of the OWN family are always used (calendarSync.createEventForFamily).
@@ -28,11 +30,13 @@ routerAdd("POST", "/api/create-calendar-event", (e) => {
     if (/^pinn:[a-z0-9]{15}$/.test(String(body.calendarName))) {
         // Own calendar on the pinn. server
         try {
-            const reach = require(`${__hooks}/pinn-calendars.js`).createEvent(e, body);
+            const cals = require(`${__hooks}/pinn-calendars.js`);
+            cals.assertEditable(e, { calendarName: body.calendarName, uid: body.clientUid, byAddon: body.byAddon });
+            const reach = cals.createEvent(e, body);
             isPrivate = reach.isPrivate;
             audience = reach.audience;
         } catch (err) {
-            return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { error: err.message }));
+            return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { error: err.message, code: err.pinnCode || "" }));
         }
     } else {
         try {

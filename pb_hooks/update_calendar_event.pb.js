@@ -5,6 +5,7 @@
 // Own calendars (pinn-calendars.js): events with the address "pinn-termin:<id>" or target calendar
 // "pinn:<id>" are changed on this server - moving between own calendars and
 // iCloud/Google works in both directions.
+// Calendars set to "View only" refuse changes by hand, also moving into or out of them (pinn-calendars.js assertEditable).
 // Expects a POST with {href, uid, ...event fields as when creating} in the body. Afterwards immediately triggers
 // a new sync so that the calendar file is up to date.
 // Whoever was NEWLY assigned by the change gets a push notification (not again for those
@@ -35,11 +36,13 @@ routerAdd("POST", "/api/update-calendar-event", (e) => {
     if (pinnInvolved) {
         // Own calendar involved (change or move)
         try {
-            const reach = require(`${__hooks}/pinn-calendars.js`).updateEvent(e, body.href, body.uid, body);
+            const cals = require(`${__hooks}/pinn-calendars.js`);
+            cals.assertEditable(e, { href: body.href, calendarName: body.calendarName, uid: body.uid, byAddon: body.byAddon });
+            const reach = cals.updateEvent(e, body.href, body.uid, body);
             isPrivate = reach.isPrivate;
             audience = reach.audience;
         } catch (err) {
-            return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { error: err.message }));
+            return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { error: err.message, code: err.pinnCode || "" }));
         }
     } else {
         try {

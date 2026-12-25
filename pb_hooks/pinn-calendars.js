@@ -13,6 +13,11 @@
 //                      owner changes the calendar and the choice, admins who are not chosen do not see it
 //   (saveSelection). Calendars without an account (events only on the pinn. server) still exist.
 //   The former family calendars from iCloud/Google (calendar-sync.js) keep running unchanged.
+// - "View only" (view_only, since 2.3.0): the owner locks a calendar against changes by hand. Everybody still sees it, but the
+//   app does not offer it and the event routes refuse to create, change, move or delete events in it (assertEditable).
+//   createEvent/deleteEvent themselves are not locked: add-ons (e.g. "shifts") and automatic functions of the server keep
+//   writing. An add-on that writes from the app (calAddonEventSave) is let through for its own events only.
+//   Not the same as read_only, which comes from Google/CalDAV and means that nobody can write there.
 // - The events live on this server. In the app the calendars are called "pinn:<id>" (X-PINN-CALNAME),
 //   their events "pinn-termin:<id>" (X-PINN-HREF).
 // - Calendars from the profile's PERSONAL iCloud or Google account or own CalDAV server are linked
@@ -38,7 +43,8 @@
 //
 // Collections (locked, only via the routes):
 //   kalender_eigene:  familie, besitzer (profile ID), name, farbe, geteilt,
-//                     quelle ("" | "apple" | "google" | "caldav"), extern (calendar address), extern_name, nur_lesen
+//                     quelle ("" | "apple" | "google" | "caldav"), extern (calendar address), extern_name, nur_lesen,
+//                     view_only (since 2.3.0)
 //   kalender_termine: familie, kalender (ID from kalender_eigene), uid, ics (VEVENT blocks only),
 //                     extern (address of the event resource at iCloud/Google, only for linked calendars)
 
@@ -123,6 +129,7 @@ function ensureSchema() {
                     { name: "external", type: "text", max: 1000 },
                     { name: "external_name", type: "text", max: 200 },
                     { name: "read_only", type: "bool" },
+                    { name: "view_only", type: "bool" },
                     { name: "created", type: "autodate", onCreate: true, onUpdate: false },
                     { name: "updated", type: "autodate", onCreate: true, onUpdate: true },
                 ],
@@ -170,6 +177,7 @@ function ensureSchema() {
         { name: "external_name", type: "text", max: 200 },
         { name: "read_only", type: "bool" },
         { name: "members", type: "text", max: 2000 },
+        { name: "view_only", type: "bool" },
     ]);
     addFields(COL_TER, [{ name: "external", type: "text", max: 1000 }]);
     try { accountsLib().setup(); } catch (err) { console.log("[Calendars] Collection for personal accounts could not be created: " + err.message); }
@@ -239,6 +247,15 @@ function canManage(e, rec) {
     if (rec.getString("owner") === userIdOf(e)) return true;
     return rec.getBool("shared") && lib.isAdmin(e);
 }
+// "View only" is switched by the owner alone. If the owner's profile no longer exists (shared calendars stay with the family),
+// the admins of the family can do it – otherwise nobody could ever unlock the calendar again.
+function canSwitchViewOnly(rec, userId, isAdmin, isGuest) {
+    if (!rec || !userId || isGuest) return false;
+    const owner = rec.getString("owner");
+    if (owner === userId) return true;
+    if (!isAdmin || !rec.getBool("shared")) return false;
+    try { return !$app.findRecordById("profiles", owner); } catch (e) { return true; }
+}
 function visibleCalendars(familyId, userId) {
     if (!familyId || !ready()) return [];
     try {
@@ -277,6 +294,8 @@ function calJson(rec, userId, isAdmin, isGuest, names) {
         source: linked ? rec.getString("source") : "",
         externalName: linked ? rec.getString("external_name") : "",
         readOnly: linked && rec.getBool("read_only"),
+        viewOnly: rec.getBool("view_only"),
+        viewOnlySwitch: canSwitchViewOnly(rec, userId, isAdmin, isGuest),
         account: account,
         error: (linked && mine) ? getSyncError(rec.id) : "",
     };
@@ -307,7 +326,8 @@ function applyVisibility(rec, familyId, shared, members, mustChoose) {
     setMembers(rec, ids);
 }
 
-// Create or change a calendar: { id?, name, color, shared?, members?, source?, external? }
+// Create or change a calendar: { id?, name, color, shared?, members?, viewOnly?, source?, external? }
+// viewOnly (since 2.3.0) only counts from the owner; if it is not sent along, it stays as it is.
 // quelle/extern only when creating: links the new calendar with a calendar from the personal
 // iCloud (quelle "apple") or Google account (quelle "google"). When changing, "geteilt" stays as it is if it is
 // not sent along.
@@ -355,6 +375,7 @@ function saveCalendar(e, body) {
         }
         applyVisibility(rec, familyId, body.shared, body.members);
     }
+    if (typeof body.viewOnly === "boolean" && canSwitchViewOnly(rec, userId, lib.isAdmin(e), false)) rec.set("view_only", body.viewOnly);
     rec.set("name", name);
     rec.set("color", color);
     $app.save(rec);
@@ -903,6 +924,39 @@ function findTermInCal(calId, uid) {
     try { return $app.findFirstRecordByFilter(COL_TER, "calendar = {:k} && uid = {:u}", { k: String(calId), u: String(uid) }); } catch (e) { return null; }
 }
 
+// The add-on an event belongs to, going by its UID "pinn-<add-on>-…" – "" if there is none or it is not installed and on.
+// (Events entered by hand have a number there: "pinn-<time>-…".)
+function addonOfUid(uid) {
+    const m = /^pinn-([a-z][a-z0-9]{1,23})-/.exec(String(uid || ""));
+    if (!m) return "";
+    try {
+        const addons = require(`${__hooks}/pinn-addons.js`);
+        const id = addons.installedId(m[1]);
+        return addons.readManifest(id) && addons.isOn(id) ? id : "";
+    } catch (err) { return ""; }
+}
+// For the event routes of the app (since 2.3.0): refuses changes by hand in calendars that are "View only".
+//   target = { href?, calendarName?, uid?, byAddon? } – the event to change or delete and/or the calendar to write to.
+// byAddon = sent by calAddonEventSave/-Delete of the app; it only counts for events with the UID of an installed add-on.
+// Unknown or foreign calendars are left to the functions below, which answer "not found".
+function assertEditable(e, target) {
+    const familyId = userLib().familyOf(e);
+    const userId = userIdOf(e);
+    const cals = [];
+    let uid = String(target.uid || "");
+    if (isPinnHref(target.href)) {
+        let term = null;
+        try { term = $app.findRecordById(COL_TER, String(target.href).slice(HREF_PREFIX.length)); } catch (err) { term = null; }
+        if (term) { uid = term.getString("uid"); cals.push(calRecord(term.getString("calendar"))); }
+    }
+    if (isPinnCalName(target.calendarName)) cals.push(calRecord(String(target.calendarName).slice(CAL_PREFIX.length)));
+    const locked = cals.find(c => c && c.getBool("view_only") && canSee(c, familyId, userId));
+    if (!locked || (target.byAddon === true && addonOfUid(uid))) return;
+    const err = new Error(srvMsg("srv.calViewOnly", { name: locked.getString("name") || "–" }));
+    err.pinnCode = "calendar_view_only";
+    throw err;
+}
+
 // Write an event into a calendar. term = existing record in THIS calendar (change) or
 // null (new). Linked calendars: first create/change at iCloud/Google, then mirror here
 // (the next sync fetches the final version from there).
@@ -1086,7 +1140,7 @@ function icsAllForFamily(familyId) {
 
 module.exports = {
     ensureSchema, ready, isPinnCalName, isPinnHref, listFor, saveCalendar, deleteCalendar, cleanupUser, cleanupFamily,
-    createEvent, updateEvent, deleteEvent, rawEvent, mergeInto, icsAllForFamily, COLORS,
+    createEvent, updateEvent, deleteEvent, rawEvent, assertEditable, mergeInto, icsAllForFamily, COLORS,
     // personal accounts + linked calendars (iCloud/Google)
     accountStatus, connectApple, connectCaldav, accountCalendars, startGoogle, disconnect, saveSelection, saveGoogleClient,
     syncLinkedCalendar, syncAllLinked, syncLinkedForUser, syncLinkedVisible, syncOnOpen, membersOf,

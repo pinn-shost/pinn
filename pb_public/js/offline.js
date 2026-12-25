@@ -144,35 +144,36 @@ function newOfflineEventUid() {
   return 'pinn-' + Date.now() + '-' + newRecordId().slice(0, 8);
 }
 // uid (optional, since 1.190.0): a fixed UID for the new event, e.g. from an add-on that wants to find it again
-function queueEventCreate(payload, uid) {
+// byAddon (since 2.3.0): the add-on functions below set it – the server then lets the event into a "View only" calendar
+function queueEventCreate(payload, uid, byAddon) {
   const list = outboxRead();
   const own = typeof uid === 'string' && /^pinn-[A-Za-z0-9-]{4,80}$/.test(uid) ? uid : '';
-  list.push(outboxNewOp({ kind: 'event-create', uid: own || newOfflineEventUid(), payload }));
+  list.push(outboxNewOp({ kind: 'event-create', uid: own || newOfflineEventUid(), payload, byAddon: !!byAddon }));
   outboxReplaceOwn(list);
 }
-function queueEventUpdate(href, uid, payload) {
+function queueEventUpdate(href, uid, payload, byAddon) {
   const list = outboxRead();
   if (href.startsWith(OFFLINE_EVENT_PREFIX)) {
     // Appointment was itself only created offline: simply change the queued creation
     const localUid = href.slice(OFFLINE_EVENT_PREFIX.length);
     const create = list.find(op => op.kind === 'event-create' && op.uid === localUid);
-    if (create) { create.payload = payload; create.tries = 0; }
-    else list.push(outboxNewOp({ kind: 'event-create', uid: localUid, payload }));
+    if (create) { create.payload = payload; create.tries = 0; create.byAddon = !!byAddon; }
+    else list.push(outboxNewOp({ kind: 'event-create', uid: localUid, payload, byAddon: !!byAddon }));
   } else {
     const prev = list.find(op => op.kind === 'event-update' && op.href === href);
-    if (prev) { prev.payload = payload; prev.uid = uid || prev.uid; prev.tries = 0; }
-    else list.push(outboxNewOp({ kind: 'event-update', href, uid, payload }));
+    if (prev) { prev.payload = payload; prev.uid = uid || prev.uid; prev.tries = 0; prev.byAddon = !!byAddon; }
+    else list.push(outboxNewOp({ kind: 'event-update', href, uid, payload, byAddon: !!byAddon }));
   }
   outboxReplaceOwn(list);
 }
-function queueEventDelete(href) {
+function queueEventDelete(href, byAddon) {
   let list = outboxRead();
   if (href.startsWith(OFFLINE_EVENT_PREFIX)) {
     const localUid = href.slice(OFFLINE_EVENT_PREFIX.length);
     list = list.filter(op => !(op.kind === 'event-create' && op.uid === localUid));
   } else {
     list = list.filter(op => !((op.kind === 'event-update' || op.kind === 'event-delete') && op.href === href));
-    list.push(outboxNewOp({ kind: 'event-delete', href }));
+    list.push(outboxNewOp({ kind: 'event-delete', href, byAddon: !!byAddon }));
   }
   outboxReplaceOwn(list);
 }
@@ -180,7 +181,8 @@ function queueEventDelete(href) {
    An add-on writes an appointment into a calendar of the family with a UID of its own ("pinn-<add-on>-<id>") and changes
    or deletes it later by that UID - the same queue as the event form, so it also works offline.
    payload = the fields of the event form: { title, calendarName, allDay, startDate, startTime, endDate, endTime, location,
-   notes, url, repeat, repeatInterval, repeatEnd, repeatCount, repeatUntil, alert }. */
+   notes, url, repeat, repeatInterval, repeatEnd, repeatCount, repeatUntil, alert }.
+   Since 2.3.0 this also works in calendars that are "View only" – there only add-ons write, nobody by hand. */
 function calEventHrefByUid(uid) {
   if (!uid) return '';
   if (outboxRead().some(op => op.kind === 'event-create' && op.uid === uid)) return OFFLINE_EVENT_PREFIX + uid;
@@ -194,9 +196,9 @@ function calAddonEventSave(uid, payload) {
   const full = Object.assign({ allDay: false, location: '', notes: '', url: '', repeat: 'none', repeatInterval: 1, repeatEnd: 'never', repeatCount: 1, repeatUntil: '', alert: 'none' }, payload);
   // the calendar of a known appointment changed: delete it there and write it new into the other calendar
   const known = href && !href.startsWith(OFFLINE_EVENT_PREFIX) ? (events || []).find(e => e.pinnHref === href) : null;
-  if (known && known.pinnCalName && known.pinnCalName !== full.calendarName) { queueEventDelete(href); queueEventCreate(full, uid); }
-  else if (href) queueEventUpdate(href, uid, full);
-  else queueEventCreate(full, uid);
+  if (known && known.pinnCalName && known.pinnCalName !== full.calendarName) { queueEventDelete(href, true); queueEventCreate(full, uid, true); }
+  else if (href) queueEventUpdate(href, uid, full, true);
+  else queueEventCreate(full, uid, true);
   calAddonEventsChanged();
   return true;
 }
@@ -204,7 +206,7 @@ function calAddonEventSave(uid, payload) {
 function calAddonEventDelete(uid) {
   const href = calEventHrefByUid(uid);
   if (!href) return false;
-  queueEventDelete(href);
+  queueEventDelete(href, true);
   calAddonEventsChanged();
   return true;
 }
@@ -212,13 +214,16 @@ function calAddonEventsChanged() {
   try { rebuildEvents(); if (calIsEventsPage()) renderCalendar(); } catch (e) { /* drawn again later */ }
   flushOutbox().catch(() => { /* sent later */ });
 }
-// The calendars an appointment can be written into: [{ value, label, group: 'family'|'shared'|'mine' }] - like the event form
+// The calendars an add-on can write into: [{ value, label, group: 'family'|'shared'|'mine'|'viewOnly' }] - like the event form,
+// plus (since 2.3.0, always last) the ones that are "View only": closed for entries by hand, open for add-ons
 function calWritableCalendars() {
   const out = [];
   const srcTag = c => c.source === 'apple' ? ' · iCloud' : c.source === 'google' ? ' · Google' : '';
   try { (appleCalendar.selectedCalendars || []).forEach(n => out.push({ value: n, label: n, group: 'family' })); } catch (e) { /* not set up */ }
   try {
-    (pinnCals || []).filter(c => !c.readOnly).forEach(c => out.push({ value: PINN_CAL_PREFIX + c.id, label: (pinnCalMark(c) ? pinnCalMark(c) + ' ' : '') + c.name + srcTag(c), group: c.shared ? 'shared' : 'mine' }));
+    const list = (pinnCals || []).filter(c => !c.readOnly);
+    list.filter(c => !c.viewOnly).concat(list.filter(c => c.viewOnly)).forEach(c => out.push({ value: PINN_CAL_PREFIX + c.id,
+      label: (c.viewOnly ? '👁 ' : '') + (pinnCalMark(c) ? pinnCalMark(c) + ' ' : '') + c.name + srcTag(c), group: c.viewOnly ? 'viewOnly' : c.shared ? 'shared' : 'mine' }));
   } catch (e) { /* none */ }
   return out;
 }
@@ -366,9 +371,9 @@ async function loadEventIcsForEdit(href) {
 async function outboxPost(url, payload) {
   const res = await apiFetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload || {}) });
   const body = await res.json().catch(() => ({}));
-  if (res.status === 400 && body.error) return { error: body.error };
+  if (res.status === 400 && body.error) return { error: body.error, code: body.code || '' };
   if (!res.ok) { const err = new Error('HTTP ' + res.status); err.retry = true; throw err; } // server/proxy not ready
-  if (body.error) return { error: body.error };
+  if (body.error) return { error: body.error, code: body.code || '' };
   return body;
 }
 
@@ -393,15 +398,15 @@ async function sendOutboxOp(op) {
     return { ok: true, task: true };
   }
   if (op.kind === 'event-create') {
-    const r = await outboxPost('/api/create-calendar-event', { ...op.payload, clientUid: op.uid });
+    const r = await outboxPost('/api/create-calendar-event', { ...op.payload, clientUid: op.uid, byAddon: !!op.byAddon });
     return r.error ? { ...r, event: true } : { ok: true, event: true };
   }
   if (op.kind === 'event-update') {
-    const r = await outboxPost('/api/update-calendar-event', { ...op.payload, href: op.href, uid: op.uid });
+    const r = await outboxPost('/api/update-calendar-event', { ...op.payload, href: op.href, uid: op.uid, byAddon: !!op.byAddon });
     return r.error ? { ...r, event: true } : { ok: true, event: true };
   }
   if (op.kind === 'event-delete') {
-    const r = await outboxPost('/api/delete-calendar-event', { href: op.href });
+    const r = await outboxPost('/api/delete-calendar-event', { href: op.href, byAddon: !!op.byAddon });
     return r.error ? { ...r, event: true } : { ok: true, event: true };
   }
   return { ok: true }; // unknown action - discard
@@ -438,10 +443,10 @@ async function flushOutbox() {
       if (r.event) eventChanged = true;
       if (r.error) {
         // Task errors are final (e.g. deleted in the meantime). For appointments iCloud may also
-        // be unreachable for a moment - so give up there only after the third attempt.
+        // be unreachable for a moment - so give up there only after the third attempt. A calendar that is "View only" stays so.
         const isEvent = op.kind.startsWith('event-');
         const tries = (op.tries || 0) + 1;
-        if (isEvent && tries < 3) {
+        if (isEvent && tries < 3 && r.code !== 'calendar_view_only') {
           outboxReplaceOwn(outboxRead().map(o => (o.opId === op.opId ? { ...o, tries } : o)));
           blocked = true;
           break;

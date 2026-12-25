@@ -132,21 +132,21 @@ function fillEventForm(data) {
   // Calendar choice: family calendar (iCloud/Google), shared own calendars, calendars for selected people, private own calendars
   const calSelect = document.getElementById('eventCalendarSelect');
   const famCals = appleCalendar.selectedCalendars;
-  const sharedCals = pinnCals.filter(c => c.shared && !c.readOnly); // do not offer read-only ones for creating
-  const chosenCals = pinnCals.filter(c => pinnCalForSelected(c) && !c.readOnly);
-  const myCals = pinnCals.filter(c => !c.shared && !pinnCalForSelected(c));
+  const usable = pinnCals.filter(c => !c.readOnly && !c.viewOnly); // do not offer read-only and "View only" ones for creating
+  const sharedCals = usable.filter(c => c.shared);
+  const chosenCals = usable.filter(c => pinnCalForSelected(c));
+  const myCals = usable.filter(c => !c.shared && !pinnCalForSelected(c));
   const opt = (v, l) => `<option value="${escapeHtml(v)}">${escapeHtml(l)}</option>`;
   const groups = [];
   if (famCals.length) groups.push([tk('event.familyCalendar'), famCals.map(n => opt(n, n))]);
   const srcTag = c => c.source === 'apple' ? ' · iCloud' : c.source === 'google' ? ' · Google' : '';
   if (sharedCals.length) groups.push([tk('event.groupFamily'), sharedCals.map(c => opt(PINN_CAL_PREFIX + c.id, c.name + (c.mine ? srcTag(c) : (!c.source && c.from ? ' · ' + c.from : ''))))]);
   if (chosenCals.length) groups.push([tk('event.groupSelected'), chosenCals.map(c => opt(PINN_CAL_PREFIX + c.id, '👥 ' + c.name + (c.mine ? srcTag(c) : c.from ? ' · ' + c.from : '')))]);
-  const myWritable = myCals.filter(c => !c.readOnly); // do not offer read-only (linked) calendars for creating
-  if (myWritable.length) groups.push([tk('event.groupForMe'), myWritable.map(c => opt(PINN_CAL_PREFIX + c.id, '🔒 ' + c.name + srcTag(c)))]);
+  if (myCals.length) groups.push([tk('event.groupForMe'), myCals.map(c => opt(PINN_CAL_PREFIX + c.id, '🔒 ' + c.name + srcTag(c)))]);
   calSelect.innerHTML = groups.length > 1
     ? groups.map(g => `<optgroup label="${escapeHtml(g[0])}">${g[1].join('')}</optgroup>`).join('')
     : (groups[0] ? groups[0][1].join('') : '');
-  const calValues = [...famCals, ...pinnCals.filter(c => !c.readOnly).map(c => PINN_CAL_PREFIX + c.id)];
+  const calValues = [...famCals, ...usable.map(c => PINN_CAL_PREFIX + c.id)];
   // Event from a calendar that is no longer in the list (e.g. after deselecting it): show it anyway
   if (data.calendarName && !calValues.includes(data.calendarName)) {
     calSelect.insertAdjacentHTML('afterbegin', opt(data.calendarName, calendarLabel(data.calendarName)));
@@ -273,6 +273,7 @@ async function openEditEventModal(ev) {
     alert(tk('event.notEditable'));
     return;
   }
+  if (pinnCalViewOnly(ev.pinnCalName)) { alert(tk('srv.calViewOnly', { name: pinnCalByName(ev.pinnCalName).name })); return; }
   closeEventDetail();
   evSegSet('event');
   document.getElementById('addEventSeg').classList.add('hidden'); // no date poll while an event is edited
