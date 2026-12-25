@@ -1,7 +1,7 @@
 {
   "id": "homeassistant",
-  "version": "2.0.0",
-  "minCore": "2.0.3",
+  "version": "2.1.0",
+  "minCore": "2.2.0",
   "former": {
     "collections": [
       [
@@ -61,9 +61,12 @@
   },
   "client": {
     "css": [
-      "css/homeassistant.css"
+      "css/homeassistant.css",
+      "css/homeassistanthouse.css"
     ],
     "js": [
+      "js/homeassistanthouse.js",
+      "js/homeassistantwall.js",
       "js/homeassistant.js"
     ],
     "i18n": [
@@ -90,10 +93,22 @@
       "pinn.hass."
     ]
   },
+  "permissions": [
+    "smarthome",
+    "push"
+  ],
   "files": [
     {
       "path": "pb_hooks/homeassistant.pb.js",
-      "sha256": "1ee016ad10fc15bb81f43ddaeb8f6287d1ba2672938b348404243e81ff229c5f"
+      "sha256": "15a871c741c0be14c6d590afd206f6a5ca1c382471f68373a9d4fd93fb0eba82"
+    },
+    {
+      "path": "pb_hooks/pinn-homeassistant-alerts.js",
+      "sha256": "f6b3ac82c5636d358f4972514d8fe6faf88c6d9972349fc1441a7e2b508eb0af"
+    },
+    {
+      "path": "pb_hooks/pinn-homeassistant-house.js",
+      "sha256": "1bd6b837a45831f62e26385a4185bcc632d43a2ceffec5266a5aca6d4ae5a8f9"
     },
     {
       "path": "pb_hooks/pinn-homeassistant-routes.js",
@@ -101,95 +116,107 @@
     },
     {
       "path": "pb_hooks/pinn-homeassistant.js",
-      "sha256": "2cea9082db62d2b0aba02449df50e6ed8f5cf007f21efc299c612314bc50e489"
+      "sha256": "4ea61d4de2a5ebd8c23850f1523e67100139cbedff6e3ebf8a926e9581754563"
     },
     {
       "path": "pb_public/css/homeassistant.css",
       "sha256": "5f764919adef2ce15790d356ca6732c8c8bccab5b6e65d8d256d604822fe3fd8"
     },
     {
+      "path": "pb_public/css/homeassistanthouse.css",
+      "sha256": "37dbfdc91283eb5325fe6e247fdca1d0fadc535424ea44e5bf10ff68b6797b3b"
+    },
+    {
       "path": "pb_public/i18n/homeassistant.cs.js",
-      "sha256": "697bba403a5d40ed0e753473288298ac665f12272017ac67075b2452a18360e3"
+      "sha256": "47b970a4726b66887b8e78f25687e4e033aef5727800a8e83d25f926a34a4a0e"
     },
     {
       "path": "pb_public/i18n/homeassistant.da.js",
-      "sha256": "88afb5abad10587aff3e5388210f0eb9b8d73b2a5d840ce229a8977dd022713c"
+      "sha256": "aacdd79cb2a07ec04a01a8cb29a660da60c42adfa48d57a6ea51129d61d80d19"
     },
     {
       "path": "pb_public/i18n/homeassistant.de.js",
-      "sha256": "17ba7a7897603cde90a4d41e3253c2debd287ab1b24b07231ae519c47ba38303"
+      "sha256": "9cb6dea64d55740a518de5ebf3fdcb425f0d39945aa0cf3d10305a4a2de493a3"
     },
     {
       "path": "pb_public/i18n/homeassistant.en.js",
-      "sha256": "ffbfef2b5bd343647edb0ff6c2d757b4433e1c0248c02868dd4cb80f5f64a33b"
+      "sha256": "5d4e0d3df4c343a18d7c306763cf42ab6f44b3b3de8db3c762ddabc0107ee847"
     },
     {
       "path": "pb_public/i18n/homeassistant.es.js",
-      "sha256": "56fcdb4feeabdc35d2b1191ad9a1619a70c4d6fa68d3effbbaf401094ca23bc9"
+      "sha256": "84c17bed982b10e1d75311eebd7bcd26bbdfb81aec13fb1cdea4a572a8e3769c"
     },
     {
       "path": "pb_public/i18n/homeassistant.fi.js",
-      "sha256": "536f28a686fc87613a0ce86d814cdd05e9461f63251e3dba094cc61b4f1f4046"
+      "sha256": "4d62c411ff2e3295b39c516fdb5a1818c15c38c280fb213b1a7407e583026ba5"
     },
     {
       "path": "pb_public/i18n/homeassistant.fr.js",
-      "sha256": "28805a906935d5ed5d5543194fc234760d6f74efdf23116b817fd806716b50c6"
+      "sha256": "2aa4a00ed9eface12c6d4151f568350b477029d03aa87fd6168ab25a9564905b"
     },
     {
       "path": "pb_public/i18n/homeassistant.hu.js",
-      "sha256": "7951ce1ecdc6b46b83a696934dc8f57b2d6123d5266958130c84ea2e1f3dfe94"
+      "sha256": "9a4f59527030a61429b1a9a95d1d9ef39a85c833586ad184ef70cae0de478dec"
     },
     {
       "path": "pb_public/i18n/homeassistant.it.js",
-      "sha256": "947fa2f64a949460bfa40a3c9108aa1cb823bc305ffb8d62084ee8cc4f75147e"
+      "sha256": "8bb6200608e0ce92fdd7881f041a47607da5f3d081ea8850b29dc40c9f8a0214"
     },
     {
       "path": "pb_public/i18n/homeassistant.ja.js",
-      "sha256": "21a52d227d6d2860a80f8242885b0a33d7e12c4e01a9ac1c596485f9b23f24ec"
+      "sha256": "93f1e322a8f21d0b2799894fab3532e07eeeba7e4f4dd28d0cdf51e5bd0d378b"
     },
     {
       "path": "pb_public/i18n/homeassistant.ko.js",
-      "sha256": "9b2377f4022bc2768df15118654e21a5394195e7d0bd57ba543ab412804acc3e"
+      "sha256": "07d2e55ce35cb65857c951b623afd7f24fc382d2ce403fecf72dfca57fd0d2b2"
     },
     {
       "path": "pb_public/i18n/homeassistant.nb.js",
-      "sha256": "d6b9db5c4279bdaf8133f2188ae1ef67f28c61c374df7cc3272d58685b1dc82c"
+      "sha256": "0036ed38ccbb5f42f1bdca39c66c678f135a53d6a04e48178825d26d401c1e3d"
     },
     {
       "path": "pb_public/i18n/homeassistant.nl.js",
-      "sha256": "dd221106bd1b2d915d26b06df398c9824c5d0e5797256108e70e72c7c9f8f569"
+      "sha256": "671d32f89b86a4193eaf479076edf6474a7d71cd33c1487c71bf19043450a332"
     },
     {
       "path": "pb_public/i18n/homeassistant.pl.js",
-      "sha256": "0d47993e5189fcbc14e072bd323c1d14ace392c30c07dac4b785db2c704b191c"
+      "sha256": "9f95e26dbdbaeeb3862d906e6398683d50cccb3a3ae9e002c61762efd71190c8"
     },
     {
       "path": "pb_public/i18n/homeassistant.pt.js",
-      "sha256": "36cb2c12685c64f005389ac1e02b80f40d8f689e57e47f679d2a31636ac32984"
+      "sha256": "0972a24e7730dc03c0124dfe19c1ebc7529d5de094339c7ac2d018933b2bb989"
     },
     {
       "path": "pb_public/i18n/homeassistant.ru.js",
-      "sha256": "af563941d995ec9a28f3276556cdf305a0184c4c759536d69b88dd71a0cdfc19"
+      "sha256": "e29babc7de8d13b818d345a348e2ed809adb7f189fcc5e7af646575e93e04667"
     },
     {
       "path": "pb_public/i18n/homeassistant.sv.js",
-      "sha256": "9c9ee31e6e124c818d55fcd28da0070444c55b26f772abc11dee97040a7c3d4a"
+      "sha256": "eedb53b54838f44adabbf9fb23f6c14c85fe9979a6b3879800d8d97d2c77982e"
     },
     {
       "path": "pb_public/i18n/homeassistant.tr.js",
-      "sha256": "61ee5197f1ad1134eef0767e96b260551e5c4cc1384ac593d3cdfa158511fd18"
+      "sha256": "5dca2f7f70c9e8aea8d988a5ce3be70cac83595fc8409d8aeb874f6cff2be1b5"
     },
     {
       "path": "pb_public/i18n/homeassistant.uk.js",
-      "sha256": "849022f77b1d1a2fe3c62fa7419d30f147320f696485d70fba325c40a0852866"
+      "sha256": "7ff36e7dbbe1622a5a95b473c2ba1b28f4f7d1f03d26e3ff2c7b35871a1bea37"
     },
     {
       "path": "pb_public/i18n/homeassistant.zh.js",
-      "sha256": "1db7a484e571e803056c47db882946b99920cb39f9c0e763f9f9ae40913f8f83"
+      "sha256": "dd7966ee1c219cc909b208d46b98df48623f8e45de6dc785f31df6c53fda3599"
     },
     {
       "path": "pb_public/js/homeassistant.js",
-      "sha256": "8a0cef156a5c7af4842a8edb8db57ea1734cfd8fb32e93aca9b247c0e2e1fb52"
+      "sha256": "0714c1a9bb018a0decfaf588eb5dcf35ec0465f48dbd7d09ad16d6367df22df1"
+    },
+    {
+      "path": "pb_public/js/homeassistanthouse.js",
+      "sha256": "d8c7672f5a33aa8b1088355ce4eea7b16fffad4851ed8906b1e8220fb4c11557"
+    },
+    {
+      "path": "pb_public/js/homeassistantwall.js",
+      "sha256": "a7d878c9afa9163e6193c2aa17501295a1ee860b24dc1d607e54e5fb21c011e1"
     }
   ]
 }

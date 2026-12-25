@@ -24,6 +24,16 @@
    ========================================================== */
 const PINN_CHANGELOG = [
   {
+    v: '2.2', date: '25.12.2026', title: 'Home Assistant als Hausbild, Kategorien je Laden',
+    points: [
+      ['new', 'Home Assistant 2.1.0: Über den Räumen steht jetzt dein Haus. Fenster leuchten mit dem Licht, Tür, Garage, Rollläden und Roboter bewegen sich mit, Tag, Nacht und Wetter stimmen. Antippen öffnet den Raum oder das Gerät.'],
+      ['new', 'Home Assistant 2.1.0: Solaranlage, Windrad, Speicher, Wallbox, Wärmepumpe und Stromnetz mit aktuellen Werten. pinn. erkennt die Sensoren selbst, unter ⚙️ lassen sie sich ändern.'],
+      ['new', 'Home Assistant 2.1.0: Warnungen bei Rauch, Gas und Wasser. Auf Wunsch auch bei der Türklingel, bei offenen Fenstern während die Heizung läuft und wenn niemand zu Hause ist, aber noch etwas offen oder an ist. Dazu eine Wandansicht fürs Tablet, eine Kachel für die Übersicht und dein eigenes Dashboard aus Home Assistant.'],
+      ['new', 'Einkauf: Jeder Laden kann eine eigene Reihenfolge der Kategorien bekommen. Du findest sie beim Bearbeiten der Liste. Ohne eigene Reihenfolge gilt weiter die aus den Einstellungen.'],
+      ['info', 'Hilfe: Das Kapitel „Add-ons“ erklärt jetzt Rechte, eigene Add-ons als ZIP und den Weg zurück zur vorigen Version.'],
+    ],
+  },
+  {
     v: '2.1', date: '25.12.2026', title: 'Kalender für ausgewählte Personen',
     points: [
       ['new', 'Kalender lassen sich jetzt auch nur mit bestimmten Personen teilen: Unter Einstellungen → Kalender gibt es neben „Für mich“ und „Familie“ die Spalte „Auswahl“. Wer angetippt ist, sieht den Kalender und kann Termine eintragen. Alle anderen sehen nichts davon, auch Familien-Admins nicht.'],

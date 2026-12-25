@@ -115,6 +115,18 @@
         <p data-tk="shop.list.fundHint" class="text-[11px] text-ink/45 leading-snug">When completing a shopping trip, the amount goes into this fund. If “Split expenses” is on there (e.g. shared flat), it is distributed among the members – private items can be deducted.</p>
       </div>
 
+      <!-- Own order of the categories for this shop (since 2.2.0) -->
+      <div class="rounded-xl border border-ink/10 bg-ink/[0.03] px-3 py-3 mb-4">
+        <label class="flex items-start gap-2.5 cursor-pointer select-none">
+          <input id="shoppingListOwnOrderCheck" type="checkbox" class="shrink-0 w-4 h-4 mt-0.5" />
+          <span class="min-w-0">
+            <span data-tk="shop.list.ownOrder" class="block text-sm font-medium">Own order of the categories</span>
+            <span data-tk="shop.list.ownOrderHint" class="block text-[11px] text-ink/45 leading-snug">Sorts this list the way you walk through this shop. Without it, the order from the settings applies.</span>
+          </span>
+        </label>
+        <div id="shoppingListOwnOrder" class="hidden flex flex-col gap-1.5 mt-3"></div>
+      </div>
+
       <!-- Main shop: ingredients from the meal planning land on this list automatically -->
       <div class="rounded-xl border border-ink/10 bg-ink/[0.03] px-3 py-3 mb-4">
         <label class="flex items-start gap-2.5 cursor-pointer select-none">

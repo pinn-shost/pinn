@@ -267,9 +267,9 @@
     },
     {
       "id": "homeassistant",
-      "version": "2.0.0",
-      "tag": "addon-homeassistant-2.0.0",
-      "minCore": "2.0.3",
+      "version": "2.1.0",
+      "tag": "addon-homeassistant-2.1.0",
+      "minCore": "2.2.0",
       "icon": "💡",
       "name": {
         "de": "Home Assistant",
@@ -315,7 +315,7 @@
         "fi": "Kotisi Home Assistantista pinn.-tyyliin: huoneet, joissa kussakin 3 suosikkia, ryhmät ryhmäkytkimellä (esim. kaikki olohuoneen valot), suodatus laitetyypin mukaan, tilanteet isoina painikkeina, kamerat, rullaverhot, lukot ja anturit. Pitkä painallus siirtää huoneita ja ryhmiä; lapset ja vieraat näkevät vain avatut huoneet. Vaatii älykotiyhteyden Home Assistantiin.",
         "hu": "Otthonod a Home Assistantból pinn.-stílusban: helyiségek egyenként 3 kedvenccel, csoportok csoportkapcsolóval (pl. a nappali összes lámpája), szűrés eszközfajta szerint, jelenetek nagy gombokként, kamerák, redőnyök, zárak és érzékelők. Hosszú nyomással áthelyezheted a helyiségeket és csoportokat; a gyerekek és vendégek csak az engedélyezett helyiségeket látják. Kell hozzá a Home Assistant okosotthon-kapcsolata."
       },
-      "sha256": "920544d1a99c6dd1106e2b54e26773e8068a48af36e53aa487c8031b7b5b4433"
+      "sha256": "81de40bbdfbeba539feee965cc589000cef34499d6535baad5261e87cf7b8595"
     },
     {
       "id": "kids",

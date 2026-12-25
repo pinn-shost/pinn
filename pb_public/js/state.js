@@ -171,7 +171,7 @@ function defaultFamilyData() {
     shoppingListOrder: [],   // order of the shopping lists in the overview (via drag & drop)
     shoppingMealTarget: { listId: '', mode: 'mirror' }, // main store: where the ingredients of the meal plan go
     shoppingIngredientRules: [], // special lists: { id, preset, name, icon, listId, keywords, exclude, active }
-    shoppingCategoryOrder: [],   // shopping lists: order of the categories (IDs, empty = default)
+    shoppingCategoryOrder: [],   // shopping lists: order of the categories (IDs, empty = default); a shop may have its own (shoppingLists[].catOrder)
     shoppingReceiptRules: [],    // e-receipts: learned assignments { k, s, p, x, xp, t } (js/receipts.js, since 1.169.0)
     shoppingReceipts: [],        // e-receipts of the last 48 h (review / correct later, js/receipts.js)
     shoppingPrices: [],          // prices from e-receipts { k, n, p, u, at, s } (price per portion, js/recipeplus.js, since 1.170.0)

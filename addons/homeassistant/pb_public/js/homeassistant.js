@@ -12,6 +12,9 @@
      favourite star (3 per room and profile; without favourites the room shows the devices used last).
    - Editors (adults): room (name, symbol, released for children / guests, scenes), group (name, kind, symbol, devices),
      scenes of the start page, rooms from the areas of Home Assistant.
+   - Above the rooms (since 2.1.0): the picture of the house and the energy tiles (js/homeassistanthouse.js); settings window, overview
+     tile, wall view and own dashboard are in js/homeassistantwall.js. They stand in an own box, so a new value every few seconds
+     only changes the picture and not the whole page.
    - Offline: the last known state stays visible (greyed out, from the browser storage), switching waits for the connection.
    The server part (pb_hooks/homeassistant.pb.js + pinn-homeassistant.js) talks to Home Assistant through the smart home
    connection of pinn.; the token never reaches the browser. States are asked every few seconds, only while the page is open. */
@@ -82,6 +85,13 @@ let hassEnts = null;            // all devices of Home Assistant (editors): { en
 let hassQuietUntil = 0;         // no taps right after a long press
 let hassDrag = null;            // long press: { list, el, kind, timer, x, y, on }
 let hassCams = {};              // camera entity -> { url, at }
+let hassX = {};                 // entities behind the house and the energy figures (adults): entity -> state
+let hassRoles = {};             // role -> entity (solar, grid, battery …)
+let hassAuto = {};              // role -> entity as detected by the server
+let hassPeople = [];            // persons of Home Assistant: [{ n, home }]
+let hassBell = 0;               // time of the last ring (ms, 0 = none within two minutes)
+let hassBoard = false;          // the own dashboard of Home Assistant is open
+let hassBellLink = false;       // opened from the message "the doorbell is ringing"
 
 /* ---------- Helpers ---------- */
 function hassKind(id) { return HASS_KINDS.find(k => k.id === id) || HASS_KINDS[HASS_KINDS.length - 1]; }
@@ -96,7 +106,7 @@ function hassNum(v, max) {
   if (!isFinite(n)) return String(v);
   try { return new Intl.NumberFormat(hassLocale(), { maximumFractionDigits: max === undefined ? 1 : max }).format(n); } catch (e) { return String(n); }
 }
-function hassSt(id) { return hassStates[id] || { s: 'missing', n: id, d: String(id).split('.')[0], k: 'other', a: {} }; }
+function hassSt(id) { return hassStates[id] || hassX[id] || { s: 'missing', n: id, d: String(id).split('.')[0], k: 'other', a: {} }; }
 function hassUnavailable(st) { return /^(unavailable|unknown|missing)$/.test(st.s); }
 function hassOn(st) {
   if (!st || hassUnavailable(st)) return false;
@@ -161,14 +171,14 @@ function hassGroupOfEntity(room, entity) { return room ? room.groups.find(g => g
 /* ---------- Loading and the browser storage ---------- */
 function hassCacheKey() { return HASS_CACHE + (typeof familyRecordId !== 'undefined' && familyRecordId ? familyRecordId : 'x'); }
 function hassCacheWrite() {
-  try { localStorage.setItem(hassCacheKey(), JSON.stringify({ d: hassData, s: hassStates, t: hassStatesAt })); } catch (e) { /* storage full or blocked */ }
+  try { localStorage.setItem(hassCacheKey(), JSON.stringify({ d: hassData, s: hassStates, t: hassStatesAt, x: hassX, r: hassRoles, p: hassPeople })); } catch (e) { /* storage full or blocked */ }
 }
 function hassCacheRead() {
   try {
     const former = 'pinn.hass.' + hassCacheKey().slice(HASS_CACHE.length);
     if (localStorage.getItem(former)) localStorage.removeItem(former);
     const c = JSON.parse(localStorage.getItem(hassCacheKey()) || 'null');
-    if (c && c.d) { hassData = c.d; hassStates = c.s || {}; hassStatesAt = c.t || ''; return true; }
+    if (c && c.d) { hassData = c.d; hassStates = c.s || {}; hassStatesAt = c.t || ''; hassX = c.x || {}; hassRoles = c.r || {}; hassPeople = c.p || []; return true; }
   } catch (e) { /* nothing stored */ }
   return false;
 }
@@ -210,6 +220,11 @@ async function hassLoadStates(fresh) {
       if (hassBusy[id] && hassBusy[id].until > now && out.e[id].s !== hassBusy[id].s) out.e[id] = Object.assign({}, out.e[id], { s: hassBusy[id].s });
     });
     hassStates = out.e || {};
+    hassX = out.x || {};
+    hassRoles = out.roles || {};
+    hassAuto = out.auto || {};
+    hassPeople = out.people || [];
+    hassBell = Number(out.bell) || 0;
     hassStatesAt = out.time || '';
     hassError = '';
     hassOffline = false;
@@ -220,11 +235,14 @@ async function hassLoadStates(fresh) {
   }
 }
 function hassVisible() { return typeof currentView !== 'undefined' && currentView === HASS_ID && document.visibilityState === 'visible'; }
+// The server sends the entities in changing order: compare them sorted, otherwise every answer would redraw the whole page
+function hassSignature() { return Object.keys(hassStates).sort().map(id => id + JSON.stringify(Object.entries(hassStates[id]).map(([k, v]) => (k === 'a' ? Object.entries(v).sort() : [k, v])).sort())).join() + hassOffline + hassError; }
 async function hassTick() {
   if (!hassVisible() || hassDrag || !hassData) return;
-  const before = JSON.stringify(hassStates) + hassOffline + hassError;
+  const before = hassSignature();
   await hassLoadStates(false);
-  if (before !== JSON.stringify(hassStates) + hassOffline + hassError) hassRender();
+  if (before !== hassSignature()) hassRender();
+  else hassRenderHouse();
 }
 function hassStartPolling() {
   hassStopPolling();
@@ -369,7 +387,7 @@ function hassRoot() {
   if (!root) {
     sec.innerHTML = `<div class="hass-root h-full flex flex-col min-h-0">
       <div class="hass-head px-4 sm:px-6 pt-4 pb-3 border-b border-ink/10 shrink-0"></div>
-      <div class="hass-scroll flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 py-5"></div>
+      <div class="hass-scroll flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 py-5"><div class="hass-top"><div class="hass-top-house"></div><div class="hass-top-more"></div></div><div class="hass-main"></div></div>
     </div>`;
     root = sec.querySelector('.hass-root');
     hassWire(root);
@@ -409,7 +427,8 @@ function hassScenesHtml(list) {
     return `<button type="button" class="hass-scene${hassUnavailable(st) ? ' is-off' : ''}" data-hass-scene="${escapeHtml(id)}"><span class="hass-scene-ico">✨</span><span class="hass-scene-name">${escapeHtml(st.n)}</span></button>`;
   }).join('')}</div>`;
 }
-function hassMiniHtml(entity, room) {
+// withRoom: name of the room in the second line (lists over several rooms: overview tile, wall view)
+function hassMiniHtml(entity, room, withRoom) {
   const st = hassSt(entity);
   const group = hassGroupOfEntity(room, entity);
   const kind = hassKindOfEntity(entity, group);
@@ -418,7 +437,7 @@ function hassMiniHtml(entity, room) {
   const attr = toggle ? `data-hass-toggle="${escapeHtml(entity)}"` : `data-hass-detail="${escapeHtml(entity)}"`;
   return `<button type="button" class="hass-mini${on ? ' on' : ''}${hassUnavailable(st) ? ' is-off' : ''}" ${attr} data-hass-room="${escapeHtml(room.id)}">
     <span class="hass-mini-ico">${hassKind(kind).icon}</span>
-    <span class="hass-mini-txt"><span class="hass-mini-name">${escapeHtml(hassShortName(st.n, room))}</span><span class="hass-mini-st">${escapeHtml(hassStateText(st))}</span></span>
+    <span class="hass-mini-txt"><span class="hass-mini-name">${escapeHtml(hassShortName(st.n, room))}</span><span class="hass-mini-st">${escapeHtml(hassStateText(st) + (withRoom ? ' · ' + hassRoomName(room) : ''))}</span></span>
   </button>`;
 }
 
@@ -426,8 +445,14 @@ function hassRender() {
   const root = hassRoot();
   if (!root) return;
   const head = root.querySelector('.hass-head');
-  const body = root.querySelector('.hass-scroll');
+  let body = root.querySelector('.hass-scroll');
+  const page = body;
+  body = page.querySelector('.hass-main');
   root.classList.toggle('hass-is-offline', hassOffline);
+  if (hassBoard && (!hassData || !hassBoardUrl())) hassBoard = false;
+  page.querySelector('.hass-top').classList.toggle('hidden', hassBoard || !!hassRoom);
+  if (hassBoard) { hassRenderBoard(head, body); return; }
+  delete head.dataset.board;
   if (!hassData) {
     head.innerHTML = `<h2 class="font-head text-lg">${escapeHtml(tk('homeassistant.title'))}</h2>`;
     body.innerHTML = hassOffline ? hassStatusHtml() : `<p class="text-sm text-ink/50">${escapeHtml(tk('common.loading'))}</p>`;
@@ -437,7 +462,24 @@ function hassRender() {
   if (hassRoom && !room) hassRoom = '';
   if (room) hassRenderRoom(head, body, room);
   else hassRenderHome(head, body);
+  hassRenderHouse();
   hassLoadCameras(false);
+  if (hassBellLink && hassRoles.bellCam) { hassBellLink = false; hassOpenBell(); }
+}
+// Picture of the house, ring and energy tiles above the rooms: drawn once, afterwards only updated
+function hassRenderHouse() {
+  const root = hassRoot();
+  const top = root && root.querySelector('.hass-top');
+  if (!top || !hassData) return;
+  const S = hassSettings();
+  const show = hassData.connected && !hassRoom && !hassBoard && !hassFilter.size && S.rooms.length > 0;
+  const pic = top.querySelector('.hass-top-house');
+  const withHouse = show && !(S.house && S.house.show === false);
+  pic.classList.toggle('hidden', !withHouse);
+  if (withHouse) { hassHouseMount(pic); hassHouseUpdate(pic); }
+  const html = show ? hassRingHtml() + hassEnergyCardHtml() : '';
+  const more = top.querySelector('.hass-top-more');
+  if (more.dataset.sig !== html) { more.dataset.sig = html; more.innerHTML = html; }
 }
 
 function hassRenderHome(head, body) {
@@ -447,7 +489,9 @@ function hassRenderHome(head, body) {
   head.innerHTML = `<div class="flex items-center justify-between gap-3">
       <h2 class="font-head text-lg truncate">${escapeHtml(tk('homeassistant.title'))}</h2>
       <div class="flex items-center gap-2 shrink-0">
-        ${edit && hassData.connected ? `<button type="button" class="hass-btn" data-hass-edit-scenes title="${escapeHtml(tk('homeassistant.scenesEdit'))}">✨</button>
+        ${hassData.connected && S.rooms.length ? `<button type="button" class="hass-btn" data-hass-wall title="${escapeHtml(tk('homeassistant.wall'))}" aria-label="${escapeHtml(tk('homeassistant.wall'))}">⛶</button>` : ''}
+        ${edit && hassData.connected ? `<button type="button" class="hass-btn" data-hass-settings title="${escapeHtml(tk('homeassistant.settings'))}" aria-label="${escapeHtml(tk('homeassistant.settings'))}">⚙️</button>
+        <button type="button" class="hass-btn" data-hass-edit-scenes title="${escapeHtml(tk('homeassistant.scenesEdit'))}">✨</button>
         <button type="button" class="hass-btn primary" data-hass-add-room>${escapeHtml(tk('homeassistant.addRoom'))}</button>` : ''}
       </div>
     </div>
@@ -462,6 +506,7 @@ function hassRenderHome(head, body) {
     return;
   }
   html += hassScenesHtml(S.scenes);
+  if (hassBoardUrl() && !hassFilter.size) html += `<button type="button" class="hass-btn mb-4" data-hass-board>🖥️ ${escapeHtml(tk('homeassistant.tab.board'))}</button>`;
   if (!S.rooms.length) {
     html += hassData.restricted
       ? `<div class="hass-empty"><div class="hass-empty-ico">🔒</div><p>${escapeHtml(tk('homeassistant.noRooms'))}</p></div>`
@@ -664,6 +709,10 @@ function hassWire(root) {
     if ((el = pick('[data-hass-edit-group]'))) { hassOpenGroupEditor(hassRoomById(hassRoom), el.dataset.hassEditGroup); return; }
     if ((el = pick('[data-hass-detail]'))) { hassOpenDetail(el.dataset.hassDetail, hassRoom || (el.dataset.hassRoom || '')); return; }
     if ((el = pick('[data-hass-back]'))) { hassOpenRoom(''); return; }
+    if ((el = pick('[data-hass-wall]'))) { hassWallOpen(); return; }
+    if ((el = pick('[data-hass-settings]'))) { hassOpenSettings(''); return; }
+    if ((el = pick('[data-hass-ring]'))) { hassOpenBell(); return; }
+    if ((el = pick('[data-hass-board]'))) { hassBoard = true; hassRender(); return; }
     if ((el = pick('[data-hass-add-room]'))) { hassOpenRoomEditor(null); return; }
     if ((el = pick('[data-hass-edit-room]'))) { hassOpenRoomEditor(hassRoomById(el.dataset.hassEditRoom)); return; }
     if ((el = pick('[data-hass-add-group]'))) { hassOpenGroupEditor(hassRoomById(hassRoom), ''); return; }
@@ -681,6 +730,7 @@ function hassWire(root) {
 }
 function hassOpenRoom(id) {
   hassRoom = id || '';
+  hassBoard = false;
   hassFilter.clear();
   hassRender();
   const sc = hassRoot() && hassRoot().querySelector('.hass-scroll');
@@ -1152,7 +1202,7 @@ function hassLink(params) {
   const v = params.get(HASS_ID);
   if (!v) return false;
   setView(HASS_ID);
-  if (v !== '1') { hassRoom = v; hassRender(); }
+  if (v === 'bell') { hassRoom = ''; hassBellLink = true; hassLoad(); } else if (v !== '1') { hassRoom = v; hassRender(); }
   return true;
 }
 
@@ -1172,13 +1222,22 @@ function hassLink(params) {
       hide: () => { hassStopPolling(); hassDrag = null; },
     },
     sync: () => { if (typeof currentView !== 'undefined' && currentView === HASS_ID && !hassDrag) hassRender(); },
+    tiles: [{
+      id: 'favorites', icon: '💡', big: false,
+      label: () => tk('homeassistant.title'),
+      hint: () => tk('homeassistant.tile.hint'),
+      available: hassTileAvailable,
+      render: hassTileRender,
+    }],
     search: hassSearch,
     link: hassLink,
     help: { icon: '💡', title: () => tk('homeassistant.title'), quick: () => tk('homeassistant.help.quick'), detail: () => tk('homeassistant.help.detail') },
     exportLabels: { homeassistant: () => tk('homeassistant.title') },
     provides: {
-      'back.depth': () => (typeof currentView !== 'undefined' && currentView === HASS_ID && hassRoom ? 1 : 0),
-      'back.step': () => { if (hassRoom) hassOpenRoom(''); },
+      'back.depth': () => (typeof currentView !== 'undefined' && currentView === HASS_ID && (hassRoom || hassBoard || hassWallEl) ? 1 : 0),
+      'back.step': () => { if (hassWallEl) hassWallClose(); else if (hassRoom || hassBoard) hassOpenRoom(''); },
+      // the wall view stays open on a family dashboard (pinn. 2.2.0)
+      'dashboard.keepOpen': () => !!hassWallEl,
     },
   });
 })();

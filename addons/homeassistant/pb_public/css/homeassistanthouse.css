@@ -1,0 +1,211 @@
+/* pinn. add-on "homeassistant" – The picture of the house, energy, wall view (css/homeassistanthouse.css, since add-on 2.1.0)
+   Plain CSS, loaded after css/homeassistant.css (addon.json). js/homeassistanthouse.js draws the picture once and then only switches the
+   classes used here: is-night, is-sunny, is-grey, is-rain, is-snow, is-alarm, is-heating, is-ringing on the house, is-shown / is-on /
+   is-open on its parts, is-light / is-tv / is-open / is-alarm on the windows. Only transform and opacity are animated. */
+
+.hass-house {
+  position: relative; height: clamp(180px, 34vw, 340px); border-radius: 1.2rem; overflow: hidden; margin-bottom: .85rem; background: #CFE6F2;
+  box-shadow: 0 10px 26px -18px rgba(0, 0, 0, .5); -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
+}
+.hass-house-svg { width: 100%; height: 100%; display: block; }
+.hass-house [data-room], .hass-house [data-entity] { cursor: pointer; }
+.hass-house .hw-hit { fill: transparent; }
+
+/* sky */
+.h-sky-night, .h-sky-grey, .h-stars, .h-moon, .h-sun { opacity: 0; transition: opacity 1.2s; }
+.is-night .h-sky-night, .is-grey .h-sky-grey, .is-night .h-moon, .is-sunny .h-sun { opacity: 1; }
+.is-night .h-stars { opacity: .8; }
+.is-night.is-cloudy.is-rain .h-stars, .is-night.is-snow .h-stars { opacity: .15; }
+.h-rays { transform-origin: 596px 66px; animation: hassTurn 60s linear infinite; }
+.h-cloud { fill: #fff; opacity: .9; animation: hassDrift 38s ease-in-out infinite alternate; }
+.h-cloud.c2 { animation-duration: 52s; animation-direction: alternate-reverse; }
+.h-clouds { opacity: .25; transition: opacity 1s; }
+.is-cloudy .h-clouds { opacity: 1; }
+.is-grey .h-cloud { fill: #EEF2F4; }
+.is-night .h-cloud { fill: #5B6C8E; opacity: .7; }
+.h-rain, .h-snow, .h-snowcap { display: none; }
+.is-rain .h-rain, .is-snow .h-snow, .is-snow .h-snowcap { display: block; }
+.hass-house:not(.has-garage) .h-snowcap[data-cap] { display: none; }
+.is-night .h-snowcap { fill: #C3D0DE; }
+.h-rain path { animation: hassRain .9s linear infinite; }
+.h-snow circle { animation: hassSnow 9s linear infinite; }
+
+/* ground */
+.h-hill { fill: #9CC79A; }
+.h-lawn, .h-lawn-edge { fill: #6FAE68; }
+.is-grey .h-hill { fill: #8FB093; }
+.is-night .h-hill { fill: #2E4A4A; }
+.is-night .h-lawn, .is-night .h-lawn-edge { fill: #2F5A46; }
+.is-snow .h-hill, .is-snow .h-lawn { fill: #E9F0F3; }
+.is-snow .h-lawn-edge { fill: #DDE7EB; }
+.is-night.is-snow .h-hill, .is-night.is-snow .h-lawn { fill: #8FA3B8; }
+.is-night.is-snow .h-lawn-edge { fill: #7F94AB; }
+.h-sway { transform-origin: 0 0; animation: hassSway 7s ease-in-out infinite alternate; }
+
+/* house */
+.h-frame { fill: #fff; }
+.h-sill { fill: #D8CBB4; }
+.h-line { fill: none; stroke: #fff; stroke-width: 2; }
+.is-night .h-dim, .is-night .h-frame { filter: brightness(.62) saturate(.9); }
+.h-dusk { fill: #0D1730; opacity: 0; transition: opacity 1.2s; pointer-events: none; }
+.is-night .h-dusk { opacity: .38; }
+.h-panel { fill: #234B7A; stroke: #7FA4CC; stroke-width: .7; }
+.is-night .h-panel { fill: #162A46; stroke: #3B5575; }
+.h-panel-shine { fill: #fff; opacity: 0; }
+.is-sunny .h-panel-shine { animation: hassShine 7s ease-in-out infinite; }
+.h-smoke { fill: #fff; opacity: 0; }
+.is-heating .h-smoke { opacity: .8; }
+.h-smoke circle { transform-box: fill-box; transform-origin: center; animation: hassSmoke 5s linear infinite; opacity: 0; }
+.h-smoke circle:nth-child(2) { animation-delay: -1.7s; }
+.h-smoke circle:nth-child(3) { animation-delay: -3.4s; }
+
+/* windows */
+.hw-glass { fill: #A9CBDA; transition: fill .6s; }
+.is-night .hw-glass { fill: #1D2B40; }
+.hw-glow { opacity: 0; transition: opacity .6s; pointer-events: none; }
+.hw.is-light .hw-glass { fill: #FFD979; }
+.hw.is-light .hw-glow { opacity: .35; }
+.is-night .hw.is-light .hw-glow { opacity: 1; }
+.hw-tv { fill: #5BA8FF; opacity: 0; }
+.hw.is-tv .hw-tv { animation: hassTv 3.7s steps(1) infinite; }
+.hw-shine { fill: none; stroke: #fff; stroke-width: 2; opacity: .35; }
+.hw.is-light .hw-shine, .is-night .hw-shine { opacity: .12; }
+.hw-sash { fill: #EAF6FA; fill-opacity: .75; stroke: #fff; stroke-width: 2; opacity: 0; transform: scaleX(0); transform-box: fill-box; transform-origin: left center; transition: transform .5s, opacity .3s; }
+.hw.is-open .hw-sash { opacity: 1; transform: scaleX(1); }
+.hw.is-open .hw-bars { opacity: 0; }
+.hw-shut { fill: #C9C2B5; transition: transform 1.2s ease; }
+.is-night .hw-shut { fill: #6E6B68; }
+.hw.is-alarm .hw-glass, .hw.is-alarm .hw-glow { fill: #FF4B3E; opacity: 1; animation: hass-pulse 1s ease-in-out infinite; }
+
+/* front door, visitor */
+.h-door-leaf { transform-box: fill-box; transform-origin: left center; transition: transform .7s; }
+.h-door.is-open .h-door-leaf { transform: scaleX(.28); }
+.h-door-light { fill: #FFD979; opacity: 0; transition: opacity .5s; }
+.h-door.is-open .h-door-light { opacity: .85; }
+.h-knob { fill: #E9D9A6; }
+.h-door.is-unlocked .h-knob { fill: #F2A33A; stroke: #fff; stroke-width: 1; }
+.h-visitor { display: none; }
+.is-ringing .h-visitor { display: block; }
+.h-bell { animation: hass-pulse .6s ease-in-out infinite; }
+
+/* parts that only appear with a device */
+.h-part { display: none; }
+.h-part.is-shown { display: block; }
+.h-gar-light { fill: #FFD979; opacity: 0; transition: opacity .8s; }
+.h-gar-door { transition: transform 1.6s ease; }
+.h-part.is-open .h-gar-door { transform: translateY(-48px); }
+.h-part.is-open .h-gar-light { opacity: .5; }
+.h-rotor, .h-fan { animation: hassTurn 8s linear infinite paused; }
+.is-on > .h-rotor, .is-on > .h-fan { animation-play-state: running; }
+.h-fan { animation-duration: 1.4s; }
+.h-soc { fill: #43C07E; transition: height .8s, y .8s; }
+.is-low .h-soc { fill: #F0843C; }
+.h-bolt { opacity: 0; }
+.is-on > .h-bolt { animation: hass-pulse 1.4s ease-in-out infinite; opacity: 1; }
+.h-wb-led { fill: #9AA5AB; }
+.is-on > .h-wb-led { fill: #43C07E; animation: hass-pulse 1.2s ease-in-out infinite; }
+.h-wb-cable { fill: none; stroke: #3A4449; stroke-width: 3; stroke-linecap: round; opacity: 0; }
+.is-on > .h-wb-cable { opacity: 1; stroke: #43C07E; animation: hass-pulse 1.2s ease-in-out infinite; }
+.h-water { opacity: 0; }
+.is-on > .h-water { opacity: 1; }
+.is-on > .h-water path { animation: hassWater .8s linear infinite; }
+.h-mower { transform: translateX(-60px); }
+.is-on > .h-mower { animation: hassMow 26s ease-in-out infinite alternate; }
+.h-vacuum { transform: translateX(300px); }
+.is-on > .h-vacuum { animation: hassVacuum 15s ease-in-out infinite alternate; }
+
+/* cables under the lawn */
+.h-flow { display: none; }
+.h-flow.is-shown { display: block; }
+.h-cable { fill: none; stroke: #2E2119; stroke-width: 5; stroke-linejoin: round; opacity: .55; }
+.h-pulse { fill: none; stroke: #FFD54D; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 19; opacity: 0; }
+.h-flow.is-on .h-pulse { opacity: 1; animation: hassFlow 3s linear infinite; }
+.h-flow.is-out .h-pulse { animation-direction: reverse; stroke: #6FD3A7; }
+.h-flow[data-flow="grid"]:not(.is-out) .h-pulse { stroke: #FF9A6B; }
+.h-node { display: none; }
+.has-energy .h-node { display: block; }
+.h-node circle { fill: #1D4E45; stroke: #FFD54D; stroke-width: 2; }
+.h-label { display: none; }
+.h-label.is-shown { display: block; }
+.h-label rect { fill: rgba(20, 28, 34, .72); }
+.h-label text { fill: #fff; font-size: 13px; font-weight: 600; }
+.hass-house.is-small .h-label { display: none; }   /* too small to read, the tiles below show the same */
+
+/* alarm over the whole picture */
+.h-alarm { fill: #E5332A; opacity: 0; pointer-events: none; }
+.is-alarm .h-alarm { animation: hassAlarm 1.1s ease-in-out infinite; }
+.hass-house.is-offline { filter: grayscale(.85); opacity: .75; }
+
+/* who is at home */
+.hass-people { position: absolute; left: .7rem; top: .65rem; display: flex; }
+.hass-person { width: 1.9rem; height: 1.9rem; border-radius: 999px; overflow: hidden; background: #fff; box-shadow: 0 0 0 2px #fff, 0 2px 6px rgba(0, 0, 0, .3); }
+.hass-person + .hass-person { margin-left: -.35rem; }
+
+/* energy tiles */
+.hass-energy { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.6rem, 1fr)); gap: .5rem; margin-bottom: 1.1rem; }
+.hass-en { display: flex; align-items: center; gap: .55rem; padding: .55rem .65rem; border-radius: .9rem; background: var(--hass-card); border: 1px solid var(--hass-line); min-width: 0; }
+.hass-en-ico { width: 2rem; height: 2rem; border-radius: .7rem; display: grid; place-items: center; background: rgba(37, 35, 31, .05); flex-shrink: 0; line-height: 1; }
+.hass-en.good .hass-en-ico { background: color-mix(in srgb, var(--hass-ok) 20%, transparent); }
+.hass-en.on .hass-en-ico { background: color-mix(in srgb, var(--hass-on) 24%, transparent); }
+.hass-en-txt { display: flex; flex-direction: column; min-width: 0; }
+.hass-en-lbl, .hass-en-sub { font-size: .66rem; color: rgba(37, 35, 31, .55); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hass-en-val { font-size: .95rem; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; }
+@media (max-width: 560px) {
+  .hass-energy { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; }
+  .hass-en { gap: .35rem; padding: .45rem .5rem; align-items: flex-start; }
+  .hass-en-ico { width: 1.35rem; height: 1.35rem; border-radius: .45rem; font-size: .75rem; }
+  .hass-en-ico svg { width: .9rem; height: .9rem; }
+  .hass-en-lbl { font-size: .62rem; }
+  .hass-en-val { font-size: .84rem; }
+}
+html.dark .hass-en-ico { background: rgba(255, 255, 255, .08); }
+html.dark .hass-en-lbl, html.dark .hass-en-sub { color: rgba(237, 234, 226, .6); }
+
+/* settings window */
+.hass-tabs { display: flex; gap: .35rem; overflow-x: auto; scrollbar-width: none; margin-bottom: .9rem; }
+.hass-tabs::-webkit-scrollbar { display: none; }
+.hass-tab { flex-shrink: 0; padding: .4rem .8rem; border-radius: 999px; font-size: .78rem; font-weight: 500; background: rgba(37, 35, 31, .06); }
+.hass-tab.active { background: var(--c-pine); color: #fff; }
+html.dark .hass-tab { background: rgba(255, 255, 255, .08); }
+html.dark .hass-tab.active { background: var(--dk-gold-soft, rgba(233, 196, 106, .2)); color: var(--dk-gold, #E9C46A); }
+.hass-setrow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: .6rem; align-items: center; padding: .4rem 0; border-bottom: 1px solid var(--hass-line); font-size: .84rem; }
+.hass-setrow:last-child { border-bottom: 0; }
+.hass-setrow select { width: 100%; min-width: 0; }
+.hass-parts { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); column-gap: .8rem; }
+
+/* own dashboard of Home Assistant */
+.hass-frame { display: block; width: 100%; height: 100%; min-height: 60vh; border: 0; border-radius: 1rem; background: #fff; }
+
+/* tile of the overview */
+.hass-tile .hass-minis { grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); }
+.hass-tile-sum { font-size: .74rem; color: rgba(37, 35, 31, .55); margin-bottom: .5rem; }
+html.dark .hass-tile-sum { color: rgba(237, 234, 226, .6); }
+
+/* wall view */
+.hass-wall { position: fixed; inset: 0; z-index: 250; overflow-y: auto; padding: max(1rem, env(safe-area-inset-top)) max(1.2rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1.2rem, env(safe-area-inset-left)); background: #F3EFE6; color: #25231F; }
+html.dark .hass-wall { background: #1C1B19; color: #EDEAE2; }
+.hass-wall-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .8rem; }
+.hass-wall-clock { font-size: clamp(2rem, 6vw, 3.4rem); font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.hass-wall-date { font-size: .95rem; opacity: .65; margin-top: .25rem; }
+.hass-wall-close { width: 2.6rem; height: 2.6rem; border-radius: 999px; font-size: 1.5rem; line-height: 1; background: rgba(120, 120, 120, .16); flex-shrink: 0; }
+.hass-wall .hass-house { height: clamp(200px, 44vh, 520px); }
+.hass-wall .hass-minis { grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); }
+.hass-wall .hass-mini { padding: .8rem; }
+.hass-wall .hass-mini-name { font-size: .9rem; }
+.hass-wall .hass-mini-st { font-size: .76rem; }
+.hass-ring { display: flex; align-items: center; gap: .6rem; width: 100%; text-align: left; padding: .7rem .9rem; margin-bottom: .85rem; border-radius: 1rem; font-weight: 600; background: color-mix(in srgb, var(--hass-warn) 22%, transparent); }
+
+@keyframes hassTurn { to { transform: rotate(360deg); } }
+@keyframes hassDrift { from { transform: translateX(-24px); } to { transform: translateX(34px); } }
+@keyframes hassSway { from { transform: rotate(-1.2deg); } to { transform: rotate(1.4deg); } }
+@keyframes hassRain { to { transform: translate(-70px, 320px); } }
+@keyframes hassSnow { to { transform: translate(26px, 320px); } }
+@keyframes hassShine { 0%, 60% { opacity: 0; transform: translateX(0); } 75% { opacity: .22; } 100% { opacity: 0; transform: translateX(190px); } }
+@keyframes hassSmoke { 0% { transform: translate(0, 0) scale(.5); opacity: 0; } 20% { opacity: .75; } 100% { transform: translate(26px, -56px) scale(1.9); opacity: 0; } }
+@keyframes hassTv { 0% { opacity: .75; } 18% { opacity: .45; } 31% { opacity: .85; } 52% { opacity: .55; } 70% { opacity: .9; } 86% { opacity: .4; } }
+@keyframes hassFlow { from { stroke-dashoffset: 40; } to { stroke-dashoffset: 0; } }
+@keyframes hassWater { to { stroke-dashoffset: -18; } }
+@keyframes hassMow { from { transform: translateX(-60px); } to { transform: translateX(96px); } }
+@keyframes hassVacuum { from { transform: translateX(222px); } to { transform: translateX(470px); } }
+@keyframes hassAlarm { 0%, 100% { opacity: .04; } 50% { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .hass-house * { animation: none !important; transition: none !important; } .h-flow.is-on .h-pulse { stroke-dasharray: 6 14; } .is-alarm .h-alarm { opacity: .22; } }

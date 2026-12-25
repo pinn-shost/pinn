@@ -8,14 +8,18 @@
 //
 // Signed in (guests and children see only the rooms released for them):
 //   GET  /api/pinn/homeassistant/data          -> { connected, settings, mine: { fav, last }, may, restricted }
-//   GET  /api/pinn/homeassistant/states        -> { time, e: { entity: { s, n, d, k, a } } }   (?fresh=1 skips the short cache)
+//   GET  /api/pinn/homeassistant/states        -> { time, e: { entity: { s, n, d, k, a } }, adults also x, roles, auto, people, bell }   (?fresh=1 skips the short cache)
 //   POST /api/pinn/homeassistant/switch        { devices: [entity], action, value?, room? } -> { ok, errors }
 //   POST /api/pinn/homeassistant/favorites     { room, devices: [entity] } -> { fav }
 //   GET  /api/pinn/homeassistant/camera        ?entity=camera.… -> picture
 // Signed in, adults only (no guests, no children):
 //   GET  /api/pinn/homeassistant/entities      -> { entities: [{ id, name, k, s, area }], areas }
-//   POST /api/pinn/homeassistant/save          { settings } -> same as data
+//   POST /api/pinn/homeassistant/save          { settings } -> same as data (parts of the settings that are missing stay as stored)
 //   POST /api/pinn/homeassistant/areas         rooms from the areas of Home Assistant -> same as data + { added, areas }
+// Since 2.1.0:
+//   GET  /api/pinn/homeassistant/picture?key=&f=  picture of the door camera at the last ring; without sign-in, because the notification
+//        itself loads it - the random key is valid for 15 minutes
+//   crons pinnHomeAssistant (alerts) and pinnHomeAssistantBell (doorbell, see pinn-homeassistant-alerts.js)
 // Refused: { error, code } with code = off, not_allowed, no_room, no_device, unknown_action, not_supported, no_camera, no_picture …
 // The addresses of version 1.x (the second address of each pair below) still work for app
 // windows with the former script in the cache: they take the former keys and answer in the former form.
@@ -42,3 +46,24 @@ routerAdd("POST", "/api/pinn/homeassistant/save", (e) => require(`${__hooks}/pin
 routerAdd("POST", "/api/pinn/homeassistant/speichern", (e) => require(`${__hooks}/pinn-homeassistant-routes.js`).handle(e, "save", true), $apis.requireAuth("profiles"));
 routerAdd("POST", "/api/pinn/homeassistant/areas", (e) => require(`${__hooks}/pinn-homeassistant-routes.js`).handle(e, "areas", false), $apis.requireAuth("profiles"));
 routerAdd("POST", "/api/pinn/homeassistant/bereiche", (e) => require(`${__hooks}/pinn-homeassistant-routes.js`).handle(e, "areas", true), $apis.requireAuth("profiles"));
+
+routerAdd("GET", "/api/pinn/homeassistant/picture", (e) => {
+    e.response.header().set("Cache-Control", "no-store");
+    if (!require(`${__hooks}/pinn-addons.js`).isOn("homeassistant")) return e.json(403, { error: "Switched off.", code: "off", off: true });
+    const q = e.request.url.query();
+    const bytes = require(`${__hooks}/pinn-homeassistant-alerts.js`).picture(q.get("f"), q.get("key"));
+    return bytes ? e.blob(200, "image/jpeg", bytes) : e.json(404, { error: "No picture.", code: "no_picture" });
+});
+
+cronAdd("pinnHomeAssistant", "* * * * *", () => {
+    try {
+        if (!require(`${__hooks}/pinn-addons.js`).isOn("homeassistant")) return;
+        require(`${__hooks}/pinn-homeassistant-alerts.js`).run();
+    } catch (err) { console.log("[HomeAssistant] Alerts error: " + err.message); }
+});
+cronAdd("pinnHomeAssistantBell", "* * * * *", () => {
+    try {
+        if (!require(`${__hooks}/pinn-addons.js`).isOn("homeassistant")) return;
+        require(`${__hooks}/pinn-homeassistant-alerts.js`).ringWatch();
+    } catch (err) { console.log("[HomeAssistant] Doorbell error: " + err.message); }
+});

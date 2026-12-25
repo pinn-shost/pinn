@@ -472,9 +472,9 @@ function shoppingRecipeRowHtml(item, showRoute = false) {
       ${qtyHtml}
     </div>`;
 }
-// Content of a list: open items by category (order from the settings), below it
+// Content of a list: open items by category (order of the shop listId, otherwise from the settings), below it
 // everything checked off. Own entries come before the recipe ingredients within their category.
-function shoppingGroupedBodyHtml(manual, recipeItems, showRoute) {
+function shoppingGroupedBodyHtml(manual, recipeItems, showRoute, listId) {
   let openManual = manual.filter(it => !it.done);
   const doneManual = manual.filter(it => it.done);
   // Important on top (setting of this device, js/lists.js lsImpTop, since 1.168.0)
@@ -482,7 +482,7 @@ function shoppingGroupedBodyHtml(manual, recipeItems, showRoute) {
   if (impManual.length) openManual = openManual.filter(it => !it.important);
   const openRecipe = [], doneRecipe = [];
   (recipeItems || []).forEach(i => (getShoppingItemAdjustment(i.key).excluded ? doneRecipe : openRecipe).push(i));
-  const groups = shoppingCategoriesOrdered().map(c => ({
+  const groups = shoppingCategoriesOrdered(listId).map(c => ({
     cat: c,
     manual: openManual.filter(it => shoppingItemCategory(it) === c.id),
     recipe: openRecipe.filter(i => shoppingRecipeCategory(i) === c.id),
@@ -680,7 +680,7 @@ function renderShoppingCombinedDetail() {
     const color = shoppingListColor(list);
     const allDone = manual.length > 0 && manual.every(it => it.done);
     const body = (manual.length || items.length)
-      ? shoppingGroupedBodyHtml(manual, items, showRoute)
+      ? shoppingGroupedBodyHtml(manual, items, showRoute, list.id)
       : `<p class="text-sm text-ink/35 italic text-center py-2">${isMeal ? tk('shop.nothingPlannedPeriod') : tk('shop.listEmpty')}</p>`;
     return `
       <section class="shopping-combined-section mx-auto w-full max-w-xl" style="--list-color:${color}">
@@ -877,7 +877,7 @@ function renderShoppingDetail() {
     ${impOpen ? `<div class="mx-auto w-full max-w-xl flex justify-end mb-3 -mt-1"><button type="button" class="ls-imp-top${lsImpTop() ? ' is-on' : ''}" data-shop-imptop="1" aria-pressed="${lsImpTop() ? 'true' : 'false'}">⬆ ${escapeHtml(tk('lists.importantTop'))}</button></div>` : ''}` : ''}` : '';
 
   const bodyHtml = (shownManual.length || shownItems.length)
-    ? shoppingGroupedBodyHtml(shownManual, shownItems, isMeal)
+    ? shoppingGroupedBodyHtml(shownManual, shownItems, isMeal, listId)
     : `<div class="text-center py-6"><p class="text-sm text-ink/45 mb-2">${escapeHtml(tk('shop.filter.empty'))}</p><button type="button" class="shop-filter-reset text-sm text-pine underline">${escapeHtml(tk('shop.filter.reset'))}</button></div>`;
   contentEl.innerHTML = hintHtml + toolbarHtml + `
     <div id="shoppingListPaper" class="shop-list-body mx-auto w-full max-w-xl">
@@ -980,6 +980,7 @@ let shoppingListModalLogo = '';
 let shoppingListModalReopenMove = false;
 let shoppingListModalMain = false;       // checkbox "Set as main shop"
 let shoppingListModalMainMode = 'mirror'; // chosen mode in the list popup
+let shoppingListModalCats = [];          // own order of the categories of this shop ([] = order of the family)
 
 function shoppingListModalDraft() {
   return {
@@ -996,6 +997,18 @@ function renderShoppingListModalMain() {
   renderShoppingMealModeOptions('shoppingListMainShopModes', shoppingListModalMainMode, (mode) => {
     shoppingListModalMainMode = mode;
     renderShoppingListModalMain();
+  });
+}
+// Own order of the categories for this shop (since 2.2.0): the switch copies the order of the family as a start
+function renderShoppingListModalCats() {
+  const own = shoppingListModalCats.length > 0;
+  document.getElementById('shoppingListOwnOrderCheck').checked = own;
+  const wrap = document.getElementById('shoppingListOwnOrder');
+  wrap.classList.toggle('hidden', !own);
+  if (!own) { wrap.replaceChildren(); return; }
+  renderShoppingCategoryRows(wrap, shoppingCategoriesOrdered('', shoppingListModalCats), (order) => {
+    shoppingListModalCats = order;
+    renderShoppingListModalCats();
   });
 }
 function updateShoppingListModalPreview() {
@@ -1043,7 +1056,9 @@ function openShoppingListModal(editId = null, opts = {}) {
   document.getElementById('deleteShoppingListBtn').classList.toggle('hidden', !existing);
   shoppingListModalMain = !!existing && existing.id === shoppingMainShopId();
   shoppingListModalMainMode = shoppingMealTarget.mode || 'mirror';
+  shoppingListModalCats = existing ? shoppingListCategoryOrder(existing.id) : [];
   renderShoppingListModalMain();
+  renderShoppingListModalCats();
   renderShoppingStorePicker();
   updateShoppingListModalPreview();
   paCall('shops.editOpen', existing ? existing.id : ''); // address of the shop (add-on "Location", since 1.175.0)
@@ -1064,10 +1079,10 @@ function saveShoppingListFromModal() {
   let savedId = shoppingListModalEditId;
   if (shoppingListModalEditId) {
     const id = shoppingListModalEditId;
-    shoppingLists = shoppingLists.map(l => l.id === id ? { ...l, name: draft.name, store: draft.store, domain: draft.domain, logo: draft.logo, fund: fundListModalValue(l.fund) } : l);
+    shoppingLists = shoppingLists.map(l => l.id === id ? { ...l, name: draft.name, store: draft.store, domain: draft.domain, logo: draft.logo, fund: fundListModalValue(l.fund), catOrder: shoppingListModalCats.slice() } : l);
   } else {
     savedId = 'sl' + Date.now() + Math.random().toString(36).slice(2, 6);
-    shoppingLists = [...shoppingLists, { id: savedId, name: draft.name, store: draft.store, domain: draft.domain, logo: draft.logo, fund: fundListModalValue(''), createdAt: Date.now() }];
+    shoppingLists = [...shoppingLists, { id: savedId, name: draft.name, store: draft.store, domain: draft.domain, logo: draft.logo, fund: fundListModalValue(''), catOrder: shoppingListModalCats.slice(), createdAt: Date.now() }];
   }
   paCall('shops.editSave', savedId, draft.name);
   const wasMain = savedId === shoppingMainShopId();
@@ -1141,12 +1156,9 @@ function readShoppingLogoFile(file) {
 }
 
 /* ---------- Settings → Shopping: main shop & special lists ---------- */
-// Order of the categories on the shopping lists (Settings → Shopping)
+// Rows with ▲ ▼ for an order of categories (Settings → Shopping and the popup of a shop); onChange gets the new order (IDs)
 let shopCatFreshId = '';
-function renderShoppingCategorySettings() {
-  const wrap = document.getElementById('settingsShopCategories');
-  if (!wrap) return;
-  const cats = shoppingCategoriesOrdered();
+function renderShoppingCategoryRows(wrap, cats, onChange) {
   wrap.innerHTML = cats.map((c, i) => `
     <div class="shop-cat-row ${c.id === shopCatFreshId ? 'shop-cat-fresh' : ''}" data-cat="${escapeHtml(c.id)}">
       <span class="w-6 text-center text-[11px] text-ink/35 shrink-0">${i + 1}.</span>
@@ -1158,17 +1170,25 @@ function renderShoppingCategorySettings() {
   shopCatFreshId = '';
   wrap.querySelectorAll('.shop-cat-move').forEach(btn => btn.addEventListener('click', () => {
     const id = btn.closest('.shop-cat-row').dataset.cat;
-    const order = shoppingCategoriesOrdered().map(c => c.id);
+    const order = cats.map(c => c.id);
     const i = order.indexOf(id);
     const j = i + Number(btn.dataset.move);
     if (i < 0 || j < 0 || j >= order.length) return;
     [order[i], order[j]] = [order[j], order[i]];
-    shoppingCategoryOrder = order;
     shopCatFreshId = id;
+    onChange(order);
+  }));
+}
+// Order of the categories on the shopping lists (Settings → Shopping), for every shop without its own order
+function renderShoppingCategorySettings() {
+  const wrap = document.getElementById('settingsShopCategories');
+  if (!wrap) return;
+  renderShoppingCategoryRows(wrap, shoppingCategoriesOrdered(), (order) => {
+    shoppingCategoryOrder = order;
     persistState();
     renderShoppingCategorySettings();
     if (currentView === 'lists') renderShoppingList();
-  }));
+  });
 }
 function resetShoppingCategoryOrder() {
   if (!shoppingCategoryOrder.length) return;
@@ -1285,6 +1305,10 @@ document.getElementById('settingsMainShopBtn').addEventListener('click', openSho
 document.getElementById('settingsAddMeatRuleBtn').addEventListener('click', () => addShoppingIngredientRule('butcher'));
 document.getElementById('settingsAddCustomRuleBtn').addEventListener('click', () => addShoppingIngredientRule(''));
 document.getElementById('settingsShopCatReset').addEventListener('click', resetShoppingCategoryOrder);
+document.getElementById('shoppingListOwnOrderCheck').addEventListener('change', (e) => {
+  shoppingListModalCats = e.target.checked ? shoppingCategoriesOrdered().map(c => c.id) : [];
+  renderShoppingListModalCats();
+});
 
 /* ---------- Popup: set main shop (from the meal planning) ---------- */
 let shoppingMainModalListId = '';

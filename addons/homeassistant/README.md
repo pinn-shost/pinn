@@ -4,6 +4,15 @@
 
 Your home from Home Assistant, in the style of pinn. – one page in the menu with your rooms, groups of devices and scenes:
 
+- **Picture of the house** – above the rooms stands your house with garden and driveway. Every room is a window: it glows with the light,
+  an open window is open, shutters close, a television flickers. Front door, garage, robot mower and vacuum, watering, day and night, the
+  weather and who is at home are shown too. A tap opens the room or the device. What appears is found automatically and can be changed.
+- **Energy** – solar panels, wind turbine, battery, wallbox, heat pump and grid, with the flow of the power under the lawn and all figures
+  as tiles. pinn. recognises the sensors by name and unit; every one can be chosen by hand.
+- **Alerts** as notification and in the bell: smoke, gas or water (on from the start), the doorbell, a window open while the heating
+  runs, nobody at home but something is open or a light is on.
+- **Wall view** for a tablet (clock, house, energy, scenes, favourites), a **tile** with your favourites on the overview and your **own
+  dashboard** of Home Assistant inside pinn.
 - **Rooms** – every room card shows up to 3 favourites, chosen per profile. Without favourites it shows the devices you used last.
   Take the rooms over from the areas of Home Assistant with one tap, or create them yourself.
 - **Groups** – a group holds devices of one kind, e.g. "Lamps living room". The group switch is on as soon as one lamp is on; switching it
@@ -19,9 +28,10 @@ Your home from Home Assistant, in the style of pinn. – one page in the menu wi
 - **Offline** the last known state stays visible (greyed out).
 
 The token of Home Assistant never reaches the phone: pinn. talks to Home Assistant on the server, the app asks pinn. every few seconds –
-only while the page is open and in the foreground.
+only while the page is open and in the foreground. For the alerts the server asks Home Assistant once a minute for the few devices it needs, for
+the doorbell every 4 seconds – each only if it is switched on.
 
-- **Needs** pinn. 2.0.3 or newer (version 2.0.0; version 1.0.0 needed pinn. 1.191.0) and the smart home connection to Home Assistant (Settings → Smart home → Home Assistant).
+- **Needs** pinn. 2.2.0 or newer (version 2.1.0; version 2.0.0 needed pinn. 2.0.3) and the smart home connection to Home Assistant (Settings → Smart home → Home Assistant).
 - **Install:** Settings → Add-ons → switch on "Home Assistant" (admins).
 - **Set up:** open "Home Assistant" in the menu → "Take over rooms from Home Assistant" or "+ Room"; in a room "+ Group".
 - **Switch off:** Settings → Add-ons. The page disappears; nothing is deleted – rooms, groups and favourites are back after switching on again.
@@ -32,6 +42,13 @@ only while the page is open and in the foreground.
 What the add-on needs from pinn.: [COMPATIBILITY.md](COMPATIBILITY.md).
 
 ## Release notes
+
+### 2.1.0
+- Picture of the house above the rooms, with day, night and weather. Windows, door, garage, shutters and robots follow your devices.
+- Energy: solar panels, wind turbine, battery, wallbox, heat pump and grid with live figures.
+- Alerts for smoke, gas and water, the doorbell, open windows while heating and an empty house with something left on or open.
+- Wall view for a tablet, tile on the overview, own dashboard of Home Assistant inside pinn.
+- The page no longer redraws itself every few seconds when nothing has changed.
 
 ### 2.0.0
 - Adapted to pinn. 2.0 (needs 2.0.3): works again after the update to pinn. 2.0. Rooms, groups, scenes and favourites stay.
@@ -52,6 +69,16 @@ What the add-on needs from pinn.: [COMPATIBILITY.md](COMPATIBILITY.md).
 
 Dein Zuhause aus Home Assistant im Stil von pinn. – eine Seite im Menü mit deinen Räumen, Gerätegruppen und Szenen:
 
+- **Hausbild** – über den Räumen steht dein Haus mit Garten und Einfahrt. Jeder Raum ist ein Fenster: Es leuchtet mit dem Licht, ein offenes
+  Fenster ist offen, Rollläden schließen sich, der Fernseher flackert. Auch Haustür, Garage, Mäh- und Saugroboter, Bewässerung, Tag und
+  Nacht, das Wetter und wer zu Hause ist sind zu sehen. Antippen öffnet den Raum oder das Gerät. Was erscheint, wird automatisch erkannt und
+  lässt sich ändern.
+- **Energie** – Solaranlage, Windrad, Speicher, Wallbox, Wärmepumpe und Stromnetz, mit dem Stromfluss unter dem Rasen und allen Werten als
+  Kacheln. pinn. erkennt die Sensoren an Name und Einheit; jeder lässt sich von Hand wählen.
+- **Warnungen** als Mitteilung und in der Glocke: Rauch, Gas oder Wasser (von Anfang an), die Türklingel, Fenster offen während die Heizung
+  läuft, niemand zu Hause und noch etwas offen oder Licht an.
+- **Wandansicht** für ein Tablet (Uhr, Haus, Energie, Szenen, Favoriten), eine **Kachel** mit deinen Favoriten auf der Übersicht und dein
+  **eigenes Dashboard** aus Home Assistant in pinn.
 - **Räume** – jede Raumkarte zeigt bis zu 3 Favoriten, je Profil gewählt. Ohne Favoriten zeigt sie die zuletzt genutzten Geräte.
   Räume mit einem Tipp aus den Bereichen von Home Assistant übernehmen oder selbst anlegen.
 - **Gruppen** – eine Gruppe enthält Geräte einer Art, z. B. „Lampen Wohnzimmer“. Der Gruppenschalter ist an, sobald eine Lampe an ist;
@@ -67,9 +94,10 @@ Dein Zuhause aus Home Assistant im Stil von pinn. – eine Seite im Menü mit de
 - **Offline** bleibt der letzte bekannte Stand sichtbar (ausgegraut).
 
 Der Token von Home Assistant kommt nie aufs Handy: pinn. spricht auf dem Server mit Home Assistant, die App fragt pinn. alle paar Sekunden –
-nur solange die Seite offen und im Vordergrund ist.
+nur solange die Seite offen und im Vordergrund ist. Für die Warnungen fragt der Server Home Assistant einmal pro Minute nach den wenigen
+nötigen Geräten, für die Klingel alle 4 Sekunden – jeweils nur, wenn sie eingeschaltet sind.
 
-- **Braucht** pinn. 2.0.3 oder neuer (Version 2.0.0; Version 1.0.0 brauchte pinn. 1.191.0) und die Smart-Home-Anbindung an Home Assistant (Einstellungen → Smart Home → Home Assistant).
+- **Braucht** pinn. 2.2.0 oder neuer (Version 2.1.0; Version 2.0.0 brauchte pinn. 2.0.3) und die Smart-Home-Anbindung an Home Assistant (Einstellungen → Smart Home → Home Assistant).
 - **Einrichten:** Einstellungen → Add-ons → „Home Assistant“ einschalten (Admins).
 - **Loslegen:** „Home Assistant“ im Menü öffnen → „Räume aus Home Assistant übernehmen“ oder „+ Raum“; im Raum „+ Gruppe“.
 - **Ausschalten:** Einstellungen → Add-ons. Die Seite verschwindet; nichts wird gelöscht – Räume, Gruppen und Favoriten sind nach dem
@@ -79,6 +107,13 @@ nur solange die Seite offen und im Vordergrund ist.
   offline). „Daten löschen“ entfernt sie (vorher mit Sicherung).
 
 ## Versionshinweise
+
+### 2.1.0
+- Hausbild über den Räumen, mit Tag, Nacht und Wetter. Fenster, Tür, Garage, Rollläden und Roboter folgen deinen Geräten.
+- Energie: Solaranlage, Windrad, Speicher, Wallbox, Wärmepumpe und Stromnetz mit aktuellen Werten.
+- Warnungen bei Rauch, Gas und Wasser, Türklingel, offenen Fenstern beim Heizen und wenn niemand da ist, aber noch etwas an oder offen ist.
+- Wandansicht für ein Tablet, Kachel auf der Übersicht, eigenes Dashboard aus Home Assistant in pinn.
+- Die Seite zeichnet sich nicht mehr alle paar Sekunden neu, wenn sich nichts geändert hat.
 
 ### 2.0.0
 - An pinn. 2.0 angepasst (braucht 2.0.3): läuft nach dem Update auf pinn. 2.0 wieder. Räume, Gruppen, Szenen und Favoriten bleiben.

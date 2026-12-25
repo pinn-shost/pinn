@@ -14,6 +14,8 @@ function checkDashboardIdle() {
   if (!minutes) return;
   // The nursery view (add-on "Baby") stays open until it is closed by hand (a tablet in the bedroom)
   try { if (typeof paCall === 'function' && paCall('kidpage.keepOpen') === true) return; } catch (e) { /* add-on faulty: normal rule */ }
+  // Since 2.2.0 any add-on may keep a full-screen view open the same way (service "dashboard.keepOpen", e.g. a wall view)
+  try { if (typeof paCallAll === 'function' && paCallAll('dashboard.keepOpen').some(x => x === true)) return; } catch (e) { /* add-on faulty: normal rule */ }
   if (Date.now() - dashLastActivity >= minutes * 60 * 1000) returnToDashboard();
 }
 function startDashboardIdleWatch() {

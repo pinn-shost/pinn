@@ -91,6 +91,7 @@
                         background of the day in these colours (shared in equal parts), dots = up to three dots under the number
        pinnAddon.openSettings(id) from the page of an add-on: the way back of the settings (button, phone, browser) leads to that page
      since 1.191.0 (interface version 11):
+       provides "dashboard.keepOpen"() -> bool: a full-screen view stays open on a family dashboard (since 2.2.0, interface version 14)
        provides "kidpage.has"(memberId) -> bool, "kidpage.open"(memberId), "kidpage.keepOpen"() -> bool, "kidpage.label"(memberId) -> text
                         an add-on takes over the kids' page of a member (example: the night view of "baby" for a member linked to a baby);
                         the core asks in js/kidsdata.js (kidPageAddonTakes, openKidPage, kidGateNeeded), js/dashboardsession.js (idle
@@ -541,7 +542,7 @@ function paBellLink(a, q) {
 }
 
 window.pinnAddon = {
-  version: 13,
+  version: 14,
   register: paRegister,
   isOn: (id) => !!paEntry(id),
   lang: paLang,

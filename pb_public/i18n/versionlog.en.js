@@ -3,6 +3,13 @@
    language other than German. One entry per version of PINN_CHANGELOG: t = title, p = points in the same order
    (null = no translation, the German text is shown). Older versions are not translated. */
 window.PINN_CHANGELOG_EN = {
+  "2.2": {"t": "Home Assistant as a house, categories per shop", "p": [
+    "Home Assistant 2.1.0: your house now stands above the rooms. Windows glow with the light, door, garage, shutters and robots move along, day, night and weather match. A tap opens the room or the device.",
+    "Home Assistant 2.1.0: solar panels, wind turbine, battery, wallbox, heat pump and grid with live figures. pinn. recognises the sensors itself, you can change them under ⚙️.",
+    "Home Assistant 2.1.0: alerts for smoke, gas and water. If you like also for the doorbell, for open windows while the heating runs, and when nobody is at home but something is still open or on. Plus a wall view for the tablet, a tile for the overview and your own dashboard of Home Assistant.",
+    "Shopping: every shop can have its own order of the categories. You find it when editing the list. Without one the order from the settings still applies.",
+    "Help: the chapter “Add-ons” now explains permissions, your own add-ons as a ZIP and the way back to the previous version."
+  ]},
   "2.1": {"t": "Calendars for selected people", "p": [
     "Calendars can now be shared with certain people only: under Settings → Calendar there is the column “Selected” next to “For me” and “Family”. Whoever is ticked sees the calendar and can add events. Nobody else sees it, not even family admins.",
     "pinn. now also fetches changes from iCloud, Google and CalDAV when you open the app, no longer only every 15 minutes.",

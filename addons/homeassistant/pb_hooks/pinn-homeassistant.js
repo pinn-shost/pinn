@@ -9,7 +9,9 @@
 // Data per family: locked collection "homeassistant" (only reachable through homeassistant.pb.js):
 //   family
 //   settings = { v: 1, rooms: [{ id, name, icon, kids, guests, scenes: [entity],
-//                                groups: [{ id, name, icon, kind, devices: [entity] }] }], scenes: [entity] }
+//                                groups: [{ id, name, icon, kind, devices: [entity] }] }], scenes: [entity],
+//                house, energy, alerts, board (since 2.1.0, see pinn-homeassistant-house.js) }
+//   memory   = what the alerts already reported (pinn-homeassistant-alerts.js)
 //   profile  = { "<profile id>": { fav: { "<room id>": [entity] }, last: { "<room id>": [entity] } } }
 // Settings stored by version 1.x (keys raeume/gruppen/geraete/art …, kinds licht/klima …) are read as well (toNew) and written in the
 // new form at the next save. The former addresses take the former keys and answer in the former form (toFormer).
@@ -52,6 +54,7 @@ function findCol(name) {
 function srvMsg(key, vars) { return require(`${__hooks}/pinn-messages.js`).msg(key, vars); }
 // an error with a code for the app
 function fail(code, text) { const e = new Error(text); e.code = code; return e; }
+function house() { return require(`${__hooks}/pinn-homeassistant-house.js`); }
 function smart() { return require(`${__hooks}/pinn-smarthome.js`); }
 function cleanText(v, max) {
     return String(v || "").replace(/[\u0000-\u001f\u007f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
@@ -150,6 +153,11 @@ function ensureSchema() {
     if (findCol(COL)) {
         // fields of version 1.x (familie, einstellungen) still there: rename them (manifest "former", normally done by the installation)
         const has = (n) => { try { return !!findCol(COL).fields.getByName(n); } catch (e) { return true; } };
+        // memory of the alerts (since 2.1.0)
+        if (!has("memory")) {
+            try { const col = findCol(COL); col.fields.add(new TextField({ name: "memory", max: 20000 })); $app.save(col); }
+            catch (err) { console.log("[HomeAssistant] Could not add the field \"memory\": " + err.message); }
+        }
         if (!has("family")) { try { require(`${__hooks}/pinn-addons.js`).adoptFormerData("homeassistant"); } catch (err) { console.log("[HomeAssistant] Renaming the former fields failed: " + err.message); } }
         return;
     }
@@ -161,6 +169,7 @@ function ensureSchema() {
                 { name: "family", type: "text", max: 40, required: true },
                 { name: "settings", type: "text", max: 300000 },
                 { name: "profile", type: "text", max: 100000 },
+                { name: "memory", type: "text", max: 20000 },
                 { name: "created", type: "autodate", onCreate: true, onUpdate: false },
                 { name: "updated", type: "autodate", onCreate: true, onUpdate: true },
             ],
@@ -224,7 +233,8 @@ function cleanSettings(raw) {
         });
         out.rooms.push(room);
     });
-    return out;
+    // the picture of the house, energy, alerts and the own dashboard (since 2.1.0)
+    return Object.assign(out, house().cleanExtras(src));
 }
 function readSettings(rec) {
     return cleanSettings(parseObj(rec ? rec.getString("settings") : "{}"));
@@ -299,6 +309,7 @@ function shortState(s) {
     const a = s.attributes || {};
     const domain = id.split(".")[0];
     const out = { s: String(s.state || ""), n: String(a.friendly_name || id), d: domain, k: kindOf(domain, a.device_class), a: {} };
+    if (a.device_class && (domain === "binary_sensor" || domain === "cover")) out.c = String(a.device_class);   // door or window
     ATTRS.forEach(k => { if (a[k] !== undefined && a[k] !== null && typeof a[k] !== "object") out.a[k] = a[k]; });
     if (SCENE_DOMAINS.indexOf(domain) >= 0) out.k = "scene";
     return out;
@@ -313,7 +324,10 @@ function data(e) {
     const rooms = settings.rooms.filter(r => roomVisible(r, who));
     return {
         connected: haConnected(who.familyId),
-        settings: { v: 1, rooms: rooms, scenes: who.restricted ? [] : settings.scenes },
+        settings: who.restricted
+            // children and guests: the house shows their rooms only, no energy, alerts or own dashboard
+            ? { v: 1, rooms: rooms, scenes: [], house: { show: settings.house.show, rooms: settings.house.rooms, hide: settings.house.hide } }
+            : Object.assign({}, settings, { rooms: rooms }),
         mine: { fav: mine.fav && typeof mine.fav === "object" ? mine.fav : {}, last: mine.last && typeof mine.last === "object" ? mine.last : {} },
         may: { edit: !who.restricted, unlock: !who.restricted },
         restricted: who.restricted,
@@ -325,13 +339,28 @@ function states(e, fresh) {
     const who = whoOf(e);
     const settings = readSettings(loadRec(who.familyId));
     const allowed = allowedEntities(settings, who);
-    const map = {};
-    allStates(who.familyId, !!fresh).forEach(s => {
+    const map = {}, extra = {}, people = [];
+    const list = allStates(who.familyId, !!fresh);
+    // adults: also the entities behind the house and the energy figures ("x", kept apart from the devices of the rooms)
+    const found = who.restricted ? { roles: {}, auto: {} } : house().rolesOf(who.familyId, settings, () => list);
+    const wanted = {};
+    Object.keys(found.roles).forEach(r => { wanted[found.roles[r]] = true; });
+    list.forEach(s => {
         const id = String(s && s.entity_id || "");
         if (allowed[id]) map[id] = shortState(s);
+        if (wanted[id]) extra[id] = shortState(s);
+        if (!who.restricted && id.indexOf("person.") === 0 && people.length < 12) people.push({ n: String((s.attributes || {}).friendly_name || id), home: s.state === "home" });
     });
     Object.keys(allowed).forEach(id => { if (!map[id]) map[id] = { s: "missing", n: id, d: id.split(".")[0], k: "other", a: {} }; });
-    return { time: new Date().toISOString(), e: map };
+    const out = { time: new Date().toISOString(), e: map };
+    if (!who.restricted) {
+        out.x = extra;
+        out.roles = found.roles;
+        out.auto = found.auto;
+        out.people = people;
+        try { const b = JSON.parse(String($app.store().get("pinnHomeAssistantRing:" + who.familyId) || "null")); if (b && b.at > Date.now() - 120000) out.bell = b.at; } catch (e2) { /* no ring */ }
+    }
+    return out;
 }
 
 // GET entities (adults, editor): every device and scene of Home Assistant with its kind and area
@@ -343,16 +372,21 @@ function entities(e) {
     const areaOf = {};
     const areas = areasOf(ha);
     areas.forEach(a => a.e.forEach(id => { if (!areaOf[id]) areaOf[id] = a.name; }));
-    const out = [];
+    const out = [], bells = [];
     allStates(who.familyId, true).forEach(s => {
         const id = String(s && s.entity_id || "");
         const domain = id.split(".")[0];
+        const at = (s && s.attributes) || {};
+        if (domain === "event" || domain === "binary_sensor" || domain === "input_button") bells.push({ id: id, name: String(at.friendly_name || id) });
         if (DEVICE_DOMAINS.indexOf(domain) < 0 && SCENE_DOMAINS.indexOf(domain) < 0) return;
         const x = shortState(s);
-        out.push({ id: id, name: x.n, k: x.k, s: x.s, area: areaOf[id] || "" });
+        const row = { id: id, name: x.n, k: x.k, s: x.s, area: areaOf[id] || "" };
+        if (domain === "sensor" && /^(W|kW|MW|%)$/.test(String(at.unit_of_measurement || ""))) row.u = String(at.unit_of_measurement);
+        out.push(row);
     });
     out.sort((a, b) => a.name.localeCompare(b.name));
-    return { entities: out.slice(0, 3000), areas: areas.map(a => a.name) };
+    bells.sort((a, b) => a.name.localeCompare(b.name));
+    return { entities: out.slice(0, 3000), areas: areas.map(a => a.name), bells: bells.slice(0, 1000) };
 }
 
 // Symbol of a room from its name (rooms taken over from Home Assistant), in the languages of pinn.
@@ -397,7 +431,11 @@ function save(e, body) {
     const who = whoOf(e);
     if (who.restricted) throw fail("not_allowed", "Not allowed.");
     const rec = loadOrCreateRec(who.familyId);
-    const settings = cleanSettings(body && body.settings);
+    // an app window with the script of version 2.0 does not know house, energy, alerts and board: keep what is stored
+    const sent = Object.assign({}, body && body.settings && typeof body.settings === "object" ? body.settings : {});
+    const stored = readSettings(rec);
+    ["house", "energy", "alerts", "board"].forEach(k => { if (sent[k] === undefined) sent[k] = stored[k]; });
+    const settings = cleanSettings(sent);
     rec.set("settings", JSON.stringify(settings));
     $app.save(rec);
     return data(e);
@@ -578,8 +616,13 @@ function camera(e, entity) {
     const id = String(entity || "");
     if (!ENTITY_RE.test(id) || id.indexOf("camera.") !== 0) throw fail("no_camera", "Not a camera.");
     const settings = readSettings(loadRec(who.familyId));
-    if (!allowedEntities(settings, who)[id]) throw fail("not_allowed", "Not allowed.");
-    const ha = smart().haOf(who.familyId);
+    let ok = !!allowedEntities(settings, who)[id];
+    if (!ok && !who.restricted) ok = house().rolesOf(who.familyId, settings, () => allStates(who.familyId, false)).roles.bellCam === id;
+    if (!ok) throw fail("not_allowed", "Not allowed.");
+    return cameraPicture(who.familyId, id);
+}
+function cameraPicture(familyId, id) {
+    const ha = smart().haOf(familyId);
     const token = String(ha.token || "").trim().replace(/^authorization\s*:\s*/i, "").replace(/^bearer\s+/i, "").replace(/^["']|["']$/g, "").replace(/\s+/g, "");
     let res;
     try {
@@ -603,5 +646,5 @@ function camera(e, entity) {
 
 module.exports = {
     COL, KINDS, ensureSchema, kindOf, guessRoomIcon, cleanSettings, whoOf, data, states, entities, save, importAreas,
-    favorites, switchDevices, camera, toNew, toFormer,
+    favorites, switchDevices, camera, cameraPicture, readSettings, allStates, shortState, toNew, toFormer,
 };

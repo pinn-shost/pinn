@@ -330,10 +330,17 @@ function shoppingItemCategory(it) {
   if (p && p.category && shoppingCategoryById(p.category)) return p.category;
   return shoppingAutoCategory(it ? it.name : '');
 }
-// Categories in the family's order (newly added ones at the end, „Sonstiges“ without an own choice last)
-function shoppingCategoriesOrdered() {
+// Order of the categories of ONE shop (field catOrder of the list, since 2.2.0), [] = the shop follows the family's order
+function shoppingListCategoryOrder(listId) {
+  const list = listId ? getShoppingList(listId) : null;
+  return list && Array.isArray(list.catOrder) ? list.catOrder.filter(x => typeof x === 'string' && x) : [];
+}
+// Categories in the order of the shop (listId, if it has its own) or of the family (newly added ones at the end,
+// „Sonstiges“ without an own choice last). own = an order that is just being edited.
+function shoppingCategoriesOrdered(listId, own) {
   const ids = SHOPPING_CATEGORIES.map(c => c.id);
-  const order = (shoppingCategoryOrder || []).filter((id, i, arr) => ids.includes(id) && arr.indexOf(id) === i);
+  const shop = Array.isArray(own) && own.length ? own : shoppingListCategoryOrder(listId);
+  const order = (shop.length ? shop : shoppingCategoryOrder || []).filter((id, i, arr) => ids.includes(id) && arr.indexOf(id) === i);
   ids.forEach(id => { if (!order.includes(id)) order.push(id); });
   return order.map(shoppingCategoryById);
 }
