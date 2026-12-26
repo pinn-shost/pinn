@@ -618,7 +618,7 @@
     <details class="settings-accordion set-card" id="settingsCalendarAccordion">
       <summary class="set-sum">
         <span class="set-ico">📅</span>
-        <span class="set-head"><span data-tk="settings.calendar.title" class="sa-title">Calendar</span><small data-tk="settings.calendar.subtitle">iCloud &amp; Google, public holidays, school holidays, waste, birthdays</small></span>
+        <span class="set-head"><span data-tk="settings.calendar.title" class="sa-title">Calendar</span><small data-tk="settings.calendar.subtitle">iCloud &amp; Google, public holidays, school holidays, waste</small></span>
         <svg class="accordion-chevron w-3.5 h-3.5 text-ink/30 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="set-body">
@@ -720,29 +720,6 @@
             </details>
           </div>
           <p id="wasteStatus" class="home-status"></p>
-        </div>
-        <div data-set-part="birthdays" class="set-sub">
-        <p data-tk="settings.birthdays.title" class="set-sub-title">Birthdays</p>
-        <select id="overviewBdayDaysSelect" class="w-full max-w-xs rounded-lg border border-ink/15 px-3 py-2 text-sm mb-3">
-          <option data-tk="settings.birthdays.next7" value="7">Show next 7 days</option>
-          <option data-tk="settings.birthdays.next14" value="14">Show next 14 days</option>
-          <option data-tk="settings.birthdays.next30" value="30">Show next 30 days</option>
-          <option data-tk="settings.birthdays.next60" value="60">Show next 60 days</option>
-        </select>
-        <label class="flex items-center gap-3 cursor-pointer mb-4">
-          <span class="ov-set-switch">
-            <input id="overviewBdayOnlyToggle" type="checkbox" />
-            <span class="ov-track"></span>
-            <span class="ov-knob"></span>
-          </span>
-          <span data-tk="settings.birthdays.onlyUpcoming" class="text-sm">Only show tile if a birthday is coming up in this period</span>
-        </label>
-        <p data-tk="common.notLoadedYet" id="birthdaySyncStatus" class="text-xs text-ink/40 mb-2">Not loaded yet</p>
-          <div class="flex items-center flex-wrap gap-3">
-            <button data-tk="settings.birthdays.refresh" id="refreshBirthdaysBtn" type="button" class="px-3 py-2 rounded-lg border border-ink/15 text-sm text-ink/60 hover:text-pine hover:border-pine transition">Update birthdays now</button>
-            <button data-tk="settings.birthdays.noneHidden" id="resetHiddenBirthdaysBtn" type="button" class="px-3 py-2 rounded-lg border border-ink/15 text-sm text-ink/60 hover:text-pine hover:border-pine transition">No birthdays hidden</button>
-          </div>
-          <p data-tk="settings.birthdays.hideTip" class="text-[11px] text-ink/40 mt-2">Tip: Swipe a birthday to the left in the overview (on a computer click ×) to hide it.</p>
         </div>
       </div>
     </details>

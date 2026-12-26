@@ -2,8 +2,8 @@
    Part of the app code that used to be a single block in index.html. Classic script, no build step:
    it is loaded right after the inline script of index.html and before the other files in js/
    (the load order is listed at the bottom of index.html and in pinn-setup.sh).
-   Contents: the overview settings (renderOverviewSettings: order and visibility of the tiles, birthday options, reset)
-   and saving them with the personal design (saveOverviewPrefs), plus the manual contact sync for birthdays. */
+   Contents: the overview settings (renderOverviewSettings: order and visibility of the tiles, reset) and saving them with the
+   personal design (saveOverviewPrefs). The options of the birthday tile are part of the add-on "contacts" since 2.4.1. */
 
 /* ---------- Settings → Overview ---------- */
 function renderOverviewSettings() {
@@ -33,17 +33,6 @@ function renderOverviewSettings() {
         </label>
       </div>`;
   }).join('');
-  const sel = document.getElementById('overviewBdayDaysSelect');
-  if (sel) sel.value = String(overviewBdayDays);
-  const only = document.getElementById('overviewBdayOnlyToggle');
-  if (only) only.checked = overviewBdayOnlyUpcoming;
-  const resetHidden = document.getElementById('resetHiddenBirthdaysBtn');
-  if (resetHidden) {
-    const n = overviewBdayHidden ? overviewBdayHidden.size : 0;
-    resetHidden.disabled = !n;
-    resetHidden.classList.toggle('opacity-40', !n);
-    resetHidden.textContent = n ? tk('settings.birthdays.showHidden', { n }) : tk('settings.birthdays.noneHidden');
-  }
   const resetVt = document.getElementById('resetHiddenContractsBtn');
   if (resetVt) {
     const n = overviewVtHidden ? overviewVtHidden.size : 0;
@@ -51,26 +40,7 @@ function renderOverviewSettings() {
     resetVt.classList.toggle('opacity-40', !n);
     resetVt.textContent = n ? tk('settings.overview.showHiddenContracts', { n }) : tk('settings.overview.noContractsHidden');
   }
-  renderBirthdaySettingsStatus();
   kzRenderSettings();
-}
-function renderBirthdaySettingsStatus() {
-  const el = document.getElementById('birthdaySyncStatus');
-  if (!el) return;
-  if (isCurrentUserGuest()) { el.textContent = ''; return; }
-  if (!birthdayData.loaded) { el.textContent = tk('common.notLoadedYet'); return; }
-  if (!birthdayData.configured) { el.textContent = tk('settings.birthdays.noAccount'); return; }
-  const n = birthdayData.list.length;
-  const stand = birthdayData.revision ? new Date(birthdayData.revision).toLocaleString(PINN_I18N.language.locale, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
-  const q = birthdayData.sources || {};
-  const parts = [];
-  if (q.apple) parts.push(`iCloud ${birthdayData.count.apple}`);
-  if (q.google) parts.push(`Google ${birthdayData.count.google}`);
-  if (q.book) parts.push(`${paName('contacts')} ${birthdayData.count.book || 0}`); // address book of the family (add-on "contacts")
-  let text = tk('settings.birthdays.contacts', { n }) + (parts.length ? ' (' + parts.join(', ') + ')' : '') +
-    (stand ? ' · ' + tk('settings.birthdays.asOf', { date: stand }) : '') + ' · ' + tk('settings.birthdays.daily');
-  if (birthdayData.error) text += ' · ' + tk('settings.birthdays.lastSyncFailed', { error: birthdayData.error });
-  el.textContent = text;
 }
 function saveOverviewPrefs() {
   renderOverviewSettings();
@@ -107,19 +77,6 @@ document.getElementById('overviewTileSettingsList').addEventListener('change', (
   }
   saveOverviewPrefs();
 });
-document.getElementById('overviewBdayDaysSelect').addEventListener('change', (e) => {
-  const n = Number(e.target.value);
-  overviewBdayDays = OVERVIEW_BDAY_DAY_OPTIONS.includes(n) ? n : 14;
-  saveOverviewPrefs();
-});
-document.getElementById('overviewBdayOnlyToggle').addEventListener('change', (e) => {
-  overviewBdayOnlyUpcoming = !!e.target.checked;
-  saveOverviewPrefs();
-});
-document.getElementById('resetHiddenBirthdaysBtn').addEventListener('click', () => {
-  overviewBdayHidden = new Set();
-  saveOverviewPrefs();
-});
 document.getElementById('resetHiddenContractsBtn').addEventListener('click', () => {
   overviewVtHidden = new Set();
   saveOverviewPrefs();
@@ -131,34 +88,5 @@ document.getElementById('resetOverviewBtn').addEventListener('click', () => {
   overviewBdayOnlyUpcoming = true;
   saveOverviewPrefs();
 });
-document.getElementById('refreshBirthdaysBtn').addEventListener('click', async () => {
-  const btn = document.getElementById('refreshBirthdaysBtn');
-  const status = document.getElementById('birthdaySyncStatus');
-  if (!navigator.onLine) { status.textContent = tk('common.noConnectionLater'); return; }
-  btn.disabled = true;
-  const label = btn.textContent;
-  btn.textContent = tk('settings.birthdays.syncing');
-  try {
-    const res = await apiFetch('/api/pinn/birthdays/refresh', { method: 'POST' });
-    const body = await res.json().catch(() => ({}));
-    if (res.status === 404) {
-      status.textContent = tk('settings.birthdays.hookMissing');
-    } else if (!res.ok) {
-      status.textContent = body.error || tk('settings.birthdays.syncFailed', { status: res.status });
-    } else {
-      birthdayData = normalizeBirthdayData(body);
-      birthdayLastFetch = Date.now();
-      writeBirthdayCache();
-      renderBirthdaySettingsStatus();
-      refreshOverviewTiles();
-    }
-  } catch (e) {
-    status.textContent = tk('common.noConnectionLater');
-  } finally {
-    btn.disabled = false;
-    btn.textContent = label;
-  }
-});
-
 // Marks this file as loaded – the start check in index.html reports missing app files
 (window.PINN_PARTS = window.PINN_PARTS || []).push('overviewsettings');

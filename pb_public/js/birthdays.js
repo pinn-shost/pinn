@@ -2,10 +2,11 @@
    Part of the app code that used to be a single block in index.html. Classic script, no build step:
    it is loaded right after the inline script of index.html and before the other files in js/
    (the load order is listed at the bottom of index.html and in pinn-setup.sh).
-   Contents: birthdays from the family's iCloud and Google contacts (loadBirthdays, cache), upcoming birthdays, hiding a birthday
-   by swiping (hideBirthday, bundled keys) and the birthday tile (renderBirthdayTile). */
+   Contents: birthdays of the family members (date of birth in the emergency pass) and those of an add-on (loadBirthdays,
+   cache; add-on "contacts"), upcoming birthdays, hiding a birthday by swiping (hideBirthday, bundled keys; only with the
+   add-on, its settings bring them back) and the birthday tile (renderBirthdayTile). */
 
-/* ---------- Tile: birthdays (the family's iCloud and Google contacts) ---------- */
+/* ---------- Tile: birthdays (family members, plus the address book of an add-on) ---------- */
 const BDAY_CACHE_PREFIX = 'pinn.birthdays.';   // key in IndexedDB: prefix + family + '.' + profile
 const BIRTHDAY_RELOAD_MS = 6 * 60 * 60 * 1000;
 let birthdayData = emptyBirthdayData(false);
@@ -13,40 +14,65 @@ let birthdayLoadedFor = null;
 let birthdayLastFetch = 0;
 let birthdayTileExpanded = false;
 
-// Per profile (since 1.103): besides the family accounts, a profile's own iCloud contacts only count for it
+// Per profile: the list an add-on delivered is remembered on the device
 function birthdayCacheKey() {
   const u = currentUser();
   return u && u.family && u.id ? BDAY_CACHE_PREFIX + u.family + '.' + u.id : '';
 }
-// Without a connected account, look again after 10 minutes (an account may just have been connected)
+// Without a list from an add-on, look again after 10 minutes (it may just have been switched on)
 const BIRTHDAY_RELOAD_EMPTY_MS = 10 * 60 * 1000;
-// Model of the birthdays (English since 2.0.0): { loaded, configured, revision, list: [{ n, m, d, y, q }], error, sources, count }.
-// Add-ons may still read the former names (geladen, eingerichtet, liste …) – hidden getters, not stored.
-function birthdayModel(o) { return PINN_API_KEYS.formerGetters(o, 0, { loaded: 'geladen' }); }
-function emptyBirthdayData(loaded) {
-  return birthdayModel({ loaded: !!loaded, configured: false, revision: '', list: [], error: '', sources: { apple: false, google: false }, count: { apple: 0, google: 0 } });
+// Model of the birthdays: { loaded, configured, revision, list, book: [...], error, sources, count }.
+// list = the family members together with book (the list of an add-on); it is built on every access, so a changed
+// emergency pass shows at once. configured is only false for guests. Add-ons may still read the former names
+// (geladen, eingerichtet, liste …) – hidden getters, not stored.
+function birthdayModel(o) {
+  Object.defineProperty(o, 'list', { enumerable: true, configurable: true, get: () => (o.configured ? mergedBirthdays(o.book) : []) });
+  return PINN_API_KEYS.formerGetters(o, 0, { loaded: 'geladen' });
 }
-// body: answer of the server or the device cache (both English since 2.0.0; toNew still reads a former cache)
+function emptyBirthdayData(loaded, guest) {
+  return birthdayModel({ loaded: !!loaded, configured: !guest, revision: '', book: [], error: '', sources: { apple: false, google: false, book: false }, count: { apple: 0, google: 0, book: 0 } });
+}
+// Date of birth from the emergency pass of every family member (pets have their own reminders)
+function memberBirthdays() {
+  const out = [];
+  try {
+    (members || []).forEach(m => {
+      if (!m || !m.id || (typeof famIsPet === 'function' && famIsPet(m))) return;
+      const p = famPass(m.id);
+      const mm = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String((p && p.birth) || ''));
+      const n = String(memberLabelRaw(m) || '');
+      if (mm && n) out.push({ n, m: Number(mm[2]), d: Number(mm[3]), y: Number(mm[1]), q: 'm', member: m.id });
+    });
+  } catch (e) { /* family data not loaded yet */ }
+  return out;
+}
+// Members first; an entry of the address book for the same person (linked, or same name and day) is left out
+function mergedBirthdays(book) {
+  const own = memberBirthdays();
+  const ids = new Set(own.map(b => b.member));
+  const key = (b) => String(b.n).toLowerCase() + '|' + b.m + '|' + b.d;
+  const seen = new Set(own.map(key));
+  return own.concat((book || []).filter(b => {
+    if ((b.member && ids.has(b.member)) || seen.has(key(b))) return false;
+    seen.add(key(b)); // two cards of the same person count once
+    return true;
+  }));
+}
+// body: answer of the server or the device cache; only entries of an add-on count (q "c", c = id of the contact)
 function normalizeBirthdayData(raw) {
   const body = PINN_API_KEYS.toNew(raw || {});
-  const list = Array.isArray(body.list) ? body.list.filter(b => b && typeof b.n === 'string' && b.m >= 1 && b.m <= 12 && b.d >= 1 && b.d <= 31) : [];
+  const book = (Array.isArray(body.list) ? body.list : [])
+    .filter(b => b && b.q === 'c' && typeof b.n === 'string' && b.m >= 1 && b.m <= 12 && b.d >= 1 && b.d <= 31)
+    .map(b => ({ n: b.n, m: Number(b.m), d: Number(b.d), y: b.y ? Number(b.y) : null, q: 'c', c: String(b.c || ''), ...(b.member ? { member: String(b.member) } : {}) }));
+  const on = !!(body.sources && body.sources.book);
   return birthdayModel({
     loaded: true,
-    configured: !!body.configured,
+    configured: true,
     revision: String(body.revision || ''),
-    // q: a = iCloud, g = Google, c = address book of the family (add-on "contacts", since 2.4.0; c = id of the contact)
-    list: list.map(b => ({ n: b.n, m: Number(b.m), d: Number(b.d), y: b.y ? Number(b.y) : null, q: b.q === 'g' || b.q === 'c' ? b.q : 'a', ...(b.c ? { c: String(b.c) } : {}) })),
+    book,
     error: String(body.error || ''),
-    sources: {
-      apple: !!(body.sources ? body.sources.apple : body.configured),
-      google: !!(body.sources && body.sources.google),
-      book: !!(body.sources && body.sources.book),
-    },
-    count: {
-      apple: list.filter(b => b.q !== 'g' && b.q !== 'c').length,
-      google: list.filter(b => b.q === 'g').length,
-      book: list.filter(b => b.q === 'c').length,
-    },
+    sources: { apple: false, google: false, book: on },
+    count: { apple: 0, google: 0, book: book.length },
   });
 }
 // Device cache of the birthday list: kept in IndexedDB (not in localStorage, since 1.122.1). Until 2.0.0 the database
@@ -78,7 +104,9 @@ function bdayCacheRead(key) { return bdayIdbDo('readonly', s => s.get(key)).catc
 function writeBirthdayCache() {
   const k = birthdayCacheKey();
   if (!k) return;
-  bdayIdbDo('readwrite', s => s.put(birthdayData, k)).catch(() => { /* no storage - not needed */ });
+  const d = birthdayData;
+  const stored = { revision: d.revision, list: d.book, error: d.error, sources: d.sources };
+  bdayIdbDo('readwrite', s => s.put(stored, k)).catch(() => { /* no storage - not needed */ });
 }
 function isLeapYear(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
 function birthdayInYear(y, m, d) {
@@ -124,10 +152,12 @@ function bdayUnpackHidden(v) {
   }));
   return set;
 }
-function isBirthdayHidden(b) { return !!overviewBdayHidden && overviewBdayHidden.has(bdayKey(b)); }
+// Hiding needs the add-on: only its settings can bring a hidden birthday back
+function canHideBirthdays() { return !!(birthdayData && birthdayData.sources && birthdayData.sources.book); }
+function isBirthdayHidden(b) { return canHideBirthdays() && !!overviewBdayHidden && overviewBdayHidden.has(bdayKey(b)); }
 function visibleUpcomingBirthdays(days) { return upcomingBirthdays(days).filter(b => !isBirthdayHidden(b)); }
 function hideBirthday(key) {
-  if (!key) return;
+  if (!key || !canHideBirthdays()) return;
   const wrap = document.querySelector(`#birthdayTileBody .ov-bday-swipe[data-bday-key="${key}"]`);
   const finish = () => {
     if (!overviewBdayHidden) overviewBdayHidden = new Set();
@@ -149,17 +179,13 @@ function renderBirthdayTile() {
   const range = document.getElementById('birthdayTileRange');
   if (!body || !range) return;
   range.textContent = tk('overview.bday.nextDays', { n: overviewBdayDays });
-  if (!birthdayData.loaded) {
+  const list = visibleUpcomingBirthdays(overviewBdayDays);
+  if (!list.length && !birthdayData.loaded) {
     body.innerHTML = '<p class="text-sm text-ink/40 italic">' + escapeHtml(tk('overview.bday.loading')) + '</p>';
     return;
   }
-  if (!birthdayData.configured) {
-    body.innerHTML = '<p class="text-sm text-ink/40 italic">' + escapeHtml(tk('overview.bday.setup')) + '</p>';
-    return;
-  }
-  const list = visibleUpcomingBirthdays(overviewBdayDays);
   if (!list.length) {
-    body.innerHTML = `<p class="text-sm text-ink/40 italic">${birthdayData.error && !birthdayData.list.length
+    body.innerHTML = `<p class="text-sm text-ink/40 italic">${birthdayData.error && !birthdayData.book.length
       ? escapeHtml(tk('overview.bday.loadFailed'))
       : escapeHtml(tk('overview.bday.none', { n: overviewBdayDays }))}</p>`;
     return;
@@ -170,9 +196,10 @@ function renderBirthdayTile() {
     const weekday = b.next.toLocaleDateString(sysLocale(), { weekday: 'long' });
     const sub = [weekday, b.age ? tk('famTile.turns', { n: b.age }) : ''].filter(Boolean).join(' · ');
     const key = bdayKey(b);
+    const hide = canHideBirthdays();
     return `
-      <div class="ov-bday-swipe" data-bday-key="${key}">
-        <button type="button" class="ov-bday-action" data-bday-hide="${key}">${escapeHtml(tk('overview.hide'))}</button>
+      <div${hide ? ' class="ov-bday-swipe"' : ''} data-bday-key="${key}">
+        ${hide ? `<button type="button" class="ov-bday-action" data-bday-hide="${key}">${escapeHtml(tk('overview.hide'))}</button>` : ''}
         <div class="ov-bday-row${b.diff === 0 ? ' is-today' : ''}">
           <div class="ov-bday-date"><b>${b.next.getDate()}</b><span>${escapeHtml(month)}</span></div>
           <div class="ov-bday-text">
@@ -180,7 +207,7 @@ function renderBirthdayTile() {
             <div class="ov-bday-sub">${escapeHtml(sub)}</div>
           </div>
           <div class="ov-bday-when">${birthdayWhenText(b.diff)}</div>
-          <button type="button" class="ov-bday-x" data-bday-hide="${key}" aria-label="${escapeHtml(tk('overview.bday.hideAria'))}" title="${escapeHtml(tk('overview.hide'))}">×</button>
+          ${hide ? `<button type="button" class="ov-bday-x" data-bday-hide="${key}" aria-label="${escapeHtml(tk('overview.bday.hideAria'))}" title="${escapeHtml(tk('overview.hide'))}">×</button>` : ''}
         </div>
       </div>`;
   }).join('');
@@ -211,7 +238,7 @@ function attachOverviewSwipe(box, hideFn) {
   });
   box.addEventListener('touchstart', (e) => {
     const r = e.target.closest('.ov-bday-row');
-    if (!r || e.touches.length !== 1 || e.target.closest('[data-bday-hide],[data-vt-hide]')) { row = null; return; }
+    if (!r || !r.parentElement.classList.contains('ov-bday-swipe') || e.touches.length !== 1 || e.target.closest('[data-bday-hide],[data-vt-hide]')) { row = null; return; }
     row = r; wrap = r.parentElement;
     sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0; dir = null;
     base = wrap.classList.contains('is-open') ? -OPEN : 0;
@@ -256,13 +283,13 @@ function attachOverviewSwipe(box, hideFn) {
 }
 attachOverviewSwipe(document.getElementById('birthdayTileBody'), hideBirthday);
 
-// Loads the birthdays of the own family (at most every 6 hours, otherwise from device storage)
+// Loads the list of an add-on (at most every 6 hours, otherwise from device storage); members need no request
 async function loadBirthdays(force) {
   const u = currentUser();
   const key = birthdayCacheKey();
   if (!u || !key || isCurrentUserGuest()) {
     birthdayLoadedFor = null;
-    birthdayData = emptyBirthdayData(true);
+    birthdayData = emptyBirthdayData(true, !!u && isCurrentUserGuest());
     refreshOverviewTiles();
     return;
   }
@@ -274,10 +301,9 @@ async function loadBirthdays(force) {
     if (birthdayLoadedFor !== key) return; // another profile was loaded in the meantime
     birthdayData = cached ? normalizeBirthdayData(cached) : emptyBirthdayData(false);
     refreshOverviewTiles();
-    renderBirthdaySettingsStatus();
   }
   if (!navigator.onLine) return;
-  const wait = birthdayData.loaded && !birthdayData.configured ? BIRTHDAY_RELOAD_EMPTY_MS : BIRTHDAY_RELOAD_MS;
+  const wait = birthdayData.loaded && !birthdayData.sources.book ? BIRTHDAY_RELOAD_EMPTY_MS : BIRTHDAY_RELOAD_MS;
   if (!force && Date.now() - birthdayLastFetch < wait) return;
   birthdayLastFetch = Date.now();
   try {
@@ -291,7 +317,6 @@ async function loadBirthdays(force) {
     birthdayData = normalizeBirthdayData(body);
     writeBirthdayCache();
     refreshOverviewTiles();
-    renderBirthdaySettingsStatus();
   } catch (e) { /* offline - device storage stays */ }
 }
 document.addEventListener('visibilitychange', () => {

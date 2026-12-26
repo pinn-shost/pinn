@@ -16,10 +16,7 @@
 //  4. For every access, the server uses it to fetch a short-lived access key (valid for 1 hour,
 //     remembered in the server memory).
 //
-// Birthdays: from the Google contacts via the People API (read only, only name + date of birth,
-// see fetchBirthdays - used by pinn-birthdays.js). For this, the Google sign-in additionally asks
-// for read permission for contacts. Older connections (calendar only) have to be
-// "reconnected" once for this; the calendar keeps working even without the contacts permission.
+// Contacts: only personal accounts give access to them (add-on "contacts", People API, see startPersonalAuth).
 //
 // Personal Google accounts: in addition, every profile can connect its OWN Google account in order to link
 // own "only for me" calendars with Google calendars (pinn-calendar-accounts.js). The
@@ -36,7 +33,7 @@
 //   PINN_GOOGLE_CLIENT_SECRET = the matching client secret
 //   PINN_ADRESSE              = optional, fixed address of pinn. (e.g. https://deine-subdomain.duckdns.org:8443).
 //                               Empty = the address through which the app is currently opened.
-// Enabled in the Google Cloud project: Google Calendar API, CalDAV API and (for birthdays) People API.
+// Enabled in the Google Cloud project: Google Calendar API, CalDAV API and (for the add-on "contacts") People API.
 
 // English message for the app, translated there (since 2.0.0, pinn-messages.js)
 function srvMsg(key, vals) { return require(`${__hooks}/pinn-messages.js`).msg(key, vals); }
@@ -56,8 +53,6 @@ function scopeGranted(scopeText, wanted) {
     }
     return false;
 }
-const PEOPLE_URL = "https://people.googleapis.com/v1/people/me/connections";
-const PEOPLE_MAX_PAGES = 10;
 const AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth";
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 const REVOKE_URL = "https://oauth2.googleapis.com/revoke";
@@ -76,7 +71,6 @@ const GMSG = {
     get notAvailable() { return srvMsg("srv.googleNotSetUp"); },
     get revoked() { return srvMsg("srv.googleRevoked"); },
     get caldavOff() { return srvMsg("srv.googleApiOffRefresh", { text: srvMsg("srv.googleApiOff", { api: "CalDAV API" }) }); },
-    get peopleOff() { return srvMsg("srv.googleApiOffBirthdays", { text: srvMsg("srv.googleApiOff", { api: "People API" }) }); },
     get contactsScope() { return srvMsg("srv.googleContactsScope"); },
     get calendarOff() { return srvMsg("srv.googleApiOff", { api: "Google Calendar API" }); },
 };
@@ -482,64 +476,10 @@ function discoverCalendarNames(familyId) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Birthdays from the Google contacts (People API, read only)
+// Permissions and the contacts of personal accounts (add-on "contacts")
 // ---------------------------------------------------------------------------------------------
 function isScopeMissing(text) {
     return /insufficient authentication scopes|ACCESS_TOKEN_SCOPE_INSUFFICIENT|insufficientPermissions/i.test(String(text || ""));
-}
-
-function pickPrimary(arr, ok) {
-    const list = (arr || []).filter(x => x && ok(x));
-    return list.find(x => x.metadata && x.metadata.primary) || list[0] || null;
-}
-
-// Person of the People API -> { n, m, d, y } or null
-function birthdayFromPerson(p) {
-    if (!p) return null;
-    const b = pickPrimary(p.birthdays, x => x.date && x.date.month >= 1 && x.date.month <= 12 && x.date.day >= 1 && x.date.day <= 31);
-    if (!b) return null;
-    const nm = pickPrimary(p.names, x => x.displayName || x.givenName || x.familyName);
-    let name = nm ? String(nm.displayName || [nm.givenName, nm.familyName].filter(Boolean).join(" ")) : "";
-    name = name.replace(/\s+/g, " ").trim().slice(0, 80);
-    if (!name) return null;
-    let y = parseInt(b.date.year, 10) || null;
-    if (y !== null && (y < 1800 || y > new Date().getFullYear())) y = null;
-    return { n: name, m: parseInt(b.date.month, 10), d: parseInt(b.date.day, 10), y: y };
-}
-
-function fetchPeoplePage(token, pageToken) {
-    const url = PEOPLE_URL + "?personFields=names,birthdays&pageSize=1000&sortOrder=FIRST_NAME_ASCENDING"
-        + (pageToken ? "&pageToken=" + encodeURIComponent(pageToken) : "");
-    return $http.send({ url: url, method: "GET", timeout: 60, headers: { "Authorization": "Bearer " + token } });
-}
-
-// All Google contacts of the family with a birthday: [{ n, m, d, y }]. Throws with a readable message.
-function fetchBirthdays(familyId) {
-    if (!isAvailable()) throw new Error(GMSG.notAvailable);
-    let token = accessToken(familyId);
-    const out = [];
-    let pageToken = "";
-    for (let page = 0; page < PEOPLE_MAX_PAGES; page++) {
-        let res = fetchPeoplePage(token, pageToken);
-        if (res.statusCode === 401) {
-            token = accessToken(familyId, true); // Access key expired -> fetch once anew
-            res = fetchPeoplePage(token, pageToken);
-        }
-        const body = parseJson(res);
-        if (res.statusCode !== 200) {
-            if (isScopeMissing(res.raw)) throw new Error(GMSG.contactsScope);
-            if (isApiDisabled(res.raw)) throw new Error(GMSG.peopleOff);
-            if (res.statusCode === 401) throw new Error(GMSG.revoked);
-            throw new Error(srvMsg("srv.googleContactsFailed", { error: errorText(body, res.statusCode) }));
-        }
-        (body.connections || []).forEach(p => {
-            const b = birthdayFromPerson(p);
-            if (b) out.push(b);
-        });
-        pageToken = body.nextPageToken || "";
-        if (!pageToken) break;
-    }
-    return out;
 }
 
 // Account name for log output
@@ -575,7 +515,7 @@ function startAuth(familyId, userId, origin) {
         client_id: clientId(),
         redirect_uri: redirectUri,
         response_type: "code",
-        scope: SCOPE + " " + CONTACTS_SCOPE,
+        scope: SCOPE,
         access_type: "offline",
         prompt: "consent",
         include_granted_scopes: "true",
@@ -748,12 +688,8 @@ function finishAuth(state, code) {
         } catch (e) { /* the test is optional */ }
     }
     if (warning) setError(familyId, warning);
-    // Contacts (birthdays) are optional - if the permission is missing, the calendar still works
-    const contacts = scopeGranted(body.scope, CONTACTS_SCOPE);
-    let hint = warning;
-    if (!contacts) hint = (hint ? hint + "\n" : "") + srvMsg("srv.googleContactsNotShared"); // line break: the app translates each message on its own
-    console.log("[Google access] Google account connected for family " + familyId + (contacts ? " (with contacts)." : " (without contacts)."));
-    return { familyId: familyId, account: accountName, warning: hint, contacts: contacts };
+    console.log("[Google access] Google account connected for family " + familyId + ".");
+    return { familyId: familyId, account: accountName, warning: warning, contacts: false };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -786,7 +722,7 @@ module.exports = {
     get MISSING_MESSAGE() { return GMSG.missing; }, get NOT_AVAILABLE_MESSAGE() { return GMSG.notAvailable; }, get CALDAV_DISABLED_MESSAGE() { return GMSG.caldavOff; },
     setup, ensureCollection, isAvailable, isGoogleName, isApiDisabled,
     hasCredentials, familiesWithCredentials, saveCredentials, deleteCredentials,
-    accessToken, account, discoverCalendarNames, fetchBirthdays, connectedAccount,
+    accessToken, account, discoverCalendarNames, connectedAccount,
     startAuth, finishAuth, getStatus, setError, clearError,
     // personal accounts (pinn-calendar-accounts.js)
     refreshAccessToken, revokeToken, fetchCalendarItems, calendarsFromItems, startPersonalAuth, isPersonalState, isContactsState, isScopeMissing, isApiDisabled,

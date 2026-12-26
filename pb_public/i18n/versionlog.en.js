@@ -7,7 +7,8 @@ window.PINN_CHANGELOG_EN = {
     "New add-on “Contacts” (Settings → Add-ons): everyone chooses which contacts from iCloud, Google, CardDAV or a file go in. With several numbers and addresses per person, a check for duplicates, allergies and gift ideas. On a tablet a QR code shows the number to call.",
     "Contacts: emergency numbers stand below the SOS button. In emergency cards, for pets and in appointments pinn. suggests matching contacts while you type, and appointments get a “Directions” button.",
     "Contacts: if they like, adults also have family contacts written to their own account. Instead of the pinn. address book an admin can use the own account as the family address book.",
-    "The birthdays of the family can now come from the address book. Until an admin switches them over there, everything stays as it was.",
+    "2.4.1: The “Birthdays” tile now shows the birthdays of the family members (date of birth from the emergency card), also without a connected account.",
+    "2.4.1: pinn. itself no longer reads birthdays from iCloud or Google contacts. The add-on “Contacts” does that, and the settings of the tile are there now. The section “Birthdays” under Settings → Calendar is gone.",
     "Google account of the family: connecting it showed an error although it had worked. And “Restore data” of add-ons left out single entries."
   ]},
   "2.3": {"t": "Calendars you can only view", "p": [

@@ -41,7 +41,6 @@ const ROUTES = {
     "/api/pinn/birthday": "/api/pinn/geburtstag",
     "/api/pinn/birthday/seen": "/api/pinn/geburtstag/gesehen",
     "/api/pinn/birthdays": "/api/pinn/geburtstage",
-    "/api/pinn/birthdays/refresh": "/api/pinn/geburtstage/aktualisieren",
     "/api/pinn/calendar": "/api/pinn/kalender",
     "/api/pinn/calendar/accounts": "/api/pinn/kalender/konten",
     "/api/pinn/calendar/accounts/apple": "/api/pinn/kalender/konten/apple",

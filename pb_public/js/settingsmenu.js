@@ -108,7 +108,6 @@ const SETM_GROUPS = [
       ['setm.e.calAccounts', SETM_CAL, { part: 'calendars' }],
       ['settings.holidays.title', SETM_CAL, { part: 'holidays' }],
       ['settings.waste.title', SETM_CAL, { part: 'wastecalendar' }],
-      ['settings.birthdays.title', SETM_CAL, { part: 'birthdays' }],
     ]],
     ['settings.shopping.title', [
       ['settings.shopping.mainShop', SETM_SHOP, { part: 'mainshop' }],

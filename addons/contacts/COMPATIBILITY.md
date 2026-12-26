@@ -1,6 +1,6 @@
 # Contacts add-on – what it needs from pinn. (compatibility ledger)
 
-New in version 1.0.0 (`addons/contacts/`, release tag `addon-contacts-<version>`, list `addons/catalog.json`), needs **pinn. 2.4.0 or newer**
+New in version 1.0.0 (`addons/contacts/`, release tag `addon-contacts-<version>`, list `addons/catalog.json`), needs **pinn. 2.4.1 or newer**
 (`minCore`, interface version 16). It changes no file of pinn. If a pinn. change touches one of the points below, the add-on must be adapted in
 the same step (new add-on version, `node .github/scripts/check-addons.js --write`).
 
@@ -48,13 +48,13 @@ card `main`, link `?contact=<id>` (`1` = only open the page), collections `conta
   the button "Use …".
 
 ### 3. Globals (classic scripts, one global scope)
-`apiFetch`, `applyRoleRestrictions`, `birthdayInYear`, `childLockActive`, `currentUser`, `currentView`, `emergencyPasses`, `escapeHtml`, `familyLists`, `famIsPet`, `famOpenPass`, `famPass`, `finShowToast`, `fzCloseModal`, `fzCloseModal2`, `fzOpenModal`, `fzOpenModal2`, `gsNorm`, `gsWords`, `isAndroidDevice`, `isAppleMobile`, `isCurrentUserGuest`, `isMobile`, `isViewAllowed`, `loadBirthdays`, `LS_GIFT_STATUS`, `lsCommit`, `lsId`, `lsMoney`, `lsMyMemberId`, `lsMyUserId`, `lsOpenList`, `lsPrice`, `lsUpdateItem`, `lsUpdateList`, `lsView`, `lsVisible`, `memberById`, `memberLabelRaw`, `members`, `mlsSubLocked`, `nbRefresh`, `newRecordId`, `openSettingsCard`, `paCall`, `paCardAsk`, `paHas`, `persistState`, `PINN_CAL_SRC_ICON`, `pinnCalServerText`, `postJson`, `refreshOverviewTiles`, `setView`, `sysLocale`.
+`apiFetch`, `applyRoleRestrictions`, `birthdayInYear`, `childLockActive`, `currentUser`, `currentView`, `emergencyPasses`, `escapeHtml`, `familyLists`, `famIsPet`, `famOpenPass`, `famPass`, `finShowToast`, `fzCloseModal`, `fzCloseModal2`, `fzOpenModal`, `fzOpenModal2`, `gsNorm`, `gsWords`, `isAndroidDevice`, `isAppleMobile`, `isCurrentUserGuest`, `isMobile`, `isViewAllowed`, `loadBirthdays`, `LS_GIFT_STATUS`, `lsCommit`, `lsId`, `lsMoney`, `lsMyMemberId`, `lsMyUserId`, `lsOpenList`, `lsPrice`, `lsUpdateItem`, `lsUpdateList`, `lsView`, `lsVisible`, `memberById`, `memberLabelRaw`, `members`, `mlsSubLocked`, `nbRefresh`, `newRecordId`, `openSettingsCard`, `OVERVIEW_BDAY_DAY_OPTIONS`, `overviewBdayDays`, `overviewBdayHidden`, `overviewBdayOnlyUpcoming`, `paCall`, `paCardAsk`, `paHas`, `persistState`, `PINN_CAL_SRC_ICON`, `pinnCalServerText`, `postJson`, `refreshOverviewTiles`, `saveOverviewPrefs`, `setView`, `sysLocale`.
 
 ### 4. Server
 - `pinn-calendar-accounts.js`: `credentials(userId, kind)`, `googleToken(userId, forceNew)`, `isConnected`, `status` – the accounts of the calendar.
 - `pinn-caldav.js`: `available`, `allowed`, `parseUrl`, `send`, `resolve`, `base64`, `decodeXml`, `xml`, `isMulti` (CardDAV speaks the same way).
 - `pinn-google.js`: `isScopeMissing`, `isApiDisabled`, the personal sign-in with `{ contacts: true | "write" }` (`pinn-calendars.js`).
-- `pinn-birthdays.js`: `familyPart`, `sourcesOf` (the birthdays there were before switching over).
+- `pinn-birthdays.js`: `familyPart` (the last list of the former family account, offered for taking over).
 - `pinn-addonapi.js` (`forAddon("contacts")`), `pinn-addons.js` (`isOn`), `pinn-schema.js` (`ensureCurrent`), `pinn-areas.js` (`readMany`),
   `pinn-residence.js` (`get`) and `pinn-design.js` (`readDesign`) for the dialling code of the country, `pinn-messages.js` (`msg`).
 
@@ -64,3 +64,4 @@ im selben Schritt das Add-on „Kontakte“ anpassen (neue Add-on-Version, neuer
 
 ## History
 - 1.0.0 (pinn. 2.4.0): first version.
+- 1.1.0 (pinn. 2.4.1): birthdays from contacts only come through this add-on; options of the birthday tile in its settings.

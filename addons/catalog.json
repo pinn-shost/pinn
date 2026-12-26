@@ -161,9 +161,9 @@
     },
     {
       "id": "contacts",
-      "version": "1.0.0",
-      "tag": "addon-contacts-1.0.0",
-      "minCore": "2.4.0",
+      "version": "1.1.0",
+      "tag": "addon-contacts-1.1.0",
+      "minCore": "2.4.1",
       "icon": "📇",
       "name": {
         "de": "Kontakte",
@@ -209,7 +209,7 @@
         "fi": "Perheen osoitekirja: jokainen valitsee itse, mitkä yhteystiedot iCloudista, Googlesta, CardDAVista tai tiedostosta lisätään. Mukana syntymäpäivät, allergiat ja lahjaideat.",
         "hu": "A család címjegyzéke: mindenki maga választja ki, mely névjegyek kerüljenek bele az iCloudból, a Google-ból, a CardDAV-ból vagy egy fájlból. Születésnapokkal, allergiákkal és ajándékötletekkel."
       },
-      "sha256": "c54a87a77c39b353cc2d7a61c2c833676cb20ac694c1a3e460bc7d0d2343c4e2"
+      "sha256": "bcc9e8e19b65a20b45bfc907d0ad4c19e819d688152fb06fbe8728844e65bbe4"
     },
     {
       "id": "health",

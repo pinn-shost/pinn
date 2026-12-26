@@ -1,7 +1,7 @@
-/* pinn. add-on "Contacts" (js/contactssetup.js, add-on "contacts" 1.0.0 – pinn. 2.4.0)
+/* pinn. add-on "Contacts" (js/contactssetup.js, add-on "contacts" 1.1.0 – pinn. 2.4.1)
    Classic script, loaded by pinn. after the start before js/contacts.js (which holds the data and the helpers ctcEsc, ctcT …).
    Settings → Family → Contacts: what everybody feeds from the own accounts (iCloud, Google, CardDAV server) or from a file, for admins
-   also guests and the birthdays of the family. ctcPick*: the window to choose contacts. The list of an account only ever goes to its
+   also guests and people of the former family account. Also the options of the birthday tile. ctcPick*: the window to choose contacts. The list of an account only ever goes to its
    owner; nothing that is not chosen is stored – neither on the server nor on the device. */
 
 const CTC_KINDS = { apple: 'iCloud', google: 'Google', caldav: 'CardDAV' };
@@ -40,8 +40,8 @@ async function ctcSetup(box) {
     ${f.feeds.filter(x => x.available || x.connected || x.on).map(feed).join('')}
     <div class="ct-feed"><span class="ct-feedico">📄</span><div class="ct-grow"><b>${ctcT('contacts.kind.file')}</b><small>${ctcT('contacts.file.text')}</small><div class="ct-feedbtns"><label class="ct-btn">${ctcT('contacts.file.choose')}<input type="file" accept=".vcf,text/vcard,text/x-vcard" class="hidden" data-s="file"></label></div></div></div>
     <p id="ctsErr" class="ct-err hidden"></p>
-    ${me.admin && b ? `<h4>${ctcT('contacts.bd.title')}</h4>${b.active ? `<p class="ct-hint">${ctcT('contacts.bd.on')}</p>`
-      : `<p class="ct-hint">${ctcT('contacts.bd.pending', { n: b.total })}</p>${b.missing.length ? `<p class="ct-hint">${ctcT('contacts.bd.missing')}</p><div class="ct-pickbox">${b.missing.map(x => `<label class="ct-check"><input type="checkbox" checked data-bd="${ctcEsc(x.id)}"><span>${ctcEsc(x.n)}</span><small>${ctcEsc(ctcDateText((x.y || '-') + '-' + String(x.m).padStart(2, '0') + '-' + String(x.d).padStart(2, '0')))}</small></label>`).join('')}</div>` : ''}<button type="button" class="ct-btn is-main" data-s="birthdays">${ctcT('contacts.bd.switch')}</button>`}` : ''}
+    ${me.admin && b && b.missing.length ? `<h4>${ctcT('contacts.bd.title')}</h4><p class="ct-hint">${ctcT('contacts.bd.missing')}</p><div class="ct-pickbox">${b.missing.map(x => `<label class="ct-check"><input type="checkbox" checked data-bd="${ctcEsc(x.id)}"><span>${ctcEsc(x.n)}</span><small>${ctcEsc(ctcDateText((x.y || '-') + '-' + String(x.m).padStart(2, '0') + '-' + String(x.d).padStart(2, '0')))}</small></label>`).join('')}</div><div class="ct-feedbtns"><button type="button" class="ct-btn is-main" data-s="birthdays">${ctcT('contacts.bd.adopt')}</button><button type="button" class="ct-btn" data-s="birthdays-skip">${ctcT('contacts.bd.skip')}</button></div>` : ''}
+    ${ctcTileHtml()}
     ${me.admin ? `<h4>${ctcT('contacts.guests.title')}</h4><label class="ct-check"><input type="checkbox" data-s="guests"${ctcData && ctcData.settings && ctcData.settings.guests ? ' checked' : ''}><span>${ctcT('contacts.guests.text')}</span></label>` : ''}
     <h4>${ctcT('contacts.toPhone')}</h4><p class="ct-hint">${ctcT('contacts.export.text')}</p><button type="button" class="ct-btn" data-s="export">${ctcT('contacts.export.all')}</button>
     ${ctcBookOffer()}`;
@@ -66,9 +66,10 @@ async function ctcSetupClick(e) {
     if (act.indexOf('book') === 0) { await ctcBookClick(act); return; }
     if (act === 'refresh') { const r = await ctcCall('refresh', { kind }); await ctcLoad(true); finShowToast(tk('contacts.feed.done', { added: r.added, changed: r.changed })); loadBirthdays(true); ctcSetupRedraw(); return; }
     if (act === 'export') { await ctcExport([], tk('contacts.title')); return; }
-    if (act === 'birthdays') {
-      const adopt = [...document.querySelectorAll('#paSet_contacts_main [data-bd]')].filter(x => x.checked).map(x => x.dataset.bd);
-      await ctcCall('birthday-switch', { active: true, adopt });
+    if (act === 'tile-unhide') { overviewBdayHidden = new Set(); saveOverviewPrefs(); ctcSetupRedraw(); return; }
+    if (act === 'birthdays' || act === 'birthdays-skip') {
+      const adopt = act === 'birthdays' ? [...document.querySelectorAll('#paSet_contacts_main [data-bd]')].filter(x => x.checked).map(x => x.dataset.bd) : [];
+      await ctcCall('birthday-switch', { adopt });
       await ctcLoad(true);
       loadBirthdays(true);
       ctcSetupRedraw();
@@ -88,13 +89,29 @@ async function ctcSetupClick(e) {
 }
 async function ctcSetupChange(e) {
   const t = e.target;
-  if (t.dataset.s === 'guests') {
+  if (t.dataset.s === 'tile-days') {
+    const n = Number(t.value);
+    overviewBdayDays = OVERVIEW_BDAY_DAY_OPTIONS.includes(n) ? n : 14;
+    saveOverviewPrefs();
+  } else if (t.dataset.s === 'tile-only') {
+    overviewBdayOnlyUpcoming = !!t.checked;
+    saveOverviewPrefs();
+  } else if (t.dataset.s === 'guests') {
     try { await ctcCall('guests', { on: t.checked }); await ctcLoad(true); } catch (err) { t.checked = !t.checked; ctcSetupErr(err); }
   } else if (t.dataset.s === 'file' && t.files[0]) {
     const f = t.files[0];
     t.value = '';
     try { if (f.size > 25 * 1024 * 1024) throw Object.assign(new Error('size'), { code: 'file_size' }); await ctcPickFile(await f.text()); } catch (err) { ctcSetupErr(err); }
   }
+}
+// Options of the birthday tile on the overview (the tile is part of pinn., its values are the personal ones of the profile)
+function ctcTileHtml() {
+  const hidden = overviewBdayHidden ? overviewBdayHidden.size : 0;
+  return `<h4>${ctcT('contacts.tile.title')}</h4>
+    <select class="w-full max-w-xs rounded-lg border border-ink/15 px-3 py-2 text-sm mb-3" data-s="tile-days" aria-label="${ctcT('contacts.tile.title')}">${OVERVIEW_BDAY_DAY_OPTIONS.map(n => `<option value="${n}"${n === overviewBdayDays ? ' selected' : ''}>${ctcT('contacts.tile.next' + n)}</option>`).join('')}</select>
+    <label class="ct-check"><input type="checkbox" data-s="tile-only"${overviewBdayOnlyUpcoming ? ' checked' : ''}><span>${ctcT('contacts.tile.onlyUpcoming')}</span></label>
+    <div class="ct-feedbtns"><button type="button" class="ct-btn" data-s="tile-unhide"${hidden ? '' : ' disabled'}>${hidden ? ctcEsc(tk('contacts.tile.showHidden', { n: hidden })) : ctcT('contacts.tile.noneHidden')}</button></div>
+    <p class="ct-hint">${ctcT('contacts.tile.hideTip')}</p>`;
 }
 /* ---------- Google: access to the contacts (how = 'write': also to change them) ---------- */
 async function ctcGoogleAllow(how) {
@@ -118,8 +135,8 @@ async function ctcPickOpen(kind) {
   const d = await ctcCall('browse', { kind });
   const chosen = new Set(d.chosen), auto = (i) => d.all || i.groups.some(g => chosen.has(g));
   ctcPick = { kind, items: d.items, groups: d.groups, all: d.all, chosen, picks: new Set(d.items.filter(i => i.on && !auto(i)).map(i => i.id)), off: new Set(d.items.filter(i => i.off && auto(i)).map(i => i.id)), q: '' };
-  // first time while the birthdays of the family still come from the former account: people with a birthday are ticked already
-  if (d.first && ctcBdays && !ctcBdays.active) d.items.forEach(i => { if (i.birthday) ctcPick.picks.add(i.id); });
+  // first time while people of the former family account are still missing: people with a birthday are ticked already
+  if (d.first && ctcBdays && ctcBdays.missing.length) d.items.forEach(i => { if (i.birthday) ctcPick.picks.add(i.id); });
   ctcPickShow();
 }
 async function ctcPickFile(text) {

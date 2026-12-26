@@ -800,15 +800,6 @@ function exportCards(e, ids, names) {
 // ---------------------------------------------------------------------------------------------
 // Birthdays of the family (pinn-birthdays.js asks every add-on)
 // ---------------------------------------------------------------------------------------------
-// In charge as soon as an admin has switched over – or right away where no family account delivered birthdays before
-function birthdaysActive(familyId) {
-    const b = settings(familyId).birthdays || {};
-    if (b.active === true) return true;
-    if (b.active === false) return false;
-    let src = { apple: true };
-    try { src = require(`${__hooks}/pinn-birthdays.js`).sourcesOf(familyId); } catch (e) { return false; }
-    return !src.apple && !src.google;
-}
 function birthdayList(familyId) {
     const dial = dialOf(familyId), out = [], by = {};
     let newest = "";
@@ -822,37 +813,34 @@ function birthdayList(familyId) {
         if (!d || !m.display) return;
         const also = [];
         (by[r.id] || []).forEach(x => { const n = sources().displayOf(Object.assign({ emails: [], phones: [] }, x)); if (n && n !== m.display && also.indexOf(n) < 0) also.push(n); });
-        out.push({ n: m.display.slice(0, 80), m: Number(d[2]), d: Number(d[3]), y: d[1] === "-" ? null : Number(d[1]), c: r.id, also: also });
+        out.push({ n: m.display.slice(0, 80), m: Number(d[2]), d: Number(d[3]), y: d[1] === "-" ? null : Number(d[1]), c: r.id, member: r.getString("member"), also: also });
     });
     return { updated: newest ? newest.replace(" ", "T") : "", list: out };
 }
 function birthdays(familyId) {
-    if (!findCol(CONTACTS) || !birthdaysActive(familyId)) return null;
+    if (!findCol(CONTACTS)) return null;
     return birthdayList(familyId);
 }
-// What the former family account delivers and which of it is not in the book yet
+// People the former family account delivered who are not in the book yet (until an admin has taken them over or waved them off)
 function birthdayState(e) {
     const p = admin(e);
-    const active = birthdaysActive(p.familyId);
     let old = null;
-    if (!active) try { old = require(`${__hooks}/pinn-birthdays.js`).familyPart(p.familyId); } catch (err) { old = null; }
+    if (!(settings(p.familyId).birthdays || {}).done) try { old = require(`${__hooks}/pinn-birthdays.js`).familyPart(p.familyId); } catch (err) { old = null; }
     const have = {};
     const nk = (n, x) => plain(n).split(" ").sort().join(" ") + "|" + x.m + "|" + x.d;
     if (old) birthdayList(p.familyId).list.forEach(x => [x.n].concat(x.also).forEach(n => { have[nk(n, x)] = true; }));
-    const all = old ? old.list : [];
-    return { active: active, total: all.length, missing: all.filter(x => !have[nk(x.n, x)]).map(x => ({ id: nk(x.n, x), n: x.n, m: x.m, d: x.d, y: x.y || null })) };
+    return { missing: (old ? old.list : []).filter(x => !have[nk(x.n, x)]).map(x => ({ id: nk(x.n, x), n: x.n, m: x.m, d: x.d, y: x.y || null })) };
 }
-// body: { active, adopt: [id] } – adopt = birthdays of the former list that are entered as contacts, so nobody disappears
+// body: { adopt: [id] } – these people are entered as contacts; the offer does not come again
 function birthdaySwitch(e, body) {
     const p = admin(e);
-    if (body.active === false) { saveSettings(p.familyId, { birthdays: { active: false } }); return birthdayState(e); }
     const st = birthdayState(e), pick = Array.isArray(body.adopt) ? body.adopt.map(String) : [];
     const two = (n) => (n < 10 ? "0" : "") + n;
     st.missing.filter(x => pick.indexOf(x.id) >= 0).forEach(x => {
         const w = x.n.split(" ");
         save(e, { data: { name: w.length > 1 ? { first: w.slice(0, -1).join(" "), last: w[w.length - 1] } : { first: x.n }, birthday: (x.y || "-") + "-" + two(x.m) + "-" + two(x.d) } });
     });
-    saveSettings(p.familyId, { birthdays: { active: true } });
+    saveSettings(p.familyId, { birthdays: { done: true } });
     return birthdayState(e);
 }
 function setGuests(e, body) { const p = admin(e); saveSettings(p.familyId, { guests: body.on === true }); return { settings: { guests: body.on === true } }; }

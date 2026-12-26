@@ -276,8 +276,8 @@ cronAdd("pinnGarden", "*/10 * * * *", () => {
 - `server.module` in the manifest: pinn. may call these exported functions of your module – `afterAreaSave(area, familyId, saved, userId)`
   (a data area of yours was saved) and `bellAfterSave(oldData, newData, ctx)` (entries for the bell). Times of reminders always in the time
   zone of the user: `require(`${__hooks}/pinn-time.js`).clockOfUser(profileId, familyId).wall()`.
-  Since 2.4.0 (interface 16) also `birthdays(familyId)` → `null` (not in charge) or `{ updated, list: [{ n, m, d, y, c, also: [names] }] }`: your list replaces the
-  birthdays from the family accounts (`c` = your id of the person, `also` = other names of the same person, so nobody appears twice).
+  Since 2.4.0 (interface 16) also `birthdays(familyId)` → `null` (not in charge) or `{ updated, list: [{ n, m, d, y, c, member }] }`: your list replaces the
+  birthdays from contacts on the overview (`c` = your id of the person, `member` = family member it belongs to, so nobody appears twice; pinn. adds the members itself).
 - After new or changed hooks pinn. restarts PocketBase by itself when the add-on is installed or updated.
 - **Interface of the core for hooks** (since 1.192.0, `pb_hooks/pinn-addonapi.js`) – use it instead of the inner modules of pinn.:
 
@@ -394,7 +394,7 @@ Seit 2.4.0 (Schnittstelle 16, Beispiel `contacts`): `"guests": "ask"` im Manifes
 (`guests.released(view)` → `true`, auf dem eigenen Server ebenfalls prüfen); `event.links(event)` → `[{ label, href | run() }]` = eigene Knöpfe im
 Termin-Fenster; `data-contact="person"` oder `"place"` an einem Eingabefeld = das Add-on `contacts` schlägt dort beim Tippen Kontakte vor
 (`data-contact-tel`, `data-contact-address` = IDs der Felder für Nummer und Adresse, `data-contact-urgent` = Notfallnummer zuerst); im
-Server-Modul `birthdays(familyId)` = eigene Geburtstagsliste statt der aus den Familienkonten (`null` = nicht zuständig).
+Server-Modul `birthdays(familyId)` = Geburtstage aus Kontakten für die Kachel; die der Familienmitglieder ergänzt pinn. selbst (`null` = nicht zuständig).
 Seit 1.189.0 (Schnittstelle 9): `calendar.yearMarks(year)` = Tage der Jahresansicht einfärben (`fill` = runder Hintergrund in den Farben, `dots` = höchstens drei
 Punkte unter der Zahl); `pinnAddon.openSettings` von der eigenen Seite aus: „Zurück“ in den Einstellungen führt wieder auf diese Seite.
 Seit 1.184.0 (Schnittstelle 7): Die Einstellungen sind ein Menü – eigene Einstellungs-Karten (`settings`) sagen mit `group` (einer von

@@ -778,7 +778,6 @@ document.getElementById('removeGoogleBtn').addEventListener('click', async () =>
     await postJson('/api/pinn/google/delete', {});
     await refreshAppleServerStatus();
     showGoogleMsg(tk('calLink.googleRemoved'), true);
-    loadBirthdays(true); // Birthdays from Google disappear
     if (calendarsUsable()) {
       await loadAppleCalendarList();
     } else {
@@ -876,7 +875,6 @@ document.getElementById('saveAppleCredsBtn').addEventListener('click', async () 
     armModalSnapshot('appleCalendarModal');
     // If a calendar selection was already saved (e.g. new password), sync again right away
     if (appleCalendar.selectedCalendars.length) triggerFullCalendarResync();
-    loadBirthdays(true); // Also take birthdays from the iCloud contacts
   } catch (e) {
     showAppleCredsStatus(e.message, false);
   } finally {
@@ -898,7 +896,6 @@ document.getElementById('removeAppleCredsBtn').addEventListener('click', async (
     document.getElementById('appleCalList').innerHTML = '';
     await refreshAppleServerStatus();
     showAppleCredsStatus(tk('calLink.appleRemoved'), true);
-    loadBirthdays(true); // Birthdays from iCloud disappear
     if (googleServerStatus && googleServerStatus.configured) {
       // Google stays connected: reload the list and the events, Google events stay
       await loadAppleCalendarList();
@@ -1575,7 +1572,6 @@ async function pinnCalConnectApple() {
     pinnCalSetExtern('apple', Array.isArray(res.external) ? res.external : []);
     pinnCalSrcMsg = tk('calForm.signedIn');
     renderPinnCalAccounts();
-    loadBirthdays(true); // the own iCloud contacts now also count for birthdays
   } catch (err) {
     pinnCalSrcMsg = pinnCalErrorText(err);
   } finally {
