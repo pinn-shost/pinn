@@ -70,8 +70,6 @@ function showLoginScreen() {
     const toggleCreateBtn = document.getElementById('loginToggleCreateBtn');
     const mainAdminBtn = document.getElementById('loginMainAdminBtn');
     const createSection = document.getElementById('loginCreateAccountSection');
-    const headerLogo = document.querySelector('header img');
-    if (headerLogo) document.getElementById('loginLogo').src = headerLogo.src;
     screen.classList.remove('hidden');
 
     let mode = 'family';        // 'family' | 'profile' | 'main'

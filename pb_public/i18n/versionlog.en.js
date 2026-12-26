@@ -3,6 +3,10 @@
    language other than German. One entry per version of PINN_CHANGELOG: t = title, p = points in the same order
    (null = no translation, the German text is shown). Older versions are not translated. */
 window.PINN_CHANGELOG_EN = {
+  "2.5": {"t": "New logo", "p": [
+    "pinn. has a new logo: a calendar with the word “pinn.” – as the app icon, in the browser tab, in notifications, on the sign-in page and at the top next to the family name (light and dark).",
+    "The icon on the home screen does not change by itself: remove pinn. there once and add it again."
+  ]},
   "2.4": {"t": "Contacts: the address book of the family", "p": [
     "New add-on “Contacts” (Settings → Add-ons): everyone chooses which contacts from iCloud, Google, CardDAV or a file go in. With several numbers and addresses per person, a check for duplicates, allergies and gift ideas. On a tablet a QR code shows the number to call.",
     "Contacts: emergency numbers stand below the SOS button. In emergency cards, for pets and in appointments pinn. suggests matching contacts while you type, and appointments get a “Directions” button.",

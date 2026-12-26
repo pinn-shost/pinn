@@ -16,6 +16,9 @@
 /* ---------- Logo (header, sign-in) ---------- */
 .pinn-logo-wrap { position: relative; display: inline-block; line-height: 0; flex-shrink: 0; -webkit-tap-highlight-color: transparent; }
 .pinn-logo-wrap > img { display: block; }
+/* One logo for light and one for dark mode (since 2.5.0) */
+.pinn-logo-wrap > img.pinn-logo-dark, html.dark .pinn-logo-wrap > img.pinn-logo-light { display: none; }
+html.dark .pinn-logo-wrap > img.pinn-logo-dark { display: block; }
 html.pinn-winter .pinn-logo-wrap { cursor: pointer; }
 html.pinn-winter .pinn-logo-wrap::before {
   content: ""; position: absolute; pointer-events: none; z-index: 1;

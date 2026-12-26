@@ -24,6 +24,13 @@
    ========================================================== */
 const PINN_CHANGELOG = [
   {
+    v: '2.5', date: '26.12.2026', title: 'Neues Logo',
+    points: [
+      ['new', 'pinn. hat ein neues Logo: ein Kalender mit dem Schriftzug „pinn.“ – als App-Symbol, im Browser-Tab, bei den Mitteilungen, auf der Anmeldeseite und oben neben dem Familiennamen (hell und dunkel).'],
+      ['info', 'Das Symbol auf dem Startbildschirm ändert sich nicht von selbst: pinn. dort einmal entfernen und neu hinzufügen.'],
+    ],
+  },
+  {
     v: '2.4', date: '26.12.2026', title: 'Kontakte: das Adressbuch der Familie',
     points: [
       ['new', 'Neues Add-on „Kontakte“ (Einstellungen → Add-ons): Jeder wählt selbst, welche Kontakte aus iCloud, Google, CardDAV oder einer Datei dazukommen. Mit mehreren Nummern und Adressen je Person, Suche nach Doppelten, Allergien und Geschenkideen. Am Tablet zeigt ein QR-Code die Nummer zum Anrufen.'],
