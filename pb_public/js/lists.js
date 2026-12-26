@@ -38,6 +38,7 @@ let gsRenderTimer = null;
    List:    { id, type, name, icon, date, memberId (wish list: whose), forName (gifts: for whom),
               privateTo (profile ID, only visible there), hiddenFrom (gifts: member IDs who never see the list),
               createdAt, createdBy, items: [...] }
+   Both may carry contactId (since 2.4.0): the person as a contact of the add-on "contacts" (lsForName).
    Item:    { id, text, done, section, memberId (gifts: recipient), forName, note, price, link, status (gifts),
               giverId (gifts: member who gives it), reservedBy / reservedName (wishes), coBy (wishes: [{ id, name }]
               who join in on a shared gift), shopListId (put on a shopping list), createdAt }
@@ -340,7 +341,13 @@ function lsSafeLink(v) {
 }
 function lsRecipient(it) {
   if (it.memberId && memberById(it.memberId)) return memberLabel(memberById(it.memberId));
-  return (it.forName || '').trim();
+  return lsForName(it);
+}
+// Name of the person outside the family: from the address book when the entry is linked to a contact (contactId, add-on "contacts",
+// since 2.4.0), otherwise the text that was typed in. Without the add-on the link stays stored and the text is shown.
+function lsForName(x) {
+  const name = x && x.contactId && typeof paHas === 'function' && paHas('contacts.name') ? paCall('contacts.name', x.contactId) : '';
+  return String(name || (x && x.forName) || '').trim();
 }
 function lsListsOfType(type) {
   const rank = l => {
@@ -571,7 +578,7 @@ function lsRenderOverview() {
     let sub = [];
     if (l.date) sub.push('🗓️ ' + lsDateText(l.date));
     if (t.wish && l.memberId && memberById(l.memberId)) sub.push(memberSelfTk(memberById(l.memberId), 'lists.ofPerson'));
-    if (t.gift && l.forName) sub.push(tk('lists.forPerson', { name: l.forName }));
+    if (t.gift && lsForName(l)) sub.push(tk('lists.forPerson', { name: lsForName(l) }));
     if (l.privateTo) sub.push(tk('lists.onlyYouSmall'));
     else if (t.gift && lsHiddenNames(l)) sub.push(tk('lists.hidden.small', { names: lsHiddenNames(l) }));
     let extra = '';
@@ -654,7 +661,7 @@ function lsPlannerGroups() {
   familyLists.filter(l => l.type === 'gift' && lsVisible(l)).map(lsView).forEach(l => {
     l.items.forEach(it => {
       if ((it.status || 'idea') === 'given' || !it.text) return;
-      const name = lsRecipient(it) || String(l.forName || '').trim();
+      const name = lsRecipient(it) || lsForName(l);
       if (!name || normalizeForGrouping(name) === meKey) return;
       const st = LS_GIFT_STATUS.find(x => x.id === (it.status || 'idea')) || LS_GIFT_STATUS[0];
       const gm = it.giverId ? memberById(it.giverId) : null;
@@ -974,7 +981,7 @@ function lsAddFromBar() {
     const it = { id: lsId('fi'), text, done: false, createdAt: now + n };
     if (t.sections && listsAddSectionValue) it.section = listsAddSectionValue;
     if (t.members && listsFilter && listsFilter !== '_shared') it.memberId = listsFilter;
-    if (t.gift) { it.status = 'idea'; if (l.forName) it.forName = l.forName; }
+    if (t.gift) { it.status = 'idea'; if (l.forName) it.forName = l.forName; if (l.contactId) it.contactId = l.contactId; }
     return it;
   });
   lsUpdateList(l.id, x => ({ ...x, items: [...x.items, ...add] }));
@@ -1144,7 +1151,7 @@ function lsBirthdayTemplates() {
   if (typeof upcomingBirthdays !== 'function') return [];
   try {
     return upcomingBirthdays(60).slice(0, 4).map(b => ({
-      id: 'bday:' + b.n, icon: '🎂', name: tk('lists.birthdayOf', { name: b.n }), forName: b.n, dateValue: lsYmd(b.next),
+      id: 'bday:' + b.n, icon: '🎂', name: tk('lists.birthdayOf', { name: b.n }), forName: b.n, contactId: b.c || '', dateValue: lsYmd(b.next),
       hint: birthdayWhenText(b.diff) + (b.age ? ' · ' + tk('lists.turnsAge', { n: b.age }) : ''), sections: [],
     }));
   } catch (e) { return []; }
@@ -1346,6 +1353,7 @@ function lsBuildItems(tpl, persons, days) {
       if (sec) it.section = lsTplText(sec);
       if (memberId) it.memberId = memberId;
       if (tpl.forName) it.forName = tpl.forName;
+      if (tpl.contactId) it.contactId = tpl.contactId;
       if (lsListCtx && lsListCtx.type === 'gift') it.status = 'idea';
       return it;
     };
@@ -1392,6 +1400,7 @@ function lsSaveListFromModal() {
   const persons = t.members ? ctx.persons.filter(id => memberById(id)) : [];
   const l = { id: lsId('fl'), type: ctx.type, ...data, createdAt: Date.now(), createdBy: lsMyUserId(), items: lsBuildItems(tpl, persons, days) };
   if (tpl.forName) l.forName = tpl.forName;
+  if (tpl.contactId) l.contactId = tpl.contactId;
   if (priv) l.privateTo = lsMyUserId();
   if (t.gift && !priv && ctx.hidden.length) l.hiddenFrom = ctx.hidden.slice();
   if (trip && !trip.dateOnly) l.trip = trip;
@@ -1501,7 +1510,8 @@ function lsOpenItemModal(listId, itemId) {
   if (t.gift) {
     const forEl = document.getElementById('lsItemFor');
     const nameIn = document.getElementById('lsItemForName');
-    nameIn.value = it.memberId ? '' : (it.forName || '');
+    nameIn.value = it.memberId ? '' : lsForName(it);
+    lsItemCtx.forNameWas = nameIn.value;
     const drawFor = () => {
       forEl.innerHTML = members.map(m => `<button type="button" class="ls-pick${lsItemCtx.forMember === m.id ? ' active' : ''}" data-for="${escapeHtml(m.id)}">${m.avatar ? escapeHtml(m.avatar) + ' ' : ''}${escapeHtml(memberLabel(m))}</button>`).join('');
       forEl.querySelectorAll('[data-for]').forEach(b => b.addEventListener('click', () => {
@@ -1570,7 +1580,9 @@ function lsSaveItemFromModal() {
     if (t.members) set('memberId', ctx.memberId);
     if (t.gift) {
       set('memberId', ctx.forMember);
-      set('forName', ctx.forMember ? '' : document.getElementById('lsItemForName').value.trim());
+      const forName = ctx.forMember ? '' : document.getElementById('lsItemForName').value.trim();
+      set('forName', forName);
+      if (forName !== ctx.forNameWas) delete c.contactId; // another person: no longer the linked contact
       c.status = ctx.status || 'idea';
       set('giverId', ctx.giver);
     }
@@ -2043,7 +2055,7 @@ function gsCollect(q) {
     });
   });
 
-  // Birthdays (iCloud and Google contacts)
+  // Birthdays (address book of the family, iCloud and Google contacts)
   safe(() => {
     const now = new Date(new Date().toDateString());
     (birthdayData && birthdayData.list || []).forEach(b => {

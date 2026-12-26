@@ -112,6 +112,7 @@ Trykk på et bilde for å åpne det i full størrelse.
 - 💶 **Økonomi** – utgifter, budsjett, kasser med oppgjør, kontrakter med oppsigelsesfrister, lommepenger. Kontoutskrifter kan importeres som CSV: inntekter og utgifter gjenkjennes og kategoriseres automatisk; lignende eksisterende posteringer (samme beløp innen 7 dager) vises slik at du kan importere eller ignorere dem, og du kan velge en periode fra filen.
 - 👨‍👩‍👧 **Familie** – nødkort, posisjon, SOS, «På vei hjem», kjæledyr, skole og barnehage
 - 🏠 **Hjem og kjøretøy** – måleravlesninger, kostnader, feil og mangler, biler med drivstoff og EU-kontroll, smarthjem
+- 📇 **Kontakter** 🔌 – én adressebok for hele familien: Alle velger selv hvilke kontakter fra iCloud, Google, CardDAV eller en fil som skal med. Med sjekk av duplikater, allergier, gaveideer og nødnumre under SOS-knappen. Voksne kan også synkronisere med sin egen konto
 - 🎙️ **Stemmestyring** 🔌 – «Hei Siri, pinn»: sett noe på handlelisten, les den opp, opprett oppgaver, hør dagens program (Siri svarer foreløpig på engelsk)
 - 💬 **Chat** 🔌 – familie- og privatchat med ende-til-ende-kryptering, push-varsler og lesebekreftelser
 - 🔔 **Varsler** – personlige push-varsler på iPhone, iPad og Android samt en klokke som samler alle endringer i familien

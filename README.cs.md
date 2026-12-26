@@ -113,6 +113,7 @@ Klepnutím na obrázek ho otevřeš v plné velikosti.
 - 💶 **Finance** – výdaje, rozpočet, pokladny s vyrovnáním, smlouvy s výpovědními lhůtami, kapesné. Bankovní výpisy lze importovat jako CSV: příjmy a výdaje se rozpoznají a zařadí do kategorií samy; podobné už zapsané položky (stejná částka do 7 dnů) se zobrazí k importu nebo přeskočení a lze zvolit období ze souboru.
 - 👨‍👩‍👧 **Rodina** – nouzové karty, poloha, SOS, „Jdu domů“, mazlíčci, škola a školka
 - 🏠 **Domov a vozidla** – odečty měřičů, náklady, vady, auta s palivem a STK, chytrá domácnost
+- 📇 **Kontakty** 🔌 – jeden adresář pro celou rodinu: každý si sám vybere, které kontakty z iCloudu, Googlu, CardDAV nebo ze souboru přidá. S hledáním duplicit, alergiemi, nápady na dárky a nouzovými čísly pod tlačítkem SOS. Dospělí mohou synchronizovat i se svým vlastním účtem
 - 🎙️ **Hlasové ovládání** 🔌 – „Hey Siri, pinn“: přidat na nákupní seznam, přečíst ho, vytvořit úkoly, vyslechnout si dnešek (zatím Siri odpovídá anglicky)
 - 💬 **Chat** 🔌 – rodinný a soukromý chat s koncovým šifrováním, push oznámeními a potvrzením o přečtení
 - 🔔 **Oznámení** – osobní push zprávy na iPhonu, iPadu a Androidu a zvonek, který sbírá všechny změny v rodině

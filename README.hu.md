@@ -113,6 +113,7 @@ Koppints a képre a teljes méretű megnyitáshoz.
 - 💶 **Pénzügyek** – kiadások, költségvetés, alapok elszámolással, szerződések felmondási idővel, zsebpénz. A bankszámlakivonatok CSV-ként importálhatók: a bevételeket és kiadásokat a rendszer felismeri és kategorizálja; a már rögzített hasonló tételeket (azonos összeg 7 napon belül) megmutatja, hogy importálhasd vagy kihagyhasd, és a fájl egy időszaka is kiválasztható.
 - 👨‍👩‍👧 **Család** – segélykártyák, helyzet, SOS, „Úton vagyok hazafelé”, háziállatok, iskola és óvoda
 - 🏠 **Otthon és járművek** – mérőóra-állások, költségek, hibák, autók üzemanyaggal és műszaki vizsgával, okosotthon
+- 📇 **Névjegyek** 🔌 – egy címjegyzék az egész családnak: mindenki maga választja ki, mely névjegyek kerüljenek bele az iCloudból, a Google-ból, a CardDAV-ból vagy egy fájlból. Ismétlődések keresésével, allergiákkal, ajándékötletekkel és segélyhívó számokkal az SOS gomb alatt. A felnőttek igény szerint a saját fiókjukkal is szinkronizálhatnak
 - 🎙️ **Hangvezérlés** 🔌 – „Hey Siri, pinn”: tegyél valamit a bevásárlólistára, olvasd fel a listát, hozz létre feladatokat, hallgasd meg a napi programot (a Siri egyelőre angolul válaszol)
 - 💬 **Csevegés** 🔌 – családi és privát csevegés végpontok közötti titkosítással, push-értesítésekkel és olvasási visszaigazolásokkal
 - 🔔 **Értesítések** – személyes push-értesítések iPhone-on, iPaden és Androidon, valamint egy csengő, amely összegyűjti a család összes változását

@@ -109,6 +109,14 @@
        view.calendarMode() -> 'day'|'week'|'month'|'year'   a calendar page of an add-on opens in this view (on every device)
        calAddonEventSave(uid, payload), calAddonEventDelete(uid), calWritableCalendars()   (js/offline.js) appointments of an
                         add-on in a calendar of the family, found again by an own UID "pinn-<add-on>-<id>"; offline through the queue
+     since 2.4.0 (interface version 16):
+       manifest client.view.guests: "ask"   guests see the page only after a release: provides "guests.released"(view) -> bool
+       provides "contacts.name"(contactId) -> text   name of a contact linked to a gift list or a gift (js/lists.js)
+       provides "contacts.googleReturn"({ ok, text })   back from a Google sign-in started with { contacts: true | "write" }
+       "event.links"(event) -> [{ label, href | run() }]   own links in the popup of an appointment (asked with callAll, js/eventdetails.js)
+       data-contact="person" | "place" on an input field: the add-on "contacts" suggests contacts there; data-contact-tel and
+                        data-contact-address = id of the fields that get the number and the address, data-contact-urgent = emergency number
+       server module: birthdays(familyId)   birthday list of the family from an add-on (pb_hooks/pinn-birthdays.js)
      since 2.0.2 (stage G, interface version 13): the add-ons have English IDs (pinnwand → board, ortung → location …; table
                         "addon" in js/vocab.js). An add-on that still registers with its former ID, its former page ID, tile and
                         shortcut IDs or provider names ("family.pane.ortung", "resume.fahrzeuge") is understood: paIdNew / paProvider
@@ -181,7 +189,7 @@ function paDeclare(entry) {
   paSafe(() => { if (!v.kids && !CHILD_BLOCKED_VIEWS.includes(v.id)) CHILD_BLOCKED_VIEWS.push(v.id); });
   paSafe(() => {
     if (!v.guests) { if (!GUEST_BLOCKED_VIEWS.includes(v.id)) GUEST_BLOCKED_VIEWS.push(v.id); }
-    else if (!GUEST_SELECTABLE_VIEWS.includes(v.id)) GUEST_SELECTABLE_VIEWS.push(v.id);
+    else if (v.guests !== 'ask' && !GUEST_SELECTABLE_VIEWS.includes(v.id)) GUEST_SELECTABLE_VIEWS.push(v.id);
   });
   paSafe(() => { if (!MLS_VIEWS.some(x => x[0] === v.id)) MLS_VIEWS.push([v.id, label]); });
   paMountPage(v, entry.id);
@@ -498,6 +506,22 @@ function paCall(name, ...args) {
 function paCanShare() { return paHas('share.open') && paCall('share.can') !== false; }
 function paShare(ref, onDone) { return paCall('share.open', ref, onDone); }
 
+/* ---------- since 2.4.0 (interface version 16) ---------- */
+// Manifest view.guests "ask": guests see the page only while the add-on says so ("guests.released"(view) -> bool) – never before it has
+// answered, so a new page is not visible to guests by accident. The server of the add-on has to check it as well.
+function paGuestReleased(view) {
+  const info = paViews[view];
+  if (!info || !info.v || info.v.guests !== 'ask') return true;
+  const d = paDefs[info.addon], fn = d && d.provides && d.provides['guests.released'];
+  return typeof fn === 'function' && paSafe(() => fn(view) === true, false);
+}
+// Wait until an add-on provides the service (its files load after the start of the app)
+async function paWaitFor(name, ms) {
+  const end = Date.now() + (ms || 5000);
+  while (!paHas(name) && Date.now() < end) await new Promise(r => setTimeout(r, 200));
+  return paHas(name);
+}
+
 /* ---------- extra pages of the outlook (js/outlook.js) ---------- */
 function paOutlookKinds() {
   const out = [];
@@ -542,7 +566,7 @@ function paBellLink(a, q) {
 }
 
 window.pinnAddon = {
-  version: 14,
+  version: 16,
   register: paRegister,
   isOn: (id) => !!paEntry(id),
   lang: paLang,

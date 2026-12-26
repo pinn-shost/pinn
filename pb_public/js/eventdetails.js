@@ -3,7 +3,7 @@
    it is loaded right after the inline script of index.html and before the other files in js/
    (the load order is listed at the bottom of index.html and in pinn-setup.sh).
    Contents: the popover that opens on a long press on an appointment (attachLongPress, showEventDetail, closeEventDetail),
-   the links in it (calendar app, trip → packing list, holiday weather) and the delete button (series warning, queued delete).
+   the links in it (calendar app, trip → packing list, holiday weather, links of add-ons) and the delete button (series warning, queued delete).
    Loading the calendar file is in js/calendarfile.js. */
 
 /* ==========================================================
@@ -170,8 +170,12 @@ function renderEventDetailLinks(ev) {
     if (have) links.push(['list', tk('event.link.packList'), have.id]);
     else links.push(['new', tk('event.link.newPackList'), '']);
   }
-  box.innerHTML = links.map(([k, label, id]) => `<button type="button" class="ev-link-btn" data-evlink="${k}" data-id="${escapeHtml(id)}">${escapeHtml(label)}</button>`).join('');
-  box.classList.toggle('hidden', !links.length);
+  // add-ons (since 2.4.0): "event.links"(event) -> [{ label, href | run }], e.g. the route to a contact
+  const own = typeof paCallAll === 'function' ? paCallAll('event.links', ev).flat().filter(x => x && x.label && (x.href || typeof x.run === 'function')) : [];
+  box.innerHTML = links.map(([k, label, id]) => `<button type="button" class="ev-link-btn" data-evlink="${k}" data-id="${escapeHtml(id)}">${escapeHtml(label)}</button>`).join('')
+    + own.map((x, i) => (x.href ? `<a class="ev-link-btn" href="${famAttr(x.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(x.label)}</a>` : `<button type="button" class="ev-link-btn" data-evown="${i}">${escapeHtml(x.label)}</button>`)).join('');
+  box.classList.toggle('hidden', !links.length && !own.length);
+  box.querySelectorAll('[data-evown]').forEach(b => b.addEventListener('click', () => { closeEventDetail(); own[Number(b.dataset.evown)].run(); }));
   box.querySelectorAll('[data-evlink]').forEach(b => b.addEventListener('click', () => {
     const k = b.dataset.evlink, id = b.dataset.id;
     closeEventDetail();

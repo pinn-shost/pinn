@@ -24,6 +24,16 @@
    ========================================================== */
 const PINN_CHANGELOG = [
   {
+    v: '2.4', date: '26.12.2026', title: 'Kontakte: das Adressbuch der Familie',
+    points: [
+      ['new', 'Neues Add-on „Kontakte“ (Einstellungen → Add-ons): Jeder wählt selbst, welche Kontakte aus iCloud, Google, CardDAV oder einer Datei dazukommen. Mit mehreren Nummern und Adressen je Person, Suche nach Doppelten, Allergien und Geschenkideen. Am Tablet zeigt ein QR-Code die Nummer zum Anrufen.'],
+      ['new', 'Kontakte: Notfallnummern stehen unter dem SOS-Knopf. Beim Notfallpass, bei Haustieren und im Termin schlägt pinn. beim Tippen passende Kontakte vor, Termine bekommen einen Knopf „Route“.'],
+      ['new', 'Kontakte: Auf Wunsch schreiben Erwachsene Kontakte der Familie auch in ihr eigenes Konto. Ein Admin kann statt des pinn.-Adressbuchs auch sein eigenes Konto als Familienadressbuch nehmen.'],
+      ['info', 'Die Geburtstage der Familie können jetzt aus dem Adressbuch kommen. Bis ein Admin sie dort umstellt, bleibt alles wie bisher.'],
+      ['fix', 'Google-Konto der Familie: Beim Verbinden kam eine Fehlermeldung, obwohl es geklappt hatte. Und „Daten zurückholen“ bei Add-ons ließ einzelne Einträge aus.'],
+    ],
+  },
+  {
     v: '2.3', date: '25.12.2026', title: 'Kalender „Nur ansehen“',
     points: [
       ['new', 'Kalender lassen sich auf „Nur ansehen“ stellen: Einstellungen → Kalender → Bearbeiten. Alle sehen ihn weiter, aber niemand kann darin von Hand Termine anlegen, ändern oder löschen. Umstellen kann das nur, wer den Kalender angelegt hat. Danke an Blacky25 für den Vorschlag.'],

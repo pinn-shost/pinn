@@ -34,15 +34,18 @@ function normalizeBirthdayData(raw) {
     loaded: true,
     configured: !!body.configured,
     revision: String(body.revision || ''),
-    list: list.map(b => ({ n: b.n, m: Number(b.m), d: Number(b.d), y: b.y ? Number(b.y) : null, q: b.q === 'g' ? 'g' : 'a' })),
+    // q: a = iCloud, g = Google, c = address book of the family (add-on "contacts", since 2.4.0; c = id of the contact)
+    list: list.map(b => ({ n: b.n, m: Number(b.m), d: Number(b.d), y: b.y ? Number(b.y) : null, q: b.q === 'g' || b.q === 'c' ? b.q : 'a', ...(b.c ? { c: String(b.c) } : {}) })),
     error: String(body.error || ''),
     sources: {
       apple: !!(body.sources ? body.sources.apple : body.configured),
       google: !!(body.sources && body.sources.google),
+      book: !!(body.sources && body.sources.book),
     },
     count: {
-      apple: list.filter(b => b.q !== 'g').length,
+      apple: list.filter(b => b.q !== 'g' && b.q !== 'c').length,
       google: list.filter(b => b.q === 'g').length,
+      book: list.filter(b => b.q === 'c').length,
     },
   });
 }

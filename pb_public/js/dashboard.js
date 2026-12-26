@@ -116,6 +116,8 @@ function isViewAllowed(view) {
   // Chat on the dashboard: allowed since 1.143.0 once a profile is opened with its PIN (guests stay locked out via GUEST_BLOCKED_VIEWS, kids' page only has no menu)
   if (CHILD_BLOCKED_VIEWS.includes(view) && childLockActive()) return false;
   if (!isCurrentUserGuest()) return true;
+  // page of an add-on that guests only see after a release in its settings (manifest view.guests: "ask", since 2.4.0)
+  if (typeof paGuestReleased === 'function' && !paGuestReleased(view)) return false;
   return !GUEST_BLOCKED_VIEWS.includes(view) && !guestHiddenViews.includes(view);
 }
 // Child lock: intercept deleting (buttons and delete confirmations)

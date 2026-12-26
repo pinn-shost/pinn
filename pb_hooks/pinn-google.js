@@ -47,6 +47,7 @@ const ADDRESS_ENV = "PINN_ADRESSE";
 const CALLBACK_PATH = "/api/pinn/google/callback";
 const SCOPE = "https://www.googleapis.com/auth/calendar";
 const CONTACTS_SCOPE = "https://www.googleapis.com/auth/contacts.readonly";
+const CONTACTS_WRITE_SCOPE = "https://www.googleapis.com/auth/contacts"; // reading and changing, only personal accounts (startPersonalAuth)
 // Checks whether a scope appears exactly like this in the list delivered by Google (separated by spaces).
 function scopeGranted(scopeText, wanted) {
     const list = String(scopeText || wanted).split(/\s+/);
@@ -583,20 +584,24 @@ function startAuth(familyId, userId, origin) {
 }
 
 // Sign-in for a profile's PERSONAL Google account (own "only for me" calendars).
-// Calendar permission only, no contacts.
-function startPersonalAuth(familyId, userId, origin) {
+// Calendar permission; opts.contacts (since 2.4.0, add-on "contacts") also asks for the contacts: true = read, "write" = read and change
+// (only when somebody switches writing on).
+function startPersonalAuth(familyId, userId, origin, opts) {
     if (!isAvailable()) throw new Error(GMSG.notAvailable);
     if (!validFamilyId(familyId) || !validFamilyId(userId)) throw new Error(srvMsg("srv.invalidProfile"));
     const redirectUri = redirectUriFor(origin);
+    const contacts = !!(opts && opts.contacts);
     const state = $security.randomString(40);
-    storeSet("pinnGoogleState:" + state, { personal: true, familyId: familyId, userId: String(userId), redirectUri: redirectUri, ts: Date.now() });
+    storeSet("pinnGoogleState:" + state, { personal: true, contacts: contacts, familyId: familyId, userId: String(userId), redirectUri: redirectUri, ts: Date.now() });
     return AUTH_URL + "?" + formBody({
         client_id: clientId(),
         redirect_uri: redirectUri,
         response_type: "code",
-        scope: SCOPE,
+        scope: SCOPE + (contacts ? " " + (opts.contacts === "write" ? CONTACTS_WRITE_SCOPE : CONTACTS_SCOPE) : ""),
         access_type: "offline",
         prompt: "consent select_account",
+        // a permission granted before (e.g. the contacts) stays when only the calendar is connected again
+        include_granted_scopes: "true",
         state: state,
     });
 }
@@ -607,6 +612,11 @@ function isPersonalState(state) {
     if (!state) return false;
     const st = storeGet("pinnGoogleState:" + String(state));
     return !!(st && st.personal);
+}
+// Was the sign-in started for the contacts (startPersonalAuth, opts.contacts)? The return then leads there.
+function isContactsState(state) {
+    const st = state ? storeGet("pinnGoogleState:" + String(state)) : null;
+    return !!(st && st.contacts);
 }
 
 // Exchange the code at Google for access (same for family and personal)
@@ -667,7 +677,7 @@ function finishPersonalAuth(st, code) {
     require(`${__hooks}/pinn-calendar-accounts.js`).saveGoogle(userId, accountName, String(body.refresh_token), token, ttlMs, calendarsFromItems(items));
     const warning = caldavWarning(token, primary);
     console.log("[Google access] Personal Google account connected for profile " + userId + ".");
-    return { personal: true, familyId: familyId, userId: userId, account: accountName, warning: warning };
+    return { personal: true, familyId: familyId, userId: userId, account: accountName, warning: warning, contacts: scopeGranted(body.scope, CONTACTS_SCOPE) || scopeGranted(body.scope, CONTACTS_WRITE_SCOPE) };
 }
 
 // Checks whether the profile that started the sign-in is still an admin of this family.
@@ -739,7 +749,7 @@ function finishAuth(state, code) {
     }
     if (warning) setError(familyId, warning);
     // Contacts (birthdays) are optional - if the permission is missing, the calendar still works
-    const contacts = !body.scope || granted.indexOf(CONTACTS_SCOPE) !== -1;
+    const contacts = scopeGranted(body.scope, CONTACTS_SCOPE);
     let hint = warning;
     if (!contacts) hint = (hint ? hint + "\n" : "") + srvMsg("srv.googleContactsNotShared"); // line break: the app translates each message on its own
     console.log("[Google access] Google account connected for family " + familyId + (contacts ? " (with contacts)." : " (without contacts)."));
@@ -779,7 +789,7 @@ module.exports = {
     accessToken, account, discoverCalendarNames, fetchBirthdays, connectedAccount,
     startAuth, finishAuth, getStatus, setError, clearError,
     // personal accounts (pinn-calendar-accounts.js)
-    refreshAccessToken, revokeToken, fetchCalendarItems, calendarsFromItems, startPersonalAuth, isPersonalState,
+    refreshAccessToken, revokeToken, fetchCalendarItems, calendarsFromItems, startPersonalAuth, isPersonalState, isContactsState, isScopeMissing, isApiDisabled,
     // OAuth client from the app (if not in the .env)
     clientSource, saveClient, redirectUriInfo,
 };

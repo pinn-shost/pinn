@@ -582,11 +582,11 @@ function famListRowsHtml() {
     </div>`).join('');
   const contacts = st.contacts.map((x, i) => `<div class="fam-contact-row">
       <div class="fam-list-row">
-        <input class="fz-in" data-cname="${i}" value="${famAttr(x.name || '')}" placeholder="${escapeHtml(tk('common.name'))}" />
+        <input class="fz-in" data-cname="${i}" autocomplete="off" data-contact="person" data-contact-tel="famF_cphone${i}" value="${famAttr(x.name || '')}" placeholder="${escapeHtml(tk('common.name'))}" />
         <input class="fz-in" data-crel="${i}" value="${famAttr(x.relation || '')}" placeholder="${escapeHtml(tk('family.eGGrandmaNeighbour'))}" />
         <button type="button" class="fam-x" data-famrm="contact" data-i="${i}" aria-label="${escapeHtml(tk('common.remove'))}">×</button>
       </div>
-      <input class="fz-in mt-1" type="tel" inputmode="tel" data-cphone="${i}" value="${famAttr(x.phone || '')}" placeholder="${escapeHtml(tk('family.phoneNumber'))}" />
+      <input class="fz-in mt-1" type="tel" inputmode="tel" id="famF_cphone${i}" data-cphone="${i}" value="${famAttr(x.phone || '')}" placeholder="${escapeHtml(tk('family.phoneNumber'))}" />
     </div>`).join('');
   return { meds, contacts };
 }
@@ -653,11 +653,11 @@ function famOpenEdit(memberId) {
       </div>`}
     <div class="fz-h mt-2">🏥 ${pet ? tk('family.vetInsurance2') : tk('family.insuranceDoctor2')}</div>
     ${pet ? `
-      <div class="fz-grid2">${famIn('famF_vet', tk('family.vet'), p.vet)}${famIn('famF_vetPhone', tk('family.vetsPhone'), p.vetPhone, 'type="tel" inputmode="tel"')}</div>
+      <div class="fz-grid2">${famIn('famF_vet', tk('family.vet'), p.vet, 'autocomplete="off" data-contact="person" data-contact-tel="famF_vetPhone"')}${famIn('famF_vetPhone', tk('family.vetsPhone'), p.vetPhone, 'type="tel" inputmode="tel"')}</div>
       <div class="fz-grid2">${famIn('famF_insurance', tk('family.insurance'), p.insurance)}${famIn('famF_insuranceNo', tk('family.insuranceNo'), p.insuranceNo)}</div>
     ` : `
       <div class="fz-grid2">${famIn('famF_insurance', tk('family.healthInsurance'), p.insurance)}${famIn('famF_insuranceNo', tk('family.insuranceNo2'), p.insuranceNo)}</div>
-      <div class="fz-grid2">${famIn('famF_doctor', tk('family.gp'), p.doctor)}${famIn('famF_doctorPhone', tk('family.gpsPhone'), p.doctorPhone, 'type="tel" inputmode="tel"')}</div>
+      <div class="fz-grid2">${famIn('famF_doctor', tk('family.gp'), p.doctor, 'autocomplete="off" data-contact="person" data-contact-tel="famF_doctorPhone"')}${famIn('famF_doctorPhone', tk('family.gpsPhone'), p.doctorPhone, 'type="tel" inputmode="tel"')}</div>
     `}
     ${famTa('famF_notes', tk('family.importantNotes2'), p.notes, pet ? tk('family.eGAnxiousAround') : tk('family.eGWearsGlasses'))}
     <div class="flex items-center justify-between gap-2 mt-4">

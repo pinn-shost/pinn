@@ -367,6 +367,16 @@ function status(userId, origin) {
     };
 }
 
+// Sign-in data of an iCloud or CalDAV account for server modules that speak CardDAV with it (since 2.4.0, add-on "contacts"):
+// { kind, server, user, password, key }. Stays on the server. Google: googleToken(userId, forceNew).
+function credentials(userId, kind) {
+    const rec = kind === "google" ? null : findRec(userId, kind);
+    if (!rec || !rec.getString("secret")) throw new Error(srvMsg(kind === "caldav" ? MISSING_CALDAV : MISSING_APPLE));
+    const pw = secretOf(rec);
+    if (!pw) throw new Error(srvMsg(BROKEN_SECRET));
+    return { kind: kind, server: rec.getString("server"), user: rec.getString("account"), password: pw, key: userId };
+}
+
 // Account name (Apple ID or Google address) of a profile - for the calendar list
 function accountName(userId, kind) {
     const rec = findRec(userId, kind);
@@ -415,7 +425,7 @@ function setup() {
 
 module.exports = {
     COL, KINDS, label, validKind, setup, ensureCollection,
-    saveApple, saveGoogle, saveCaldav, account, listCalendars, displayName, isConnected, status, remove, removeAll, accountName, maskAccount,
+    saveApple, saveGoogle, saveCaldav, account, listCalendars, displayName, isConnected, status, remove, removeAll, accountName, maskAccount, credentials, googleToken,
     setError, clearError, getError,
 };
 

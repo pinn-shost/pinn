@@ -112,6 +112,7 @@ Napauta kuvaa avataksesi sen täysikokoisena.
 - 💶 **Talous** – menot, budjetti, kassat tilityksineen, sopimukset irtisanomisaikoineen, viikkorahat. Tiliotteet voi tuoda CSV-tiedostona: tulot ja menot tunnistetaan ja luokitellaan automaattisesti; jo kirjatut samankaltaiset tapahtumat (sama summa 7 päivän sisällä) näytetään, jotta voit tuoda tai ohittaa ne, ja tiedostosta voi valita ajanjakson.
 - 👨‍👩‍👧 **Perhe** – hätäkortit, sijainti, SOS, ”Matkalla kotiin”, lemmikit, koulu ja päiväkoti
 - 🏠 **Koti ja ajoneuvot** – mittarilukemat, kustannukset, viat ja puutteet, autot polttoaineineen ja katsastuksineen, älykoti
+- 📇 **Yhteystiedot** 🔌 – yksi osoitekirja koko perheelle: jokainen valitsee itse, mitkä yhteystiedot iCloudista, Googlesta, CardDAVista tai tiedostosta lisätään. Mukana kaksoiskappaleiden tarkistus, allergiat, lahjaideat ja hätänumerot SOS-painikkeen alla. Aikuiset voivat halutessaan synkronoida myös omaan tiliinsä
 - 🎙️ **Äänohjaus** 🔌 – ”Hei Siri, pinn”: lisää jotain ostoslistalle, lue lista ääneen, luo tehtäviä, kuule päivän ohjelma (Siri vastaa toistaiseksi englanniksi)
 - 💬 **Chat** 🔌 – perhe- ja yksityischat päästä päähän salattuna, push-ilmoituksin ja lukukuittauksin
 - 🔔 **Ilmoitukset** – henkilökohtaiset push-ilmoitukset iPhonella, iPadilla ja Androidilla sekä kello, joka kokoaa kaikki perheen muutokset

@@ -803,6 +803,12 @@ async function googleReturnFromUrl() {
   const reason = pinnCalServerText(params.get('reason') || ''); // messages of the server, translated
   const note = pinnCalServerText(params.get('note') || '');
   const personal = params.get('personal') === '1';
+  // the sign-in was started by an add-on for the contacts (since 2.4.0): it shows the result itself
+  if (params.get('contacts') === '1' && !isCurrentUserGuest() && await paWaitFor('contacts.googleReturn', 6000)) {
+    try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* ignore */ }
+    paCall('contacts.googleReturn', { ok: result === 'connected', text: reason || note });
+    return;
+  }
   try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* ignore */ }
   if (isCurrentUserGuest()) return;
   if (personal) { await pinnCalGoogleReturn(result, reason, note); return; } // own Google account (Eigene Kalender)

@@ -3,6 +3,13 @@
    language other than German. One entry per version of PINN_CHANGELOG: t = title, p = points in the same order
    (null = no translation, the German text is shown). Older versions are not translated. */
 window.PINN_CHANGELOG_EN = {
+  "2.4": {"t": "Contacts: the address book of the family", "p": [
+    "New add-on “Contacts” (Settings → Add-ons): everyone chooses which contacts from iCloud, Google, CardDAV or a file go in. With several numbers and addresses per person, a check for duplicates, allergies and gift ideas. On a tablet a QR code shows the number to call.",
+    "Contacts: emergency numbers stand below the SOS button. In emergency cards, for pets and in appointments pinn. suggests matching contacts while you type, and appointments get a “Directions” button.",
+    "Contacts: if they like, adults also have family contacts written to their own account. Instead of the pinn. address book an admin can use the own account as the family address book.",
+    "The birthdays of the family can now come from the address book. Until an admin switches them over there, everything stays as it was.",
+    "Google account of the family: connecting it showed an error although it had worked. And “Restore data” of add-ons left out single entries."
+  ]},
   "2.3": {"t": "Calendars you can only view", "p": [
     "Calendars can be set to “View only”: Settings → Calendar → Edit. Everyone still sees the calendar, but nobody can add, change or delete events in it by hand. Only the person who created the calendar can switch this. Thanks to Blacky25 for the suggestion.",
     "Add-ons such as the shift plan or the doctor's appointments from Baby keep writing to these calendars."

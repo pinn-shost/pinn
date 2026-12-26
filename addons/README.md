@@ -29,6 +29,7 @@ The add-ons in this folder are real, working examples – read them side by side
 | [`baby`](baby/) | own page with its own text files and loader, own collections, offline queue, push reminders in 20 languages, appointments in a calendar of the family (`calAddonEventSave`), a service of another add-on with a way back (`health.openMeds`) |
 | [`shifts`](shifts/) | a calendar page (`view.calendar`: the calendar of pinn. with an own bar on top), own entries and a layer button in the calendar (`calendar.events`, `calendar.hide`, `calendar.layers`), popups of the core (`fzOpenModal`), own collection, a schedule that writes into calendars of pinn. |
 | [`homeassistant`](homeassistant/) | own page with rooms and groups that the server fills from Home Assistant through the smart home connection of pinn. (`haOf`, `haRequest` of `pinn-smarthome.js`), rights for children and guests on the server, long press to move cards, `back.depth` / `back.step`, pictures through an own route (`e.blob`) |
+| [`contacts`](contacts/) | a page guests only see after a release (`guests: "ask"`), services for the core (`event.links`, `contacts.name`, `sos.below`), suggestions in input fields of the core (`data-contact`), a server module that answers the core (`birthdays`), own collections with an offline queue, accounts of the calendar used for CardDAV and Google contacts |
 
 ## 1. Folder
 
@@ -89,7 +90,8 @@ addons/<id>/
   (an id of a page of pinn., e.g. `overview`, `calendar`, `recipes`, `lists`, `tasks`, `finance`, `documents`, `family`; the former German IDs
   are still understood; `before` also finds the menu entry of another add-on and `"home"` = the end of the menu, where Home stood before it
   became an add-on);
-  `guests` / `kids` = may guest accounts / child profiles open it.
+  `guests` / `kids` = may guest accounts / child profiles open it. Since 2.4.0 (interface 16) also `"guests": "ask"`: guests see the page only while
+  your add-on says so with the service `guests.released(view)` → `true`; before it has answered, the page stays hidden. Check it on your server as well.
   `icon` = the emoji of the menu entry. Since 1.181.0 the menu bar at the bottom and its "More" grid show menus as line symbols only, so
   the emoji must have one in `pb_public/js/symbols*.js` (`SYM_MAP`) – `check-addons.js` reports an emoji without one.
 - `client.links`: address parameters the add-on handles (`/?garden=…` from a push message or the bell).
@@ -223,7 +225,14 @@ Places of pinn. that several add-ons may fill at the same time (pinn. asks all o
 | `calendar.yearMarks(year)` → `{ 'YYYY-MM-DD': { fill: ['#rrggbb'], dots: ['#rrggbb'] } }` | year view (since 1.189.0, interface 9): `fill` = round background of the day in these colours (several = equal slices), `dots` = dots under the number (at most three per day). Example: `shifts` (only on its own page) |
 | `kidpage.has(memberId)` → bool, `kidpage.open(memberId)`, `kidpage.keepOpen()` → bool, `kidpage.label(memberId)` → text | take over the kids' page of a family member (since 1.191.0, interface 11): tapping the member opens your own full-screen page instead; `keepOpen()` = it stays open also when the dashboard would go back to the profile selection; `label()` renames the switch “Kids' page only” in the member settings. Example: `baby` (night view) |
 | `dashboard.keepOpen()` → bool | return `true` while a full-screen view of your add-on should stay open on a family dashboard although nobody touches it (since 2.2.0, interface 14). When it closes, lead back with `returnToDashboard()` if `isDashboardSession()`. Example: `homeassistant` (wall view) |
+| `event.links(event)` → `[{ label, href \| run() }]` | own buttons in the popup of an appointment (since 2.4.0, interface 16): `href` opens a link, `run` calls your function after the popup has closed. Example: `contacts` (route, contact) |
+| `contacts.name(contactId)` → text, `contacts.googleReturn({ ok, text })` | only for the add-on `contacts` (since 2.4.0): name of a contact linked to a gift list (`contactId`), way back from a Google sign-in that also asked for the contacts |
 | `back.depth()` → number, `back.step()` | levels inside your page for the back button of the phone and the browser (since 1.184.0): `depth` = how many levels are open (e.g. 1 while a detail of your page is shown), `step` = go one back. pinn. keeps the history itself – while `pinnAddon.backButton()` is `true`, never add own entries with `history.pushState` |
+
+**Suggestions from the contacts** (since 2.4.0, interface 16). Put `data-contact="person"` (doctor, craftsman …) or `data-contact="place"` on an input
+field and the add-on `contacts` suggests matching contacts there while typing. One tap fills in the name and, if you name the fields,
+the number and the address: `data-contact-tel="<id of the number field>"`, `data-contact-address="<id of the address field>"`;
+`data-contact-urgent` prefers the emergency number. The fields get normal `input` and `change` events. Without the add-on nothing happens.
 
 ## 4. Texts in 20 languages
 
@@ -267,6 +276,8 @@ cronAdd("pinnGarden", "*/10 * * * *", () => {
 - `server.module` in the manifest: pinn. may call these exported functions of your module – `afterAreaSave(area, familyId, saved, userId)`
   (a data area of yours was saved) and `bellAfterSave(oldData, newData, ctx)` (entries for the bell). Times of reminders always in the time
   zone of the user: `require(`${__hooks}/pinn-time.js`).clockOfUser(profileId, familyId).wall()`.
+  Since 2.4.0 (interface 16) also `birthdays(familyId)` → `null` (not in charge) or `{ updated, list: [{ n, m, d, y, c, also: [names] }] }`: your list replaces the
+  birthdays from the family accounts (`c` = your id of the person, `also` = other names of the same person, so nobody appears twice).
 - After new or changed hooks pinn. restarts PocketBase by itself when the add-on is installed or updated.
 - **Interface of the core for hooks** (since 1.192.0, `pb_hooks/pinn-addonapi.js`) – use it instead of the inner modules of pinn.:
 
@@ -379,6 +390,11 @@ Kalender der Familie mit eigener UID `pinn-<id>-<…>`, über die Warteschlange 
 Seit 2.3.0 (Schnittstelle 15): Kalender können auf „Nur ansehen“ stehen. Von Hand schreibt dort niemand, Add-ons schon: auf dem Server über
 `createEvent`/`deleteEvent` aus `pinn-calendars.js`, in der App über `calAddonEventSave`/`calAddonEventDelete` für Termine mit der eigenen UID
 `pinn-<id>-<…>`. `calWritableCalendars()` nennt sie zuletzt, mit `group: 'viewOnly'`.
+Seit 2.4.0 (Schnittstelle 16, Beispiel `contacts`): `"guests": "ask"` im Manifest = Gäste sehen die Seite erst, wenn das Add-on sie freigibt
+(`guests.released(view)` → `true`, auf dem eigenen Server ebenfalls prüfen); `event.links(event)` → `[{ label, href | run() }]` = eigene Knöpfe im
+Termin-Fenster; `data-contact="person"` oder `"place"` an einem Eingabefeld = das Add-on `contacts` schlägt dort beim Tippen Kontakte vor
+(`data-contact-tel`, `data-contact-address` = IDs der Felder für Nummer und Adresse, `data-contact-urgent` = Notfallnummer zuerst); im
+Server-Modul `birthdays(familyId)` = eigene Geburtstagsliste statt der aus den Familienkonten (`null` = nicht zuständig).
 Seit 1.189.0 (Schnittstelle 9): `calendar.yearMarks(year)` = Tage der Jahresansicht einfärben (`fill` = runder Hintergrund in den Farben, `dots` = höchstens drei
 Punkte unter der Zahl); `pinnAddon.openSettings` von der eigenen Seite aus: „Zurück“ in den Einstellungen führt wieder auf diese Seite.
 Seit 1.184.0 (Schnittstelle 7): Die Einstellungen sind ein Menü – eigene Einstellungs-Karten (`settings`) sagen mit `group` (einer von

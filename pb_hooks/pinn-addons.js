@@ -456,7 +456,8 @@ function cleanManifest(m, id) {
                 after: /^[a-z][a-z0-9_]{1,30}(,[a-z][a-z0-9_]{1,30}){0,4}$/.test(String(v.after || "")) ? String(v.after) : "",
                 // since 1.174.0: the menu entry goes right in front of this view of pinn. (older apps ignore it and use "after")
                 before: /^[a-z][a-z0-9_]{1,30}(,[a-z][a-z0-9_]{1,30}){0,4}$/.test(String(v.before || "")) ? String(v.before) : "",
-                guests: !!v.guests, kids: !!v.kids,
+                // "ask" (since 2.4.0): guests see the page only after a release in the settings of the add-on
+                guests: v.guests === "ask" ? "ask" : !!v.guests, kids: !!v.kids,
                 // since 1.188.0: the page shows the calendar of pinn. with a bar of the add-on on top ("calendar page")
                 calendar: !!v.calendar,
             } : null,
@@ -1295,13 +1296,20 @@ function restoreData(id, file) {
             Object.keys(row).forEach(k => { if (["collectionId", "collectionName", "expand", "created", "updated"].indexOf(k) < 0) rec.set(k, row[k]); });
             $app.save(rec);
             n++;
-        } catch (e) { skip++; }
+        } catch (e) { later.push([colName, row]); }
     };
+    // records that point to records of another collection of the backup (since 2.4.0): tried again as long as that brings more of them back
+    const later = [];
     const cols = b.collections || b.sammlungen || {};
     // a backup of an add-on from before 2.0.2 names its collections in the former spelling (renamed by replaceFormer since)
     Object.keys(cols).forEach(name => (cols[name] || []).forEach(row => put(findCol(name) ? name : collectionNew(id, name), row)));
     // backups from before 2.0.0 hold the former area name
     (b.areas || b.bereiche || []).forEach(row => put("family_areas", row && row.area ? Object.assign({}, row, { area: require(`${__hooks}/pinn-former.js`).area(row.area) }) : row));
+    for (let before = -1; later.length && later.length !== before;) {
+        before = later.length;
+        later.splice(0).forEach(x => put(x[0], x[1]));
+    }
+    skip += later.length;
     const st = state();
     delete st.deleted[id];
     saveState(st);
@@ -1362,6 +1370,7 @@ function setAuto(id, on) {
 //   afterAreaSave(area, familyId, saved, actorUserId)   after a data area of the add-on (data.areas) was saved
 //   bellAfterSave(oldData, newData, ctx)                  entries for the bell from a saved family state (pinn-notices.js)
 //   unreadCountsForFamily(familyId, profileIds)           numbers for the family dashboard (pinn-dashboard.js, add-on "chat")
+//   birthdays(familyId)                                   birthday list of the family (pinn-birthdays.js, add-on "contacts", since 2.4.0)
 //   outlookPush(lang, art, key)                           text of an outlook push (pinn-outlook.js, add-on "review")
 // serverModule(id) returns the module only while the add-on is installed and switched on (opts.evenOff: also when switched off).
 function serverModule(id, opts) {

@@ -66,6 +66,7 @@ function renderBirthdaySettingsStatus() {
   const parts = [];
   if (q.apple) parts.push(`iCloud ${birthdayData.count.apple}`);
   if (q.google) parts.push(`Google ${birthdayData.count.google}`);
+  if (q.book) parts.push(`${paName('contacts')} ${birthdayData.count.book || 0}`); // address book of the family (add-on "contacts")
   let text = tk('settings.birthdays.contacts', { n }) + (parts.length ? ' (' + parts.join(', ') + ')' : '') +
     (stand ? ' · ' + tk('settings.birthdays.asOf', { date: stand }) : '') + ' · ' + tk('settings.birthdays.daily');
   if (birthdayData.error) text += ' · ' + tk('settings.birthdays.lastSyncFailed', { error: birthdayData.error });

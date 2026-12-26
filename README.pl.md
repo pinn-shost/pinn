@@ -112,6 +112,7 @@ Dotknij obrazu, aby otworzyć go w pełnym rozmiarze.
 - 💶 **Finanse** – wydatki, budżet, kasy z rozliczeniami, umowy z terminami wypowiedzenia, kieszonkowe. Wyciągi bankowe można importować jako CSV: przychody i wydatki są rozpoznawane i kategoryzowane automatycznie; podobne, już wpisane operacje (ta sama kwota w ciągu 7 dni) są pokazywane do zaimportowania lub pominięcia, a można też wybrać okres z pliku.
 - 👨‍👩‍👧 **Rodzina** – karty awaryjne, lokalizacja, SOS, „Wracam do domu”, zwierzęta domowe, szkoła i opieka
 - 🏠 **Dom i pojazdy** – odczyty liczników, koszty, remonty, samochody z paliwem i przeglądami, inteligentny dom
+- 📇 **Kontakty** 🔌 – jedna książka adresowa dla całej rodziny: każdy sam wybiera, które kontakty z iCloud, Google, CardDAV lub z pliku dodać. Z wyszukiwaniem duplikatów, alergiami, pomysłami na prezenty i numerami alarmowymi pod przyciskiem SOS. Dorośli mogą też synchronizować ją z własnym kontem
 - 🎙️ **Sterowanie głosem** 🔌 – „Hey Siri, pinn”: dodaj do listy zakupów, przeczytaj na głos, utwórz zadanie, posłuchaj dzisiejszego planu (gdy aplikacja jest po polsku, Siri na razie odpowiada po angielsku)
 - 💬 **Czat** 🔌 – czat rodzinny i prywatny, szyfrowany end-to-end, z powiadomieniami push i potwierdzeniem odczytu
 - 🔔 **Powiadomienia** – osobiste powiadomienia push na iPhonie, iPadzie i Androidzie oraz dzwonek powiadomień ze wszystkimi zmianami w rodzinie

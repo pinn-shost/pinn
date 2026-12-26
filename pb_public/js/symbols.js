@@ -194,6 +194,8 @@ Object.assign(WX_ICON_PATHS, {
   undo: '<path d="M9 14L4.5 9.5 9 5"/><path d="M4.5 9.5H14a5.5 5.5 0 0 1 0 11h-3.5"/>',
   unlock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 7.6-1.8M12 14.8v2"/>',
   user: '<circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/>',
+  // address book (since 2.4.0, add-on "contacts"): book with tabs and a person
+  contacts: '<rect x="4.500" y="3" width="13.500" height="18" rx="2.500"/><path d="M20.500 6.500v2.500M20.500 11v2.500M20.500 15.500V18"/><circle cx="11.250" cy="9.500" r="2.300"/><path d="M7.300 16.700a4 4 0 0 1 7.900 0"/>',
   users: '<circle cx="9" cy="8.5" r="3.3"/><path d="M2.8 19.5a6.2 6.2 0 0 1 12.4 0"/><path d="M15.5 5.4a3.3 3.3 0 0 1 0 6.2M17.5 14.2a6 6 0 0 1 3.7 5.3"/>',
   walk: '<circle cx="13" cy="4.6" r="1.9"/><path d="M13 8.4l-2.4 5 3.2 2.6.8 5M10.6 13.4L8 15.2M13 8.4l3.4 2.8 2.6.4M11 11.6l-2 .8"/>',
   wallet: '<path d="M4 7.5a2 2 0 0 1 2-2h11.5v3M4 7.5V18a2 2 0 0 0 2 2h13.5a1 1 0 0 0 1-1V9.5a1 1 0 0 0-1-1H6a2 2 0 0 1-2-1z"/><path d="M16.8 14.3h.01" stroke-width="2.4"/>',
@@ -571,6 +573,7 @@ var SYM_MAP = {
   '🔓': 'unlock',
   '👤': 'user',
   '👥': 'users',
+  '📇': 'contacts',
   '🕶': 'uv',
   '🏃': 'walk',
   '🚶': 'walk',

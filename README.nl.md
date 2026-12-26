@@ -112,6 +112,7 @@ Tik op een plaatje om het op volledige grootte te openen.
 - 💶 **Financiën** – uitgaven, budget, kassen met verrekening, contracten met opzegtermijnen, zakgeld. Bankafschriften kunnen als CSV worden geïmporteerd: inkomsten en uitgaven worden herkend en gecategoriseerd; vergelijkbare bestaande boekingen (zelfde bedrag binnen 7 dagen) worden getoond om te importeren of te negeren, en je kunt een periode uit het bestand kiezen.
 - 👨‍👩‍👧 **Gezin** – noodpassen, locatie, SOS, “Ik ga naar huis”, huisdieren, school en opvang
 - 🏠 **Huis & voertuigen** – meterstanden, kosten, renovatie, auto’s met tanken en APK, slim huis
+- 📇 **Contacten** 🔌 – één adresboek voor het hele gezin: iedereen kiest zelf welke contacten uit iCloud, Google, CardDAV of een bestand erin komen. Met controle op dubbele contacten, allergieën, cadeau-ideeën en noodnummers onder de SOS-knop. Volwassenen synchroniseren desgewenst ook met hun eigen account
 - 🎙️ **Spraakbesturing** 🔌 – “Hé Siri, pinn”: toevoegen aan de boodschappenlijst, voorlezen, taken maken, horen wat er vandaag op het programma staat (met de app in het Nederlands antwoordt Siri voorlopig nog in het Engels)
 - 💬 **Chat** 🔌 – gezins- en privéchat, end-to-end versleuteld, met push en leesvinkjes
 - 🔔 **Meldingen** – persoonlijke pushberichten op iPhone, iPad en Android en een meldingenbel met alle wijzigingen in het gezin

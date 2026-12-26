@@ -617,7 +617,7 @@ function startGoogle(e, body) {
     // former (German) keys are accepted as well (add-ons not adapted to 2.0 call this directly)
     body = require(`${__hooks}/pinn-apikeys.js`).toNew(body || {});
     const p = requireOwnProfile(e);
-    return { url: require(`${__hooks}/pinn-google.js`).startPersonalAuth(p.familyId, p.userId, body.origin) };
+    return { url: require(`${__hooks}/pinn-google.js`).startPersonalAuth(p.familyId, p.userId, body.origin, { contacts: body.contacts === "write" ? "write" : body.contacts === true }) };
 }
 // Disconnect an account: linked calendars of this account disappear from pinn. (they stay in iCloud/Google)
 function disconnect(e, body) {

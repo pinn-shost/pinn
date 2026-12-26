@@ -112,6 +112,7 @@ Tam boyutta açmak için bir resme dokun.
 - 💶 **Finans** – giderler, bütçe, hesaplaşmalı kasalar, fesih sürelerine sahip sözleşmeler, harçlık. Banka ekstreleri CSV olarak içe aktarılabilir: gelir ve giderler otomatik tanınır ve kategorilere ayrılır; zaten girilmiş benzer kayıtlar (7 gün içinde aynı tutar) içe aktarmak veya yok saymak için gösterilir, dosyanın bir dönemi de seçilebilir.
 - 👨‍👩‍👧 **Aile** – acil durum kartları, konum, SOS, “Eve geliyorum”, evcil hayvanlar, okul ve bakım
 - 🏠 **Ev ve araçlar** – sayaç okumaları, giderler, tadilat, yakıt ve muayeneli arabalar, akıllı ev
+- 📇 **Kişiler** 🔌 – tüm aile için tek adres defteri: iCloud, Google, CardDAV veya bir dosyadan hangi kişilerin ekleneceğini herkes kendisi seçer. Yinelenenlerin bulunması, alerjiler, hediye fikirleri ve SOS düğmesinin altında acil durum numaraları. Yetişkinler isterlerse kendi hesaplarıyla da eşitleyebilir
 - 🎙️ **Sesli kontrol** 🔌 – “Hey Siri, pinn”: alışveriş listesine ekle, sesli oku, görev oluştur, bugünün programını dinle (uygulama Türkçe olduğunda Siri şimdilik İngilizce yanıt verir)
 - 💬 **Sohbet** 🔌 – aile ve özel sohbet, uçtan uca şifreli, anlık bildirim ve okundu işaretiyle
 - 🔔 **Bildirimler** – iPhone, iPad ve Android'de kişiye özel anlık bildirimler ve ailedeki tüm değişiklikleri gösteren bir bildirim zili

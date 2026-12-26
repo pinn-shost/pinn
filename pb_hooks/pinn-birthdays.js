@@ -24,6 +24,11 @@
 //    (at most every 2 minutes). If an account is added, removed or changed, the next request syncs once.
 //    The app only reads the finished file.
 //  - Without any connected account the birthday file is deleted.
+//  - Birthday source of an add-on (since 2.4.0, interface version 16): the server module of a switched-on add-on may export
+//    birthdays(familyId) -> null (not in charge) or { updated, list: [{ n, m, d, y, c, also: [names] }] }. Then this list replaces
+//    the one of the family accounts (their calendars are not touched; the last state of the file stays for the day the add-on is
+//    switched off). c = id of the contact, also = other names of the same person: they hide the double entry from a profile's own
+//    iCloud account. Used by the add-on "contacts".
 
 // English message for the app, translated there (since 2.0.0, pinn-messages.js)
 function srvMsg(key, vals) { return require(`${__hooks}/pinn-messages.js`).msg(key, vals); }
@@ -288,9 +293,9 @@ function sourcesOfFile(data) {
     if (data && data.sources && typeof data.sources === "object") return { apple: !!data.sources.apple, google: !!data.sources.google };
     return { apple: true, google: false };
 }
-function entrySource(b) { return b && b.q === "g" ? "google" : "apple"; }
+function entrySource(b) { return b && b.q === "g" ? "google" : b && b.q === "c" ? "book" : "apple"; }
 function countBySource(list) {
-    const n = { apple: 0, google: 0 };
+    const n = { apple: 0, google: 0, book: 0 };
     (list || []).forEach(b => { n[entrySource(b)]++; });
     return n;
 }
@@ -509,16 +514,33 @@ function familyPart(familyId) {
     const fileSrc = sourcesOfFile(data);
     const changed = !!data && (fileSrc.apple !== src.apple || fileSrc.google !== src.google);
     const since = Date.now() - lastRun(familyId);
-    if ((!data && since > FIRST_TRY_WAIT_MS) || (changed && since > MANUAL_WAIT_MS)) data = refreshFamily(familyId);
+    // older than two days: the nightly sync paused while an add-on was in charge (bookPart)
+    const stale = !!data && !!data.updated && Date.now() - Date.parse(data.updated) > 48 * 3600 * 1000;
+    if (((!data || stale) && since > FIRST_TRY_WAIT_MS) || (changed && since > MANUAL_WAIT_MS)) data = refreshFamily(familyId);
     data = data || { updated: "", list: [], error: "" };
     // Hide entries of accounts that are no longer connected right away
     return { src: src, updated: data.updated || "", list: (data.list || []).filter(b => src[entrySource(b)]), error: data.error || "" };
 }
 
+// Birthday list of an add-on (see above) or null
+function bookPart(familyId) {
+    if (!validFamilyId(familyId)) return null;
+    let mods = [];
+    try { mods = require(`${__hooks}/pinn-addons.js`).modules(); } catch (e) { mods = []; }
+    for (let i = 0; i < mods.length; i++) {
+        if (typeof mods[i].mod.birthdays !== "function") continue;
+        try {
+            const r = mods[i].mod.birthdays(familyId);
+            if (r && Array.isArray(r.list)) return { src: { apple: false, google: false, book: true }, updated: String(r.updated || ""), list: r.list, error: "" };
+        } catch (e) { console.log("[Birthdays] Add-on \"" + mods[i].id + "\": " + e.message); }
+    }
+    return null;
+}
 // For the app: birthdays of the own family plus those of the profile's own iCloud account
 function forFamily(familyId, userId) {
-    const empty = { configured: false, revision: "", list: [], error: "", sources: { apple: false, google: false }, count: { apple: 0, google: 0 } };
-    const fam = familyPart(familyId);
+    const empty = { configured: false, revision: "", list: [], error: "", sources: { apple: false, google: false, book: false }, count: { apple: 0, google: 0, book: 0 } };
+    const book = bookPart(familyId);
+    const fam = book || familyPart(familyId);
     let own = null;
     try { own = userId ? personalPart(userId) : null; } catch (e) { own = null; }
     if (!fam && !own) return empty;
@@ -533,6 +555,11 @@ function forFamily(familyId, userId) {
             return;
         }
         seen[key] = list.length;
+        if (book && b.c) {
+            list.push({ n: b.n, m: b.m, d: b.d, y: b.y || null, q: "c", c: String(b.c) });
+            (b.also || []).forEach(n => { const k = String(n).toLowerCase() + "|" + b.m + "|" + b.d; if (seen[k] === undefined) seen[k] = list.length - 1; });
+            return;
+        }
         list.push({ n: b.n, m: b.m, d: b.d, y: b.y || null, q: b.q === "g" ? "g" : "a" });
     };
     if (fam) fam.list.forEach(add);
@@ -545,7 +572,7 @@ function forFamily(familyId, userId) {
         revision: stands.length ? stands[stands.length - 1] : "",
         list: list,
         error: error,
-        sources: { apple: !!((fam && fam.src.apple) || own), google: !!(fam && fam.src.google) },
+        sources: { apple: !!((fam && fam.src.apple) || own), google: !!(fam && fam.src.google), book: !!book },
         count: countBySource(list),
     };
 }
@@ -559,7 +586,7 @@ function refreshNow(familyId, userId) {
         throw new Error(srvMsg("srv.birthdaysJustSynced", { n: Math.ceil(wait / 1000) }));
     }
     const src = sourcesOf(familyId);
-    if (src.apple || src.google) refreshFamily(familyId);
+    if ((src.apple || src.google) && !bookPart(familyId)) refreshFamily(familyId);
     if (userId && personalAccount(userId)) refreshPersonal(userId);
     return forFamily(familyId, userId);
 }
@@ -570,6 +597,7 @@ function runCron() {
     try { apple().familiesWithCredentials().forEach(id => { ids[id] = true; }); } catch (e) { /* none */ }
     try { if (google().isAvailable()) google().familiesWithCredentials().forEach(id => { ids[id] = true; }); } catch (e) { /* none */ }
     Object.keys(ids).forEach(id => {
+        if (bookPart(id)) return; // an add-on is in charge of the birthdays of this family
         try { refreshFamily(id); } catch (e) { console.log("[Birthdays] Error: " + e.message); }
     });
     let users = [];
@@ -581,4 +609,4 @@ function runCron() {
     });
 }
 
-module.exports = { forFamily, refreshNow, refreshFamily, refreshPersonal, runCron, removeFile, parseVcard };
+module.exports = { forFamily, familyPart, sourcesOf, refreshNow, refreshFamily, refreshPersonal, runCron, removeFile, parseVcard };

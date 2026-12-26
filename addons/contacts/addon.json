@@ -1,0 +1,225 @@
+{
+  "id": "contacts",
+  "version": "1.0.0",
+  "minCore": "2.4.0",
+  "icon": "📇",
+  "name": {
+    "de": "Kontakte",
+    "en": "Contacts",
+    "fr": "Contacts",
+    "es": "Contactos",
+    "it": "Contatti",
+    "pt": "Contatos",
+    "zh": "联系人",
+    "ja": "連絡先",
+    "ko": "연락처",
+    "ru": "Контакты",
+    "nl": "Contacten",
+    "tr": "Kişiler",
+    "pl": "Kontakty",
+    "uk": "Контакти",
+    "cs": "Kontakty",
+    "sv": "Kontakter",
+    "da": "Kontakter",
+    "nb": "Kontakter",
+    "fi": "Yhteystiedot",
+    "hu": "Névjegyek"
+  },
+  "text": {
+    "de": "Adressbuch der Familie: Jeder wählt selbst, welche Kontakte aus iCloud, Google, CardDAV oder einer Datei dazukommen. Mit Geburtstagen, Allergien und Geschenkideen.",
+    "en": "Address book of the family: everyone chooses which contacts from iCloud, Google, CardDAV or a file to add. With birthdays, allergies and gift ideas.",
+    "fr": "Carnet d’adresses de la famille : chacun choisit quels contacts d’iCloud, de Google, de CardDAV ou d’un fichier y ajouter. Avec anniversaires, allergies et idées cadeaux.",
+    "es": "Agenda de contactos de la familia: cada uno elige qué contactos de iCloud, Google, CardDAV o de un archivo añade. Con cumpleaños, alergias e ideas para regalos.",
+    "it": "Rubrica della famiglia: ognuno sceglie quali contatti aggiungere da iCloud, Google, CardDAV o da un file. Con compleanni, allergie e idee regalo.",
+    "pt": "Agenda de contatos da família: cada um escolhe quais contatos do iCloud, Google, CardDAV ou de um arquivo entram. Com aniversários, alergias e ideias de presentes.",
+    "zh": "家庭通讯录：每个人自己选择从 iCloud、Google、CardDAV 或文件中加入哪些联系人。还有生日、过敏和礼物点子。",
+    "ja": "家族のアドレス帳。iCloud、Google、CardDAV、ファイルのどの連絡先を入れるかは、それぞれが自分で選びます。誕生日、アレルギー、ギフトのアイデアも。",
+    "ko": "가족 주소록: iCloud, Google, CardDAV 또는 파일에서 어떤 연락처를 넣을지 각자 직접 골라요. 생일, 알레르기, 선물 아이디어도 함께 관리해요.",
+    "ru": "Адресная книга семьи: каждый сам выбирает, какие контакты из iCloud, Google, CardDAV или файла добавить. С днями рождения, аллергиями и идеями подарков.",
+    "nl": "Adresboek van het gezin: iedereen kiest zelf welke contacten uit iCloud, Google, CardDAV of een bestand erbij komen. Met verjaardagen, allergieën en cadeau-ideeën.",
+    "tr": "Ailenin adres defteri: iCloud, Google, CardDAV veya bir dosyadan hangi kişilerin ekleneceğini herkes kendisi seçer. Doğum günleri, alerjiler ve hediye fikirleriyle.",
+    "pl": "Książka adresowa rodziny: każdy sam wybiera, które kontakty z iCloud, Google, CardDAV lub z pliku dodać. Z urodzinami, alergiami i pomysłami na prezenty.",
+    "uk": "Адресна книга сім’ї: кожен сам обирає, які контакти з iCloud, Google, CardDAV або файлу додати. З днями народження, алергіями та ідеями подарунків.",
+    "cs": "Rodinný adresář: každý si sám vybere, které kontakty z iCloudu, Googlu, CardDAV nebo ze souboru přidá. S narozeninami, alergiemi a nápady na dárky.",
+    "sv": "Familjens adressbok: alla väljer själva vilka kontakter från iCloud, Google, CardDAV eller en fil som läggs till. Med födelsedagar, allergier och presentidéer.",
+    "da": "Familiens adressebog: Alle vælger selv, hvilke kontakter fra iCloud, Google, CardDAV eller en fil der kommer med. Med fødselsdage, allergier og gaveidéer.",
+    "nb": "Familiens adressebok: Alle velger selv hvilke kontakter fra iCloud, Google, CardDAV eller en fil som skal med. Med bursdager, allergier og gaveideer.",
+    "fi": "Perheen osoitekirja: jokainen valitsee itse, mitkä yhteystiedot iCloudista, Googlesta, CardDAVista tai tiedostosta lisätään. Mukana syntymäpäivät, allergiat ja lahjaideat.",
+    "hu": "A család címjegyzéke: mindenki maga választja ki, mely névjegyek kerüljenek bele az iCloudból, a Google-ból, a CardDAV-ból vagy egy fájlból. Születésnapokkal, allergiákkal és ajándékötletekkel."
+  },
+  "client": {
+    "css": [
+      "css/contacts.css"
+    ],
+    "js": [
+      "js/contactscode.js",
+      "js/contactsform.js",
+      "js/contactssetup.js",
+      "js/contactssync.js",
+      "js/contactslinks.js",
+      "js/contacts.js"
+    ],
+    "i18n": [
+      "contacts"
+    ],
+    "view": {
+      "id": "contacts",
+      "section": "contactsSection",
+      "icon": "📇",
+      "after": "family",
+      "guests": "ask",
+      "kids": true
+    },
+    "links": [
+      "contact"
+    ]
+  },
+  "server": {
+    "module": "pinn-contacts.js"
+  },
+  "data": {
+    "collections": [
+      "contact_sources",
+      "contact_feeds",
+      "contact_settings",
+      "contacts"
+    ],
+    "areas": [],
+    "localStorage": [
+      "pinn.contacts."
+    ]
+  },
+  "permissions": [
+    "network"
+  ],
+  "files": [
+    {
+      "path": "pb_hooks/contacts.pb.js",
+      "sha256": "dece93512fe1642802013ba3fbaa3d79a1e778b8d56bd82ad9d7651da914021a"
+    },
+    {
+      "path": "pb_hooks/pinn-contacts-sources.js",
+      "sha256": "538306d6efb4c371e705d8a027678aee609c985f1ed04de86f5a7cc47a16a2bc"
+    },
+    {
+      "path": "pb_hooks/pinn-contacts-sync.js",
+      "sha256": "b9929bedc6148bb7148b051035ade0c247f586f29c2fc522496497ec622343cb"
+    },
+    {
+      "path": "pb_hooks/pinn-contacts-vcard.js",
+      "sha256": "da537d975cd864c8c2eb710238d50aeeea9be512665089a92af8844a1e59595b"
+    },
+    {
+      "path": "pb_hooks/pinn-contacts.js",
+      "sha256": "b56294f8eada6a1dd6b35998cb25cf84c8dab216c68ca9c94c510c1dabb8ff6a"
+    },
+    {
+      "path": "pb_public/css/contacts.css",
+      "sha256": "c921b4cabadc7270983238c9218c0515a995123cdaefecd8ec8d9f47e991c7fe"
+    },
+    {
+      "path": "pb_public/i18n/contacts.cs.js",
+      "sha256": "1e379013c8f19a11d85d7444ab769de29648758f3cfd9cadcf6b5b62d10fcda3"
+    },
+    {
+      "path": "pb_public/i18n/contacts.da.js",
+      "sha256": "98958007f92b32f8bd3d17db41f124aabafca029644cdd26b76863963f1bfc66"
+    },
+    {
+      "path": "pb_public/i18n/contacts.de.js",
+      "sha256": "d0407c036b92d795a18820caa06672415e4b845c794421ba560827de085566de"
+    },
+    {
+      "path": "pb_public/i18n/contacts.en.js",
+      "sha256": "f61a964f1ed1ab85fd17603d0106cffc708bfb438ae398d7deacf84a85d17aa7"
+    },
+    {
+      "path": "pb_public/i18n/contacts.es.js",
+      "sha256": "83227cb645ba4e25b78dc4cf858f319886e0245bc3886acad1cab7aededcf162"
+    },
+    {
+      "path": "pb_public/i18n/contacts.fi.js",
+      "sha256": "15404abeb7f21adb6eba7930f2be2ae85dc764c91c6ca2bd38b4528996c87e1a"
+    },
+    {
+      "path": "pb_public/i18n/contacts.fr.js",
+      "sha256": "8d709abbd5b8d9e0041e5dc29f38dadfd9dbfcb5a73db6b059965c67e16d26af"
+    },
+    {
+      "path": "pb_public/i18n/contacts.hu.js",
+      "sha256": "cc603ac8318f60167bc8b34935a7b291130abe8cd90d28f38f5bdb082cc42bee"
+    },
+    {
+      "path": "pb_public/i18n/contacts.it.js",
+      "sha256": "2ef4ab4e98cbeba05308cb51f9d611576e518b5df44e975057682d8cbc0d7b73"
+    },
+    {
+      "path": "pb_public/i18n/contacts.ja.js",
+      "sha256": "53456866cf6db22c25d3259fef9d4c5e945598e448b3790062f04796ceb63018"
+    },
+    {
+      "path": "pb_public/i18n/contacts.ko.js",
+      "sha256": "17858bd75fdfe861dea430be5013d0654c43a61e94f9aeb23eac4ba16c80f80e"
+    },
+    {
+      "path": "pb_public/i18n/contacts.nb.js",
+      "sha256": "0c6a1d47d17cc79951505415cfc2d9e475638e2a3e0a0d6aa54003792b4c38c0"
+    },
+    {
+      "path": "pb_public/i18n/contacts.nl.js",
+      "sha256": "5f6e335a21f79523b7aae0145930e467fd425bb2e601bf8bff2bd6b011658682"
+    },
+    {
+      "path": "pb_public/i18n/contacts.pl.js",
+      "sha256": "9f6aa0e8e21ced28aa2c22f88e3762ac323cf6b2a5a13e06a7320cfb122d58f5"
+    },
+    {
+      "path": "pb_public/i18n/contacts.pt.js",
+      "sha256": "152fc0adeb2878d83b99321895bbe667982349265d2954bf33a8d740805286fe"
+    },
+    {
+      "path": "pb_public/i18n/contacts.ru.js",
+      "sha256": "b6b9f4452d39c48b424fc78dae777e0cfbeb2d6b0491f7f1430b0eaac0bd2955"
+    },
+    {
+      "path": "pb_public/i18n/contacts.sv.js",
+      "sha256": "460a5388b6d422edb0dba1c46458ac7ac73b1349ebd9e92bb18fc857183540ec"
+    },
+    {
+      "path": "pb_public/i18n/contacts.tr.js",
+      "sha256": "9e0c08554588bbd6329850b370c9a5ace36c38a9d85e25426581a2418d529301"
+    },
+    {
+      "path": "pb_public/i18n/contacts.uk.js",
+      "sha256": "94b0a6a90269af2d1ca7cad6e3c017d6b748b7b9a2d4850014a8f554422a109b"
+    },
+    {
+      "path": "pb_public/i18n/contacts.zh.js",
+      "sha256": "2851e307497307ce20e8527908cd974491ad7e643574b26c978da175db4b5927"
+    },
+    {
+      "path": "pb_public/js/contacts.js",
+      "sha256": "e6bee96c1faba989ca077442569b82f615ab4c6d6c71358f6858187857870390"
+    },
+    {
+      "path": "pb_public/js/contactscode.js",
+      "sha256": "f3ddf2f3d3f3f5ce4510772d3663af502f1643b3b2967d2e2b397592320fbc78"
+    },
+    {
+      "path": "pb_public/js/contactsform.js",
+      "sha256": "4336f60fe8541d6b607130e21aa9167492d91737fb2ff70579659b7974a44fa8"
+    },
+    {
+      "path": "pb_public/js/contactslinks.js",
+      "sha256": "0b59183c1f0b624a7f43de79159b4c184c8f01f6caa2a1d8f6e82f8275b54ef3"
+    },
+    {
+      "path": "pb_public/js/contactssetup.js",
+      "sha256": "4e4570f37ecde039f5b3d3423c1d5639ea011d06870d22bda8421a589d321df9"
+    },
+    {
+      "path": "pb_public/js/contactssync.js",
+      "sha256": "bc775d7d436b9699ff56742aa66d41ae79718035af8e7f909b014b46c83ef3d7"
+    }
+  ]
+}

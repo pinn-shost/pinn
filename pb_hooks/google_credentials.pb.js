@@ -85,7 +85,10 @@ routerAdd("GET", "/api/pinn/google/callback", (e) => {
     // calendars instead of the family calendars (&privat=1).
     let personal = false;
     try { personal = require(`${__hooks}/pinn-google.js`).isPersonalState(q.state); } catch (err) { personal = false; }
-    const tail = personal ? "&privat=1" : "";
+    // started from the contacts (add-on "contacts", since 2.4.0): the app leads back there
+    let forContacts = false;
+    try { forContacts = require(`${__hooks}/pinn-google.js`).isContactsState(q.state); } catch (err) { forContacts = false; }
+    const tail = (personal ? "&personal=1" : "") + (forContacts ? "&contacts=1" : "");
     if (q.error) {
         const reason = q.error === "access_denied" ? srvMsg("srv.googleCancelled") : srvMsg("srv.googleReports", { error: q.error });
         return e.html(200, page("Not connected", reason, "/?google=error&reason=" + encodeURIComponent(reason) + tail));
@@ -100,7 +103,7 @@ routerAdd("GET", "/api/pinn/google/callback", (e) => {
     if (result.personal) {
         // Sync already linked own Google calendars right away (e.g. after reconnecting)
         try { require(`${__hooks}/pinn-calendars.js`).syncLinkedForUser(result.userId, "google"); } catch (err) { /* next cron run */ }
-        let ptarget = "/?google=connected&personal=1";
+        let ptarget = "/?google=connected" + tail;
         if (result.warning) ptarget += "&note=" + encodeURIComponent(result.warning);
         return e.html(200, page("Google connected", "Connected with " + result.account + ". Now choose a Google calendar for yourself in pinn.", ptarget));
     }

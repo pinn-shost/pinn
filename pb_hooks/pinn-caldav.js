@@ -610,4 +610,6 @@ function collectionTag(ctx, url) {
 module.exports = {
     ENV, MSG, available, allowed, allowedForDisplay, parseList, parseEntry, isHomeHost, parseUrl, normalizeServer, resolve,
     send, account, forget, collectionTag, resetAuth, parseChallenges, base64, md5, md5js, decodeXml,
+    // helpers for the answers of a DAV server (since 2.4.0 also used by the add-on "contacts" for CardDAV)
+    xml: { responses, element, okProps, hrefOf, hrefInside, hasChild }, isMulti,
 };
