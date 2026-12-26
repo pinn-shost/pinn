@@ -28,6 +28,7 @@ const PINN_CHANGELOG = [
     points: [
       ['new', 'pinn. hat ein neues Logo: ein Kalender mit dem Schriftzug „pinn.“ – als App-Symbol, im Browser-Tab, bei den Mitteilungen, auf der Anmeldeseite und oben neben dem Familiennamen (hell und dunkel).'],
       ['info', 'Das Symbol auf dem Startbildschirm ändert sich nicht von selbst: pinn. dort einmal entfernen und neu hinzufügen.'],
+      ['fix', '2.5.1: Das Detailfenster eines Termins ragt nicht mehr unten aus dem Bildschirm. Ist es höher als der Bildschirm, kann man darin scrollen. Danke an Blacky25 für die Meldung.']
     ],
   },
   {

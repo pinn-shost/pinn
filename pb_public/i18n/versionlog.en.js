@@ -5,7 +5,8 @@
 window.PINN_CHANGELOG_EN = {
   "2.5": {"t": "New logo", "p": [
     "pinn. has a new logo: a calendar with the word “pinn.” – as the app icon, in the browser tab, in notifications, on the sign-in page and at the top next to the family name (light and dark).",
-    "The icon on the home screen does not change by itself: remove pinn. there once and add it again."
+    "The icon on the home screen does not change by itself: remove pinn. there once and add it again.",
+    "2.5.1: The details window of an event no longer runs off the bottom of the screen. If it is taller than the screen, you can scroll inside it. Thanks to Blacky25 for the report."
   ]},
   "2.4": {"t": "Contacts: the address book of the family", "p": [
     "New add-on “Contacts” (Settings → Add-ons): everyone chooses which contacts from iCloud, Google, CardDAV or a file go in. With several numbers and addresses per person, a check for duplicates, allergies and gift ideas. On a tablet a QR code shows the number to call.",

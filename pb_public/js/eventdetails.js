@@ -50,9 +50,9 @@ function attachLongPress(el, getEvent) {
 }
 
 function outsidePopoverPointerDown(e) {
-  // The calendar link and the delete button should be allowed to trigger the tap, instead of the
-  // popover closing first and "swallowing" the click.
-  if (e.target.closest('#eventDetailCalendarLink') || e.target.closest('#eventDetailDeleteBtn') || e.target.closest('#eventDetailEditBtn') || e.target.closest('#eventDetailLinks')) return;
+  // Everything inside the popover stays usable: its buttons and links get the tap instead of the popover
+  // closing first and "swallowing" the click, and a tall popover can be scrolled (touch or scrollbar).
+  if (e.target.closest('#eventDetailPopover')) return;
   document.removeEventListener('pointerdown', outsidePopoverPointerDown, true);
   closeEventDetail();
 }
@@ -140,14 +140,16 @@ function showEventDetail(ev, anchorEl) {
 
   const popover = document.getElementById('eventDetailPopover');
   popover.classList.remove('hidden');
+  popover.scrollTop = 0;
   const rect = anchorEl.getBoundingClientRect();
   const popW = 288;
   let left = rect.left + rect.width / 2 - popW / 2;
   left = Math.max(8, Math.min(left, window.innerWidth - popW - 8));
   let top = rect.bottom + 10;
-  const estHeight = 140;
-  if (top + estHeight > window.innerHeight - 8) top = rect.top - 10 - estHeight;
-  top = Math.max(8, top);
+  // Measured, not estimated: the content decides the height (the CSS caps it at the screen height).
+  const height = popover.offsetHeight;
+  if (top + height > window.innerHeight - 8) top = rect.top - 10 - height; // no room below: above the event
+  top = Math.max(8, Math.min(top, window.innerHeight - height - 8));
   popover.style.left = left + 'px';
   popover.style.top = top + 'px';
 
@@ -190,6 +192,7 @@ function renderEventDetailLinks(ev) {
 function closeEventDetail() {
   const popover = document.getElementById('eventDetailPopover');
   popover.classList.remove('open');
+  document.removeEventListener('pointerdown', outsidePopoverPointerDown, true);
   clearTimeout(eventDetailHideTimer);
   eventDetailHideTimer = setTimeout(() => popover.classList.add('hidden'), 160);
   if (expandedEventEl) { expandedEventEl.classList.remove('event-expanded'); expandedEventEl = null; }

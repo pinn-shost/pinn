@@ -239,6 +239,11 @@ input[type="date"], input[type="time"], input[type="datetime-local"], input[type
   transition: transform .18s ease, box-shadow .18s ease;
 }
 #eventDetailPopover {
+  max-height: calc(100vh - 16px);
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
   transform: scale(0.9);
   opacity: 0;
   transition: transform .16s ease, opacity .16s ease;
