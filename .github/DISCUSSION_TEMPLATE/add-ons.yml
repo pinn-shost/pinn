@@ -1,0 +1,43 @@
+# Form of the category "Add-ons" in the discussions (since 2.6.0). GitHub finds it by its file name: it has to be the name of the
+# category in its address (…/discussions/categories/add-ons).
+title: "<Name> by <your name> <version>"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        One discussion per add-on. Build, check and pack it with the tool [pinn-addon.js](https://github.com/pinn-shost/pinn/blob/main/addons/pinn-addon.js) – it also writes the title and the text for this form.
+        New version: change the title, the text and the ZIP here and add a short comment, so everybody who follows the discussion gets a message.
+
+        Eine Diskussion je Add-on. Bauen, prüfen und packen mit dem Werkzeug pinn-addon.js – es schreibt auch Titel und Text für dieses Formular. [Anleitung](https://github.com/pinn-shost/pinn/blob/main/addons/README.md#deutsch)
+        Neue Version: Titel, Text und ZIP hier ändern und kurz kommentieren, damit alle, die der Diskussion folgen, eine Nachricht bekommen.
+  - type: textarea
+    id: description
+    attributes:
+      label: Add-on
+      description: The text from <id>-<version>.md, English first. / Der Text aus <id>-<version>.md, Englisch zuerst.
+    validations:
+      required: true
+  - type: textarea
+    id: zip
+    attributes:
+      label: ZIP
+      description: Drop <id>-<version>.zip here. / <id>-<version>.zip hier hineinziehen.
+      placeholder: garden-1.0.0.zip
+    validations:
+      required: true
+  - type: textarea
+    id: pictures
+    attributes:
+      label: Pictures / Bilder
+      description: Without private data. / Ohne private Daten.
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Checked / Geprüft
+      options:
+        - label: "`node pinn-addon.js check` finds no problems, and I tried the ZIP in my own pinn. / Die Prüfung meldet keine Fehler, und ich habe die ZIP in meinem pinn. ausprobiert."
+          required: true
+        - label: "The texts are complete in English. / Die Texte sind vollständig auf Englisch da."
+          required: true
+        - label: "I made it myself or may share it, and it holds no private data. / Es ist von mir oder ich darf es teilen, und es enthält keine privaten Daten."
+          required: true

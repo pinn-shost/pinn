@@ -277,6 +277,25 @@ function test(label, fn) {
 }
 const eq = (got, want) => (JSON.stringify(got) === JSON.stringify(want) ? '' : 'expected ' + JSON.stringify(want) + ', got ' + JSON.stringify(got));
 
+// Community add-ons (since 2.6.0): who made it, languages and countries (pinn-addons.js)
+(function communityAddons() {
+  let lib = null;
+  test('pinn-addons.js loads without touching the server', () => {
+    lib = loadModule('pinn-addons.js', { $app: forbidden('$app'), $os: forbidden('$os'), $http: forbidden('$http'), $security: forbidden('$security') });
+  });
+  if (!lib) return;
+  test('cleanAuthor() – nobody can call an add-on one of pinn.', () => eq([lib.cleanAuthor({ name: ' Bob ', github: 'bob-1' }), lib.cleanAuthor('Eve'), lib.cleanAuthor({ name: 'pinn.' }), lib.cleanAuthor({ name: 'Bob', github: 'pinn-shost' }), lib.cleanAuthor({ name: '<b>x</b>' }).name, lib.cleanAuthor(null)],
+    [{ name: 'Bob', github: 'bob-1' }, { name: 'Eve', github: '' }, null, null, 'bx/b', null]));
+  test('cleanLanguages() / cleanRegions()', () => eq([lib.cleanLanguages(['de']), lib.cleanLanguages(undefined), lib.cleanLanguages(lib.LANGS), lib.cleanLanguages(['xx']), lib.cleanRegions(['de', 'AT', 'AT', 'x', 5])],
+    [['de', 'en'], [], [], ['en'], ['DE', 'AT']]));
+  test('fitsProfile() – hidden for other languages and countries, unless the profile shows all', () => {
+    const man = { languages: ['de', 'en'], regions: ['DE', 'AT'] };
+    return eq([{ language: 'de', country: 'DE' }, { language: 'es', country: 'DE' }, { language: 'de', country: 'CH' }, { language: 'es', country: 'ES', addonsAnywhere: true }, {}].map(w => lib.fitsProfile(man, w))
+      .concat([lib.fitsProfile({ languages: [], regions: [] }, { language: 'es', country: 'ES' }), lib.fitsProfile({ languages: ['en', 'de'] }, { language: 'de', country: 'BR' })]),
+    [true, false, false, true, true, true, true]);
+  });
+})();
+
 if (!exists(path.join(HOOKS, 'pinn-system.js'))) {
   r.fail('pb_hooks/pinn-system.js', 'missing');
 } else {

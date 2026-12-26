@@ -18,7 +18,10 @@
    for which pinn. has a line symbol (SYM_MAP in pb_public/js/symbols*.js) – the menu bar and its "More" grid show menus by icon only.
    Since 2.0.2 (stage G, English IDs): the catalogue is addons/catalog.json (versions of pinn. before 2.0.2 read addons/katalog.json –
    frozen, only checked to be valid). An add-on with an English ID (table "addon" of pb_hooks/pinn-vocab.js) names its former ID in
-   "former": { "id", "collections" } and needs minCore 2.0.2 or newer; its catalogue entry carries "former". */
+   "former": { "id", "collections" } and needs minCore 2.0.2 or newer; its catalogue entry carries "former".
+   Since 2.6.0: add-ons of the repository have no "author" (that marks a community add-on) and always all 20 languages; "regions" is
+   allowed. The tool for community add-ons (addons/pinn-addon.js) carries a block DATA with the names pinn. uses itself (IDs, text areas,
+   countries, icons …) – --write updates it, the check compares it and lets the tool build and check a few sample add-ons. */
 
 'use strict';
 const fs = require('fs');
@@ -89,6 +92,55 @@ function langMap(m, what, where) {
   LANGS.forEach(l => { if (typeof m[l] !== 'string' || !m[l].trim()) r.error(where + ': ' + what + ' has no text for "' + l + '"'); });
 }
 
+/* ---------- tool for community add-ons (addons/pinn-addon.js, since 2.6.0) ---------- */
+const KIT_FILE = path.join(DIR, 'pinn-addon.js');
+function kitData() {
+  const src = (...p) => fs.readFileSync(path.join(ROOT, ...p), 'utf8');
+  const all = (text, re) => { const out = []; let m; while ((m = re.exec(text))) out.push(m[1]); return out; };
+  const uniq = a => a.filter((x, i) => x && a.indexOf(x) === i).sort();
+  const addonIds = fs.readdirSync(DIR).filter(n => fs.statSync(path.join(DIR, n)).isDirectory()).sort();
+  const textPrefixes = uniq(Object.keys(CORE_EN).map(k => k.split('.')[0]));
+  // IDs nobody else may take: add-ons (also the former IDs), pages, text areas and routes of pinn., texts of the add-ons
+  const hooks = fs.readdirSync(path.join(ROOT, 'pb_hooks')).filter(f => f.endsWith('.js')).map(f => src('pb_hooks', f)).join('\n');
+  const pages = src('pb_public', 'js', 'state.js').split('const ALL_MENU_TABS')[1].split('];')[0];
+  const addonTexts = addonIds.flatMap(id => { const d = path.join(DIR, id, 'pb_public', 'i18n'); return fs.existsSync(d) ? fs.readdirSync(d).filter(f => /\.en\.js$/.test(f)).flatMap(f => Object.keys(loadKeys(path.join(d, f)) || {}).map(k => k.split('.')[0])) : []; });
+  const coreFiles = ['js', 'css'].flatMap(d => fs.readdirSync(path.join(ROOT, 'pb_public', d))).map(f => f.split('.')[0]);
+  const reservedIds = uniq(addonIds.concat(Object.keys(ADDON_IDS), ['pinn', 'core', 'addon', 'addons', 'business', 'settings', 'account'], textPrefixes, addonTexts, coreFiles,
+    all(pages, /id: '([a-z]+)'/g), all(hooks, /\/api\/pinn\/([a-z0-9]+)/g)).filter(x => /^[a-z][a-z0-9]{1,23}$/.test(x)));
+  const names = new Intl.DisplayNames(['en'], { type: 'language' });
+  const languages = {};
+  all(src('pb_public', 'js', 'languages.js').split('window.PINN_LANGUAGES = [')[1].split('\n];')[0], /(\{ code: '[a-z]{2}', name: '[^']*'[^\n]*)/g).filter(l => !/hidden:\s*true/.test(l)).forEach(l => {
+    const m = /code: '([a-z]{2})', name: '([^']*)'/.exec(l);
+    languages[m[1]] = { name: m[2], en: m[1] === 'nb' ? 'Norwegian' : names.of(m[1]) };
+  });
+  const forms = {}, core = require(path.join(ROOT, 'pb_hooks', 'pinn-textcore.js'));
+  Object.keys(languages).forEach(l => { forms[l] = core.forms(l); });
+  const regionBlock = src('pb_public', 'js', 'region.js');
+  return { languages, forms, regions: all(regionBlock, /^\s+\['([A-Z]{2})', '[a-z]{2}-[A-Z]{2}'/gm), permissions: all(src('pb_hooks', 'pinn-addons.js').split('const PERMS = [')[1].split(']')[0], /"([a-z]+)"/g),
+    icons: Array.from(symbolKeys()), addonIds, textPrefixes, reservedIds };
+}
+const KIT_DATA = kitData();
+(function kitBlock() {
+  const text = fs.readFileSync(KIT_FILE, 'utf8');
+  const lines = Object.keys(KIT_DATA).map(k => '    ' + k + ': ' + JSON.stringify(KIT_DATA[k]) + ',');
+  const block = '/* DATA-START */\n  const DATA = {\n' + lines.join('\n') + '\n  };\n  /* DATA-END */';
+  const next = text.replace(/\/\* DATA-START \*\/[\s\S]*?\/\* DATA-END \*\//, () => block);
+  if (WRITE) { if (next !== text) fs.writeFileSync(KIT_FILE, next); }
+  else if (next !== text) { r.error('addons/pinn-addon.js: the block DATA is outdated (run check-addons.js --write)'); return; }
+  // the tool has to accept what it creates – and to find mistakes
+  const kit = require(KIT_FILE);
+  const base = { id: 'sampletool', name: { en: 'Sample', de: 'Beispiel' }, text: { en: 'A sample.', de: 'Ein Beispiel.' }, author: 'Someone' };
+  [{}, { languages: ['de'], regions: ['DE', 'AT'], server: true, tile: true, push: true, guests: true, kids: true }, { page: false, tile: true, languages: Object.keys(KIT_DATA.languages) },
+    { page: false, tile: true, server: true }, { server: true }].forEach((o, i) => {
+    const files = kit.create(Object.assign({}, base, o)), res = kit.check(files);
+    res.errors.forEach(e => r.error('addons/pinn-addon.js, sample ' + (i + 1) + ': ' + e));
+    files.filter(f => f.path.endsWith('.js')).forEach(f => { try { new vm.Script(f.text, { filename: f.path }); } catch (e) { r.error('addons/pinn-addon.js, sample ' + (i + 1) + ', ' + f.path + ': ' + e.message); } });
+    if (files.some(f => /\{\{[a-zA-Z]+\}\}/.test(f.text))) r.error('addons/pinn-addon.js, sample ' + (i + 1) + ': a placeholder was not filled in');
+  });
+  const broken = kit.create(Object.assign({}, base, { languages: ['de'], server: true })).map(f => ({ path: f.path, text: f.text.replace('"sampletool.empty"', '"common.empty"').split('/api/pinn/sampletool/add').join('/api/pinn/areas') }));
+  if (kit.check(broken).errors.length < 3) r.error('addons/pinn-addon.js: check() does not find foreign text keys and routes');
+})();
+
 const ids = fs.existsSync(DIR) ? fs.readdirSync(DIR).filter(n => fs.statSync(path.join(DIR, n)).isDirectory()).sort() : [];
 let catalog = { format: 1, addons: [] };
 if (fs.existsSync(CATALOG)) {
@@ -117,6 +169,9 @@ ids.forEach(id => {
   if (fs.existsSync(verFile) && fs.readFileSync(verFile, 'utf8').trim() !== man.version) r.error(where + ': VERSION and addon.json differ');
   langMap(man.name, 'name', where);
   langMap(man.text, 'text', where);
+  if (man.author !== undefined) r.error(where + ': "author" is only for community add-ons (addons/README.md, section 10)');
+  if (man.languages !== undefined) r.error(where + ': "languages" is only for community add-ons, add-ons of the repository have all 20');
+  if (man.regions !== undefined && !(Array.isArray(man.regions) && man.regions.every(c => KIT_DATA.regions.includes(c)))) r.error(where + ': "regions" has to be a list of countries of js/region.js');
   // English IDs (since 2.0.2)
   if (ADDON_IDS[id]) notAdapted.push(id + ' → ' + ADDON_IDS[id]);
   if (ENGLISH_OF[id]) {
@@ -206,6 +261,7 @@ ids.forEach(id => {
   if (!man.privat && !man.private) {
     const entry = { id: id, version: man.version, tag: 'addon-' + id + '-' + man.version, minCore: man.minCore, icon: man.icon || '🧩', name: man.name, text: man.text, sha256: sha(manFile) };
     if (man.former && man.former.id) entry.former = man.former.id;
+    if (Array.isArray(man.regions) && man.regions.length) entry.regions = man.regions;
     wanted.push(entry);
   }
 });

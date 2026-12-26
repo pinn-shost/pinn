@@ -58,6 +58,7 @@ Every text of the app comes from a **text key** (since 1.111.0; complete since 1
 
 Want to build an add-on (own page, tiles, texts, server part) instead of changing the core? Everything you need – folder, manifest,
 registration, texts, server, checks and publishing – is in the **[add-on guide](../addons/README.md)**.
+You can share it without a pull request: as a [community add-on](../addons/README.md#10-community-add-ons) in the discussions, with the tool `addons/pinn-addon.js`.
 
 ### Routes and stored values
 
@@ -167,6 +168,7 @@ Jeder Text der App kommt über einen **Text-Schlüssel** (seit 1.111.0; vollstä
 
 Du möchtest lieber ein Add-on bauen (eigene Seite, Kacheln, Texte, Server-Teil), statt den Kern zu ändern? Alles Nötige – Ordner, Manifest,
 Anmeldung, Texte, Server, Prüfungen und Veröffentlichen – steht in der **[Add-on-Anleitung](../addons/README.md#deutsch)**.
+Teilen geht auch ohne Pull Request: als Community-Add-on in den Diskussionen, mit dem Werkzeug `addons/pinn-addon.js`.
 
 ### Routen und gespeicherte Werte
 
