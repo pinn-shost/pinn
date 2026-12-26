@@ -846,6 +846,13 @@
         <svg class="accordion-chevron w-3.5 h-3.5 text-ink/30 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="set-body">
+        <!-- for every profile with settings (js/extensions.js paRenderAnywhere), the list below only for admins -->
+        <div id="addonsAnywhereBox" class="border-b border-ink/10 pb-4 mb-4">
+          <label class="pa-check"><input type="checkbox" id="addonsAnywhereToggle"><span data-tk="addon.anywhere">Show add-ons for other languages and countries</span></label>
+          <p class="pa-note" data-tk="addon.anywhereHint">Some add-ons are made for certain languages or countries only and are hidden otherwise. Without a translation into your language they appear in English.</p>
+          <p class="pa-note" data-tk="settings.profileOnly">Applies only to your profile – on all devices you are logged in on.</p>
+          <p class="pa-note" id="addonsAnywhereNow"></p>
+        </div>
         <div id="paCardBody"><p data-tk="addon.loading" class="text-xs text-ink/50">Loading …</p></div>
       </div>
     </details>

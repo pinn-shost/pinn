@@ -137,7 +137,7 @@ const SETM_GROUPS = [
       ['dashw.title', '#dashWasteWrap', { admin: true }],
     ]],
     ['setm.s.extensions', [
-      ['addon.card.title', '#settingsAddonsAccordion', { admin: true }],
+      ['addon.card.title', '#settingsAddonsAccordion'],
     ]],
     ['settings.system.title', [
       ['settings.system.sync', SETM_SYS, { admin: true, part: 'sync' }],

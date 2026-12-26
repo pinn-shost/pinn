@@ -1,5 +1,5 @@
 /* pinn. – Card "Settings → Add-ons" (js/extensioncard.js, since 1.171.0)
-   Classic script, shares the global scope with the other files in js/. Admins only; the switches apply to the whole installation
+   Classic script, shares the global scope with the other files in js/. The list is for admins only; its switches apply to the whole installation
    (all families on the server). Data comes from GET /api/pinn/addons (pb_hooks/addons.pb.js):
    every add-on of the catalogue on GitHub (addons/catalog.json, until 2.0.2 addons/katalog.json) and every add-on on this server (private ones like Business too).
    - switched off = greyed out; the switch downloads and switches on, or hides (files and data stay)
@@ -13,14 +13,27 @@
    ("requires") – they are switched on with it; switching off a base asks to switch off the add-ons built on it as well. Private
    add-ons can be uploaded as a ZIP (unpacked here in the browser, checked again by the server). Since 1.192.1 a ZIP can also update
    or repair an installed add-on: the server compares first (privat-pruefen), the window shows what changes; the version before
-   stays as a backup ("Back to x.y" in the row). */
+   stays as a backup ("Back to x.y" in the row).
+   Since 2.6.0: community add-ons – "Garden by <author>", the languages and countries an add-on is made for, its discussion on GitHub. */
 
 let paCard = null;          // last answer of the server
 let paCardBusy = '';        // id of the add-on being changed
 let paCardOpened = false;
 
 function paCardEl() { return document.getElementById('paCardBody'); }
-function paCardName(x) { return paPick(x.name) || x.id; }
+// "Garden", for a community add-on "Garden by <author>" (since 2.6.0; "by" is part of the name and the same in every language)
+function paCardName(x) { return (paPick(x.name) || x.id) + (x.author && x.author.name ? ' by ' + x.author.name : ''); }
+// "German, English" / "Austria, Germany" for a list of codes in the language of the app
+function paCardCodes(list, type) {
+  let names = null;
+  try { names = new Intl.DisplayNames([sysLocale()], { type: type }); } catch (e) { /* the codes */ }
+  return (list || []).map(c => { try { return (names && names.of(c)) || c; } catch (e) { return c; } }).sort((a, b) => a.localeCompare(b, sysLocale())).join(', ');
+}
+// "Languages: … · Regions: …" of an add-on with such a limit, otherwise ''
+function paCardLimits(x) {
+  return [(x.languages || []).length ? tk('addon.languages', { list: paCardCodes(x.languages, 'language') }) : '',
+    (x.regions || []).length ? tk('addon.regions', { list: paCardCodes(x.regions, 'region') }) : ''].filter(Boolean).join(' · ');
+}
 // Error code of the server → text (codes English since 2.0.0, stage F2c; a former code is understood – js/vocab.js)
 const PA_CARD_ERRORS = {
   github: 'addon.err.github', missing: 'addon.err.missing', checksum: 'addon.err.checksum', core: 'addon.err.core',
@@ -38,16 +51,29 @@ function paCardDate(iso) {
   try { return new Date(iso).toLocaleString(sysLocale(), { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (e) { return String(iso || ''); }
 }
 
+// Who sees what (since 2.6.0): admins the whole card, every other profile with settings only the switch for add-ons of other languages and
+// countries, and only while there is such an add-on. True = admin.
+function paCardShow() {
+  const det = document.getElementById('settingsAddonsAccordion');
+  if (!det) return false;
+  let admin = false, full = false;
+  try { full = settingsFullAccess(); admin = full && isCurrentUserAdmin(); } catch (e) { admin = false; }
+  const hide = !admin && !(full && paLimited());
+  const changed = det.classList.contains('hidden') !== hide;
+  det.classList.toggle('hidden', hide);
+  if (paCardEl()) paCardEl().classList.toggle('hidden', !admin);
+  document.getElementById('addonsAnywhereBox').classList.toggle('is-alone', !admin);
+  if (changed && currentView === 'settings' && typeof setmRefresh === 'function') setmRefresh();
+  return admin;
+}
 // Shows or hides the card (renderSettings) and loads it once it is opened
 function paRenderCard() {
   // the own cards of the add-ons are for every member with settings, not only for admins (2.0.3)
   try { paRenderSettingsCards(); } catch (e) { /* add-ons not ready */ }
   const det = document.getElementById('settingsAddonsAccordion');
   if (!det) return;
-  let admin = false;
-  try { admin = isCurrentUserAdmin() && settingsFullAccess(); } catch (e) { admin = false; }
-  det.classList.toggle('hidden', !admin);
-  if (!admin) return;
+  try { paRenderAnywhere(); } catch (e) { /* add-ons not ready */ }
+  if (!paCardShow()) return;
   if (!det.dataset.paWired) {
     det.dataset.paWired = '1';
     det.addEventListener('toggle', () => { if (det.open) paCardLoad(false); });
@@ -80,7 +106,8 @@ function paCardRow(x) {
   const meta = [];
   if (x.version) meta.push(tk('addon.version', { v: x.version }));
   else if (x.catalog) meta.push(tk('addon.notInstalled') + ' · ' + tk('addon.version', { v: x.catalog }));
-  if (x.private) meta.push(tk('addon.private'));
+  if (x.author) meta.push(tk('addon.community'));
+  else if (x.private) meta.push(tk('addon.private'));
   const req = paCardReqList(x);
   let html = '<div class="pa-row' + (on ? '' : ' is-off') + '" data-pa-id="' + escapeHtml(x.id) + '">'
     + '<div class="pa-row-top"><span class="pa-ico">' + escapeHtml(x.icon || '🧩') + '</span>'
@@ -92,6 +119,11 @@ function paCardRow(x) {
   if (req.length) html += '<p class="pa-note' + ((x.missing || []).length && on ? ' pa-warn' : '') + '">' + escapeHtml(tk('addon.needs', { list: req.join(', ') })) + '</p>';
   if ((x.usedBy || []).length) html += '<p class="pa-note">' + escapeHtml(tk('addon.usedBy', { list: x.usedBy.map(paCardNameOf).join(', ') })) + '</p>';
   if ((x.permissions || []).length) html += '<p class="pa-note pa-perms">' + escapeHtml(tk('addon.mayList', { list: x.permissions.map(paPermLabel).join(' · ') })) + '</p>';
+  // since 2.6.0: made for certain languages and countries, discussion on GitHub
+  const limits = paCardLimits(x);
+  if (limits) html += '<p class="pa-note">' + escapeHtml(limits) + '</p>';
+  if (limits && on && !paAnywhere && !paFits(x)) html += '<p class="pa-note pa-warn">' + escapeHtml(tk('addon.hiddenHere', { place: tk('addon.card.title') })) + '</p>';
+  if (x.link) html += '<a class="pa-link" href="' + escapeHtml(x.link) + '" target="_blank" rel="noopener">' + escapeHtml(tk('addon.discussion')) + ' ↗</a>';
   if (x.tooOld) html += '<p class="pa-note pa-warn">' + escapeHtml(tk('addon.coreTooOld', { v: x.minCore })) + '</p>';
   if (x.old) html += '<p class="pa-note pa-warn">' + escapeHtml(tk(x.private ? 'addon.oldLocal' : 'addon.old')) + '</p>';
   // since 2.0.2: made for a version of pinn. before 2.0 (public ones are replaced by their English version automatically)
@@ -130,6 +162,7 @@ function paCardRender() {
   if (paCard.allowed) {
     html += '<div class="pa-zip"><button type="button" class="pa-btn" data-pa-act="zip">⬆ ' + escapeHtml(tk('addon.zip.button')) + '</button>'
       + '<p class="pa-note">' + escapeHtml(tk('addon.zip.hint')) + '</p>'
+      + '<a class="pa-link" href="' + escapeHtml(PINN_GITHUB.repo) + '/discussions/categories/add-ons" target="_blank" rel="noopener">' + escapeHtml(tk('addon.findCommunity')) + ' ↗</a>'
       + '<input type="file" accept=".zip,application/zip" class="hidden" data-pa-zip></div>';
   }
   el.innerHTML = html;
@@ -420,10 +453,10 @@ async function paCardZip(file) {
   const files = entries.filter(x => x.name.indexOf(root) === 0).map(x => ({ path: x.name.slice(root.length), text: x.text }))
     .filter(x => /^pb_hooks\/[a-z0-9][a-z0-9._-]*\.js$/.test(x.path) || /^pb_public\/(js|css|i18n|img)\/[a-z0-9][a-z0-9._-]*\.(js|css|json|svg)$/.test(x.path));
   if (!files.length) { paCardToast(tk('addon.zip.bad'), true); return; }
-  const name = paPick(man.name) || man.id;
   // since 1.192.1: the server compares the ZIP with what is installed first (new / update / repair / older version)
   let plan = null;
   try { plan = await paCardPost('private-check', { manifest: man, files: files }); } catch (e) { paCardToast(paCardErr(e), true); return; }
+  const name = paCardName({ id: man.id, name: man.name, author: plan.author });
   const perms = (plan.permissions || []).map(paPermLabel);
   const c = plan.changes || {};
   const vars = { name: name, version: plan.version || '', from: plan.installed || '', to: plan.version || '' };
@@ -439,15 +472,21 @@ async function paCardZip(file) {
     if (plan.kind !== 'repair') lines.push({ text: tk('addon.zip.backupNote', { version: plan.installed }) });
     lines.push({ text: tk(plan.github ? 'addon.zip.github' : 'addon.zip.private') });
   }
+  // since 2.6.0: who made it, who it is made for, an installed add-on of somebody else with the same ID
+  if (plan.otherAuthor) lines.unshift({ text: tk('addon.zip.otherAuthor', { author: plan.otherAuthor }) });
+  const limits = paCardLimits(plan);
+  if (limits) lines.push({ text: limits });
+  if (limits && !paAnywhere && !paFits(plan)) lines.push({ text: tk('addon.hiddenHere', { place: tk('addon.card.title') }) });
   if (perms.length) lines.push({ text: tk('addon.permsText'), list: perms });
+  if (plan.author) lines.push({ text: tk('addon.zip.community', { author: plan.author.name }) });
   const ok = await paCardAsk({
     title: tk(kind[0], vars), sections: lines,
-    buttons: [{ v: 'up', label: tk(kind[1]), primary: plan.kind !== 'older', danger: plan.kind === 'older' }],
+    buttons: [{ v: 'up', label: tk(kind[1]), primary: plan.kind !== 'older' && !plan.otherAuthor, danger: plan.kind === 'older' || !!plan.otherAuthor }],
   });
   if (ok !== 'up') return;
   paCardBusy = man.id; paCardRender();
   paLoadOpen(name, plan.kind !== 'new');
-  const d = await paCardPostDeps('private', { manifest: man, files: files }, { id: man.id, name: man.name }, true);
+  const d = await paCardPostDeps('private', { manifest: man, files: files, replaceAuthor: !!plan.otherAuthor }, { id: man.id, name: man.name, author: plan.author }, true);
   paCardBusy = '';
   if (d && d.ok && !d.restart) paCardToast(tk(plan.kind === 'repair' ? 'addon.zip.repaired' : 'addon.zip.done', vars));
   await paCardAfter(d);

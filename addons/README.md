@@ -9,6 +9,9 @@ SHA-256 checksum and can keep them up to date on its own. This page tells you ev
 **Coming from pinn. 1.x?** pinn. 2.0 renamed the collections, fields, values, routes and keys of the core to English. What became what – and
 what your add-on has to change – is in [MIGRATION-2.0.md](../MIGRATION-2.0.md) (as data: [migration-2.0.json](../migration-2.0.json)).
 
+**The fastest start:** the tool [`pinn-addon.js`](pinn-addon.js) creates a working add-on, checks it and packs it for the community –
+see [10. Community add-ons](#10-community-add-ons).
+
 The add-ons in this folder are real, working examples – read them side by side with this guide:
 
 | Add-on | Good example for |
@@ -105,6 +108,9 @@ addons/<id>/
   it on. Known: `tasks` (read and create tasks), `calendar` (read the calendar, add appointments), `shopping` (read and add to shopping lists),
   `push` (send notifications), `smarthome` (use the smart home connection), `network` (talks to services on the internet – only shown).
   A function of the interface without its permission throws an error that names it; `check-addons.js` reports a missing one.
+- `regions` (since 2.6.0): countries the add-on is made for, two capital letters each (`["DE", "AT", "CH"]`). Without the field or with `[]`: every
+  country. Which country a profile has is chosen in Settings → Language & region.
+- `author`, `languages`, `link` (since 2.6.0): only for community add-ons, see 10.
 - `files` is written for you (see 6.).
 
 ## 3. Registering in the app
@@ -346,9 +352,84 @@ script – see [`vehicles/COMPATIBILITY.md`](vehicles/COMPATIBILITY.md) for a co
 3. New version: change the files, raise `version` in `addon.json` and `VERSION`, run `check-addons.js --write`, write release notes
    (English first, then German), new release `addon-<id>-<new version>`. Installations with "keep up to date" switched on update at night.
 
+## 10. Community add-ons
+
+You do not need a pull request to share an add-on. A **community add-on** (since pinn. 2.6.0, interface 17) follows the same pattern as the
+add-ons in this folder, but you offer it yourself as a ZIP in the [discussions, category "Add-ons"](https://github.com/pinn-shost/pinn/discussions/categories/add-ons).
+Everybody installs it with Settings → Add-ons → "Upload an add-on as a ZIP". pinn. shows it as **"Garden by Blacky25"** with its version; add-ons of
+pinn. have no "by". It is never updated on its own: who follows your discussion hears about a new version and uploads the new ZIP.
+
+### The tool
+
+[`pinn-addon.js`](pinn-addon.js) is one file without packages; it needs [Node.js](https://nodejs.org) 18 or newer.
+
+```sh
+node pinn-addon.js new                      # asks for ID, name, languages, countries … and creates the folder garden/
+node pinn-addon.js check garden             # checks everything below, also a ZIP: check garden-1.0.0.zip
+node pinn-addon.js version garden 1.0.1     # new version in addon.json, VERSION and CHANGELOG.md
+node pinn-addon.js pack garden              # writes garden-1.0.1.zip and garden-1.0.1.md (title and text for the discussion)
+```
+
+The new add-on works right away: page, tile, texts, and if you like a server part with an own collection and notifications.
+`DEVELOP.md` in the folder sums up the rules, also for an AI that helps you.
+
+### The manifest
+
+Like in 2., with these fields:
+
+```json
+{
+  "id": "garden",
+  "version": "1.0.0",
+  "minCore": "2.6.0",
+  "author": { "name": "Blacky25", "github": "Blacky25" },
+  "languages": ["en", "de"],
+  "regions": ["DE", "AT"],
+  "link": "https://github.com/pinn-shost/pinn/discussions/123",
+  "name": { "en": "Garden", "de": "Garten" },
+  "text": { "en": "Beds, watering plan and harvest.", "de": "Beete, Gießplan und Ernte." }
+}
+```
+
+- `author.name`: shown behind the name, at most 40 characters; `author.github` is optional.
+- `languages`: the languages it is translated into. **English is always one of them.** `name`, `text` and the text files have exactly these languages.
+- `regions`: countries it is made for, `[]` = every country. Language and country are independent: an add-on for a German tax form can have
+  `["de", "en"]` and `["DE"]`, a garden planner in English and German `["en", "de"]` and `[]`.
+- `link` (optional): your discussion. You know the address only after opening it, so add it with the next version.
+- `files` is not needed, pinn. computes the checksums itself.
+
+**Who sees it:** a profile whose language is not in `languages` or whose country is not in `regions` does not get the add-on: no menu entry, no
+files, no notifications. Everybody can change that for the own profile in Settings → Add-ons → "Show add-ons for other languages and
+countries". Texts without a translation then appear in English.
+
+### Names
+
+Everything starts with the ID, so nothing meets pinn. or another add-on: files (`garden.js`, `gardenplan.js`, `pinn-garden.js`), text keys
+(`garden.title`), CSS classes, collections (`garden_items`), routes (`/api/pinn/garden/…`), links (`?garden=`) and browser storage (`pinn.garden.`).
+IDs of pinn. and its add-ons are taken; look into the discussions before you choose one. Never change the ID later: for pinn. it would be another add-on.
+The first comment of every script and stylesheet names the add-on and its author ("Garden by Blacky25").
+
+pinn. itself refuses a community add-on whose ID belongs to pinn., that has no English texts, or whose text keys and collections do not start with
+the ID. Is an add-on of somebody else with the same ID installed, it asks before replacing it.
+
+### Versions and publishing
+
+1. `x.y.z`: the last number for corrections, the middle one for new functions, the first one when old data or habits change. Never offer two different ZIPs with the
+   same version: pinn. would call it a repair.
+2. The ZIP is called `<id>-<version>.zip`. `pack` takes care of it.
+3. New add-on: one discussion in the category "Add-ons", title `Garden by Blacky25 1.0.0`, text and ZIP from `pack`.
+4. New version: `version`, write the changes into `CHANGELOG.md`, `pack`, then change title, text and ZIP of the **same** discussion and add a short comment.
+5. An add-on runs with the rights of pinn. on somebody's own server. Keep it readable (no minified code), load nothing from other servers, name what it does in
+   `permissions`.
+
+An add-on many people use can move into this repository later (9.): `author`, `languages` and `link` go, all 20 languages and `files` come.
+
 ---
 
 ## Deutsch
+
+**Am schnellsten geht es** mit dem Werkzeug [`pinn-addon.js`](pinn-addon.js): Es legt ein lauffähiges Add-on an, prüft es und packt es für die Community
+(siehe unten **10. Community-Add-ons**).
 
 pinn. besteht aus dem Kern und aus Add-ons. Ein Add-on bringt eine eigene Seite, Kacheln, Kurzbefehle, Texte und – wenn nötig – einen eigenen
 Server-Teil mit. Admins schalten Add-ons unter **Einstellungen → Add-ons** ein und aus; pinn. lädt sie aus diesem Repository, prüft jede Datei
@@ -457,3 +538,38 @@ am PC, in mindestens einer weiteren Sprache.
 [CONTRIBUTING.md](../.github/CONTRIBUTING.md)). Nach dem Zusammenführen legt der Betreuer den Release `addon-<id>-<version>` an (Ziel `main`);
 ab dann bietet jedes pinn. ab `minCore` das Add-on an. Neue Version: Dateien ändern, `version` und `VERSION` erhöhen, `check-addons.js --write`,
 Release Notes (erst Englisch, dann Deutsch), neuer Release.
+
+**10. Community-Add-ons** (seit 2.6.0, Schnittstelle 17) – Zum Teilen brauchst du keinen Pull Request. Ein Community-Add-on folgt demselben Schema wie die
+Add-ons in diesem Ordner, du bietest es aber selbst als ZIP in den [Diskussionen, Kategorie „Add-ons“](https://github.com/pinn-shost/pinn/discussions/categories/add-ons) an.
+Eingespielt wird es über Einstellungen → Add-ons → „Add-on als ZIP hochladen“. pinn. zeigt es als **„Garden by Blacky25“** mit Version, bei den Add-ons von pinn. fehlt
+das „by“. Es aktualisiert sich nie von selbst: Wer deiner Diskussion folgt, erfährt von der neuen Version und lädt die neue ZIP hoch.
+
+*Werkzeug* (eine Datei, braucht nur [Node.js](https://nodejs.org) ab 18):
+
+```sh
+node pinn-addon.js new                      # fragt nach ID, Name, Sprachen, Ländern … und legt den Ordner garden/ an
+node pinn-addon.js check garden             # prüft alles, auch eine ZIP: check garden-1.0.0.zip
+node pinn-addon.js version garden 1.0.1     # neue Version in addon.json, VERSION und CHANGELOG.md
+node pinn-addon.js pack garden              # schreibt garden-1.0.1.zip und garden-1.0.1.md (Titel und Text für die Diskussion)
+```
+
+Das neue Add-on läuft sofort: Seite, Kachel, Texte und auf Wunsch ein Server-Teil mit eigener Sammlung und Mitteilungen. `DEVELOP.md` im Ordner fasst die Regeln
+zusammen, auch für eine KI, die dir hilft.
+
+*Manifest* (Beispiel oben): `author` (`name`, höchstens 40 Zeichen, `github` optional), `languages` = Sprachen, in die es übersetzt ist – **Englisch ist immer
+dabei**, `name`, `text` und die Textdateien haben genau diese Sprachen –, `regions` = Länder, für die es gemacht ist (`[]` = überall), `link` = deine Diskussion
+(optional). Sprache und Land sind unabhängig: ein Add-on zur deutschen Steuer kann `["de", "en"]` und `["DE"]` haben, ein Gartenplaner auf Englisch und Deutsch
+`["en", "de"]` und `[]`.
+
+*Wer es sieht:* Profile mit einer anderen Sprache oder einem anderen Land bekommen das Add-on nicht: kein Menüpunkt, keine Dateien, keine Mitteilungen. Jeder kann das
+für sein Profil ändern: Einstellungen → Add-ons → „Add-ons für andere Sprachen und Länder anzeigen“. Ohne Übersetzung erscheinen die Texte auf Englisch.
+
+*Namen:* Alles beginnt mit der ID, damit sich nichts mit pinn. oder anderen Add-ons überschneidet: Dateien (`garden.js`, `pinn-garden.js`), Textschlüssel (`garden.title`),
+CSS-Klassen, Sammlungen (`garden_items`), Routen (`/api/pinn/garden/…`), Links (`?garden=`) und Browser-Speicher (`pinn.garden.`). Vor der Wahl der ID in die Diskussionen schauen und
+sie später nie ändern. Der erste Kommentar jeder Datei nennt Add-on und Urheber („Garden by Blacky25“). pinn. lehnt beim Hochladen ab: IDs von pinn., fehlende englische Texte,
+Textschlüssel und Sammlungen ohne die ID. Ist schon ein Add-on von jemand anderem mit derselben ID da, fragt pinn. nach.
+
+*Versionen und Veröffentlichen:* `x.y.z` – hinten Korrekturen, Mitte neue Funktionen, vorne große Änderungen; nie zwei verschiedene ZIPs mit derselben Version. Neues Add-on: eine
+Diskussion in der Kategorie „Add-ons“, Titel `Garden by Blacky25 1.0.0`, Text und ZIP aus `pack`. Neue Version: Titel, Text und ZIP **derselben** Diskussion ändern und kurz kommentieren.
+Ein Add-on läuft mit den Rechten von pinn. auf dem Server anderer Leute: Code lesbar lassen (nicht minifiziert), nichts von fremden Servern laden, in `permissions` nennen, was es tut.
+Ein Add-on, das viele nutzen, kann später in dieses Repository umziehen (9.).

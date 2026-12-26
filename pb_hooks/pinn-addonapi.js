@@ -128,9 +128,13 @@ function forAddon(id) {
             if (!api.isOn()) return 0;
             const push = require(`${__hooks}/pinn-push.js`);
             const m = cleanMsg(id, msg);
+            const man = api.manifest();
             let sent = 0;
             (Array.isArray(userIds) ? userIds : [userIds]).slice(0, 200).forEach(uid => {
-                if (!userById(uid)) return;
+                const rec = userById(uid);
+                if (!rec) return;
+                // since 2.6.0: not to profiles that do not see the add-on (made for another language or country)
+                try { if (!addonInfo().fitsProfile(man, require(`${__hooks}/pinn-design.js`).readDesign(rec).values)) return; } catch (e) { /* send */ }
                 try { sent += push.notifyUser(String(uid), Object.assign({}, m)) || 0; } catch (e) { console.log("[" + id + "] push failed: " + e.message); }
             });
             return sent;

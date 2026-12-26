@@ -117,6 +117,13 @@
        data-contact="person" | "place" on an input field: the add-on "contacts" suggests contacts there; data-contact-tel and
                         data-contact-address = id of the fields that get the number and the address, data-contact-urgent = emergency number
        server module: birthdays(familyId)   birthday list of the family from an add-on (pb_hooks/pinn-birthdays.js)
+     since 2.6.0 (interface version 17), manifest:
+       "author": { name, github }   a community add-on: the card shows "Garden by <name>" (add-ons of pinn. have no author)
+       "languages": ["en", …], "regions": ["DE", …]   made for these languages / countries only (without the field: no limit). Profiles with
+                        another language or country (Settings → Language & region) do not get the add-on at all – no menu entry, no
+                        files –, unless they switch on "Show add-ons for other languages and countries" there (paAnywhere, design
+                        value "addonsAnywhere"). An add-on that builds on a hidden one is hidden as well.
+       "link"           its discussion on GitHub
      since 2.0.2 (stage G, interface version 13): the add-ons have English IDs (pinnwand → board, ortung → location …; table
                         "addon" in js/vocab.js). An add-on that still registers with its former ID, its former page ID, tile and
                         shortcut IDs or provider names ("family.pane.ortung", "resume.fahrzeuge") is understood: paIdNew / paProvider
@@ -128,7 +135,10 @@ const PA_LS = 'pinn.extensions';
 const PA_LS_DONE = 'pinn.extensions.deleted';
 const PA_LS_NOTICES = 'pinn.extensions.notices';
 const PA_API = '/api/pinn/addons/load';
-let paList = [];                 // switched-on add-ons (entries of the load list)
+let paList = [];                 // switched-on add-ons this profile sees (entries of the load list)
+let paHiddenList = [];           // switched-on add-ons made for another language or country (since 2.6.0)
+const PA_LS_ANYWHERE = 'pinn.extensions.anywhere';
+let paAnywhere = (function () { try { return localStorage.getItem(PA_LS_ANYWHERE) === '1'; } catch (e) { return false; } })();
 const paDefs = {};               // registered add-ons (pinnAddon.register)
 const paViews = {};              // view id -> { addon, v }
 const paLoaded = {};             // add-on id -> version whose files were put into the page
@@ -176,6 +186,57 @@ function paCleanList(list) {
 }
 function paViewOk(v) { return !!(v && /^[a-z][a-z0-9_]{1,30}$/.test(String(v.id || ''))); }
 function paSectionId(v) { return v.section && /^[A-Za-z][A-Za-z0-9_-]{1,40}$/.test(v.section) ? v.section : 'addonPage_' + v.id; }
+
+/* ---------- languages and countries (since 2.6.0) ---------- */
+// Is the add-on made for the language and the country of this profile? (the same rule as fitsProfile in pb_hooks/pinn-addons.js)
+function paFits(x) {
+  const ls = Array.isArray(x.languages) ? x.languages : [], rs = Array.isArray(x.regions) ? x.regions : [];
+  const country = window.PINN_REGION ? PINN_REGION.countryCode : '';
+  return !(ls.length && !ls.includes(paLang())) && !(rs.length && country && !rs.includes(country));
+}
+// Splits the load list into what this profile sees and what stays hidden (the server lists a base before the add-ons built on it)
+function paSplit(list) {
+  const hidden = [];
+  const seen = list.filter(x => {
+    const ok = paAnywhere || (paFits(x) && !Object.keys(x.requires || {}).some(d => hidden.some(h => h.id === paIdNew(d))));
+    if (!ok) hidden.push(x);
+    return ok;
+  });
+  paHiddenList = hidden;
+  return seen;
+}
+// The choice of the profile (js/design.js applyPersonalDesign, or the switch in Settings → Add-ons)
+function paSetAnywhere(on) {
+  on = !!on;
+  if (on === paAnywhere) return;
+  paAnywhere = on;
+  try { if (on) localStorage.setItem(PA_LS_ANYWHERE, '1'); else localStorage.removeItem(PA_LS_ANYWHERE); } catch (e) { /* only for now */ }
+  const c = paReadLs(PA_LS, null);
+  if (!c || !Array.isArray(c.list)) return;
+  const known = paList.map(x => x.id);
+  paApplyList(c.list);
+  paList.forEach(paLoadFiles);
+  // an add-on whose scripts are already on this page comes back at once
+  paList.filter(x => !known.includes(x.id) && paDefs[x.id] && paIsReady).forEach(x => { paCallReady(paDefs[x.id]); paAfterRegister(paDefs[x.id]); });
+  paSafe(() => { if (typeof refreshOverviewTiles === 'function') refreshOverviewTiles(); });
+  paSafe(() => { if (currentView === 'settings') paRenderSettingsCards(); });
+}
+// Settings → Add-ons: the switch of the own profile. Admins always see it, everybody else as soon as there is an add-on with such a limit
+// (js/extensioncard.js paCardShow: then the card holds only this switch, without the list for admins)
+function paLimited() { return paList.concat(paHiddenList).some(x => (x.languages || []).length || (x.regions || []).length); }
+function paRenderAnywhere() {
+  const input = document.getElementById('addonsAnywhereToggle');
+  if (!input) return;
+  if (!input.dataset.paWired) {
+    input.dataset.paWired = '1';
+    input.addEventListener('change', () => { paSetAnywhere(input.checked); savePersonalDesign(); paRenderAnywhere(); if (paCard && isCurrentUserAdmin()) paCardRender(); });
+  }
+  input.checked = paAnywhere;
+  const note = document.getElementById('addonsAnywhereNow');
+  note.textContent = paHiddenList.length ? tk('addon.anywhereHidden', { list: paHiddenList.map(x => paPick(x.name) || x.id).join(', ') }) : '';
+  note.classList.toggle('hidden', !note.textContent);
+  if (typeof paCardShow === 'function') paCardShow();
+}
 
 /* ---------- declaring (menu, page, lists) ---------- */
 function paDeclare(entry) {
@@ -289,7 +350,9 @@ function paLoadFiles(entry) {
   // texts first (the scripts may need them at once): English as the base for missing keys, then the file of the language
   (entry.client.i18n || []).forEach(name => {
     if (!/^[a-z][a-z0-9-]{1,30}$/.test(String(name))) return;
-    const lang = paLang();
+    // shown although it is not translated into this language (since 2.6.0): English
+    const ls = Array.isArray(entry.languages) ? entry.languages : [];
+    const lang = ls.length && !ls.includes(paLang()) ? 'en' : paLang();
     const file = 'i18n/' + name + '.' + lang + '.js';
     if (paHasTag('script[src]', file)) return;
     const add = (src, onerror) => {
@@ -347,7 +410,7 @@ function paCleanDeleted(map) {
   if (changed) paWriteLs(PA_LS_DONE, done);
 }
 function paApplyList(list) {
-  const next = paCleanList(list);
+  const next = paSplit(paCleanList(list));
   const ids = next.map(x => x.id);
   paList.filter(x => ids.indexOf(x.id) < 0).forEach(x => paUndeclare(x.id));
   paList = next;
@@ -355,6 +418,7 @@ function paApplyList(list) {
   paSafe(() => { if (typeof applyRoleRestrictions === 'function') applyRoleRestrictions(); });
   paRelabel();
   paToggleOnly();
+  paSafe(paRenderAnywhere);
 }
 async function paFetch() {
   try {
@@ -566,7 +630,7 @@ function paBellLink(a, q) {
 }
 
 window.pinnAddon = {
-  version: 16,
+  version: 17,
   register: paRegister,
   isOn: (id) => !!paEntry(id),
   lang: paLang,
@@ -898,7 +962,7 @@ function paRenderSettingsCards() {
 (function paStart() {
   const c = paReadLs(PA_LS, null);
   const cached = c && (Array.isArray(c.list) ? c.list : c.liste);   // the device cache of an older version has "liste"
-  if (Array.isArray(cached)) { paList = paCleanList(cached); paList.forEach(paDeclare); }
+  if (Array.isArray(cached)) { paList = paSplit(paCleanList(cached)); paList.forEach(paDeclare); }
   const go = () => { paFetch(); };
   if (document.readyState === 'complete') setTimeout(go, 0); else window.addEventListener('load', () => setTimeout(go, 0));
   // back online after a while: the list may have changed (an admin switched an add-on on or off)

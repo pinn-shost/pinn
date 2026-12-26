@@ -77,6 +77,8 @@ function applyPersonalDesign() {
   applyOverviewPrefs(w);
   if (typeof nbApplyPrefs === 'function') nbApplyPrefs(w); // menu bar at the bottom (js/menubar.js, since 1.181.0)
   if (typeof srApplyPrefs === 'function') srApplyPrefs(w); // streaks & medals (js/streaks.js, since 1.186.0)
+  // add-ons made for other languages or countries (js/extensions.js, since 2.6.0)
+  if (typeof paSetAnywhere === 'function') paSetAnywhere(w.addonsAnywhere === true);
   finDepotsOut = Array.isArray(w.finDepotsOut) ? w.finDepotsOut.filter(x => typeof x === 'string' && x).map(x => PINN_VOCAB.value('depotId', x)).slice(0, 30) : [];
   try { if (currentView === 'finance' && finTab === 'savings' && finance) renderSavings(); } catch (e) { /* finance not ready yet */ }
   updateThemeColorMeta();
@@ -141,6 +143,8 @@ function currentDesignValues() {
     ...(typeof nbDesignValues === 'function' ? nbDesignValues() : {}),
     // Streaks & medals (js/streaks.js, since 1.186.0): state per source and areas switched off
     ...(typeof srDesignValues === 'function' ? srDesignValues() : {}),
+    // Show add-ons made for other languages or countries (js/extensions.js, since 2.6.0)
+    addonsAnywhere: typeof paAnywhere !== 'undefined' && paAnywhere,
     // Language of the app (pinnLangCode: stored on the device or currently active)
     language: pinnLangCode(),
     // Country, currency, number format and emergency numbers (Settings → Language & region)

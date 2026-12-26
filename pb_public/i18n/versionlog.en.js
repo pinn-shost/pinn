@@ -3,6 +3,12 @@
    language other than German. One entry per version of PINN_CHANGELOG: t = title, p = points in the same order
    (null = no translation, the German text is shown). Older versions are not translated. */
 window.PINN_CHANGELOG_EN = {
+  "2.6": {"t": "Add-ons from the community", "p": [
+    "Add-ons from the community now follow fixed rules: Settings → Add-ons shows who made them (“Garden by …”), which languages and countries they are made for, and a link to the discussion on GitHub. They are installed as a ZIP.",
+    "An add-on made for certain languages or countries only stays hidden in other profiles. Under Settings → Add-ons everybody can choose to see all of them. Profiles that are not admins see the switch as soon as there is such an add-on.",
+    "For everybody who builds an add-on: the tool pinn-addon.js creates the skeleton, checks it and packs the ZIP. It is on GitHub in the folder addons.",
+    "pinn. checks community add-ons when they are uploaded: English texts have to be included, texts and data must not overlap with those of pinn. If an add-on with the same ID comes from somebody else, pinn. asks first."
+  ]},
   "2.5": {"t": "New logo", "p": [
     "pinn. has a new logo: a calendar with the word “pinn.” – as the app icon, in the browser tab, in notifications, on the sign-in page and at the top next to the family name (light and dark).",
     "The icon on the home screen does not change by itself: remove pinn. there once and add it again.",

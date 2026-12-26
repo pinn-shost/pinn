@@ -38,6 +38,17 @@
 //   Add-ons can be uploaded as a ZIP in Settings → Add-ons (installPrivate): same checks as a download. Since 1.192.1 also as an
 //   update or repair of an installed add-on (zipPlan first), with a backup of the version before (restorePrevious).
 //
+// Community add-ons (since 2.6.0, interface version 17): built by users, offered as <id>-<version>.zip in the discussions on GitHub and
+// uploaded here as a ZIP like a private add-on. The manifest names who made it, so the app shows "Garden by <name>"; add-ons of pinn.
+// have no author. New fields for every add-on:
+//   "author": { "name", "github" }   who made it (makes it a community add-on)
+//   "languages": ["en", "de"]        languages it is translated into – English always; without the field: no limit
+//   "regions": ["DE", "AT", "CH"]    countries it is made for; without the field: everywhere
+//   "link"                           its discussion on GitHub (new versions, questions)
+//   The app hides an add-on from profiles with another language or country (js/extensions.js paFits), unless the profile shows all
+//   of them (design value "addonsAnywhere"); fitsProfile() is the same rule for push messages.
+//   zipPrepare() asks a community add-on for English texts and for text keys that start with its ID.
+//
 // Protection of existing installations: at the very first start of this version every add-on that is already there (Baby, Business,
 // installed with their own scripts before 1.171.0) is taken over switched on. Add-ons that leave the core later (CARVED below) are
 // installed automatically for every installation that already ran a version that still had the function.
@@ -248,6 +259,41 @@ function allowedPath(rel) {
     if (rel.indexOf("..") >= 0 || rel.indexOf("//") >= 0) return false;
     if (/^pb_hooks\/[a-z0-9][a-z0-9._-]*\.js$/.test(rel)) return true;
     return /^pb_public\/(js|css|i18n|img)\/[a-z0-9][a-z0-9._-]*\.(js|css|json|svg)$/.test(rel);
+}
+// Who made a community add-on (since 2.6.0). Names that look like pinn. itself are dropped: only the catalogue holds add-ons of pinn.
+function cleanAuthor(a) {
+    const o = typeof a === "string" ? { name: a } : (a && typeof a === "object" ? a : {});
+    const github = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/.test(String(o.github || "")) ? String(o.github) : "";
+    const name = String(o.name || github).replace(/[\u0000-\u001F\u007F-\u009F\u200B-\u200F\u202A-\u202E\u2060-\u2069<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 40);
+    if (!name || [name, github].some(x => /^pinn(app|shost|official|team)?$/.test(x.toLowerCase().replace(/[^a-z0-9]/g, "")))) return null;
+    return { name: name, github: github };
+}
+function sameAuthor(a, b) {
+    if (!a || !b) return !a && !b;
+    if (a.github && b.github) return a.github.toLowerCase() === b.github.toLowerCase();
+    return a.name.toLowerCase() === b.name.toLowerCase();
+}
+// Languages of an add-on: [] = no limit; a list always has English
+function cleanLanguages(l) {
+    if (!Array.isArray(l)) return [];
+    const out = LANGS.filter(x => x === "en" || l.indexOf(x) >= 0);
+    return out.length === LANGS.length ? [] : out;
+}
+// Countries (ISO, two letters): [] = everywhere
+function cleanRegions(l) {
+    return (Array.isArray(l) ? l : []).map(x => String(x).toUpperCase()).filter((x, i, a) => /^[A-Z]{2}$/.test(x) && a.indexOf(x) === i).slice(0, 80);
+}
+function cleanLink(u) {
+    return /^https:\/\/github\.com\/[A-Za-z0-9_.\/-]{1,200}(#[A-Za-z0-9_-]{1,60})?$/.test(String(u || "")) ? String(u) : "";
+}
+// Is the add-on made for the language and country of a profile? (values = its design settings; unknown = yes)
+function fitsProfile(man, values) {
+    if (!man) return true;
+    const w = values || {};
+    if (w.addonsAnywhere === true) return true;
+    const lang = String(w.language || "").slice(0, 2).toLowerCase(), country = String(w.country || "").toUpperCase();
+    const ls = man.languages || [], rs = man.regions || [];
+    return !(ls.length && lang && ls.indexOf(lang) < 0) && !(rs.length && country && rs.indexOf(country) < 0);
 }
 function cleanLangMap(m, max) {
     const out = {};
@@ -476,6 +522,11 @@ function cleanManifest(m, id) {
     out.requires = cleanRequires(m.requires, id);
     out.former = cleanFormer(m.former, id);
     out.permissions = cleanPerms(m.permissions);
+    // since 2.6.0: community add-ons, languages and countries
+    out.author = cleanAuthor(m.author);
+    out.languages = cleanLanguages(m.languages);
+    out.regions = cleanRegions(m.regions);
+    out.link = cleanLink(m.link);
     if (Array.isArray(m.legacyFiles)) out.legacyFiles = m.legacyFiles.map(String).filter(allowedPath).slice(0, 200);
     return out;
 }
@@ -591,6 +642,7 @@ function cleanCatalogEntry(x) {
     return { id: String(x.id), version: String(x.version || "").slice(0, 30), tag: tag, minCore: String(x.minCore || "").slice(0, 30), icon: String(x.icon || "🧩").slice(0, 8),
         name: cleanLangMap(x.name, 60), text: cleanLangMap(x.text, 300), sha256: /^[0-9a-f]{64}$/.test(String(x.sha256 || "")) ? String(x.sha256) : "",
         requires: cleanRequires(x.requires, String(x.id)), permissions: cleanPerms(x.permissions),
+        languages: cleanLanguages(x.languages), regions: cleanRegions(x.regions),
         former: ID_RE.test(String(x.former || "")) && String(x.former) !== String(x.id) ? String(x.former) : "" };
 }
 // Catalogue of the add-ons (cached in memory): { at, error (code), list [entries], old (the last list, GitHub not reachable) }
@@ -856,6 +908,7 @@ function zipPrepare(raw, files) {
     const man = cleanManifest(Object.assign({}, raw, { private: !linked, files: loaded.map(f => ({ path: f.path, sha256: f.sha256 })) }), id);
     if (!man) throw error("manifest", srvMsg("srv.addonManifestBad"));
     if (!man.version) throw error("manifest", srvMsg("srv.addonNoVersion"));
+    if (man.author) checkCommunity(id, raw, man, prev, loaded);
     // since 2.0.5: a private add-on that got a new ID ("former": { "id" }) takes the place of the private one installed under the former ID
     const formerId = !prev && man.former && man.former.id ? man.former.id : "";
     const formerMan = formerId ? readManifest(formerId) : null;
@@ -869,6 +922,28 @@ function zipPrepare(raw, files) {
         if (exists(f.target) && !wasCore && !ownsPath(prev, f.path) && !ownsPath(replaced, f.path) && !ownsPath(legacyManifest(id), f.path)) throw error("path", srvMsg("srv.addonFileCore", { file: f.path }));
     });
     return { id: id, man: man, prev: prev, loaded: loaded, seen: seen, linked: linked, state: a, replaced: replaced };
+}
+// Rules for community add-ons (since 2.6.0; manifest "author") – the tool addons/pinn-addon.js checks the same before packing
+function checkCommunity(id, raw, man, prev, loaded) {
+    // the IDs of the add-ons of pinn. stay theirs, whether they are installed here or not
+    if ((!prev || !prev.author) && (carvedEntry(id) || LEGACY[id] || catalogEntry(id, false))) throw error("community", srvMsg("srv.addonIdCore"));
+    const en = (m) => !!(m && typeof m.en === "string" && m.en.trim());
+    if (!en(raw.name) || !en(raw.text)) throw error("community", srvMsg("srv.addonNoEnglish"));
+    const i18n = (man.client && man.client.i18n) || [];
+    if (i18n.some(n => !loaded.some(f => f.path === "pb_public/i18n/" + n + ".en.js"))) throw error("community", srvMsg("srv.addonNoEnglish"));
+    // "Delete data" empties what the manifest names: only own collections, never data of pinn. or of another add-on
+    const d = man.data || {};
+    const foreign = (d.collections || []).filter(n => n !== id && n.indexOf(id + "_") !== 0).concat((d.prefix || []).filter(n => n.indexOf(id + "_") !== 0), d.areas || [])[0];
+    if (foreign) throw error("community", srvMsg("srv.addonDataName", { name: foreign, id: id }));
+    // text keys start with the ID, so they never meet a text of pinn. or of another add-on
+    loaded.forEach(f => {
+        if (f.path.indexOf("pb_public/i18n/") !== 0) return;
+        const from = f.text.indexOf("{", f.text.indexOf("addKeys(")), to = f.text.lastIndexOf("}");
+        let keys = {};
+        try { keys = JSON.parse(f.text.slice(from, to + 1)); } catch (e) { return; }   // written in another way: pinn. wins when both have a key
+        const bad = Object.keys(keys).find(k => k.indexOf(id + ".") !== 0);
+        if (bad) throw error("community", srvMsg("srv.addonTextKey", { key: bad, id: id }));
+    });
 }
 // What the ZIP would do – shown to the admin before anything is written
 function zipPlan(raw, files) {
@@ -887,13 +962,17 @@ function zipPlan(raw, files) {
     const kind = !base ? "new" : z.replaced || cmp(z.man.version, base.version) > 0 ? "update" : cmp(z.man.version, base.version) < 0 ? "older" : "repair";
     return {
         ok: true, id: z.id, name: z.man.name, version: z.man.version, installed: base ? base.version : "", kind: kind,
-        github: z.linked, changes: c, restart: hooks, permissions: z.man.permissions || [], previous: prevInfo(z.id),
+        github: z.linked, author: z.man.author, languages: z.man.languages, regions: z.man.regions,
+        // since 2.6.0: the ID belongs to an installed add-on of somebody else – replaced only after a confirmation ("replaceAuthor")
+        otherAuthor: otherAuthor(z), changes: c, restart: hooks, permissions: z.man.permissions || [], previous: prevInfo(z.id),
         missing: Object.keys(z.man.requires || {}).map(dep => depState(dep, z.man.requires[dep], state())).filter(d => !d.ok).map(d => d.id),
     };
 }
+function otherAuthor(z) { return z.prev && z.prev.author && !sameAuthor(z.prev.author, z.man.author) ? z.prev.author.name : ""; }
 function installPrivate(raw, files, opts) {
     opts = opts || {};
     const z = zipPrepare(raw, files);
+    if (otherAuthor(z) && !opts.replaceAuthor) throw error("other_author", srvMsg("srv.addonOtherAuthor", { author: otherAuthor(z) }));
     const id = z.id, man = z.man, prev = z.prev, loaded = z.loaded, seen = z.seen;
     const missing = Object.keys(man.requires || {}).map(dep => depState(dep, man.requires[dep], state())).filter(d => !d.ok);
     if (missing.length && !opts.withDeps) throw depError("needs_bases", "This add-on needs other add-ons.", missing);
@@ -1452,7 +1531,7 @@ function loadList() {
         const m = cand[id].m, a = cand[id].a;
         const legacy = !!(a && a.source === "stock" && m.legacyFiles);
         out.list.push({ id: id, version: m.version, icon: m.icon, name: m.name, client: m.client, data: { localStorage: m.data.localStorage || [] }, old: legacy,
-            requires: m.requires || {}, permissions: m.permissions || [] });
+            requires: m.requires || {}, permissions: m.permissions || [], author: m.author || null, languages: m.languages || [], regions: m.regions || [] });
         return true;
     };
     Object.keys(cand).sort().forEach(id => place(id, []));
@@ -1487,6 +1566,9 @@ function overview(e, force) {
             private: !!(m && m.private) || !k, old: !!(a && a.source === "stock"), pending: !!(a && a.pending),
             data: data, backups: backupList(id), previous: installed ? prevInfo(inst) : null,
             requires: (m && m.requires) || (k && k.requires) || {}, permissions: (m && m.permissions) || (k && k.permissions) || [],
+            // since 2.6.0
+            author: (m && m.author) || null, link: (m && m.link) || "",
+            languages: (m ? m.languages : k && k.languages) || [], regions: (m ? m.regions : k && k.regions) || [],
             missing: missingDeps(inst).map(d => d.id), usedBy: installed ? dependents(inst) : [],
             // since 2.0.2: installed, but made for a version of pinn. before 2.0 (the card shows a note; private add-ons too)
             notAdapted: installed && !adapted(m) && !(a && a.source === "stock"),
@@ -1585,6 +1667,8 @@ module.exports = {
     isOn, active, serverModule, modules, installPrivate, zipPlan, restorePrevious, prevInfo, missingDeps, dependents, PERMS, areaSaved, carvedCollections, ensureState, cleanMarkers, catalog, install, setOn, setAuto, deleteData, restoreData, backup, countData, areaEmpty, loadList, overview, cron,
     restartDue, restartDone, restartPending, markBoot, readManifest, legacyManifest, installedIds, allowedPath, cleanManifest, sha256,
     LEGACY, CARVED, LANGS,
+    // since 2.6.0: community add-ons, languages and countries
+    fitsProfile, cleanAuthor, cleanLanguages, cleanRegions, cleanLink,
     // since 2.0.2 (stage G): English IDs
     idNew, idFormer, installedId, catalogFor, replaceFormer, adoptFormerData, adoptFormer, adapted,
 };

@@ -12,6 +12,7 @@
 //                without it they answer 400 with code "needs_bases" / "needed_by" (until 2.0.2 "abhaengig" / "gebraucht") and the list of
 //                add-ons in "list"
 //  POST /api/pinn/addons/private         { manifest, files: [{ path, text }], mit }   private add-on from a ZIP (unpacked by the app)
+//                since 2.6.0 "replaceAuthor": true = the add-on replaces one of another author with the same ID
 //  POST /api/pinn/addons/private-check { manifest, files }   since 1.192.1: what the ZIP would do (new / update / repair / older)
 //  POST /api/pinn/addons/revert        { id }   since 1.192.1: back to the version before the last update
 //  POST /api/pinn/addons/error         { id, wo, meldung, details, version }   any signed-in profile: error inside an add-on -> error log
@@ -177,7 +178,7 @@ cronAdd("pinnAddonsRestart", "* * * * *", () => {
     if (!require(`${__hooks}/pinn-system.js`).rights(e).allowed) return e.json(403, require(`${__hooks}/pinn-routes.js`).answer(e, { error: srvMsg("srv.addonsMainAdmin"), code: "rights" }));
     const body = require(`${__hooks}/pinn-routes.js`).input(e) || {};
     try {
-        const out = require(`${__hooks}/pinn-addons.js`).installPrivate(body.manifest, body.files, { withDeps: body.withDeps === true });
+        const out = require(`${__hooks}/pinn-addons.js`).installPrivate(body.manifest, body.files, { withDeps: body.withDeps === true, replaceAuthor: body.replaceAuthor === true });
         console.log("[Add-ons] \"" + out.id + "\" " + out.version + " uploaded as a ZIP by " + e.auth.getString("username"));
         return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, out));
     } catch (err) {

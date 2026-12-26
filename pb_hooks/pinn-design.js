@@ -14,7 +14,7 @@
 // English message for the app, translated there (since 2.0.0, pinn-messages.js)
 function srvMsg(key, vals) { return require(`${__hooks}/pinn-messages.js`).msg(key, vals); }
 const FIELD = "design_settings";
-const MAX_KEYS = 60;
+const MAX_KEYS = 90;
 const MAX_KEY_LEN = 40;
 const MAX_STRING_LEN = 300;
 

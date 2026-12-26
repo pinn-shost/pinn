@@ -220,6 +220,7 @@ html.dark .net-check.is-home { background: rgba(233,196,106,.08); border-color: 
 .pa-dialog-list { margin: 6px 0 4px; padding-left: 1.1rem; list-style: disc; font-size: 14px; line-height: 1.5; color: rgba(37,35,31,0.85); }
 .pa-dialog-list li + li { margin-top: 2px; }
 .pa-dialog { max-height: calc(100vh - 2rem); overflow-y: auto; }
+.is-alone { border-bottom: 0; padding-bottom: 0; margin-bottom: 0; }
 .pa-perms { color: rgba(37,35,31,0.5); }
 .pa-zip { margin-top: 14px; padding-top: 12px; border-top: 1px dashed rgba(37,35,31,0.15); }
 html.dark .pa-dialog-list { color: rgba(237,234,226,0.85); }

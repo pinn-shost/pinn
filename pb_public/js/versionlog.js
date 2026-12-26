@@ -24,6 +24,15 @@
    ========================================================== */
 const PINN_CHANGELOG = [
   {
+    v: '2.6', date: '27.12.2026', title: 'Add-ons aus der Community',
+    points: [
+      ['new', 'Add-ons aus der Community haben jetzt feste Regeln: Unter Einstellungen → Add-ons steht, von wem sie sind („Garden by …“), für welche Sprachen und Länder sie gemacht sind, und ein Link zur Diskussion auf GitHub. Eingespielt werden sie als ZIP.'],
+      ['new', 'Ist ein Add-on nur für bestimmte Sprachen oder Länder gemacht, bleibt es in anderen Profilen ausgeblendet. Unter Einstellungen → Add-ons kann jeder für sich alle anzeigen lassen. Wer kein Admin ist, sieht den Schalter, sobald es ein solches Add-on gibt.'],
+      ['new', 'Für alle, die selbst ein Add-on bauen: Das Werkzeug pinn-addon.js legt das Grundgerüst an, prüft es und packt die ZIP. Es liegt auf GitHub im Ordner addons.'],
+      ['info', 'pinn. prüft Community-Add-ons beim Hochladen: Englische Texte müssen dabei sein, Texte und Daten dürfen sich nicht mit denen von pinn. überschneiden. Kommt ein Add-on mit gleicher ID von jemand anderem, fragt pinn. nach.']
+    ],
+  },
+  {
     v: '2.5', date: '26.12.2026', title: 'Neues Logo',
     points: [
       ['new', 'pinn. hat ein neues Logo: ein Kalender mit dem Schriftzug „pinn.“ – als App-Symbol, im Browser-Tab, bei den Mitteilungen, auf der Anmeldeseite und oben neben dem Familiennamen (hell und dunkel).'],
