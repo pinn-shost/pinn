@@ -1,0 +1,83 @@
+# pinn. – list of the community add-ons for pinn-app.com
+#
+# Whenever somebody opens, changes or deletes a discussion, .github/scripts/community-addons.js reads the category
+# "Add-ons" and writes the list with texts and pictures to the branch "community-addons". pinn-app.com reads it from there.
+# The branch only holds this list, always as one single commit, so a deleted post leaves nothing behind.
+# Nothing from a ZIP or a post is run: the script only reads addon.json and writes the text anew.
+# Pull requests that change the script only try it out (job "try"), without writing anything.
+
+name: Community add-ons
+
+on:
+  discussion:
+    types: [created, edited, deleted, transferred, category_changed]
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/scripts/community-addons.js', '.github/workflows/community-addons.yml']
+  pull_request:
+    paths: ['.github/scripts/community-addons.js', '.github/workflows/community-addons.yml']
+
+permissions: {}
+
+concurrency:
+  group: community-addons-${{ github.event_name == 'pull_request' && github.ref || 'list' }}
+  cancel-in-progress: false
+
+jobs:
+  try:
+    name: Try the script
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      discussions: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Collect
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          node .github/scripts/community-addons.js "$RUNNER_TEMP/list"
+          ls -l "$RUNNER_TEMP/list/img"
+          cat "$RUNNER_TEMP/list/index.json"
+
+  list:
+    name: Update the list
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      discussions: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Load the present list
+        run: git clone -q --depth 1 --branch community-addons "https://github.com/$GITHUB_REPOSITORY.git" "$RUNNER_TEMP/list" || git init -q "$RUNNER_TEMP/list"
+      - name: Collect
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node .github/scripts/community-addons.js "$RUNNER_TEMP/list"
+      - name: Save the list if it has changed
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP/list"
+          git add -A
+          if git diff --cached --quiet; then echo "Nothing has changed."; exit 0; fi
+          git checkout -q --orphan next
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "List of the community add-ons"
+          git push -q --force "https://x-access-token:$GITHUB_TOKEN@github.com/$GITHUB_REPOSITORY.git" HEAD:refs/heads/community-addons
