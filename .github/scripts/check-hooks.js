@@ -277,6 +277,32 @@ function test(label, fn) {
 }
 const eq = (got, want) => (JSON.stringify(got) === JSON.stringify(want) ? '' : 'expected ' + JSON.stringify(want) + ', got ' + JSON.stringify(got));
 
+// Google service account (since 2.7.0): reading the key file and the signature, compared with the crypto module of Node
+(function googleService() {
+  const crypto = require('crypto');
+  const sha256 = t => crypto.createHash('sha256').update(t).digest('hex');
+  let lib = null;
+  test('pinn-google-service.js loads without touching the server', () => { lib = loadModule('pinn-google-service.js', { $app: forbidden('$app'), $os: forbidden('$os'), $http: forbidden('$http'), $security: { sha256 } }); });
+  if (!lib) return;
+  const { privateKey, publicKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
+  const pem = type => privateKey.export({ type, format: 'pem' });
+  const email = 'pinn@garden-1.iam.gserviceaccount.com';
+  test('jwt() – Google can verify the signature (PKCS#8 and PKCS#1, several texts)', () => eq(['pkcs8', 'pkcs1'].flatMap(t => [0, 1, 2, 3].map(i => {
+    const p = lib.jwt({ email: 'a'.repeat(i) + email, key: pem(t) }, 1.8e12 + i * 1000).split('.');
+    const body = JSON.parse(Buffer.from(p[1], 'base64url'));
+    return p.length === 3 && body.exp - body.iat === 3600 && body.iss === 'a'.repeat(i) + email
+      && crypto.verify('sha256', Buffer.from(p[0] + '.' + p[1]), publicKey, Buffer.from(p[2], 'base64url'));
+  })), Array(8).fill(true)));
+  test('parseFile() – only the key file of a service account', () => {
+    const good = { type: 'service_account', client_email: email, private_key: pem('pkcs8'), token_uri: 'https://evil.example' };
+    const ok = t => { try { return Object.keys(lib.parseFile(t)).join(); } catch (e) { return 'no'; } };
+    return eq([good, { ...good, type: 'authorized_user' }, { ...good, client_email: 'me@gmail.com' }, { ...good, private_key: 'x' }].map(o => ok(JSON.stringify(o))).concat(ok(''), ok('{')), ['email,key', 'no', 'no', 'no', 'no', 'no']);
+  });
+  test('cleanCalendarId() – address, calendar ID or a link of Google Calendar', () => eq([' me@gmail.com ', 'abc123@group.calendar.google.com', 'https://calendar.google.com/calendar/embed?src=me%40gmail.com&ctz=UTC',
+    'https://calendar.google.com/calendar/u/0?cid=' + Buffer.from('me@gmail.com').toString('base64url'), 'https://calendar.google.com/calendar/ical/me%40gmail.com/public/basic.ics', 'hello', '../x@y'].map(lib.cleanCalendarId),
+  ['me@gmail.com', 'abc123@group.calendar.google.com', 'me@gmail.com', 'me@gmail.com', 'me@gmail.com', '', '']));
+})();
+
 // Community add-ons (since 2.6.0): who made it, languages and countries (pinn-addons.js)
 (function communityAddons() {
   let lib = null;
@@ -288,6 +314,14 @@ const eq = (got, want) => (JSON.stringify(got) === JSON.stringify(want) ? '' : '
     [{ name: 'Bob', github: 'bob-1' }, { name: 'Eve', github: '' }, null, null, 'bx/b', null]));
   test('cleanLanguages() / cleanRegions()', () => eq([lib.cleanLanguages(['de']), lib.cleanLanguages(undefined), lib.cleanLanguages(lib.LANGS), lib.cleanLanguages(['xx']), lib.cleanRegions(['de', 'AT', 'AT', 'x', 5])],
     [['de', 'en'], [], [], ['en'], ['DE', 'AT']]));
+  test('cleanManifest() – cleaning a stored manifest again changes nothing (all languages stay all languages)', () => {
+    const texts = Object.fromEntries(lib.LANGS.map(l => [l, 'Garden']));
+    return eq([lib.LANGS, ['en', 'de'], ['en'], undefined].map(languages => {
+      const once = lib.cleanManifest({ id: 'garden', version: '1.0.0', minCore: '2.6.0', name: texts, text: texts, author: { name: 'Bob', github: 'bob' }, languages, regions: ['DE'], link: 'https://github.com/pinn-shost/pinn/discussions/1' }, 'garden');
+      const twice = lib.cleanManifest(JSON.parse(JSON.stringify(once)), 'garden');
+      return [JSON.stringify(once) === JSON.stringify(twice), twice.languages, lib.fitsProfile(twice, { language: 'de', country: 'DE' })];
+    }), [[true, [], true], [true, ['de', 'en'], true], [true, ['en'], false], [true, [], true]]);
+  });
   test('fitsProfile() – hidden for other languages and countries, unless the profile shows all', () => {
     const man = { languages: ['de', 'en'], regions: ['DE', 'AT'] };
     return eq([{ language: 'de', country: 'DE' }, { language: 'es', country: 'DE' }, { language: 'de', country: 'CH' }, { language: 'es', country: 'ES', addonsAnywhere: true }, {}].map(w => lib.fitsProfile(man, w))
