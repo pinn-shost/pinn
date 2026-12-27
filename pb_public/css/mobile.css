@@ -168,6 +168,20 @@ html.dark .pcs-row { border-top-color: rgba(255,255,255,0.08); }
 html.dark .pcs-chk { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.3); }
 html.dark .pcs-chk.on { background: var(--c-pine); border-color: var(--c-pine); }
 html.dark .pinn-cal-src .pcs-code { background: rgba(255,255,255,0.06); }
+/* Google service account (js/calendarservice.js, since 2.7.0) */
+.pinn-cal-src .pcs-guide { margin: 0.5rem 0 0.7rem; }
+.pinn-cal-src .pcs-guide > summary { cursor: pointer; font-size: 0.8rem; font-weight: 500; padding: 0.25rem 0; }
+.pinn-cal-src .pcs-guide ol { list-style: decimal; padding-left: 1.2rem; margin: 0.3rem 0 0; font-size: 0.78rem; line-height: 1.45; }
+.pinn-cal-src .pcs-guide li { margin-bottom: 0.55rem; }
+.pinn-cal-src .pcs-guide li input { margin-top: 0.4rem; }
+.pinn-cal-src .pcs-guide li .pcs-code { margin: 0.35rem 0; }
+.pinn-cal-src .pcs-links a { color: var(--c-pine); font-weight: 500; text-decoration: underline; }
+.pinn-cal-src .pcs-other { margin-top: 0.9rem; padding-top: 0.5rem; border-top: 1px solid rgba(37,35,31,0.1); }
+.pinn-cal-src .pcs-box { margin-bottom: 0.6rem; padding: 0.6rem 0.7rem; border-radius: 10px; background: rgba(37,35,31,0.05); font-size: 0.78rem; line-height: 1.45; }
+.pinn-cal-src .pcs-gap { display: block; margin-top: 0.5rem; }
+html.dark .pinn-cal-src .pcs-links a { color: #8FC3B2; }
+html.dark .pinn-cal-src .pcs-other { border-top-color: rgba(255,255,255,0.12); }
+html.dark .pinn-cal-src .pcs-box { background: rgba(255,255,255,0.07); }
 
 /* Tasks | household switch */
 .task-kind-tabs.is-off { display: none; }

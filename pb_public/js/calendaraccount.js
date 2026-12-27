@@ -735,6 +735,7 @@ function renderGoogleBox() {
   connectBtn.classList.toggle('hover:border-pine', configured);
   connectBtn.classList.toggle('hover:text-pine', configured);
   document.getElementById('removeGoogleBtn').classList.toggle('hidden', !configured);
+  document.getElementById('googleServiceBox').classList.toggle('hidden', !configured || isCurrentUserGuest());
   const hint = document.getElementById('googleSetupHint');
   const showHint = canEdit && st && !available && !st.missingHook;
   hint.classList.toggle('hidden', !showHint);
@@ -1306,6 +1307,24 @@ function pinnCalTableHead(first) {
   return `<div class="pcs-row head"><span>${escapeHtml(first)}</span>${Object.values(PINN_CAL_TARGETS).map(k => `<span>${escapeHtml(tk(k))}</span>`).join('')}</div>`;
 }
 
+// Google sign-in (OAuth): the form for client ID and secret as long as they are missing, otherwise the button
+function pinnCalGoogleSignInHtml(st) {
+  if (!st.available) {
+    const uri = st.redirectUri || (location.origin + '/api/pinn/google/callback');
+    return `<p><b>${escapeHtml(tk('calForm.googleLocked'))}</b></p>
+      ${st.einrichtbar ? `<p>${escapeHtml(tk('calForm.googleCreds'))}</p>
+        <input id="pinnCalGClientId" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="next" placeholder="${escapeHtml(tk('calForm.clientId'))}" />
+        <input id="pinnCalGClientSecret" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="${escapeHtml(tk('calForm.clientSecret'))}" />
+        <small style="margin-bottom:0.4rem">${escapeHtml(tk('calForm.redirectUri'))}</small>
+        <code class="pcs-code">${escapeHtml(uri)}</code>
+        <small style="margin-bottom:0.5rem">${escapeHtml(tk('calForm.googleApis'))}</small>
+        <button type="button" class="pcs-btn" id="pinnCalGClientSave"${pinnCalSrcBusy ? ' disabled' : ''}>${escapeHtml(pinnCalSrcBusy ? tk('calForm.savingShort') : tk('calForm.unlockGoogle'))}</button>`
+      : `<p>${escapeHtml(tk('calForm.adminOnce'))}</p>`}`;
+  }
+  return `<p>${tk('calForm.googleSignIn')}</p>
+    <button type="button" class="pcs-btn" id="pinnCalGoogleConnect"${pinnCalSrcBusy ? ' disabled' : ''}>${escapeHtml(pinnCalSrcBusy ? tk('calLink.toGoogle') : tk('calForm.signInGoogle'))}</button>`;
+}
+
 function renderPinnCalSource() {
   const wrap = document.getElementById('pinnCalSourceWrap');
   const body = document.getElementById('pinnCalSourceBody');
@@ -1335,18 +1354,9 @@ function renderPinnCalSource() {
     return;
   }
   const st = pinnCalAccounts[kind] || {};
-  if (kind === 'google' && !st.available) {
-    const uri = st.redirectUri || (location.origin + '/api/pinn/google/callback');
-    body.innerHTML = `<p><b>${escapeHtml(tk('calForm.googleLocked'))}</b></p>
-      ${st.einrichtbar ? `<p>${escapeHtml(tk('calForm.googleCreds'))}</p>
-        <input id="pinnCalGClientId" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="next" placeholder="${escapeHtml(tk('calForm.clientId'))}" />
-        <input id="pinnCalGClientSecret" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="${escapeHtml(tk('calForm.clientSecret'))}" />
-        <small style="margin-bottom:0.4rem">${escapeHtml(tk('calForm.redirectUri'))}</small>
-        <code class="pcs-code">${escapeHtml(uri)}</code>
-        <small style="margin-bottom:0.5rem">${escapeHtml(tk('calForm.googleApis'))}</small>
-        ${msg}
-        <button type="button" class="pcs-btn" id="pinnCalGClientSave"${pinnCalSrcBusy ? ' disabled' : ''}>${escapeHtml(pinnCalSrcBusy ? tk('calForm.savingShort') : tk('calForm.unlockGoogle'))}</button>`
-      : `<p>${escapeHtml(tk('calForm.adminOnce'))}</p>${msg}`}`;
+  // Google: the service account is the way for calendars (js/calendarservice.js), the sign-in stays for existing connections and contacts
+  if (kind === 'google' && !st.connected && !(st.service && st.service.connected)) {
+    body.innerHTML = calServiceSetupHtml(msg) + calServiceSignInHtml(pinnCalGoogleSignInHtml(st));
     return;
   }
   if (kind === 'caldav' && !st.available) {
@@ -1366,19 +1376,13 @@ function renderPinnCalSource() {
     return;
   }
   if (!st.connected) {
-    if (kind === 'apple') {
-      const prevId = (document.getElementById('pinnCalAppleId') || {}).value || '';
-      body.innerHTML = `<p>${tk('calForm.appleSignIn')}</p>
-        <input id="pinnCalAppleId" type="email" autocomplete="username" autocapitalize="off" spellcheck="false" enterkeyhint="next" placeholder="${escapeHtml(tk('calForm.appleIdPh'))}" value="${escapeHtml(prevId)}" />
-        <input id="pinnCalApplePw" type="password" autocomplete="off" enterkeyhint="go" placeholder="${escapeHtml(tk('calForm.appPwPh'))}" />
-        <small style="margin-bottom:0.5rem">${escapeHtml(tk('calForm.appPwHint'))}</small>
-        ${msg}
-        <button type="button" class="pcs-btn" id="pinnCalAppleConnect"${pinnCalSrcBusy ? ' disabled' : ''}>${escapeHtml(pinnCalSrcBusy ? tk('calForm.checkingIcloud') : tk('calForm.signInIcloud'))}</button>`;
-    } else {
-      body.innerHTML = `<p>${tk('calForm.googleSignIn')}</p>
-        ${msg}
-        <button type="button" class="pcs-btn" id="pinnCalGoogleConnect"${pinnCalSrcBusy ? ' disabled' : ''}>${escapeHtml(pinnCalSrcBusy ? tk('calLink.toGoogle') : tk('calForm.signInGoogle'))}</button>`;
-    }
+    const prevId = (document.getElementById('pinnCalAppleId') || {}).value || '';
+    body.innerHTML = `<p>${tk('calForm.appleSignIn')}</p>
+      <input id="pinnCalAppleId" type="email" autocomplete="username" autocapitalize="off" spellcheck="false" enterkeyhint="next" placeholder="${escapeHtml(tk('calForm.appleIdPh'))}" value="${escapeHtml(prevId)}" />
+      <input id="pinnCalApplePw" type="password" autocomplete="off" enterkeyhint="go" placeholder="${escapeHtml(tk('calForm.appPwPh'))}" />
+      <small style="margin-bottom:0.5rem">${escapeHtml(tk('calForm.appPwHint'))}</small>
+      ${msg}
+      <button type="button" class="pcs-btn" id="pinnCalAppleConnect"${pinnCalSrcBusy ? ' disabled' : ''}>${escapeHtml(pinnCalSrcBusy ? tk('calForm.checkingIcloud') : tk('calForm.signInIcloud'))}</button>`;
     return;
   }
   const list = pinnCalExtern[kind];
@@ -1388,7 +1392,7 @@ function renderPinnCalSource() {
   } else if (pinnCalExternErr[kind]) {
     picker = `<p class="pcs-err">${escapeHtml(pinnCalExternErr[kind])}</p><button type="button" class="pcs-link" data-pcs="reload">${escapeHtml(tk('common.reload'))}</button>`;
   } else if (!list.length) {
-    picker = `<p>${escapeHtml(tk('calForm.noneInAccount'))}</p>`;
+    picker = kind === 'google' && st.service && st.service.active ? '' : `<p>${escapeHtml(tk('calForm.noneInAccount'))}</p>`;
   } else {
     const sel = pinnCalSel[kind];
     picker = `<div class="pcs-tbl">${pinnCalTableHead(tk('calForm.calendar'))}${list.map((c, i) => `<div class="pcs-row">
@@ -1399,7 +1403,10 @@ function renderPinnCalSource() {
     saveBtn.classList.remove('hidden');
     saveBtn.textContent = tk('common.apply');
   }
-  body.innerHTML = `<div class="pcs-acc"><span>${PINN_CAL_SRC_ICON[kind]} ${escapeHtml(st.account || lbl)}</span><button type="button" class="pcs-link red" data-pcs="disconnect">${escapeHtml(tk('common.logOut'))}</button></div>
+  const byService = kind === 'google' && st.service && st.service.active;
+  const out = byService ? `data-gsv="remove">${escapeHtml(tk('common.remove'))}` : `data-pcs="disconnect">${escapeHtml(tk('common.logOut'))}`;
+  body.innerHTML = `<div class="pcs-acc"><span>${byService ? '🔑' : PINN_CAL_SRC_ICON[kind]} ${escapeHtml(st.account || lbl)}</span><button type="button" class="pcs-link red" ${out}</button></div>
+    ${kind === 'google' ? calServiceHeadHtml(st) : ''}
     ${st.error ? `<p class="pcs-err">${escapeHtml(pinnCalServerText(st.error))}</p>` : ''}${msg}${picker}`;
 }
 
@@ -1440,6 +1447,8 @@ function openPinnCalModal(cal, opts) {
   }
   pinnCalSrcBusy = false;
   pinnCalSrcMsg = opts.msg || '';
+  if (!opts.service) calServiceOpen = false;
+  calServiceAddress = '';
   pinnCalExtern = { apple: null, google: null, caldav: null };
   pinnCalExternErr = { apple: '', google: '', caldav: '' };
   pinnCalSel = { apple: {}, google: {}, caldav: {} };
@@ -1668,7 +1677,7 @@ document.getElementById('pinnCalSourceBody').addEventListener('click', async (ev
   if (act.dataset.pcs === 'reload') { loadPinnCalExtern(kind); return; }
   if (act.dataset.pcs === 'disconnect') {
     const lbl = PINN_CAL_SRC_LABEL[kind];
-    const n = pinnCals.filter(c => c.mine && c.source === kind).length;
+    const n = kind === 'google' && ((pinnCalAccounts.google || {}).service || {}).active ? 0 : pinnCals.filter(c => c.mine && c.source === kind).length;
     if (!confirm(tk('calForm.confirmSignOut', { source: lbl }) + (n ? ' ' + tk('calForm.signOutCalendars', { n, source: lbl }) : ''))) return;
     try {
       const res = await postJson('/api/pinn/calendar/accounts/disconnect', { kind: kind, origin: location.origin });

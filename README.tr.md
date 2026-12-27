@@ -167,7 +167,7 @@ Ailen Tailscale kullanmak istemiyor mu? O zaman pinn.’i bir ters proxy’nin a
    - **Cloudflare Tunnel:** port yönlendirme gerekmez – *Public hostname* → hizmet `http://<NAS-IP>:8090`.
    - **Traefik, Caddy ve diğerleri:** alan adın için `http://<NAS-IP>:8090` adresine ileten bir router/site.
 2. Her telefonda `https://<domain>` adresini aç, giriş yap, yeniden ana ekrana ekle ve bildirimleri yeniden aç (uygulama kendi adresine bağlıdır).
-3. Google takvimleri (isteğe bağlı): Google Cloud konsolunda `https://<domain>/api/pinn/google/callback` adresini yetkili yönlendirme URI’si olarak ekle.
+3. Google kişileri (isteğe bağlı): Google Cloud konsolunda `https://<domain>/api/pinn/google/callback` adresini yetkili yönlendirme URI’si olarak ekle.
 4. pinn. kurulumunda “Zaten kendi adresim var” seçeneğini seç ve `https://<domain>` yaz. DuckDNS ve yönlendirici adımları atlanır.
 
 pinn.’in kendiliğinden yaptığı: proxy’nin ilettiği ziyaretçi adresine (`X-Forwarded-For`) yalnızca istek ev ağından, bir Docker ağından veya Tailscale’den geliyorsa inanır – böylece yanlış parolalardan sonraki kilit atlatılamaz. İnternetten PocketBase yönetimi (`/_/`) engellidir ve başlangıç parolası `Admin` çalışmaz. Proxy’n başka bir yerde mi (kiralık sunucu ya da proxy’nin önünde Cloudflare’in turuncu bulutu)? O zaman `PINN_PROXY_NETZE` ayarla (`.env` içinde ya da yığının ortam değişkenlerinde), örn. `privat, cloudflare` veya `privat, 203.0.113.5`.

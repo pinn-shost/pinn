@@ -3,6 +3,13 @@
    language other than German. One entry per version of PINN_CHANGELOG: t = title, p = points in the same order
    (null = no translation, the German text is shown). Older versions are not translated. */
 window.PINN_CHANGELOG_EN = {
+  "2.7": {"t": "Google Calendar that stays connected, filters for lists", "p": [
+    "Google Calendar: with a service account the connection stays instead of ending after 7 days. Settings → Calendar → Add calendar → Google has a step-by-step guide. If you are already connected, you can switch there and your calendars stay in pinn. Thanks to nachomagic for the idea.",
+    "Gift lists: the person who gives something can now be typed in as a name too, for example Grandma. pinn. suggests matching names while you type.",
+    "Lists: filters can be combined. Gifts by giver, recipient and state, also in the overview “Who gives what” across all lists. Packing lists, checklists and ideas by area and by open or done. Thanks to nachomagic for the suggestion.",
+    "The Google sign-in keeps running for existing connections. For new ones it is only needed for Google contacts.",
+    "Add-ons from a ZIP that are translated into all languages only showed up in English profiles. Now they appear everywhere, including those already uploaded. Thanks to Blacky25 for the report."
+  ]},
   "2.6": {"t": "Add-ons from the community", "p": [
     "Add-ons from the community now follow fixed rules: Settings → Add-ons shows who made them (“Garden by …”), which languages and countries they are made for, and a link to the discussion on GitHub. They are installed as a ZIP.",
     "An add-on made for certain languages or countries only stays hidden in other profiles. Under Settings → Add-ons everybody can choose to see all of them. Profiles that are not admins see the switch as soon as there is such an add-on.",

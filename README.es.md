@@ -207,7 +207,7 @@ La imagen viene lista desde `ghcr.io/pinn-shost/pinn` (amd64 y arm64). Los datos
    - **Cloudflare Tunnel:** no hace falta abrir puertos – *Public hostname* → servicio `http://<NAS-IP>:8090`.
    - **Traefik, Caddy y otros:** un router/sitio para tu dominio que reenvíe a `http://<NAS-IP>:8090`.
 2. En cada móvil abre `https://<domain>`, inicia sesión, vuelve a añadirlo a la pantalla de inicio y vuelve a activar las notificaciones (la app pertenece a su dirección).
-3. Calendarios de Google (opcional): añade `https://<domain>/api/pinn/google/callback` como URI de redirección autorizada en la consola de Google Cloud.
+3. Contactos de Google (opcional): añade `https://<domain>/api/pinn/google/callback` como URI de redirección autorizada en la consola de Google Cloud.
 4. En la configuración de pinn. elige «Ya tengo mi propia dirección» e introduce `https://<domain>`. Así se omiten DuckDNS y los pasos del router.
 
 Lo que pinn. hace por sí mismo: solo cree la dirección del visitante que pasa el proxy (`X-Forwarded-For`) si la petición viene de la red de casa, de una red Docker o de Tailscale; así el bloqueo tras contraseñas erróneas no se puede esquivar. Desde internet, la administración de PocketBase (`/_/`) está bloqueada y la contraseña inicial `Admin` no funciona. ¿Tu proxy está en otro sitio (un servidor alquilado o la nube naranja de Cloudflare delante de tu proxy)? Entonces define `PINN_PROXY_NETZE` (en `.env` o en las variables de entorno del stack), p. ej. `privat, cloudflare` o `privat, 203.0.113.5`.

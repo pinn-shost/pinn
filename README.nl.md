@@ -167,7 +167,7 @@ Wil je gezin geen Tailscale gebruiken? Zet pinn. dan achter een reverse proxy: d
    - **Cloudflare Tunnel:** geen port forwarding nodig – *Public hostname* → service `http://<NAS-IP>:8090`.
    - **Traefik, Caddy en andere:** een router/site voor je domein die doorstuurt naar `http://<NAS-IP>:8090`.
 2. Open op elke telefoon `https://<domain>`, log in, zet het opnieuw op het beginscherm en zet meldingen weer aan (de app hoort bij zijn adres).
-3. Google-agenda’s (optioneel): voeg `https://<domain>/api/pinn/google/callback` toe als geautoriseerde omleidings-URI in de Google Cloud-console.
+3. Google-contacten (optioneel): voeg `https://<domain>/api/pinn/google/callback` toe als geautoriseerde omleidings-URI in de Google Cloud-console.
 4. Kies in de installatie van pinn. “Ik heb al een eigen adres” en vul `https://<domain>` in. DuckDNS en de routerstappen vervallen dan.
 
 Wat pinn. zelf doet: het gelooft het bezoekersadres dat de proxy doorgeeft (`X-Forwarded-For`) alleen als het verzoek uit het thuisnetwerk, een Docker-netwerk of Tailscale komt – zo is de blokkade na verkeerde wachtwoorden niet te omzeilen. Vanaf internet is het PocketBase-beheer (`/_/`) geblokkeerd en werkt het startwachtwoord `Admin` niet. Staat je proxy ergens anders (gehuurde server, of Cloudflares oranje wolk vóór je proxy)? Stel dan `PINN_PROXY_NETZE` in (in `.env` of de omgevingsvariabelen van de stack), bijv. `privat, cloudflare` of `privat, 203.0.113.5`.

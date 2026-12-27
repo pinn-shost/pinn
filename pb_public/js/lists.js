@@ -40,7 +40,7 @@ let gsRenderTimer = null;
               createdAt, createdBy, items: [...] }
    Both may carry contactId (since 2.4.0): the person as a contact of the add-on "contacts" (lsForName).
    Item:    { id, text, done, section, memberId (gifts: recipient), forName, note, price, link, status (gifts),
-              giverId (gifts: member who gives it), reservedBy / reservedName (wishes), coBy (wishes: [{ id, name }]
+              giverId (gifts: member who gives it) or giverName (somebody else, since 2.7.0), reservedBy / reservedName (wishes), coBy (wishes: [{ id, name }]
               who join in on a shared gift), shopListId (put on a shopping list), createdAt }
    Secrecy (gifts): the recipient of an item never sees it (lsItemHidden) and members in hiddenFrom never see the
    list (lsVisible). Like private lists this is a rule of the app screens, not encryption.
@@ -343,6 +343,25 @@ function lsRecipient(it) {
   if (it.memberId && memberById(it.memberId)) return memberLabel(memberById(it.memberId));
   return lsForName(it);
 }
+// Who gives it: a member or, since 2.7.0, a name that was typed in ('' = not decided yet)
+function lsGiver(it) {
+  const m = it.giverId ? memberById(it.giverId) : null;
+  return m ? memberLabel(m) : String(it.giverName || '').trim();
+}
+function lsNameKey(name) { return String(name || '').trim().toLowerCase(); }
+// A typed name that belongs to a member of the family (null = somebody else)
+function lsMemberByName(name, list) {
+  const key = lsNameKey(name);
+  return key ? list.find(m => lsNameKey(memberLabelRaw(m)) === key || lsNameKey(memberLabel(m)) === key) || null : null;
+}
+// Names of people outside the family that were typed in before (suggestions while typing)
+function lsKnownNames() {
+  const names = new Map();
+  const add = n => { n = String(n || '').trim(); const k = lsNameKey(n); if (k && !names.has(k)) names.set(k, n); };
+  members.forEach(m => { if (!lsIsPet(m)) add(memberLabelRaw(m)); });
+  familyLists.filter(l => l.type === 'gift' && lsVisible(l)).map(lsView).forEach(l => { add(lsForName(l)); l.items.forEach(i => { if (!i.memberId) add(lsForName(i)); add(i.giverName); }); });
+  return [...names.values()].sort((a, b) => a.localeCompare(b));
+}
 // Name of the person outside the family: from the address book when the entry is linked to a contact (contactId, add-on "contacts",
 // since 2.4.0), otherwise the text that was typed in. Without the add-on the link stays stored and the text is shown.
 function lsForName(x) {
@@ -368,13 +387,25 @@ function lsOpenItems(l) {
   if (t.wish) return l.items;
   return l.items.filter(i => !i.done);
 }
-/* ---------- "Important" and filter of a list (since 1.167.0, like the shopping lists since 1.165.0) ----------
+/* ---------- "Important" and filter of a list (since 1.167.0, several filters at once since 2.7.0) ----------
    Every kind of list can mark entries as important: red row, a note at the top (tap = filter), a red badge on the card.
-   The filter button offers "important" and, depending on the kind, gifts: still to buy / still to give, wish list of
-   somebody else: still free / reserved by me. Not stored: a list always opens unfiltered. */
-let listsItemFilter = '';
-let listsItemFilterOpen = false;
-function lsItemFilterReset() { listsItemFilter = ''; listsItemFilterOpen = false; }
+   The filter button opens groups of chips (lsFilterGroups), depending on the kind: gifts - who gives, for whom, state; packing
+   lists, checklists and ideas - area, open/done; wish list of somebody else - free, mine; all of them - important. Chips of one
+   group add up ("bought" or "wrapped"), the groups narrow each other down ("from me" and "still an idea"). The overview "Who
+   gives what" has the same filter across all gift lists. Not stored: a list always opens unfiltered. */
+let listsSel = {};           // filter of the open list: { <group>: [values] }
+let listsSelOpen = false;
+let listsPlanSel = {};       // … and of the overview "Who gives what"
+let listsPlanSelOpen = false;
+function lsItemFilterReset() { listsSel = {}; listsSelOpen = false; }
+function lsPlanFilterReset() { listsPlanSel = {}; listsPlanSelOpen = false; }
+function lsSelCount(sel) { return Object.values(sel).reduce((n, v) => n + v.length, 0); }
+function lsSelToggle(sel, group, value) {
+  const cur = sel[group] || [];
+  const next = { ...sel, [group]: cur.includes(value) ? cur.filter(v => v !== value) : [...cur, value] };
+  if (!next[group].length) delete next[group];
+  return next;
+}
 // "Important on top" (since 1.168.0): personal setting of this device for every list incl. shopping
 var LS_IMP_TOP_KEY = 'pinn.lists.importantTop';
 function lsImpTop() { try { return localStorage.getItem(LS_IMP_TOP_KEY) === '1'; } catch (e) { return false; } }
@@ -409,52 +440,87 @@ function lsItemIsOpen(l, it) {
 }
 function lsItemImportant(l, it) { return !!it.important && lsItemIsOpen(l, it); }
 function lsImportantCount(l) { return l.items.filter(it => lsItemImportant(l, it)).length; }
-function lsFilterIds(l) {
+// Values of one group from the entries: people and areas ('' = without one, always last)
+function lsFilterNames(entries, nameOf, none, first) {
+  const seen = new Map();
+  let empty = false;
+  entries.forEach(x => { const n = nameOf(x); if (!n) { empty = true; return; } const k = lsNameKey(n); if (!seen.has(k)) seen.set(k, n); });
+  const top = first ? lsNameKey(first) : '';
+  const out = [...seen].map(([v, label]) => ({ v, label })).sort((a, b) => (b.v === top) - (a.v === top) || a.label.localeCompare(b.label));
+  if (empty && out.length) out.push({ v: '', label: none });
+  return out;
+}
+// Groups for gifts – entries of a list or rows of "Who gives what"; of = how to read one entry
+function lsGiftGroups(entries, of, states) {
+  const me = currentMember();
+  return [
+    { id: 'giver', label: tk('lists.giver.label'), options: lsFilterNames(entries.flatMap(x => { const g = of.givers(x); return g.length ? g : ['']; }), n => n, tk('lists.giver.open'), me ? memberLabel(me) : ''),
+      of: x => { const g = of.givers(x); return g.length ? g.map(lsNameKey) : ['']; } },
+    { id: 'to', label: tk('lists.item.giftFor'), options: lsFilterNames(entries, of.to, tk('lists.noRecipient')), of: x => [lsNameKey(of.to(x) || '')] },
+    { id: 'state', label: tk('lists.item.status'), options: states, of: x => [of.state(x)] },
+  ];
+}
+function lsFilterGroups(l, items) {
   const t = lsType(l.type);
-  const ids = ['important'];
-  if (t.gift) ids.push('toBuy', 'toGive');
-  if (t.wish && !lsIsOwner(l)) ids.push('free', 'mine');
-  return ids;
+  let out = [];
+  if (t.gift) {
+    out = lsGiftGroups(items, { givers: i => { const g = lsGiver(i); return g ? [g] : []; }, to: lsRecipient, state: i => i.status || 'idea' },
+      LS_GIFT_STATUS.map(x => ({ v: x.id, label: x.icon + ' ' + x.label })));
+  } else if (t.wish) {
+    if (!lsIsOwner(l)) {
+      out.push({ id: 'state', label: tk('lists.item.status'), options: ['free', 'mine'].map(v => ({ v, label: tk('lists.filter.' + v) })),
+        of: i => { const me = lsMyUserId(); return !i.reservedBy ? ['free'] : i.reservedBy === me || lsJoined(i, me) ? ['mine'] : []; } });
+    }
+  } else {
+    out.push({ id: 'section', label: tk('lists.section'), options: lsFilterNames(items, i => i.section, tk('lists.general')), of: i => [lsNameKey(i.section || '')] });
+    out.push({ id: 'state', label: tk('lists.item.status'), options: ['open', 'done'].map(v => ({ v, label: tk('lists.filter.' + v) })), of: i => [i.done ? 'done' : 'open'] });
+  }
+  out.push({ id: 'important', label: '', options: [{ v: '1', label: tk('lists.filter.important'), imp: true }], of: i => (lsItemImportant(l, i) ? ['1'] : []) });
+  return out;
 }
-function lsMatchesFilter(l, it, f) {
-  if (!f) return true;
-  if (f === 'important') return lsItemImportant(l, it);
-  if (f === 'toBuy') return (it.status || 'idea') === 'idea';
-  if (f === 'toGive') return it.status === 'bought' || it.status === 'wrapped';
-  if (f === 'free') return !it.reservedBy;
-  if (f === 'mine') { const me = lsMyUserId(); return it.reservedBy === me || lsJoined(it, me); }
-  return true;
+function lsFilterMatch(groups, sel, x, except) {
+  return groups.every(g => g.id === except || !(sel[g.id] || []).length || g.of(x).some(v => sel[g.id].includes(v)));
 }
-// Note "important" + filter button and choices above the entries (same look as on the shopping list)
-function lsFilterBarHtml(l, items) {
-  const ids = lsFilterIds(l);
-  const counts = {};
-  ids.forEach(f => { counts[f] = items.filter(it => lsMatchesFilter(l, it, f)).length; });
-  if (listsItemFilter && !ids.includes(listsItemFilter)) listsItemFilter = '';
-  const filter = listsItemFilter;
-  const choices = ids.filter(f => counts[f] > 0 || f === filter);
-  const imp = counts.important || 0;
-  const hint = imp && filter !== 'important' ? `
+// Button, chips of all groups and "show all". Drops chosen values that do not exist any more; returns { html, sel, active }
+function lsFilterHtml(groups, entries, sel, open, extra) {
+  const clean = {};
+  groups.forEach(g => { const v = (sel[g.id] || []).filter(x => g.options.some(o => o.v === x)); if (v.length) clean[g.id] = v; });
+  const n = lsSelCount(clean);
+  // a group is only worth showing when it tells entries apart
+  const shown = groups.map(g => {
+    const count = v => entries.filter(x => lsFilterMatch(groups, clean, x, g.id) && g.of(x).includes(v)).length;
+    const used = g.options.filter(o => entries.some(x => g.of(x).includes(o.v)) || (clean[g.id] || []).includes(o.v));
+    return used.length > 1 || (g.id === 'important' && used.length) || clean[g.id] ? { g, used: used.map(o => ({ ...o, n: count(o.v) })) } : null;
+  }).filter(Boolean);
+  if (!shown.length) return { html: '', sel: clean, active: n > 0 };
+  const chip = (g, o) => {
+    const on = (clean[g.id] || []).includes(o.v);
+    return `<button type="button" class="ls-pick${on ? ' active' : ''}${o.imp ? ' is-imp' : ''}${!on && !o.n ? ' is-none' : ''}" data-lsg="${g.id}" data-lsv="${escapeHtml(o.v)}" aria-pressed="${on}">${escapeHtml(o.label)}<b>${o.n}</b></button>`;
+  };
+  return { sel: clean, active: n > 0, html: `
+    <div class="flex justify-end items-center gap-2 mb-2">
+      ${n ? `<button type="button" class="text-sm text-pine underline" data-lsreset="1">${escapeHtml(tk('shop.filter.reset'))}</button>` : ''}
+      <button type="button" class="shop-filter-btn ${n ? 'is-active' : ''}" data-lsfbtn="1" aria-expanded="${open ? 'true' : 'false'}">${wxIcon('filter')}<span>${escapeHtml(tk('shop.filter.button'))}${n ? ' · ' + n : ''}</span></button>
+    </div>
+    ${open ? `<div class="ls-fpanel">${shown.map(x => `<div class="ls-fgroup"${x.g.label ? ` role="group" aria-label="${escapeHtml(x.g.label)}"` : ''}>${x.g.label ? `<small>${escapeHtml(x.g.label)}</small>` : ''}<div>${x.used.map(o => chip(x.g, o)).join('')}</div></div>`).join('')}${extra || ''}</div>` : ''}` };
+}
+function lsFilterEmptyHtml() {
+  return `<div class="text-center py-6"><p class="text-sm text-ink/45 mb-2">${escapeHtml(tk('shop.filter.empty'))}</p><button type="button" class="text-sm text-pine underline" data-lsreset="1">${escapeHtml(tk('shop.filter.reset'))}</button></div>`;
+}
+// Note "important" + filter above the entries of a list
+function lsFilterBarHtml(l, items, groups) {
+  const imp = items.filter(i => lsItemImportant(l, i)).length;
+  const top = imp ? `<button type="button" class="ls-imp-top${lsImpTop() ? ' is-on' : ''}" data-lsimptop="1" aria-pressed="${lsImpTop() ? 'true' : 'false'}">⬆ ${escapeHtml(tk('lists.importantTop'))}</button>` : '';
+  const bar = lsFilterHtml(groups, items, listsSel, listsSelOpen, top);
+  listsSel = bar.sel;
+  const hint = imp && !listsSel.important ? `
     <button type="button" class="shop-imp-hint w-full mb-2.5" data-lsimp="1">
       <span class="shop-imp-hint-ico">${wxIcon('alert')}</span>
       <span class="flex-1 min-w-0 text-left">${escapeHtml(tk('lists.importantHint'))}</span>
       <span class="shop-imp-hint-n">${imp}</span>
       <span class="shop-imp-hint-go">${escapeHtml(tk('shop.importantShow'))}</span>
     </button>` : '';
-  if (!choices.length) return hint;
-  const label = filter ? tk('lists.filter.' + filter) : tk('shop.filter.button');
-  return hint + `
-    <div class="flex justify-end items-center gap-2 mb-2">
-      <button type="button" class="shop-filter-btn ${filter ? 'is-active' : ''}" data-lsfbtn="1" aria-expanded="${listsItemFilterOpen ? 'true' : 'false'}">${wxIcon('filter')}<span>${escapeHtml(label)}</span></button>
-    </div>
-    ${listsItemFilterOpen || filter ? `
-    <div class="flex justify-end mb-3">
-      <div class="ls-tabs shop-filter-chips">
-        <button type="button" class="ls-tab ${filter ? '' : 'active'}" data-lsf="">${escapeHtml(tk('lists.filterAll'))}</button>
-        ${choices.map(f => `<button type="button" class="ls-tab ${f === filter ? 'active' : ''} ${f === 'important' ? 'is-imp' : ''}" data-lsf="${f}">${escapeHtml(tk('lists.filter.' + f))}<b>${counts[f]}</b></button>`).join('')}
-      </div>
-    </div>
-    ${imp ? `<div class="flex justify-end mb-3 -mt-1"><button type="button" class="ls-imp-top${lsImpTop() ? ' is-on' : ''}" data-lsimptop="1" aria-pressed="${lsImpTop() ? 'true' : 'false'}">⬆ ${escapeHtml(tk('lists.importantTop'))}</button></div>` : ''}` : ''}`;
+  return hint + bar.html;
 }
 function lsWhoHtml(m) {
   if (!m) return '';
@@ -503,6 +569,7 @@ function listsSetTab(tab) {
   listsDetailId = null;
   listsFilter = '';
   lsItemFilterReset();
+  lsPlanFilterReset();
   if (tab === 'shopping') {
     currentShoppingListId = null;
     currentShoppingPlanTaskId = null;
@@ -643,50 +710,73 @@ function lsRenderOverview() {
 /* ---------- Gift planner: who gives what ---------- */
 // Everything planned per person: gift ideas (from the gift lists) and reserved wishes of the others.
 // The person a gift is meant for never gets it here (lsView hides it, own wish lists are left out).
-function lsPlannerGroups() {
+// People who reserved a wish, called the same way as the people who give a gift (reservations hold profiles, not members)
+function lsReservedBy(it) {
+  const ids = [it.reservedBy].concat((Array.isArray(it.coBy) ? it.coBy : []).filter(c => c && c.id).map(c => c.id));
+  return lsGiverNames(it).map((name, i) => {
+    const p = familyProfiles.find(x => x.id === ids[i]);
+    const m = p && p.member ? memberById(p.member) : null;
+    return m ? memberLabel(m) : name;
+  });
+}
+function lsPlannerRows() {
   const meM = currentMember();
   const meKey = meM ? normalizeForGrouping(memberLabelRaw(meM)) : '';
-  const groups = new Map();
-  const grp = name => {
-    const key = normalizeForGrouping(name);
-    if (!groups.has(key)) groups.set(key, { key, name, rows: [], sum: 0, days: null, date: '' });
-    return groups.get(key);
-  };
-  const addRow = (g, l, row, price) => {
-    g.rows.push({ lid: l.id, ...row });
-    g.sum += price || 0;
-    const d = lsDaysUntil(l.date);
-    if (d !== null && d >= 0 && (g.days === null || d < g.days)) { g.days = d; g.date = l.date; }
-  };
+  const rows = [];
   familyLists.filter(l => l.type === 'gift' && lsVisible(l)).map(lsView).forEach(l => {
     l.items.forEach(it => {
       if ((it.status || 'idea') === 'given' || !it.text) return;
       const name = lsRecipient(it) || lsForName(l);
       if (!name || normalizeForGrouping(name) === meKey) return;
       const st = LS_GIFT_STATUS.find(x => x.id === (it.status || 'idea')) || LS_GIFT_STATUS[0];
-      const gm = it.giverId ? memberById(it.giverId) : null;
-      addRow(grp(name), l, { text: it.text, giver: gm ? memberLabel(gm) : '', status: st.icon + ' ' + st.label }, lsPrice(it.price));
+      rows.push({ l, name, text: it.text, givers: lsGiver(it) ? [lsGiver(it)] : [], state: st.id, status: st.icon + ' ' + st.label, important: !!it.important, price: lsPrice(it.price) });
     });
   });
   familyLists.filter(l => l.type === 'wish' && lsVisible(l) && !lsIsOwner(l) && l.memberId && memberById(l.memberId)).forEach(l => {
     l.items.forEach(it => {
       if (!it.reservedBy || !it.text) return;
-      addRow(grp(memberLabel(memberById(l.memberId))), l, { text: it.text, giver: lsGiverNames(it).join(', '), status: '⭐ ' + tk('lists.reserved') }, lsPrice(it.price));
+      rows.push({ l, name: memberLabel(memberById(l.memberId)), text: it.text, givers: lsReservedBy(it), state: 'reserved', status: '⭐ ' + tk('lists.reserved'), important: !!it.important, price: lsPrice(it.price) });
     });
   });
-  return [...groups.values()].filter(g => g.rows.length)
+  return rows;
+}
+function lsPlannerFilterGroups(rows) {
+  const states = LS_GIFT_STATUS.filter(x => x.id !== 'given').map(x => ({ v: x.id, label: x.icon + ' ' + x.label })).concat({ v: 'reserved', label: '⭐ ' + tk('lists.reserved') });
+  return lsGiftGroups(rows, { givers: r => r.givers, to: r => r.name, state: r => r.state }, states)
+    .concat({ id: 'important', label: '', options: [{ v: '1', label: tk('lists.filter.important'), imp: true }], of: r => (r.important ? ['1'] : []) });
+}
+function lsPlannerGroups(rows) {
+  const groups = new Map();
+  rows.forEach(r => {
+    const key = normalizeForGrouping(r.name);
+    if (!groups.has(key)) groups.set(key, { key, name: r.name, rows: [], sum: 0, days: null, date: '' });
+    const g = groups.get(key);
+    g.rows.push({ lid: r.l.id, text: r.text, giver: r.givers.join(', '), status: r.status });
+    g.sum += r.price || 0;
+    const d = lsDaysUntil(r.l.date);
+    if (d !== null && d >= 0 && (g.days === null || d < g.days)) { g.days = d; g.date = r.l.date; }
+  });
+  return [...groups.values()]
     .sort((a, b) => ((a.days === null) - (b.days === null)) || (a.days - b.days) || a.name.localeCompare(b.name));
 }
 function lsRenderPlanner(el) {
-  const groups = lsPlannerGroups();
-  if (!groups.length) return;
-  const total = groups.reduce((n, g) => n + g.rows.length, 0);
+  const all = lsPlannerRows();
+  if (!all.length) return;
+  const filterGroups = lsPlannerFilterGroups(all);
+  const bar = lsFilterHtml(filterGroups, all, listsPlanSel, listsPlanSelOpen);
+  listsPlanSel = bar.sel;
+  const rows = all.filter(r => lsFilterMatch(filterGroups, listsPlanSel, r));
+  const groups = lsPlannerGroups(rows);
+  const total = rows.length;
   const body = groups.map(g => {
     const head = `<div class="ls-plan-head"><b>${escapeHtml(g.name)}</b>${g.days !== null ? `<span>🗓️ ${escapeHtml(lsDateText(g.date))}</span>` : ''}${g.sum ? `<span>💶 ${escapeHtml(lsMoney(g.sum))}</span>` : ''}</div>`;
-    const rows = g.rows.map(r => `<button type="button" class="ls-plan-row" data-pl="${escapeHtml(r.lid)}"><span class="ls-plan-text">${escapeHtml(r.text)}</span><span class="ls-plan-meta">${escapeHtml(r.giver ? tk('lists.giver.by', { name: r.giver }) : tk('lists.planner.open'))} · ${escapeHtml(r.status)}</span></button>`).join('');
+    const rows = g.rows.map(r => `<button type="button" class="ls-plan-row" data-pl="${escapeHtml(r.lid)}"><span class="ls-plan-text">${escapeHtml(r.text)}</span><span class="ls-plan-meta">${escapeHtml(r.giver ? (r.giver === tk('member.me') ? tk('lists.giver.byMe') : tk('lists.giver.by', { name: r.giver })) : tk('lists.planner.open'))} · ${escapeHtml(r.status)}</span></button>`).join('');
     return `<div class="ls-plan-grp">${head}${rows}</div>`;
   }).join('');
-  el.insertAdjacentHTML('beforeend', `<details class="ls-plan mb-4" open><summary>${escapeHtml(tk('lists.planner.title'))} <small>${escapeHtml(tk('lists.planner.count', { n: total }))}</small></summary><p class="ls-plan-hint">${escapeHtml(tk('lists.planner.hint'))}</p>${body}</details>`);
+  el.insertAdjacentHTML('beforeend', `<details class="ls-plan mb-4" open><summary>${escapeHtml(tk('lists.planner.title'))} <small>${escapeHtml(tk('lists.planner.count', { n: total }))}</small></summary><p class="ls-plan-hint">${escapeHtml(tk('lists.planner.hint'))}</p>${bar.html}${body || lsFilterEmptyHtml()}</details>`);
+  el.querySelectorAll('[data-lsg]').forEach(b => b.addEventListener('click', () => { listsPlanSel = lsSelToggle(listsPlanSel, b.dataset.lsg, b.dataset.lsv); renderShoppingList(); }));
+  el.querySelectorAll('[data-lsreset]').forEach(b => b.addEventListener('click', () => { lsPlanFilterReset(); renderShoppingList(); }));
+  el.querySelectorAll('[data-lsfbtn]').forEach(b => b.addEventListener('click', () => { listsPlanSelOpen = !listsPlanSelOpen; renderShoppingList(); }));
   el.querySelectorAll('[data-pl]').forEach(b => b.addEventListener('click', () => lsOpenList(b.dataset.pl)));
 }
 
@@ -740,7 +830,7 @@ function lsRowHtml(l, it) {
     const st = LS_GIFT_STATUS.find(s => s.id === (it.status || 'idea')) || LS_GIFT_STATUS[0];
     sub.push(escapeHtml(st.label));
   }
-  if (t.gift && it.giverId && memberById(it.giverId)) sub.push(escapeHtml(memberSelfTk(memberById(it.giverId), 'lists.giver.by')));
+  if (t.gift && lsGiver(it)) sub.push(escapeHtml(it.giverId && memberById(it.giverId) ? memberSelfTk(memberById(it.giverId), 'lists.giver.by') : tk('lists.giver.by', { name: lsGiver(it) })));
   if (it.note) sub.push(escapeHtml(it.note));
   if (it.shopListId && !it.done) {
     const sl = getShoppingList(it.shopListId);
@@ -827,15 +917,17 @@ function lsRenderDetail(l) {
 
   // Items
   let shown = items;
-  if (t.progress && listsHideDone) shown = shown.filter(i => !i.done);
-  const filterBar = l.items.length ? lsFilterBarHtml(l, items) : '';
+  const filterGroups = lsFilterGroups(l, items);
+  const filterBar = l.items.length ? lsFilterBarHtml(l, items, filterGroups) : '';
+  const filtered = lsSelCount(listsSel) > 0;
+  // the filter "done" wins over "hide what is done"
+  if (t.progress && listsHideDone && !(listsSel.state || []).includes('done')) shown = shown.filter(i => !i.done);
   const unfiltered = shown.length;
-  if (listsItemFilter) shown = shown.filter(i => lsMatchesFilter(l, i, listsItemFilter));
+  if (filtered) shown = shown.filter(i => lsFilterMatch(filterGroups, listsSel, i));
   const groups = lsGroupItems(l, shown);
   const showHeads = groups.length > 1 || (groups.length === 1 && groups[0].key);
   const content = document.getElementById('listsDetailContent');
-  const filteredEmpty = listsItemFilter && unfiltered && !shown.length
-    ? `<div class="text-center py-6"><p class="text-sm text-ink/45 mb-2">${escapeHtml(tk('shop.filter.empty'))}</p><button type="button" class="text-sm text-pine underline" data-lsf="">${escapeHtml(tk('shop.filter.reset'))}</button></div>` : '';
+  const filteredEmpty = filtered && unfiltered && !shown.length ? lsFilterEmptyHtml() : '';
   // Travel pharmacy (since 1.168.0): only packing lists, not for guests
   const tpBtn = l.type === 'pack' && !isCurrentUserGuest()
     ? `<div class="flex justify-start mb-2"><button type="button" class="ls-imp-top" data-lstp="1">💊 ${escapeHtml(tk('qdone.tpButton'))}</button></div>` : '';
@@ -1479,7 +1571,7 @@ function lsOpenItemModal(listId, itemId) {
   const it = l && l.items.find(i => i.id === itemId);
   if (!it) return;
   const t = lsType(l.type);
-  lsItemCtx = { listId, itemId, memberId: it.memberId || '', forMember: (t.gift && it.memberId) ? it.memberId : '', giver: (t.gift && it.giverId) ? it.giverId : '', status: it.status || 'idea' };
+  lsItemCtx = { listId, itemId, memberId: it.memberId || '', forMember: (t.gift && it.memberId) ? it.memberId : '', giver: (t.gift && it.giverId && memberById(it.giverId)) ? it.giverId : '', status: it.status || 'idea' };
   document.getElementById('lsItemTitle').textContent = t.gift ? tk('lists.item.editGift') : t.wish ? tk('lists.item.editWish') : tk('lists.item.editTitle');
   document.getElementById('lsItemText').value = it.text || '';
   document.getElementById('lsItemNote').value = it.note || '';
@@ -1532,12 +1624,16 @@ function lsOpenItemModal(listId, itemId) {
   // Gift: who gives it (shown in the overview "Who gives what")
   document.getElementById('lsItemGiverWrap').classList.toggle('hidden', !t.gift);
   if (t.gift) {
+    document.getElementById('lsItemNames').replaceChildren(...lsKnownNames().map(n => { const o = document.createElement('option'); o.value = n; return o; }));
     const gvEl = document.getElementById('lsItemGiver');
+    const gvName = document.getElementById('lsItemGiverName');
+    gvName.value = lsItemCtx.giver ? '' : (it.giverName || '');
     const drawGv = () => {
-      gvEl.innerHTML = `<button type="button" class="ls-pick${!lsItemCtx.giver ? ' active' : ''}" data-gv="">${escapeHtml(tk('lists.giver.open'))}</button>`
+      gvEl.innerHTML = `<button type="button" class="ls-pick${!lsItemCtx.giver && !gvName.value.trim() ? ' active' : ''}" data-gv="">${escapeHtml(tk('lists.giver.open'))}</button>`
         + members.filter(m => !lsIsPet(m)).map(m => `<button type="button" class="ls-pick${lsItemCtx.giver === m.id ? ' active' : ''}" data-gv="${escapeHtml(m.id)}">${m.avatar ? escapeHtml(m.avatar) + ' ' : ''}${escapeHtml(memberLabel(m))}</button>`).join('');
-      gvEl.querySelectorAll('[data-gv]').forEach(b => b.addEventListener('click', () => { lsItemCtx.giver = b.dataset.gv; drawGv(); }));
+      gvEl.querySelectorAll('[data-gv]').forEach(b => b.addEventListener('click', () => { lsItemCtx.giver = b.dataset.gv; gvName.value = ''; drawGv(); }));
     };
+    gvName.oninput = () => { if (gvName.value.trim()) lsItemCtx.giver = ''; drawGv(); };
     drawGv();
   }
   const showPL = t.gift || t.wish;
@@ -1579,12 +1675,18 @@ function lsSaveItemFromModal() {
     if (t.sections) set('section', document.getElementById('lsItemSection').value.trim());
     if (t.members) set('memberId', ctx.memberId);
     if (t.gift) {
-      set('memberId', ctx.forMember);
-      const forName = ctx.forMember ? '' : document.getElementById('lsItemForName').value.trim();
+      // a typed name of the family is the member itself (so that the secrecy rules apply)
+      const typedFor = ctx.forMember ? '' : document.getElementById('lsItemForName').value.trim();
+      const forM = typedFor && typedFor !== ctx.forNameWas ? lsMemberByName(typedFor, members) : null;
+      set('memberId', forM ? forM.id : ctx.forMember);
+      const forName = forM ? '' : typedFor;
       set('forName', forName);
       if (forName !== ctx.forNameWas) delete c.contactId; // another person: no longer the linked contact
       c.status = ctx.status || 'idea';
-      set('giverId', ctx.giver);
+      const typedGiver = ctx.giver ? '' : document.getElementById('lsItemGiverName').value.trim();
+      const giverM = typedGiver ? lsMemberByName(typedGiver, members.filter(m => !lsIsPet(m))) : null;
+      set('giverId', giverM ? giverM.id : ctx.giver);
+      set('giverName', giverM ? '' : typedGiver);
     }
     if (t.gift || t.wish) {
       const pr = lsPrice(priceRaw);
@@ -1654,19 +1756,16 @@ function lsOpenShopModal() {
     const b = e.target.closest('[data-act]');
     if (b && b.dataset.lsLong) { delete b.dataset.lsLong; return; } // click after a long press
     if (b) { lsRowAction(b.dataset.act, b.dataset.iid); return; }
-    // Filter (since 1.167.0): button opens the choices, an active filter is switched off with one tap
-    const f = e.target.closest('[data-lsf]');
-    if (f) { listsItemFilter = f.dataset.lsf; if (!listsItemFilter) listsItemFilterOpen = false; renderShoppingList(); return; }
-    if (e.target.closest('[data-lsfbtn]')) {
-      if (listsItemFilter) { listsItemFilter = ''; listsItemFilterOpen = false; } else listsItemFilterOpen = !listsItemFilterOpen;
-      renderShoppingList();
-      return;
-    }
+    // Filter: button opens and closes the choices, chips switch on and off, "show all" clears them
+    const f = e.target.closest('[data-lsg]');
+    if (f) { listsSel = lsSelToggle(listsSel, f.dataset.lsg, f.dataset.lsv); renderShoppingList(); return; }
+    if (e.target.closest('[data-lsreset]')) { lsItemFilterReset(); renderShoppingList(); return; }
+    if (e.target.closest('[data-lsfbtn]')) { listsSelOpen = !listsSelOpen; renderShoppingList(); return; }
     if (e.target.closest('[data-lstp]')) { lsOpenTravelPharmacy(listsDetailId); return; }
     if (e.target.closest('[data-lsimptop]')) { lsSetImpTop(!lsImpTop()); renderShoppingList(); return; }
     if (e.target.closest('[data-lsimp]')) {
-      listsItemFilter = 'important';
-      listsItemFilterOpen = true;
+      listsSel = { important: ['1'] };
+      listsSelOpen = true;
       renderShoppingList();
       const sc = document.getElementById('listsDetailScroll');
       if (sc) sc.scrollTop = 0;

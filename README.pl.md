@@ -167,7 +167,7 @@ Twoja rodzina nie chce używać Tailscale? Wtedy postaw pinn. za reverse proxy: 
    - **Cloudflare Tunnel:** bez przekierowania portów – *Public hostname* → usługa `http://<NAS-IP>:8090`.
    - **Traefik, Caddy i inne:** router/strona dla Twojej domeny przekazująca do `http://<NAS-IP>:8090`.
 2. Na każdym telefonie otwórz `https://<domain>`, zaloguj się, ponownie dodaj do ekranu głównego i znów włącz powiadomienia (aplikacja należy do swojego adresu).
-3. Kalendarze Google (opcjonalnie): dodaj `https://<domain>/api/pinn/google/callback` jako autoryzowany URI przekierowania w konsoli Google Cloud.
+3. Kontakty Google (opcjonalnie): dodaj `https://<domain>/api/pinn/google/callback` jako autoryzowany URI przekierowania w konsoli Google Cloud.
 4. W konfiguracji pinn. wybierz „Mam już własny adres” i wpisz `https://<domain>`. DuckDNS i kroki routera zostaną wtedy pominięte.
 
 Co pinn. robi sam: wierzy adresowi odwiedzającego przekazanemu przez proxy (`X-Forwarded-For`) tylko wtedy, gdy zapytanie przychodzi z sieci domowej, sieci Dockera lub Tailscale – dzięki temu blokady po błędnych hasłach nie da się obejść. Z internetu panel PocketBase (`/_/`) jest zablokowany, a hasło startowe `Admin` nie działa. Twój proxy stoi gdzie indziej (wynajęty serwer albo pomarańczowa chmura Cloudflare przed Twoim proxy)? Ustaw wtedy `PINN_PROXY_NETZE` (w `.env` lub zmiennych środowiskowych stosu), np. `privat, cloudflare` albo `privat, 203.0.113.5`.

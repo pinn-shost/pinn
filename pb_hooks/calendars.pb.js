@@ -21,6 +21,9 @@
 //   POST /api/pinn/calendar/accounts/google/start    { origin }                -> { url }      (return via /api/pinn/google/callback)
 //   POST /api/pinn/calendar/accounts/disconnect         { art }                   -> { konten, kalender }
 //   POST /api/pinn/calendar/accounts/google-client   { clientId, clientSecret, origin } -> { konten }  (admins only, only without an .env entry)
+//   POST /api/pinn/calendar/accounts/service          { file, origin }     -> { accounts, external }   Google service account (since 2.7.0):
+//   POST /api/pinn/calendar/accounts/service/add      { address, origin }  -> { accounts, external, hint }   key file, calendar shared with
+//   POST /api/pinn/calendar/accounts/service/remove   { origin }           -> { accounts, calendars }        it, remove (pinn-google-service.js)
 // Sync of the linked calendars: cron every 15 minutes (offset from the family sync) and on
 // "Refresh now" (trigger_sync.pb.js).
 //
@@ -149,3 +152,27 @@ cronAdd("pinnOwnCalendarsSync", "7,22,37,52 * * * *", () => {
         return e.json(400, require(`${__hooks}/pinn-routes.js`).answer(e, { error: err.message }));
     }
 }, $apis.requireAuth("profiles")));
+
+routerAdd("POST", "/api/pinn/calendar/accounts/service", (e) => {
+    try {
+        return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, require(`${__hooks}/pinn-calendars.js`).connectService(e, require(`${__hooks}/pinn-routes.js`).input(e) || {})));
+    } catch (err) {
+        return e.json(400, require(`${__hooks}/pinn-routes.js`).answer(e, { error: err.message }));
+    }
+}, $apis.requireAuth("profiles"));
+
+routerAdd("POST", "/api/pinn/calendar/accounts/service/add", (e) => {
+    try {
+        return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, require(`${__hooks}/pinn-calendars.js`).addServiceCalendar(e, require(`${__hooks}/pinn-routes.js`).input(e) || {})));
+    } catch (err) {
+        return e.json(400, require(`${__hooks}/pinn-routes.js`).answer(e, { error: err.message }));
+    }
+}, $apis.requireAuth("profiles"));
+
+routerAdd("POST", "/api/pinn/calendar/accounts/service/remove", (e) => {
+    try {
+        return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, require(`${__hooks}/pinn-calendars.js`).disconnectService(e, require(`${__hooks}/pinn-routes.js`).input(e) || {})));
+    } catch (err) {
+        return e.json(400, require(`${__hooks}/pinn-routes.js`).answer(e, { error: err.message }));
+    }
+}, $apis.requireAuth("profiles"));

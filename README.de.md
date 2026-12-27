@@ -215,7 +215,7 @@ Deine Familie möchte kein Tailscale nutzen? Dann stell pinn. hinter einen Rever
    - **Cloudflare Tunnel:** keine Portfreigabe nötig – *Public hostname* → Dienst `http://<NAS-IP>:8090`.
    - **Traefik, Caddy und andere:** ein Router/eine Site für deine Domain, die an `http://<NAS-IP>:8090` weiterleitet.
 2. Auf jedem Handy `https://<domain>` öffnen, anmelden, erneut zum Home-Bildschirm hinzufügen und die Mitteilungen wieder einschalten (die App gehört zu ihrer Adresse).
-3. Google-Kalender (optional): `https://<domain>/api/pinn/google/callback` in der Google Cloud Console als autorisierte Weiterleitungs-URI eintragen.
+3. Google-Kontakte (optional): `https://<domain>/api/pinn/google/callback` in der Google Cloud Console als autorisierte Weiterleitungs-URI eintragen.
 4. In der Einrichtung von pinn. „Ich habe schon eine eigene Adresse“ wählen und `https://<domain>` eintragen. DuckDNS und die Router-Schritte entfallen dann.
 
 Was pinn. selbst macht: Es glaubt die vom Proxy weitergereichte Besucher-Adresse (`X-Forwarded-For`) nur, wenn die Anfrage aus dem Heimnetz, einem Docker-Netz oder Tailscale kommt – so lässt sich die Sperre nach falschen Passwörtern nicht umgehen. Aus dem Internet ist die PocketBase-Verwaltung (`/_/`) gesperrt und das Start-Passwort `Admin` funktioniert nicht. Steht dein Proxy woanders (gemieteter Server oder Cloudflares orange Wolke vor deinem Proxy)? Dann `PINN_PROXY_NETZE` setzen (in der `.env` oder den Umgebungsvariablen des Stacks), z. B. `privat, cloudflare` oder `privat, 203.0.113.5`.

@@ -215,7 +215,7 @@ Portainer가 더 편하신가요? 그렇다면 SSH도 설치 스크립트도 필
    - **Cloudflare Tunnel:** 포트 포워딩 불필요 – *Public hostname* → 서비스 `http://<NAS-IP>:8090`.
    - **Traefik, Caddy 등:** 내 도메인을 `http://<NAS-IP>:8090`로 전달하는 라우터/사이트.
 2. 각 휴대폰에서 `https://<domain>`을 열고 로그인한 뒤 홈 화면에 다시 추가하고 알림을 다시 켭니다(앱은 주소별로 따로 동작합니다).
-3. Google 캘린더(선택): Google Cloud 콘솔에서 `https://<domain>/api/pinn/google/callback`를 승인된 리디렉션 URI로 추가합니다.
+3. Google 연락처(선택): Google Cloud 콘솔에서 `https://<domain>/api/pinn/google/callback`를 승인된 리디렉션 URI로 추가합니다.
 4. pinn. 초기 설정에서 “이미 내 주소가 있어요”를 고르고 `https://<domain>`을 입력합니다. 그러면 DuckDNS와 공유기 단계를 건너뜁니다.
 
 pinn.이 스스로 하는 일: 프록시가 넘겨준 방문자 주소(`X-Forwarded-For`)는 요청이 집 네트워크, Docker 네트워크 또는 Tailscale에서 왔을 때만 믿습니다. 그래서 잘못된 비밀번호 뒤의 잠금을 피할 수 없습니다. 인터넷에서는 PocketBase 관리 화면(`/_/`)이 차단되고 초기 비밀번호 `Admin`은 통하지 않습니다. 프록시가 다른 곳에 있나요(임대 서버, 또는 프록시 앞에 Cloudflare 주황색 구름)? 그렇다면 `PINN_PROXY_NETZE`를 설정하세요(`.env` 또는 스택의 환경 변수). 예: `privat, cloudflare` 또는 `privat, 203.0.113.5`.

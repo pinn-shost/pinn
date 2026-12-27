@@ -24,6 +24,11 @@
 function srvMsg(key, vals) { return require(`${__hooks}/pinn-messages.js`).msg(key, vals); }
 const COL = "calendar_accounts";
 const KINDS = ["apple", "google", "caldav"];
+// Service account for Google calendars (since 2.7.0, pinn-google-service.js). A record of its own next to "google": the sign-in
+// there also carries the contacts, which a service account cannot read. For the calendars the service account goes first as
+// soon as it is "active"; calendars linked before stay linked, because their address at Google is the same.
+// Field "server": "active" or "waiting" (= calendars linked through the sign-in are not shared with it yet).
+const SERVICE = "gservice";
 const CLOSED_RULES = ["listRule", "viewRule", "createRule", "updateRule", "deleteRule"];
 const LIST_CACHE_MS = 10 * 60 * 1000;
 
@@ -60,6 +65,10 @@ function clearCaches(userId, kind) {
     if (kind === "google") {
         storeRemove("pinnGoogleUTok:" + userId);
         storeRemove("pinnGoogleUCals:" + userId);
+    }
+    if (kind === SERVICE) {
+        storeRemove("pinnGoogleSTok:" + userId);
+        storeRemove("pinnGoogleSCals:" + userId);
     }
     if (kind === "caldav") { try { caldav().forget(userId); } catch (e) { /* ignore */ } }
     clearError(userId, kind);
@@ -114,7 +123,7 @@ function ensureCollection() {
 }
 
 function findRec(userId, kind) {
-    if (!validId(userId) || !validKind(kind) || !findCol(COL)) return null;
+    if (!validId(userId) || !(validKind(kind) || kind === SERVICE) || !findCol(COL)) return null;
     try { return $app.findFirstRecordByFilter(COL, "profile = {:u} && kind = {:a}", { u: String(userId), a: String(kind) }); } catch (e) { return null; }
 }
 
@@ -209,6 +218,7 @@ function googleToken(userId, forceNew) {
 }
 
 function googleAccount(userId, forceFresh) {
+    if (serviceActive(userId)) return serviceAccount(userId, forceFresh);
     const g = google();
     let token = googleToken(userId);
     const cacheKey = "pinnGoogleUCals:" + userId;
@@ -235,6 +245,91 @@ function googleAccount(userId, forceFresh) {
         xmlHeaders: { "Content-Type": "text/xml; charset=utf-8", "Authorization": "Bearer " + token },
         calendars: calendars,
     };
+}
+
+// ----- Service account -----
+function service() { return require(`${__hooks}/pinn-google-service.js`); }
+function serviceRec(userId) {
+    const rec = findRec(userId, SERVICE);
+    return rec && rec.getString("secret") ? rec : null;
+}
+function serviceActive(userId) {
+    const rec = serviceRec(userId);
+    return !!rec && rec.getString("server") === "active";
+}
+function setServiceActive(userId, on) {
+    const rec = serviceRec(userId);
+    const want = on ? "active" : "waiting";
+    if (!rec || rec.getString("server") === want) return;
+    rec.set("server", want);
+    $app.save(rec);
+}
+function serviceToken(userId, forceNew) {
+    const key = "pinnGoogleSTok:" + userId;
+    if (!forceNew) {
+        const cached = storeGet(key);
+        if (cached && cached.token && cached.exp - 60000 > Date.now()) return String(cached.token);
+    }
+    const rec = serviceRec(userId);
+    if (!rec) throw new Error(srvMsg(MISSING_GOOGLE));
+    const pem = secretOf(rec);
+    if (!pem) { setError(userId, SERVICE, srvMsg("srv.gserviceBroken")); throw new Error(srvMsg("srv.gserviceBroken")); }
+    try {
+        const r = service().accessToken({ email: rec.getString("account"), key: pem });
+        storeSet(key, { token: r.token, exp: Date.now() + r.ttlMs });
+        clearError(userId, SERVICE);
+        return r.token;
+    } catch (e) {
+        setError(userId, SERVICE, e.message);
+        throw e;
+    }
+}
+function serviceAccount(userId, forceFresh) {
+    const g = google();
+    const rec = serviceRec(userId);
+    let token = serviceToken(userId);
+    const cacheKey = "pinnGoogleSCals:" + userId;
+    const cached = forceFresh ? null : storeGet(cacheKey);
+    let calendars = cached && cached.calendars && (Date.now() - cached.ts) < LIST_CACHE_MS ? cached.calendars : null;
+    if (!calendars) {
+        let items;
+        try {
+            items = g.fetchCalendarItems(token);
+        } catch (e) {
+            if (e.status !== 401) { setError(userId, SERVICE, e.message); throw e; }
+            token = serviceToken(userId, true); // Access key expired -> fetch once anew
+            items = g.fetchCalendarItems(token);
+        }
+        calendars = service().calendarsOf(items, rec.getString("account"));
+        storeSet(cacheKey, { ts: Date.now(), calendars: calendars });
+        clearError(userId, SERVICE);
+    }
+    return {
+        kind: "google",
+        host: g.CALDAV_HOST,
+        xmlHeaders: { "Content-Type": "text/xml; charset=utf-8", "Authorization": "Bearer " + token },
+        calendars: calendars,
+    };
+}
+// Store the key file (tried out at Google beforehand). Until pinn-calendars.js has checked the linked calendars, it waits.
+function saveService(userId, fileText) {
+    if (!validId(userId)) throw new Error(srvMsg("srv.invalidProfile"));
+    const account = service().parseFile(fileText);
+    const r = service().accessToken(account);
+    google().fetchCalendarItems(r.token); // says at once if the Calendar API is not enabled
+    upsert(userId, SERVICE, account.email, account.key, "waiting");
+    clearCaches(userId, SERVICE);
+    storeSet("pinnGoogleSTok:" + userId, { token: r.token, exp: Date.now() + r.ttlMs });
+    console.log("[Calendar accounts] Google service account saved for profile " + userId + ".");
+}
+// Add a calendar shared with the service account by its address
+function addServiceCalendar(userId, address) {
+    const rec = serviceRec(userId);
+    if (!rec) throw new Error(srvMsg(MISSING_GOOGLE));
+    const entry = service().addCalendar(serviceToken(userId), rec.getString("account"), address);
+    storeRemove("pinnGoogleSCals:" + userId);
+    // Events come through CalDAV, an API of its own in the Google Cloud
+    return google().caldavWarning(serviceToken(userId), { id: entry.id || service().cleanCalendarId(address) });
 }
 
 // Called by pinn-google.js after the Google sign-in
@@ -337,9 +432,14 @@ function listCalendars(userId, kind) {
     return calendarsOut(account(userId, kind, true));
 }
 
+// Signed in (google: with the own Google account, e.g. for the contacts)
 function isConnected(userId, kind) {
     const rec = findRec(userId, kind);
     return !!(rec && rec.getString("secret"));
+}
+// Is there anything calendars can be fetched from? (google: sign-in or active service account)
+function hasCalendars(userId, kind) {
+    return isConnected(userId, kind) || (kind === "google" && serviceActive(userId));
 }
 
 // Status for the app (never the password or token). origin: address of the app (for the redirect URI
@@ -354,11 +454,16 @@ function status(userId, origin) {
     try { available = google().isAvailable(); } catch (e) { available = false; }
     try { source = google().clientSource(); } catch (e) { source = ""; }
     try { redirectUri = google().redirectUriInfo(origin); } catch (e) { redirectUri = ""; }
+    const s = serviceRec(userId), sOn = !!s && s.getString("server") === "active", signedIn = !!(g && g.getString("secret"));
     return {
         apple: { connected: !!(a && a.getString("secret")), account: a ? a.getString("account") : "", error: a ? getError(userId, "apple") : "" },
         google: {
-            available: available, connected: !!(g && g.getString("secret")), account: g ? g.getString("account") : "", error: g ? getError(userId, "google") : "",
+            // connected / account / error: what the calendars come from; signIn: the own Google account (also for the contacts)
+            available: available, connected: signedIn || sOn, account: sOn ? s.getString("account") : g ? g.getString("account") : "",
+            error: sOn ? getError(userId, SERVICE) : g ? getError(userId, "google") : "",
             client: source, redirectUri: redirectUri,
+            signIn: { connected: signedIn, account: g ? g.getString("account") : "", error: g ? getError(userId, "google") : "" },
+            service: { connected: !!s, active: sOn, email: s ? s.getString("account") : "", error: s ? getError(userId, SERVICE) : "" },
         },
         caldav: {
             available: davOn, allowedHosts: davList, connected: !!(d && d.getString("secret")), account: caldavName(d),
@@ -381,6 +486,7 @@ function credentials(userId, kind) {
 function accountName(userId, kind) {
     const rec = findRec(userId, kind);
     if (kind === "caldav") return caldavName(rec);
+    if (kind === "google" && !rec) { const s = serviceRec(userId); return s ? s.getString("account") : ""; }
     return rec ? rec.getString("account") : "";
 }
 
@@ -416,7 +522,7 @@ function remove(userId, kind) {
 }
 
 function removeAll(userId) {
-    KINDS.forEach(kind => { try { remove(userId, kind); } catch (e) { /* ignore */ } });
+    KINDS.concat(SERVICE).forEach(kind => { try { remove(userId, kind); } catch (e) { /* ignore */ } });
 }
 
 function setup() {
@@ -424,7 +530,7 @@ function setup() {
 }
 
 module.exports = {
-    COL, KINDS, label, validKind, setup, ensureCollection,
+    COL, KINDS, SERVICE, hasCalendars, saveService, addServiceCalendar, serviceActive, setServiceActive, serviceAccount, label, validKind, setup, ensureCollection,
     saveApple, saveGoogle, saveCaldav, account, listCalendars, displayName, isConnected, status, remove, removeAll, accountName, maskAccount, credentials, googleToken,
     setError, clearError, getError,
 };

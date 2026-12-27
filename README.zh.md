@@ -215,7 +215,7 @@ flowchart LR
    - **Cloudflare Tunnel：** 无需端口转发——*Public hostname* → 服务 `http://<NAS-IP>:8090`。
    - **Traefik、Caddy 等：** 为你的域名建立一个转发到 `http://<NAS-IP>:8090` 的路由/站点。
 2. 在每部手机上打开 `https://<domain>`，登录，重新添加到主屏幕并重新开启通知（应用与其地址绑定）。
-3. Google 日历（可选）：在 Google Cloud 控制台中把 `https://<domain>/api/pinn/google/callback` 添加为已授权的重定向 URI。
+3. Google 联系人（可选）：在 Google Cloud 控制台中把 `https://<domain>/api/pinn/google/callback` 添加为已授权的重定向 URI。
 4. 在 pinn. 的设置向导中选择“我已经有自己的地址”并填写 `https://<domain>`，这样会跳过 DuckDNS 和路由器步骤。
 
 pinn. 自己会做的事：只有当请求来自家庭网络、Docker 网络或 Tailscale 时，它才相信代理传来的访客地址（`X-Forwarded-For`）——因此无法绕过密码错误后的锁定。来自互联网时，PocketBase 管理界面（`/_/`）被屏蔽，初始密码 `Admin` 无效。你的代理在别处（租用的服务器，或代理前面有 Cloudflare 的橙色云）？那就设置 `PINN_PROXY_NETZE`（在 `.env` 或堆栈的环境变量中），例如 `privat, cloudflare` 或 `privat, 203.0.113.5`。

@@ -98,12 +98,14 @@
     <div id="lsItemForWrap" class="hidden mb-3">
       <label data-tk="lists.item.giftFor" class="block text-xs uppercase tracking-wide text-ink/40 mb-2">Gift for</label>
       <div id="lsItemFor" class="flex flex-wrap gap-1.5 mb-2"></div>
-      <input data-tk-attr="placeholder:lists.item.giftForPlaceholder" id="lsItemForName" type="text" autocomplete="off" maxlength="40" placeholder="or enter a name, e.g. Grandma Helga" class="w-full rounded-lg border border-ink/15 px-3 py-2 text-base" />
+      <input data-tk-attr="placeholder:lists.item.giftForPlaceholder" id="lsItemForName" type="text" autocomplete="off" maxlength="40" list="lsItemNames" placeholder="or enter a name, e.g. Grandma Helga" class="w-full rounded-lg border border-ink/15 px-3 py-2 text-base" />
     </div>
 
     <div id="lsItemGiverWrap" class="hidden mb-3">
       <label data-tk="lists.giver.label" class="block text-xs uppercase tracking-wide text-ink/40 mb-2">Who gives it?</label>
-      <div id="lsItemGiver" class="flex flex-wrap gap-1.5"></div>
+      <div id="lsItemGiver" class="flex flex-wrap gap-1.5 mb-2"></div>
+      <input data-tk-attr="placeholder:lists.item.giftForPlaceholder" id="lsItemGiverName" type="text" autocomplete="off" maxlength="40" list="lsItemNames" placeholder="or enter a name, e.g. Grandma Helga" class="w-full rounded-lg border border-ink/15 px-3 py-2 text-base" />
+      <datalist id="lsItemNames"></datalist>
     </div>
 
     <div id="lsItemStatusWrap" class="hidden mb-3">

@@ -24,6 +24,9 @@
 // it is about the family or a single profile (startPersonalAuth / finishAuth). Only the
 // calendar is released for this, not the contacts.
 //
+// Since 2.7.0 a SERVICE ACCOUNT is the recommended way for calendars (pinn-google-service.js): its connection does not end
+// after 7 days as with an app in "Testing" status. The sign-in here stays for connections that exist and for the contacts.
+//
 // Calendar list: via the Google Calendar API. Events: via the Google CalDAV interface
 // (https://apidata.googleusercontent.com/caldav/v2/<calendar ID>/events/). Google calendars are called
 // "<name> (Google)" in pinn. - this is how calendar-sync.js recognises which account is responsible.
@@ -728,4 +731,6 @@ module.exports = {
     refreshAccessToken, revokeToken, fetchCalendarItems, calendarsFromItems, startPersonalAuth, isPersonalState, isContactsState, isScopeMissing, isApiDisabled,
     // OAuth client from the app (if not in the .env)
     clientSource, saveClient, redirectUriInfo,
+    // service accounts (pinn-google-service.js)
+    caldavWarning,
 };

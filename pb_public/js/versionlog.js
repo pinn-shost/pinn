@@ -24,6 +24,16 @@
    ========================================================== */
 const PINN_CHANGELOG = [
   {
+    v: '2.7', date: '27.12.2026', title: 'Google Kalender ohne Ablauf, Filter für Listen',
+    points: [
+      ['new', 'Google Kalender: Mit einem Dienstkonto bleibt die Verbindung bestehen, statt nach 7 Tagen zu enden. Unter Einstellungen → Kalender → Kalender hinzufügen → Google steht eine Anleitung Schritt für Schritt. Wer schon verbunden ist, kann dort wechseln, die Kalender bleiben dabei in pinn. Danke an nachomagic für die Idee.'],
+      ['new', 'Geschenklisten: Wer etwas schenkt, lässt sich jetzt auch als Name eintippen, zum Beispiel Oma. pinn. schlägt beim Tippen passende Namen vor.'],
+      ['new', 'Listen: Filter lassen sich kombinieren. Bei Geschenken nach Schenkenden, Beschenkten und Stand, auch in der Übersicht „Wer schenkt was“ über alle Listen. Bei Packlisten, Checklisten und Ideen nach Bereich und offen oder erledigt. Danke an nachomagic für den Vorschlag.'],
+      ['info', 'Die Google-Anmeldung läuft für bestehende Verbindungen weiter. Neu braucht man sie nur noch für Google-Kontakte.'],
+      ['fix', 'Add-ons aus einer ZIP, die in alle Sprachen übersetzt sind, waren nur in englischen Profilen zu sehen. Jetzt erscheinen sie überall, auch die schon hochgeladenen. Danke an Blacky25 für die Meldung.']
+    ],
+  },
+  {
     v: '2.6', date: '27.12.2026', title: 'Add-ons aus der Community',
     points: [
       ['new', 'Add-ons aus der Community haben jetzt feste Regeln: Unter Einstellungen → Add-ons steht, von wem sie sind („Garden by …“), für welche Sprachen und Länder sie gemacht sind, und ein Link zur Diskussion auf GitHub. Eingespielt werden sie als ZIP.'],

@@ -275,7 +275,8 @@ function sameAuthor(a, b) {
 }
 // Languages of an add-on: [] = no limit; a list always has English
 function cleanLanguages(l) {
-    if (!Array.isArray(l)) return [];
+    // the stored manifest is read through here again: [] has to stay [] (2.6.0 made ["en"] of it)
+    if (!Array.isArray(l) || !l.length) return [];
     const out = LANGS.filter(x => x === "en" || l.indexOf(x) >= 0);
     return out.length === LANGS.length ? [] : out;
 }

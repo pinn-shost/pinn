@@ -35,6 +35,10 @@
         <button id="connectGoogleBtn" type="button" class="flex-1 px-3 py-2 rounded-lg bg-pine text-white text-sm font-medium hover:bg-pine/90 transition" data-tk="calLink.connectGoogle">Connect with Google</button>
         <button data-tk="common.disconnect" id="removeGoogleBtn" type="button" class="hidden px-3 py-2 rounded-lg text-sm text-red-600 hover:bg-red-50 transition">Disconnect</button>
       </div>
+      <div id="googleServiceBox" class="hidden mt-2.5">
+        <p data-tk="calForm.gsvFamily" class="text-[11px] text-ink/50 leading-snug">If this connection ends every 7 days: with a service account it stays. Add your Google calendars there as “Family”, then disconnect here.</p>
+        <button id="googleServiceBtn" type="button" class="mt-1.5 text-xs text-pine font-medium" data-tk="calForm.gsvSwitch">Switch to service account</button>
+      </div>
       <p id="googleSetupHint" class="hidden text-[11px] text-ink/45 mt-2 leading-snug"></p>
       <p id="googleCalMsg" class="hidden text-xs rounded-lg px-3 py-2 mt-2"></p>
     </div>

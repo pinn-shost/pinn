@@ -215,7 +215,7 @@ Portainer のほうがお好みですか？ SSH もセットアップスクリ�
    - **Cloudflare Tunnel：** ポート開放は不要 – *Public hostname* → サービス `http://<NAS-IP>:8090`。
    - **Traefik、Caddy など：** 自分のドメイン用に `http://<NAS-IP>:8090` へ転送するルーター/サイトを作成。
 2. 各スマートフォンで `https://<domain>` を開いてサインインし、ホーム画面にもう一度追加して通知を再度オンにします（アプリはアドレスごとに別扱いです）。
-3. Google カレンダー（任意）：Google Cloud コンソールで `https://<domain>/api/pinn/google/callback` を承認済みのリダイレクト URI に追加します。
+3. Google の連絡先（任意）：Google Cloud コンソールで `https://<domain>/api/pinn/google/callback` を承認済みのリダイレクト URI に追加します。
 4. pinn. の初期設定で「自分のアドレスをすでに持っている」を選び、`https://<domain>` を入力します。DuckDNS とルーターのステップは省略されます。
 
 pinn. が自動で行うこと：プロキシが渡す訪問者アドレス（`X-Forwarded-For`）は、リクエストが自宅ネットワーク、Docker ネットワーク、Tailscale から来た場合にのみ信用します。これによりパスワード誤り後のロックを回避できません。インターネットからは PocketBase の管理画面（`/_/`）がブロックされ、初期パスワード `Admin` は使えません。プロキシが別の場所にある場合（レンタルサーバー、またはプロキシの前に Cloudflare のオレンジの雲）は、`PINN_PROXY_NETZE` を設定してください（`.env` またはスタックの環境変数）。例：`privat, cloudflare` や `privat, 203.0.113.5`。

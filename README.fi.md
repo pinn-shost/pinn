@@ -167,7 +167,7 @@ Eikö perhe halua käyttää Tailscalea? Silloin asetat pinn.:n käänteisen vä
    - **Cloudflare Tunnel:** porttiohjausta ei tarvita – *Public hostname* → palvelu `http://<NAS-IP>:8090`.
    - **Traefik, Caddy ym.:** reititin/isäntä verkkotunnuksellesi, joka välittää osoitteeseen `http://<NAS-IP>:8090`.
 2. Avaa `https://<verkkotunnus>` jokaisessa puhelimessa, kirjaudu sisään, lisää uudelleen kotinäytölle ja kytke ilmoitukset uudelleen päälle (sovellus on sidottu osoitteeseensa).
-3. Google-kalenterit (valinnainen): lisää `https://<verkkotunnus>/api/pinn/google/callback` sallituksi uudelleenohjaus-URI:ksi Google Cloud Consolessa.
+3. Google-yhteystiedot (valinnainen): lisää `https://<verkkotunnus>/api/pinn/google/callback` sallituksi uudelleenohjaus-URI:ksi Google Cloud Consolessa.
 4. Valitse pinn.:n käyttöönotossa ”Minulla on jo oma osoite” ja anna `https://<verkkotunnus>`. DuckDNS ja reitittimen vaiheet ohitetaan silloin.
 
 Mitä pinn. itse tekee: se luottaa kävijän osoitteeseen välityspalvelimelta (`X-Forwarded-For`) vain, jos kutsu tuli kotiverkosta, Docker-verkosta tai Tailscalesta – väärän salasanan jälkeistä estoa ei siis voi kiertää. Internetistä PocketBase-hallinta (`/_/`) on suljettu eikä aloitussalasana `Admin` toimi. Onko välityspalvelin muualla (vuokrattu palvelin tai Cloudflaren oranssi pilvi välityspalvelimesi edessä)? Silloin määrität `PINN_PROXY_NETZE` (tiedostossa `.env` tai stackin ympäristömuuttujissa), esim. `privat, cloudflare` tai `privat, 203.0.113.5`.

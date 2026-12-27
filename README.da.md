@@ -167,7 +167,7 @@ Vil familien ikke bruge Tailscale? Så sæt pinn. bag en omvendt proxy: Den tage
    - **Cloudflare Tunnel:** ingen portvideresendelse nødvendig – *Public hostname* → tjeneste `http://<NAS-IP>:8090`.
    - **Traefik, Caddy med flere:** en router/hjemmeside for dit domæne, der videresender til `http://<NAS-IP>:8090`.
 2. Åbn `https://<domæne>` på hver telefon, log ind, føj til startskærmen igen, og slå beskeder til påny (appen er knyttet til sin adresse).
-3. Google-kalendere (valgfrit): Tilføj `https://<domæne>/api/pinn/google/callback` som tilladt omdirigerings-URI i Google Cloud-konsollen.
+3. Google-kontakter (valgfrit): Tilføj `https://<domæne>/api/pinn/google/callback` som tilladt omdirigerings-URI i Google Cloud-konsollen.
 4. Vælg »Jeg har allerede min egen adresse« i opsætningen af pinn., og indtast `https://<domæne>`. Så springes DuckDNS og routertrinnene over.
 
 Hvad pinn. selv gør: Den stoler kun på den besøgendes adresse fra proxyen (`X-Forwarded-For`), når kaldet kom fra hjemmenetværket, Docker-netværket eller Tailscale – spærringen efter forkerte adgangskoder kan derfor ikke omgås. Fra internettet er PocketBase-administrationen (`/_/`) lukket, og startadgangskoden `Admin` virker ikke. Står proxyen et andet sted (lejet server eller Cloudflares orange sky foran din proxy)? Så indstil `PINN_PROXY_NETZE` (i `.env` eller stakkens miljøvariabler), fx `privat, cloudflare` eller `privat, 203.0.113.5`.

@@ -207,7 +207,7 @@ Ta famille ne veut pas utiliser Tailscale ? Place alors pinn. derrière un proxy
    - **Cloudflare Tunnel :** aucune redirection de port – *Public hostname* → service `http://<NAS-IP>:8090`.
    - **Traefik, Caddy et autres :** un routeur/site pour ton domaine qui transmet à `http://<NAS-IP>:8090`.
 2. Sur chaque téléphone, ouvre `https://<domain>`, connecte-toi, ajoute-le de nouveau à l’écran d’accueil et réactive les notifications (l’app est liée à son adresse).
-3. Agendas Google (facultatif) : ajoute `https://<domain>/api/pinn/google/callback` comme URI de redirection autorisée dans la console Google Cloud.
+3. Contacts Google (facultatif) : ajoute `https://<domain>/api/pinn/google/callback` comme URI de redirection autorisée dans la console Google Cloud.
 4. Dans la configuration de pinn., choisis « J'ai déjà ma propre adresse » et saisis `https://<domain>`. DuckDNS et les étapes du routeur sont alors ignorés.
 
 Ce que pinn. fait tout seul : il ne croit l’adresse du visiteur transmise par le proxy (`X-Forwarded-For`) que si la requête vient du réseau domestique, d’un réseau Docker ou de Tailscale – le blocage après de mauvais mots de passe ne peut donc pas être contourné. Depuis Internet, l’administration PocketBase (`/_/`) est bloquée et le mot de passe initial `Admin` ne fonctionne pas. Ton proxy est ailleurs (serveur loué, ou nuage orange de Cloudflare devant ton proxy) ? Définis alors `PINN_PROXY_NETZE` (dans `.env` ou les variables d’environnement du stack), p. ex. `privat, cloudflare` ou `privat, 203.0.113.5`.

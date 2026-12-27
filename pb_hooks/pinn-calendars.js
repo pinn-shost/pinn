@@ -359,7 +359,7 @@ function saveCalendar(e, body) {
         const source = String(body.source || "");
         if (LINKED.indexOf(source) !== -1) {
             const accounts = accountsLib();
-            if (!accounts.isConnected(userId, source)) throw new Error(srvMsg("srv.connectAccountFirst", { provider: accounts.label(source) }));
+            if (!accounts.hasCalendars(userId, source)) throw new Error(srvMsg("srv.connectAccountFirst", { provider: accounts.label(source) }));
             const href = String(body.external || "").trim();
             if (!href || href.length > 1000) throw new Error(srvMsg("srv.chooseCalendarFrom", { provider: accounts.label(source) }));
             const acc = accounts.account(userId, source, true);
@@ -414,7 +414,7 @@ function saveSelection(e, body) {
     const kind = String(body.kind || "");
     const accounts = accountsLib();
     if (!accounts.validKind(kind)) throw new Error(srvMsg("srv.unknownAccountKind"));
-    if (!accounts.isConnected(p.userId, kind)) throw new Error(srvMsg("srv.connectAccountFirst", { provider: accounts.label(kind) }));
+    if (!accounts.hasCalendars(p.userId, kind)) throw new Error(srvMsg("srv.connectAccountFirst", { provider: accounts.label(kind) }));
     const selection = Array.isArray(body.selection) ? body.selection.slice(0, 200) : [];
     const acc = accounts.account(p.userId, kind, true);
     const col = findCol(COL_CAL);
@@ -553,7 +553,63 @@ function accountStatus(e, origin) {
     const st = accountsLib().status(p.userId, origin);
     // Admins may store the Google access (OAuth client) in the app - only if it is not in the .env
     st.google.einrichtbar = st.google.client !== "env" && userLib().isAdmin(e);
+    // Service account that still waits: linked calendars that are not shared with it yet
+    st.google.service.missing = st.google.service.connected && !st.google.service.active ? serviceMissing(p.userId) : [];
     return st;
+}
+// ----- Google service account (since 2.7.0) -----
+// Names of the calendars linked through the Google sign-in that the service account cannot change yet. Until the list is empty
+// the sign-in keeps running, so that nothing disappears while somebody is still sharing calendars.
+function serviceMissing(userId) {
+    const linked = linkedOf(userId, "google");
+    if (!linked.length) return [];
+    let acc = null;
+    try { acc = accountsLib().serviceAccount(userId); } catch (err) { acc = { calendars: [] }; }
+    return linked.filter(r => {
+        const c = findExternCal(acc, r.getString("external"));
+        return !c || (c.writable === false && !r.getBool("read_only"));
+    }).map(r => r.getString("external_name") || r.getString("name"));
+}
+function linkedOf(userId, kind) {
+    if (!ready()) return [];
+    try { return $app.findRecordsByFilter(COL_CAL, "owner = {:u} && source = {:q}", "", 0, 0, { u: String(userId), q: kind }); } catch (err) { return []; }
+}
+// Switch over as soon as every linked calendar is there (without a sign-in there is nothing to wait for)
+function serviceSwitch(userId) {
+    const accounts = accountsLib();
+    if (accounts.serviceActive(userId)) return;
+    if (accounts.isConnected(userId, "google") && serviceMissing(userId).length) return;
+    accounts.setServiceActive(userId, true);
+    try { syncLinkedForUser(userId, "google"); } catch (err) { /* next sync */ }
+}
+function serviceAnswer(e, body, hint) {
+    let external = [];
+    try { external = accountCalendars(e, { kind: "google" }).external; } catch (err) { external = []; }
+    return { accounts: accountStatus(e, body.origin), external: external, hint: hint || "" };
+}
+// { file: text of the key file }
+function connectService(e, body) {
+    const p = requireOwnProfile(e);
+    ensureSchema();
+    accountsLib().saveService(p.userId, body.file);
+    serviceSwitch(p.userId);
+    return serviceAnswer(e, body);
+}
+// { address: address of a shared calendar }
+function addServiceCalendar(e, body) {
+    const p = requireOwnProfile(e);
+    const warning = accountsLib().addServiceCalendar(p.userId, body.address);
+    serviceSwitch(p.userId);
+    return serviceAnswer(e, body, warning);
+}
+// Remove the service account: with a Google sign-in the calendars go on through it, otherwise they leave pinn.
+function disconnectService(e, body) {
+    const p = requireOwnProfile(e);
+    const accounts = accountsLib();
+    if (!accounts.isConnected(p.userId, "google")) linkedOf(p.userId, "google").forEach(r => { try { removeCalendarWithEvents(r); } catch (err) { /* ignore */ } });
+    accounts.remove(p.userId, accounts.SERVICE);
+    console.log("[Calendar accounts] Google service account of profile " + p.userId + " removed.");
+    return { accounts: accountStatus(e, body.origin), calendars: listFor(e) };
 }
 // Store Google's OAuth client in the app (admins; only if it is not in the .env)
 function saveGoogleClient(e, body) {
@@ -627,7 +683,8 @@ function disconnect(e, body) {
     const kind = String(body.kind || "");
     const accounts = accountsLib();
     if (!accounts.validKind(kind)) throw new Error(srvMsg("srv.unknownAccountKind"));
-    if (ready()) {
+    // Google: calendars that come through the service account stay
+    if (ready() && !(kind === "google" && accounts.serviceActive(p.userId))) {
         let recs = [];
         try { recs = $app.findRecordsByFilter(COL_CAL, "owner = {:u} && source = {:q}", "", 0, 0, { u: p.userId, q: kind }); } catch (err) { recs = []; }
         recs.forEach(r => { try { removeCalendarWithEvents(r); } catch (err) { /* ignore */ } });
@@ -1143,6 +1200,7 @@ module.exports = {
     createEvent, updateEvent, deleteEvent, rawEvent, assertEditable, mergeInto, icsAllForFamily, COLORS,
     // personal accounts + linked calendars (iCloud/Google)
     accountStatus, connectApple, connectCaldav, accountCalendars, startGoogle, disconnect, saveSelection, saveGoogleClient,
+    connectService, addServiceCalendar, disconnectService,
     syncLinkedCalendar, syncAllLinked, syncLinkedForUser, syncLinkedVisible, syncOnOpen, membersOf,
 };
 

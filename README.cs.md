@@ -168,7 +168,7 @@ Rodina nechce používat Tailscale? Pak dej pinn. za reverzní proxy: přijímá
    - **Cloudflare Tunnel:** přesměrování portů není potřeba – *Public hostname* → služba `http://<IP-NAS>:8090`.
    - **Traefik, Caddy a další:** router/web pro tvou doménu s přesměrováním na `http://<IP-NAS>:8090`.
 2. Na každém telefonu otevři `https://<doména>`, přihlas se, znovu přidej na plochu a znovu zapni oznámení (aplikace je vázaná na svou adresu).
-3. Kalendáře Google (volitelné): přidej `https://<doména>/api/pinn/google/callback` jako povolený URI pro přesměrování v konzoli Google Cloud.
+3. Kontakty Google (volitelné): přidej `https://<doména>/api/pinn/google/callback` jako povolený URI pro přesměrování v konzoli Google Cloud.
 4. V nastavení pinn. zvol „Už mám vlastní adresu“ a zadej `https://<doména>`. DuckDNS a kroky pro router se pak přeskočí.
 
 Co pinn. dělá samo: adrese návštěvníka od proxy (`X-Forwarded-For`) věří, jen když požadavek přišel z domácí sítě, sítě Dockeru nebo Tailscale – blokování po chybných heslech se tak nedá obejít. Z internetu je administrace PocketBase (`/_/`) zavřená a počáteční heslo `Admin` nefunguje. Stojí proxy jinde (pronajatý server nebo oranžový mrak Cloudflare před tvou proxy)? Pak nastav `PINN_PROXY_NETZE` (v `.env` nebo proměnných prostředí stacku), např. `privat, cloudflare` nebo `privat, 203.0.113.5`.

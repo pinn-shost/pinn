@@ -228,3 +228,19 @@ html.dark .kb-pending-row { background: rgba(255,255,255,.04); border-color: rgb
 .kb-rest[open] > summary::before { content: '▾ '; }
 .kb-list-inner { display: flex; flex-direction: column; gap: 4px; }
 html.dark .kb-rest > summary { color: rgba(255,255,255,.55); }
+
+/* Filter with several groups at once (lists and "Who gives what", since 2.7.0) */
+.ls-fpanel { display: flex; flex-direction: column; gap: 0.6rem; margin-bottom: 0.9rem; padding: 0.7rem 0.8rem; border-radius: 14px; background: rgba(37,35,31,0.04); }
+.ls-fgroup > small { display: block; margin-bottom: 0.3rem; font-size: 0.68rem; color: rgba(37,35,31,0.55); }
+.ls-fgroup > div { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.ls-fpanel .ls-pick { padding: 0.32rem 0.65rem; background: #fff; }
+.ls-fpanel .ls-pick.active { background: color-mix(in srgb, var(--c-pine) 10%, #fff); }
+.ls-fpanel .ls-pick b { font-weight: 500; font-size: 0.68rem; opacity: 0.6; }
+.ls-fpanel .ls-pick.is-none { opacity: 0.5; }
+.ls-fpanel .ls-pick.is-imp:not(.active) { color: #A8322E; }
+.ls-fpanel .ls-imp-top { align-self: flex-start; }
+html.dark .ls-fpanel { background: rgba(255,255,255,0.05); }
+html.dark .ls-fgroup > small { color: rgba(237,234,226,0.6); }
+html.dark .ls-fpanel .ls-pick { background: transparent; }
+html.dark .ls-fpanel .ls-pick.active { background: color-mix(in srgb, var(--c-pine) 45%, transparent); }
+html.dark .ls-fpanel .ls-pick.is-imp:not(.active) { color: #FFB4AD; }

@@ -215,7 +215,7 @@ A sua família não quer usar o Tailscale? Então coloque o pinn. atrás de um p
    - **Cloudflare Tunnel:** sem reencaminhamento de portas – *Public hostname* → serviço `http://<NAS-IP>:8090`.
    - **Traefik, Caddy e outros:** um router/site para o seu domínio que reencaminhe para `http://<NAS-IP>:8090`.
 2. Em cada telemóvel abra `https://<domain>`, inicie sessão, volte a adicioná-lo ao ecrã principal e volte a ligar as notificações (a app pertence ao seu endereço).
-3. Calendários Google (opcional): adicione `https://<domain>/api/pinn/google/callback` como URI de redirecionamento autorizado na consola Google Cloud.
+3. Contactos Google (opcional): adicione `https://<domain>/api/pinn/google/callback` como URI de redirecionamento autorizado na consola Google Cloud.
 4. Na configuração do pinn. escolha “Já tenho meu próprio endereço” e digite `https://<domain>`. O DuckDNS e os passos do roteador são pulados.
 
 O que o pinn. faz sozinho: só acredita no endereço do visitante passado pelo proxy (`X-Forwarded-For`) se o pedido vier da rede de casa, de uma rede Docker ou do Tailscale – assim o bloqueio após palavras-passe erradas não pode ser contornado. A partir da internet, a administração do PocketBase (`/_/`) fica bloqueada e a palavra-passe inicial `Admin` não funciona. O seu proxy está noutro sítio (servidor alugado ou a nuvem laranja da Cloudflare à frente do proxy)? Então defina `PINN_PROXY_NETZE` (no `.env` ou nas variáveis de ambiente do stack), p. ex. `privat, cloudflare` ou `privat, 203.0.113.5`.

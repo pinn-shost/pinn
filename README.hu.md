@@ -168,7 +168,7 @@ A család nem szeretné használni a Tailscale-t? Ekkor a pinn.-t egy fordított
    - **Cloudflare Tunnel:** portátirányításra nincs szükség – *Public hostname* → szolgáltatás `http://<NAS-IP>:8090`.
    - **Traefik, Caddy stb.:** útvonal/állomás a domainedhez, amely a `http://<NAS-IP>:8090` címre továbbít.
 2. Nyisd meg a `https://<domain>` címet minden telefonon, jelentkezz be, add hozzá újra a kezdőképernyőhöz, és kapcsold be újra az értesítéseket (az alkalmazás a címéhez kötött).
-3. Google-naptárak (nem kötelező): add hozzá a `https://<domain>/api/pinn/google/callback` címet engedélyezett átirányítási URI-ként a Google Cloud Consoleban.
+3. Google-névjegyek (nem kötelező): add hozzá a `https://<domain>/api/pinn/google/callback` címet engedélyezett átirányítási URI-ként a Google Cloud Consoleban.
 4. A pinn. beüzemelésénél válaszd a „Már van saját címem” lehetőséget, és add meg a `https://<domain>` címet. Így kimarad a DuckDNS és az útválasztó lépései.
 
 Mit tesz maga a pinn.: a látogató címét a proxytól (`X-Forwarded-For`) csak akkor fogadja el, ha a kérés az otthoni hálózatból, a Docker-hálózatból vagy a Tailscale-ből érkezett – így a hibás jelszó utáni tiltás nem kerülhető meg. Az internetről a PocketBase-adminisztráció (`/_/`) zárva van, és a `Admin` kezdőjelszó nem működik. A proxy máshol van (bérelt szerver vagy a Cloudflare narancssárga felhője a proxyd előtt)? Ekkor állítsd be a `PINN_PROXY_NETZE` változót (a `.env` fájlban vagy a stack környezeti változóiban), pl. `privat, cloudflare` vagy `privat, 203.0.113.5`.
