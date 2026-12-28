@@ -10,6 +10,7 @@
     <div id="addEventPollPane" data-addon-only="polls" data-snap-skip class="hidden"></div>
     <div id="addEventFormPane">
 
+    <div id="eventQuick" class="qe-field hidden"></div>
     <label data-tk="common.title" class="block text-xs uppercase tracking-wide text-ink/40 mb-1">Title</label>
     <input id="eventTitleInput" class="w-full rounded-lg border border-ink/15 px-3 py-2 text-sm mb-3" data-tk-attr="placeholder:event.titlePlaceholder" placeholder="e.g. dentist" />
 
@@ -46,6 +47,13 @@
         <input id="eventEndTime" type="time" class="w-full rounded-lg border border-ink/15 px-2 py-2 text-sm" />
       </div>
     </div>
+
+    <!-- since 2.9.0: who is busy already, and who brings and picks up a child (js/clashes.js) -->
+    <div id="eventRideBox" class="ride-box hidden">
+      <label class="ride-sel"><span data-tk="ride.bring">Brings</span><select id="eventRideBring"></select></label>
+      <label class="ride-sel"><span data-tk="ride.pickup">Picks up</span><select id="eventRidePickup"></select></label>
+    </div>
+    <div id="eventClashBox" class="clash-box hidden" role="status"></div>
 
     <label data-tk="event.location" class="block text-xs uppercase tracking-wide text-ink/40 mb-1">Place</label>
     <input id="eventLocationInput" autocomplete="off" data-contact="place" class="w-full rounded-lg border border-ink/15 px-3 py-2 text-sm mb-3" data-tk-attr="placeholder:common.optional" placeholder="Optional" />

@@ -91,20 +91,24 @@
       <div id="memberLoginSetup" class="hidden">
         <p data-tk="member.eachFamilyMemberNeeds" class="text-xs text-ink/50 mb-2">Each family member needs their own profile to log in.</p>
         <div class="flex items-center gap-1 bg-ink/5 rounded-full p-1 text-xs w-fit mb-3">
+          <button type="button" data-login-mode="invite" data-no-i18n class="member-login-mode-btn px-3 py-1 rounded-full transition">QR</button>
           <button data-tk="member.newProfile" type="button" data-login-mode="new" class="member-login-mode-btn px-3 py-1 rounded-full transition">New profile</button>
           <button data-tk="member.existingProfile" type="button" data-login-mode="existing" class="member-login-mode-btn px-3 py-1 rounded-full transition">Existing profile</button>
         </div>
         <div id="memberLoginNew">
           <label data-tk="member.username" class="block text-xs uppercase tracking-wide text-ink/40 mb-1" for="memberLoginUsername">Username</label>
           <input id="memberLoginUsername" type="text" autocomplete="off" class="w-full rounded-lg border border-ink/15 px-3 py-2 text-sm mb-3" />
+          <div id="memberLoginPasswordWrap">
           <label data-tk="login.startPassword" class="block text-xs uppercase tracking-wide text-ink/40 mb-1" for="memberLoginPassword">Start password (min. 8 characters)</label>
           <input id="memberLoginPassword" type="password" autocomplete="new-password" class="w-full rounded-lg border border-ink/15 px-3 py-2 text-sm mb-3" />
+          </div>
           <label data-tk="account.manage.category" class="block text-xs uppercase tracking-wide text-ink/40 mb-1" for="memberLoginRole">Category</label>
           <select id="memberLoginRole" class="w-full rounded-lg border border-ink/15 px-3 py-2 text-sm bg-white mb-1">
             <option data-tk="common.member" value="member">Member</option>
             <option data-tk="common.admin" value="admin">Admin</option>
           </select>
-          <p data-tk="member.personalPasswordMustSet" class="text-xs text-ink/40">A personal password must be set on first login.</p>
+          <p data-tk="invite.afterSaving" id="memberLoginInviteHint" class="text-xs text-ink/40">After saving, pinn. shows a QR code. The new member scans it and chooses a password on their own phone.</p>
+          <p data-tk="member.personalPasswordMustSet" id="memberLoginStartHint" class="text-xs text-ink/40">A personal password must be set on first login.</p>
         </div>
         <div id="memberLoginExisting" class="hidden">
           <label data-tk="famTile.profile" class="block text-xs uppercase tracking-wide text-ink/40 mb-1" for="memberLoginExistingSelect">Profile</label>

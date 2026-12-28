@@ -75,6 +75,26 @@
  </div>
 </div>
 
+<!-- Invitation by QR code: choose the own password (js/invites.js, since 2.9.0) -->
+<div id="inviteScreen" class="hidden pinn-auth-screen z-[410] bg-paper">
+ <div class="pinn-auth-inner">
+  <div class="w-full max-w-xs">
+    <h2 id="inviteHello" data-no-i18n class="font-head text-xl mb-1"></h2>
+    <p id="inviteFamily" data-no-i18n class="text-sm text-ink/60 mb-4"></p>
+    <form id="inviteForm" class="hidden">
+      <label data-tk="login.newPassword" class="block text-xs uppercase tracking-wide text-ink/40 mb-1" for="invitePassword">New password</label>
+      <input id="invitePassword" type="password" autocomplete="new-password" class="w-full rounded-lg border border-ink/15 px-3 py-2 text-sm mb-3" />
+      <label data-tk="login.repeatNewPassword" class="block text-xs uppercase tracking-wide text-ink/40 mb-1" for="invitePasswordRepeat">Repeat new password</label>
+      <input id="invitePasswordRepeat" type="password" autocomplete="new-password" class="w-full rounded-lg border border-ink/15 px-3 py-2 text-sm mb-3" />
+      <button data-tk="login.saveContinue" id="inviteSubmit" type="submit" class="w-full px-4 py-2 rounded-lg bg-pine text-white text-sm font-medium hover:bg-pine/90 transition">Save and continue</button>
+      <p data-tk="invite.homeScreen" class="text-xs text-ink/50 mt-3">Tip: afterwards add pinn. to the home screen and sign in there once with your name and this password.</p>
+    </form>
+    <p id="inviteError" class="hidden text-sm text-red-500 mt-3"></p>
+    <button data-tk="common.logIn" id="inviteToLoginBtn" type="button" class="w-full px-4 py-2 mt-3 text-sm text-ink/60 hover:text-pine">Log in</button>
+  </div>
+ </div>
+</div>
+
 <!-- Change password (forced on the first sign-in or after a reset) -->
 <div id="forcePasswordScreen" class="hidden pinn-auth-screen z-[410] bg-paper">
  <div class="pinn-auth-inner">

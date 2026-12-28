@@ -1,0 +1,28 @@
+<!-- Trash: what was deleted in the last 30 days (js/trash.js, since 2.9.0) -->
+<div id="trashModal" class="hidden fixed inset-0 bg-ink/30 backdrop-blur-sm z-[220] grid place-items-center p-6">
+  <div class="bg-white rounded-2xl p-6 w-full max-w-md max-h-[90vh] overflow-y-auto fade-in">
+    <h3 data-tk="recipe.trash.title" class="font-head text-lg mb-1">Recycle bin</h3>
+    <p data-tk="trash.hint" class="text-xs text-ink/50 mb-4">Deleted entries stay here for 30 days.</p>
+    <div id="trashChips" class="trash-chips"></div>
+    <div id="trashBody"></div>
+    <div class="flex justify-end gap-2 mt-4">
+      <button data-tk="recipe.trash.emptyAll" id="trashEmptyBtn" type="button" class="hidden mr-auto px-3 py-2 rounded-lg text-sm text-ink/60 hover:text-red-500">Empty recycle bin</button>
+      <button data-tk="common.close" id="closeTrashBtn" type="button" class="px-4 py-2 rounded-lg bg-pine text-white text-sm font-medium hover:bg-pine/90">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Invitation of a family member by QR code (js/invites.js, since 2.9.0) -->
+<div id="inviteModal" class="hidden fixed inset-0 bg-ink/30 backdrop-blur-sm z-[220] grid place-items-center p-6">
+  <div class="bg-white rounded-2xl p-6 w-full max-w-sm max-h-[90vh] overflow-y-auto fade-in text-center">
+    <h3 data-tk="invite.byCode" class="font-head text-lg">Invite by QR code</h3>
+    <p id="inviteName" data-no-i18n class="text-sm font-medium mt-1"></p>
+    <div id="inviteCode" class="invite-code"></div>
+    <p data-tk="invite.scan" class="text-sm text-ink/70">Scan the code with the camera of the new phone. It has to be on the Wi-Fi at home or connected by VPN.</p>
+    <p id="inviteStatus" class="text-xs text-ink/50 mt-2"></p>
+    <div class="flex justify-center gap-2 mt-4">
+      <button data-tk="invite.share" id="inviteShareBtn" type="button" class="hidden px-3 py-2 rounded-lg border border-ink/15 text-sm">Share link</button>
+      <button data-tk="common.close" id="closeInviteBtn" type="button" class="px-4 py-2 rounded-lg bg-pine text-white text-sm font-medium hover:bg-pine/90">Close</button>
+    </div>
+  </div>
+</div>

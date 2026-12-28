@@ -306,7 +306,7 @@
       </div>
 
       <div id="pushSettingsBox" class="hidden flex flex-col gap-4">
-        <p data-set-part="events assignments tasks board chat updates pantry waste" data-tk="account.push.allDevices" class="text-xs text-ink/40 -mb-1">Applies to all devices you are logged in on.</p>
+        <p data-set-part="events assignments tasks board chat updates pantry waste quiet" data-tk="account.push.allDevices" class="text-xs text-ink/40 -mb-1">Applies to all devices you are logged in on.</p>
         <div data-set-part="events" class="flex flex-wrap items-center gap-3">
           <label class="flex items-center gap-3 cursor-pointer w-fit">
             <span class="relative inline-block w-11 h-6">
@@ -471,7 +471,25 @@
           <input id="pushOptWasteTime" type="time" step="300" class="push-opt rounded-lg border border-ink/15 px-2 py-1.5 text-sm bg-white" />
         </div>
         <p data-set-part="waste" data-tk="account.push.wasteHint" class="text-[11px] text-ink/40 -mt-2">Only arrives if the waste calendar (Settings → Calendar) shows a collection the next day – with the bins and whose turn it is to take them out. Children only get it when it’s their own turn.</p>
-        <p data-set-part="device events assignments tasks board chat updates pantry waste" id="pushSettingsStatus" class="text-xs text-ink/40"></p>
+        <!-- Quiet hours (since 2.9.0, pb_hooks/pinn-push.js) -->
+        <h4 data-set-part="quiet" data-tk="quiet.title" class="text-xs uppercase tracking-wide text-ink/40 mt-2 -mb-1">Quiet hours</h4>
+        <div data-set-part="quiet" class="flex flex-wrap items-center gap-3">
+          <label class="flex items-center gap-3 cursor-pointer w-fit">
+            <span class="relative inline-block w-11 h-6 shrink-0">
+              <input id="pushOptQuiet" type="checkbox" class="push-opt peer sr-only" />
+              <span class="absolute inset-0 rounded-full bg-ink/20 peer-checked:bg-pine transition"></span>
+              <span class="absolute left-0.5 top-0.5 w-5 h-5 rounded-full bg-white transition peer-checked:translate-x-5"></span>
+            </span>
+            <span data-tk="tasks.from" class="text-sm">From</span>
+          </label>
+          <input id="pushOptQuietFrom" type="time" step="300" class="push-opt rounded-lg border border-ink/15 px-2 py-1.5 text-sm bg-white" />
+          <span class="flex items-center gap-3">
+            <span data-tk="tasks.to" class="text-sm">To</span>
+            <input id="pushOptQuietTo" type="time" step="300" class="push-opt rounded-lg border border-ink/15 px-2 py-1.5 text-sm bg-white" />
+          </span>
+        </div>
+        <p data-set-part="quiet" data-tk="quiet.hint" class="text-[11px] text-ink/40 -mt-2">Messages wait until the quiet hours are over and then come as one. SOS and warnings about smoke, gas and water always come at once, and so does everything you have set a time for yourself.</p>
+        <p data-set-part="device events assignments tasks board chat updates pantry waste quiet" id="pushSettingsStatus" class="text-xs text-ink/40"></p>
       </div>
       </div>
     </details>
@@ -1080,6 +1098,18 @@
           </div>
           </div>
         </details>
+      </div>
+    </details>
+    <!-- Trash (js/trash.js, since 2.9.0) -->
+    <details class="settings-accordion set-card" id="settingsTrashAccordion">
+      <summary class="set-sum">
+        <span class="set-ico">🗑️</span>
+        <span class="set-head"><span data-tk="recipe.trash.title" class="sa-title">Recycle bin</span><small data-tk="trash.hint">Deleted entries stay here for 30 days.</small></span>
+        <svg class="accordion-chevron w-3.5 h-3.5 text-ink/30 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </summary>
+      <div class="set-body">
+        <p data-tk="trash.intro" class="text-sm text-ink/70 leading-relaxed">Whatever you delete stays here for 30 days and can be brought back: tasks, events, lists, bookings, documents, recipes and more. You see your own entries, admins also those of the others, except private ones.</p>
+        <button data-tk="shortcut.sheet.open" id="openTrashBtn" type="button" class="mt-3 px-3 py-2 rounded-lg bg-pine text-white text-sm hover:bg-pine/90">Open</button>
       </div>
     </details>
     <!-- Help & tutorial: short guides per menu and the first-steps tutorial (js/help.js) -->

@@ -3,6 +3,7 @@
   <div class="bg-white rounded-2xl p-6 w-full max-w-sm max-h-[90vh] overflow-y-auto fade-in">
     <h3 id="taskModalTitle" class="font-head text-lg mb-4">New task</h3>
 
+    <div id="taskQuick" class="qe-field hidden"></div>
     <label data-tk="common.title" class="block text-xs uppercase tracking-wide text-ink/40 mb-1">Title</label>
     <input id="taskTitleInput" class="w-full rounded-lg border border-ink/15 px-3 py-2 text-sm mb-3" data-tk-attr="placeholder:tasks.titlePlaceholder" placeholder="e.g. take out the bins" />
 
@@ -18,6 +19,20 @@
 
     <label data-tk="event.notes" class="block text-xs uppercase tracking-wide text-ink/40 mb-1">Notes</label>
     <textarea id="taskNotesInput" rows="3" class="w-full rounded-lg border border-ink/15 px-3 py-2 text-sm mb-3 resize-none"></textarea>
+
+    <!-- since 2.9.0: steps to tick off and a photo (js/tasksteps.js) -->
+    <label data-tk="tasks.steps" class="block text-xs uppercase tracking-wide text-ink/40 mb-1" for="taskStepNew">Steps</label>
+    <div id="taskStepList"></div>
+    <div class="ts-edit mb-3">
+      <input id="taskStepNew" type="text" autocomplete="off" data-tk-attr="placeholder:common.add" placeholder="Add" />
+      <button id="taskStepAdd" type="button" data-tk-attr="aria-label:common.add" aria-label="Add">+</button>
+    </div>
+    <div class="ts-pic">
+      <div id="taskPhotoBox"></div>
+      <button id="taskPhotoBtn" type="button"></button>
+      <button data-tk="common.remove" id="taskPhotoRemove" type="button" class="hidden">Remove</button>
+      <input id="taskPhotoInput" type="file" accept="image/*" class="hidden" />
+    </div>
 
     <label data-tk="tasks.assignedTo" class="block text-xs uppercase tracking-wide text-ink/40 mb-2">Assigned to</label>
     <div id="taskAssigneeList" class="flex flex-col gap-1.5 mb-4"></div>
