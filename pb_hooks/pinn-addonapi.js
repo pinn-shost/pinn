@@ -1,7 +1,7 @@
 // pb_hooks/pinn-addonapi.js
 // Not a *.pb.js file -> only pulled in via require() (by the hooks of add-ons).
 //
-// Interface of the core for the server part of add-ons (since pinn. 1.192.0, interface version 12). Until 1.191 the hooks of
+// Interface of the core for the server part of add-ons (since pinn. 1.192.0; interface version 18 since 2.7.1, the same number as in the app). Until 1.191 the hooks of
 // an add-on required modules of pinn. by their file names (pinn-push.js, pinn-time.js …) and used whatever they export. That
 // still works, but this module is the fixed, documented way – it stays the same when the inside of pinn. changes:
 //
@@ -23,11 +23,13 @@
 //   lang(userId)       -> app language of the profile ("de", "en", …)
 //   notify(userIds, msg) / notifyFamily(familyId, msg, opts)   push + bell entry (permission "push"); msg = { title, text, url, tag }
 //   smarthome()        -> the smart home connection of pinn. (pinn-smarthome.js: haOf, haRequest, haCall; permission "smarthome")
+//   location()         -> { devices(familyId), places(familyId), distance(lat1, lon1, lat2, lon2) } from the add-on "location" (since 2.7.1; permission
+//                         "location"), null while that add-on is missing, switched off or older than 2.0.1. Only locations the family sees as well.
 //   log(level, text, opts)   entry in the error log of the app (area "Add-ons"; level "error" | "warning" | "info"; until 2.0.3 "fehler" | "warnung", still understood)
 //   deny(e, status, text), off(e)   answers in the usual form
 // A function that needs a permission the manifest does not declare throws an Error naming it. Switched off, notify() sends nothing.
 
-const VERSION = 12;
+const VERSION = 18;
 
 function addonInfo() { return require(`${__hooks}/pinn-addons.js`); }
 function str(rec, field) { try { return rec.getString(field) || ""; } catch (e) { return ""; } }
@@ -154,6 +156,18 @@ function forAddon(id) {
         smarthome: () => {
             need(id, "smarthome", "smarthome");
             return require(`${__hooks}/pinn-smarthome.js`);
+        },
+        location: () => {
+            need(id, "location", "location");
+            const mod = addonInfo().serverModule("location");
+            if (!mod || typeof mod.addonDevices !== "function") return null;
+            return Object.freeze({
+                // [{ id, memberId, name, type ("phone" | "tracker"), sharing, placeId, position: { lat, lon, time, accuracy, speed, course, battery, charging, source } | null }]
+                devices: (familyId) => mod.addonDevices(String(familyId || "")),
+                // [{ id, name, emoji, lat, lon, radius, home, shop }]
+                places: (familyId) => mod.addonPlaces(String(familyId || "")),
+                distance: (lat1, lon1, lat2, lon2) => mod.distM(Number(lat1), Number(lon1), Number(lat2), Number(lon2)),   // metres
+            });
         },
         log: (level, text, opts) => {
             opts = opts || {};

@@ -8,7 +8,9 @@ window.PINN_CHANGELOG_EN = {
     "Gift lists: the person who gives something can now be typed in as a name too, for example Grandma. pinn. suggests matching names while you type.",
     "Lists: filters can be combined. Gifts by giver, recipient and state, also in the overview “Who gives what” across all lists. Packing lists, checklists and ideas by area and by open or done. Thanks to nachomagic for the suggestion.",
     "The Google sign-in keeps running for existing connections. For new ones it is only needed for Google contacts.",
-    "Add-ons from a ZIP that are translated into all languages only showed up in English profiles. Now they appear everywhere, including those already uploaded. Thanks to Blacky25 for the report."
+    "Add-ons from a ZIP that are translated into all languages only showed up in English profiles. Now they appear everywhere, including those already uploaded. Thanks to Blacky25 for the report.",
+    "2.7.1: Other add-ons can now use the shared locations from the “Location” add-on. pinn. shows this before you switch them on, and anyone who is not sharing their location stays invisible. This needs Location 2.0.1. Thanks to Blacky25 for the suggestion.",
+    "2.7.1: The weekly preview now shows the planned income and spending of the coming week with the balance, including single bookings with a date in the future. Before, it only had the total of last week, which was often 0."
   ]},
   "2.6": {"t": "Add-ons from the community", "p": [
     "Add-ons from the community now follow fixed rules: Settings → Add-ons shows who made them (“Garden by …”), which languages and countries they are made for, and a link to the discussion on GitHub. They are installed as a ZIP.",

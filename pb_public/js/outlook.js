@@ -425,7 +425,7 @@ async function abRenderWeek(body, mondayIso) {
     .sort((a, b) => a.dueDate.localeCompare(b.dueDate)) : [];
   const meals = canMeals ? mealPlan.filter(p => p.date >= mondayIso && p.date <= endIso) : [];
   const bdays = guest ? [] : upcomingBirthdays(400).filter(b => { const i = isoDate(b.next); return i >= mondayIso && i <= endIso; });
-  // Debits and incoming payments of the week (recurring bookings of all own cash boxes)
+  // Debits and incoming payments of the week (all own cash boxes): recurring bookings and single ones entered for a coming day
   const bookings = [];
   const deadlines = [];
   if (canFin) {
@@ -437,6 +437,9 @@ async function abRenderWeek(body, mondayIso) {
           if (!amt) return;
           bookings.push({ date, title: r.title || abTx(finCategory(r.category).label), amount: amt, fund: multi && k ? k.name : '' });
         });
+      });
+      expenses.filter(e => e.category !== FIN_SETTLE_CATEGORY && e.date > todayIso && e.date >= mondayIso && e.date <= endIso && Number(e.amount)).forEach(e => {
+        bookings.push({ date: e.date, title: e.title || e.store || abTx(finCategory(e.category).label), amount: Number(e.amount), fund: multi && k ? k.name : '' });
       });
       vtContracts().forEach(c => {
         const s = vtStatus(c, todayIso);
@@ -502,6 +505,18 @@ async function abRenderWeek(body, mondayIso) {
       const ms = abAssigned(a.notes);
       return `<div class="ab-hl" style="--ab-tone:#C0392B"><span class="i">☐</span><span>${abEsc(abTx(a.title))}<small>${abEsc(abWhoText(ms))}</small></span><span class="when">${abEsc(abT('dueSince', { d: abShort(a.dueDate) }))}</span></div>`;
     }).join('')}${overdue.length > 6 ? `<p class="ab-note">${abEsc(abT('mMore', { n: overdue.length - 6 }))}</p>` : ''}</div>`;
+  }
+
+  // Money of the week at a glance (since 2.7.1) – the single bookings stand under their day
+  if (bookings.length) {
+    const inc = finRound(bookings.reduce((s, x) => s + Math.max(0, -x.amount), 0));
+    const out = finRound(bookings.reduce((s, x) => s + Math.max(0, x.amount), 0));
+    const bal = finRound(inc - out);
+    html += `<div class="ab-card" id="abWeekMoney"><div class="ab-h2">💶 ${abEsc(abT('sMoney'))}</div><div class="ab-tiles">
+      <div class="ab-tile good"><small>${abEsc(abT('mPlannedIncome'))}</small><b>${abEsc(fmtEur0(inc))}</b></div>
+      <div class="ab-tile"><small>${abEsc(abT('wPlannedSpending'))}</small><b>${abEsc(fmtEur0(out))}</b></div>
+      <div class="ab-tile hero ${bal >= 0 ? 'good' : 'bad'}"><small>${abEsc(abT('mBalance'))}</small><b>${bal < 0 ? '−' : ''}${abEsc(fmtEur0(Math.abs(bal)))}</b></div>
+    </div><div class="ab-foot" style="margin-top:8px"><button type="button" class="ab-btn ghost" data-abgo="fin:">💶 ${abEsc(abT('toFinance'))}</button></div></div>`;
   }
 
   // Day by day
@@ -573,9 +588,11 @@ async function abFillWeekReview(mondayIso, can) {
     out.push(`<div class="ab-tile"><small>🍽️ ${abEsc(abT(cooked ? 'rCooked' : 'rPlanned'))}</small><b>${cooked || ms.length}</b></div>`);
   }
   if (can.canFin) {
-    const sums = abForEachFund(() => finEntriesInRange(from, to).reduce((s, e) => s + Math.max(0, Number(e.amount) || 0), 0));
-    const total = sums.reduce((a, b) => a + b, 0);
-    out.push(`<div class="ab-tile"><small>💶 ${abEsc(abT('rSpent'))}</small><b>${abEsc(fmtEur0(total))}</b></div>`);
+    // Only what there was: a "0" here looked as if nothing was planned for the coming week either
+    let spent = 0, income = 0;
+    abForEachFund(() => finEntriesInRange(from, to).forEach(e => { const a = Number(e.amount) || 0; if (a > 0) spent += a; else income -= a; }));
+    if (spent > 0) out.push(`<div class="ab-tile"><small>💶 ${abEsc(abT('rSpent'))}</small><b>${abEsc(fmtEur0(spent))}</b></div>`);
+    if (income > 0) out.push(`<div class="ab-tile good"><small>💶 ${abEsc(abT('mIncome'))}</small><b>${abEsc(fmtEur0(income))}</b></div>`);
   }
   tiles.innerHTML = out.join('');
   // Household: "Who does how much?" over the last 7 days (only if the server supports it)

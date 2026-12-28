@@ -547,10 +547,11 @@ function ownPositions() {
 // p: { lat, lon, time, accuracy, speed, course, battery, charging }, source: "app" | "pinn"
 // withTrail = false: only remember the latest position (e.g. when the person is currently not sharing - for SOS),
 // but do not record a history.
+// Returns the checked position (also a late-delivered one that only goes into the trail) or null if it is not usable.
 function saveOwnPosition(uid, p, source, withTrail) {
     const key = uidKey(uid);
-    if (!key || !p || !isFinite(p.lat) || !isFinite(p.lon) || (p.lat === 0 && p.lon === 0)) return false;
-    if (Math.abs(p.lat) > 90 || Math.abs(p.lon) > 180) return false;
+    if (!key || !p || !isFinite(p.lat) || !isFinite(p.lon) || (p.lat === 0 && p.lon === 0)) return null;
+    if (Math.abs(p.lat) > 90 || Math.abs(p.lon) > 180) return null;
     const now = Date.now();
     let time = Number(p.time || 0);
     if (!time || time > now + 60 * 1000) time = now; // The phone's clock is ahead -> use the arrival time
@@ -563,7 +564,6 @@ function saveOwnPosition(uid, p, source, withTrail) {
         battery: fin(p.battery) && Number(p.battery) >= 0 && Number(p.battery) <= 100 ? Math.round(Number(p.battery)) : null,
         charging: !!p.charging, source: source || "app",
     };
-    let stored = false;
     withLock("pinnLocationPosFile", () => {
         const map = readJsonFile(POS_FILE) || {};
         const prev = map[key];
@@ -572,7 +572,6 @@ function saveOwnPosition(uid, p, source, withTrail) {
         map[key] = row;
         writeJsonFile(POS_FILE, map);
         try { $app.store().set("pinnOwnPos", { map: map }); } catch (e) { /* ignore */ }
-        stored = true;
     });
     // Trail (also late-delivered points - Traccar Client buffers without network)
     if (withTrail !== false && !(row.accuracy !== null && row.accuracy > 300)) {
@@ -593,7 +592,7 @@ function saveOwnPosition(uid, p, source, withTrail) {
         } catch (e) { console.log("[Location] Trail could not be saved: " + e.message); }
     }
     try { $app.store().remove("pinnLocationPos"); } catch (e) { /* ignore */ }
-    return stored;
+    return row;
 }
 function deleteOwnPosition(uid) {
     const key = uidKey(uid);
@@ -669,6 +668,49 @@ function posOf(positions, g) {
         if (hit && (!best || Number(p.time || 0) > Number(best.time || 0))) best = p;
     });
     return best;
+}
+
+// ---------------------------------------------------------------------------------------------
+// For other add-ons (since 2.0.1, pinn. 2.7.1): the core asks these functions for api.location() of pinn-addonapi.js and passes a new
+// position on to them (pinn-addons.js#positionSaved). Rule for all of it: only what the family sees on the map as well - nothing of a
+// person who is not sharing - and never the device ID, because it is the only secret of the phone reports.
+// ---------------------------------------------------------------------------------------------
+function addonPosition(p, source) {
+    const v = (x) => x === undefined || x === null ? null : x;
+    return { lat: p.lat, lon: p.lon, time: Number(p.time || 0), accuracy: v(p.accuracy), speed: v(p.speed), course: v(p.course), battery: v(p.battery), charging: !!p.charging, source: source || p.source || "app" };
+}
+function addonDevice(g) { return { id: String(g.id), memberId: String(g.memberId || ""), name: String(g.name || ""), type: g.type === "tracker" ? "tracker" : "phone" }; }
+function addonDevices(familyId) {
+    const cfg = loadCfg(familyId);
+    let positions = [];
+    if (cfg.devices.length) { try { positions = positionsAll(false); } catch (e) { positions = []; } }
+    const now = Date.now();
+    return cfg.devices.map(g => {
+        const out = Object.assign(addonDevice(g), { sharing: g.sharing !== false, position: null, placeId: "" });
+        if (out.sharing) {
+            const p = posOf(positions, g);
+            if (p) out.position = addonPosition(p);
+        } else if (g.once && Number(g.once.until || 0) > now && isFinite(g.once.lat)) {
+            // "Send once": visible for the family until it expires
+            out.position = addonPosition({ lat: Number(g.once.lat), lon: Number(g.once.lon), time: g.once.time, accuracy: g.once.accuracy }, "once");
+        }
+        if (out.position) out.placeId = placeAt(cfg, out.position);
+        return out;
+    });
+}
+function addonPlaces(familyId) {
+    return loadCfg(familyId).places.map(o => ({ id: String(o.id), name: String(o.name || ""), emoji: String(o.emoji || ""), lat: Number(o.lat), lon: Number(o.lon), radius: Number(o.radius || 100), home: !!o.home, shop: String(o.shop || "") }));
+}
+function tellAddons(familyId, uid, row) {
+    if (!row) return;
+    try {
+        const addons = require(`${__hooks}/pinn-addons.js`);
+        if (typeof addons.positionSaved !== "function") return; // pinn. before 2.7.1
+        const g = loadCfg(familyId).devices.find(x => uidKey(x.uniqueId) === uidKey(uid));
+        if (!g || g.sharing === false) return;
+        const d = addonDevice(g);
+        addons.positionSaved(Object.assign({ familyId: String(familyId), deviceId: d.id, memberId: d.memberId, name: d.name, type: d.type }, addonPosition(row)));
+    } catch (e) { console.log("[Location] Telling other add-ons: " + e.message); }
 }
 
 function traccarDeviceByUnique(uniqueId) {
@@ -952,7 +994,7 @@ function shareStart(e, body) {
         return { ok: true, id: g.id };
     });
     if (on && r.uid) {
-        if (pos) saveOwnPosition(r.uid, pos, "pinn");
+        if (pos) tellAddons(familyId, r.uid, saveOwnPosition(r.uid, pos, "pinn"));
         clearDeviceState(familyId, r.id);
         if (body.push) {
             const when = untilText(r.until, r.endAtHome);
@@ -986,7 +1028,7 @@ function shareOnce(e, body) {
         saveCfg(familyId, cfg);
         return { id: g.id, uid: g.uniqueId, permanent: g.sharing !== false, name: memberName(familyId, me, g.name) };
     });
-    saveOwnPosition(r.uid, pos, "pinn", r.permanent);
+    tellAddons(familyId, r.uid, saveOwnPosition(r.uid, pos, "pinn", r.permanent));
     if (body.push) {
         const addr = shortAddress(pos.lat, pos.lon);
         usersOfFamily(familyId).filter(u => u.member !== me).forEach(u => sendPush(u.id, {
@@ -1012,7 +1054,7 @@ function sharePosition(e, body) {
     // If a more accurate location is just arriving from the phone via "Traccar Client", do not overwrite it
     const prev = ownPositions()[uidKey(g.uniqueId)];
     if (prev && prev.source === "app" && Date.now() - Number(prev.time || 0) < 60 * 1000 && prev.accuracy && pos.accuracy && pos.accuracy > prev.accuracy * 2) return { ok: true, sharing: true };
-    saveOwnPosition(g.uniqueId, pos, "pinn");
+    tellAddons(familyId, g.uniqueId, saveOwnPosition(g.uniqueId, pos, "pinn"));
     return { ok: true, sharing: true, until: Number(g.until || 0) };
 }
 // End expired shares (schedule). Runs for all families - also without places.
@@ -1530,7 +1572,7 @@ function forwardOsmand(e) {
     }
 
     // 0. Store the position ourselves (only for devices that are set up in pinn.)
-    let merged = {}, raw = "", sos = false, sosError = "", stored = false, known = false;
+    let merged = {}, raw = "", sos = false, sosError = "", stored = false, known = false, news = null;
     try {
         merged = Object.assign({}, flat, (body && typeof body === "object") ? body : {});
         raw = rawRequestText(e, flat, body);
@@ -1541,8 +1583,9 @@ function forwardOsmand(e) {
             const n = (v) => isFinite(v) ? v : null;
             // If the person is currently not sharing ("Send permanently" off), the app keeps sending anyway - pinn. then only remembers
             // the latest location (for SOS), shows it to nobody and records no trail.
-            saveOwnPosition(dev.g.uniqueId, { lat: op.pos.lat, lon: op.pos.lon, time: op.pos.time, accuracy: n(op.pos.accuracy), speed: n(op.pos.speed), course: n(op.pos.course), battery: n(op.pos.battery), charging: op.pos.charging }, "app", dev.g.sharing !== false);
+            const row = saveOwnPosition(dev.g.uniqueId, { lat: op.pos.lat, lon: op.pos.lon, time: op.pos.time, accuracy: n(op.pos.accuracy), speed: n(op.pos.speed), course: n(op.pos.course), battery: n(op.pos.battery), charging: op.pos.charging }, "app", dev.g.sharing !== false);
             stored = true;
+            news = { familyId: dev.familyId, uid: dev.g.uniqueId, row: row };
         }
     } catch (err) {
         console.log("[Location] Saving the report: " + err.message);
@@ -1584,6 +1627,8 @@ function forwardOsmand(e) {
     if (status >= 400 && ((sos && !sosError) || !known || !traccarOn())) status = 200;
     if (!known) strangerCount(stranger, e);
     logOsmand(merged, raw, sos, status, sosError || (!known ? "The device ID is not set up in pinn." : ""));
+    // 3. Other add-ons last: a slow or broken one must never hold up a distress call
+    if (news) tellAddons(news.familyId, news.uid, news.row);
     return status;
 }
 
@@ -2288,6 +2333,8 @@ module.exports = {
     sosTest, osmandLog, shareStart, sharePosition, shareOnce,
     // asked by the core (pinn-sos.js, pinn-residence.js via pinn-addons.js serverModule("location"))
     sosLivePos, sosButtonPos, sosExtras,
+    // for other add-ons, only through pinn-addonapi.js location()
+    addonDevices, addonPlaces, distM,
     // former addresses of add-on 1.x (pinn-location-routes.js) and tests
     toNew, toFormer, normalizeCfg,
 };

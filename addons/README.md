@@ -106,7 +106,8 @@ addons/<id>/
   no circles – `check-addons.js` checks it.
 - `permissions` (since 1.192.0): what your add-on may do through the interface of the core (3a. and 5.). The admin sees the list before switching
   it on. Known: `tasks` (read and create tasks), `calendar` (read the calendar, add appointments), `shopping` (read and add to shopping lists),
-  `push` (send notifications), `smarthome` (use the smart home connection), `network` (talks to services on the internet – only shown).
+  `push` (send notifications), `smarthome` (use the smart home connection), `location` (read the locations the family
+  shares, since 2.7.1), `network` (talks to services on the internet – only shown).
   A function of the interface without its permission throws an error that names it; `check-addons.js` reports a missing one.
 - `regions` (since 2.6.0): countries the add-on is made for, two capital letters each (`["DE", "AT", "CH"]`). Without the field or with `[]`: every
   country. Which country a profile has is chosen in Settings → Language & region.
@@ -284,6 +285,10 @@ cronAdd("pinnGarden", "*/10 * * * *", () => {
   zone of the user: `require(`${__hooks}/pinn-time.js`).clockOfUser(profileId, familyId).wall()`.
   Since 2.4.0 (interface 16) also `birthdays(familyId)` → `null` (not in charge) or `{ updated, list: [{ n, m, d, y, c, member }] }`: your list replaces the
   birthdays from contacts on the overview (`c` = your id of the person, `member` = family member it belongs to, so nobody appears twice; pinn. adds the members itself).
+  Since 2.7.1 (interface 18, permission `location`) also `positionSaved(position)`: someone who shares their location sent a new one, from "Traccar Client"
+  or from pinn. itself. `position` = `{ familyId, deviceId, memberId, name, type, lat, lon, time, accuracy, speed, course, battery, charging, source }` (`time` in
+  milliseconds, `speed` in km/h, `source` `"app"` = Traccar Client or `"pinn"`). It can be an older one that the phone sends late, so go by `time`. The phone
+  waits for your answer: only store the position here and send it on in a schedule. GPS trackers with a SIM card report to Traccar and are only in `devices()`.
 - After new or changed hooks pinn. restarts PocketBase by itself when the add-on is installed or updated.
 - **Interface of the core for hooks** (since 1.192.0, `pb_hooks/pinn-addonapi.js`) – use it instead of the inner modules of pinn.:
 
@@ -303,6 +308,11 @@ routerAdd("GET", "/api/pinn/garden/beds", (e) => {
   `api.lang(userId)`, `api.notify(userIds, { title, text, url, tag, urgent })` and `api.notifyFamily(familyId, msg, { except, adminsOnly })`
   (push + bell, permission `push`, the tag gets your id in front, nothing is sent while the add-on is off), `api.smarthome()` (permission
   `smarthome`), `api.log("error" | "warning" | "info", text, { familyId, userId, details })` (error log, area "Add-ons").
+
+  `api.location()` (since 2.7.1, permission `location`) → the locations from the add-on `location`, or `null` while it is missing, switched off or older than
+  2.0.1: `devices(familyId)` → `[{ id, memberId, name, type, sharing, placeId, position }]`, `places(familyId)` → `[{ id, name, emoji, lat, lon, radius, home,
+  shop }]`, `distance(lat1, lon1, lat2, lon2)` → metres. `placeId` is the place the person is at right now. You get what the family sees on the map: while
+  someone is not sharing, `position` is `null` and `positionSaved` stays quiet. Say `"minCore": "2.7.1"` and `"requires": { "location": "2.0.1" }` in the manifest.
 
 ## 6. Rules and checks
 
@@ -506,7 +516,7 @@ Eigene Knöpfe für die Menüleiste unten und „Mehr“: `navButtons: [{ id, ic
 Zahl oder Punkt am eigenen Menüpunkt: `pinnAddon.badge('<id>', 3 | true | 0)`, danach ggf. `pinnAddon.refreshNav()`.
 Fehler in einem Add-on (abgesicherte Aufrufe und nicht abgefangene Fehler aus seinen Skripten) landen im Fehlerprotokoll der App, Bereich „Add-ons“.
 Manifest: `"requires": { "<add-on>": "<älteste Version>" }` = baut auf anderen Add-ons auf (pinn. lädt sie zuerst, fragt beim Einschalten, schaltet
-beim Ausschalten der Grundlage nach Rückfrage mit aus); `"permissions": ["tasks", "calendar", "shopping", "push", "smarthome", "network"]` = was das
+beim Ausschalten der Grundlage nach Rückfrage mit aus); `"permissions": ["tasks", "calendar", "shopping", "push", "smarthome", "location", "network"]` = was das
 Add-on darf, der Admin sieht die Liste vor dem Einschalten. `check-addons.js` prüft beides.
 
 **4. Texte in 20 Sprachen** – `pb_public/i18n/<name>.<sprache>.js` mit `PINN_I18N.addKeys`, genau die Schlüssel der englischen Datei; im Code
@@ -517,7 +527,11 @@ Mehrzahlformen je Sprache beachten; Datum mit `PINN_I18N.language.locale`, Uhrze
 `pinn-<name>.js`. Eigene Sammlungen im eigenen `onBootstrap` anlegen (auch ausgeschaltet), Crons fragen `isOn("<id>")` und bleiben sonst ruhig.
 Routen unter `/api/pinn/<id>/…`, mit Anmelde- und Familienprüfung. Über `server.module` darf pinn. `afterAreaSave` und `bellAfterSave` aufrufen.
 Seit 1.192.0 gibt es für Hooks `require(`${__hooks}/pinn-addonapi.js`).forAddon("<id>")` mit `isOn`, `user(e)`, `family`, `clock`,
-`familyClock`, `lang`, `notify`/`notifyFamily` (Recht `push`), `smarthome()` (Recht `smarthome`), `log` (`"error"`, `"warning"`, `"info"`), `deny`, `off` – Beispiel oben in Teil 5.
+`familyClock`, `lang`, `notify`/`notifyFamily` (Recht `push`), `smarthome()` (Recht `smarthome`), `location()` (Recht `location`, seit 2.7.1), `log` (`"error"`, `"warning"`, `"info"`), `deny`, `off` – Beispiel oben in Teil 5.
+Standorte (seit 2.7.1, Schnittstelle 18, Recht `location`): `api.location()` liefert `devices(familyId)`, `places(familyId)` und `distance(…)` aus dem Add-on
+`location` (`null`, wenn es fehlt, aus ist oder älter als 2.0.1). Exportiert das Modul aus `server.module` die Funktion `positionSaved(position)`, ruft pinn. sie
+bei jedem neuen geteilten Standort auf. Darin nur speichern und per Zeitplan weitersenden, denn das Handy wartet auf die Antwort. Es kommt nur, was auch die
+Familie auf der Karte sieht: Wer gerade nicht teilt, taucht nicht auf. Im Manifest `"minCore": "2.7.1"` und `"requires": { "location": "2.0.1" }` angeben.
 Anmeldung immer mit `$apis.requireAuth("profiles")`, Rollen sind `main_admin`, `admin`, `member`, `guest`.
 
 **6. Regeln und Prüfungen** – ein Add-on ändert **nie** eine Datei von pinn. und umhüllt keine Funktion; was fehlt, zuerst als Issue oder Pull

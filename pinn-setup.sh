@@ -22,8 +22,8 @@
 #     src/           sources of pb_public/index.html (put together by src/build.js before every release)
 #                    – not installed, the release already contains the built index.html
 #     *.sh, docker-compose.yaml, env.txt, README, LICENSE  → project folder
-#  The index.html at the top of the repository is only a placeholder (the update button of
-#  pinn. 1.38 and older checks for it) and is never installed.
+#  Releases up to 2.7.0 also had an index.html at the top: only a placeholder for the update button of
+#  pinn. 1.38 and older. One that is still lying around is recognised and never installed.
 #
 #  Output language: automatic (German, English, French, Spanish), can be fixed with e.g.
 #  sudo sh pinn-setup.sh --lang en
@@ -223,7 +223,7 @@ target_of() {
     *) echo "" ;;
   esac
 }
-# The index.html at the top of the repository is only a placeholder – recognised by its marker
+# The index.html at the top of releases up to 2.7.0 is only a placeholder – recognised by its marker
 placeholder() { grep -q 'pinn-repo-placeholder' "$1" 2>/dev/null; }
 
 # Move one file to its target (relative to the project); an existing different file goes to _alt/

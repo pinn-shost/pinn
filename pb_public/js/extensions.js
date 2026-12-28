@@ -117,6 +117,8 @@
        data-contact="person" | "place" on an input field: the add-on "contacts" suggests contacts there; data-contact-tel and
                         data-contact-address = id of the fields that get the number and the address, data-contact-urgent = emergency number
        server module: birthdays(familyId)   birthday list of the family from an add-on (pb_hooks/pinn-birthdays.js)
+     since 2.7.1 (interface version 18), server only:
+       manifest permission "location"   pinn-addonapi.js location() and, in the server module, positionSaved(position) (addons/README.md, part 5)
      since 2.6.0 (interface version 17), manifest:
        "author": { name, github }   a community add-on: the card shows "Garden by <name>" (add-ons of pinn. have no author)
        "languages": ["en", …], "regions": ["DE", …]   made for these languages / countries only (without the field: no limit). Profiles with

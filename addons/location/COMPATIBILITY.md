@@ -88,6 +88,8 @@ Reserved names: add-on id `location` (former `ortung`), tab `location` of the fa
   `pinn-vocab.js` (`shoppingList`), `pinn-alarm.js` (`report`), `pinn-addons.js` `adoptFormerData`.
 - The core asks the module (`serverModule("location")`): `sosLivePos`, `sosButtonPos`, `sosExtras` (pinn-sos.js) and `syncHome` (pinn-residence.js,
   also while switched off).
+- For other add-ons (pinn. 2.7.1, interface 18): `pinn-addonapi.js` `location()` asks `addonDevices`, `addonPlaces`, `distM`; after every shared position the
+  add-on calls `pinn-addons.js` `positionSaved(position)` (skipped on an older pinn.). Never passed on: locations of people who are not sharing, device IDs.
 
 ### 5. Other add-ons that use this add-on
 - **Pets** (`pets` 2.0.0): the GPS tracker of a pet – `famDevice`, `famDevices`, `famIsLive`, `famPlace`, `famShowOnMap`, only after
@@ -99,3 +101,4 @@ Reserved names: add-on id `location` (former `ortung`), tab `location` of the fa
 - 2.0.0 (pinn. 2.0.4): new ID `location` (was `ortung`), collection `locations` with `family`, `data`, English routes, keys, values, push texts, tags,
   links, files and browser storage. The list of the meal planning is recognised again at the shop (its ID is `meal_planning` since pinn. 2.0.0). Push
   messages about sharing are translated now; refusals carry a `code` and are shown in the language of the app.
+- 2.0.1 (pinn. 2.7.1): other add-ons with the permission `location` can read shared locations and places and hear about new ones.

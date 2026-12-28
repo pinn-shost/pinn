@@ -25,6 +25,9 @@ location of the person during an SOS, and the SOS button of "Traccar Client" and
 - **Server part:** `pb_hooks/location.pb.js` + `pinn-location.js` (routes `/api/pinn/location/…`, schedule every minute), `pb_hooks/whereareyou.pb.js`
   + `pinn-whereareyou.js`. Map tiles and the address search are part of pinn. (`pb_hooks/map.pb.js`), the SOS as well (`pb_hooks/sos.pb.js`).
 
+- **Other add-ons** (since 2.0.1, with pinn. 2.7.1): an add-on with the permission "location" can use the shared locations and the places. pinn. shows this
+  before you switch it on. Anyone who is not sharing stays invisible there too. How it works: [addons/README.md](../README.md), part 5.
+
 What the add-on needs from pinn.: [COMPATIBILITY.md](COMPATIBILITY.md).
 
 ---
@@ -53,5 +56,8 @@ aktuellen Standort der Person, und der SOS-Knopf von „Traccar Client“ und vo
   „Daten löschen“ entfernt die Sammlung (vorher mit Sicherung) und was das Add-on im Browser gespeichert hat.
 - **Server-Teil:** `pb_hooks/location.pb.js` + `pinn-location.js` (Routen `/api/pinn/location/…`, Zeitplan jede Minute), `pb_hooks/whereareyou.pb.js`
   + `pinn-whereareyou.js`. Kartenkacheln und Adresssuche gehören zu pinn. (`pb_hooks/map.pb.js`), ebenso das SOS (`pb_hooks/sos.pb.js`).
+
+- **Andere Add-ons** (seit 2.0.1, mit pinn. 2.7.1): Ein Add-on mit dem Recht „Standorte“ kann die geteilten Standorte und die Orte nutzen. pinn. zeigt das vor
+  dem Einschalten an. Wer nicht teilt, bleibt auch dort unsichtbar. So geht es: [addons/README.md](../README.md), Teil 5.
 
 Was das Add-on von pinn. braucht: [COMPATIBILITY.md](COMPATIBILITY.md).

@@ -72,7 +72,7 @@ const BOOT_KEY = "pinnAddonBoot";
 const MAX_FILE = 3 * 1024 * 1024;
 const ID_RE = /^[a-z][a-z0-9]{1,23}$/;
 const VER_RE = /^[0-9]+(\.[0-9]+){0,3}([-.][0-9A-Za-z.]{1,20})?$/;
-const PERMS = ["tasks", "calendar", "shopping", "push", "smarthome", "network"];
+const PERMS = ["tasks", "calendar", "shopping", "push", "smarthome", "location", "network"];
 const MAX_PRIVATE_TOTAL = 12 * 1024 * 1024;
 const LANGS = ["de", "en", "fr", "es", "it", "pt", "zh", "ja", "ko", "ru", "nl", "tr", "pl", "uk", "cs", "sv", "da", "nb", "fi", "hu"];
 
@@ -1452,6 +1452,7 @@ function setAuto(id, on) {
 //   unreadCountsForFamily(familyId, profileIds)           numbers for the family dashboard (pinn-dashboard.js, add-on "chat")
 //   birthdays(familyId)                                   birthdays from contacts for the tile (pinn-birthdays.js, add-on "contacts", since 2.4.0)
 //   outlookPush(lang, art, key)                           text of an outlook push (pinn-outlook.js, add-on "review")
+//   positionSaved(position)                               a shared location was reported (add-on "location", permission "location", since 2.7.1)
 // serverModule(id) returns the module only while the add-on is installed and switched on (opts.evenOff: also when switched off).
 function serverModule(id, opts) {
     try {
@@ -1491,6 +1492,21 @@ function areaSaved(area, familyId, saved, actorUserId) {
             data = old;
         }
         try { x.mod.afterAreaSave(adapted(x.man) ? name : own, familyId, data, actorUserId); } catch (e) { console.log("[Add-ons] " + x.id + ": after saving \"" + own + "\" failed: " + e.message); }
+    });
+}
+// A person who shares their location sent a new position (add-on "location" 2.0.1 or newer, since 2.7.1): every switched-on add-on with
+// the permission "location" gets a copy of it, if its server module exports positionSaved(position).
+function positionSaved(position) {
+    installedIds().forEach(id => {
+        const man = readManifest(id);
+        if (id === "location" || !man || (man.permissions || []).indexOf("location") < 0) return;
+        const mod = serverModule(id);
+        if (!mod || typeof mod.positionSaved !== "function") return;
+        try { mod.positionSaved(Object.assign({}, position)); }
+        catch (e) {
+            console.log("[Add-ons] " + id + ": positionSaved failed: " + e.message);
+            try { require(`${__hooks}/pinn-errorlog.js`).entry("addons", "error", id + ": positionSaved: " + e.message, { family: position.familyId }); } catch (err) { /* the log is not that important */ }
+        }
     });
 }
 // Is the add-on installed and switched on? (installed = its manifest is there)
@@ -1665,7 +1681,7 @@ function cron() {
 }
 
 module.exports = {
-    isOn, active, serverModule, modules, installPrivate, zipPlan, restorePrevious, prevInfo, missingDeps, dependents, PERMS, areaSaved, carvedCollections, ensureState, cleanMarkers, catalog, install, setOn, setAuto, deleteData, restoreData, backup, countData, areaEmpty, loadList, overview, cron,
+    isOn, active, serverModule, modules, installPrivate, zipPlan, restorePrevious, prevInfo, missingDeps, dependents, PERMS, areaSaved, positionSaved, carvedCollections, ensureState, cleanMarkers, catalog, install, setOn, setAuto, deleteData, restoreData, backup, countData, areaEmpty, loadList, overview, cron,
     restartDue, restartDone, restartPending, markBoot, readManifest, legacyManifest, installedIds, allowedPath, cleanManifest, sha256,
     LEGACY, CARVED, LANGS,
     // since 2.6.0: community add-ons, languages and countries

@@ -314,7 +314,6 @@ pinn/
 ├── pinn-maintenance.sh         backups & updates (container "wartung")
 ├── pinn-wartung.sh             former name, hands over to pinn-maintenance.sh (older containers start it)
 ├── pinn-pocketbase-update.sh   update of PocketBase by hand
-├── index.html                  placeholder only, never installed (keeps the update button of 1.38 working)
 ├── MIGRATION-2.0.md            what became what in 2.0, for add-on developers (migration-2.0.json: the same as data)
 └── README.md                   this page · README.<code>.md in 19 more languages
 ```

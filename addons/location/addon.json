@@ -1,6 +1,6 @@
 {
   "id": "location",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "minCore": "2.0.4",
   "former": {
     "id": "ortung",
@@ -109,7 +109,7 @@
     },
     {
       "path": "pb_hooks/pinn-location.js",
-      "sha256": "28a9b99aea658229527ea32eee16e50a0a90c3d5bcb0a7b03c3cda11ecd8f6f8"
+      "sha256": "464550687b345415ce88a5c0572fec6660b3ce699209f64206e31637ef2e3dec"
     },
     {
       "path": "pb_hooks/pinn-whereareyou.js",

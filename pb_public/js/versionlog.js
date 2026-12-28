@@ -30,7 +30,9 @@ const PINN_CHANGELOG = [
       ['new', 'Geschenklisten: Wer etwas schenkt, lässt sich jetzt auch als Name eintippen, zum Beispiel Oma. pinn. schlägt beim Tippen passende Namen vor.'],
       ['new', 'Listen: Filter lassen sich kombinieren. Bei Geschenken nach Schenkenden, Beschenkten und Stand, auch in der Übersicht „Wer schenkt was“ über alle Listen. Bei Packlisten, Checklisten und Ideen nach Bereich und offen oder erledigt. Danke an nachomagic für den Vorschlag.'],
       ['info', 'Die Google-Anmeldung läuft für bestehende Verbindungen weiter. Neu braucht man sie nur noch für Google-Kontakte.'],
-      ['fix', 'Add-ons aus einer ZIP, die in alle Sprachen übersetzt sind, waren nur in englischen Profilen zu sehen. Jetzt erscheinen sie überall, auch die schon hochgeladenen. Danke an Blacky25 für die Meldung.']
+      ['fix', 'Add-ons aus einer ZIP, die in alle Sprachen übersetzt sind, waren nur in englischen Profilen zu sehen. Jetzt erscheinen sie überall, auch die schon hochgeladenen. Danke an Blacky25 für die Meldung.'],
+      ['new', '2.7.1: Andere Add-ons können jetzt die geteilten Standorte aus dem Add-on „Ortung“ nutzen. pinn. zeigt das vor dem Einschalten an, und wer seinen Standort nicht teilt, bleibt unsichtbar. Dafür braucht es Ortung 2.0.1. Danke an Blacky25 für den Vorschlag.'],
+      ['fix', '2.7.1: Die Wochenvorschau zeigt jetzt die geplanten Einnahmen und Ausgaben der kommenden Woche samt Saldo, auch einzelne Buchungen mit einem Datum in der Zukunft. Vorher stand dort nur die Summe der letzten Woche, oft also 0.']
     ],
   },
   {

@@ -477,8 +477,8 @@
     },
     {
       "id": "location",
-      "version": "2.0.0",
-      "tag": "addon-location-2.0.0",
+      "version": "2.0.1",
+      "tag": "addon-location-2.0.1",
       "minCore": "2.0.4",
       "icon": "📍",
       "name": {
@@ -525,7 +525,7 @@
         "fi": "Perhekartta reaaliaikaisilla sijainneilla, paikat push-ilmoituksella saapuessa ja lähtiessä, ”Olen matkalla kotiin”, ”Missä olet?”, kaupat osoitteineen ja GPS-paikantimet – SOS jää pinn.iin.",
         "hu": "Családi térkép élő helyzettel, helyek push-értesítéssel érkezéskor és távozáskor, „Úton vagyok haza”, „Hol vagy?”, címmel ellátott boltok és GPS-nyomkövetők – az SOS a pinn.-ben marad."
       },
-      "sha256": "e4fe6563ad483fbc3b1732825eb5d26a7db3bcc5cd37ea5e1fc6c2f4b71df8b5",
+      "sha256": "ba06390615896120421dd40884c477b65e1bb6d81940ea0ae12f4446736f2cf6",
       "former": "ortung"
     },
     {
