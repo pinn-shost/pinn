@@ -3600,7 +3600,7 @@ window.PINN_I18N && window.PINN_I18N.keys("uk", {
   "overview.tile.tasks": "Завдання",
   "overview.tile.weather": "Погода",
   "overview.tileHint.birthdays": "Дні народження сім’ї — з додатком «Контакти» також з адресної книги",
-  "overview.tileHint.calendar": "Календар із виглядом дня або тижня",
+  "overview.tileHint.calendar": "Календар: день, тиждень, місяць або рік",
   "overview.tileHint.contracts": "Найближчі терміни розірвання й нагадування – видно, лише коли щось настає",
   "overview.tileHint.meals": "Заплановані страви",
   "overview.tileHint.members": "Усі члени сім’ї з місцезнаходженням наживо, днем народження й дорогою додому – торкнись дитини, щоб відкрити дитячу сторінку, решти – для швидких дій",

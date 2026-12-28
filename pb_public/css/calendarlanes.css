@@ -109,7 +109,7 @@ body.mobile-mode .cln-rows .cln-name { padding-left: 0.6rem; }
 .cln-wname { position: sticky; left: 0; z-index: 6; display: flex; align-items: center; gap: 0.4rem; padding: 0.4rem 0.5rem 0.4rem 1rem; background: var(--c-paper); border-bottom: 1px solid rgba(37, 35, 31, 0.07); border-right: 1px solid rgba(37, 35, 31, 0.08); min-width: 0; }
 .cln-week-split .cln-wname { position: sticky; top: 0; z-index: 8; justify-content: center; padding: 0.45rem 0.3rem; border-right: 0; border-left: 1px solid rgba(37, 35, 31, 0.06); border-bottom-color: rgba(37, 35, 31, 0.08); }
 .cln-wcell { display: flex; flex-direction: column; gap: 0.25rem; padding: 0.35rem; min-width: 0; min-height: 3.2rem; border-bottom: 1px solid rgba(37, 35, 31, 0.07); border-left: 1px solid rgba(37, 35, 31, 0.06); }
-.cln-wcell.is-today { background: rgba(0, 55, 74, 0.04); }
+.cln-wcell.is-today { background-color: rgba(0, 55, 74, 0.04); }
 /* month (since 1.187.0): every day of the month; weekends a little calmer, today stays marked */
 .cln-month .cln-dayhead.is-weekend { color: rgba(37, 35, 31, 0.45); }
 .cln-week-split.cln-month .cln-dayhead { padding: 0.35rem 0.2rem; }
@@ -132,7 +132,7 @@ html.dark .cln-modebtn[data-cln-mode="rows"] { color: #E59A84; background: rgba(
 html.dark .cln-modebtn[data-cln-mode="split"] { color: #7FCCB0; background: rgba(127, 204, 176, 0.12); }
 html.dark .cln-root { --cln-now: #E5705A; }
 html.dark .cln-axis, html.dark .cln-rows .cln-name, html.dark .cln-shead, html.dark .cln-gutter-head, html.dark .cln-gutter,
-html.dark .cln-wcorner, html.dark .cln-dayhead, html.dark .cln-wname { background: #242320; }
+html.dark .cln-wcorner, html.dark .cln-dayhead, html.dark .cln-wname { background-color: #242320; }
 html.dark .cln-ev, html.dark .cln-allday-chip, html.dark .cln-chip, html.dark .cln-next-title { color: #EDEAE2; }
 html.dark .cln-name-t, html.dark .cln-dayhead { color: rgba(237, 234, 226, 0.8); }
 html.dark .cln-next-meta, html.dark .cln-next-more, html.dark .cln-next-empty, html.dark .cln-empty,
@@ -145,7 +145,7 @@ html.dark .cln-lines i { background: rgba(255, 255, 255, 0.08); }
 html.dark .cln-dayhead:hover { color: var(--dk-gold, #E9C46A); }
 html.dark .cln-month .cln-dayhead.is-weekend { color: rgba(237, 234, 226, 0.45); }
 html.dark .cln-dayhead.is-today .cln-dayhead-n { background: var(--dk-gold, #E9C46A); color: #242320; }
-html.dark .cln-wcell.is-today { background: rgba(233, 196, 106, 0.05); }
+html.dark .cln-wcell.is-today { background-color: rgba(233, 196, 106, 0.05); }
 html.dark .cln-row, html.dark .cln-wcell, html.dark .cln-wname, html.dark .cln-dayhead, html.dark .cln-axis, html.dark .cln-shead, html.dark .cln-sday,
 html.dark .cln-allday, html.dark .cln-col, html.dark .cln-colhead, html.dark .cln-colday, html.dark .cln-rows .cln-name, html.dark .cln-wcorner { border-color: rgba(255, 255, 255, 0.08); }
 
@@ -248,3 +248,32 @@ html.dark body.mobile-mode.cal-host #calHostBar { border-top-color: rgba(255, 25
 .cal-stack.cal-pushed { background: linear-gradient(var(--cal-line), var(--cal-line)) 0 var(--cal-push, 0) / 100% 1px no-repeat, linear-gradient(var(--cal-tint), var(--cal-tint)), var(--c-paper, #FFFBFB) !important; }
 html.dark .cal-stack { background: linear-gradient(var(--cal-tint), var(--cal-tint)), #242320 !important; box-shadow: -2px 0 0 #242320; }
 html.dark .cal-stack.cal-pushed { background: linear-gradient(var(--cal-line), var(--cal-line)) 0 var(--cal-push, 0) / 100% 1px no-repeat, linear-gradient(var(--cal-tint), var(--cal-tint)), #242320 !important; }
+
+/* ---------- Tile of the overview (since 2.8.1): the date as heading in its own row, below it the buttons ---------- */
+#calendarSection.cal-ov #calendarTopRow { flex-wrap: wrap; row-gap: 0.7rem; }
+#calendarSection.cal-ov #periodLabel { order: -1; flex: 1 0 100%; text-align: left; padding: 0; white-space: normal; line-height: 1.25; }
+body.mobile-mode #calendarSection.cal-ov #periodLabel { font-size: 1.125rem; }
+#calendarSection.cal-ov #calendarTopRow > div:first-child { margin-right: auto; }
+.cal-periodbtn { color: var(--c-pine); background: transparent; }
+.cal-periodbtn.hidden { display: none; }
+.cal-period-ico { width: 1.3rem; height: 1.3rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.cal-period-ico text { fill: currentColor; stroke: none; font: 700 8.6px/1 Inter, system-ui, sans-serif; }
+.cal-periodbtn[data-mode="year"] .cal-period-ico { fill: currentColor; stroke: none; }
+.cal-year-ov { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0.75rem; padding: 1rem; }
+html.dark .cal-periodbtn { color: #EDEAE2; border-color: rgba(255, 255, 255, 0.14); }
+@media (hover: hover) {
+  .cal-periodbtn:hover { background: color-mix(in srgb, var(--c-pine) 8%, transparent); }
+  html.dark .cal-periodbtn:hover { background: rgba(255, 255, 255, 0.07); }
+}
+body.mobile-mode #periodLabel:not(.truncate) { line-height: 1.2; }
+html.dark .month-cell .bg-mustard-50 { color: #5C4300; } /* the sign for a planned meal was white on white */
+html.dark .year-day.text-ink\/20 { color: rgba(237, 234, 226, 0.22); } /* days of the neighbouring months stay in the background */
+
+/* ---------- Weekends in every table with several days (since 2.8.1): Saturday light grey, Sunday light blue ----------
+   As a layer above the background, so sticky headings stay opaque and "today" keeps its own colour below it. */
+:root { --cal-sat: rgba(37, 35, 31, 0.05); --cal-sun: rgba(0, 104, 148, 0.10); }
+html.dark { --cal-sat: rgba(255, 255, 255, 0.05); --cal-sun: rgba(96, 168, 208, 0.15); }
+.cal-sat { background-image: linear-gradient(var(--cal-sat), var(--cal-sat)); }
+.cal-sun { background-image: linear-gradient(var(--cal-sun), var(--cal-sun)); }
+#weekTimelineRow > .cal-sat { background-color: var(--cal-sat); } /* the hour lines are a background image already */
+#weekTimelineRow > .cal-sun { background-color: var(--cal-sun); }

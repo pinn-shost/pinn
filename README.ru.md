@@ -1,5 +1,14 @@
 <p align="center">
-  <img src=".github/assets/banner.png" alt="pinn. – семейный органайзер, который живёт на вашем NAS" width="880">
+  <a href="https://pinn-app.com/ru/demo/"><img src=".github/assets/banners/ru.webp" alt="pinn. – семейный органайзер, который живёт на вашем NAS" width="880"></a>
+</p>
+
+<p align="center">
+  <a href="https://pinn-app.com/ru/demo/"><img src="https://img.shields.io/badge/%E2%96%B6%20%D0%9F%D0%BE%D0%BF%D1%80%D0%BE%D0%B1%D0%BE%D0%B2%D0%B0%D1%82%D1%8C%20%D0%B6%D0%B8%D0%B2%D0%BE%D0%B5%20%D0%B4%D0%B5%D0%BC%D0%BE-00374A?style=for-the-badge" alt="▶ Попробовать живое демо" height="42"></a>
+</p>
+
+<p align="center">
+  Загляните к вымышленной семье Мюллер: настоящее приложение прямо в браузере, ничего не нужно устанавливать. Ваши изменения остаются в вашей вкладке.<br>
+  <a href="https://pinn-app.com/ru/demo/?als=thomas">Thomas</a> · <a href="https://pinn-app.com/ru/demo/?als=lisa">Lisa</a> · <a href="https://pinn-app.com/ru/demo/?als=maria">Maria</a> · <a href="https://pinn-app.com/ru/demo/?als=max">Max</a> · <a href="https://pinn-app.com/ru/demo/?als=pad">iPad на кухне</a>
 </p>
 
 <p align="center">
@@ -52,8 +61,8 @@ pinn. – это одно приложение для всего, что нуж�
 
 <table>
   <tr>
-    <td align="center" width="50%"><a href=".github/assets/screenshots/dashboard.png"><img src=".github/assets/screenshots/dashboard.png" alt="Панель pinn.: профили семьи на выбор" width="400"></a><br><sub><b>Панель</b> – каждый нажимает на свою картинку, при желании с PIN</sub></td>
-    <td align="center" width="50%"><a href=".github/assets/screenshots/ipad-overview.png"><img src=".github/assets/screenshots/ipad-overview.png" alt="Обзор pinn. на iPad с плитками погоды, календаря, задач и семьи" width="400"></a><br><sub><b>Обзор</b> – погода, встречи, задачи, еда и семья одним взглядом</sub></td>
+    <td align="center" width="50%"><a href=".github/assets/screenshots/ru/dashboard.webp"><img src=".github/assets/screenshots/ru/dashboard.webp" alt="pinn. – Панель – каждый нажимает на свою картинку, при желании с PIN" width="400"></a><br><sub><b>Панель</b> – каждый нажимает на свою картинку, при желании с PIN</sub></td>
+    <td align="center" width="50%"><a href=".github/assets/screenshots/ru/ipad-overview.webp"><img src=".github/assets/screenshots/ru/ipad-overview.webp" alt="pinn. – Обзор – погода, встречи, задачи, еда и семья одним взглядом" width="400"></a><br><sub><b>Обзор</b> – погода, встречи, задачи, еда и семья одним взглядом</sub></td>
   </tr>
 </table>
 
@@ -63,14 +72,14 @@ pinn. – это одно приложение для всего, что нуж�
 
 <table>
   <tr>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/home.png"><img src=".github/assets/screenshots/home.png" alt="Главная страница с ярлыками, членами семьи, доской и планом недели" width="240"></a><br><sub><b>Обзор</b> – ваш день одним взглядом</sub></td>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/calendar.png"><img src=".github/assets/screenshots/calendar.png" alt="Семейный календарь в режиме дня с встречами и блюдами" width="240"></a><br><sub><b>Календарь</b> – iCloud, Google и CalDAV в одном виде</sub></td>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/chat.png"><img src=".github/assets/screenshots/chat.png" alt="Семейный чат с сообщением, отправленным местоположением и голосовым сообщением" width="240"></a><br><sub><b>Чат</b> – сквозное шифрование, голосовые сообщения и местоположение</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/ru/home.webp"><img src=".github/assets/screenshots/ru/home.webp" alt="pinn. – Обзор – ваш день одним взглядом" width="240"></a><br><sub><b>Обзор</b> – ваш день одним взглядом</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/ru/calendar.webp"><img src=".github/assets/screenshots/ru/calendar.webp" alt="pinn. – Календарь – iCloud, Google и CalDAV в одном виде" width="240"></a><br><sub><b>Календарь</b> – iCloud, Google и CalDAV в одном виде</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/ru/chat.webp"><img src=".github/assets/screenshots/ru/chat.webp" alt="pinn. – Чат – сквозное шифрование, голосовые сообщения и местоположение" width="240"></a><br><sub><b>Чат</b> – сквозное шифрование, голосовые сообщения и местоположение</sub></td>
   </tr>
   <tr>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/meals.png"><img src=".github/assets/screenshots/meals.png" alt="Коллекция своих и общедоступных рецептов" width="240"></a><br><sub><b>Еда</b> – планируйте неделю, покупайте в одно касание</sub></td>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/lists.png"><img src=".github/assets/screenshots/lists.png" alt="Список покупок по магазинам" width="240"></a><br><sub><b>Списки</b> – покупки, кладовая, сборы</sub></td>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/finance.png"><img src=".github/assets/screenshots/finance.png" alt="Обзор бюджета с графиком по месяцам" width="240"></a><br><sub><b>Финансы</b> – бюджет, сбережения, карманные деньги</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/ru/meals.webp"><img src=".github/assets/screenshots/ru/meals.webp" alt="pinn. – Еда – планируйте неделю, покупайте в одно касание" width="240"></a><br><sub><b>Еда</b> – планируйте неделю, покупайте в одно касание</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/ru/lists.webp"><img src=".github/assets/screenshots/ru/lists.webp" alt="pinn. – Списки – покупки, кладовая, сборы" width="240"></a><br><sub><b>Списки</b> – покупки, кладовая, сборы</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/ru/finance.webp"><img src=".github/assets/screenshots/ru/finance.webp" alt="pinn. – Финансы – бюджет, сбережения, карманные деньги" width="240"></a><br><sub><b>Финансы</b> – бюджет, сбережения, карманные деньги</sub></td>
   </tr>
 </table>
 
@@ -85,24 +94,24 @@ pinn. – это одно приложение для всего, что нуж�
 
 <table>
   <tr>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/tasks.png"><img src=".github/assets/screenshots/tasks.png" alt="Список задач с автоматическими напоминаниями о транспорте" width="160"></a><br><sub><b>Задачи</b> – автоматические напоминания, например о техосмотре и смене шин, с кнопкой быстрого перехода</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/board.png"><img src=".github/assets/screenshots/board.png" alt="Доска с обратным отсчётом, благодарностью и опросом" width="160"></a><br><sub><b>Доска</b> – записки, отсчёты, благодарности и опросы</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/family.png"><img src=".github/assets/screenshots/family.png" alt="Страница семьи с профилями и плитками здоровья, местоположения, школы и питомцев" width="160"></a><br><sub><b>Семья</b> – профили, здоровье, школа, питомцы и местоположение</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/kids.png"><img src=".github/assets/screenshots/kids.png" alt="Детская страница с распорядком дня" width="160"></a><br><sub><b>Дети</b> – игровой распорядок дня</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/home_darkmode.png"><img src=".github/assets/screenshots/home_darkmode.png" alt="Главная страница в тёмной теме" width="160"></a><br><sub><b>Тёмная тема</b> – автоматически или когда захочешь</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/ru/tasks.webp"><img src=".github/assets/screenshots/ru/tasks.webp" alt="pinn. – Задачи – автоматические напоминания, например о техосмотре и смене шин, с кнопкой быстрого перехода" width="160"></a><br><sub><b>Задачи</b> – автоматические напоминания, например о техосмотре и смене шин, с кнопкой быстрого перехода</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/ru/board.webp"><img src=".github/assets/screenshots/ru/board.webp" alt="pinn. – Доска – записки, отсчёты, благодарности и опросы" width="160"></a><br><sub><b>Доска</b> – записки, отсчёты, благодарности и опросы</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/ru/family.webp"><img src=".github/assets/screenshots/ru/family.webp" alt="pinn. – Семья – профили, здоровье, школа, питомцы и местоположение" width="160"></a><br><sub><b>Семья</b> – профили, здоровье, школа, питомцы и местоположение</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/ru/kids.webp"><img src=".github/assets/screenshots/ru/kids.webp" alt="pinn. – Дети – игровой распорядок дня" width="160"></a><br><sub><b>Дети</b> – игровой распорядок дня</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/ru/home_darkmode.webp"><img src=".github/assets/screenshots/ru/home_darkmode.webp" alt="pinn. – Тёмная тема – автоматически или когда захочешь" width="160"></a><br><sub><b>Тёмная тема</b> – автоматически или когда захочешь</sub></td>
   </tr>
   <tr>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/pantry.png"><img src=".github/assets/screenshots/pantry.png" alt="Запасы по категориям с предупреждениями о сроке годности и минимальным остатком" width="160"></a><br><sub><b>Запасы</b> – остатки, минимальные количества и сроки годности</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/pantry_scan.png"><img src=".github/assets/screenshots/pantry_scan.png" alt="Сканер штрихкодов для кладовой: название, категория, место хранения и срок годности" width="160"></a><br><sub><b>Скан кладовой</b> – отсканируйте штрихкод, уберите на склад или спишите</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/house.png"><img src=".github/assets/screenshots/house.png" alt="Страница «Дом»: жильё, ежемесячные расходы, кредит и данные о покупке" width="160"></a><br><sub><b>Дом</b> – жильё, расходы, кредит, дефекты и счётчики в одном месте</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/vehicles.png"><img src=".github/assets/screenshots/vehicles.png" alt="Страница автомобиля с номером, уведомлениями и событиями" width="160"></a><br><sub><b>Транспорт</b> – техосмотр, шины, заправка и зарядка</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/documents.png"><img src=".github/assets/screenshots/documents.png" alt="Документы по категориям со сроками гарантии и действия" width="160"></a><br><sub><b>Документы</b> – чеки, гарантии и договоры со сроками</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/ru/pantry.webp"><img src=".github/assets/screenshots/ru/pantry.webp" alt="pinn. – Запасы – остатки, минимальные количества и сроки годности" width="160"></a><br><sub><b>Запасы</b> – остатки, минимальные количества и сроки годности</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/ru/contacts.webp"><img src=".github/assets/screenshots/ru/contacts.webp" alt="pinn. – Контакты – одна адресная книга на всю семью" width="160"></a><br><sub><b>Контакты</b> – одна адресная книга на всю семью</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/ru/house.webp"><img src=".github/assets/screenshots/ru/house.webp" alt="pinn. – Дом – жильё, расходы, кредит, дефекты и счётчики в одном месте" width="160"></a><br><sub><b>Дом</b> – жильё, расходы, кредит, дефекты и счётчики в одном месте</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/ru/vehicles.webp"><img src=".github/assets/screenshots/ru/vehicles.webp" alt="pinn. – Транспорт – техосмотр, шины, заправка и зарядка" width="160"></a><br><sub><b>Транспорт</b> – техосмотр, шины, заправка и зарядка</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/ru/documents.webp"><img src=".github/assets/screenshots/ru/documents.webp" alt="pinn. – Документы – чеки, гарантии и договоры со сроками" width="160"></a><br><sub><b>Документы</b> – чеки, гарантии и договоры со сроками</sub></td>
   </tr>
 </table>
 
 </details>
 
-<sub>📁 <a href=".github/assets/screenshots">Все картинки в одной папке</a></sub>
+<sub>📁 <a href=".github/assets/screenshots/ru">Все картинки в одной папке</a></sub>
 
 ## Что умеет pinn.
 
@@ -116,8 +125,193 @@ pinn. – это одно приложение для всего, что нуж�
 - 🎙️ **Голосовое управление** 🔌 – «Привет, Siri, pinn»: добавить в список покупок, прочитать список, создать задачу, узнать планы на сегодня – теперь и по-русски
 - 💬 **Чат** 🔌 – семейный и личные чаты со сквозным шифрованием, push и галочками прочтения
 - 🔔 **Уведомления** – личные push-сообщения на iPhone, iPad и Android и колокольчик со всеми изменениями в семье
-- 🔌 **Дополнения** – дополнительные функции, которые включаются в «Настройки → Дополнения». Администраторы выбирают для всей установки; дополнения скачиваются с GitHub с проверкой, могут обновляться сами, а при выключении pinn. спрашивает, оставить данные или удалить (сначала резервная копия). Доска, чат, итоги года, голосовое управление и виджеты, школа и детский сад, питомцы, транспорт, местоположение, одолженное, голосование за дату, детская страница со звёздами, здоровье, дом, безопасность, график смен, малыш и Home Assistant тоже стали дополнениями – ненужное можно выключить. Дополнения сообщества находятся в [обсуждениях](https://github.com/pinn-shost/pinn/discussions/categories/add-ons) и устанавливаются из ZIP. Хотите написать своё? → [руководство по дополнениям](addons/README.md) (на английском)
+- 🔌 **Дополнения** – дополнительные функции, которые включаются в «Настройки → Дополнения». Администраторы выбирают для всей установки; дополнения скачиваются с GitHub с проверкой, могут обновляться сами, а при выключении pinn. спрашивает, оставить данные или удалить (сначала резервная копия). Доска, чат, итоги года, голосовое управление и виджеты, школа и детский сад, питомцы, транспорт, местоположение, одолженное, голосование за дату, детская страница со звёздами, здоровье, дом, безопасность, график смен, малыш и Home Assistant тоже стали дополнениями – ненужное можно выключить.
 - 🔒 Отдельные разделы можно закрыть с помощью Face ID, отпечатка пальца или PIN-кода.
+
+### 🔌 Дополнения
+
+- **Официальные дополнения и дополнения сообщества:** [pinn-app.com](https://pinn-app.com/ru/addons)
+- **Создать своё:** [как это сделать, шаг за шагом](https://pinn-app.com/ru/entwickler) · [конструктор в браузере](https://pinn-app.com/ru/bauen) · [addons/README.md](addons/README.md)
+
+<details>
+<summary>👶 <b>Малыш</b></summary>
+<br>
+
+Сон с прогнозом окон для дневного сна, кормление грудью и из бутылочки, подгузники, рост (ВОЗ) – для малышей.
+
+<a href=".github/assets/addons/ru/baby.webp"><img src=".github/assets/addons/ru/baby.webp" alt="pinn. – Малыш" width="880"></a>
+
+</details>
+
+<details>
+<summary>📌 <b>Доска</b></summary>
+<br>
+
+Заметки, списки, фото, опросы, благодарности и обратные отсчёты для всей семьи – с напоминаниями, архивом и плиткой в обзоре.
+
+<a href=".github/assets/addons/ru/board.webp"><img src=".github/assets/addons/ru/board.webp" alt="pinn. – Доска" width="880"></a>
+
+</details>
+
+<details>
+<summary>💬 <b>Чат</b></summary>
+<br>
+
+Семейный чат со сквозным шифрованием: группы, фото и видео, голосовые сообщения, местоположения, опросы и «обсудить в чате».
+
+<a href=".github/assets/addons/ru/chat.webp"><img src=".github/assets/addons/ru/chat.webp" alt="pinn. – Чат" width="880"></a>
+
+</details>
+
+<details>
+<summary>📇 <b>Контакты</b></summary>
+<br>
+
+Адресная книга семьи: каждый сам выбирает, какие контакты из iCloud, Google, CardDAV или файла добавить. С днями рождения, аллергиями и идеями подарков.
+
+<a href=".github/assets/addons/ru/contacts.webp"><img src=".github/assets/addons/ru/contacts.webp" alt="pinn. – Контакты" width="880"></a>
+
+</details>
+
+<details>
+<summary>❤️ <b>Здоровье</b></summary>
+<br>
+
+Страница здоровья для каждого: питьё, лекарства с запасом, прививки, визиты к врачу, обследования и многое другое – с ярлыками и push-напоминаниями. Экстренная карта остаётся всегда.
+
+<a href=".github/assets/addons/ru/health.webp"><img src=".github/assets/addons/ru/health.webp" alt="pinn. – Здоровье" width="880"></a>
+
+</details>
+
+<details>
+<summary>🏡 <b>Дом</b></summary>
+<br>
+
+Квартира или дом – в аренде, в собственности или сдаётся: недостатки, расходы и ремонт, показания счётчиков с прогнозом, план обслуживания, сад и растения, ключи и документы.
+
+<a href=".github/assets/addons/ru/home.webp"><img src=".github/assets/addons/ru/home.webp" alt="pinn. – Дом" width="880"></a>
+
+</details>
+
+<details>
+<summary>💡 <b>Home Assistant</b></summary>
+<br>
+
+Ваш дом из Home Assistant в стиле pinn.: комнаты с 3 избранными, группы с групповым выключателем (напр. все лампы гостиной), фильтр по виду устройств, сцены большими кнопками, камеры, рольставни, замки и датчики. Долгое нажатие перемещает комнаты и группы; дети и гости видят только открытые для них комнаты. Нужно подключение «Умный дом» к Home Assistant.
+
+<a href=".github/assets/addons/ru/homeassistant.webp"><img src=".github/assets/addons/ru/homeassistant.webp" alt="pinn. – Home Assistant" width="880"></a>
+
+</details>
+
+<details>
+<summary>⭐ <b>Детская страница и звёзды</b></summary>
+<br>
+
+Яркая страница заданий для детей – по времени суток, со звуком и конфетти. А ещё звёзды, которые можно копить и обменивать на награды. Карманные деньги остаются в «Финансах».
+
+<a href=".github/assets/addons/ru/kids.webp"><img src=".github/assets/addons/ru/kids.webp" alt="pinn. – Детская страница и звёзды" width="880"></a>
+
+</details>
+
+<details>
+<summary>🤝 <b>Одолженное</b></summary>
+<br>
+
+Кто что у кого взял? Отдельная вкладка в «Списках» – с датой возврата, личными записями и push-напоминаниями.
+
+<a href=".github/assets/addons/ru/lending.webp"><img src=".github/assets/addons/ru/lending.webp" alt="pinn. – Одолженное" width="880"></a>
+
+</details>
+
+<details>
+<summary>📍 <b>Местоположение</b></summary>
+<br>
+
+Семейная карта с местоположением в реальном времени, места с push-уведомлением о прибытии и уходе, «Я иду домой», «Где ты?», магазины с адресом и GPS-трекеры – SOS остаётся в pinn.
+
+<a href=".github/assets/addons/ru/location.webp"><img src=".github/assets/addons/ru/location.webp" alt="pinn. – Местоположение" width="880"></a>
+
+</details>
+
+<details>
+<summary>🐾 <b>Питомцы</b></summary>
+<br>
+
+Профили питомцев: кормление, прогулки, прививки и уход, дневник, график дежурств, вес, автокормушка, памятка для ситтера и объявление о пропаже – с push-напоминаниями.
+
+<a href=".github/assets/addons/ru/pets.webp"><img src=".github/assets/addons/ru/pets.webp" alt="pinn. – Питомцы" width="880"></a>
+
+</details>
+
+<details>
+<summary>📊 <b>Голосование за дату</b></summary>
+<br>
+
+Предлагайте даты, каждый профиль отвечает «Да», «Нет» или «Может быть» – лучшая дата одним нажатием попадает в календарь. В окне «+ Событие» через переключатель «Голосование за дату», push о новом голосовании.
+
+<a href=".github/assets/addons/ru/polls.webp"><img src=".github/assets/addons/ru/polls.webp" alt="pinn. – Голосование за дату" width="880"></a>
+
+</details>
+
+<details>
+<summary>🎁 <b>Итоги года</b></summary>
+<br>
+
+С 28 декабря: расходы и доходы, приготовленные блюда, поездки с фото с доски, встречи, задачи и дни рождения за год.
+
+<a href=".github/assets/addons/ru/review.webp"><img src=".github/assets/addons/ru/review.webp" alt="pinn. – Итоги года" width="880"></a>
+
+</details>
+
+<details>
+<summary>🎒 <b>Школа и детский сад</b></summary>
+<br>
+
+Расписание, часы присмотра и время привода, домашние задания, письма родителям с задачей и выходные дни для каждого ребёнка – с календарём, детской страницей и фото с ИИ.
+
+<a href=".github/assets/addons/ru/school.webp"><img src=".github/assets/addons/ru/school.webp" alt="pinn. – Школа и детский сад" width="880"></a>
+
+</details>
+
+<details>
+<summary>🛡️ <b>Безопасность</b></summary>
+<br>
+
+Окна, двери, замки, камеры, датчики и сигнализация из Home Assistant с первого взгляда: плитка в обзоре, панель на семейном дашборде, вечерняя проверка по push. Нужно подключение умного дома к Home Assistant.
+
+<a href=".github/assets/addons/ru/security.webp"><img src=".github/assets/addons/ru/security.webp" alt="pinn. – Безопасность" width="880"></a>
+
+</details>
+
+<details>
+<summary>🕒 <b>График смен</b></summary>
+<br>
+
+График смен для каждого профиля: смены со значком, цветом и временем, ротация, часы за месяц, доступ для выбранных – в календаре pinn. и по желанию в вашем календаре (iCloud, Google, CalDAV).
+
+<a href=".github/assets/addons/ru/shifts.webp"><img src=".github/assets/addons/ru/shifts.webp" alt="pinn. – График смен" width="880"></a>
+
+</details>
+
+<details>
+<summary>🚗 <b>Транспорт</b></summary>
+<br>
+
+Автомобили, мотоциклы, автодома, прицепы и велосипеды: заправка и зарядка, ремонт, шины, техосмотр и ТО, баланс расходов, калькуляторы и автоматические задачи.
+
+<a href=".github/assets/addons/ru/vehicles.webp"><img src=".github/assets/addons/ru/vehicles.webp" alt="pinn. – Транспорт" width="880"></a>
+
+</details>
+
+<details>
+<summary>🎙️ <b>Голос и виджеты</b></summary>
+<br>
+
+Быстрые команды Siri и Android («молоко в список покупок»), виджеты для iPhone и Android и Apple Watch – по личной ссылке.
+
+<a href=".github/assets/addons/ru/voice.webp"><img src=".github/assets/addons/ru/voice.webp" alt="pinn. – Голос и виджеты" width="880"></a>
+
+</details>
 
 pinn. говорит на **🇬🇧 English, 🇩🇪 Deutsch, 🇪🇸 Español, 🇫🇷 Français, 🇮🇹 Italiano, 🇧🇷 Português, 🇨🇳 中文, 🇯🇵 日本語, 🇰🇷 한국어, 🇷🇺 Русский, 🇳🇱 Nederlands, 🇹🇷 Türkçe, 🇵🇱 Polski, 🇺🇦 Українська, 🇨🇿 Čeština, 🇸🇪 Svenska, 🇩🇰 Dansk, 🇳🇴 Norsk, 🇫🇮 Suomi и 🇭🇺 Magyar**, подстраивает валюту и номера экстренных служб под ваш регион и переключается между терминами **«семья»** и **«совместная квартира»**. Один сервер может вести несколько семей, у каждой свои администраторы.
 

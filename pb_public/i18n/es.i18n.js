@@ -3611,7 +3611,7 @@ window.PINN_I18N && window.PINN_I18N.keys("es", {
   "overview.tile.tasks": "Tareas",
   "overview.tile.weather": "Tiempo",
   "overview.tileHint.birthdays": "Cumpleaños de la familia; con el complemento «Contactos» también los de la agenda",
-  "overview.tileHint.calendar": "Calendario con vista diaria o semanal",
+  "overview.tileHint.calendar": "Calendario por día, semana, mes o año",
   "overview.tileHint.contracts": "Plazos de cancelación y recordatorios próximos – solo visible si hay algo pendiente",
   "overview.tileHint.meals": "Comidas planificadas",
   "overview.tileHint.members": "Todos los miembros con ubicación en vivo, cumpleaños y camino a casa – toca a un niño para abrir su página, a los demás para acciones rápidas",

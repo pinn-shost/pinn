@@ -31,7 +31,10 @@ const PINN_CHANGELOG = [
       ['info', 'Die Einstellung „Standard-Ansicht für Termine“ gibt es nicht mehr. Was dort eingestellt war, gilt weiter, bis du im Kalender eine andere Ansicht wählst.'],
       ['new', 'Standort für Add-ons: Jede Person entscheidet für jedes Add-on selbst, ob es den eigenen Standort bekommt, und wird einmal gefragt. Ohne Zustimmung bekommt es nichts, auch wenn du mit der Familie teilst. Ein Add-on, das nur für dich selbst gedacht ist, kann den Standort auch bekommen, ohne dass die Familie ihn sieht. Für Kinder legen die Eltern es fest oder überlassen es dem Kind. Dafür braucht es Ortung 2.1.0. Danke an Blacky25 für den Vorschlag.'],
       ['new', 'Einstellungen → Familie → Ortung: Hier steht jetzt alles, was man bei der Ortung einstellen kann, also eigener Standort, Add-ons, Orte und Geräte. Das Zahnrad unter Familie → Ortung führt direkt dorthin.'],
-      ['new', 'Karte im Vollbild: Der Knopf mit den zwei Pfeilen öffnet sie, das ✕ oben schließt sie. Verfolgen, Spur und Personen stehen dabei oben über der Karte. Die Stecknadel 📍 springt zurück zu den aktuellen Standorten.']
+      ['new', 'Karte im Vollbild: Der Knopf mit den zwei Pfeilen öffnet sie, das ✕ oben schließt sie. Verfolgen, Spur und Personen stehen dabei oben über der Karte. Die Stecknadel 📍 springt zurück zu den aktuellen Standorten.'],
+      ['new', '2.8.1: In der Übersicht steht das Datum jetzt ausgeschrieben als Überschrift über dem Kalender. Ein neuer Knopf darunter schaltet zwischen Tag, Woche, Monat und Jahr um, auch am Handy.'],
+      ['fix', '2.8.1: Woche am Handy: Timeline und Split View werden wieder als solche gezeigt, die Liste gibt es nur noch bei den Ansichten Kalender und Liste.'],
+      ['info', '2.8.1: Samstage sind im Kalender leicht grau, Sonntage leicht blau hinterlegt.']
     ],
   },
   {

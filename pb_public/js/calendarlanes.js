@@ -7,7 +7,7 @@
    A red line marks the current time and moves along (both modes, only on today).
    Appointments without a person (holidays, waste, school, imported calendars) and appointments for everyone go to the lane
    "Everyone"; an appointment with several people appears in each of their lanes. The person chips filter the lanes.
-   Day view on every device; week view only on tablet/PC (on the phone the week stays the day-by-day list); since 1.187.0 also the
+   Day and week view on every device (the week on the phone since 2.8.1); since 1.187.0 also the
    month on every device (timeline: days side by side, split view: days one under the other); the year keeps its normal grid.
    The mode button (#dayListToggleBtn) cycles calendar → list → timeline → split view; every mode has its own icon and
    background colour (CLN_MODES). Core hooks: renderDayView / renderWeekGrid (js/calendarview.js) call clnRenderDay /
@@ -370,7 +370,7 @@ function clnLayoutRows(root) {
   }
 }
 
-// ---------- Week (tablet/PC): people × days, the appointments of a cell as a short list ----------
+// ---------- Week: people × days, the appointments of a cell as a short list ----------
 function clnCellHtml(items) {
   if (!items.length) return '';
   return items.sort(calListCompare).map(ev => `<div class="cln-chip${isMinorCalEvent(ev) ? ' is-minor' : ''}${clnIsAllDay(ev) ? ' is-allday' : ''}" data-cln-ev="${escapeHtml(ev.id)}" style="${clnEventStyle(ev, false)}">
@@ -392,13 +392,13 @@ function clnRenderWeek(days, todayISO, opts) {
   const loc = sysLocale();
   const dayHead = (d, iso) => {
     const we = d.getDay() === 0 || d.getDay() === 6;
-    return `<button type="button" class="cln-dayhead${iso === todayISO ? ' is-today' : ''}${month && we ? ' is-weekend' : ''}" data-open-day="${iso}" title="${escapeHtml(tk('cal.openDayView'))}">
+    return `<button type="button" class="cln-dayhead${iso === todayISO ? ' is-today' : ''}${month && we ? ' is-weekend' : ''}${calWeekendCls(d)}" data-open-day="${iso}" title="${escapeHtml(tk('cal.openDayView'))}">
     <span class="cln-dayhead-wd">${d.toLocaleDateString(loc, { weekday: 'short' }).replace(/\.$/, '')}</span><span class="cln-dayhead-n">${d.getDate()}</span></button>`;
   };
   // meals (since 1.185.1): last row (timeline) or last column (split view), the same blue bars as the other views
   const mealHead = `<div class="cln-wname cln-wmeal-head"><span class="cln-ava cln-ava-all">🍽</span><span class="cln-name-t">${escapeHtml(tk('cal.meals'))}</span></div>`;
   const laneHead = lane => `<div class="cln-wname">${clnAvatarHtml(lane)}<span class="cln-name-t">${escapeHtml(lane.label)}</span></div>`;
-  const cellCls = iso => 'cln-wcell' + (iso === todayISO ? ' is-today' : '');
+  const cellCls = iso => 'cln-wcell' + (iso === todayISO ? ' is-today' : '') + calWeekendCls(days[isos.indexOf(iso)]);
   const meals = typeof calShowMeals !== 'function' || calShowMeals(); // not on the calendar page of an add-on (since 1.188.0)
   const n = days.length;
   let html;
@@ -433,14 +433,14 @@ function clnRenderWeek(days, todayISO, opts) {
   body.querySelectorAll('.cln-dayhead').forEach(el => attachDayDropTarget(el, el.dataset.openDay));
   body.querySelectorAll('[data-meal-day]').forEach(el => attachDayDropTarget(el, el.dataset.mealDay));
   calWireMeals(body);
-  if (month) clnMonthScroll(body, todayISO, isos);
+  if (month || isMobile()) clnMonthScroll(body, todayISO, isos); // the week too where it does not fit (phone)
 }
 
-// Month: back to the place of the last drawing of the same month; otherwise today (or the first day) at the start
+// Month (and week on the phone): back to the place of the last drawing of the same days; otherwise today (or the first day) at the start
 function clnMonthScroll(body, todayISO, isos) {
   const sc = body.querySelector('.cln-scroll');
   if (!sc) return;
-  const key = 'month:' + dayViewDisplayMode + ':' + isos[0];
+  const key = 'days:' + isos.length + ':' + dayViewDisplayMode + ':' + isos[0];
   if (clnScrollMem.key === key) {
     sc.scrollLeft = clnScrollMem.left;
     sc.scrollTop = clnScrollMem.top;

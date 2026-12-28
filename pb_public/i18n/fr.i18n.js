@@ -3610,7 +3610,7 @@ window.PINN_I18N && window.PINN_I18N.keys("fr", {
   "overview.tile.tasks": "Tâches",
   "overview.tile.weather": "Météo",
   "overview.tileHint.birthdays": "Anniversaires de la famille – avec le module « Contacts » aussi ceux du carnet d’adresses",
-  "overview.tileHint.calendar": "Calendrier en vue jour ou semaine",
+  "overview.tileHint.calendar": "Calendrier par jour, semaine, mois ou année",
   "overview.tileHint.contracts": "Délais de résiliation et rappels à venir – visible seulement s'il y a quelque chose",
   "overview.tileHint.meals": "Repas prévus",
   "overview.tileHint.members": "Tous les membres avec position en direct, anniversaire et retour à la maison – touchez un enfant pour sa page, les autres pour les actions rapides",

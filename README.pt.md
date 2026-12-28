@@ -1,5 +1,14 @@
 <p align="center">
-  <img src=".github/assets/banner.png" alt="pinn. – o organizador da família que vive no seu próprio NAS" width="880">
+  <a href="https://pinn-app.com/pt/demo/"><img src=".github/assets/banners/pt.webp" alt="pinn. – o organizador da família que vive no seu próprio NAS" width="880"></a>
+</p>
+
+<p align="center">
+  <a href="https://pinn-app.com/pt/demo/"><img src="https://img.shields.io/badge/%E2%96%B6%20Experimentar%20a%20demo%20ao%20vivo-00374A?style=for-the-badge" alt="▶ Experimentar a demo ao vivo" height="42"></a>
+</p>
+
+<p align="center">
+  Dê uma olhada na casa da família fictícia Müller: o app de verdade, direto no navegador, sem instalar nada. O que você muda fica na sua aba.<br>
+  <a href="https://pinn-app.com/pt/demo/?als=thomas">Thomas</a> · <a href="https://pinn-app.com/pt/demo/?als=lisa">Lisa</a> · <a href="https://pinn-app.com/pt/demo/?als=maria">Maria</a> · <a href="https://pinn-app.com/pt/demo/?als=max">Max</a> · <a href="https://pinn-app.com/pt/demo/?als=pad">iPad da cozinha</a>
 </p>
 
 <p align="center">
@@ -59,11 +68,11 @@ Pendurado na parede ou apoiado na mesa da cozinha: o iPad compartilhado mostra a
 <table>
   <tr>
     <td align="center" width="50%">
-      <a href=".github/assets/screenshots/dashboard.png"><img src=".github/assets/screenshots/dashboard.png" alt="Painel do pinn.: os perfis da família para escolher" width="400"></a><br>
+      <a href=".github/assets/screenshots/pt/dashboard.webp"><img src=".github/assets/screenshots/pt/dashboard.webp" alt="pinn. – Painel – cada um toca na própria foto, com PIN opcional" width="400"></a><br>
       <sub><b>Painel</b> – cada um toca na própria foto, com PIN opcional</sub>
     </td>
     <td align="center" width="50%">
-      <a href=".github/assets/screenshots/ipad-overview.png"><img src=".github/assets/screenshots/ipad-overview.png" alt="Visão geral do pinn. no iPad com blocos de clima, calendário, tarefas e família" width="400"></a><br>
+      <a href=".github/assets/screenshots/pt/ipad-overview.webp"><img src=".github/assets/screenshots/pt/ipad-overview.webp" alt="pinn. – Visão geral – clima, compromissos, tarefas, refeições e a família num relance" width="400"></a><br>
       <sub><b>Visão geral</b> – clima, compromissos, tarefas, refeições e a família num relance</sub>
     </td>
   </tr>
@@ -75,14 +84,14 @@ Sempre com você: o pinn. se instala em todo iPhone e celular Android como um ap
 
 <table>
   <tr>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/home.png"><img src=".github/assets/screenshots/home.png" alt="Página inicial com atalhos, membros da família, mural e plano da semana" width="240"></a><br><sub><b>Visão geral</b> – o seu dia num relance</sub></td>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/calendar.png"><img src=".github/assets/screenshots/calendar.png" alt="Calendário da família em visualização por dia com compromissos e refeições" width="240"></a><br><sub><b>Calendário</b> – iCloud, Google e CalDAV numa só visualização</sub></td>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/chat.png"><img src=".github/assets/screenshots/chat.png" alt="Chat da família com uma mensagem, uma localização partilhada e uma mensagem de voz" width="240"></a><br><sub><b>Chat</b> – criptografado de ponta a ponta, com mensagens de voz e localização</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/pt/home.webp"><img src=".github/assets/screenshots/pt/home.webp" alt="pinn. – Visão geral – o seu dia num relance" width="240"></a><br><sub><b>Visão geral</b> – o seu dia num relance</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/pt/calendar.webp"><img src=".github/assets/screenshots/pt/calendar.webp" alt="pinn. – Calendário – iCloud, Google e CalDAV numa só visualização" width="240"></a><br><sub><b>Calendário</b> – iCloud, Google e CalDAV numa só visualização</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/pt/chat.webp"><img src=".github/assets/screenshots/pt/chat.webp" alt="pinn. – Chat – criptografado de ponta a ponta, com mensagens de voz e localização" width="240"></a><br><sub><b>Chat</b> – criptografado de ponta a ponta, com mensagens de voz e localização</sub></td>
   </tr>
   <tr>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/meals.png"><img src=".github/assets/screenshots/meals.png" alt="Coleção de receitas próprias e públicas" width="240"></a><br><sub><b>Refeições</b> – planeje a semana, faça as compras com um toque</sub></td>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/lists.png"><img src=".github/assets/screenshots/lists.png" alt="Lista de compras organizada por loja" width="240"></a><br><sub><b>Listas</b> – compras, despensa, mala</sub></td>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/finance.png"><img src=".github/assets/screenshots/finance.png" alt="Visão geral do orçamento com histórico dos meses" width="240"></a><br><sub><b>Finanças</b> – orçamento, poupança, mesada</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/pt/meals.webp"><img src=".github/assets/screenshots/pt/meals.webp" alt="pinn. – Refeições – planeje a semana, faça as compras com um toque" width="240"></a><br><sub><b>Refeições</b> – planeje a semana, faça as compras com um toque</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/pt/lists.webp"><img src=".github/assets/screenshots/pt/lists.webp" alt="pinn. – Listas – compras, despensa, mala" width="240"></a><br><sub><b>Listas</b> – compras, despensa, mala</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/pt/finance.webp"><img src=".github/assets/screenshots/pt/finance.webp" alt="pinn. – Finanças – orçamento, poupança, mesada" width="240"></a><br><sub><b>Finanças</b> – orçamento, poupança, mesada</sub></td>
   </tr>
 </table>
 
@@ -97,24 +106,24 @@ Toque em qualquer imagem para abri-la em tamanho real.
 
 <table>
   <tr>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/tasks.png"><img src=".github/assets/screenshots/tasks.png" alt="Lista de tarefas com lembretes automáticos do veículo" width="160"></a><br><sub><b>Tarefas</b> – lembretes automáticos, p. ex. inspeção veicular e troca de pneus, com botão direto</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/board.png"><img src=".github/assets/screenshots/board.png" alt="Mural com contagem regressiva, bilhete de agradecimento e enquete" width="160"></a><br><sub><b>Mural</b> – recados, contagens regressivas, agradecimentos e enquetes</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/family.png"><img src=".github/assets/screenshots/family.png" alt="Página da família com perfis e blocos de saúde, localização, escola e animais" width="160"></a><br><sub><b>Família</b> – perfis, saúde, escola, animais e localização</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/kids.png"><img src=".github/assets/screenshots/kids.png" alt="Página das crianças com a rotina diária" width="160"></a><br><sub><b>Crianças</b> – uma rotina diária divertida</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/home_darkmode.png"><img src=".github/assets/screenshots/home_darkmode.png" alt="Página inicial no modo escuro" width="160"></a><br><sub><b>Modo escuro</b> – automático ou quando quiser</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/pt/tasks.webp"><img src=".github/assets/screenshots/pt/tasks.webp" alt="pinn. – Tarefas – lembretes automáticos, p. ex. inspeção veicular e troca de pneus, com botão direto" width="160"></a><br><sub><b>Tarefas</b> – lembretes automáticos, p. ex. inspeção veicular e troca de pneus, com botão direto</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/pt/board.webp"><img src=".github/assets/screenshots/pt/board.webp" alt="pinn. – Mural – recados, contagens regressivas, agradecimentos e enquetes" width="160"></a><br><sub><b>Mural</b> – recados, contagens regressivas, agradecimentos e enquetes</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/pt/family.webp"><img src=".github/assets/screenshots/pt/family.webp" alt="pinn. – Família – perfis, saúde, escola, animais e localização" width="160"></a><br><sub><b>Família</b> – perfis, saúde, escola, animais e localização</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/pt/kids.webp"><img src=".github/assets/screenshots/pt/kids.webp" alt="pinn. – Crianças – uma rotina diária divertida" width="160"></a><br><sub><b>Crianças</b> – uma rotina diária divertida</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/pt/home_darkmode.webp"><img src=".github/assets/screenshots/pt/home_darkmode.webp" alt="pinn. – Modo escuro – automático ou quando quiser" width="160"></a><br><sub><b>Modo escuro</b> – automático ou quando quiser</sub></td>
   </tr>
   <tr>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/pantry.png"><img src=".github/assets/screenshots/pantry.png" alt="Despensa por categoria com avisos de validade e estoque mínimo" width="160"></a><br><sub><b>Despensa</b> – estoque, quantidades mínimas e validade</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/pantry_scan.png"><img src=".github/assets/screenshots/pantry_scan.png" alt="Leitor de código de barras da despensa com nome, categoria, local e validade" width="160"></a><br><sub><b>Escanear a despensa</b> – escaneie o código de barras, guarde ou consuma</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/house.png"><img src=".github/assets/screenshots/house.png" alt="Página da casa com o imóvel, custos mensais, financiamento e dados da compra" width="160"></a><br><sub><b>Casa</b> – casa, custos, financiamento, defeitos e medidores num só lugar</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/vehicles.png"><img src=".github/assets/screenshots/vehicles.png" alt="Página do veículo com placa, avisos e eventos" width="160"></a><br><sub><b>Veículos</b> – inspeção, pneus, abastecimento e recarga</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/documents.png"><img src=".github/assets/screenshots/documents.png" alt="Documentos por categoria com datas de garantia e validade" width="160"></a><br><sub><b>Documentos</b> – recibos, garantias e contratos com prazos</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/pt/pantry.webp"><img src=".github/assets/screenshots/pt/pantry.webp" alt="pinn. – Despensa – estoque, quantidades mínimas e validade" width="160"></a><br><sub><b>Despensa</b> – estoque, quantidades mínimas e validade</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/pt/contacts.webp"><img src=".github/assets/screenshots/pt/contacts.webp" alt="pinn. – Contatos – uma agenda de contatos para toda a família" width="160"></a><br><sub><b>Contatos</b> – uma agenda de contatos para toda a família</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/pt/house.webp"><img src=".github/assets/screenshots/pt/house.webp" alt="pinn. – Casa – casa, custos, financiamento, defeitos e medidores num só lugar" width="160"></a><br><sub><b>Casa</b> – casa, custos, financiamento, defeitos e medidores num só lugar</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/pt/vehicles.webp"><img src=".github/assets/screenshots/pt/vehicles.webp" alt="pinn. – Veículos – inspeção, pneus, abastecimento e recarga" width="160"></a><br><sub><b>Veículos</b> – inspeção, pneus, abastecimento e recarga</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/pt/documents.webp"><img src=".github/assets/screenshots/pt/documents.webp" alt="pinn. – Documentos – recibos, garantias e contratos com prazos" width="160"></a><br><sub><b>Documentos</b> – recibos, garantias e contratos com prazos</sub></td>
   </tr>
 </table>
 
 </details>
 
-<sub>📁 <a href=".github/assets/screenshots">Todas as imagens numa pasta</a></sub>
+<sub>📁 <a href=".github/assets/screenshots/pt">Todas as imagens numa pasta</a></sub>
 
 <a id="what-pinn-does"></a>
 
@@ -138,8 +147,193 @@ Toque em qualquer imagem para abri-la em tamanho real.
 | 🎙️ **Controle por voz** 🔌 | “Ei Siri, pinn”: adicione à lista de compras, ouça a lista, crie tarefas e saiba o que há hoje – também no Android. |
 | 💬 **Chat** 🔌 | Chat da família e privado com criptografia de ponta a ponta, push, vistos de leitura e respostas. |
 | 🔔 **Notificações** | Mensagens push pessoais no iPhone, iPad e Android, além de um sino que reúne cada mudança na família. |
-| 🔌 **Complementos** | Funções extras que você ativa em Configurações → Complementos. Os administradores escolhem para toda a instalação; os complementos são baixados verificados do GitHub, podem se manter atualizados sozinhos e, ao desativar, o pinn. pergunta se os dados ficam ou saem (antes com backup). Mural, chat, retrospectiva do ano, controle por voz e widgets, escola e creche, animais de estimação, veículos, localização, empréstimos, votações de data, página infantil com estrelas, saúde, casa, segurança, escala, bebê e Home Assistant também são complementos – desative o que você não usa. Os complementos da comunidade estão nas [discussões](https://github.com/pinn-shost/pinn/discussions/categories/add-ons) e são instalados como ZIP. Quer criar um? → [guia de complementos](addons/README.md) (em inglês) |
+| 🔌 **Complementos** | Funções extras que você ativa em Configurações → Complementos. Os administradores escolhem para toda a instalação; os complementos são baixados verificados do GitHub, podem se manter atualizados sozinhos e, ao desativar, o pinn. pergunta se os dados ficam ou saem (antes com backup). Mural, chat, retrospectiva do ano, controle por voz e widgets, escola e creche, animais de estimação, veículos, localização, empréstimos, votações de data, página infantil com estrelas, saúde, casa, segurança, escala, bebê e Home Assistant também são complementos – desative o que você não usa. |
 | 🧩 **E mais** | Mural da família com notas móveis, busca global, modo offline com sincronização automática, modo escuro, painel no iPad com PINs de perfil, conta de convidado, bloqueio infantil. Cada menu pode ser bloqueado com Face ID, impressão digital ou PIN. |
+
+### 🔌 Complementos
+
+- **Complementos oficiais e da comunidade:** [pinn-app.com](https://pinn-app.com/pt/addons)
+- **Crie o seu:** [veja como funciona, passo a passo](https://pinn-app.com/pt/entwickler) · [kit no navegador](https://pinn-app.com/pt/bauen) · [addons/README.md](addons/README.md)
+
+<details>
+<summary>👶 <b>Bebê</b></summary>
+<br>
+
+Sono com janelas de soneca previstas, amamentação e mamadeiras, fraldas, crescimento (OMS) – para bebês e crianças pequenas.
+
+<a href=".github/assets/addons/pt/baby.webp"><img src=".github/assets/addons/pt/baby.webp" alt="pinn. – Bebê" width="880"></a>
+
+</details>
+
+<details>
+<summary>📌 <b>Mural</b></summary>
+<br>
+
+Notas, listas, fotos, enquetes, agradecimentos e contagens regressivas para toda a família – com lembretes, arquivo e bloco na visão geral.
+
+<a href=".github/assets/addons/pt/board.webp"><img src=".github/assets/addons/pt/board.webp" alt="pinn. – Mural" width="880"></a>
+
+</details>
+
+<details>
+<summary>💬 <b>Chat</b></summary>
+<br>
+
+Chat da família com criptografia de ponta a ponta: grupos, fotos e vídeos, mensagens de voz, localizações, enquetes e “conversar no chat”.
+
+<a href=".github/assets/addons/pt/chat.webp"><img src=".github/assets/addons/pt/chat.webp" alt="pinn. – Chat" width="880"></a>
+
+</details>
+
+<details>
+<summary>📇 <b>Contatos</b></summary>
+<br>
+
+Agenda de contatos da família: cada um escolhe quais contatos do iCloud, Google, CardDAV ou de um arquivo entram. Com aniversários, alergias e ideias de presentes.
+
+<a href=".github/assets/addons/pt/contacts.webp"><img src=".github/assets/addons/pt/contacts.webp" alt="pinn. – Contatos" width="880"></a>
+
+</details>
+
+<details>
+<summary>❤️ <b>Saúde</b></summary>
+<br>
+
+Uma página de saúde para cada pessoa: beber, medicamentos com stock, vacinas, consultas médicas, exames de rotina e mais – com atalhos e lembretes push. A ficha de emergência mantém-se sempre.
+
+<a href=".github/assets/addons/pt/health.webp"><img src=".github/assets/addons/pt/health.webp" alt="pinn. – Saúde" width="880"></a>
+
+</details>
+
+<details>
+<summary>🏡 <b>Casa</b></summary>
+<br>
+
+Apartamento ou casa – arrendada, própria ou arrendada a outros: defeitos, custos e obras, leituras de contadores com previsão, plano de manutenção, jardim e plantas, chaves e documentos.
+
+<a href=".github/assets/addons/pt/home.webp"><img src=".github/assets/addons/pt/home.webp" alt="pinn. – Casa" width="880"></a>
+
+</details>
+
+<details>
+<summary>💡 <b>Home Assistant</b></summary>
+<br>
+
+A sua casa a partir do Home Assistant ao estilo do pinn.: divisões com 3 favoritos cada, grupos com interruptor de grupo (p. ex. todos os candeeiros da sala), filtros por tipo de dispositivo, cenas como botões grandes, câmaras, estores, fechaduras e sensores. Um toque longo move divisões e grupos; crianças e convidados só veem as divisões libertadas. Requer a ligação de casa inteligente ao Home Assistant.
+
+<a href=".github/assets/addons/pt/homeassistant.webp"><img src=".github/assets/addons/pt/homeassistant.webp" alt="pinn. – Home Assistant" width="880"></a>
+
+</details>
+
+<details>
+<summary>⭐ <b>Página infantil e estrelas</b></summary>
+<br>
+
+Uma página de tarefas colorida para crianças – conforme a hora do dia, com som e confetes. E ainda estrelas para juntar e trocar por recompensas. A mesada fica em Finanças.
+
+<a href=".github/assets/addons/pt/kids.webp"><img src=".github/assets/addons/pt/kids.webp" alt="pinn. – Página infantil e estrelas" width="880"></a>
+
+</details>
+
+<details>
+<summary>🤝 <b>Empréstimos</b></summary>
+<br>
+
+Quem tem o quê e de quem? Separador próprio em Listas – com data de devolução, entradas privadas e lembretes push.
+
+<a href=".github/assets/addons/pt/lending.webp"><img src=".github/assets/addons/pt/lending.webp" alt="pinn. – Empréstimos" width="880"></a>
+
+</details>
+
+<details>
+<summary>📍 <b>Localização</b></summary>
+<br>
+
+Mapa da família com localizações em tempo real, lugares com aviso push na chegada e na saída, «Estou a caminho de casa», «Onde você está?», lojas com endereço e rastreadores GPS – o SOS continua no pinn.
+
+<a href=".github/assets/addons/pt/location.webp"><img src=".github/assets/addons/pt/location.webp" alt="pinn. – Localização" width="880"></a>
+
+</details>
+
+<details>
+<summary>🐾 <b>Animais de estimação</b></summary>
+<br>
+
+Perfis dos animais com alimentação, passeios, vacinas e cuidados, diário, escala, peso, alimentador automático, nota para o cuidador e cartaz de procura – com lembretes push.
+
+<a href=".github/assets/addons/pt/pets.webp"><img src=".github/assets/addons/pt/pets.webp" alt="pinn. – Animais de estimação" width="880"></a>
+
+</details>
+
+<details>
+<summary>📊 <b>Votações de data</b></summary>
+<br>
+
+Proponha datas, cada perfil responde Sim, Não ou Talvez – a melhor data vai para o calendário com um toque. Na janela “+ Compromisso” pelo seletor “Votação de data”, aviso push para cada nova votação.
+
+<a href=".github/assets/addons/pt/polls.webp"><img src=".github/assets/addons/pt/polls.webp" alt="pinn. – Votações de data" width="880"></a>
+
+</details>
+
+<details>
+<summary>🎁 <b>Retrospectiva do ano</b></summary>
+<br>
+
+A partir de 28 de dezembro: despesas e receitas, pratos cozinhados, viagens com fotos do mural, compromissos, tarefas e aniversários do ano.
+
+<a href=".github/assets/addons/pt/review.webp"><img src=".github/assets/addons/pt/review.webp" alt="pinn. – Retrospectiva do ano" width="880"></a>
+
+</details>
+
+<details>
+<summary>🎒 <b>Escola e creche</b></summary>
+<br>
+
+Horário, horários de cuidado e de entrega, trabalhos de casa, cartas aos pais com tarefa e dias de encerramento para cada criança – com calendário, página infantil e foto com IA.
+
+<a href=".github/assets/addons/pt/school.webp"><img src=".github/assets/addons/pt/school.webp" alt="pinn. – Escola e creche" width="880"></a>
+
+</details>
+
+<details>
+<summary>🛡️ <b>Segurança</b></summary>
+<br>
+
+Janelas, portas, fechaduras, câmaras, detetores e alarme do Home Assistant num relance: cartão na visão geral, barra no painel da família, verificação noturna por push. Requer a ligação de casa inteligente ao Home Assistant.
+
+<a href=".github/assets/addons/pt/security.webp"><img src=".github/assets/addons/pt/security.webp" alt="pinn. – Segurança" width="880"></a>
+
+</details>
+
+<details>
+<summary>🕒 <b>Escala</b></summary>
+<br>
+
+Escala para cada perfil: turnos com ícone, cor e horas, rotação, horas do mês, partilha com pessoas escolhidas – no calendário do pinn. e, se quiseres, no teu calendário (iCloud, Google, CalDAV).
+
+<a href=".github/assets/addons/pt/shifts.webp"><img src=".github/assets/addons/pt/shifts.webp" alt="pinn. – Escala" width="880"></a>
+
+</details>
+
+<details>
+<summary>🚗 <b>Veículos</b></summary>
+<br>
+
+Carros, motos, autocaravanas, reboques e bicicletas: abastecimento e carregamento, oficina, pneus, inspeções, balanço de custos, calculadoras e tarefas automáticas.
+
+<a href=".github/assets/addons/pt/vehicles.webp"><img src=".github/assets/addons/pt/vehicles.webp" alt="pinn. – Veículos" width="880"></a>
+
+</details>
+
+<details>
+<summary>🎙️ <b>Voz e widgets</b></summary>
+<br>
+
+Atalhos da Siri e do Android (“leite na lista de compras”), widgets para iPhone e Android e o Apple Watch – por meio de um link pessoal.
+
+<a href=".github/assets/addons/pt/voice.webp"><img src=".github/assets/addons/pt/voice.webp" alt="pinn. – Voz e widgets" width="880"></a>
+
+</details>
 
 O pinn. fala **🇬🇧 English, 🇩🇪 Deutsch, 🇪🇸 Español, 🇫🇷 Français, 🇮🇹 Italiano, 🇧🇷 Português, 🇨🇳 中文, 🇯🇵 日本語, 🇰🇷 한국어, 🇷🇺 Русский, 🇳🇱 Nederlands, 🇹🇷 Türkçe, 🇵🇱 Polski, 🇺🇦 Українська, 🇨🇿 Čeština, 🇸🇪 Svenska, 🇩🇰 Dansk, 🇳🇴 Norsk, 🇫🇮 Suomi e 🇭🇺 Magyar**, adapta moeda e números de emergência à sua região e alterna entre os termos **família** e **casa compartilhada**. Um servidor pode hospedar várias famílias, cada uma com seus próprios administradores.
 

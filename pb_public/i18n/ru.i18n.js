@@ -3632,7 +3632,7 @@ window.PINN_I18N && window.PINN_I18N.keys("ru", {
   "overview.tile.tasks": "Задачи",
   "overview.tile.weather": "Погода",
   "overview.tileHint.birthdays": "Дни рождения семьи — с дополнением «Контакты» также из адресной книги",
-  "overview.tileHint.calendar": "Календарь с видом дня или недели",
+  "overview.tileHint.calendar": "Календарь: день, неделя, месяц или год",
   "overview.tileHint.contracts": "Ближайшие сроки расторжения и напоминания – видна только тогда, когда что-то предстоит",
   "overview.tileHint.meals": "Запланированные блюда",
   "overview.tileHint.members": "Все члены семьи с местоположением в реальном времени, днём рождения и дорогой домой – нажмите на ребёнка, чтобы открыть детскую страницу, на остальных – для быстрых действий",

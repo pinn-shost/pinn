@@ -3615,7 +3615,7 @@ window.PINN_I18N && window.PINN_I18N.keys("pt", {
   "overview.tile.tasks": "Tarefas",
   "overview.tile.weather": "Clima",
   "overview.tileHint.birthdays": "Aniversários da família – com o complemento “Contatos” também da agenda",
-  "overview.tileHint.calendar": "Calendário com visão diária ou semanal",
+  "overview.tileHint.calendar": "Calendário por dia, semana, mês ou ano",
   "overview.tileHint.contracts": "Prazos de cancelamento e lembretes próximos – visível apenas quando há algo pendente",
   "overview.tileHint.meals": "Refeições planejadas",
   "overview.tileHint.members": "Todos os membros com localização ao vivo, aniversário e volta para casa – toque numa criança para a página infantil, nos outros para ações rápidas",

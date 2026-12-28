@@ -1,5 +1,14 @@
 <p align="center">
-  <img src=".github/assets/banner.png" alt="pinn. – 내 NAS에서 돌아가는 가족 오거나이저" width="880">
+  <a href="https://pinn-app.com/ko/demo/"><img src=".github/assets/banners/ko.webp" alt="pinn. – 내 NAS에서 돌아가는 가족 오거나이저" width="880"></a>
+</p>
+
+<p align="center">
+  <a href="https://pinn-app.com/ko/demo/"><img src="https://img.shields.io/badge/%E2%96%B6%20%EB%9D%BC%EC%9D%B4%EB%B8%8C%20%EB%8D%B0%EB%AA%A8%20%EC%B2%B4%ED%97%98%ED%95%98%EA%B8%B0-00374A?style=for-the-badge" alt="▶ 라이브 데모 체험하기" height="42"></a>
+</p>
+
+<p align="center">
+  가상의 뮐러 가족 집을 둘러보세요. 실제 앱이 설치 없이 브라우저에서 바로 실행됩니다. 변경한 내용은 해당 탭에만 남습니다.<br>
+  <a href="https://pinn-app.com/ko/demo/?als=thomas">Thomas</a> · <a href="https://pinn-app.com/ko/demo/?als=lisa">Lisa</a> · <a href="https://pinn-app.com/ko/demo/?als=maria">Maria</a> · <a href="https://pinn-app.com/ko/demo/?als=max">Max</a> · <a href="https://pinn-app.com/ko/demo/?als=pad">주방 iPad</a>
 </p>
 
 <p align="center">
@@ -59,11 +68,11 @@ pinn.은 집안을 굴러가게 하는 모든 것을 한곳에 모은 앱이에�
 <table>
   <tr>
     <td align="center" width="50%">
-      <a href=".github/assets/screenshots/dashboard.png"><img src=".github/assets/screenshots/dashboard.png" alt="pinn. 대시보드: 선택할 수 있는 가족 프로필" width="400"></a><br>
+      <a href=".github/assets/screenshots/ko/dashboard.webp"><img src=".github/assets/screenshots/ko/dashboard.webp" alt="pinn. – 대시보드: 각자 자기 사진을 누르고, PIN은 선택 사항" width="400"></a><br>
       <sub><b>대시보드</b>: 각자 자기 사진을 누르고, PIN은 선택 사항</sub>
     </td>
     <td align="center" width="50%">
-      <a href=".github/assets/screenshots/ipad-overview.png"><img src=".github/assets/screenshots/ipad-overview.png" alt="날씨, 캘린더, 할 일, 가족 타일이 있는 iPad의 pinn. 개요" width="400"></a><br>
+      <a href=".github/assets/screenshots/ko/ipad-overview.webp"><img src=".github/assets/screenshots/ko/ipad-overview.webp" alt="pinn. – 개요: 날씨, 일정, 할 일, 식사, 가족을 한눈에" width="400"></a><br>
       <sub><b>개요</b>: 날씨, 일정, 할 일, 식사, 가족을 한눈에</sub>
     </td>
   </tr>
@@ -75,14 +84,14 @@ pinn.은 집안을 굴러가게 하는 모든 것을 한곳에 모은 앱이에�
 
 <table>
   <tr>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/home.png"><img src=".github/assets/screenshots/home.png" alt="바로가기, 가족 구성원, 게시판, 이번 주 계획이 있는 홈 화면" width="240"></a><br><sub><b>개요</b>: 오늘 하루를 한눈에</sub></td>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/calendar.png"><img src=".github/assets/screenshots/calendar.png" alt="일정과 식사가 표시된 가족 캘린더 일간 보기" width="240"></a><br><sub><b>캘린더</b>: iCloud, Google, CalDAV를 한 화면에</sub></td>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/chat.png"><img src=".github/assets/screenshots/chat.png" alt="메시지, 공유된 위치, 음성 메시지가 있는 가족 채팅" width="240"></a><br><sub><b>채팅</b>: 종단 간 암호화, 음성 메시지와 위치 공유</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/ko/home.webp"><img src=".github/assets/screenshots/ko/home.webp" alt="pinn. – 개요: 오늘 하루를 한눈에" width="240"></a><br><sub><b>개요</b>: 오늘 하루를 한눈에</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/ko/calendar.webp"><img src=".github/assets/screenshots/ko/calendar.webp" alt="pinn. – 캘린더: iCloud, Google, CalDAV를 한 화면에" width="240"></a><br><sub><b>캘린더</b>: iCloud, Google, CalDAV를 한 화면에</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/ko/chat.webp"><img src=".github/assets/screenshots/ko/chat.webp" alt="pinn. – 채팅: 종단 간 암호화, 음성 메시지와 위치 공유" width="240"></a><br><sub><b>채팅</b>: 종단 간 암호화, 음성 메시지와 위치 공유</sub></td>
   </tr>
   <tr>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/meals.png"><img src=".github/assets/screenshots/meals.png" alt="내 레시피와 공개 레시피 모음" width="240"></a><br><sub><b>식단</b>: 한 주를 계획하고 한 번에 장보기</sub></td>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/lists.png"><img src=".github/assets/screenshots/lists.png" alt="가게별로 정리한 장보기 목록" width="240"></a><br><sub><b>목록</b>: 장보기, 비축품, 짐 싸기</sub></td>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/finance.png"><img src=".github/assets/screenshots/finance.png" alt="월별 추이 그래프가 있는 예산 개요" width="240"></a><br><sub><b>가계</b>: 예산, 저축, 용돈</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/ko/meals.webp"><img src=".github/assets/screenshots/ko/meals.webp" alt="pinn. – 식단: 한 주를 계획하고 한 번에 장보기" width="240"></a><br><sub><b>식단</b>: 한 주를 계획하고 한 번에 장보기</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/ko/lists.webp"><img src=".github/assets/screenshots/ko/lists.webp" alt="pinn. – 목록: 장보기, 비축품, 짐 싸기" width="240"></a><br><sub><b>목록</b>: 장보기, 비축품, 짐 싸기</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/ko/finance.webp"><img src=".github/assets/screenshots/ko/finance.webp" alt="pinn. – 가계: 예산, 저축, 용돈" width="240"></a><br><sub><b>가계</b>: 예산, 저축, 용돈</sub></td>
   </tr>
 </table>
 
@@ -97,24 +106,24 @@ pinn.은 집안을 굴러가게 하는 모든 것을 한곳에 모은 앱이에�
 
 <table>
   <tr>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/tasks.png"><img src=".github/assets/screenshots/tasks.png" alt="차량 자동 알림이 있는 할 일 목록" width="160"></a><br><sub><b>할 일</b> – 자동 알림(예: 차검과 타이어 교체)과 바로가기 버튼</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/board.png"><img src=".github/assets/screenshots/board.png" alt="카운트다운, 감사 메모, 투표가 있는 게시판" width="160"></a><br><sub><b>게시판</b> – 메모, 카운트다운, 감사 인사, 투표</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/family.png"><img src=".github/assets/screenshots/family.png" alt="프로필과 건강·위치·학교·반려동물 타일이 있는 가족 페이지" width="160"></a><br><sub><b>가족</b> – 프로필, 건강, 학교, 반려동물, 위치</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/kids.png"><img src=".github/assets/screenshots/kids.png" alt="하루 일과가 있는 아이 페이지" width="160"></a><br><sub><b>아이</b>: 재미있는 하루 일과</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/home_darkmode.png"><img src=".github/assets/screenshots/home_darkmode.png" alt="다크 모드의 홈 화면" width="160"></a><br><sub><b>다크 모드</b> – 자동으로 또는 원할 때</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/ko/tasks.webp"><img src=".github/assets/screenshots/ko/tasks.webp" alt="pinn. – 할 일 – 자동 알림(예: 차검과 타이어 교체)과 바로가기 버튼" width="160"></a><br><sub><b>할 일</b> – 자동 알림(예: 차검과 타이어 교체)과 바로가기 버튼</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/ko/board.webp"><img src=".github/assets/screenshots/ko/board.webp" alt="pinn. – 게시판 – 메모, 카운트다운, 감사 인사, 투표" width="160"></a><br><sub><b>게시판</b> – 메모, 카운트다운, 감사 인사, 투표</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/ko/family.webp"><img src=".github/assets/screenshots/ko/family.webp" alt="pinn. – 가족 – 프로필, 건강, 학교, 반려동물, 위치" width="160"></a><br><sub><b>가족</b> – 프로필, 건강, 학교, 반려동물, 위치</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/ko/kids.webp"><img src=".github/assets/screenshots/ko/kids.webp" alt="pinn. – 아이: 재미있는 하루 일과" width="160"></a><br><sub><b>아이</b>: 재미있는 하루 일과</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/ko/home_darkmode.webp"><img src=".github/assets/screenshots/ko/home_darkmode.webp" alt="pinn. – 다크 모드 – 자동으로 또는 원할 때" width="160"></a><br><sub><b>다크 모드</b> – 자동으로 또는 원할 때</sub></td>
   </tr>
   <tr>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/pantry.png"><img src=".github/assets/screenshots/pantry.png" alt="유통기한 알림과 최소 재고가 있는 카테고리별 식료품 보관함" width="160"></a><br><sub><b>보관함</b> – 재고, 최소 수량, 유통기한</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/pantry_scan.png"><img src=".github/assets/screenshots/pantry_scan.png" alt="이름, 카테고리, 보관 위치, 유통기한이 있는 비축품 바코드 스캔" width="160"></a><br><sub><b>비축품 스캔</b> – 바코드를 스캔해 보관하거나 소진</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/house.png"><img src=".github/assets/screenshots/house.png" alt="집, 월별 비용, 대출, 구입 정보가 있는 집 페이지" width="160"></a><br><sub><b>집</b> – 집, 비용, 대출, 하자, 계량기를 한곳에서</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/vehicles.png"><img src=".github/assets/screenshots/vehicles.png" alt="번호판, 알림, 이벤트가 있는 차량 페이지" width="160"></a><br><sub><b>차량</b> – 차검, 타이어, 주유와 충전</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/documents.png"><img src=".github/assets/screenshots/documents.png" alt="보증 기간과 유효 기간이 있는 카테고리별 문서" width="160"></a><br><sub><b>문서</b> – 영수증, 보증서, 계약서와 기한</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/ko/pantry.webp"><img src=".github/assets/screenshots/ko/pantry.webp" alt="pinn. – 보관함 – 재고, 최소 수량, 유통기한" width="160"></a><br><sub><b>보관함</b> – 재고, 최소 수량, 유통기한</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/ko/contacts.webp"><img src=".github/assets/screenshots/ko/contacts.webp" alt="pinn. – 연락처 – 온 가족이 함께 쓰는 주소록" width="160"></a><br><sub><b>연락처</b> – 온 가족이 함께 쓰는 주소록</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/ko/house.webp"><img src=".github/assets/screenshots/ko/house.webp" alt="pinn. – 집 – 집, 비용, 대출, 하자, 계량기를 한곳에서" width="160"></a><br><sub><b>집</b> – 집, 비용, 대출, 하자, 계량기를 한곳에서</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/ko/vehicles.webp"><img src=".github/assets/screenshots/ko/vehicles.webp" alt="pinn. – 차량 – 차검, 타이어, 주유와 충전" width="160"></a><br><sub><b>차량</b> – 차검, 타이어, 주유와 충전</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/ko/documents.webp"><img src=".github/assets/screenshots/ko/documents.webp" alt="pinn. – 문서 – 영수증, 보증서, 계약서와 기한" width="160"></a><br><sub><b>문서</b> – 영수증, 보증서, 계약서와 기한</sub></td>
   </tr>
 </table>
 
 </details>
 
-<sub>📁 <a href=".github/assets/screenshots">모든 이미지는 이 폴더에 있어요</a></sub>
+<sub>📁 <a href=".github/assets/screenshots/ko">모든 이미지는 이 폴더에 있어요</a></sub>
 
 <a id="what-pinn-does"></a>
 
@@ -138,8 +147,193 @@ pinn.은 집안을 굴러가게 하는 모든 것을 한곳에 모은 앱이에�
 | 🎙️ **음성 제어** 🔌 | “Hey Siri, pinn”: 장보기 목록에 추가하고, 읽어 달라고 하고, 할 일을 만들고, 오늘 일정을 들어요. Android에서도 쓸 수 있어요. |
 | 💬 **채팅** 🔌 | 가족 채팅과 개인 채팅, 종단 간 암호화, 푸시·읽음 체크·답장 지원. |
 | 🔔 **알림** | iPhone, iPad, Android에서 받는 개인 푸시 메시지와, 가족의 모든 변경을 모아 주는 알림 벨. |
-| 🔌 **애드온** | 「설정 → 애드온」에서 켜는 추가 기능. 관리자가 설치 전체에 대해 고릅니다. 애드온은 GitHub에서 검증된 상태로 내려받고 스스로 최신 상태를 유지할 수 있으며, 끌 때 pinn.이 데이터를 남길지 지울지 묻습니다(지우기 전에 백업). 게시판, 채팅, 연말 돌아보기, 음성 제어와 위젯, 학교 및 어린이집, 반려동물, 탈것, 위치, 대여, 날짜 투표, 아이 페이지와 별, 건강, 집, 보안, 근무표, 아기, Home Assistant도 애드온입니다. 필요 없는 것은 끄면 됩니다. 커뮤니티 애드온은 [토론](https://github.com/pinn-shost/pinn/discussions/categories/add-ons)에 있으며 ZIP으로 설치합니다. 직접 만들고 싶다면 → [애드온 가이드](addons/README.md)(영어) |
+| 🔌 **애드온** | 「설정 → 애드온」에서 켜는 추가 기능. 관리자가 설치 전체에 대해 고릅니다. 애드온은 GitHub에서 검증된 상태로 내려받고 스스로 최신 상태를 유지할 수 있으며, 끌 때 pinn.이 데이터를 남길지 지울지 묻습니다(지우기 전에 백업). 게시판, 채팅, 연말 돌아보기, 음성 제어와 위젯, 학교 및 어린이집, 반려동물, 탈것, 위치, 대여, 날짜 투표, 아이 페이지와 별, 건강, 집, 보안, 근무표, 아기, Home Assistant도 애드온입니다. 필요 없는 것은 끄면 됩니다. |
 | 🧩 **그 밖에** | 옮길 수 있는 메모가 있는 가족 게시판, 전체 검색, 자동 동기화되는 오프라인 모드, 다크 모드, 프로필 PIN이 있는 iPad 대시보드, 손님 계정, 아이 보호 잠금. 메뉴별로 Face ID, 지문 또는 PIN으로 잠글 수 있습니다. |
+
+### 🔌 애드온
+
+- **공식 및 커뮤니티 애드온:** [pinn-app.com](https://pinn-app.com/ko/addons)
+- **직접 만들기:** [단계별 안내](https://pinn-app.com/ko/entwickler) · [브라우저용 제작 키트](https://pinn-app.com/ko/bauen) · [addons/README.md](addons/README.md)
+
+<details>
+<summary>👶 <b>아기</b></summary>
+<br>
+
+낮잠 시간 예측이 있는 수면, 모유·분유 수유, 기저귀, 성장(WHO) – 아기와 유아를 위해.
+
+<a href=".github/assets/addons/ko/baby.webp"><img src=".github/assets/addons/ko/baby.webp" alt="pinn. – 아기" width="880"></a>
+
+</details>
+
+<details>
+<summary>📌 <b>게시판</b></summary>
+<br>
+
+가족 모두를 위한 메모, 목록, 사진, 투표, 감사 메모, 카운트다운 – 알림, 보관함, 개요 타일 포함.
+
+<a href=".github/assets/addons/ko/board.webp"><img src=".github/assets/addons/ko/board.webp" alt="pinn. – 게시판" width="880"></a>
+
+</details>
+
+<details>
+<summary>💬 <b>채팅</b></summary>
+<br>
+
+종단 간 암호화 가족 채팅: 그룹, 사진과 동영상, 음성 메시지, 위치, 투표, ‘채팅에서 이야기하기’.
+
+<a href=".github/assets/addons/ko/chat.webp"><img src=".github/assets/addons/ko/chat.webp" alt="pinn. – 채팅" width="880"></a>
+
+</details>
+
+<details>
+<summary>📇 <b>연락처</b></summary>
+<br>
+
+가족 주소록: iCloud, Google, CardDAV 또는 파일에서 어떤 연락처를 넣을지 각자 직접 골라요. 생일, 알레르기, 선물 아이디어도 함께 관리해요.
+
+<a href=".github/assets/addons/ko/contacts.webp"><img src=".github/assets/addons/ko/contacts.webp" alt="pinn. – 연락처" width="880"></a>
+
+</details>
+
+<details>
+<summary>❤️ <b>건강</b></summary>
+<br>
+
+구성원마다 건강 페이지: 수분 섭취, 재고가 있는 약, 예방접종, 진료 예약, 건강검진 등 – 바로가기와 푸시 알림 포함. 응급 카드는 항상 남아 있습니다.
+
+<a href=".github/assets/addons/ko/health.webp"><img src=".github/assets/addons/ko/health.webp" alt="pinn. – 건강" width="880"></a>
+
+</details>
+
+<details>
+<summary>🏡 <b>집</b></summary>
+<br>
+
+아파트나 주택 – 임차, 자가 또는 임대: 하자, 비용과 리모델링, 예측이 포함된 계량기 검침, 관리 계획, 정원과 식물, 열쇠와 문서.
+
+<a href=".github/assets/addons/ko/home.webp"><img src=".github/assets/addons/ko/home.webp" alt="pinn. – 집" width="880"></a>
+
+</details>
+
+<details>
+<summary>💡 <b>Home Assistant</b></summary>
+<br>
+
+Home Assistant의 우리 집을 pinn. 스타일로: 방마다 즐겨찾기 3개, 그룹 스위치가 있는 그룹(예: 거실 조명 전부), 기기 종류별 필터, 큰 버튼의 장면, 카메라·블라인드·도어락·센서. 길게 누르면 방과 그룹을 옮길 수 있고, 아이와 손님은 허용된 방만 봅니다. 스마트 홈에서 Home Assistant 연결이 필요합니다.
+
+<a href=".github/assets/addons/ko/homeassistant.webp"><img src=".github/assets/addons/ko/homeassistant.webp" alt="pinn. – Home Assistant" width="880"></a>
+
+</details>
+
+<details>
+<summary>⭐ <b>아이 페이지와 별</b></summary>
+<br>
+
+아이를 위한 알록달록한 할 일 페이지 – 시간대별로, 소리와 색종이 효과와 함께. 별을 모아 보상으로 바꿀 수도 있어요. 용돈은 ‘가계’에 그대로 있습니다.
+
+<a href=".github/assets/addons/ko/kids.webp"><img src=".github/assets/addons/ko/kids.webp" alt="pinn. – 아이 페이지와 별" width="880"></a>
+
+</details>
+
+<details>
+<summary>🤝 <b>대여</b></summary>
+<br>
+
+누가 누구에게 무엇을 빌렸는지. ‘목록’의 전용 탭 – 반납일, 비공개 항목, 푸시 알림 포함.
+
+<a href=".github/assets/addons/ko/lending.webp"><img src=".github/assets/addons/ko/lending.webp" alt="pinn. – 대여" width="880"></a>
+
+</details>
+
+<details>
+<summary>📍 <b>위치</b></summary>
+<br>
+
+실시간 위치가 있는 가족 지도, 도착·출발 시 푸시 알림을 보내는 장소, ‘집에 가는 중’, ‘어디야?’, 주소가 있는 가게와 GPS 추적기 – SOS는 pinn.에 남습니다.
+
+<a href=".github/assets/addons/ko/location.webp"><img src=".github/assets/addons/ko/location.webp" alt="pinn. – 위치" width="880"></a>
+
+</details>
+
+<details>
+<summary>🐾 <b>반려동물</b></summary>
+<br>
+
+급식, 산책, 예방접종과 관리, 일지, 당번표, 체중, 자동 급식기, 펫시터 메모, 실종 전단이 있는 반려동물 프로필 – 푸시 알림 포함.
+
+<a href=".github/assets/addons/ko/pets.webp"><img src=".github/assets/addons/ko/pets.webp" alt="pinn. – 반려동물" width="880"></a>
+
+</details>
+
+<details>
+<summary>📊 <b>날짜 투표</b></summary>
+<br>
+
+날짜를 제안하면 각 프로필이 예, 아니요, 어쩌면으로 답하고 – 가장 좋은 날짜는 한 번에 캘린더로. ‘+ 일정’ 창의 ‘날짜 투표’ 전환에서, 새 투표는 푸시 알림.
+
+<a href=".github/assets/addons/ko/polls.webp"><img src=".github/assets/addons/ko/polls.webp" alt="pinn. – 날짜 투표" width="880"></a>
+
+</details>
+
+<details>
+<summary>🎁 <b>연말 돌아보기</b></summary>
+<br>
+
+12월 28일부터: 한 해의 지출과 수입, 만든 요리, 게시판 사진이 있는 여행, 일정, 할 일, 생일.
+
+<a href=".github/assets/addons/ko/review.webp"><img src=".github/assets/addons/ko/review.webp" alt="pinn. – 연말 돌아보기" width="880"></a>
+
+</details>
+
+<details>
+<summary>🎒 <b>학교 및 어린이집</b></summary>
+<br>
+
+아이별 시간표, 돌봄·등하원 시간, 숙제, 할 일이 있는 가정통신문, 휴원일 – 캘린더, 키즈 페이지, AI 사진 인식 포함.
+
+<a href=".github/assets/addons/ko/school.webp"><img src=".github/assets/addons/ko/school.webp" alt="pinn. – 학교 및 어린이집" width="880"></a>
+
+</details>
+
+<details>
+<summary>🛡️ <b>보안</b></summary>
+<br>
+
+Home Assistant의 창문, 문, 잠금장치, 카메라, 감지기, 경보 시스템을 한눈에: 개요 타일, 가족 대시보드 하단 바, 푸시 저녁 점검. Home Assistant 스마트홈 연결이 필요합니다.
+
+<a href=".github/assets/addons/ko/security.webp"><img src=".github/assets/addons/ko/security.webp" alt="pinn. – 보안" width="880"></a>
+
+</details>
+
+<details>
+<summary>🕒 <b>근무표</b></summary>
+<br>
+
+프로필별 근무표: 아이콘·색상·시간이 있는 근무, 순환, 월 근무 시간, 선택한 사람과 공유 – pinn. 캘린더에 표시하고 원하면 내 캘린더(iCloud, Google, CalDAV)에도 기록합니다.
+
+<a href=".github/assets/addons/ko/shifts.webp"><img src=".github/assets/addons/ko/shifts.webp" alt="pinn. – 근무표" width="880"></a>
+
+</details>
+
+<details>
+<summary>🚗 <b>탈것</b></summary>
+<br>
+
+자동차, 오토바이, 캠핑카, 트레일러, 자전거: 주유와 충전, 정비, 타이어, 검사와 점검, 비용 결산, 계산기, 자동 할 일.
+
+<a href=".github/assets/addons/ko/vehicles.webp"><img src=".github/assets/addons/ko/vehicles.webp" alt="pinn. – 탈것" width="880"></a>
+
+</details>
+
+<details>
+<summary>🎙️ <b>음성 및 위젯</b></summary>
+<br>
+
+Siri 및 Android 단축어(“우유를 장보기 목록에”), iPhone·Android 위젯과 Apple Watch – 개인 링크로.
+
+<a href=".github/assets/addons/ko/voice.webp"><img src=".github/assets/addons/ko/voice.webp" alt="pinn. – 음성 및 위젯" width="880"></a>
+
+</details>
 
 pinn.은 **🇬🇧 English, 🇩🇪 Deutsch, 🇪🇸 Español, 🇫🇷 Français, 🇮🇹 Italiano, 🇧🇷 Português, 🇨🇳 中文, 🇯🇵 日本語, 🇰🇷 한국어, 🇷🇺 Русский, 🇳🇱 Nederlands, 🇹🇷 Türkçe, 🇵🇱 Polski, 🇺🇦 Українська, 🇨🇿 Čeština, 🇸🇪 Svenska, 🇩🇰 Dansk, 🇳🇴 Norsk, 🇫🇮 Suomi, 🇭🇺 Magyar**를 지원하고, 통화와 긴급 번호를 사는 지역에 맞추며, **가족**과 **셰어하우스** 용어를 오갈 수 있어요. 서버 한 대에 여러 가족을 둘 수 있고, 가족마다 관리자가 따로 있어요.
 

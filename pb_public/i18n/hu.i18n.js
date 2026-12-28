@@ -3613,7 +3613,7 @@ window.PINN_I18N && window.PINN_I18N.keys("hu", {
   "overview.tile.tasks": "Feladatok",
   "overview.tile.weather": "Időjárás",
   "overview.tileHint.birthdays": "A család születésnapjai – a „Névjegyek” bővítménnyel a címjegyzékből is",
-  "overview.tileHint.calendar": "Naptár napi vagy heti nézettel",
+  "overview.tileHint.calendar": "Naptár napi, heti, havi vagy éves nézettel",
   "overview.tileHint.contracts": "Közelgő felmondási határidők és emlékeztetők – csak akkor látható, ha valami esedékes",
   "overview.tileHint.meals": "Tervezett ételek",
   "overview.tileHint.members": "Az összes családtag élő helyzettel, születésnappal és hazaúttal – koppints egy gyerekre a gyerekoldal megnyitásához, a többiekre a gyorsműveletekhez",

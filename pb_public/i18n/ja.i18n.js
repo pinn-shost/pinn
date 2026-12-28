@@ -3604,7 +3604,7 @@ window.PINN_I18N && window.PINN_I18N.keys("ja", {
   "overview.tile.tasks": "タスク",
   "overview.tile.weather": "天気",
   "overview.tileHint.birthdays": "家族の誕生日。アドオン「連絡先」を使うとアドレス帳の誕生日も表示",
-  "overview.tileHint.calendar": "カレンダー（日表示または週表示）",
+  "overview.tileHint.calendar": "カレンダー（日・週・月・年表示）",
   "overview.tileHint.contracts": "近日の解約期限とリマインダー – 該当があるときだけ表示",
   "overview.tileHint.meals": "予定の食事",
   "overview.tileHint.members": "全メンバーのライブ位置、誕生日、帰り道 – 子どもをタップでキッズページ、他の人はクイック操作",

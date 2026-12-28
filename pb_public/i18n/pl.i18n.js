@@ -3617,7 +3617,7 @@ window.PINN_I18N && window.PINN_I18N.keys("pl", {
   "overview.tile.tasks": "Zadania",
   "overview.tile.weather": "Pogoda",
   "overview.tileHint.birthdays": "Urodziny w rodzinie – z dodatkiem „Kontakty” także z książki adresowej",
-  "overview.tileHint.calendar": "Kalendarz z widokiem dnia lub tygodnia",
+  "overview.tileHint.calendar": "Kalendarz: dzień, tydzień, miesiąc lub rok",
   "overview.tileHint.contracts": "Nadchodzące terminy wypowiedzenia i przypomnienia – widoczne tylko wtedy, gdy coś jest do zrobienia",
   "overview.tileHint.meals": "Zaplanowane posiłki",
   "overview.tileHint.members": "Wszyscy członkowie rodziny z lokalizacją na żywo, urodzinami i drogą do domu – dotknij dziecka, aby otworzyć stronę dla dzieci, a pozostałych dla szybkich akcji",

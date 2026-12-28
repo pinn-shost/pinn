@@ -3615,7 +3615,7 @@ window.PINN_I18N && window.PINN_I18N.keys("tr", {
   "overview.tile.tasks": "Görevler",
   "overview.tile.weather": "Hava durumu",
   "overview.tileHint.birthdays": "Ailenin doğum günleri – “Kişiler” eklentisiyle adres defterindekiler de",
-  "overview.tileHint.calendar": "Gün veya hafta görünümlü takvim",
+  "overview.tileHint.calendar": "Gün, hafta, ay veya yıl görünümlü takvim",
   "overview.tileHint.contracts": "Yaklaşan fesih süreleri ve anımsatıcılar – yalnızca bir şeyin vakti geldiğinde görünür",
   "overview.tileHint.meals": "Planlanmış yemekler",
   "overview.tileHint.members": "Canlı konumu, doğum günü ve eve dönüş bilgisiyle tüm aile üyeleri – bir çocuğa dokunarak çocuk sayfasını, diğerlerine dokunarak hızlı işlemleri aç",

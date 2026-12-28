@@ -3618,7 +3618,7 @@ window.PINN_I18N && window.PINN_I18N.keys("cs", {
   "overview.tile.tasks": "Úkoly",
   "overview.tile.weather": "Počasí",
   "overview.tileHint.birthdays": "Narozeniny v rodině – s doplňkem „Kontakty“ i z adresáře",
-  "overview.tileHint.calendar": "Kalendář se zobrazením dne nebo týdne",
+  "overview.tileHint.calendar": "Kalendář: den, týden, měsíc nebo rok",
   "overview.tileHint.contracts": "Nadcházející výpovědní lhůty a připomenutí – viditelné jen tehdy, když něco brzy vyprší",
   "overview.tileHint.meals": "Naplánovaná jídla",
   "overview.tileHint.members": "Všichni členové rodiny s polohou naživo, narozeninami a cestou domů – klepnutím na dítě otevřeš dětskou stránku, na ostatní rychlé akce",

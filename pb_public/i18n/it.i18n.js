@@ -3613,7 +3613,7 @@ window.PINN_I18N && window.PINN_I18N.keys("it", {
   "overview.tile.tasks": "Attività",
   "overview.tile.weather": "Meteo",
   "overview.tileHint.birthdays": "Compleanni della famiglia – con l’add-on «Contatti» anche dalla rubrica",
-  "overview.tileHint.calendar": "Calendario con vista giorno o settimana",
+  "overview.tileHint.calendar": "Calendario per giorno, settimana, mese o anno",
   "overview.tileHint.contracts": "Termini di disdetta e promemoria in arrivo – visibile solo se c'è qualcosa",
   "overview.tileHint.meals": "Pasti pianificati",
   "overview.tileHint.members": "Tutti i membri con posizione dal vivo, compleanno e rientro – tocca un bambino per la sua pagina, gli altri per le azioni rapide",

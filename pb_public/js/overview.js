@@ -161,16 +161,14 @@ function applyOverviewLayout() {
   overviewCalendarSide = '';
 
   const hasCalendar = visible.includes('calendar');
-  // On the phone the overview always shows the day (swipe for previous/next) - the switch belongs to „Kalender“
-  const showModeToggle = hasCalendar && !isMobile();
-  calendarModeToggle.classList.toggle('hidden', !showModeToggle);
-  calendarModeToggle.classList.toggle('flex', showModeToggle);
+  // The four buttons belong to the calendar page; the tile has one button that switches through them (#calPeriodBtn, since 2.8.1)
+  calendarModeToggle.classList.add('hidden');
+  calendarModeToggle.classList.remove('flex');
   const isBig = id => !!(overviewTile(id) && overviewTile(id).big);
   const rowSize = id => isBig(id) ? 'minmax(0, 1fr)' : 'auto';
 
   if (isMobile() || isPortraitOrientation()) {
     // Everything one below the other for scrolling, in the chosen order
-    calendarMode = 'day';
     mainGrid.classList.remove('grid');
     mainGrid.classList.add('flex', 'flex-col', 'overflow-y-auto');
     visible.forEach((id, i) => {
@@ -221,8 +219,8 @@ function applyOverviewLayout() {
         if (i > 0) sec.classList.add('border-t');
       });
     }
-    if (hasCalendar) calendarMode = calViewMemory('overview').mode;
   }
+  if (hasCalendar) calendarMode = calViewMemory('overview').mode;
   document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === calendarMode));
   // The phone list view is only as high as its appointments – the fixed 65vh above is for the timeline.
   // Without this the list stayed "unfolded" to the timeline height, e.g. after going back from a recipe (fixed in 1.118.4).

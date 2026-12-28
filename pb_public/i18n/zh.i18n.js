@@ -3610,7 +3610,7 @@ window.PINN_I18N && window.PINN_I18N.keys("zh", {
   "overview.tile.tasks": "任务",
   "overview.tile.weather": "天气",
   "overview.tileHint.birthdays": "家人的生日——启用“联系人”插件后还包括通讯录中的生日",
-  "overview.tileHint.calendar": "日历（日视图或周视图）",
+  "overview.tileHint.calendar": "日历（日、周、月、年视图）",
   "overview.tileHint.contracts": "即将到来的解约期限和提醒 – 仅在有内容时显示",
   "overview.tileHint.meals": "计划的饮食",
   "overview.tileHint.members": "所有家庭成员的实时位置、生日和回家路上 – 点孩子打开儿童页面，点其他人打开快捷操作",

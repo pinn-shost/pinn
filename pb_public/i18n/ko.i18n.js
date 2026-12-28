@@ -3613,7 +3613,7 @@ window.PINN_I18N && window.PINN_I18N.keys("ko", {
   "overview.tile.tasks": "할 일",
   "overview.tile.weather": "날씨",
   "overview.tileHint.birthdays": "가족 생일 – ‘연락처’ 애드온을 켜면 주소록의 생일도 표시",
-  "overview.tileHint.calendar": "캘린더(일/주 보기)",
+  "overview.tileHint.calendar": "캘린더(일/주/월/년 보기)",
   "overview.tileHint.contracts": "다가오는 해지 기한과 알림 – 해당 항목이 있을 때만 표시",
   "overview.tileHint.meals": "계획된 식사",
   "overview.tileHint.members": "모든 가족의 실시간 위치, 생일, 귀갓길 – 아이를 누르면 어린이 페이지, 다른 사람은 빠른 작업",

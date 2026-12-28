@@ -1,5 +1,14 @@
 <p align="center">
-  <img src=".github/assets/banner.png" alt="pinn. – kendi NAS'ında çalışan aile organizatörü" width="880">
+  <a href="https://pinn-app.com/tr/demo/"><img src=".github/assets/banners/tr.webp" alt="pinn. – kendi NAS'ında çalışan aile organizatörü" width="880"></a>
+</p>
+
+<p align="center">
+  <a href="https://pinn-app.com/tr/demo/"><img src="https://img.shields.io/badge/%E2%96%B6%20Canl%C4%B1%20demoyu%20dene-00374A?style=for-the-badge" alt="▶ Canlı demoyu dene" height="42"></a>
+</p>
+
+<p align="center">
+  Hayali Müller ailesinin evine göz at: gerçek uygulama, doğrudan tarayıcında, kurulum gerekmez. Değiştirdiklerin yalnızca kendi sekmende kalır.<br>
+  <a href="https://pinn-app.com/tr/demo/?als=thomas">Thomas</a> · <a href="https://pinn-app.com/tr/demo/?als=lisa">Lisa</a> · <a href="https://pinn-app.com/tr/demo/?als=maria">Maria</a> · <a href="https://pinn-app.com/tr/demo/?als=max">Max</a> · <a href="https://pinn-app.com/tr/demo/?als=pad">Mutfaktaki iPad</a>
 </p>
 
 <p align="center">
@@ -52,8 +61,8 @@ Duvara asılı ya da mutfak masasında duran ortak iPad, tüm aileyi tek bakış
 
 <table>
   <tr>
-    <td align="center" width="50%"><a href=".github/assets/screenshots/dashboard.png"><img src=".github/assets/screenshots/dashboard.png" alt="pinn. gösterge paneli: ailenin seçilebilir profilleri" width="400"></a><br><sub><b>Gösterge paneli</b> – herkes kendi resmine dokunur, isteğe bağlı PIN ile</sub></td>
-    <td align="center" width="50%"><a href=".github/assets/screenshots/ipad-overview.png"><img src=".github/assets/screenshots/ipad-overview.png" alt="iPad'de hava durumu, takvim, görevler ve aile kutucuklarıyla pinn. genel bakışı" width="400"></a><br><sub><b>Genel bakış</b> – hava durumu, randevular, görevler, yemekler ve aile tek bakışta</sub></td>
+    <td align="center" width="50%"><a href=".github/assets/screenshots/tr/dashboard.webp"><img src=".github/assets/screenshots/tr/dashboard.webp" alt="pinn. – Gösterge paneli – herkes kendi resmine dokunur, isteğe bağlı PIN ile" width="400"></a><br><sub><b>Gösterge paneli</b> – herkes kendi resmine dokunur, isteğe bağlı PIN ile</sub></td>
+    <td align="center" width="50%"><a href=".github/assets/screenshots/tr/ipad-overview.webp"><img src=".github/assets/screenshots/tr/ipad-overview.webp" alt="pinn. – Genel bakış – hava durumu, randevular, görevler, yemekler ve aile tek bakışta" width="400"></a><br><sub><b>Genel bakış</b> – hava durumu, randevular, görevler, yemekler ve aile tek bakışta</sub></td>
   </tr>
 </table>
 
@@ -63,14 +72,14 @@ Hep yanında: pinn., her iPhone ve Android telefona gerçek bir uygulama gibi ku
 
 <table>
   <tr>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/home.png"><img src=".github/assets/screenshots/home.png" alt="Kısayollar, aile üyeleri, pano ve haftalık planla ana sayfa" width="240"></a><br><sub><b>Genel bakış</b> – gününün özeti</sub></td>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/calendar.png"><img src=".github/assets/screenshots/calendar.png" alt="Randevular ve yemeklerle gün görünümünde aile takvimi" width="240"></a><br><sub><b>Takvim</b> – iCloud, Google ve CalDAV tek görünümde</sub></td>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/chat.png"><img src=".github/assets/screenshots/chat.png" alt="Bir mesaj, paylaşılan bir konum ve bir sesli mesajla aile sohbeti" width="240"></a><br><sub><b>Sohbet</b> – uçtan uca şifreli, sesli mesaj ve konumla</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/tr/home.webp"><img src=".github/assets/screenshots/tr/home.webp" alt="pinn. – Genel bakış – gününün özeti" width="240"></a><br><sub><b>Genel bakış</b> – gününün özeti</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/tr/calendar.webp"><img src=".github/assets/screenshots/tr/calendar.webp" alt="pinn. – Takvim – iCloud, Google ve CalDAV tek görünümde" width="240"></a><br><sub><b>Takvim</b> – iCloud, Google ve CalDAV tek görünümde</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/tr/chat.webp"><img src=".github/assets/screenshots/tr/chat.webp" alt="pinn. – Sohbet – uçtan uca şifreli, sesli mesaj ve konumla" width="240"></a><br><sub><b>Sohbet</b> – uçtan uca şifreli, sesli mesaj ve konumla</sub></td>
   </tr>
   <tr>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/meals.png"><img src=".github/assets/screenshots/meals.png" alt="Kendi ve herkese açık tariflerden oluşan koleksiyon" width="240"></a><br><sub><b>Yemekler</b> – haftayı planla, tek dokunuşla alışveriş yap</sub></td>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/lists.png"><img src=".github/assets/screenshots/lists.png" alt="Markete göre alışveriş listesi" width="240"></a><br><sub><b>Listeler</b> – alışveriş, kiler, bavul listeleri</sub></td>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/finance.png"><img src=".github/assets/screenshots/finance.png" alt="Aylık geçmiş grafiğiyle bütçe özeti" width="240"></a><br><sub><b>Finans</b> – bütçe, birikim, harçlık</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/tr/meals.webp"><img src=".github/assets/screenshots/tr/meals.webp" alt="pinn. – Yemekler – haftayı planla, tek dokunuşla alışveriş yap" width="240"></a><br><sub><b>Yemekler</b> – haftayı planla, tek dokunuşla alışveriş yap</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/tr/lists.webp"><img src=".github/assets/screenshots/tr/lists.webp" alt="pinn. – Listeler – alışveriş, kiler, bavul listeleri" width="240"></a><br><sub><b>Listeler</b> – alışveriş, kiler, bavul listeleri</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/tr/finance.webp"><img src=".github/assets/screenshots/tr/finance.webp" alt="pinn. – Finans – bütçe, birikim, harçlık" width="240"></a><br><sub><b>Finans</b> – bütçe, birikim, harçlık</sub></td>
   </tr>
 </table>
 
@@ -85,24 +94,24 @@ Tam boyutta açmak için bir resme dokun.
 
 <table>
   <tr>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/tasks.png"><img src=".github/assets/screenshots/tasks.png" alt="Otomatik araç hatırlatmalarıyla görev listesi" width="160"></a><br><sub><b>Görevler</b> – örneğin muayene ve lastik değişimi için otomatik hatırlatmalar, kısayolla</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/board.png"><img src=".github/assets/screenshots/board.png" alt="Geri sayım, teşekkür notu ve anketli pano" width="160"></a><br><sub><b>Pano</b> – notlar, geri sayımlar, teşekkürler ve anketler</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/family.png"><img src=".github/assets/screenshots/family.png" alt="Profiller ve sağlık, konum, okul ve evcil hayvan kutucuklarıyla aile sayfası" width="160"></a><br><sub><b>Aile</b> – profiller, sağlık, okul, evcil hayvanlar ve konum</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/kids.png"><img src=".github/assets/screenshots/kids.png" alt="Günlük rutinle çocuk sayfası" width="160"></a><br><sub><b>Çocuklar</b> – eğlenceli bir günlük rutin</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/home_darkmode.png"><img src=".github/assets/screenshots/home_darkmode.png" alt="Karanlık modda ana sayfa" width="160"></a><br><sub><b>Karanlık mod</b> – otomatik ya da istediğin zaman</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/tr/tasks.webp"><img src=".github/assets/screenshots/tr/tasks.webp" alt="pinn. – Görevler – örneğin muayene ve lastik değişimi için otomatik hatırlatmalar, kısayolla" width="160"></a><br><sub><b>Görevler</b> – örneğin muayene ve lastik değişimi için otomatik hatırlatmalar, kısayolla</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/tr/board.webp"><img src=".github/assets/screenshots/tr/board.webp" alt="pinn. – Pano – notlar, geri sayımlar, teşekkürler ve anketler" width="160"></a><br><sub><b>Pano</b> – notlar, geri sayımlar, teşekkürler ve anketler</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/tr/family.webp"><img src=".github/assets/screenshots/tr/family.webp" alt="pinn. – Aile – profiller, sağlık, okul, evcil hayvanlar ve konum" width="160"></a><br><sub><b>Aile</b> – profiller, sağlık, okul, evcil hayvanlar ve konum</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/tr/kids.webp"><img src=".github/assets/screenshots/tr/kids.webp" alt="pinn. – Çocuklar – eğlenceli bir günlük rutin" width="160"></a><br><sub><b>Çocuklar</b> – eğlenceli bir günlük rutin</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/tr/home_darkmode.webp"><img src=".github/assets/screenshots/tr/home_darkmode.webp" alt="pinn. – Karanlık mod – otomatik ya da istediğin zaman" width="160"></a><br><sub><b>Karanlık mod</b> – otomatik ya da istediğin zaman</sub></td>
   </tr>
   <tr>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/pantry.png"><img src=".github/assets/screenshots/pantry.png" alt="Son kullanma uyarıları ve asgari stokla kategoriye göre kiler" width="160"></a><br><sub><b>Kiler</b> – stok, asgari miktarlar ve son kullanma tarihleri</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/pantry_scan.png"><img src=".github/assets/screenshots/pantry_scan.png" alt="Ad, kategori, depolama yeri ve son kullanma tarihiyle kiler için barkod tarayıcı" width="160"></a><br><sub><b>Kileri tara</b> – barkodu tara, kilere koy veya stoktan düş</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/house.png"><img src=".github/assets/screenshots/house.png" alt="Konut, aylık giderler, kredi ve satın alma bilgileriyle Ev sayfası" width="160"></a><br><sub><b>Ev</b> – konut, giderler, kredi, kusurlar ve sayaç okumaları tek yerde</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/vehicles.png"><img src=".github/assets/screenshots/vehicles.png" alt="Plaka, bildirimler ve olaylarla araç sayfası" width="160"></a><br><sub><b>Araçlar</b> – muayene, lastikler, yakıt ve şarj</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/documents.png"><img src=".github/assets/screenshots/documents.png" alt="Garanti ve geçerlilik tarihleriyle kategoriye göre belgeler" width="160"></a><br><sub><b>Belgeler</b> – fişler, garantiler ve süreli sözleşmeler</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/tr/pantry.webp"><img src=".github/assets/screenshots/tr/pantry.webp" alt="pinn. – Kiler – stok, asgari miktarlar ve son kullanma tarihleri" width="160"></a><br><sub><b>Kiler</b> – stok, asgari miktarlar ve son kullanma tarihleri</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/tr/contacts.webp"><img src=".github/assets/screenshots/tr/contacts.webp" alt="pinn. – Kişiler – bütün aile için tek adres defteri" width="160"></a><br><sub><b>Kişiler</b> – bütün aile için tek adres defteri</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/tr/house.webp"><img src=".github/assets/screenshots/tr/house.webp" alt="pinn. – Ev – konut, giderler, kredi, kusurlar ve sayaç okumaları tek yerde" width="160"></a><br><sub><b>Ev</b> – konut, giderler, kredi, kusurlar ve sayaç okumaları tek yerde</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/tr/vehicles.webp"><img src=".github/assets/screenshots/tr/vehicles.webp" alt="pinn. – Araçlar – muayene, lastikler, yakıt ve şarj" width="160"></a><br><sub><b>Araçlar</b> – muayene, lastikler, yakıt ve şarj</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/tr/documents.webp"><img src=".github/assets/screenshots/tr/documents.webp" alt="pinn. – Belgeler – fişler, garantiler ve süreli sözleşmeler" width="160"></a><br><sub><b>Belgeler</b> – fişler, garantiler ve süreli sözleşmeler</sub></td>
   </tr>
 </table>
 
 </details>
 
-<sub>📁 <a href=".github/assets/screenshots">Tüm resimler tek klasörde</a></sub>
+<sub>📁 <a href=".github/assets/screenshots/tr">Tüm resimler tek klasörde</a></sub>
 
 ## pinn. neler yapar
 
@@ -116,8 +125,193 @@ Tam boyutta açmak için bir resme dokun.
 - 🎙️ **Sesli kontrol** 🔌 – “Hey Siri, pinn”: alışveriş listesine ekle, sesli oku, görev oluştur, bugünün programını dinle (uygulama Türkçe olduğunda Siri şimdilik İngilizce yanıt verir)
 - 💬 **Sohbet** 🔌 – aile ve özel sohbet, uçtan uca şifreli, anlık bildirim ve okundu işaretiyle
 - 🔔 **Bildirimler** – iPhone, iPad ve Android'de kişiye özel anlık bildirimler ve ailedeki tüm değişiklikleri gösteren bir bildirim zili
-- 🔌 **Eklentiler** – Ayarlar → Eklentiler altında açtığın ek işlevler. Yöneticiler tüm kurulum için seçer; eklentiler GitHub’dan doğrulanarak indirilir, kendiliğinden güncel kalabilir, kapatırken de pinn. verilerin kalıp kalmayacağını sorar (silmeden önce yedek alınır). Pano, sohbet, yıl özeti, sesli kontrol ve widget'lar, okul ve kreş, evcil hayvanlar, araçlar, konum, ödünç, tarih oylaması, çocuk sayfası ve yıldızlar, sağlık, ev, güvenlik, vardiya planı, bebek ve Home Assistant de eklentidir – ihtiyacın olmayanı kapatabilirsin. Topluluğun eklentileri [tartışmalarda](https://github.com/pinn-shost/pinn/discussions/categories/add-ons) bulunur ve ZIP olarak yüklenir. Kendin bir tane yazmak mı istiyorsun? → [eklenti rehberi](addons/README.md) (İngilizce)
+- 🔌 **Eklentiler** – Ayarlar → Eklentiler altında açtığın ek işlevler. Yöneticiler tüm kurulum için seçer; eklentiler GitHub’dan doğrulanarak indirilir, kendiliğinden güncel kalabilir, kapatırken de pinn. verilerin kalıp kalmayacağını sorar (silmeden önce yedek alınır). Pano, sohbet, yıl özeti, sesli kontrol ve widget'lar, okul ve kreş, evcil hayvanlar, araçlar, konum, ödünç, tarih oylaması, çocuk sayfası ve yıldızlar, sağlık, ev, güvenlik, vardiya planı, bebek ve Home Assistant de eklentidir – ihtiyacın olmayanı kapatabilirsin.
 - 🔒 Tek tek menüler Face ID, parmak izi veya PIN ile kilitlenebilir.
+
+### 🔌 Eklentiler
+
+- **Resmî eklentiler ve topluluk eklentileri:** [pinn-app.com](https://pinn-app.com/tr/addons)
+- **Kendi eklentini yap:** [adım adım nasıl yapıldığı](https://pinn-app.com/tr/entwickler) · [tarayıcıda yapım kiti](https://pinn-app.com/tr/bauen) · [addons/README.md](addons/README.md)
+
+<details>
+<summary>👶 <b>Bebek</b></summary>
+<br>
+
+Tahmini uyku pencereli uyku, emzirme ve biberon, bez, büyüme (DSÖ) – bebekler ve küçük çocuklar için.
+
+<a href=".github/assets/addons/tr/baby.webp"><img src=".github/assets/addons/tr/baby.webp" alt="pinn. – Bebek" width="880"></a>
+
+</details>
+
+<details>
+<summary>📌 <b>Pano</b></summary>
+<br>
+
+Tüm aile için notlar, listeler, fotoğraflar, anketler, teşekkür notları ve geri sayımlar – hatırlatmalar, arşiv ve genel bakış kutucuğu ile.
+
+<a href=".github/assets/addons/tr/board.webp"><img src=".github/assets/addons/tr/board.webp" alt="pinn. – Pano" width="880"></a>
+
+</details>
+
+<details>
+<summary>💬 <b>Sohbet</b></summary>
+<br>
+
+Uçtan uca şifreli aile sohbeti: gruplar, fotoğraf ve videolar, sesli mesajlar, konumlar, anketler ve „sohbette konuş”.
+
+<a href=".github/assets/addons/tr/chat.webp"><img src=".github/assets/addons/tr/chat.webp" alt="pinn. – Sohbet" width="880"></a>
+
+</details>
+
+<details>
+<summary>📇 <b>Kişiler</b></summary>
+<br>
+
+Ailenin adres defteri: iCloud, Google, CardDAV veya bir dosyadan hangi kişilerin ekleneceğini herkes kendisi seçer. Doğum günleri, alerjiler ve hediye fikirleriyle.
+
+<a href=".github/assets/addons/tr/contacts.webp"><img src=".github/assets/addons/tr/contacts.webp" alt="pinn. – Kişiler" width="880"></a>
+
+</details>
+
+<details>
+<summary>❤️ <b>Sağlık</b></summary>
+<br>
+
+Herkes için bir sağlık sayfası: su içme, stoklu ilaçlar, aşılar, doktor randevuları, kontroller ve daha fazlası – kısayollar ve anlık bildirimlerle. Acil durum kartı her zaman kalır.
+
+<a href=".github/assets/addons/tr/health.webp"><img src=".github/assets/addons/tr/health.webp" alt="pinn. – Sağlık" width="880"></a>
+
+</details>
+
+<details>
+<summary>🏡 <b>Ev</b></summary>
+<br>
+
+Daire veya ev – kira, mülk ya da kiraya verilmiş: kusurlar, masraflar ve tadilat, tahminli sayaç okumaları, bakım planı, bahçe ve bitkiler, anahtarlar ve belgeler.
+
+<a href=".github/assets/addons/tr/home.webp"><img src=".github/assets/addons/tr/home.webp" alt="pinn. – Ev" width="880"></a>
+
+</details>
+
+<details>
+<summary>💡 <b>Home Assistant</b></summary>
+<br>
+
+Home Assistant’taki evin pinn. tarzında: her odada 3 favori, grup anahtarlı gruplar (ör. oturma odasındaki tüm lambalar), cihaz türüne göre filtre, büyük düğmeli sahneler, kameralar, panjurlar, kilitler ve sensörler. Uzun basış odaları ve grupları taşır; çocuklar ve misafirler yalnızca açılan odaları görür. Home Assistant ile akıllı ev bağlantısı gerekir.
+
+<a href=".github/assets/addons/tr/homeassistant.webp"><img src=".github/assets/addons/tr/homeassistant.webp" alt="pinn. – Home Assistant" width="880"></a>
+
+</details>
+
+<details>
+<summary>⭐ <b>Çocuk sayfası ve yıldızlar</b></summary>
+<br>
+
+Çocuklar için renkli bir görev sayfası – günün saatine göre, ses ve konfetiyle. Ayrıca yıldız toplayıp ödüllerle takas etme. Harçlık Finans altında kalır.
+
+<a href=".github/assets/addons/tr/kids.webp"><img src=".github/assets/addons/tr/kids.webp" alt="pinn. – Çocuk sayfası ve yıldızlar" width="880"></a>
+
+</details>
+
+<details>
+<summary>🤝 <b>Ödünç</b></summary>
+<br>
+
+Kimde ne var, kimden? Listeler altında ayrı sekme – iade tarihi, özel kayıtlar ve anlık bildirimlerle.
+
+<a href=".github/assets/addons/tr/lending.webp"><img src=".github/assets/addons/tr/lending.webp" alt="pinn. – Ödünç" width="880"></a>
+
+</details>
+
+<details>
+<summary>📍 <b>Konum</b></summary>
+<br>
+
+Canlı konumlu aile haritası, varış ve ayrılışta anlık bildirim gönderen yerler, “Eve geliyorum”, “Neredesin?”, adresli mağazalar ve GPS takip cihazları – SOS pinn. içinde kalır.
+
+<a href=".github/assets/addons/tr/location.webp"><img src=".github/assets/addons/tr/location.webp" alt="pinn. – Konum" width="880"></a>
+
+</details>
+
+<details>
+<summary>🐾 <b>Evcil hayvanlar</b></summary>
+<br>
+
+Beslenme, yürüyüş, aşılar ve bakım, günlük, nöbet çizelgesi, kilo, mama otomatı, bakıcı notu ve kayıp ilanı içeren evcil hayvan profilleri – anlık bildirimlerle.
+
+<a href=".github/assets/addons/tr/pets.webp"><img src=".github/assets/addons/tr/pets.webp" alt="pinn. – Evcil hayvanlar" width="880"></a>
+
+</details>
+
+<details>
+<summary>📊 <b>Tarih oylaması</b></summary>
+<br>
+
+Tarih öner, her profil Evet, Hayır veya Belki ile yanıtlar – en iyi tarih tek dokunuşla takvime girer. “+ Etkinlik” penceresinde “Tarih oylaması” anahtarıyla, yeni oylamada anlık bildirim.
+
+<a href=".github/assets/addons/tr/polls.webp"><img src=".github/assets/addons/tr/polls.webp" alt="pinn. – Tarih oylaması" width="880"></a>
+
+</details>
+
+<details>
+<summary>🎁 <b>Yıl özeti</b></summary>
+<br>
+
+28 Aralık'tan itibaren: yılın harcamaları ve gelirleri, pişirilen yemekler, pano fotoğraflı geziler, randevular, görevler ve doğum günleri.
+
+<a href=".github/assets/addons/tr/review.webp"><img src=".github/assets/addons/tr/review.webp" alt="pinn. – Yıl özeti" width="880"></a>
+
+</details>
+
+<details>
+<summary>🎒 <b>Okul ve kreş</b></summary>
+<br>
+
+Her çocuk için ders programı, bakım ve bırakma saatleri, ödevler, görevli veli mektupları ve kapalı günler – takvim, çocuk sayfası ve yapay zekâ fotoğrafı ile.
+
+<a href=".github/assets/addons/tr/school.webp"><img src=".github/assets/addons/tr/school.webp" alt="pinn. – Okul ve kreş" width="880"></a>
+
+</details>
+
+<details>
+<summary>🛡️ <b>Güvenlik</b></summary>
+<br>
+
+Home Assistant'tan pencereler, kapılar, kilitler, kameralar, dedektörler ve alarm sistemi tek bakışta: genel bakış kartı, aile panosunda çubuk, anlık bildirimle akşam kontrolü. Home Assistant akıllı ev bağlantısı gerekir.
+
+<a href=".github/assets/addons/tr/security.webp"><img src=".github/assets/addons/tr/security.webp" alt="pinn. – Güvenlik" width="880"></a>
+
+</details>
+
+<details>
+<summary>🕒 <b>Vardiya planı</b></summary>
+<br>
+
+Her profil için vardiya planı: simge, renk ve saatli vardiyalar, rotasyon, aylık saatler, seçilen kişilerle paylaşım – pinn. takviminde gösterilir, istersen kendi takvimine de yazılır (iCloud, Google, CalDAV).
+
+<a href=".github/assets/addons/tr/shifts.webp"><img src=".github/assets/addons/tr/shifts.webp" alt="pinn. – Vardiya planı" width="880"></a>
+
+</details>
+
+<details>
+<summary>🚗 <b>Araçlar</b></summary>
+<br>
+
+Otomobil, motosiklet, karavan, römork ve bisiklet: yakıt ve şarj, servis, lastikler, muayene ve bakım, maliyet bilançosu, hesaplayıcılar ve otomatik görevler.
+
+<a href=".github/assets/addons/tr/vehicles.webp"><img src=".github/assets/addons/tr/vehicles.webp" alt="pinn. – Araçlar" width="880"></a>
+
+</details>
+
+<details>
+<summary>🎙️ <b>Ses ve widget'lar</b></summary>
+<br>
+
+Siri ve Android kestirmeleri („süt alışveriş listesine”), iPhone ve Android widget'ları ile Apple Watch – kişisel bir bağlantı üzerinden.
+
+<a href=".github/assets/addons/tr/voice.webp"><img src=".github/assets/addons/tr/voice.webp" alt="pinn. – Ses ve widget'lar" width="880"></a>
+
+</details>
 
 pinn. şu dilleri konuşur: **🇬🇧 English, 🇩🇪 Deutsch, 🇪🇸 Español, 🇫🇷 Français, 🇮🇹 Italiano, 🇧🇷 Português, 🇨🇳 中文, 🇯🇵 日本語, 🇰🇷 한국어, 🇷🇺 Русский, 🇳🇱 Nederlands, 🇹🇷 Türkçe, 🇵🇱 Polski, 🇺🇦 Українська, 🇨🇿 Čeština, 🇸🇪 Svenska, 🇩🇰 Dansk, 🇳🇴 Norsk, 🇫🇮 Suomi ve 🇭🇺 Magyar**; para birimini ve acil durum numaralarını bölgene göre ayarlar ve **aile** ile **ortak ev** ifadeleri arasında geçiş yapar. Tek bir sunucu, her biri kendi yöneticilerine sahip birden fazla aileye hizmet verebilir.
 

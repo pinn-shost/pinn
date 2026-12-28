@@ -1,5 +1,14 @@
 <p align="center">
-  <img src=".github/assets/banner.png" alt="pinn. – familieplanlæggeren, der bor på din egen NAS" width="880">
+  <a href="https://pinn-app.com/da/demo/"><img src=".github/assets/banners/da.webp" alt="pinn. – familieplanlæggeren, der bor på din egen NAS" width="880"></a>
+</p>
+
+<p align="center">
+  <a href="https://pinn-app.com/da/demo/"><img src="https://img.shields.io/badge/%E2%96%B6%20Pr%C3%B8v%20live--demoen-00374A?style=for-the-badge" alt="▶ Prøv live-demoen" height="42"></a>
+</p>
+
+<p align="center">
+  Se dig omkring hos den opdigtede familie Müller: den rigtige app, direkte i browseren, uden installation. Det, du ændrer, bliver i din fane.<br>
+  <a href="https://pinn-app.com/da/demo/?als=thomas">Thomas</a> · <a href="https://pinn-app.com/da/demo/?als=lisa">Lisa</a> · <a href="https://pinn-app.com/da/demo/?als=maria">Maria</a> · <a href="https://pinn-app.com/da/demo/?als=max">Max</a> · <a href="https://pinn-app.com/da/demo/?als=pad">iPad’en i køkkenet</a>
 </p>
 
 <p align="center">
@@ -52,8 +61,8 @@ En delt iPad på væggen eller på køkkenbordet viser hele familien med et enke
 
 <table>
   <tr>
-    <td align="center" width="50%"><a href=".github/assets/screenshots/dashboard.png"><img src=".github/assets/screenshots/dashboard.png" alt="pinn.-dashboard: vælg familiens profiler" width="400"></a><br><sub><b>Dashboard</b> – vælg dig selv med et tryk</sub></td>
-    <td align="center" width="50%"><a href=".github/assets/screenshots/ipad-overview.png"><img src=".github/assets/screenshots/ipad-overview.png" alt="pinn.-overblik på iPad med vejr, kalender, opgaver og felter" width="400"></a><br><sub><b>Overblik</b> – vejr, kalender og opgaver på én skærm</sub></td>
+    <td align="center" width="50%"><a href=".github/assets/screenshots/da/dashboard.webp"><img src=".github/assets/screenshots/da/dashboard.webp" alt="pinn. – Dashboard – vælg dig selv med et tryk" width="400"></a><br><sub><b>Dashboard</b> – vælg dig selv med et tryk</sub></td>
+    <td align="center" width="50%"><a href=".github/assets/screenshots/da/ipad-overview.webp"><img src=".github/assets/screenshots/da/ipad-overview.webp" alt="pinn. – Overblik – vejr, kalender og opgaver på én skærm" width="400"></a><br><sub><b>Overblik</b> – vejr, kalender og opgaver på én skærm</sub></td>
   </tr>
 </table>
 
@@ -63,14 +72,14 @@ Altid med dig: pinn. installeres på hver iPhone og Android-telefon som en rigti
 
 <table>
   <tr>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/home.png"><img src=".github/assets/screenshots/home.png" alt="Startside med genveje, familiemedlemmer, opslagstavle og ugens plan" width="240"></a><br><sub><b>Start</b> – dagen med et enkelt blik</sub></td>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/calendar.png"><img src=".github/assets/screenshots/calendar.png" alt="Familiekalender i dagsvisning med aftaler og måltider" width="240"></a><br><sub><b>Kalender</b> – iCloud, Google og CalDAV i én visning</sub></td>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/chat.png"><img src=".github/assets/screenshots/chat.png" alt="Familiechat med besked, delt position og talebesked" width="240"></a><br><sub><b>Chat</b> – end-to-end-krypteret, med talebeskeder og position</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/da/home.webp"><img src=".github/assets/screenshots/da/home.webp" alt="pinn. – Start – dagen med et enkelt blik" width="240"></a><br><sub><b>Start</b> – dagen med et enkelt blik</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/da/calendar.webp"><img src=".github/assets/screenshots/da/calendar.webp" alt="pinn. – Kalender – iCloud, Google og CalDAV i én visning" width="240"></a><br><sub><b>Kalender</b> – iCloud, Google og CalDAV i én visning</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/da/chat.webp"><img src=".github/assets/screenshots/da/chat.webp" alt="pinn. – Chat – end-to-end-krypteret, med talebeskeder og position" width="240"></a><br><sub><b>Chat</b> – end-to-end-krypteret, med talebeskeder og position</sub></td>
   </tr>
   <tr>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/meals.png"><img src=".github/assets/screenshots/meals.png" alt="Opskriftsamling med egne og offentlige opskrifter" width="240"></a><br><sub><b>Måltider</b> – planlæg ugen, handl med et tryk</sub></td>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/lists.png"><img src=".github/assets/screenshots/lists.png" alt="Indkøbsliste sorteret efter butikker" width="240"></a><br><sub><b>Lister</b> – indkøb, spisekammer, pakkelister</sub></td>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/finance.png"><img src=".github/assets/screenshots/finance.png" alt="Budgetoversigt med forløb over månederne" width="240"></a><br><sub><b>Økonomi</b> – budget, opsparing, lommepenge</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/da/meals.webp"><img src=".github/assets/screenshots/da/meals.webp" alt="pinn. – Måltider – planlæg ugen, handl med et tryk" width="240"></a><br><sub><b>Måltider</b> – planlæg ugen, handl med et tryk</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/da/lists.webp"><img src=".github/assets/screenshots/da/lists.webp" alt="pinn. – Lister – indkøb, spisekammer, pakkelister" width="240"></a><br><sub><b>Lister</b> – indkøb, spisekammer, pakkelister</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/da/finance.webp"><img src=".github/assets/screenshots/da/finance.webp" alt="pinn. – Økonomi – budget, opsparing, lommepenge" width="240"></a><br><sub><b>Økonomi</b> – budget, opsparing, lommepenge</sub></td>
   </tr>
 </table>
 
@@ -85,24 +94,24 @@ Tryk på et billede for at åbne det i fuld størrelse.
 
 <table>
   <tr>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/tasks.png"><img src=".github/assets/screenshots/tasks.png" alt="Opgaveliste med automatiske påmindelser til køretøjer" width="160"></a><br><sub><b>Opgaver</b> – automatiske påmindelser, fx syn og dækskift, med genvej</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/board.png"><img src=".github/assets/screenshots/board.png" alt="Opslagstavle med nedtælling, takkeseddel og afstemning" width="160"></a><br><sub><b>Opslagstavle</b> – sedler, nedtællinger, tak og afstemninger</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/family.png"><img src=".github/assets/screenshots/family.png" alt="Familieside med profiler og felter for helbred, placering, skole og kæledyr" width="160"></a><br><sub><b>Familie</b> – profiler, helbred, skole, kæledyr og placering</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/kids.png"><img src=".github/assets/screenshots/kids.png" alt="Børneside med daglig rutine" width="160"></a><br><sub><b>Børn</b> – daglige rutiner på en legende måde</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/home_darkmode.png"><img src=".github/assets/screenshots/home_darkmode.png" alt="Startside i mørk tilstand" width="160"></a><br><sub><b>Mørk tilstand</b> – automatisk eller når du vil</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/da/tasks.webp"><img src=".github/assets/screenshots/da/tasks.webp" alt="pinn. – Opgaver – automatiske påmindelser, fx syn og dækskift, med genvej" width="160"></a><br><sub><b>Opgaver</b> – automatiske påmindelser, fx syn og dækskift, med genvej</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/da/board.webp"><img src=".github/assets/screenshots/da/board.webp" alt="pinn. – Opslagstavle – sedler, nedtællinger, tak og afstemninger" width="160"></a><br><sub><b>Opslagstavle</b> – sedler, nedtællinger, tak og afstemninger</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/da/family.webp"><img src=".github/assets/screenshots/da/family.webp" alt="pinn. – Familie – profiler, helbred, skole, kæledyr og placering" width="160"></a><br><sub><b>Familie</b> – profiler, helbred, skole, kæledyr og placering</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/da/kids.webp"><img src=".github/assets/screenshots/da/kids.webp" alt="pinn. – Børn – daglige rutiner på en legende måde" width="160"></a><br><sub><b>Børn</b> – daglige rutiner på en legende måde</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/da/home_darkmode.webp"><img src=".github/assets/screenshots/da/home_darkmode.webp" alt="pinn. – Mørk tilstand – automatisk eller når du vil" width="160"></a><br><sub><b>Mørk tilstand</b> – automatisk eller når du vil</sub></td>
   </tr>
   <tr>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/pantry.png"><img src=".github/assets/screenshots/pantry.png" alt="Forråd efter kategori med advarsler om holdbarhed og minimumslager" width="160"></a><br><sub><b>Forråd</b> – beholdning, minimumsmængder og holdbarhed</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/pantry_scan.png"><img src=".github/assets/screenshots/pantry_scan.png" alt="Stregkodescanner til spisekammeret med navn, kategori, opbevaringssted og mindste holdbarhed" width="160"></a><br><sub><b>Scan spisekammeret</b> – scan koden, læg i spisekammeret eller brug</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/house.png"><img src=".github/assets/screenshots/house.png" alt="Hjemmesiden med bolig, månedlige omkostninger, lån og købsoplysninger" width="160"></a><br><sub><b>Hjem</b> – bolig, omkostninger, lån, mangler og måleraflæsninger ét sted</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/vehicles.png"><img src=".github/assets/screenshots/vehicles.png" alt="Køretøjsside med nummerplade, påmindelser og begivenheder" width="160"></a><br><sub><b>Køretøjer</b> – syn, dæk, brændstof og opladning</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/documents.png"><img src=".github/assets/screenshots/documents.png" alt="Dokumenter efter kategori med garanti- og gyldighedsdato" width="160"></a><br><sub><b>Dokumenter</b> – kvitteringer, garantier og kontrakter med frister</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/da/pantry.webp"><img src=".github/assets/screenshots/da/pantry.webp" alt="pinn. – Forråd – beholdning, minimumsmængder og holdbarhed" width="160"></a><br><sub><b>Forråd</b> – beholdning, minimumsmængder og holdbarhed</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/da/contacts.webp"><img src=".github/assets/screenshots/da/contacts.webp" alt="pinn. – Kontakter – én adressebog til hele familien" width="160"></a><br><sub><b>Kontakter</b> – én adressebog til hele familien</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/da/house.webp"><img src=".github/assets/screenshots/da/house.webp" alt="pinn. – Hjem – bolig, omkostninger, lån, mangler og måleraflæsninger ét sted" width="160"></a><br><sub><b>Hjem</b> – bolig, omkostninger, lån, mangler og måleraflæsninger ét sted</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/da/vehicles.webp"><img src=".github/assets/screenshots/da/vehicles.webp" alt="pinn. – Køretøjer – syn, dæk, brændstof og opladning" width="160"></a><br><sub><b>Køretøjer</b> – syn, dæk, brændstof og opladning</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/da/documents.webp"><img src=".github/assets/screenshots/da/documents.webp" alt="pinn. – Dokumenter – kvitteringer, garantier og kontrakter med frister" width="160"></a><br><sub><b>Dokumenter</b> – kvitteringer, garantier og kontrakter med frister</sub></td>
   </tr>
 </table>
 
 </details>
 
-<sub>📁 <a href=".github/assets/screenshots">Alle billeder i én mappe</a></sub>
+<sub>📁 <a href=".github/assets/screenshots/da">Alle billeder i én mappe</a></sub>
 
 ## Hvad pinn. kan
 
@@ -116,8 +125,193 @@ Tryk på et billede for at åbne det i fuld størrelse.
 - 🎙️ **Stemmestyring** 🔌 – »Hey Siri, pinn«: sæt noget på indkøbslisten, læs den op, opret opgaver, hør dagens program (Siri svarer indtil videre på engelsk)
 - 💬 **Chat** 🔌 – familie- og privatchat med end-to-end-kryptering, push-beskeder og læsekvitteringer
 - 🔔 **Beskeder** – personlige push-beskeder på iPhone, iPad og Android samt en klokke, der samler alle ændringer i familien
-- 🔌 **Tilføjelser** – ekstra funktioner, du slår til under Indstillinger → Tilføjelser. Administratorer vælger for hele installationen; tilføjelser hentes kontrolleret fra GitHub, kan holde sig selv opdateret, og når du slår en fra, spørger pinn., om dataene skal blive eller slettes (først med en sikkerhedskopi). Også opslagstavle, chat, året der gik, stemmestyring og widgets, skole og dagpleje, kæledyr, køretøjer, position, udlån, datoafstemning, børneside og stjerner, sundhed, hjem, sikkerhed, vagtplan, baby samt Home Assistant er tilføjelser – slå fra, hvad du ikke har brug for. Tilføjelser fra communityet findes i [diskussionerne](https://github.com/pinn-shost/pinn/discussions/categories/add-ons) og installeres som ZIP. Vil du selv bygge en? → [vejledning til tilføjelser](addons/README.md) (på engelsk)
+- 🔌 **Tilføjelser** – ekstra funktioner, du slår til under Indstillinger → Tilføjelser. Administratorer vælger for hele installationen; tilføjelser hentes kontrolleret fra GitHub, kan holde sig selv opdateret, og når du slår en fra, spørger pinn., om dataene skal blive eller slettes (først med en sikkerhedskopi). Også opslagstavle, chat, året der gik, stemmestyring og widgets, skole og dagpleje, kæledyr, køretøjer, position, udlån, datoafstemning, børneside og stjerner, sundhed, hjem, sikkerhed, vagtplan, baby samt Home Assistant er tilføjelser – slå fra, hvad du ikke har brug for.
 - 🔒 Enkelte menuer kan låses med Face ID, fingeraftryk eller PIN.
+
+### 🔌 Tilføjelser
+
+- **Officielle tilføjelser og tilføjelser fra fællesskabet:** [pinn-app.com](https://pinn-app.com/da/addons)
+- **Byg din egen:** [sådan gør du, trin for trin](https://pinn-app.com/da/entwickler) · [byggesæt i browseren](https://pinn-app.com/da/bauen) · [addons/README.md](addons/README.md)
+
+<details>
+<summary>👶 <b>Baby</b></summary>
+<br>
+
+Søvn med forventede lurvinduer, amning og flaske, bleer, vækst (WHO) – til babyer og småbørn.
+
+<a href=".github/assets/addons/da/baby.webp"><img src=".github/assets/addons/da/baby.webp" alt="pinn. – Baby" width="880"></a>
+
+</details>
+
+<details>
+<summary>📌 <b>Opslagstavle</b></summary>
+<br>
+
+Sedler, lister, fotos, afstemninger, tak-sedler og nedtællinger for hele familien – med påmindelser, arkiv og felt i oversigten.
+
+<a href=".github/assets/addons/da/board.webp"><img src=".github/assets/addons/da/board.webp" alt="pinn. – Opslagstavle" width="880"></a>
+
+</details>
+
+<details>
+<summary>💬 <b>Chat</b></summary>
+<br>
+
+Familiechat med end-to-end-kryptering: grupper, fotos og videoer, talebeskeder, placeringer, afstemninger og ”drøft i chatten”.
+
+<a href=".github/assets/addons/da/chat.webp"><img src=".github/assets/addons/da/chat.webp" alt="pinn. – Chat" width="880"></a>
+
+</details>
+
+<details>
+<summary>📇 <b>Kontakter</b></summary>
+<br>
+
+Familiens adressebog: Alle vælger selv, hvilke kontakter fra iCloud, Google, CardDAV eller en fil der kommer med. Med fødselsdage, allergier og gaveidéer.
+
+<a href=".github/assets/addons/da/contacts.webp"><img src=".github/assets/addons/da/contacts.webp" alt="pinn. – Kontakter" width="880"></a>
+
+</details>
+
+<details>
+<summary>❤️ <b>Sundhed</b></summary>
+<br>
+
+En sundhedsside for hver person: drikke, medicin med lager, vaccinationer, lægeaftaler, tjek og mere – med genveje og push-påmindelser. Nødkortet bliver altid.
+
+<a href=".github/assets/addons/da/health.webp"><img src=".github/assets/addons/da/health.webp" alt="pinn. – Sundhed" width="880"></a>
+
+</details>
+
+<details>
+<summary>🏡 <b>Hjem</b></summary>
+<br>
+
+Lejlighed eller hus – lejet, ejet eller udlejet: mangler, udgifter og renovering, måleraflæsninger med prognose, vedligeholdelsesplan, have og planter, nøgler og dokumenter.
+
+<a href=".github/assets/addons/da/home.webp"><img src=".github/assets/addons/da/home.webp" alt="pinn. – Hjem" width="880"></a>
+
+</details>
+
+<details>
+<summary>💡 <b>Home Assistant</b></summary>
+<br>
+
+Dit hjem fra Home Assistant i pinn.-stil: rum med 3 favoritter hver, grupper med gruppekontakt (f.eks. alle lamper i stuen), filter efter enhedstype, scener som store knapper, kameraer, persienner, låse og sensorer. Et langt tryk flytter rum og grupper; børn og gæster ser kun frigivne rum. Kræver smart home-forbindelsen til Home Assistant.
+
+<a href=".github/assets/addons/da/homeassistant.webp"><img src=".github/assets/addons/da/homeassistant.webp" alt="pinn. – Home Assistant" width="880"></a>
+
+</details>
+
+<details>
+<summary>⭐ <b>Børneside &amp; stjerner</b></summary>
+<br>
+
+En farverig opgaveside for børn – efter tidspunkt på dagen, med lyd og konfetti. Plus stjerner at samle og bytte til belønninger. Lommepengene bliver under Økonomi.
+
+<a href=".github/assets/addons/da/kids.webp"><img src=".github/assets/addons/da/kids.webp" alt="pinn. – Børneside &amp; stjerner" width="880"></a>
+
+</details>
+
+<details>
+<summary>🤝 <b>Udlån</b></summary>
+<br>
+
+Hvem har hvad af hvem? Egen fane under Lister – med afleveringsdato, private poster og push-påmindelser.
+
+<a href=".github/assets/addons/da/lending.webp"><img src=".github/assets/addons/da/lending.webp" alt="pinn. – Udlån" width="880"></a>
+
+</details>
+
+<details>
+<summary>📍 <b>Position</b></summary>
+<br>
+
+Familiekort med live-positioner, steder med push ved ankomst og afgang, “Jeg er på vej hjem”, “Hvor er du?”, butikker med adresse og GPS-trackere – SOS bliver i pinn.
+
+<a href=".github/assets/addons/da/location.webp"><img src=".github/assets/addons/da/location.webp" alt="pinn. – Position" width="880"></a>
+
+</details>
+
+<details>
+<summary>🐾 <b>Kæledyr</b></summary>
+<br>
+
+Dyreprofiler med fodring, gåture, vaccinationer og pleje, dagbog, vagtplan, vægt, foderautomat, seddel til dyrepasseren og efterlysningsplakat – med push-påmindelser.
+
+<a href=".github/assets/addons/da/pets.webp"><img src=".github/assets/addons/da/pets.webp" alt="pinn. – Kæledyr" width="880"></a>
+
+</details>
+
+<details>
+<summary>📊 <b>Datoafstemning</b></summary>
+<br>
+
+Foreslå datoer, hver profil svarer Ja, Nej eller Måske – den bedste dato kommer i kalenderen med ét tryk. I vinduet »+ Begivenhed« via vælgeren »Datoafstemning«, push ved ny afstemning.
+
+<a href=".github/assets/addons/da/polls.webp"><img src=".github/assets/addons/da/polls.webp" alt="pinn. – Datoafstemning" width="880"></a>
+
+</details>
+
+<details>
+<summary>🎁 <b>Året der gik</b></summary>
+<br>
+
+Fra 28. december: årets udgifter og indtægter, lavede retter, rejser med fotos fra opslagstavlen, aftaler, opgaver og fødselsdage.
+
+<a href=".github/assets/addons/da/review.webp"><img src=".github/assets/addons/da/review.webp" alt="pinn. – Året der gik" width="880"></a>
+
+</details>
+
+<details>
+<summary>🎒 <b>Skole og dagpleje</b></summary>
+<br>
+
+Skema, pasnings- og afleveringstider, lektier, forældrebreve med opgave og lukkedage for hvert barn – med kalender, børneside og AI-foto.
+
+<a href=".github/assets/addons/da/school.webp"><img src=".github/assets/addons/da/school.webp" alt="pinn. – Skole og dagpleje" width="880"></a>
+
+</details>
+
+<details>
+<summary>🛡️ <b>Sikkerhed</b></summary>
+<br>
+
+Vinduer, døre, låse, kameraer, detektorer og alarm fra Home Assistant på ét blik: felt i oversigten, bjælke på familiens dashboard, aftentjek via push. Kræver smart home-forbindelsen til Home Assistant.
+
+<a href=".github/assets/addons/da/security.webp"><img src=".github/assets/addons/da/security.webp" alt="pinn. – Sikkerhed" width="880"></a>
+
+</details>
+
+<details>
+<summary>🕒 <b>Vagtplan</b></summary>
+<br>
+
+Vagtplan for hver profil: vagter med ikon, farve og tider, rotation, timer pr. måned, deling med udvalgte personer – i pinn.-kalenderen og efter ønske i din egen kalender (iCloud, Google, CalDAV).
+
+<a href=".github/assets/addons/da/shifts.webp"><img src=".github/assets/addons/da/shifts.webp" alt="pinn. – Vagtplan" width="880"></a>
+
+</details>
+
+<details>
+<summary>🚗 <b>Køretøjer</b></summary>
+<br>
+
+Biler, motorcykler, autocampere, trailere og cykler: tankning og opladning, værksted, dæk, syn og service, omkostningsbalance, beregnere og automatiske opgaver.
+
+<a href=".github/assets/addons/da/vehicles.webp"><img src=".github/assets/addons/da/vehicles.webp" alt="pinn. – Køretøjer" width="880"></a>
+
+</details>
+
+<details>
+<summary>🎙️ <b>Stemme og widgets</b></summary>
+<br>
+
+Siri- og Android-genveje (”mælk på indkøbslisten”), widgets til iPhone og Android samt Apple Watch – via et personligt link.
+
+<a href=".github/assets/addons/da/voice.webp"><img src=".github/assets/addons/da/voice.webp" alt="pinn. – Stemme og widgets" width="880"></a>
+
+</details>
 
 pinn. taler **🇬🇧 English, 🇩🇪 Deutsch, 🇪🇸 Español, 🇫🇷 Français, 🇮🇹 Italiano, 🇧🇷 Português, 🇨🇳 中文, 🇯🇵 日本語, 🇰🇷 한국어, 🇷🇺 Русский, 🇳🇱 Nederlands, 🇹🇷 Türkçe, 🇵🇱 Polski, 🇺🇦 Українська, 🇨🇿 Čeština, 🇸🇪 Svenska, 🇩🇰 Dansk, 🇳🇴 Norsk, 🇫🇮 Suomi og 🇭🇺 Magyar**, tilpasser valuta og nødnumre efter din region og skifter mellem ordene **familie** og **husstand**. En server kan rumme flere familier, hver med egne administratorer.
 

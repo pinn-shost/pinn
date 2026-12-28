@@ -3613,7 +3613,7 @@ window.PINN_I18N && window.PINN_I18N.keys("nl", {
   "overview.tile.tasks": "Taken",
   "overview.tile.weather": "Weer",
   "overview.tileHint.birthdays": "Verjaardagen van het gezin – met de add-on ‘Contacten’ ook uit het adresboek",
-  "overview.tileHint.calendar": "Agenda met dag- of weekweergave",
+  "overview.tileHint.calendar": "Agenda per dag, week, maand of jaar",
   "overview.tileHint.contracts": "Aankomende opzegtermijnen en herinneringen – alleen zichtbaar als er iets aan de orde is",
   "overview.tileHint.meals": "Geplande maaltijden",
   "overview.tileHint.members": "Alle gezinsleden met live locatie, verjaardag en weg naar huis – tik op een kind om de kinderpagina te openen, op de anderen voor snelle acties",

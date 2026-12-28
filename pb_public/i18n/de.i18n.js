@@ -3613,7 +3613,7 @@ window.PINN_I18N && window.PINN_I18N.keys("de", {
   "overview.tile.tasks": "Aufgaben",
   "overview.tile.weather": "Wetter",
   "overview.tileHint.birthdays": "Geburtstage der Familie – mit dem Add-on „Kontakte“ auch aus dem Adressbuch",
-  "overview.tileHint.calendar": "Kalender mit Tages- bzw. Wochenansicht",
+  "overview.tileHint.calendar": "Kalender mit Tag, Woche, Monat oder Jahr",
   "overview.tileHint.contracts": "Anstehende Kündigungsfristen und Erinnerungen – nur sichtbar, wenn etwas ansteht",
   "overview.tileHint.meals": "Geplante Mahlzeiten",
   "overview.tileHint.members": "Alle Familienmitglieder mit Live-Standort, Geburtstag und Heimweg – Tipp aufs Kind öffnet die Kinderseite, auf die anderen ihre Schnellaktionen",

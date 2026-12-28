@@ -3631,7 +3631,7 @@ window.PINN_I18N && window.PINN_I18N.keys("fi", {
   "overview.tile.tasks": "Tehtävät",
   "overview.tile.weather": "Sää",
   "overview.tileHint.birthdays": "Perheen syntymäpäivät – lisäosalla ”Yhteystiedot” myös osoitekirjasta",
-  "overview.tileHint.calendar": "Kalenteri päivä- tai viikkonäkymällä",
+  "overview.tileHint.calendar": "Kalenteri: päivä, viikko, kuukausi tai vuosi",
   "overview.tileHint.contracts": "Tulevat irtisanomisen määräajat ja muistutukset – näkyy vain, kun jotain erääntyy",
   "overview.tileHint.meals": "Suunnitellut ateriat",
   "overview.tileHint.members": "Kaikki perheenjäsenet reaaliaikaisine sijainteineen, syntymäpäivineen ja kotimatkoineen – napauta lasta avataksesi lastensivun, muita pikatoimintoja varten",

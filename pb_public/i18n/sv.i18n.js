@@ -3612,7 +3612,7 @@ window.PINN_I18N && window.PINN_I18N.keys("sv", {
   "overview.tile.tasks": "Uppgifter",
   "overview.tile.weather": "Väder",
   "overview.tileHint.birthdays": "Familjens födelsedagar – med tillägget ”Kontakter” även från adressboken",
-  "overview.tileHint.calendar": "Kalender med dags- eller veckovy",
+  "overview.tileHint.calendar": "Kalender med dag, vecka, månad eller år",
   "overview.tileHint.contracts": "Kommande uppsägningsfrister och påminnelser – syns bara när något förfaller",
   "overview.tileHint.meals": "Planerade måltider",
   "overview.tileHint.members": "Alla familjemedlemmar med live-position, födelsedag och väg hem – tryck på ett barn för att öppna barnsidan, på de andra för snabbval",

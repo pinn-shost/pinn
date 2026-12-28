@@ -1,5 +1,14 @@
 <p align="center">
-  <img src=".github/assets/banner.png" alt="pinn. – rodinný organizér, který žije na tvém vlastním NAS" width="880">
+  <a href="https://pinn-app.com/cs/demo/"><img src=".github/assets/banners/cs.webp" alt="pinn. – rodinný organizér, který žije na tvém vlastním NAS" width="880"></a>
+</p>
+
+<p align="center">
+  <a href="https://pinn-app.com/cs/demo/"><img src="https://img.shields.io/badge/%E2%96%B6%20Vyzkou%C5%A1et%20%C5%BEiv%C3%A9%20demo-00374A?style=for-the-badge" alt="▶ Vyzkoušet živé demo" height="42"></a>
+</p>
+
+<p align="center">
+  Rozhlédni se u smyšlené rodiny Müllerových: skutečná aplikace přímo v prohlížeči, bez instalace. Co změníš, zůstane ve tvé kartě.<br>
+  <a href="https://pinn-app.com/cs/demo/?als=thomas">Thomas</a> · <a href="https://pinn-app.com/cs/demo/?als=lisa">Lisa</a> · <a href="https://pinn-app.com/cs/demo/?als=maria">Maria</a> · <a href="https://pinn-app.com/cs/demo/?als=max">Max</a> · <a href="https://pinn-app.com/cs/demo/?als=pad">iPad v kuchyni</a>
 </p>
 
 <p align="center">
@@ -53,8 +62,8 @@ Sdílený iPad na zdi nebo na kuchyňském stole ukazuje celou rodinu na první 
 
 <table>
   <tr>
-    <td align="center" width="50%"><a href=".github/assets/screenshots/dashboard.png"><img src=".github/assets/screenshots/dashboard.png" alt="Dashboard pinn.: výběr profilů rodiny" width="400"></a><br><sub><b>Dashboard</b> – vyber se jedním klepnutím</sub></td>
-    <td align="center" width="50%"><a href=".github/assets/screenshots/ipad-overview.png"><img src=".github/assets/screenshots/ipad-overview.png" alt="Přehled pinn. na iPadu s počasím, kalendářem, úkoly a dlaždicemi" width="400"></a><br><sub><b>Přehled</b> – počasí, kalendář a úkoly na jedné obrazovce</sub></td>
+    <td align="center" width="50%"><a href=".github/assets/screenshots/cs/dashboard.webp"><img src=".github/assets/screenshots/cs/dashboard.webp" alt="pinn. – Dashboard – vyber se jedním klepnutím" width="400"></a><br><sub><b>Dashboard</b> – vyber se jedním klepnutím</sub></td>
+    <td align="center" width="50%"><a href=".github/assets/screenshots/cs/ipad-overview.webp"><img src=".github/assets/screenshots/cs/ipad-overview.webp" alt="pinn. – Přehled – počasí, kalendář a úkoly na jedné obrazovce" width="400"></a><br><sub><b>Přehled</b> – počasí, kalendář a úkoly na jedné obrazovce</sub></td>
   </tr>
 </table>
 
@@ -64,14 +73,14 @@ Vždy u tebe: pinn. se instaluje na každý iPhone a telefon s Androidem jako sk
 
 <table>
   <tr>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/home.png"><img src=".github/assets/screenshots/home.png" alt="Úvodní stránka se zkratkami, členy rodiny, nástěnkou a plánem týdne" width="240"></a><br><sub><b>Úvod</b> – dnešek na první pohled</sub></td>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/calendar.png"><img src=".github/assets/screenshots/calendar.png" alt="Rodinný kalendář v denním zobrazení se schůzkami a jídly" width="240"></a><br><sub><b>Kalendář</b> – iCloud, Google a CalDAV v jednom zobrazení</sub></td>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/chat.png"><img src=".github/assets/screenshots/chat.png" alt="Rodinný chat se zprávou, odeslanou polohou a hlasovou zprávou" width="240"></a><br><sub><b>Chat</b> – koncové šifrování, s hlasovými zprávami a polohou</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/cs/home.webp"><img src=".github/assets/screenshots/cs/home.webp" alt="pinn. – Úvod – dnešek na první pohled" width="240"></a><br><sub><b>Úvod</b> – dnešek na první pohled</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/cs/calendar.webp"><img src=".github/assets/screenshots/cs/calendar.webp" alt="pinn. – Kalendář – iCloud, Google a CalDAV v jednom zobrazení" width="240"></a><br><sub><b>Kalendář</b> – iCloud, Google a CalDAV v jednom zobrazení</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/cs/chat.webp"><img src=".github/assets/screenshots/cs/chat.webp" alt="pinn. – Chat – koncové šifrování, s hlasovými zprávami a polohou" width="240"></a><br><sub><b>Chat</b> – koncové šifrování, s hlasovými zprávami a polohou</sub></td>
   </tr>
   <tr>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/meals.png"><img src=".github/assets/screenshots/meals.png" alt="Sbírka vlastních i veřejných receptů" width="240"></a><br><sub><b>Jídla</b> – naplánuj týden, nákup jedním klepnutím</sub></td>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/lists.png"><img src=".github/assets/screenshots/lists.png" alt="Nákupní seznam podle obchodů" width="240"></a><br><sub><b>Seznamy</b> – nákupy, zásoby, balicí seznamy</sub></td>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/finance.png"><img src=".github/assets/screenshots/finance.png" alt="Přehled rozpočtu s grafem po měsících" width="240"></a><br><sub><b>Finance</b> – rozpočet, spoření, kapesné</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/cs/meals.webp"><img src=".github/assets/screenshots/cs/meals.webp" alt="pinn. – Jídla – naplánuj týden, nákup jedním klepnutím" width="240"></a><br><sub><b>Jídla</b> – naplánuj týden, nákup jedním klepnutím</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/cs/lists.webp"><img src=".github/assets/screenshots/cs/lists.webp" alt="pinn. – Seznamy – nákupy, zásoby, balicí seznamy" width="240"></a><br><sub><b>Seznamy</b> – nákupy, zásoby, balicí seznamy</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/cs/finance.webp"><img src=".github/assets/screenshots/cs/finance.webp" alt="pinn. – Finance – rozpočet, spoření, kapesné" width="240"></a><br><sub><b>Finance</b> – rozpočet, spoření, kapesné</sub></td>
   </tr>
 </table>
 
@@ -86,24 +95,24 @@ Klepnutím na obrázek ho otevřeš v plné velikosti.
 
 <table>
   <tr>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/tasks.png"><img src=".github/assets/screenshots/tasks.png" alt="Seznam úkolů s automatickými připomenutími k vozidlům" width="160"></a><br><sub><b>Úkoly</b> – automatická připomenutí, např. STK a výměna pneumatik, s rychlým přechodem</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/board.png"><img src=".github/assets/screenshots/board.png" alt="Nástěnka s odpočtem, poděkováním a anketou" width="160"></a><br><sub><b>Nástěnka</b> – vzkazy, odpočty, poděkování a ankety</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/family.png"><img src=".github/assets/screenshots/family.png" alt="Stránka rodiny s profily a dlaždicemi zdraví, polohy, školy a mazlíčků" width="160"></a><br><sub><b>Rodina</b> – profily, zdraví, škola, mazlíčci a poloha</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/kids.png"><img src=".github/assets/screenshots/kids.png" alt="Dětská stránka s denní rutinou" width="160"></a><br><sub><b>Děti</b> – denní rutina hravě</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/home_darkmode.png"><img src=".github/assets/screenshots/home_darkmode.png" alt="Úvodní stránka v tmavém režimu" width="160"></a><br><sub><b>Tmavý režim</b> – automaticky nebo kdy chceš</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/cs/tasks.webp"><img src=".github/assets/screenshots/cs/tasks.webp" alt="pinn. – Úkoly – automatická připomenutí, např. STK a výměna pneumatik, s rychlým přechodem" width="160"></a><br><sub><b>Úkoly</b> – automatická připomenutí, např. STK a výměna pneumatik, s rychlým přechodem</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/cs/board.webp"><img src=".github/assets/screenshots/cs/board.webp" alt="pinn. – Nástěnka – vzkazy, odpočty, poděkování a ankety" width="160"></a><br><sub><b>Nástěnka</b> – vzkazy, odpočty, poděkování a ankety</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/cs/family.webp"><img src=".github/assets/screenshots/cs/family.webp" alt="pinn. – Rodina – profily, zdraví, škola, mazlíčci a poloha" width="160"></a><br><sub><b>Rodina</b> – profily, zdraví, škola, mazlíčci a poloha</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/cs/kids.webp"><img src=".github/assets/screenshots/cs/kids.webp" alt="pinn. – Děti – denní rutina hravě" width="160"></a><br><sub><b>Děti</b> – denní rutina hravě</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/cs/home_darkmode.webp"><img src=".github/assets/screenshots/cs/home_darkmode.webp" alt="pinn. – Tmavý režim – automaticky nebo kdy chceš" width="160"></a><br><sub><b>Tmavý režim</b> – automaticky nebo kdy chceš</sub></td>
   </tr>
   <tr>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/pantry.png"><img src=".github/assets/screenshots/pantry.png" alt="Zásoby podle kategorií s upozorněním na trvanlivost a minimální zásobou" width="160"></a><br><sub><b>Zásoby</b> – stav, minimální množství a trvanlivost</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/pantry_scan.png"><img src=".github/assets/screenshots/pantry_scan.png" alt="Skener čárových kódů pro spíž s názvem, kategorií, místem uložení a minimální trvanlivostí" width="160"></a><br><sub><b>Skenování spíže</b> – naskenuj kód, ulož do spíže nebo spotřebuj</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/house.png"><img src=".github/assets/screenshots/house.png" alt="Stránka Domov s bytem, měsíčními náklady, úvěrem a údaji o koupi" width="160"></a><br><sub><b>Domov</b> – byt, náklady, úvěr, vady a odečty měřičů na jednom místě</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/vehicles.png"><img src=".github/assets/screenshots/vehicles.png" alt="Stránka vozidel s SPZ, připomenutími a událostmi" width="160"></a><br><sub><b>Vozidla</b> – STK, pneumatiky, palivo a nabíjení</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/documents.png"><img src=".github/assets/screenshots/documents.png" alt="Dokumenty podle kategorií s datem záruky a platnosti" width="160"></a><br><sub><b>Dokumenty</b> – účtenky, záruky a smlouvy s termíny</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/cs/pantry.webp"><img src=".github/assets/screenshots/cs/pantry.webp" alt="pinn. – Zásoby – stav, minimální množství a trvanlivost" width="160"></a><br><sub><b>Zásoby</b> – stav, minimální množství a trvanlivost</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/cs/contacts.webp"><img src=".github/assets/screenshots/cs/contacts.webp" alt="pinn. – Kontakty – jeden adresář pro celou rodinu" width="160"></a><br><sub><b>Kontakty</b> – jeden adresář pro celou rodinu</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/cs/house.webp"><img src=".github/assets/screenshots/cs/house.webp" alt="pinn. – Domov – byt, náklady, úvěr, vady a odečty měřičů na jednom místě" width="160"></a><br><sub><b>Domov</b> – byt, náklady, úvěr, vady a odečty měřičů na jednom místě</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/cs/vehicles.webp"><img src=".github/assets/screenshots/cs/vehicles.webp" alt="pinn. – Vozidla – STK, pneumatiky, palivo a nabíjení" width="160"></a><br><sub><b>Vozidla</b> – STK, pneumatiky, palivo a nabíjení</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/cs/documents.webp"><img src=".github/assets/screenshots/cs/documents.webp" alt="pinn. – Dokumenty – účtenky, záruky a smlouvy s termíny" width="160"></a><br><sub><b>Dokumenty</b> – účtenky, záruky a smlouvy s termíny</sub></td>
   </tr>
 </table>
 
 </details>
 
-<sub>📁 <a href=".github/assets/screenshots">Všechny obrázky v jedné složce</a></sub>
+<sub>📁 <a href=".github/assets/screenshots/cs">Všechny obrázky v jedné složce</a></sub>
 
 ## Co pinn. umí
 
@@ -117,8 +126,193 @@ Klepnutím na obrázek ho otevřeš v plné velikosti.
 - 🎙️ **Hlasové ovládání** 🔌 – „Hey Siri, pinn“: přidat na nákupní seznam, přečíst ho, vytvořit úkoly, vyslechnout si dnešek (zatím Siri odpovídá anglicky)
 - 💬 **Chat** 🔌 – rodinný a soukromý chat s koncovým šifrováním, push oznámeními a potvrzením o přečtení
 - 🔔 **Oznámení** – osobní push zprávy na iPhonu, iPadu a Androidu a zvonek, který sbírá všechny změny v rodině
-- 🔌 **Doplňky** – další funkce, které zapneš v Nastavení → Doplňky. Správci je volí pro celou instalaci, stahují se ověřené z GitHubu, mohou se samy aktualizovat a při vypnutí se pinn. zeptá, zda data zůstanou, nebo se smažou (předtím se zálohují). Také nástěnka, chat, ohlédnutí za rokem, hlasové ovládání s widgety, škola a školka, mazlíčci, vozidla, poloha, půjčky, hlasování o termínu, dětská stránka s hvězdičkami, zdraví, domov, zabezpečení, rozpis služeb, miminko a Home Assistant jsou doplňky – co nepotřebuješ, vypneš. Doplňky od komunity najdeš v [diskusích](https://github.com/pinn-shost/pinn/discussions/categories/add-ons) a instalují se jako ZIP. Chceš si doplněk napsat sám? → [návod pro doplňky](addons/README.md) (anglicky)
+- 🔌 **Doplňky** – další funkce, které zapneš v Nastavení → Doplňky. Správci je volí pro celou instalaci, stahují se ověřené z GitHubu, mohou se samy aktualizovat a při vypnutí se pinn. zeptá, zda data zůstanou, nebo se smažou (předtím se zálohují). Také nástěnka, chat, ohlédnutí za rokem, hlasové ovládání s widgety, škola a školka, mazlíčci, vozidla, poloha, půjčky, hlasování o termínu, dětská stránka s hvězdičkami, zdraví, domov, zabezpečení, rozpis služeb, miminko a Home Assistant jsou doplňky – co nepotřebuješ, vypneš.
 - 🔒 Jednotlivá menu lze zamknout přes Face ID, otisk prstu nebo PIN.
+
+### 🔌 Doplňky
+
+- **Oficiální doplňky a doplňky komunity:** [pinn-app.com](https://pinn-app.com/cs/addons)
+- **Vytvoř si vlastní:** [jak na to, krok za krokem](https://pinn-app.com/cs/entwickler) · [stavebnice v prohlížeči](https://pinn-app.com/cs/bauen) · [addons/README.md](addons/README.md)
+
+<details>
+<summary>👶 <b>Miminko</b></summary>
+<br>
+
+Spánek s předpovědí oken pro zdřímnutí, kojení a lahve, pleny, růst (WHO) – pro miminka a batolata.
+
+<a href=".github/assets/addons/cs/baby.webp"><img src=".github/assets/addons/cs/baby.webp" alt="pinn. – Miminko" width="880"></a>
+
+</details>
+
+<details>
+<summary>📌 <b>Nástěnka</b></summary>
+<br>
+
+Lístečky, seznamy, fotky, ankety, poděkování a odpočty pro celou rodinu – s připomínkami, archivem a dlaždicí v přehledu.
+
+<a href=".github/assets/addons/cs/board.webp"><img src=".github/assets/addons/cs/board.webp" alt="pinn. – Nástěnka" width="880"></a>
+
+</details>
+
+<details>
+<summary>💬 <b>Chat</b></summary>
+<br>
+
+Rodinný chat s koncovým šifrováním: skupiny, fotky a videa, hlasové zprávy, polohy, ankety a „probrat v chatu“.
+
+<a href=".github/assets/addons/cs/chat.webp"><img src=".github/assets/addons/cs/chat.webp" alt="pinn. – Chat" width="880"></a>
+
+</details>
+
+<details>
+<summary>📇 <b>Kontakty</b></summary>
+<br>
+
+Rodinný adresář: každý si sám vybere, které kontakty z iCloudu, Googlu, CardDAV nebo ze souboru přidá. S narozeninami, alergiemi a nápady na dárky.
+
+<a href=".github/assets/addons/cs/contacts.webp"><img src=".github/assets/addons/cs/contacts.webp" alt="pinn. – Kontakty" width="880"></a>
+
+</details>
+
+<details>
+<summary>❤️ <b>Zdraví</b></summary>
+<br>
+
+Stránka zdraví pro každého: pití, léky se zásobou, očkování, návštěvy lékaře, prohlídky a další – se zkratkami a push připomenutími. Nouzová karta zůstává vždy.
+
+<a href=".github/assets/addons/cs/health.webp"><img src=".github/assets/addons/cs/health.webp" alt="pinn. – Zdraví" width="880"></a>
+
+</details>
+
+<details>
+<summary>🏡 <b>Domov</b></summary>
+<br>
+
+Byt nebo dům – v nájmu, ve vlastnictví nebo pronajatý: závady, náklady a rekonstrukce, stavy měřidel s prognózou, plán údržby, zahrada a rostliny, klíče a dokumenty.
+
+<a href=".github/assets/addons/cs/home.webp"><img src=".github/assets/addons/cs/home.webp" alt="pinn. – Domov" width="880"></a>
+
+</details>
+
+<details>
+<summary>💡 <b>Home Assistant</b></summary>
+<br>
+
+Váš domov z Home Assistant ve stylu pinn.: místnosti se 3 oblíbenými, skupiny s vypínačem skupiny (např. všechny lampy v obýváku), filtr podle druhu zařízení, scény jako velká tlačítka, kamery, rolety, zámky a čidla. Dlouhé podržení přesouvá místnosti a skupiny; děti a hosté vidí jen zpřístupněné místnosti. Vyžaduje připojení chytré domácnosti k Home Assistant.
+
+<a href=".github/assets/addons/cs/homeassistant.webp"><img src=".github/assets/addons/cs/homeassistant.webp" alt="pinn. – Home Assistant" width="880"></a>
+
+</details>
+
+<details>
+<summary>⭐ <b>Dětská stránka a hvězdičky</b></summary>
+<br>
+
+Barevná stránka úkolů pro děti – podle denní doby, se zvukem a konfetami. K tomu hvězdičky ke sbírání a výměně za odměny. Kapesné zůstává ve Financích.
+
+<a href=".github/assets/addons/cs/kids.webp"><img src=".github/assets/addons/cs/kids.webp" alt="pinn. – Dětská stránka a hvězdičky" width="880"></a>
+
+</details>
+
+<details>
+<summary>🤝 <b>Půjčky</b></summary>
+<br>
+
+Kdo má co od koho? Vlastní karta v Seznamech – s datem vrácení, soukromými záznamy a push připomenutími.
+
+<a href=".github/assets/addons/cs/lending.webp"><img src=".github/assets/addons/cs/lending.webp" alt="pinn. – Půjčky" width="880"></a>
+
+</details>
+
+<details>
+<summary>📍 <b>Poloha</b></summary>
+<br>
+
+Rodinná mapa s polohou v reálném čase, místa s push oznámením při příchodu a odchodu, „Jsem na cestě domů“, „Kde jsi?“, obchody s adresou a GPS lokátory – SOS zůstává v pinn.
+
+<a href=".github/assets/addons/cs/location.webp"><img src=".github/assets/addons/cs/location.webp" alt="pinn. – Poloha" width="880"></a>
+
+</details>
+
+<details>
+<summary>🐾 <b>Mazlíčci</b></summary>
+<br>
+
+Profily zvířat s krmením, venčením, očkováním a péčí, deníkem, rozpisem, váhou, krmítkem, lístkem pro hlídání a plakátem o ztrátě – s push připomínkami.
+
+<a href=".github/assets/addons/cs/pets.webp"><img src=".github/assets/addons/cs/pets.webp" alt="pinn. – Mazlíčci" width="880"></a>
+
+</details>
+
+<details>
+<summary>📊 <b>Hlasování o termínu</b></summary>
+<br>
+
+Navrhněte termíny, každý profil odpoví Ano, Ne nebo Možná – nejlepší termín jedním klepnutím do kalendáře. V okně „+ Událost“ přepínačem „Hlasování o termínu“, push při novém hlasování.
+
+<a href=".github/assets/addons/cs/polls.webp"><img src=".github/assets/addons/cs/polls.webp" alt="pinn. – Hlasování o termínu" width="880"></a>
+
+</details>
+
+<details>
+<summary>🎁 <b>Ohlédnutí za rokem</b></summary>
+<br>
+
+Od 28. prosince: výdaje a příjmy, uvařená jídla, výlety s fotkami z nástěnky, termíny, úkoly a narozeniny za celý rok.
+
+<a href=".github/assets/addons/cs/review.webp"><img src=".github/assets/addons/cs/review.webp" alt="pinn. – Ohlédnutí za rokem" width="880"></a>
+
+</details>
+
+<details>
+<summary>🎒 <b>Škola a školka</b></summary>
+<br>
+
+Rozvrh, časy péče a předávání, úkoly, dopisy rodičům s úkolem a zavírací dny pro každé dítě – s kalendářem, dětskou stránkou a fotkou s AI.
+
+<a href=".github/assets/addons/cs/school.webp"><img src=".github/assets/addons/cs/school.webp" alt="pinn. – Škola a školka" width="880"></a>
+
+</details>
+
+<details>
+<summary>🛡️ <b>Zabezpečení</b></summary>
+<br>
+
+Okna, dveře, zámky, kamery, čidla a alarm z Home Assistantu na první pohled: dlaždice v přehledu, lišta na rodinném panelu, večerní kontrola přes push. Vyžaduje propojení chytré domácnosti s Home Assistantem.
+
+<a href=".github/assets/addons/cs/security.webp"><img src=".github/assets/addons/cs/security.webp" alt="pinn. – Zabezpečení" width="880"></a>
+
+</details>
+
+<details>
+<summary>🕒 <b>Rozpis služeb</b></summary>
+<br>
+
+Rozpis služeb pro každý profil: služby s ikonou, barvou a časy, rotace, hodiny v měsíci, sdílení s vybranými – v kalendáři pinn. a volitelně ve vašem kalendáři (iCloud, Google, CalDAV).
+
+<a href=".github/assets/addons/cs/shifts.webp"><img src=".github/assets/addons/cs/shifts.webp" alt="pinn. – Rozpis služeb" width="880"></a>
+
+</details>
+
+<details>
+<summary>🚗 <b>Vozidla</b></summary>
+<br>
+
+Auta, motorky, obytné vozy, přívěsy a kola: tankování a nabíjení, servis, pneumatiky, STK a prohlídky, bilance nákladů, kalkulačky a automatické úkoly.
+
+<a href=".github/assets/addons/cs/vehicles.webp"><img src=".github/assets/addons/cs/vehicles.webp" alt="pinn. – Vozidla" width="880"></a>
+
+</details>
+
+<details>
+<summary>🎙️ <b>Hlas a widgety</b></summary>
+<br>
+
+Zkratky Siri a Android („mléko na nákupní seznam“), widgety pro iPhone a Android a Apple Watch – přes osobní odkaz.
+
+<a href=".github/assets/addons/cs/voice.webp"><img src=".github/assets/addons/cs/voice.webp" alt="pinn. – Hlas a widgety" width="880"></a>
+
+</details>
 
 pinn. mluví jazyky: **🇬🇧 English, 🇩🇪 Deutsch, 🇪🇸 Español, 🇫🇷 Français, 🇮🇹 Italiano, 🇧🇷 Português, 🇨🇳 中文, 🇯🇵 日本語, 🇰🇷 한국어, 🇷🇺 Русский, 🇳🇱 Nederlands, 🇹🇷 Türkçe, 🇵🇱 Polski, 🇺🇦 Українська, 🇨🇿 Čeština, 🇸🇪 Svenska, 🇩🇰 Dansk, 🇳🇴 Norsk, 🇫🇮 Suomi a 🇭🇺 Magyar**; přizpůsobí měnu a tísňová čísla tvému regionu a přepíná mezi pojmy **rodina** a **společná domácnost**. Jeden server může hostit více rodin, každou s vlastními správci.
 

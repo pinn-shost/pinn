@@ -1,5 +1,14 @@
 <p align="center">
-  <img src=".github/assets/banner.png" alt="pinn. – családtervező, amely a saját NAS-odon él" width="880">
+  <a href="https://pinn-app.com/hu/demo/"><img src=".github/assets/banners/hu.webp" alt="pinn. – családtervező, amely a saját NAS-odon él" width="880"></a>
+</p>
+
+<p align="center">
+  <a href="https://pinn-app.com/hu/demo/"><img src="https://img.shields.io/badge/%E2%96%B6%20%C3%89l%C5%91%20dem%C3%B3%20kipr%C3%B3b%C3%A1l%C3%A1sa-00374A?style=for-the-badge" alt="▶ Élő demó kipróbálása" height="42"></a>
+</p>
+
+<p align="center">
+  Nézz körül a kitalált Müller családnál: az igazi alkalmazás, közvetlenül a böngészőben, telepítés nélkül. Amit módosítasz, a saját lapodon marad.<br>
+  <a href="https://pinn-app.com/hu/demo/?als=thomas">Thomas</a> · <a href="https://pinn-app.com/hu/demo/?als=lisa">Lisa</a> · <a href="https://pinn-app.com/hu/demo/?als=maria">Maria</a> · <a href="https://pinn-app.com/hu/demo/?als=max">Max</a> · <a href="https://pinn-app.com/hu/demo/?als=pad">Konyhai iPad</a>
 </p>
 
 <p align="center">
@@ -53,8 +62,8 @@ Egy közös iPad a falon vagy a konyhaasztalon az egész családot egy pillantá
 
 <table>
   <tr>
-    <td align="center" width="50%"><a href=".github/assets/screenshots/dashboard.png"><img src=".github/assets/screenshots/dashboard.png" alt="pinn.-műszerfal: a család profiljainak kiválasztása" width="400"></a><br><sub><b>Műszerfal</b> – egy koppintással válaszd ki magad</sub></td>
-    <td align="center" width="50%"><a href=".github/assets/screenshots/ipad-overview.png"><img src=".github/assets/screenshots/ipad-overview.png" alt="pinn.-áttekintés iPaden az időjárással, naptárakkal, feladatokkal és csempékkel" width="400"></a><br><sub><b>Áttekintés</b> – időjárás, naptár és feladatok egyetlen képernyőn</sub></td>
+    <td align="center" width="50%"><a href=".github/assets/screenshots/hu/dashboard.webp"><img src=".github/assets/screenshots/hu/dashboard.webp" alt="pinn. – Műszerfal – egy koppintással válaszd ki magad" width="400"></a><br><sub><b>Műszerfal</b> – egy koppintással válaszd ki magad</sub></td>
+    <td align="center" width="50%"><a href=".github/assets/screenshots/hu/ipad-overview.webp"><img src=".github/assets/screenshots/hu/ipad-overview.webp" alt="pinn. – Áttekintés – időjárás, naptár és feladatok egyetlen képernyőn" width="400"></a><br><sub><b>Áttekintés</b> – időjárás, naptár és feladatok egyetlen képernyőn</sub></td>
   </tr>
 </table>
 
@@ -64,14 +73,14 @@ Mindig nálad van: a pinn. valódi alkalmazásként települ minden iPhone-ra é
 
 <table>
   <tr>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/home.png"><img src=".github/assets/screenshots/home.png" alt="Kezdőlap parancsikonokkal, családtagokkal, faliújsággal és a heti tervvel" width="240"></a><br><sub><b>Otthon</b> – a nap egy pillantásra</sub></td>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/calendar.png"><img src=".github/assets/screenshots/calendar.png" alt="Családi naptár napi nézetben időpontokkal és étkezésekkel" width="240"></a><br><sub><b>Naptár</b> – iCloud, Google és CalDAV egy nézetben</sub></td>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/chat.png"><img src=".github/assets/screenshots/chat.png" alt="Családi csevegés üzenettel, megosztott helyzettel és hangüzenettel" width="240"></a><br><sub><b>Csevegés</b> – végpontok közötti titkosítással, hangüzenetekkel és helyzetmegosztással</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/hu/home.webp"><img src=".github/assets/screenshots/hu/home.webp" alt="pinn. – Otthon – a nap egy pillantásra" width="240"></a><br><sub><b>Otthon</b> – a nap egy pillantásra</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/hu/calendar.webp"><img src=".github/assets/screenshots/hu/calendar.webp" alt="pinn. – Naptár – iCloud, Google és CalDAV egy nézetben" width="240"></a><br><sub><b>Naptár</b> – iCloud, Google és CalDAV egy nézetben</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/hu/chat.webp"><img src=".github/assets/screenshots/hu/chat.webp" alt="pinn. – Csevegés – végpontok közötti titkosítással, hangüzenetekkel és helyzetmegosztással" width="240"></a><br><sub><b>Csevegés</b> – végpontok közötti titkosítással, hangüzenetekkel és helyzetmegosztással</sub></td>
   </tr>
   <tr>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/meals.png"><img src=".github/assets/screenshots/meals.png" alt="Saját és nyilvános receptek gyűjteménye" width="240"></a><br><sub><b>Étkezések</b> – tervezd meg a hetet, vásárolj egy koppintással</sub></td>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/lists.png"><img src=".github/assets/screenshots/lists.png" alt="Üzletek szerint rendezett bevásárlólista" width="240"></a><br><sub><b>Listák</b> – bevásárlás, kamra, csomaglisták</sub></td>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/finance.png"><img src=".github/assets/screenshots/finance.png" alt="Költségvetés-áttekintés a hónapok alakulásával" width="240"></a><br><sub><b>Pénzügyek</b> – költségvetés, megtakarítás, zsebpénz</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/hu/meals.webp"><img src=".github/assets/screenshots/hu/meals.webp" alt="pinn. – Étkezések – tervezd meg a hetet, vásárolj egy koppintással" width="240"></a><br><sub><b>Étkezések</b> – tervezd meg a hetet, vásárolj egy koppintással</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/hu/lists.webp"><img src=".github/assets/screenshots/hu/lists.webp" alt="pinn. – Listák – bevásárlás, kamra, csomaglisták" width="240"></a><br><sub><b>Listák</b> – bevásárlás, kamra, csomaglisták</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/hu/finance.webp"><img src=".github/assets/screenshots/hu/finance.webp" alt="pinn. – Pénzügyek – költségvetés, megtakarítás, zsebpénz" width="240"></a><br><sub><b>Pénzügyek</b> – költségvetés, megtakarítás, zsebpénz</sub></td>
   </tr>
 </table>
 
@@ -86,24 +95,24 @@ Koppints a képre a teljes méretű megnyitáshoz.
 
 <table>
   <tr>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/tasks.png"><img src=".github/assets/screenshots/tasks.png" alt="Feladatlista a járművek automatikus emlékeztetőivel" width="160"></a><br><sub><b>Feladatok</b> – automatikus emlékeztetők, pl. műszaki vizsgához és gumicseréhez, gyorsválasztással</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/board.png"><img src=".github/assets/screenshots/board.png" alt="Faliújság visszaszámlálással, köszönőcetlivel és szavazással" width="160"></a><br><sub><b>Faliújság</b> – cetlik, visszaszámlálások, köszönetek és szavazások</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/family.png"><img src=".github/assets/screenshots/family.png" alt="Család oldal profilokkal és csempékkel az egészséghez, helyzethez, iskolához és háziállatokhoz" width="160"></a><br><sub><b>Család</b> – profilok, egészség, iskola, háziállatok és helyzet</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/kids.png"><img src=".github/assets/screenshots/kids.png" alt="Gyerekoldal napi rutinokkal" width="160"></a><br><sub><b>Gyerekek</b> – napi rutinok játékosan</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/home_darkmode.png"><img src=".github/assets/screenshots/home_darkmode.png" alt="Kezdőlap sötét módban" width="160"></a><br><sub><b>Sötét mód</b> – automatikusan vagy amikor csak szeretnéd</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/hu/tasks.webp"><img src=".github/assets/screenshots/hu/tasks.webp" alt="pinn. – Feladatok – automatikus emlékeztetők, pl. műszaki vizsgához és gumicseréhez, gyorsválasztással" width="160"></a><br><sub><b>Feladatok</b> – automatikus emlékeztetők, pl. műszaki vizsgához és gumicseréhez, gyorsválasztással</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/hu/board.webp"><img src=".github/assets/screenshots/hu/board.webp" alt="pinn. – Faliújság – cetlik, visszaszámlálások, köszönetek és szavazások" width="160"></a><br><sub><b>Faliújság</b> – cetlik, visszaszámlálások, köszönetek és szavazások</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/hu/family.webp"><img src=".github/assets/screenshots/hu/family.webp" alt="pinn. – Család – profilok, egészség, iskola, háziállatok és helyzet" width="160"></a><br><sub><b>Család</b> – profilok, egészség, iskola, háziállatok és helyzet</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/hu/kids.webp"><img src=".github/assets/screenshots/hu/kids.webp" alt="pinn. – Gyerekek – napi rutinok játékosan" width="160"></a><br><sub><b>Gyerekek</b> – napi rutinok játékosan</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/hu/home_darkmode.webp"><img src=".github/assets/screenshots/hu/home_darkmode.webp" alt="pinn. – Sötét mód – automatikusan vagy amikor csak szeretnéd" width="160"></a><br><sub><b>Sötét mód</b> – automatikusan vagy amikor csak szeretnéd</sub></td>
   </tr>
   <tr>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/pantry.png"><img src=".github/assets/screenshots/pantry.png" alt="Kamra kategóriánként lejárati figyelmeztetésekkel és minimális készlettel" width="160"></a><br><sub><b>Kamra</b> – készlet, minimális mennyiségek és lejárat</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/pantry_scan.png"><img src=".github/assets/screenshots/pantry_scan.png" alt="Kamra vonalkódolvasója névvel, kategóriával, tárolási hellyel és minőségmegőrzési dátummal" width="160"></a><br><sub><b>Kamra beolvasása</b> – olvasd be a kódot, add a kamrához, vagy használd fel</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/house.png"><img src=".github/assets/screenshots/house.png" alt="Otthon oldal a lakással, havi költségekkel, hitelekkel és vételi adatokkal" width="160"></a><br><sub><b>Otthon</b> – lakás, költségek, hitelek, hibák és mérőóra-állások egy helyen</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/vehicles.png"><img src=".github/assets/screenshots/vehicles.png" alt="Jármű oldal rendszámmal, emlékeztetőkkel és szerződésekkel" width="160"></a><br><sub><b>Járművek</b> – műszaki vizsga, gumik, üzemanyag és töltés</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/documents.png"><img src=".github/assets/screenshots/documents.png" alt="Dokumentumok kategóriánként garancia- és érvényességi dátummal" width="160"></a><br><sub><b>Dokumentumok</b> – blokkok, garanciák és szerződések határidőkkel</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/hu/pantry.webp"><img src=".github/assets/screenshots/hu/pantry.webp" alt="pinn. – Kamra – készlet, minimális mennyiségek és lejárat" width="160"></a><br><sub><b>Kamra</b> – készlet, minimális mennyiségek és lejárat</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/hu/contacts.webp"><img src=".github/assets/screenshots/hu/contacts.webp" alt="pinn. – Névjegyek – egy címjegyzék az egész családnak" width="160"></a><br><sub><b>Névjegyek</b> – egy címjegyzék az egész családnak</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/hu/house.webp"><img src=".github/assets/screenshots/hu/house.webp" alt="pinn. – Otthon – lakás, költségek, hitelek, hibák és mérőóra-állások egy helyen" width="160"></a><br><sub><b>Otthon</b> – lakás, költségek, hitelek, hibák és mérőóra-állások egy helyen</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/hu/vehicles.webp"><img src=".github/assets/screenshots/hu/vehicles.webp" alt="pinn. – Járművek – műszaki vizsga, gumik, üzemanyag és töltés" width="160"></a><br><sub><b>Járművek</b> – műszaki vizsga, gumik, üzemanyag és töltés</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/hu/documents.webp"><img src=".github/assets/screenshots/hu/documents.webp" alt="pinn. – Dokumentumok – blokkok, garanciák és szerződések határidőkkel" width="160"></a><br><sub><b>Dokumentumok</b> – blokkok, garanciák és szerződések határidőkkel</sub></td>
   </tr>
 </table>
 
 </details>
 
-<sub>📁 <a href=".github/assets/screenshots">Az összes kép egy mappában</a></sub>
+<sub>📁 <a href=".github/assets/screenshots/hu">Az összes kép egy mappában</a></sub>
 
 ## Mit tud a pinn.
 
@@ -117,8 +126,193 @@ Koppints a képre a teljes méretű megnyitáshoz.
 - 🎙️ **Hangvezérlés** 🔌 – „Hey Siri, pinn”: tegyél valamit a bevásárlólistára, olvasd fel a listát, hozz létre feladatokat, hallgasd meg a napi programot (a Siri egyelőre angolul válaszol)
 - 💬 **Csevegés** 🔌 – családi és privát csevegés végpontok közötti titkosítással, push-értesítésekkel és olvasási visszaigazolásokkal
 - 🔔 **Értesítések** – személyes push-értesítések iPhone-on, iPaden és Androidon, valamint egy csengő, amely összegyűjti a család összes változását
-- 🔌 **Bővítmények** – extra funkciók, amelyeket a Beállítások → Bővítmények alatt kapcsolsz be. Az adminok az egész telepítésre választanak; a bővítmények ellenőrzötten érkeznek a GitHubról, maguktól frissülhetnek, kikapcsoláskor pedig a pinn. megkérdezi, maradjanak-e az adatok vagy törlődjenek (előtte biztonsági mentéssel). Az üzenőfal, a csevegés, az évértékelő, a hangvezérlés és a widgetek, az iskola és óvoda, a háziállatok, a járművek, a helymeghatározás, a kölcsönzés, az időpont-szavazás, a gyerekoldal a csillagokkal, az egészség, az otthon, a biztonság, a beosztás, a baba, valamint a Home Assistant is bővítmények – amire nincs szükséged, azt kikapcsolhatod. A közösség bővítményei a [beszélgetések](https://github.com/pinn-shost/pinn/discussions/categories/add-ons) között vannak, és ZIP-ként telepíthetők. Saját bővítményt írnál? → [bővítmény-útmutató](addons/README.md) (angolul)
+- 🔌 **Bővítmények** – extra funkciók, amelyeket a Beállítások → Bővítmények alatt kapcsolsz be. Az adminok az egész telepítésre választanak; a bővítmények ellenőrzötten érkeznek a GitHubról, maguktól frissülhetnek, kikapcsoláskor pedig a pinn. megkérdezi, maradjanak-e az adatok vagy törlődjenek (előtte biztonsági mentéssel). Az üzenőfal, a csevegés, az évértékelő, a hangvezérlés és a widgetek, az iskola és óvoda, a háziállatok, a járművek, a helymeghatározás, a kölcsönzés, az időpont-szavazás, a gyerekoldal a csillagokkal, az egészség, az otthon, a biztonság, a beosztás, a baba, valamint a Home Assistant is bővítmények – amire nincs szükséged, azt kikapcsolhatod.
 - 🔒 Az egyes menük Face ID-vel, ujjlenyomattal vagy PIN-nel zárolhatók.
+
+### 🔌 Bővítmények
+
+- **Hivatalos és közösségi bővítmények:** [pinn-app.com](https://pinn-app.com/hu/addons)
+- **Készíts sajátot:** [így működik, lépésről lépésre](https://pinn-app.com/hu/entwickler) · [készlet a böngészőben](https://pinn-app.com/hu/bauen) · [addons/README.md](addons/README.md)
+
+<details>
+<summary>👶 <b>Baba</b></summary>
+<br>
+
+Alvás előre jelzett szunyókálási ablakokkal, szoptatás és cumisüveg, pelenkák, növekedés (WHO) – babáknak és kisgyerekeknek.
+
+<a href=".github/assets/addons/hu/baby.webp"><img src=".github/assets/addons/hu/baby.webp" alt="pinn. – Baba" width="880"></a>
+
+</details>
+
+<details>
+<summary>📌 <b>Üzenőfal</b></summary>
+<br>
+
+Cetlik, listák, fotók, szavazások, köszönőcetlik és visszaszámlálók az egész családnak – emlékeztetőkkel, archívummal és csempével az áttekintésben.
+
+<a href=".github/assets/addons/hu/board.webp"><img src=".github/assets/addons/hu/board.webp" alt="pinn. – Üzenőfal" width="880"></a>
+
+</details>
+
+<details>
+<summary>💬 <b>Csevegés</b></summary>
+<br>
+
+Végpontok közötti titkosítású családi csevegés: csoportok, fotók és videók, hangüzenetek, helyek, szavazások és „beszéljük meg a csevegésben”.
+
+<a href=".github/assets/addons/hu/chat.webp"><img src=".github/assets/addons/hu/chat.webp" alt="pinn. – Csevegés" width="880"></a>
+
+</details>
+
+<details>
+<summary>📇 <b>Névjegyek</b></summary>
+<br>
+
+A család címjegyzéke: mindenki maga választja ki, mely névjegyek kerüljenek bele az iCloudból, a Google-ból, a CardDAV-ból vagy egy fájlból. Születésnapokkal, allergiákkal és ajándékötletekkel.
+
+<a href=".github/assets/addons/hu/contacts.webp"><img src=".github/assets/addons/hu/contacts.webp" alt="pinn. – Névjegyek" width="880"></a>
+
+</details>
+
+<details>
+<summary>❤️ <b>Egészség</b></summary>
+<br>
+
+Egészségoldal mindenkinek: folyadékbevitel, gyógyszerek készlettel, oltások, orvosi időpontok, szűrések és még több – gyorsgombokkal és push-emlékeztetőkkel. A segélykártya mindig megmarad.
+
+<a href=".github/assets/addons/hu/health.webp"><img src=".github/assets/addons/hu/health.webp" alt="pinn. – Egészség" width="880"></a>
+
+</details>
+
+<details>
+<summary>🏡 <b>Otthon</b></summary>
+<br>
+
+Lakás vagy ház – bérelt, saját vagy kiadott: hibák, költségek és felújítás, mérőállások előrejelzéssel, karbantartási terv, kert és növények, kulcsok és dokumentumok.
+
+<a href=".github/assets/addons/hu/home.webp"><img src=".github/assets/addons/hu/home.webp" alt="pinn. – Otthon" width="880"></a>
+
+</details>
+
+<details>
+<summary>💡 <b>Home Assistant</b></summary>
+<br>
+
+Otthonod a Home Assistantból pinn.-stílusban: helyiségek egyenként 3 kedvenccel, csoportok csoportkapcsolóval (pl. a nappali összes lámpája), szűrés eszközfajta szerint, jelenetek nagy gombokként, kamerák, redőnyök, zárak és érzékelők. Hosszú nyomással áthelyezheted a helyiségeket és csoportokat; a gyerekek és vendégek csak az engedélyezett helyiségeket látják. Kell hozzá a Home Assistant okosotthon-kapcsolata.
+
+<a href=".github/assets/addons/hu/homeassistant.webp"><img src=".github/assets/addons/hu/homeassistant.webp" alt="pinn. – Home Assistant" width="880"></a>
+
+</details>
+
+<details>
+<summary>⭐ <b>Gyerekoldal és csillagok</b></summary>
+<br>
+
+Színes feladatoldal gyerekeknek – napszak szerint, hanggal és konfettivel. Emellett gyűjthető csillagok, amelyeket jutalmakra lehet beváltani. A zsebpénz a Pénzügyekben marad.
+
+<a href=".github/assets/addons/hu/kids.webp"><img src=".github/assets/addons/hu/kids.webp" alt="pinn. – Gyerekoldal és csillagok" width="880"></a>
+
+</details>
+
+<details>
+<summary>🤝 <b>Kölcsönzés</b></summary>
+<br>
+
+Kinél mi van kitől? Saját fül a Listákban – visszaadási dátummal, privát bejegyzésekkel és push-emlékeztetőkkel.
+
+<a href=".github/assets/addons/hu/lending.webp"><img src=".github/assets/addons/hu/lending.webp" alt="pinn. – Kölcsönzés" width="880"></a>
+
+</details>
+
+<details>
+<summary>📍 <b>Helymeghatározás</b></summary>
+<br>
+
+Családi térkép élő helyzettel, helyek push-értesítéssel érkezéskor és távozáskor, „Úton vagyok haza”, „Hol vagy?”, címmel ellátott boltok és GPS-nyomkövetők – az SOS a pinn.-ben marad.
+
+<a href=".github/assets/addons/hu/location.webp"><img src=".github/assets/addons/hu/location.webp" alt="pinn. – Helymeghatározás" width="880"></a>
+
+</details>
+
+<details>
+<summary>🐾 <b>Háziállatok</b></summary>
+<br>
+
+Kisállatprofilok etetéssel, sétával, oltásokkal és gondozással, naplóval, beosztással, testsúllyal, etetőautomatával, gondozói cetlivel és eltűnési plakáttal – push-emlékeztetőkkel.
+
+<a href=".github/assets/addons/hu/pets.webp"><img src=".github/assets/addons/hu/pets.webp" alt="pinn. – Háziállatok" width="880"></a>
+
+</details>
+
+<details>
+<summary>📊 <b>Időpont-szavazás</b></summary>
+<br>
+
+Javasolj időpontokat, minden profil Igen, Nem vagy Talán választ ad – a legjobb időpont egy koppintással a naptárba kerül. A „+ Esemény” ablakban az „Időpont-szavazás” kapcsolóval, push új szavazásnál.
+
+<a href=".github/assets/addons/hu/polls.webp"><img src=".github/assets/addons/hu/polls.webp" alt="pinn. – Időpont-szavazás" width="880"></a>
+
+</details>
+
+<details>
+<summary>🎁 <b>Évértékelő</b></summary>
+<br>
+
+December 28-tól: az év kiadásai és bevételei, főzött ételek, utazások üzenőfal-fotókkal, időpontok, feladatok és születésnapok.
+
+<a href=".github/assets/addons/hu/review.webp"><img src=".github/assets/addons/hu/review.webp" alt="pinn. – Évértékelő" width="880"></a>
+
+</details>
+
+<details>
+<summary>🎒 <b>Iskola és óvoda</b></summary>
+<br>
+
+Órarend, felügyeleti és hozási idők, házi feladatok, feladattal járó szülői levelek és zárvatartási napok minden gyereknek – naptárral, gyerekoldallal és MI-fotóval.
+
+<a href=".github/assets/addons/hu/school.webp"><img src=".github/assets/addons/hu/school.webp" alt="pinn. – Iskola és óvoda" width="880"></a>
+
+</details>
+
+<details>
+<summary>🛡️ <b>Biztonság</b></summary>
+<br>
+
+Ablakok, ajtók, zárak, kamerák, érzékelők és riasztó a Home Assistantből egy pillantásra: csempe az áttekintésben, sáv a családi irányítópulton, esti ellenőrzés push-értesítéssel. A Home Assistant okosotthon-kapcsolat szükséges.
+
+<a href=".github/assets/addons/hu/security.webp"><img src=".github/assets/addons/hu/security.webp" alt="pinn. – Biztonság" width="880"></a>
+
+</details>
+
+<details>
+<summary>🕒 <b>Beosztás</b></summary>
+<br>
+
+Beosztás minden profilhoz: műszakok ikonnal, színnel és időkkel, forgórend, havi órák, megosztás kiválasztottakkal – a pinn. naptárban, és igény szerint a saját naptáradban (iCloud, Google, CalDAV).
+
+<a href=".github/assets/addons/hu/shifts.webp"><img src=".github/assets/addons/hu/shifts.webp" alt="pinn. – Beosztás" width="880"></a>
+
+</details>
+
+<details>
+<summary>🚗 <b>Járművek</b></summary>
+<br>
+
+Autók, motorok, lakóautók, utánfutók és kerékpárok: tankolás és töltés, szerviz, gumik, műszaki vizsga és karbantartás, költségmérleg, kalkulátorok és automatikus feladatok.
+
+<a href=".github/assets/addons/hu/vehicles.webp"><img src=".github/assets/addons/hu/vehicles.webp" alt="pinn. – Járművek" width="880"></a>
+
+</details>
+
+<details>
+<summary>🎙️ <b>Hang és widgetek</b></summary>
+<br>
+
+Siri- és Android-parancsok („tej a bevásárlólistára”), widgetek iPhone-ra és Androidra, valamint Apple Watch – személyes linken keresztül.
+
+<a href=".github/assets/addons/hu/voice.webp"><img src=".github/assets/addons/hu/voice.webp" alt="pinn. – Hang és widgetek" width="880"></a>
+
+</details>
 
 A pinn. **🇬🇧 English, 🇩🇪 Deutsch, 🇪🇸 Español, 🇫🇷 Français, 🇮🇹 Italiano, 🇧🇷 Português, 🇨🇳 中文, 🇯🇵 日本語, 🇰🇷 한국어, 🇷🇺 Русский, 🇳🇱 Nederlands, 🇹🇷 Türkçe, 🇵🇱 Polski, 🇺🇦 Українська, 🇨🇿 Čeština, 🇸🇪 Svenska, 🇩🇰 Dansk, 🇳🇴 Norsk, 🇫🇮 Suomi és 🇭🇺 Magyar** nyelven beszél, a pénznemet és a segélyhívó számokat a te régiódhoz igazítja, és váltani tud a **család** és a **háztartás** fogalma között. Egy szerver több családot is kiszolgálhat, mindegyik saját adminisztrátorokkal.
 

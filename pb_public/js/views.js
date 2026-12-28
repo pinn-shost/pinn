@@ -455,9 +455,12 @@ document.addEventListener('focusout', () => {
 });
 
 function attachSwipeNavigation(el) {
-  let startX = null, startY = null;
+  let startX = null, startY = null, scroller = null, scrollStart = 0;
   el.addEventListener('touchstart', (e) => {
     if (e.touches.length !== 1) return;
+    // timeline and split view scroll sideways themselves: as long as that moves, no page is turned (since 2.8.1)
+    scroller = e.target.closest ? e.target.closest('.cln-scroll') : null;
+    scrollStart = scroller ? scroller.scrollLeft : 0;
     startX = e.touches[0].clientX;
     startY = e.touches[0].clientY;
   }, { passive: true });
@@ -466,6 +469,7 @@ function attachSwipeNavigation(el) {
     const dx = e.changedTouches[0].clientX - startX;
     const dy = e.changedTouches[0].clientY - startY;
     startX = null; startY = null;
+    if (scroller && Math.abs(scroller.scrollLeft - scrollStart) > 4) return;
     // Swiping pages forward or back in every view (day, week, month, year)
     if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
       if (dx < 0) document.getElementById('nextPeriod').click();

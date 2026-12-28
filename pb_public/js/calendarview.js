@@ -27,6 +27,8 @@ function applyOverviewCalendarHeight() {
 
 // The events page or the calendar page of an add-on (since 1.188.0): month and year exist there, a day opens in place
 function calIsEventsPage() { return currentView === 'calendar' || (typeof paIsCalendarView === 'function' && paIsCalendarView(currentView)); }
+// Month and year also exist in the tile of the overview (since 2.8.1)
+function calHasLongViews() { return calIsEventsPage() || currentView === 'overview'; }
 function calIsHostPage() { return typeof paIsCalendarView === 'function' && paIsCalendarView(currentView); }
 // Meals belong to the calendar of the family, not to the calendar page of an add-on
 function calShowMeals() { return !calIsHostPage(); }
@@ -71,8 +73,8 @@ function renderCalendar() {
     calRenderLayerBtns();
     if (typeof clnSaveScroll === 'function') clnSaveScroll(document.getElementById('calendarBody'));
     applyOverviewCalendarHeight();
-    if (currentView === 'overview' && calendarMode === 'day') { renderDayView(); return; }
-    if (calIsEventsPage()) {
+    calSyncPeriodBtn();
+    if (calHasLongViews()) {
       if (calendarMode === 'day') { renderDayView(); return; }
       if (calendarMode === 'month') { renderMonthGrid(); return; }
       if (calendarMode === 'year') { renderYearGrid(); return; }
@@ -83,6 +85,56 @@ function renderCalendar() {
     if (typeof paCallAll === 'function') paCallAll('calendar.rendered');
   }
 }
+
+/* ---------- Tile of the overview: the date as its heading, one button for day/week/month/year (since 2.8.1) ---------- */
+const CAL_PERIODS = [['day', 'cal.day'], ['week', 'cal.week'], ['month', 'cal.month'], ['year', 'cal.year']];
+// Icon of the button = the CURRENT period: a calendar sheet with 1, 7 or 31 days, the year as twelve small months
+function calPeriodIcon(mode) {
+  const n = { day: '1', week: '7', month: '31' }[mode];
+  const inner = n
+    ? `<rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9.2h18M8 2.6v3.6M16 2.6v3.6"/><text x="12" y="18.4" text-anchor="middle">${n}</text>`
+    : [0, 1, 2].map(y => [0, 1, 2, 3].map(x => `<rect x="${2.6 + x * 5.1}" y="${4.4 + y * 5.6}" width="3.6" height="4" rx="1"/>`).join('')).join('');
+  return `<svg class="cal-period-ico" viewBox="0 0 24 24" aria-hidden="true">${inner}</svg>`;
+}
+function calSyncPeriodBtn() {
+  const sec = document.getElementById('calendarSection');
+  const btn = document.getElementById('calPeriodBtn');
+  if (!sec || !btn) return;
+  const inOverview = currentView === 'overview';
+  sec.classList.toggle('cal-ov', inOverview);
+  btn.classList.toggle('hidden', !inOverview);
+  if (btn.dataset.mode !== calendarMode) { btn.dataset.mode = calendarMode; btn.innerHTML = calPeriodIcon(calendarMode); }
+  const label = tk('cal.view.switch', { name: tk((CAL_PERIODS.find(x => x[0] === calendarMode) || CAL_PERIODS[0])[1]) });
+  btn.title = label;
+  btn.setAttribute('aria-label', label);
+}
+// Chosen by hand (buttons of the calendar page and the button of the overview): starts at today again and is remembered
+function calSetMode(mode) {
+  calendarMode = mode;
+  calViewRemember('mode', calendarMode);
+  weekOffset = 0; monthOffset = 0; dayOffset = 0; yearOffset = 0;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+  renderCalendar();
+  if (currentView === 'overview') renderRecipesForCurrentView();
+}
+// Heading of the tile, written out in full: "Monday 28 December", "28 December – 3 January"; the year only if it is not this one
+function calOverviewDayLabel(d) {
+  const o = { weekday: 'long', day: 'numeric', month: 'long' };
+  if (d.getFullYear() !== new Date().getFullYear()) o.year = 'numeric';
+  return d.toLocaleDateString(sysLocale(), o);
+}
+function calOverviewWeekLabel(monday, sunday) {
+  const o = { day: 'numeric', month: 'long' };
+  if (monday.getFullYear() !== new Date().getFullYear() || sunday.getFullYear() !== monday.getFullYear()) o.year = 'numeric';
+  try { return new Intl.DateTimeFormat(sysLocale(), o).formatRange(monday, sunday); } catch (e) { return fmtWeekLabel(monday, sunday); }
+}
+function calShortWeekLabel(monday, sunday) {
+  const o = { day: 'numeric', month: 'short' }, f = d => d.toLocaleDateString(sysLocale(), o).replace(/ /g, '\u00a0');
+  if (monday.getMonth() !== sunday.getMonth()) return f(monday) + ' – ' + f(sunday);
+  try { return new Intl.DateTimeFormat(sysLocale(), o).formatRange(monday, sunday); } catch (e) { return f(monday) + ' – ' + f(sunday); }
+}
+// Tables with several days: Saturdays light grey, Sundays light blue (css/calendarlanes.css, since 2.8.1)
+function calWeekendCls(d) { const n = d.getDay(); return n === 6 ? ' cal-sat' : (n === 0 ? ' cal-sun' : ''); }
 
 function currentWeekRange() {
   const base = new Date();
@@ -227,16 +279,19 @@ function calWireMeals(root) {
 function renderWeekGrid() {
   const { monday, sunday } = currentWeekRange();
   const days = [...Array(7)].map((_, i) => { const d = new Date(monday); d.setDate(monday.getDate() + i); return d; });
-  document.getElementById('periodLabel').classList.add('truncate');
-  document.getElementById('periodLabel').textContent = fmtWeekLabel(monday, sunday);
+  const label = document.getElementById('periodLabel');
+  const short = isMobile() && currentView !== 'overview'; // calendar page on the phone: little room, so two lines instead of "…"
+  label.classList.toggle('truncate', !short);
+  label.textContent = currentView === 'overview' ? calOverviewWeekLabel(monday, sunday) : (short ? calShortWeekLabel(monday, sunday) : fmtWeekLabel(monday, sunday));
 
   const todayISO = isoDate(new Date());
   const dayISOs = days.map(isoDate);
 
+  // timeline / split view: people × days (js/calendarlanes.js), since 2.8.1 on the phone too
+  if (dayViewDisplayMode === 'rows' || dayViewDisplayMode === 'split') { clnRenderWeek(days, todayISO); return; }
+  // calendar and list on the phone: the days one below the other
   if (isMobile()) { renderWeekAgenda(days, todayISO); return; }
   if (dayViewDisplayMode === 'list') { renderWeekListGrid(days, todayISO); return; }
-  // timeline / split view on tablet and PC: people × days (js/calendarlanes.js); the phone keeps the day-by-day list above
-  if (dayViewDisplayMode === 'rows' || dayViewDisplayMode === 'split') { clnRenderWeek(days, todayISO); return; }
 
   // Common time window over ALL appointments of the week, so all days are scaled the same and
   // comparable (as requested: relative to all appointments in the week).
@@ -281,7 +336,7 @@ function renderWeekGrid() {
 
     // Header row
     const header = document.createElement('div');
-    header.className = 'day-col px-2 pt-3 pb-2 text-center cursor-pointer hover:bg-pine/5 transition';
+    header.className = 'day-col px-2 pt-3 pb-2 text-center cursor-pointer hover:bg-pine/5 transition' + calWeekendCls(d);
     header.title = tk('cal.openDayView');
     header.innerHTML = `
       <div class="text-[11px] uppercase tracking-wide text-ink/40">${fmtDay(d)}</div>
@@ -292,7 +347,7 @@ function renderWeekGrid() {
 
     // All-day
     const allDayCell = document.createElement('div');
-    allDayCell.className = 'day-col px-2 py-1 flex flex-col gap-1 min-h-[8px]';
+    allDayCell.className = 'day-col px-2 py-1 flex flex-col gap-1 min-h-[8px]' + calWeekendCls(d);
     allDayCell.dataset.day = dISO; // the day of the cell (since 1.188.0: calendar pages of add-ons react to a tap on a day)
     allDayEvents.forEach(ev => {
       const chip = document.createElement('div');
@@ -309,7 +364,7 @@ function renderWeekGrid() {
 
     // Timeline - the height adapts to the common weekly time window, no scrolling needed
     const timelineCell = document.createElement('div');
-    timelineCell.className = 'day-col relative';
+    timelineCell.className = 'day-col relative' + calWeekendCls(d);
     timelineCell.dataset.day = dISO;
     timelineCell.style.backgroundImage = `repeating-linear-gradient(to bottom, rgba(37,35,31,0.06) 0, rgba(37,35,31,0.06) 1px, transparent 1px, transparent ${hourStepPercent}%)`;
     attachDayDropTarget(timelineCell, dISO);
@@ -339,7 +394,7 @@ function renderWeekGrid() {
 
     // Meals (always visible, at the very bottom; blue bars, two visible, then scrolling – since 1.185.1)
     const mealsCell = document.createElement('div');
-    mealsCell.className = 'day-col cal-meals-cell';
+    mealsCell.className = 'day-col cal-meals-cell' + calWeekendCls(d);
     attachDayDropTarget(mealsCell, dISO);
     mealsCell.innerHTML = calMealsCellHtml(dISO, todayISO);
     mealsRow.appendChild(mealsCell);
@@ -374,7 +429,7 @@ function renderWeekAgenda(days, todayISO) {
       const title = recipe ? recipe.title : (p.title || tk('common.untitled'));
       return `<div class="cal-agenda-meal" title="${mealTypeLabel(p.mealType, true)}">${mealTypeIcon(p.mealType)} ${escapeHtml(title)}</div>`;
     }).join('');
-    return `<div class="cal-agenda-day${isToday ? ' is-today' : ''}" data-day="${dISO}">
+    return `<div class="cal-agenda-day${isToday ? ' is-today' : ''}${calWeekendCls(d)}" data-day="${dISO}">
       <button type="button" class="cal-agenda-head" data-open-day="${dISO}">
         <span class="cal-agenda-num">${d.getDate()}</span>
         <span class="cal-agenda-wd">${d.toLocaleDateString(sysLocale(), { weekday: 'long' })}<small>${d.toLocaleDateString(sysLocale(), { month: 'long', year: 'numeric' })}</small></span>
@@ -413,7 +468,7 @@ function renderWeekListGrid(days, todayISO) {
 
     // Header row (identical to the timeline view)
     const header = document.createElement('div');
-    header.className = 'day-col px-2 pt-3 pb-2 text-center cursor-pointer hover:bg-pine/5 transition';
+    header.className = 'day-col px-2 pt-3 pb-2 text-center cursor-pointer hover:bg-pine/5 transition' + calWeekendCls(d);
     header.title = tk('cal.openDayView');
     header.innerHTML = `
       <div class="text-[11px] uppercase tracking-wide text-ink/40">${fmtDay(d)}</div>
@@ -424,7 +479,7 @@ function renderWeekListGrid(days, todayISO) {
 
     // List of this column: all-day + timed appointments together, sorted by time
     const listCell = document.createElement('div');
-    listCell.className = 'day-col px-1.5 py-2 flex flex-col gap-1.5 overflow-y-auto min-h-0';
+    listCell.className = 'day-col px-1.5 py-2 flex flex-col gap-1.5 overflow-y-auto min-h-0' + calWeekendCls(d);
     listCell.dataset.day = dISO;
     attachDayDropTarget(listCell, dISO);
     // dayEventsRaw already contains the all-day appointments - deduplicate via Set, otherwise they show up twice
@@ -450,7 +505,7 @@ function renderWeekListGrid(days, todayISO) {
 
     // Meals (always visible, at the very bottom; blue bars, two visible, then scrolling – since 1.185.1)
     const mealsCell = document.createElement('div');
-    mealsCell.className = 'day-col cal-meals-cell';
+    mealsCell.className = 'day-col cal-meals-cell' + calWeekendCls(d);
     attachDayDropTarget(mealsCell, dISO);
     mealsCell.innerHTML = calMealsCellHtml(dISO, todayISO);
     mealsRow.appendChild(mealsCell);
@@ -504,11 +559,11 @@ function renderDayView() {
   // meal area at the bottom of the calendar table is left out there to avoid duplicates.
   // In the appointments tab (also on mobile) it stays as usual.
   const showInlineMeals = !(isMobile() && currentView === 'overview') && calShowMeals();
-  // In the overview the calendar column is narrower because of the 3-way split (appointments/tasks/meals)
-  // than in its own appointments tab - so ALWAYS the short format there, also on the iPad
-  // (which counts as "not mobile" according to isMobile(), but still has little space in the overview).
+  // Overview: the date is the heading of the tile and has the whole row (since 2.8.1)
   const periodLabelEl = document.getElementById('periodLabel');
-  if (isMobile()) {
+  if (currentView === 'overview') {
+    periodLabelEl.textContent = calOverviewDayLabel(d);
+  } else if (isMobile()) {
     // Two lines instead of a too narrow one-line short form: "Sa. 19." on top, month centred below.
     const weekdayShort = d.toLocaleDateString(sysLocale(), { weekday: 'short' });
     const monthShort = d.toLocaleDateString(sysLocale(), { month: 'short' });
@@ -516,9 +571,7 @@ function renderDayView() {
     periodLabelEl.innerHTML = `<span class="block leading-tight">${weekdayShort} ${d.getDate()}.</span><span class="block leading-tight">${monthShort}</span>`;
   } else {
     periodLabelEl.classList.add('truncate');
-    periodLabelEl.textContent = currentView === 'overview'
-      ? d.toLocaleDateString(sysLocale(), { weekday: 'short', day: 'numeric', month: 'short' })
-      : d.toLocaleDateString(sysLocale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    periodLabelEl.textContent = d.toLocaleDateString(sysLocale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   }
 
   const allDayEvents = events.filter(e => e.date === dISO && !e.time && isEventVisibleAsCalendarEntry(e))
@@ -669,14 +722,14 @@ function renderMonthGrid() {
         const shown = dayEvents.slice(0, mobileMonth ? 4 : 2);
         const more = dayEvents.length - shown.length;
         const hasMeals = calShowMeals() && mealPlan.some(p => p.date === dISO);
-        return `<button class="month-cell text-left p-1.5 bg-paper hover:bg-pine/5 transition flex flex-col gap-1 min-h-[76px]${mobileMonth ? ' cal-month-cell-m' : ''} ${inMonth ? '' : 'opacity-35'}" data-day="${dISO}">
+        return `<button class="month-cell text-left p-1.5 bg-paper hover:bg-pine/5 transition flex flex-col gap-1 min-h-[76px]${mobileMonth ? ' cal-month-cell-m' : ''}${calWeekendCls(d)} ${inMonth ? '' : 'opacity-35'}" data-day="${dISO}">
           <span class="text-xs flex items-center justify-between">
             <span class="${isToday ? 'inline-flex w-5 h-5 rounded-full bg-pine text-white items-center justify-center' : ''}">${d.getDate()}</span>
             ${hasMeals ? '<span title="' + tk('cal.mealPlanned') + '" class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-mustard-50 shadow-sm shrink-0 leading-none">🍽</span>' : ''}
           </span>
           ${mobileMonth
             ? `<span class="cal-month-dots">${shown.map(ev => `<i${isMinorCalEvent(ev) ? ' class="minor"' : ''} style="background:${colorForCalendarEvent(ev)}${matchesActiveMemberFilter(ev) ? '' : ';opacity:.3'}"></i>`).join('')}${more > 0 ? `<em>+${more}</em>` : ''}</span>`
-            : `${shown.map(ev => `<span class="block truncate text-[10px] rounded px-1 py-0.5 text-ink${isMinorCalEvent(ev) ? ' cal-minor' : ''}${matchesActiveMemberFilter(ev) ? '' : ' opacity-30'}" style="background:${hexToRgba(colorForCalendarEvent(ev), isMinorCalEvent(ev) ? 0.16 : 0.26)};border:1px solid ${hexToRgba(colorForCalendarEvent(ev), 0.55)}">${escapeHtml(ev.title)}</span>`).join('')}${more > 0 ? `<span class="text-[10px] text-ink/40">+${more} mehr</span>` : ''}`}
+            : `${shown.map(ev => `<span class="block truncate text-[10px] rounded px-1 py-0.5 text-ink${isMinorCalEvent(ev) ? ' cal-minor' : ''}${matchesActiveMemberFilter(ev) ? '' : ' opacity-30'}" style="background:${hexToRgba(colorForCalendarEvent(ev), isMinorCalEvent(ev) ? 0.16 : 0.26)};border:1px solid ${hexToRgba(colorForCalendarEvent(ev), 0.55)}">${escapeHtml(ev.title)}</span>`).join('')}${more > 0 ? `<span class="text-[10px] text-ink/40">${tk('cal.lanes.more', { n: more })}</span>` : ''}`}
         </button>`;
       }).join('')}
     </div>
@@ -723,7 +776,7 @@ function renderYearGrid() {
   const body = document.getElementById('calendarBody');
   const marks = calYearMarks(year);
   const meals = calShowMeals();
-  body.innerHTML = `<div class="${isMobile() ? 'grid grid-cols-2 gap-2 p-2' : 'grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 p-4'}">${
+  body.innerHTML = `<div class="${isMobile() ? 'grid grid-cols-2 gap-2 p-2' : currentView === 'overview' ? 'cal-year-ov' : 'grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 p-4'}">${
     [...Array(12)].map((_, monthIndex) => {
       const cells = monthGridDays(year, monthIndex);
       const monthLabel = new Date(year, monthIndex, 1).toLocaleDateString(sysLocale(), { month: 'long' });
@@ -748,7 +801,7 @@ function renderYearGrid() {
                   ${mk.dots.length ? `<span class="cal-ydots">${mk.dots.map(c => `<i style="background:${c}"></i>`).join('')}</span>` : ''}
                 </button>`;
               }
-              return `<button class="year-day text-[10px] w-full aspect-square rounded grid place-items-center relative ${inMonth ? 'text-ink/70 hover:bg-pine/10' : 'text-ink/20'} ${isToday ? 'bg-pine text-white' : ''}" data-day="${dISO}">
+              return `<button class="year-day text-[10px] w-full aspect-square rounded grid place-items-center relative ${inMonth ? 'text-ink/70 hover:bg-pine/10' : 'text-ink/20'} ${isToday ? 'bg-pine text-white' : (inMonth ? calWeekendCls(d) : '')}" data-day="${dISO}">
                 ${d.getDate()}
                 ${hasItems && !isToday ? '<span class="absolute bottom-0.5 w-1 h-1 rounded-full bg-mustard"></span>' : ''}
               </button>`;
@@ -760,6 +813,7 @@ function renderYearGrid() {
   }</div>`;
 
   body.querySelectorAll('.year-day').forEach(btn => btn.addEventListener('click', () => {
+    if (currentView === 'overview') { jumpToDayView(btn.dataset.day); return; } // like a day of the week or month
     const d = new Date(btn.dataset.day);
     dayOffset = Math.round((d - new Date(new Date().toDateString())) / 86400000);
     calendarMode = 'day';
@@ -770,6 +824,7 @@ function renderYearGrid() {
     const base2 = new Date(year, parseInt(btn.dataset.month, 10), 1);
     monthOffset = (base2.getFullYear() - new Date().getFullYear()) * 12 + (base2.getMonth() - new Date().getMonth());
     calendarMode = 'month';
+    if (currentView === 'overview') calViewRemember('mode', 'month'); // a redraw of the tile goes back to the remembered view
     document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === 'month'));
     renderCalendar();
   }));
@@ -778,7 +833,7 @@ function renderYearGrid() {
 /* ---------- Last view per device (since 2.8.0) ---------- */
 // The overview and the calendar page open with the view chosen last on this device: day/week/month/year (mode) and
 // calendar/list/timeline/split (display). Per profile, in localStorage: { <profile id>: { overview: { mode, display }, calendar: { … } } }.
-// Only the two buttons write it – a day opened from the month, a link or the search does not change it.
+// Only the buttons write it – a day opened from the month, a link or the search does not change it.
 const LS_CAL_VIEW = 'pinn.calendarView';
 function calViewPlace() { return currentView === 'overview' ? 'overview' : 'calendar'; }
 function calViewReadAll() {
@@ -796,39 +851,37 @@ function calViewRemember(what, value) {
 function calViewMemory(place) {
   const mine = calViewReadAll()[calViewProfile()], m = (mine && mine[place]) || {};
   const phone = isMobile();
-  const modes = place === 'overview' ? ['day', 'week'] : ['day', 'week', 'month', 'year'];
+  const modes = CAL_PERIODS.map(x => x[0]);
+  const dayFirst = phone || (place === 'overview' && isPortraitOrientation());
   // nothing remembered yet: the former setting, if it was meant for this page
   const scope = phone ? defaultViewScopeMobile : defaultViewScopeDesktop;
   const former = scope === 'both' || scope === place ? (phone ? defaultViewModeMobile : defaultViewModeDesktop) : 'timeline';
   return {
-    mode: modes.includes(m.mode) ? m.mode : (phone && place === 'calendar' ? 'day' : 'week'),
+    mode: modes.includes(m.mode) ? m.mode : (dayFirst ? 'day' : 'week'),
     display: ['timeline', 'list', 'rows', 'split'].includes(m.display) ? m.display : former,
   };
 }
 
 /* ---------- Calendar mode toggle (week/month) ---------- */
 document.querySelectorAll('.mode-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    calendarMode = btn.dataset.mode;
-    calViewRemember('mode', calendarMode);
-    weekOffset = 0; monthOffset = 0; dayOffset = 0; yearOffset = 0;
-    document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b === btn));
-    renderCalendar();
-    if (currentView === 'overview') renderRecipesForCurrentView();
-  });
+  btn.addEventListener('click', () => calSetMode(btn.dataset.mode));
+});
+document.getElementById('calPeriodBtn').addEventListener('click', () => {
+  const i = CAL_PERIODS.findIndex(x => x[0] === calendarMode);
+  calSetMode(CAL_PERIODS[(i + 1) % CAL_PERIODS.length][0]);
 });
 document.getElementById('prevPeriod').addEventListener('click', () => {
   if (calendarMode === 'day') dayOffset--;
-  else if (calIsEventsPage() && calendarMode === 'month') monthOffset--;
-  else if (calIsEventsPage() && calendarMode === 'year') yearOffset--;
+  else if (calHasLongViews() && calendarMode === 'month') monthOffset--;
+  else if (calHasLongViews() && calendarMode === 'year') yearOffset--;
   else weekOffset--;
   renderCalendar();
   if (currentView === 'overview') renderRecipesForCurrentView();
 });
 document.getElementById('nextPeriod').addEventListener('click', () => {
   if (calendarMode === 'day') dayOffset++;
-  else if (calIsEventsPage() && calendarMode === 'month') monthOffset++;
-  else if (calIsEventsPage() && calendarMode === 'year') yearOffset++;
+  else if (calHasLongViews() && calendarMode === 'month') monthOffset++;
+  else if (calHasLongViews() && calendarMode === 'year') yearOffset++;
   else weekOffset++;
   renderCalendar();
   if (currentView === 'overview') renderRecipesForCurrentView();

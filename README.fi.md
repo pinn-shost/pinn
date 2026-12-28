@@ -1,5 +1,14 @@
 <p align="center">
-  <img src=".github/assets/banner.png" alt="pinn. – perhesuunnittelija, joka asuu omalla NAS-laitteellasi" width="880">
+  <a href="https://pinn-app.com/fi/demo/"><img src=".github/assets/banners/fi.webp" alt="pinn. – perhesuunnittelija, joka asuu omalla NAS-laitteellasi" width="880"></a>
+</p>
+
+<p align="center">
+  <a href="https://pinn-app.com/fi/demo/"><img src="https://img.shields.io/badge/%E2%96%B6%20Kokeile%20live--demoa-00374A?style=for-the-badge" alt="▶ Kokeile live-demoa" height="42"></a>
+</p>
+
+<p align="center">
+  Katso, miltä keksityn Müllerin perheen arki näyttää: oikea sovellus suoraan selaimessa, ilman asennusta. Muutoksesi jäävät omaan välilehteesi.<br>
+  <a href="https://pinn-app.com/fi/demo/?als=thomas">Thomas</a> · <a href="https://pinn-app.com/fi/demo/?als=lisa">Lisa</a> · <a href="https://pinn-app.com/fi/demo/?als=maria">Maria</a> · <a href="https://pinn-app.com/fi/demo/?als=max">Max</a> · <a href="https://pinn-app.com/fi/demo/?als=pad">Keittiön iPad</a>
 </p>
 
 <p align="center">
@@ -52,8 +61,8 @@ Yhteinen iPad seinällä tai keittiön pöydällä näyttää koko perheen yhdel
 
 <table>
   <tr>
-    <td align="center" width="50%"><a href=".github/assets/screenshots/dashboard.png"><img src=".github/assets/screenshots/dashboard.png" alt="pinn.-kojelauta: valitse perheen profiilit" width="400"></a><br><sub><b>Kojelauta</b> – valitse itsesi yhdellä napautuksella</sub></td>
-    <td align="center" width="50%"><a href=".github/assets/screenshots/ipad-overview.png"><img src=".github/assets/screenshots/ipad-overview.png" alt="pinn.-yleisnäkymä iPadilla sääntietoineen, kalentereineen, tehtävineen ja ruutuineen" width="400"></a><br><sub><b>Yleisnäkymä</b> – sää, kalenteri ja tehtävät yhdellä näytöllä</sub></td>
+    <td align="center" width="50%"><a href=".github/assets/screenshots/fi/dashboard.webp"><img src=".github/assets/screenshots/fi/dashboard.webp" alt="pinn. – Kojelauta – valitse itsesi yhdellä napautuksella" width="400"></a><br><sub><b>Kojelauta</b> – valitse itsesi yhdellä napautuksella</sub></td>
+    <td align="center" width="50%"><a href=".github/assets/screenshots/fi/ipad-overview.webp"><img src=".github/assets/screenshots/fi/ipad-overview.webp" alt="pinn. – Yleisnäkymä – sää, kalenteri ja tehtävät yhdellä näytöllä" width="400"></a><br><sub><b>Yleisnäkymä</b> – sää, kalenteri ja tehtävät yhdellä näytöllä</sub></td>
   </tr>
 </table>
 
@@ -63,14 +72,14 @@ Aina mukanasi: pinn. asentuu jokaiseen iPhoneen ja Android-puhelimeen oikeana so
 
 <table>
   <tr>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/home.png"><img src=".github/assets/screenshots/home.png" alt="Etusivu, jossa pikakuvakkeet, perheenjäsenet, ilmoitustaulu ja viikon suunnitelma" width="240"></a><br><sub><b>Koti</b> – päivä yhdellä silmäyksellä</sub></td>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/calendar.png"><img src=".github/assets/screenshots/calendar.png" alt="Perheen kalenteri päivänäkymässä tapaamisineen ja aterioineen" width="240"></a><br><sub><b>Kalenteri</b> – iCloud, Google ja CalDAV samassa näkymässä</sub></td>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/chat.png"><img src=".github/assets/screenshots/chat.png" alt="Perhechat viestin, jaetun sijainnin ja ääniviestin kanssa" width="240"></a><br><sub><b>Chat</b> – päästä päähän salattu, ääniviestein ja sijainnein</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/fi/home.webp"><img src=".github/assets/screenshots/fi/home.webp" alt="pinn. – Koti – päivä yhdellä silmäyksellä" width="240"></a><br><sub><b>Koti</b> – päivä yhdellä silmäyksellä</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/fi/calendar.webp"><img src=".github/assets/screenshots/fi/calendar.webp" alt="pinn. – Kalenteri – iCloud, Google ja CalDAV samassa näkymässä" width="240"></a><br><sub><b>Kalenteri</b> – iCloud, Google ja CalDAV samassa näkymässä</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/fi/chat.webp"><img src=".github/assets/screenshots/fi/chat.webp" alt="pinn. – Chat – päästä päähän salattu, ääniviestein ja sijainnein" width="240"></a><br><sub><b>Chat</b> – päästä päähän salattu, ääniviestein ja sijainnein</sub></td>
   </tr>
   <tr>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/meals.png"><img src=".github/assets/screenshots/meals.png" alt="Omien ja julkisten reseptien kokoelma" width="240"></a><br><sub><b>Ateriat</b> – suunnittele viikko, osta yhdellä napautuksella</sub></td>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/lists.png"><img src=".github/assets/screenshots/lists.png" alt="Kauppojen mukaan lajiteltu ostoslista" width="240"></a><br><sub><b>Listat</b> – ostokset, ruokakomero, pakkauslistat</sub></td>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/finance.png"><img src=".github/assets/screenshots/finance.png" alt="Budjetin yleiskatsaus ja kuukausien kehitys" width="240"></a><br><sub><b>Talous</b> – budjetti, säästöt, viikkorahat</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/fi/meals.webp"><img src=".github/assets/screenshots/fi/meals.webp" alt="pinn. – Ateriat – suunnittele viikko, osta yhdellä napautuksella" width="240"></a><br><sub><b>Ateriat</b> – suunnittele viikko, osta yhdellä napautuksella</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/fi/lists.webp"><img src=".github/assets/screenshots/fi/lists.webp" alt="pinn. – Listat – ostokset, ruokakomero, pakkauslistat" width="240"></a><br><sub><b>Listat</b> – ostokset, ruokakomero, pakkauslistat</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/fi/finance.webp"><img src=".github/assets/screenshots/fi/finance.webp" alt="pinn. – Talous – budjetti, säästöt, viikkorahat" width="240"></a><br><sub><b>Talous</b> – budjetti, säästöt, viikkorahat</sub></td>
   </tr>
 </table>
 
@@ -85,24 +94,24 @@ Napauta kuvaa avataksesi sen täysikokoisena.
 
 <table>
   <tr>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/tasks.png"><img src=".github/assets/screenshots/tasks.png" alt="Tehtävälista ajoneuvojen automaattisine muistutuksineen" width="160"></a><br><sub><b>Tehtävät</b> – automaattiset muistutukset, esim. katsastus ja rengasvaihto, pikavalinnalla</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/board.png"><img src=".github/assets/screenshots/board.png" alt="Ilmoitustaulu, jossa lähtölaskenta, kiitoslappu ja äänestys" width="160"></a><br><sub><b>Ilmoitustaulu</b> – laput, lähtölaskennat, kiitokset ja äänestykset</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/family.png"><img src=".github/assets/screenshots/family.png" alt="Perhesivu profiileineen ja ruutuineen terveydelle, sijainnille, koululle ja lemmikeille" width="160"></a><br><sub><b>Perhe</b> – profiilit, terveys, koulu, lemmikit ja sijainti</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/kids.png"><img src=".github/assets/screenshots/kids.png" alt="Lastensivu päivittäisine rutiineineen" width="160"></a><br><sub><b>Lapset</b> – päivittäiset rutiinit leikillisesti</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/home_darkmode.png"><img src=".github/assets/screenshots/home_darkmode.png" alt="Etusivu tummassa tilassa" width="160"></a><br><sub><b>Tumma tila</b> – automaattisesti tai milloin haluat</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/fi/tasks.webp"><img src=".github/assets/screenshots/fi/tasks.webp" alt="pinn. – Tehtävät – automaattiset muistutukset, esim. katsastus ja rengasvaihto, pikavalinnalla" width="160"></a><br><sub><b>Tehtävät</b> – automaattiset muistutukset, esim. katsastus ja rengasvaihto, pikavalinnalla</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/fi/board.webp"><img src=".github/assets/screenshots/fi/board.webp" alt="pinn. – Ilmoitustaulu – laput, lähtölaskennat, kiitokset ja äänestykset" width="160"></a><br><sub><b>Ilmoitustaulu</b> – laput, lähtölaskennat, kiitokset ja äänestykset</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/fi/family.webp"><img src=".github/assets/screenshots/fi/family.webp" alt="pinn. – Perhe – profiilit, terveys, koulu, lemmikit ja sijainti" width="160"></a><br><sub><b>Perhe</b> – profiilit, terveys, koulu, lemmikit ja sijainti</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/fi/kids.webp"><img src=".github/assets/screenshots/fi/kids.webp" alt="pinn. – Lapset – päivittäiset rutiinit leikillisesti" width="160"></a><br><sub><b>Lapset</b> – päivittäiset rutiinit leikillisesti</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/fi/home_darkmode.webp"><img src=".github/assets/screenshots/fi/home_darkmode.webp" alt="pinn. – Tumma tila – automaattisesti tai milloin haluat" width="160"></a><br><sub><b>Tumma tila</b> – automaattisesti tai milloin haluat</sub></td>
   </tr>
   <tr>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/pantry.png"><img src=".github/assets/screenshots/pantry.png" alt="Ruokavarasto luokittain parasta ennen -varoituksin ja vähimmäismäärin" width="160"></a><br><sub><b>Ruokavarasto</b> – varasto, vähimmäismäärät ja parasta ennen</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/pantry_scan.png"><img src=".github/assets/screenshots/pantry_scan.png" alt="Ruokakomeron viivakoodiskanneri nimen, luokan, säilytyspaikan ja parasta ennen -päivän kanssa" width="160"></a><br><sub><b>Skannaa ruokakomero</b> – skannaa koodi, lisää komeroon tai käytä loppuun</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/house.png"><img src=".github/assets/screenshots/house.png" alt="Kotisivu asuntoineen, kuukausikustannuksineen, lainoineen ja ostotietoineen" width="160"></a><br><sub><b>Koti</b> – asunto, kustannukset, lainat, viat ja puutteet sekä mittarilukemat yhdessä paikassa</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/vehicles.png"><img src=".github/assets/screenshots/vehicles.png" alt="Ajoneuvosivu rekisterikilven, muistutusten ja sopimusten kanssa" width="160"></a><br><sub><b>Ajoneuvot</b> – katsastus, renkaat, polttoaine ja lataus</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/documents.png"><img src=".github/assets/screenshots/documents.png" alt="Asiakirjat luokittain takuu- ja voimassaolopäivineen" width="160"></a><br><sub><b>Asiakirjat</b> – kuitit, takuut ja sopimukset määräaikoineen</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/fi/pantry.webp"><img src=".github/assets/screenshots/fi/pantry.webp" alt="pinn. – Ruokavarasto – varasto, vähimmäismäärät ja parasta ennen" width="160"></a><br><sub><b>Ruokavarasto</b> – varasto, vähimmäismäärät ja parasta ennen</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/fi/contacts.webp"><img src=".github/assets/screenshots/fi/contacts.webp" alt="pinn. – Yhteystiedot – yksi osoitekirja koko perheelle" width="160"></a><br><sub><b>Yhteystiedot</b> – yksi osoitekirja koko perheelle</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/fi/house.webp"><img src=".github/assets/screenshots/fi/house.webp" alt="pinn. – Koti – asunto, kustannukset, lainat, viat ja puutteet sekä mittarilukemat yhdessä paikassa" width="160"></a><br><sub><b>Koti</b> – asunto, kustannukset, lainat, viat ja puutteet sekä mittarilukemat yhdessä paikassa</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/fi/vehicles.webp"><img src=".github/assets/screenshots/fi/vehicles.webp" alt="pinn. – Ajoneuvot – katsastus, renkaat, polttoaine ja lataus" width="160"></a><br><sub><b>Ajoneuvot</b> – katsastus, renkaat, polttoaine ja lataus</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/fi/documents.webp"><img src=".github/assets/screenshots/fi/documents.webp" alt="pinn. – Asiakirjat – kuitit, takuut ja sopimukset määräaikoineen" width="160"></a><br><sub><b>Asiakirjat</b> – kuitit, takuut ja sopimukset määräaikoineen</sub></td>
   </tr>
 </table>
 
 </details>
 
-<sub>📁 <a href=".github/assets/screenshots">Kaikki kuvat yhdessä kansiossa</a></sub>
+<sub>📁 <a href=".github/assets/screenshots/fi">Kaikki kuvat yhdessä kansiossa</a></sub>
 
 ## Mitä pinn. osaa
 
@@ -116,8 +125,193 @@ Napauta kuvaa avataksesi sen täysikokoisena.
 - 🎙️ **Äänohjaus** 🔌 – ”Hei Siri, pinn”: lisää jotain ostoslistalle, lue lista ääneen, luo tehtäviä, kuule päivän ohjelma (Siri vastaa toistaiseksi englanniksi)
 - 💬 **Chat** 🔌 – perhe- ja yksityischat päästä päähän salattuna, push-ilmoituksin ja lukukuittauksin
 - 🔔 **Ilmoitukset** – henkilökohtaiset push-ilmoitukset iPhonella, iPadilla ja Androidilla sekä kello, joka kokoaa kaikki perheen muutokset
-- 🔌 **Lisäosat** – lisätoimintoja, jotka otat käyttöön kohdassa Asetukset → Lisäosat. Ylläpitäjät valitsevat koko asennukselle; lisäosat ladataan tarkistettuina GitHubista, ne voivat päivittyä itse, ja poiskytkettäessä pinn. kysyy, jäävätkö tiedot vai poistetaanko ne (ensin varmuuskopio). Myös ilmoitustaulu, chat, vuoden kooste, puheohjaus ja widgetit, koulu ja päiväkoti, lemmikit, ajoneuvot, sijainti, lainat, päivämääräkyselyt, lastensivu ja tähdet, terveys, koti, turvallisuus, vuorolista, vauva sekä Home Assistant ovat lisäosia – kytke pois se, mitä et tarvitse. Yhteisön lisäosat löytyvät [keskusteluista](https://github.com/pinn-shost/pinn/discussions/categories/add-ons), ja ne asennetaan ZIP-tiedostona. Haluatko tehdä oman? → [lisäosaopas](addons/README.md) (englanniksi)
+- 🔌 **Lisäosat** – lisätoimintoja, jotka otat käyttöön kohdassa Asetukset → Lisäosat. Ylläpitäjät valitsevat koko asennukselle; lisäosat ladataan tarkistettuina GitHubista, ne voivat päivittyä itse, ja poiskytkettäessä pinn. kysyy, jäävätkö tiedot vai poistetaanko ne (ensin varmuuskopio). Myös ilmoitustaulu, chat, vuoden kooste, puheohjaus ja widgetit, koulu ja päiväkoti, lemmikit, ajoneuvot, sijainti, lainat, päivämääräkyselyt, lastensivu ja tähdet, terveys, koti, turvallisuus, vuorolista, vauva sekä Home Assistant ovat lisäosia – kytke pois se, mitä et tarvitse.
 - 🔒 Yksittäiset valikot voi lukita Face ID:llä, sormenjäljellä tai PIN-koodilla.
+
+### 🔌 Lisäosat
+
+- **Viralliset lisäosat ja yhteisön lisäosat:** [pinn-app.com](https://pinn-app.com/fi/addons)
+- **Tee oma:** [näin se onnistuu, vaihe vaiheelta](https://pinn-app.com/fi/entwickler) · [rakennussarja selaimessa](https://pinn-app.com/fi/bauen) · [addons/README.md](addons/README.md)
+
+<details>
+<summary>👶 <b>Vauva</b></summary>
+<br>
+
+Uni ennustetuilla päiväuni-ikkunoilla, imetys ja pullo, vaipat, kasvu (WHO) – vauvoille ja taaperoille.
+
+<a href=".github/assets/addons/fi/baby.webp"><img src=".github/assets/addons/fi/baby.webp" alt="pinn. – Vauva" width="880"></a>
+
+</details>
+
+<details>
+<summary>📌 <b>Ilmoitustaulu</b></summary>
+<br>
+
+Lappuja, listoja, kuvia, kyselyjä, kiitoslappuja ja laskureita koko perheelle – muistutuksin, arkistolla ja yleiskatsauksen ruudulla.
+
+<a href=".github/assets/addons/fi/board.webp"><img src=".github/assets/addons/fi/board.webp" alt="pinn. – Ilmoitustaulu" width="880"></a>
+
+</details>
+
+<details>
+<summary>💬 <b>Chat</b></summary>
+<br>
+
+Perheen chat päästä päähän -salauksella: ryhmät, kuvat ja videot, ääniviestit, sijainnit, kyselyt ja ”keskustele chatissa”.
+
+<a href=".github/assets/addons/fi/chat.webp"><img src=".github/assets/addons/fi/chat.webp" alt="pinn. – Chat" width="880"></a>
+
+</details>
+
+<details>
+<summary>📇 <b>Yhteystiedot</b></summary>
+<br>
+
+Perheen osoitekirja: jokainen valitsee itse, mitkä yhteystiedot iCloudista, Googlesta, CardDAVista tai tiedostosta lisätään. Mukana syntymäpäivät, allergiat ja lahjaideat.
+
+<a href=".github/assets/addons/fi/contacts.webp"><img src=".github/assets/addons/fi/contacts.webp" alt="pinn. – Yhteystiedot" width="880"></a>
+
+</details>
+
+<details>
+<summary>❤️ <b>Terveys</b></summary>
+<br>
+
+Terveyssivu jokaiselle: juominen, lääkkeet varastoineen, rokotukset, lääkäriajat, tarkastukset ja muuta – pikakuvakkeilla ja push-muistutuksilla. Hätäkortti säilyy aina.
+
+<a href=".github/assets/addons/fi/health.webp"><img src=".github/assets/addons/fi/health.webp" alt="pinn. – Terveys" width="880"></a>
+
+</details>
+
+<details>
+<summary>🏡 <b>Koti</b></summary>
+<br>
+
+Asunto tai talo – vuokralla, omistuksessa tai vuokrattuna: viat, kulut ja remontit, mittarilukemat ennusteineen, huoltosuunnitelma, puutarha ja kasvit, avaimet ja asiakirjat.
+
+<a href=".github/assets/addons/fi/home.webp"><img src=".github/assets/addons/fi/home.webp" alt="pinn. – Koti" width="880"></a>
+
+</details>
+
+<details>
+<summary>💡 <b>Home Assistant</b></summary>
+<br>
+
+Kotisi Home Assistantista pinn.-tyyliin: huoneet, joissa kussakin 3 suosikkia, ryhmät ryhmäkytkimellä (esim. kaikki olohuoneen valot), suodatus laitetyypin mukaan, tilanteet isoina painikkeina, kamerat, rullaverhot, lukot ja anturit. Pitkä painallus siirtää huoneita ja ryhmiä; lapset ja vieraat näkevät vain avatut huoneet. Vaatii älykotiyhteyden Home Assistantiin.
+
+<a href=".github/assets/addons/fi/homeassistant.webp"><img src=".github/assets/addons/fi/homeassistant.webp" alt="pinn. – Home Assistant" width="880"></a>
+
+</details>
+
+<details>
+<summary>⭐ <b>Lastensivu ja tähdet</b></summary>
+<br>
+
+Värikäs tehtäväsivu lapsille – vuorokaudenajan mukaan, äänillä ja konfeteilla. Lisäksi tähtiä kerättäväksi ja vaihdettavaksi palkintoihin. Taskuraha pysyy Taloudessa.
+
+<a href=".github/assets/addons/fi/kids.webp"><img src=".github/assets/addons/fi/kids.webp" alt="pinn. – Lastensivu ja tähdet" width="880"></a>
+
+</details>
+
+<details>
+<summary>🤝 <b>Lainat</b></summary>
+<br>
+
+Kenellä on mitä keneltä? Oma välilehti Listoissa – palautuspäivä, yksityiset merkinnät ja push-muistutukset.
+
+<a href=".github/assets/addons/fi/lending.webp"><img src=".github/assets/addons/fi/lending.webp" alt="pinn. – Lainat" width="880"></a>
+
+</details>
+
+<details>
+<summary>📍 <b>Sijainti</b></summary>
+<br>
+
+Perhekartta reaaliaikaisilla sijainneilla, paikat push-ilmoituksella saapuessa ja lähtiessä, ”Olen matkalla kotiin”, ”Missä olet?”, kaupat osoitteineen ja GPS-paikantimet – SOS jää pinn.iin.
+
+<a href=".github/assets/addons/fi/location.webp"><img src=".github/assets/addons/fi/location.webp" alt="pinn. – Sijainti" width="880"></a>
+
+</details>
+
+<details>
+<summary>🐾 <b>Lemmikit</b></summary>
+<br>
+
+Lemmikkiprofiilit ruokinnalla, ulkoilulla, rokotuksilla ja hoidolla, päiväkirjalla, vuorolistalla, painolla, ruoka-automaatilla, hoitajan lapulla ja kadonnut-julisteella – push-muistutuksin.
+
+<a href=".github/assets/addons/fi/pets.webp"><img src=".github/assets/addons/fi/pets.webp" alt="pinn. – Lemmikit" width="880"></a>
+
+</details>
+
+<details>
+<summary>📊 <b>Päivämääräkysely</b></summary>
+<br>
+
+Ehdota päiviä, jokainen profiili vastaa Kyllä, Ei tai Ehkä – paras päivä kalenteriin yhdellä napautuksella. Ikkunassa ”+ Tapahtuma” valitsimella ”Päivämääräkysely”, push uudesta kyselystä.
+
+<a href=".github/assets/addons/fi/polls.webp"><img src=".github/assets/addons/fi/polls.webp" alt="pinn. – Päivämääräkysely" width="880"></a>
+
+</details>
+
+<details>
+<summary>🎁 <b>Vuoden kooste</b></summary>
+<br>
+
+28. joulukuuta alkaen: vuoden menot ja tulot, valmistetut ruoat, matkat ilmoitustaulun kuvineen, tapaamiset, tehtävät ja syntymäpäivät.
+
+<a href=".github/assets/addons/fi/review.webp"><img src=".github/assets/addons/fi/review.webp" alt="pinn. – Vuoden kooste" width="880"></a>
+
+</details>
+
+<details>
+<summary>🎒 <b>Koulu ja päiväkoti</b></summary>
+<br>
+
+Lukujärjestys, hoito- ja vientiajat, läksyt, tehtävälliset vanhempainkirjeet ja sulkupäivät jokaiselle lapselle – kalenterin, lasten sivun ja tekoälykuvan kera.
+
+<a href=".github/assets/addons/fi/school.webp"><img src=".github/assets/addons/fi/school.webp" alt="pinn. – Koulu ja päiväkoti" width="880"></a>
+
+</details>
+
+<details>
+<summary>🛡️ <b>Turvallisuus</b></summary>
+<br>
+
+Ikkunat, ovet, lukot, kamerat, ilmaisimet ja hälytysjärjestelmä Home Assistantista yhdellä silmäyksellä: ruutu yleiskatsauksessa, palkki perheen kojelaudassa, iltatarkistus push-viestinä. Vaatii älykodin yhteyden Home Assistantiin.
+
+<a href=".github/assets/addons/fi/security.webp"><img src=".github/assets/addons/fi/security.webp" alt="pinn. – Turvallisuus" width="880"></a>
+
+</details>
+
+<details>
+<summary>🕒 <b>Vuorolista</b></summary>
+<br>
+
+Vuorolista jokaiselle profiilille: vuorot kuvakkeella, värillä ja ajoilla, kierto, kuukauden tunnit, jakaminen valituille – pinn.-kalenterissa ja halutessa omassa kalenterissasi (iCloud, Google, CalDAV).
+
+<a href=".github/assets/addons/fi/shifts.webp"><img src=".github/assets/addons/fi/shifts.webp" alt="pinn. – Vuorolista" width="880"></a>
+
+</details>
+
+<details>
+<summary>🚗 <b>Ajoneuvot</b></summary>
+<br>
+
+Autot, moottoripyörät, matkailuautot, perävaunut ja polkupyörät: tankkaus ja lataus, korjaamo, renkaat, katsastus ja huolto, kulutase, laskurit ja automaattiset tehtävät.
+
+<a href=".github/assets/addons/fi/vehicles.webp"><img src=".github/assets/addons/fi/vehicles.webp" alt="pinn. – Ajoneuvot" width="880"></a>
+
+</details>
+
+<details>
+<summary>🎙️ <b>Puhe ja widgetit</b></summary>
+<br>
+
+Siri- ja Android-pikakomennot (”maito ostoslistalle”), widgetit iPhonelle ja Androidille sekä Apple Watch – henkilökohtaisen linkin kautta.
+
+<a href=".github/assets/addons/fi/voice.webp"><img src=".github/assets/addons/fi/voice.webp" alt="pinn. – Puhe ja widgetit" width="880"></a>
+
+</details>
 
 pinn. puhuu **🇬🇧 English, 🇩🇪 Deutsch, 🇪🇸 Español, 🇫🇷 Français, 🇮🇹 Italiano, 🇧🇷 Português, 🇨🇳 中文, 🇯🇵 日本語, 🇰🇷 한국어, 🇷🇺 Русский, 🇳🇱 Nederlands, 🇹🇷 Türkçe, 🇵🇱 Polski, 🇺🇦 Українська, 🇨🇿 Čeština, 🇸🇪 Svenska, 🇩🇰 Dansk, 🇳🇴 Norsk, 🇫🇮 Suomi ja 🇭🇺 Magyar**, mukauttaa valuutan ja hätänumerot alueellesi ja vaihtaa käsitteiden **perhe** ja **kotitalous** välillä. Yksi palvelin voi sisältää useita perheitä, joilla kullakin on omat ylläpitäjänsä.
 

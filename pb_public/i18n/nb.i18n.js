@@ -3614,7 +3614,7 @@ window.PINN_I18N && window.PINN_I18N.keys("nb", {
   "overview.tile.tasks": "Oppgaver",
   "overview.tile.weather": "Vær",
   "overview.tileHint.birthdays": "Familiens bursdager – med tillegget «Kontakter» også fra adresseboken",
-  "overview.tileHint.calendar": "Kalender med dags- eller ukevisning",
+  "overview.tileHint.calendar": "Kalender med dag, uke, måned eller år",
   "overview.tileHint.contracts": "Kommende oppsigelsesfrister og påminnelser – bare synlig når noe forfaller",
   "overview.tileHint.meals": "Planlagte måltider",
   "overview.tileHint.members": "Alle familiemedlemmer med live-posisjon, bursdag og vei hjem – trykk på et barn for å åpne barnesiden, på de andre for hurtighandlinger",

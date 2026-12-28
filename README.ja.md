@@ -1,5 +1,14 @@
 <p align="center">
-  <img src=".github/assets/banner.png" alt="pinn. – あなた自身のNASで動く家族のオーガナイザー" width="880">
+  <a href="https://pinn-app.com/ja/demo/"><img src=".github/assets/banners/ja.webp" alt="pinn. – あなた自身のNASで動く家族のオーガナイザー" width="880"></a>
+</p>
+
+<p align="center">
+  <a href="https://pinn-app.com/ja/demo/"><img src="https://img.shields.io/badge/%E2%96%B6%20%E3%83%A9%E3%82%A4%E3%83%96%E3%83%87%E3%83%A2%E3%82%92%E8%A9%A6%E3%81%99-00374A?style=for-the-badge" alt="▶ ライブデモを試す" height="42"></a>
+</p>
+
+<p align="center">
+  架空のミュラー家をのぞいてみましょう。本物のアプリがブラウザでそのまま動き、インストールは不要です。変更した内容はそのタブの中だけに残ります。<br>
+  <a href="https://pinn-app.com/ja/demo/?als=thomas">Thomas</a> · <a href="https://pinn-app.com/ja/demo/?als=lisa">Lisa</a> · <a href="https://pinn-app.com/ja/demo/?als=maria">Maria</a> · <a href="https://pinn-app.com/ja/demo/?als=max">Max</a> · <a href="https://pinn-app.com/ja/demo/?als=pad">キッチンのiPad</a>
 </p>
 
 <p align="center">
@@ -59,11 +68,11 @@ pinn.は、家庭を回すためのすべてをまとめたアプリです。共
 <table>
   <tr>
     <td align="center" width="50%">
-      <a href=".github/assets/screenshots/dashboard.png"><img src=".github/assets/screenshots/dashboard.png" alt="pinn.のダッシュボード：選べる家族のプロフィール" width="400"></a><br>
+      <a href=".github/assets/screenshots/ja/dashboard.webp"><img src=".github/assets/screenshots/ja/dashboard.webp" alt="pinn. – ダッシュボード：それぞれが自分の写真をタップ、PINは任意" width="400"></a><br>
       <sub><b>ダッシュボード</b>：それぞれが自分の写真をタップ、PINは任意</sub>
     </td>
     <td align="center" width="50%">
-      <a href=".github/assets/screenshots/ipad-overview.png"><img src=".github/assets/screenshots/ipad-overview.png" alt="天気、カレンダー、タスク、家族のタイルを表示したiPadのpinn.概要" width="400"></a><br>
+      <a href=".github/assets/screenshots/ja/ipad-overview.webp"><img src=".github/assets/screenshots/ja/ipad-overview.webp" alt="pinn. – 概要：天気、予定、タスク、食事、家族がひと目でわかる" width="400"></a><br>
       <sub><b>概要</b>：天気、予定、タスク、食事、家族がひと目でわかる</sub>
     </td>
   </tr>
@@ -75,14 +84,14 @@ pinn.は、家庭を回すためのすべてをまとめたアプリです。共
 
 <table>
   <tr>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/home.png"><img src=".github/assets/screenshots/home.png" alt="ショートカット、家族、掲示板、今週の予定が並ぶホーム画面" width="240"></a><br><sub><b>概要</b>：あなたの一日がひと目でわかる</sub></td>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/calendar.png"><img src=".github/assets/screenshots/calendar.png" alt="予定と食事が表示された家族カレンダーの日表示" width="240"></a><br><sub><b>カレンダー</b>：iCloud、Google、CalDAVをひとつの画面で</sub></td>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/chat.png"><img src=".github/assets/screenshots/chat.png" alt="メッセージ、共有した位置情報、ボイスメッセージのある家族チャット" width="240"></a><br><sub><b>チャット</b>：エンドツーエンド暗号化、ボイスメッセージと位置情報つき</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/ja/home.webp"><img src=".github/assets/screenshots/ja/home.webp" alt="pinn. – 概要：あなたの一日がひと目でわかる" width="240"></a><br><sub><b>概要</b>：あなたの一日がひと目でわかる</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/ja/calendar.webp"><img src=".github/assets/screenshots/ja/calendar.webp" alt="pinn. – カレンダー：iCloud、Google、CalDAVをひとつの画面で" width="240"></a><br><sub><b>カレンダー</b>：iCloud、Google、CalDAVをひとつの画面で</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/ja/chat.webp"><img src=".github/assets/screenshots/ja/chat.webp" alt="pinn. – チャット：エンドツーエンド暗号化、ボイスメッセージと位置情報つき" width="240"></a><br><sub><b>チャット</b>：エンドツーエンド暗号化、ボイスメッセージと位置情報つき</sub></td>
   </tr>
   <tr>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/meals.png"><img src=".github/assets/screenshots/meals.png" alt="自分のレシピと公開レシピのコレクション" width="240"></a><br><sub><b>食事</b>：一週間を計画して、ワンタップで買い物</sub></td>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/lists.png"><img src=".github/assets/screenshots/lists.png" alt="お店ごとに並べた買い物リスト" width="240"></a><br><sub><b>リスト</b>：買い物、ストック、荷造り</sub></td>
-    <td align="center" width="33%"><a href=".github/assets/screenshots/finance.png"><img src=".github/assets/screenshots/finance.png" alt="月ごとの推移グラフ付きの予算概要" width="240"></a><br><sub><b>家計</b>：予算、貯蓄、お小遣い</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/ja/meals.webp"><img src=".github/assets/screenshots/ja/meals.webp" alt="pinn. – 食事：一週間を計画して、ワンタップで買い物" width="240"></a><br><sub><b>食事</b>：一週間を計画して、ワンタップで買い物</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/ja/lists.webp"><img src=".github/assets/screenshots/ja/lists.webp" alt="pinn. – リスト：買い物、ストック、荷造り" width="240"></a><br><sub><b>リスト</b>：買い物、ストック、荷造り</sub></td>
+    <td align="center" width="33%"><a href=".github/assets/screenshots/ja/finance.webp"><img src=".github/assets/screenshots/ja/finance.webp" alt="pinn. – 家計：予算、貯蓄、お小遣い" width="240"></a><br><sub><b>家計</b>：予算、貯蓄、お小遣い</sub></td>
   </tr>
 </table>
 
@@ -97,24 +106,24 @@ pinn.は、家庭を回すためのすべてをまとめたアプリです。共
 
 <table>
   <tr>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/tasks.png"><img src=".github/assets/screenshots/tasks.png" alt="車両の自動リマインダー付きタスク一覧" width="160"></a><br><sub><b>タスク</b> – 車検やタイヤ交換などの自動リマインダーとワンタップのボタン</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/board.png"><img src=".github/assets/screenshots/board.png" alt="カウントダウン、お礼のメモ、投票がある掲示板" width="160"></a><br><sub><b>掲示板</b> – メモ、カウントダウン、お礼、投票</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/family.png"><img src=".github/assets/screenshots/family.png" alt="プロフィールと健康・位置・学校・ペットのタイルがある家族ページ" width="160"></a><br><sub><b>家族</b> – プロフィール、健康、学校、ペット、位置情報</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/kids.png"><img src=".github/assets/screenshots/kids.png" alt="毎日の流れを表示した子どものページ" width="160"></a><br><sub><b>子ども</b>：楽しい毎日の流れ</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/home_darkmode.png"><img src=".github/assets/screenshots/home_darkmode.png" alt="ダークモードのホーム画面" width="160"></a><br><sub><b>ダークモード</b> – 自動でも好きなときにでも</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/ja/tasks.webp"><img src=".github/assets/screenshots/ja/tasks.webp" alt="pinn. – タスク – 車検やタイヤ交換などの自動リマインダーとワンタップのボタン" width="160"></a><br><sub><b>タスク</b> – 車検やタイヤ交換などの自動リマインダーとワンタップのボタン</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/ja/board.webp"><img src=".github/assets/screenshots/ja/board.webp" alt="pinn. – 掲示板 – メモ、カウントダウン、お礼、投票" width="160"></a><br><sub><b>掲示板</b> – メモ、カウントダウン、お礼、投票</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/ja/family.webp"><img src=".github/assets/screenshots/ja/family.webp" alt="pinn. – 家族 – プロフィール、健康、学校、ペット、位置情報" width="160"></a><br><sub><b>家族</b> – プロフィール、健康、学校、ペット、位置情報</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/ja/kids.webp"><img src=".github/assets/screenshots/ja/kids.webp" alt="pinn. – 子ども：楽しい毎日の流れ" width="160"></a><br><sub><b>子ども</b>：楽しい毎日の流れ</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/ja/home_darkmode.webp"><img src=".github/assets/screenshots/ja/home_darkmode.webp" alt="pinn. – ダークモード – 自動でも好きなときにでも" width="160"></a><br><sub><b>ダークモード</b> – 自動でも好きなときにでも</sub></td>
   </tr>
   <tr>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/pantry.png"><img src=".github/assets/screenshots/pantry.png" alt="賞味期限の警告と最低在庫付きのカテゴリー別ストック" width="160"></a><br><sub><b>ストック</b> – 在庫、最低数量、賞味期限</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/pantry_scan.png"><img src=".github/assets/screenshots/pantry_scan.png" alt="名前、カテゴリ、保管場所、賞味期限を表示するストックのバーコードスキャン" width="160"></a><br><sub><b>ストックのスキャン</b> – バーコードを読み取って、しまう・使い切る</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/house.png"><img src=".github/assets/screenshots/house.png" alt="住宅、月々の費用、ローン、購入情報を表示した住まいのページ" width="160"></a><br><sub><b>住まい</b> – 住宅・費用・ローン・不具合・メーターを一か所に</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/vehicles.png"><img src=".github/assets/screenshots/vehicles.png" alt="ナンバー、通知、イベントを表示した車両ページ" width="160"></a><br><sub><b>車両</b> – 車検、タイヤ、給油と充電</sub></td>
-    <td align="center" width="20%"><a href=".github/assets/screenshots/documents.png"><img src=".github/assets/screenshots/documents.png" alt="保証期限・有効期限付きのカテゴリー別書類" width="160"></a><br><sub><b>書類</b> – レシート、保証書、契約を期限付きで</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/ja/pantry.webp"><img src=".github/assets/screenshots/ja/pantry.webp" alt="pinn. – ストック – 在庫、最低数量、賞味期限" width="160"></a><br><sub><b>ストック</b> – 在庫、最低数量、賞味期限</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/ja/contacts.webp"><img src=".github/assets/screenshots/ja/contacts.webp" alt="pinn. – 連絡先 – 家族みんなのアドレス帳" width="160"></a><br><sub><b>連絡先</b> – 家族みんなのアドレス帳</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/ja/house.webp"><img src=".github/assets/screenshots/ja/house.webp" alt="pinn. – 住まい – 住宅・費用・ローン・不具合・メーターを一か所に" width="160"></a><br><sub><b>住まい</b> – 住宅・費用・ローン・不具合・メーターを一か所に</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/ja/vehicles.webp"><img src=".github/assets/screenshots/ja/vehicles.webp" alt="pinn. – 車両 – 車検、タイヤ、給油と充電" width="160"></a><br><sub><b>車両</b> – 車検、タイヤ、給油と充電</sub></td>
+    <td align="center" width="20%"><a href=".github/assets/screenshots/ja/documents.webp"><img src=".github/assets/screenshots/ja/documents.webp" alt="pinn. – 書類 – レシート、保証書、契約を期限付きで" width="160"></a><br><sub><b>書類</b> – レシート、保証書、契約を期限付きで</sub></td>
   </tr>
 </table>
 
 </details>
 
-<sub>📁 <a href=".github/assets/screenshots">すべての画像はこのフォルダにあります</a></sub>
+<sub>📁 <a href=".github/assets/screenshots/ja">すべての画像はこのフォルダにあります</a></sub>
 
 <a id="what-pinn-does"></a>
 
@@ -138,8 +147,193 @@ pinn.は、家庭を回すためのすべてをまとめたアプリです。共
 | 🎙️ **音声操作** 🔌 | 「Hey Siri、pinn」：買い物リストに追加、読み上げ、タスクの作成、今日の予定の確認。Androidでも使えます。 |
 | 💬 **チャット** 🔌 | 家族チャットと個別チャット。エンドツーエンド暗号化、プッシュ、既読チェック、返信に対応。 |
 | 🔔 **通知** | iPhone、iPad、Androidに届く個人向けのプッシュメッセージと、家族内のあらゆる変更を集めるベル。 |
-| 🔌 **アドオン** | 「設定 → アドオン」でオンにする追加機能。管理者がインストール全体に対して選びます。アドオンは GitHub から検証済みでダウンロードされ、自動で最新に保てます。オフにするとき、pinn. はデータを残すか消すかをたずねます（消す前にバックアップ）。掲示板、チャット、年間ふりかえり、音声操作とウィジェット、学校・保育園、ペット、乗り物、位置情報、貸し借り、日程の投票、子どものページとスター、健康、自宅、セキュリティ、シフト表、ベビー、Home Assistant もアドオンです。使わないものはオフにできます。コミュニティのアドオンは[ディスカッション](https://github.com/pinn-shost/pinn/discussions/categories/add-ons)にあり、ZIP で追加できます。自分で作りたい場合は → [アドオンガイド](addons/README.md)（英語） |
+| 🔌 **アドオン** | 「設定 → アドオン」でオンにする追加機能。管理者がインストール全体に対して選びます。アドオンは GitHub から検証済みでダウンロードされ、自動で最新に保てます。オフにするとき、pinn. はデータを残すか消すかをたずねます（消す前にバックアップ）。掲示板、チャット、年間ふりかえり、音声操作とウィジェット、学校・保育園、ペット、乗り物、位置情報、貸し借り、日程の投票、子どものページとスター、健康、自宅、セキュリティ、シフト表、ベビー、Home Assistant もアドオンです。使わないものはオフにできます。 |
 | 🧩 **そのほか** | 動かせるメモ付きの家族の掲示板、全体検索、自動同期付きのオフラインモード、ダークモード、プロフィールPIN付きのiPadダッシュボード、ゲストアカウント、チャイルドロック。個々のメニューは Face ID、指紋、PIN でロックできます。 |
+
+### 🔌 アドオン
+
+- **公式とコミュニティのアドオン：**[pinn-app.com](https://pinn-app.com/ja/addons)
+- **自分で作る：**[手順をステップごとに解説](https://pinn-app.com/ja/entwickler) · [ブラウザで使える作成キット](https://pinn-app.com/ja/bauen) · [addons/README.md](addons/README.md)
+
+<details>
+<summary>👶 <b>ベビー</b></summary>
+<br>
+
+お昼寝の予測つき睡眠、授乳とミルク、おむつ、成長曲線（WHO）――赤ちゃんと幼児向け。
+
+<a href=".github/assets/addons/ja/baby.webp"><img src=".github/assets/addons/ja/baby.webp" alt="pinn. – ベビー" width="880"></a>
+
+</details>
+
+<details>
+<summary>📌 <b>掲示板</b></summary>
+<br>
+
+家族みんなのメモ、リスト、写真、投票、ありがとうメモ、カウントダウン ― リマインダー、アーカイブ、概要タイル付き。
+
+<a href=".github/assets/addons/ja/board.webp"><img src=".github/assets/addons/ja/board.webp" alt="pinn. – 掲示板" width="880"></a>
+
+</details>
+
+<details>
+<summary>💬 <b>チャット</b></summary>
+<br>
+
+エンドツーエンド暗号化の家族チャット：グループ、写真と動画、音声メッセージ、位置情報、投票、「チャットで相談」。
+
+<a href=".github/assets/addons/ja/chat.webp"><img src=".github/assets/addons/ja/chat.webp" alt="pinn. – チャット" width="880"></a>
+
+</details>
+
+<details>
+<summary>📇 <b>連絡先</b></summary>
+<br>
+
+家族のアドレス帳。iCloud、Google、CardDAV、ファイルのどの連絡先を入れるかは、それぞれが自分で選びます。誕生日、アレルギー、ギフトのアイデアも。
+
+<a href=".github/assets/addons/ja/contacts.webp"><img src=".github/assets/addons/ja/contacts.webp" alt="pinn. – 連絡先" width="880"></a>
+
+</details>
+
+<details>
+<summary>❤️ <b>健康</b></summary>
+<br>
+
+一人ひとりの健康ページ：水分補給、在庫つきのお薬、予防接種、通院予定、健診など ― ショートカットとプッシュ通知つき。緊急カードは常に残ります。
+
+<a href=".github/assets/addons/ja/health.webp"><img src=".github/assets/addons/ja/health.webp" alt="pinn. – 健康" width="880"></a>
+
+</details>
+
+<details>
+<summary>🏡 <b>自宅</b></summary>
+<br>
+
+マンションや一戸建て――賃貸・持ち家・貸し出し中：不具合、費用とリフォーム、予測付きのメーター検針、メンテナンス計画、庭と植物、鍵、書類。
+
+<a href=".github/assets/addons/ja/home.webp"><img src=".github/assets/addons/ja/home.webp" alt="pinn. – 自宅" width="880"></a>
+
+</details>
+
+<details>
+<summary>💡 <b>Home Assistant</b></summary>
+<br>
+
+Home Assistant のわが家を pinn. スタイルで：各部屋にお気に入り 3 つ、グループスイッチ付きのグループ（例：リビングの照明すべて）、機器の種類で絞り込み、シーンは大きなボタン、カメラ・シャッター・錠・センサーも。長押しで部屋とグループを移動。子どもとゲストは許可された部屋だけ表示。スマートホームで Home Assistant との接続が必要です。
+
+<a href=".github/assets/addons/ja/homeassistant.webp"><img src=".github/assets/addons/ja/homeassistant.webp" alt="pinn. – Home Assistant" width="880"></a>
+
+</details>
+
+<details>
+<summary>⭐ <b>子どものページとスター</b></summary>
+<br>
+
+子ども向けのカラフルなタスクページ ― 時間帯ごとに表示、音と紙吹雪つき。スターを集めてごほうびと交換できます。お小遣いは「家計」に残ります。
+
+<a href=".github/assets/addons/ja/kids.webp"><img src=".github/assets/addons/ja/kids.webp" alt="pinn. – 子どものページとスター" width="880"></a>
+
+</details>
+
+<details>
+<summary>🤝 <b>貸し借り</b></summary>
+<br>
+
+誰が誰から何を借りているか。「リスト」の専用タブ ― 返却日、非公開の項目、プッシュ通知つき。
+
+<a href=".github/assets/addons/ja/lending.webp"><img src=".github/assets/addons/ja/lending.webp" alt="pinn. – 貸し借り" width="880"></a>
+
+</details>
+
+<details>
+<summary>📍 <b>位置情報</b></summary>
+<br>
+
+ライブ位置のファミリーマップ、到着・出発時にプッシュ通知する場所、「帰宅中」、「どこにいる？」、住所付きのお店、GPS トラッカー ― SOS は pinn. に残ります。
+
+<a href=".github/assets/addons/ja/location.webp"><img src=".github/assets/addons/ja/location.webp" alt="pinn. – 位置情報" width="880"></a>
+
+</details>
+
+<details>
+<summary>🐾 <b>ペット</b></summary>
+<br>
+
+ごはん、散歩、ワクチンとケア、日記、当番表、体重、自動給餌器、シッター用メモ、迷子ポスターつきのペットプロフィール ― プッシュ通知付き。
+
+<a href=".github/assets/addons/ja/pets.webp"><img src=".github/assets/addons/ja/pets.webp" alt="pinn. – ペット" width="880"></a>
+
+</details>
+
+<details>
+<summary>📊 <b>日程の投票</b></summary>
+<br>
+
+候補日を出して、各プロフィールが「はい」「いいえ」「たぶん」で回答 ― 一番良い日をワンタップでカレンダーへ。「+ 予定」ウィンドウの「日程の投票」切り替えから、新しい投票はプッシュ通知。
+
+<a href=".github/assets/addons/ja/polls.webp"><img src=".github/assets/addons/ja/polls.webp" alt="pinn. – 日程の投票" width="880"></a>
+
+</details>
+
+<details>
+<summary>🎁 <b>年間ふりかえり</b></summary>
+<br>
+
+12月28日から：1年の支出と収入、作った料理、掲示板の写真付き旅行、予定、タスク、誕生日。
+
+<a href=".github/assets/addons/ja/review.webp"><img src=".github/assets/addons/ja/review.webp" alt="pinn. – 年間ふりかえり" width="880"></a>
+
+</details>
+
+<details>
+<summary>🎒 <b>学校・保育園</b></summary>
+<br>
+
+子どもごとの時間割、保育・送迎時間、宿題、タスク付きのお便り、休園日 ― カレンダー、キッズページ、AI 写真読み取り付き。
+
+<a href=".github/assets/addons/ja/school.webp"><img src=".github/assets/addons/ja/school.webp" alt="pinn. – 学校・保育園" width="880"></a>
+
+</details>
+
+<details>
+<summary>🛡️ <b>セキュリティ</b></summary>
+<br>
+
+Home Assistant の窓・ドア・鍵・カメラ・センサー・警報装置をひと目で：概要のタイル、家族ダッシュボードのバー、プッシュによる夜のチェック。Home Assistant とのスマートホーム連携が必要です。
+
+<a href=".github/assets/addons/ja/security.webp"><img src=".github/assets/addons/ja/security.webp" alt="pinn. – セキュリティ" width="880"></a>
+
+</details>
+
+<details>
+<summary>🕒 <b>シフト表</b></summary>
+<br>
+
+プロフィールごとのシフト表：アイコン・色・時間つきのシフト、ローテーション、月の労働時間、選んだ人との共有 ― pinn. カレンダーに表示し、希望すれば自分のカレンダー（iCloud・Google・CalDAV）にも書き込みます。
+
+<a href=".github/assets/addons/ja/shifts.webp"><img src=".github/assets/addons/ja/shifts.webp" alt="pinn. – シフト表" width="880"></a>
+
+</details>
+
+<details>
+<summary>🚗 <b>乗り物</b></summary>
+<br>
+
+車、バイク、キャンピングカー、トレーラー、自転車：給油と充電、整備、タイヤ、車検と点検、費用の収支、計算ツール、自動タスク。
+
+<a href=".github/assets/addons/ja/vehicles.webp"><img src=".github/assets/addons/ja/vehicles.webp" alt="pinn. – 乗り物" width="880"></a>
+
+</details>
+
+<details>
+<summary>🎙️ <b>音声とウィジェット</b></summary>
+<br>
+
+Siri と Android のショートカット（「牛乳を買い物リストに」）、iPhone と Android のウィジェット、Apple Watch ― 個人用リンクで。
+
+<a href=".github/assets/addons/ja/voice.webp"><img src=".github/assets/addons/ja/voice.webp" alt="pinn. – 音声とウィジェット" width="880"></a>
+
+</details>
 
 pinn.は **🇬🇧 English、🇩🇪 Deutsch、🇪🇸 Español、🇫🇷 Français、🇮🇹 Italiano、🇧🇷 Português、🇨🇳 中文、🇯🇵 日本語、🇰🇷 한국어、🇷🇺 Русский、🇳🇱 Nederlands、🇹🇷 Türkçe、🇵🇱 Polski、🇺🇦 Українська、🇨🇿 Čeština、🇸🇪 Svenska、🇩🇰 Dansk、🇳🇴 Norsk、🇫🇮 Suomi、🇭🇺 Magyar** に対応し、通貨と緊急番号をお住まいの地域に合わせ、**家族**と**ルームシェア**の表現を切り替えます。1台のサーバーで複数の家族を運用でき、それぞれに管理者を置けます。
 
