@@ -444,7 +444,8 @@ function rpOpenCollections(id) {
       }));
       b.querySelectorAll('[data-rpcoldel]').forEach(x => x.addEventListener('click', () => {
         const c = recipeCollections.find(y => y.id === x.dataset.rpcoldel);
-        if (!c || !confirm(tk('rp.col.confirmDelete', { name: c.name }))) return;
+        if (!c) return;
+        undoBegin(c.name);
         recipeCollections = recipeCollections.filter(y => y.id !== c.id);
         if (rpFilterCol === c.id) rpFilterCol = '';
         rpSave(); draw();
@@ -586,7 +587,7 @@ function rpDetailExtras(r, pub) {
   document.getElementById('rpNoteInput').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } };
   notes.onclick = (e) => {
     const d = e.target.closest('[data-rpdelnote]');
-    if (d && confirm(tk('rp.notes.confirmDelete'))) { rpDelNote(id, d.dataset.rpdelnote); rpDetailExtras(rpRecipe(id) || r, null); }
+    if (d) { undoBegin(''); rpDelNote(id, d.dataset.rpdelnote); rpDetailExtras(rpRecipe(id) || r, null); }
   };
 }
 function rpOpenHistory(id) {

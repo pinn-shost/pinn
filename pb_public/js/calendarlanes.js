@@ -316,6 +316,9 @@ function clnRenderDay(wrap, dISO, dayEvents) {
 
   wrap.innerHTML = html;
   const root = wrap.querySelector('.cln-root');
+  // tap a free time, drag an event (js/calendartouch.js, since 2.9.0)
+  root.querySelectorAll('.cln-row').forEach(r => ctMark(r.querySelector('.cln-track'), dISO, start, end, 'x', r.dataset.lane));
+  root.querySelectorAll('.cln-col').forEach(c => ctMark(c, dISO, start, end, 'y', c.dataset.lane));
   if (mode === 'rows') clnLayoutRows(root);
   else calStackTexts(root);
   clnWireNext(root);

@@ -82,6 +82,7 @@ function renderTasks() {
           <div class="flex-1 min-w-0">
             <div class="font-head text-base truncate ${task.done ? 'line-through' : ''}">${escapeHtml(displayTitle)}</div>
             ${notesDisplay ? `<div class="text-xs text-ink/60 mt-0.5 whitespace-pre-line">${escapeHtml(localizeNotes(notesDisplay))}</div>` : ''}
+            ${tsCardHtml(task)}
             ${shoppingPlanBadgeHtml(task)}
             ${smartAuto ? `<div class="text-[11px] text-ink/50 mt-1.5">${escapeHtml(tk('tasks.autoStarts', { icon: smartAuto.device.icon, action: smartAuto.action.label, time: smartAuto.time }))}</div>` : ''}
             ${taskAct ? `<div class="flex flex-wrap gap-1.5 mt-2"><button type="button" class="task-act-btn sh-run">${escapeHtml(taskAct.label)}</button></div>` : ''}
@@ -90,6 +91,7 @@ function renderTasks() {
               ${assignees.map(m => escapeHtml(memberLabel(m))).join(', ') || escapeHtml(tk('tasks.unassigned'))}
             </div>
             ${task.dueDate ? `<div class="text-[11px] text-ink/50 font-medium">${escapeHtml(tk('tasks.due', { date: task.hasTimeWindow ? fmtDateTime(task.dueDate, null) + ', ' + tk('cal.timeRange', { from: task.fromTime, to: task.toTime }) : fmtDateTime(task.dueDate, null) }))}</div>` : ''}
+            ${tsCanPutOff(task) ? `<button type="button" class="ts-later">${escapeHtml(tk('tasks.toTomorrow'))} ›</button>` : ''}
             ${task.remindAt && !task.done ? `<div class="text-[11px] text-ink/45">${escapeHtml(tk('tasks.remindAt', { time: task.remindAt }))}</div>` : ''}
             ${task.pending && outboxBlocked ? `<div class="text-[10px] text-mustard font-medium mt-0.5">${PENDING_MARK}${escapeHtml(tk('tasks.pendingSync'))}</div>` : ''}
           </div>
@@ -123,11 +125,12 @@ function renderTasks() {
         openShoppingForTask(task.id);
       });
     }
+    tsWireCard(card, task); // steps, photo and "Tomorrow" (js/tasksteps.js, since 2.9.0)
     card.querySelector('.edit-task').addEventListener('click', () => openEditTaskModal(task));
     const chatTaskBtn = card.querySelector('.chat-task');
     if (chatTaskBtn) chatTaskBtn.addEventListener('click', () => paShare({ k: 'task', id: task.id, ti: displayTitle }));
     card.querySelector('.del-task').addEventListener('click', async () => {
-      if (!confirm(tk('tasks.confirmDelete', { title: task.title }))) return;
+      undoBegin(displayTitle);
       // Remove right away; the deletion on the NAS is submitted (possibly later)
       queueTaskDelete(task.id);
       removeShoppingPlan(task.id);
@@ -346,6 +349,8 @@ function openTaskModal() {
   if (childLockActive() && currentMember()) pendingTaskAssignees = [currentMember().id];
   renderTaskAssigneeOptions();
   taskRemindLoad('taskRemindPicker', 'task', '');
+  tsLoadForm(null);
+  quickFieldReset('task');
 
   // COMMENTED OUT (tasks calendar): the notice "no tasks calendar" is no longer needed.
   document.getElementById('taskNoListHint').classList.add('hidden');
@@ -393,6 +398,8 @@ function openEditTaskModal(task) {
   pendingTaskAssignees = assigneeIdsFromNotes(a.notes);
   renderTaskAssigneeOptions();
   taskRemindLoad('taskRemindPicker', 'task', a.remindAt || '');
+  tsLoadForm(a);
+  quickFieldReset('');
   // Planned shopping: show the choice of shopping lists as well and make it changeable
   const plan = shoppingPlanForTask(a.id);
   setTaskShoppingMode(!!plan, plan ? plan.listIds.filter(id => getShoppingList(id)) : []);
@@ -441,9 +448,11 @@ document.getElementById('saveTask').addEventListener('click', async () => {
     fromTime: hasTimeWindow ? fromTime : '',
     toTime: hasTimeWindow ? toTime : '',
     remindAt: taskRemindValue('task'),
+    steps: tsValue(),
   };
 
   queueTaskSave(payload, isNew);
+  tsSavePhoto(payload.id);
   statusEl.textContent = '';
   document.getElementById('taskModal').classList.add('hidden');
   taskRecordsLoaded = true;

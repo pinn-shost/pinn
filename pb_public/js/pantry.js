@@ -473,7 +473,8 @@ function savePantryItemFromModal() {
 }
 function deletePantryItemFromModal() {
   const p = pantryItems.find(x => x.id === pantryEditId);
-  if (!p || !confirm(tk('pantry.confirmDelete', { name: p.name }))) return;
+  if (!p) return;
+  undoBegin(p.name);
   const id = p.id;
   pantryItems = pantryItems.filter(x => x.id !== id);
   // Automatically created, open entries for it disappear from the lists

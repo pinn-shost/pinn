@@ -176,6 +176,28 @@
     strip: function (text) { return String(text || '').replace(ASSIGN_STRIP, '').replace(/^\s+|\s+$/g, ''); }
   };
 
+  // Who brings and who picks up (since 2.9.0), one line each in the notes of an event, so it can also be read in
+  // iCloud/Google: "🚗→ Brings: Dad" and "🚗← Picks up: Mum". The label is in the language of the person who saves it,
+  // only the car with the arrow is read again.
+  var RIDE_MARK = { bring: '\uD83D\uDE97\u2192', pickup: '\uD83D\uDE97\u2190' };
+  function rideRe(kind, flags) { return new RegExp('(^|\\n)[ \\t]*' + RIDE_MARK[kind] + '[^:\\uFF1A\\n]*[:\\uFF1A][ \\t]*([^\\n]*)', flags || ''); }
+  var rides = {
+    line: function (kind, label, name) { return RIDE_MARK[kind] + ' ' + label + ': ' + name; },
+    // { bring, pickup } names as written ('' = nobody)
+    parse: function (text) {
+      var out = { bring: '', pickup: '' };
+      for (var k in RIDE_MARK) {
+        if (!Object.prototype.hasOwnProperty.call(RIDE_MARK, k)) continue;
+        var m = rideRe(k).exec(String(text || ''));
+        if (m) out[k] = m[2].replace(/^\s+|\s+$/g, '');
+      }
+      return out;
+    },
+    strip: function (text) {
+      return String(text || '').replace(rideRe('bring', 'g'), '').replace(rideRe('pickup', 'g'), '').replace(/^\s+|\s+$/g, '');
+    }
+  };
+
   // Titles of automatic household tasks. The title is also the key of the rule ("household" field of the task).
   // Since 2.0.0 they are written in English; tasks created before keep their German title, so everything that looks a
   // task up by its title uses both spellings (both / variants), and the app translates both for display.
@@ -251,6 +273,7 @@
   var api = {
     RULES: RULES,
     assign: assign,
+    rides: rides,
     taskTitle: taskTitle,
     FORMS: FORMS,
     forms: function (lang) { return (FORMS[base(lang)] || ['other']).slice(); },

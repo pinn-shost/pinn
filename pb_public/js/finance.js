@@ -344,9 +344,8 @@ async function finFlushQueue() {
   let blocked = false;
   try {
     for (let guard = 0; guard < 200; guard++) {
-      const ops = finQueueRead();
-      if (!ops.length) break;
-      const op = ops[0];
+      const op = finQueueRead().find(o => !(o.holdUntil > Date.now())); // held back while the undo bar is shown (js/undo.js)
+      if (!op) break;
       try {
         if (op.type === 'save') {
           const r = await finPost('/api/pinn/finance/save', op.data);
@@ -383,9 +382,11 @@ function finQueueSave(data) {
   finFlushQueue();
 }
 function finQueueDelete(id) {
-  const ops = finQueueRead().filter(o => !(o.type === 'save' && o.data && o.data.id === id));
-  ops.push({ opId: newRecordId(), type: 'delete', id });
-  finQueueWrite(ops);
+  const dropped = finQueueRead().filter(o => o.type === 'save' && o.data && o.data.id === id);
+  const del = { opId: newRecordId(), type: 'delete', id };
+  const hold = undoHold(() => finQueueWrite([...finQueueRead().filter(o => o.opId !== del.opId), ...dropped]));
+  if (hold) del.holdUntil = hold;
+  finQueueWrite([...finQueueRead().filter(o => !dropped.includes(o) && !dropped.some(d => d.opId === o.opId)), del]);
   rebuildExpenses();
   finFlushQueue();
 }
@@ -1774,7 +1775,8 @@ async function saveExpenseFromModal() {
 }
 function deleteFromExpenseModal() {
   if (editingRecurringId) {
-    if (!confirm(tk('fin.confirm.deleteRec'))) return;
+    const rec = finance.recurring.find(r => r.id === editingRecurringId);
+    undoBegin(rec && (rec.title || i18nT(finCategory(rec.category).label)));
     finance.recurring = finance.recurring.filter(r => r.id !== editingRecurringId);
     persistState();
     closeExpenseModal();
@@ -1784,7 +1786,7 @@ function deleteFromExpenseModal() {
   }
   if (!editingExpenseId) return;
   const cur = expenses.find(x => x.id === editingExpenseId);
-  if (!confirm(cur && finIsIncome(cur) ? tk('fin.confirm.deleteIncome') : tk('fin.confirm.deleteExpense'))) return;
+  undoBegin(cur && (cur.title || cur.store || i18nT(finCategory(cur.category).label)));
   const deletedId = editingExpenseId;
   finQueueDelete(deletedId);
   closeExpenseModal();

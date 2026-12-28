@@ -41,6 +41,8 @@ routerAdd("POST", "/api/delete-calendar-event", (e) => {
     try {
         const calendarSync = require(`${__hooks}/calendar-sync.js`);
         calendarSync.deleteEventForFamily(familyId, eventHref);
+        // Trash (since 2.9.0): the app sends the text of the event along, reading it again would take another trip to iCloud/Google
+        try { require(`${__hooks}/pinn-trash.js`).keepEvent(e.auth, { href: eventHref, ics: body.ics, calendarName: body.calendarName }); } catch (err) { /* only an extra */ }
         calendarSync.syncCalendarFileOnly(familyId); // only update the calendar file - NO household detection (otherwise deleted tasks that are "still due today" come right back)
         console.log("[Calendar delete] Endpoint finished.");
         return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { success: true }));

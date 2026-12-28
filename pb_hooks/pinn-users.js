@@ -707,7 +707,7 @@ module.exports = {
     isMainAdmin, isAdmin, isGuest, isGuestRecord, ensureGuestRole, familyOf, canManage, adminCount, cleanUsername, cleanMemberId, cleanFamilyName,
     profileLinkedTo, allFamilies, findFamily, calendarFamilyId, isCalendarUser, calendarDenied,
     familyDataRecord, loadFamilyDataFor, familyDataStamp, ensureSchema, ensureReady, migrateOrphans,
-    setupErrors, findCol, hasField, makeField, createCollection,
+    setupErrors, findCol, hasField, makeField, addField, createCollection,
     MEMBER_COLORS, isExampleMember, stripExampleMembers, lastNameFromFamily, syncFamilyMembers, syncAllFamilyMembers, removeFamilyMember,
 };
 

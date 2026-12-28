@@ -294,10 +294,12 @@ function areasCapture(full) {
       try { areaSentJson[n] = JSON.stringify(areaPick(areaCurrent(n), keys)); } catch (e) { areaSentJson[n] = ''; }
     }
     if (json === areaSentJson[n]) return;
+    const gone = undoOnCapture('area', n, areaSentJson[n], json);   // undo and trash (js/undo.js, since 2.9.0)
     areaSentJson[n] = json;
     const p = items[n];
     const st = areaState[n];
     items[n] = { family: areaFamily(), seq: ++areaSeq, base: p ? p.base : (st.base || {}), baseUpdated: p ? p.baseUpdated : (st.updated || ''), local };
+    if (gone.length || (p && p.deleted)) items[n].deleted = [...new Set([...((p && p.deleted) || []), ...gone])];
     queued = true;
   });
   if (!queued) return;
@@ -329,7 +331,7 @@ async function areasFlush() {
       try {
         res = await apiFetch('/api/pinn/areas/save', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ area: name, expectedUpdated: sent.baseUpdated || '', data: sent.local }),
+          body: JSON.stringify({ area: name, expectedUpdated: sent.baseUpdated || '', data: sent.local, ...(sent.deleted ? { deleted: sent.deleted } : {}) }),
         });
         body = await res.json().catch(() => ({}));
       } catch (e) {
@@ -342,7 +344,10 @@ async function areasFlush() {
       if (res.ok && body.success) {
         areaState[name] = { ...areaState[name], base: sent.local, updated: body.updated || areaState[name].updated };
         if (cur && cur.seq === sent.seq) delete now[name];
-        else if (cur) { cur.base = sent.local; cur.baseUpdated = areaState[name].updated; }
+        else if (cur) {
+          cur.base = sent.local; cur.baseUpdated = areaState[name].updated;
+          if (cur.deleted && sent.deleted) cur.deleted = cur.deleted.filter(x => !sent.deleted.includes(x)); // in the trash already
+        }
         areaPendingWrite(now);
         areaCacheWrite();
         continue;
@@ -353,7 +358,7 @@ async function areasFlush() {
         const latest = cur || sent;
         const merged = mergeFamilyData(latest.base || {}, latest.local, remote);
         areaState[name] = { ...areaState[name], base: remote, updated: body.updated || '' };
-        now[name] = { family: areaFamily(), seq: ++areaSeq, base: remote, baseUpdated: body.updated || '', local: merged };
+        now[name] = { family: areaFamily(), seq: ++areaSeq, base: remote, baseUpdated: body.updated || '', local: merged, ...(latest.deleted ? { deleted: latest.deleted } : {}) };
         try { areaSentJson[name] = JSON.stringify(merged); } catch (e) { delete areaSentJson[name]; }
         areaPendingWrite(now);
         areaCacheWrite();

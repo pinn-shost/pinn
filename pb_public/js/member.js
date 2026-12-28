@@ -98,7 +98,11 @@ let memberLoginMode = 'new';
 let memberUsernameTouched = false;
 function applyMemberLoginMode() {
   document.querySelectorAll('.member-login-mode-btn').forEach(b => b.classList.toggle('active', b.dataset.loginMode === memberLoginMode));
-  document.getElementById('memberLoginNew').classList.toggle('hidden', memberLoginMode !== 'new');
+  // 'invite' (since 2.9.0): a profile without a start password, the person chooses one after scanning the code
+  document.getElementById('memberLoginNew').classList.toggle('hidden', memberLoginMode === 'existing');
+  document.getElementById('memberLoginPasswordWrap').classList.toggle('hidden', memberLoginMode !== 'new');
+  document.getElementById('memberLoginStartHint').classList.toggle('hidden', memberLoginMode !== 'new');
+  document.getElementById('memberLoginInviteHint').classList.toggle('hidden', memberLoginMode !== 'invite');
   document.getElementById('memberLoginExisting').classList.toggle('hidden', memberLoginMode !== 'existing');
 }
 function renderMemberLoginSection(existing) {
@@ -133,7 +137,7 @@ function renderMemberLoginSection(existing) {
   document.getElementById('memberLoginUsername').value = existing ? existing.name : '';
   document.getElementById('memberLoginPassword').value = '';
   document.getElementById('memberLoginRole').value = 'member';
-  memberLoginMode = 'new';
+  memberLoginMode = 'invite';
   applyMemberLoginMode();
 }
 document.querySelectorAll('.member-login-mode-btn').forEach(btn => btn.addEventListener('click', () => {
@@ -185,6 +189,7 @@ document.getElementById('saveMember').addEventListener('click', async () => {
     return;
   }
   const memberId = existing ? existing.id : 'm' + Date.now();
+  let inviteFor = '';
 
   // Every member needs a profile: if it is still missing, it is created or linked now.
   if (isCurrentUserAdmin() && !profileForMember(memberId)) {
@@ -196,11 +201,13 @@ document.getElementById('saveMember').addEventListener('click', async () => {
         await postJson('/api/pinn/users/link', { id: profileId, member: memberId });
       } else {
         const username = document.getElementById('memberLoginUsername').value.trim();
-        const password = document.getElementById('memberLoginPassword').value;
+        const invite = memberLoginMode === 'invite';
+        const password = invite ? newRecordId() + newRecordId() : document.getElementById('memberLoginPassword').value; // nobody ever sees the random one
         const role = document.getElementById('memberLoginRole').value;
         if (!username) throw new Error(tk('member.pleaseEnterUsernameProfile'));
         if (password.length < 8) throw new Error(tk('member.startPasswordMustLeast'));
-        await postJson('/api/pinn/users/create', { username, password, role: role, member: memberId });
+        const made = await postJson('/api/pinn/users/create', { username, password, role: role, member: memberId });
+        if (invite) inviteFor = made.id;
       }
       await loadFamilyProfiles();
     } catch (e) {
@@ -224,6 +231,7 @@ document.getElementById('saveMember').addEventListener('click', async () => {
   renderCalendar();
   if (currentView === 'settings' || currentView === 'account') renderSettings();
   document.getElementById('memberModal').classList.add('hidden');
+  if (inviteFor) openInvite(inviteFor);
   if (kidPageMemberId) renderKidPage();
 });
 

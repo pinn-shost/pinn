@@ -24,6 +24,20 @@
    ========================================================== */
 const PINN_CHANGELOG = [
   {
+    v: '2.9', date: '28.12.2026', title: 'Rückgängig, Papierkorb, Schnelleingabe',
+    points: [
+      ['new', 'Löschen ohne Nachfrage: Statt „Wirklich löschen?“ erscheint unten kurz „Rückgängig“. Das gilt für Aufgaben, Termine, Listen, Vorrat, Einkauf, Räume, Buchungen, Dokumente und Rezepte.'],
+      ['new', 'Papierkorb unter Einstellungen → Mein Profil: Gelöschtes lässt sich 30 Tage lang zurückholen. Jeder sieht die eigenen Einträge, Admins auch die der anderen, außer den privaten. Gelöschte Rezepte bleiben jetzt ebenfalls 30 statt 7 Tage.'],
+      ['new', 'Schnelleingabe: „Zahnarzt Max Dienstag 15 Uhr“ tippen, pinn. macht einen Termin oder eine Aufgabe daraus. Es gibt sie als Kachel auf der Übersicht und oben in den Fenstern für Termine und Aufgaben, in allen Sprachen und ohne KI.'],
+      ['new', 'Kalender: Auf eine freie Zeit tippen legt dort einen Termin an. Termine lassen sich verschieben, mit der Maus direkt, mit dem Finger nach kurzem Halten. In Timeline und Split View geht das auch zu einer anderen Person.'],
+      ['new', 'pinn. warnt beim Eintragen, wenn jemand schon einen anderen Termin hat. Bei Terminen von Kindern gibt es dazu „Bringt“ und „Holt ab“: pinn. prüft, ob die Person Zeit hat, und sagt ihr Bescheid.'],
+      ['new', 'Aufgaben: Teilschritte zum Abhaken, ein Foto und „Auf morgen“ mit einem Tipp.'],
+      ['new', 'Ruhezeit unter Einstellungen → Benachrichtigungen: Mitteilungen warten bis zum Ende der Ruhezeit und kommen dann als eine. SOS und Warnungen vor Rauch, Gas und Wasser kommen immer sofort, ebenso Erinnerungen mit eigener Uhrzeit.'],
+      ['new', 'Neue Mitglieder per QR-Code einladen: Code scannen, eigenes Passwort wählen, fertig. Der Code gilt 48 Stunden und nur einmal.'],
+      ['info', 'Wiederkehrende Termine, Reisen, volle Einkaufslisten und Verträge fragen vor dem Löschen weiter nach, weil daran mehr hängt. Zurückholen lassen sie sich trotzdem.']
+    ],
+  },
+  {
     v: '2.8', date: '28.12.2026', title: 'Herunterziehen zum Aktualisieren, Standort für Add-ons',
     points: [
       ['new', 'Am Handy und Tablet oben auf einer Seite herunterziehen: pinn. lädt alles neu, was dort steht. Die Kalender von iCloud, Google und CalDAV werden dabei sofort abgeglichen. Danke an nachomagic für die Idee.'],

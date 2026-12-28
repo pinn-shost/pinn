@@ -366,6 +366,7 @@ function renderWeekGrid() {
     const timelineCell = document.createElement('div');
     timelineCell.className = 'day-col relative' + calWeekendCls(d);
     timelineCell.dataset.day = dISO;
+    ctMark(timelineCell, dISO, rangeStart, rangeEnd, 'y'); // tap a free time, drag an event (js/calendartouch.js)
     timelineCell.style.backgroundImage = `repeating-linear-gradient(to bottom, rgba(37,35,31,0.06) 0, rgba(37,35,31,0.06) 1px, transparent 1px, transparent ${hourStepPercent}%)`;
     attachDayDropTarget(timelineCell, dISO);
     timedEvents.forEach(ev => {
@@ -387,6 +388,7 @@ function renderWeekGrid() {
       const assignedBar = assignedMembersBarHtml(ev);
       if (assignedBar) block.style.paddingLeft = '0.5rem';
       block.innerHTML = assignedBar + `<div class="cal-ev-txt font-medium truncate">${escapeHtml(ev.title)}</div>`;
+      block.dataset.ctEv = '1';
       attachLongPress(block, () => ev);
       timelineCell.appendChild(block);
     });
@@ -654,6 +656,7 @@ function renderDayView() {
   });
 
   const timeline = document.getElementById('dayTimeline');
+  ctMark(timeline, dISO, rangeStart, rangeEnd, 'y'); // js/calendartouch.js
   attachDayDropTarget(timeline, dISO);
   if (timedEvents.length === 0 && allDayEvents.length === 0) {
     const hint = document.createElement('p');
@@ -676,6 +679,7 @@ function renderDayView() {
     const assignedBar = assignedMembersBarHtml(ev);
     if (assignedBar) block.style.paddingLeft = '0.75rem';
     block.innerHTML = assignedBar + `<div class="cal-ev-txt font-medium truncate">${escapeHtml(ev.title)}</div>`;
+    block.dataset.ctEv = '1';
     attachLongPress(block, () => ev);
     timeline.appendChild(block);
   });

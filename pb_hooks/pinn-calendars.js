@@ -1124,7 +1124,28 @@ function updateEvent(e, href, uid, ev) {
 
 function deleteEvent(e, href) {
     const t = accessibleTerm(e, href);
+    const reach = reachOf(t.cal);
+    const kept = { href: href, ics: t.term.getString("ics"), calendarName: CAL_PREFIX + t.cal.id, private: !!(reach.isPrivate || reach.audience),
+        local: isLinked(t.cal) ? null : { calendar: t.cal.id, uid: t.term.getString("uid") } };
     removeTerm(t.term, t.cal);
+    require(`${__hooks}/pinn-trash.js`).keepEvent(e.auth, kept);   // since 2.9.0
+    return true;
+}
+
+// Trash: writes an event back into a calendar on this server exactly as it was (also a series with exceptions).
+// false = the calendar is gone or linked now, then the app creates the event again
+function restoreLocal(e, calId, uid, ics) {
+    const familyId = userLib().familyOf(e);
+    const cal = calRecord(calId);
+    if (!cal || !canSee(cal, familyId, userIdOf(e)) || isLinked(cal) || !uid || !ics) return false;
+    if (findTermInCal(cal.id, uid)) return true;
+    const term = new Record(findCol(COL_TER));
+    term.set("family", familyId);
+    term.set("calendar", cal.id);
+    term.set("uid", uid);
+    term.set("external", "");
+    term.set("ics", ics);
+    $app.save(term);
     return true;
 }
 
@@ -1199,7 +1220,7 @@ function icsAllForFamily(familyId) {
 
 module.exports = {
     ensureSchema, ready, isPinnCalName, isPinnHref, listFor, saveCalendar, deleteCalendar, cleanupUser, cleanupFamily,
-    createEvent, updateEvent, deleteEvent, rawEvent, assertEditable, mergeInto, icsAllForFamily, COLORS,
+    createEvent, updateEvent, deleteEvent, restoreLocal, rawEvent, assertEditable, mergeInto, icsAllForFamily, COLORS,
     // personal accounts + linked calendars (iCloud/Google)
     accountStatus, connectApple, connectCaldav, accountCalendars, startGoogle, disconnect, saveSelection, saveGoogleClient,
     connectService, addServiceCalendar, disconnectService,

@@ -22,6 +22,7 @@ function openProfileManageModal(id) {
   document.getElementById('profileManageGuestInfo').classList.toggle('hidden', !guestProfile);
   document.getElementById('profileManageMemberFields').classList.toggle('hidden', guestProfile);
   document.getElementById('profileManagePinBtn').classList.toggle('hidden', guestProfile || !(dashPinInfo.profiles && dashPinInfo.profiles[x.id]));
+  document.getElementById('profileManageInviteBtn').classList.toggle('hidden', guestProfile || (u && x.id === u.id));
   document.getElementById('profileManageDeleteBtn').classList.toggle('hidden', u && x.id === u.id);
   document.getElementById('profileManageModal').classList.remove('hidden');
 }

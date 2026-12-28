@@ -370,8 +370,10 @@ async function docEnqueueSave(id, isNew, fields, addFiles, removeNames, removePe
 }
 async function docEnqueueDelete(d) {
   const op = docOutboxOp(d.id);
+  // Undo (since 2.9.0): the delete waits while the bar is shown, taking it back restores what was waiting before
+  const hold = undoHold(() => { (op ? docOutboxPut(op) : docOutboxRemove(d.id)).then(() => { renderDocuments(); docFlush(); }); });
   if (op && op.isNew) { await docOutboxRemove(d.id); return; } // never uploaded yet
-  await docOutboxPut({ key: d.id, docId: d.id, isNew: false, family: finFamilyKey(), del: true, fields: {}, add: [], remove: [] });
+  await docOutboxPut({ key: d.id, docId: d.id, isNew: false, family: finFamilyKey(), del: true, fields: {}, add: [], remove: [], ...(hold ? { holdUntil: hold } : {}) });
 }
 
 function docErrorText(err, fileName) {
@@ -396,7 +398,7 @@ async function docFlush() {
   const fam = finFamilyKey();
   if (!fam) return;
   await docOutboxLoad();
-  const ops = docOutbox.filter(o => o.family === fam).sort((a, b) => (a.at || 0) - (b.at || 0));
+  const ops = docOutbox.filter(o => o.family === fam && !(o.holdUntil > Date.now())).sort((a, b) => (a.at || 0) - (b.at || 0));
   if (!ops.length || !navigator.onLine) return;
   docFlushing = true;
   clearTimeout(docFlushTimer);
@@ -1449,13 +1451,13 @@ async function saveDocFromModal() {
 }
 async function deleteDocFromModal() {
   const d = docById(docEditId);
-  if (!d || !confirm(tk('doc.confirmDeleteDoc', { name: d.title || tk('search.type.doc') }))) return;
+  if (!d) return;
+  undoBegin(d.title || tk('search.type.doc'));
   await docEnqueueDelete(d);
   if (finance && paCall('vehicles.setDocVehicles', d.id, [])) paCall('vehicles.afterChange');
   if (finance && docUnlinkHome(d.id)) { if (!paCall('house.afterChange')) persistState(); }
   closeDocEditModal();
   renderDocuments();
-  finShowToast(tk('contract.documentDeleted'));
   docFlush();
 }
 

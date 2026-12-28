@@ -291,6 +291,7 @@ function removeExpense(user, id) {
     if (rec.getString("family") !== familyId) throw new Error(srvMsg("srv.expenseNotFound"));
     const acc = funds().access(user);
     if (acc.ids.indexOf(fundOf(rec, acc)) < 0) throw new Error(srvMsg("srv.expenseNotFound"));
+    require(`${__hooks}/pinn-trash.js`).keepRecord(user, rec, { kind: "expense", title: rec.getString("title") || rec.getString("shop") });
     $app.delete(rec);
 }
 

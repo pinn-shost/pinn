@@ -2326,6 +2326,7 @@ function deleteAllowanceFromModal() {
   const kid = allowanceModalKid();
   if (!kid) return;
   if (!confirm(tk('depot.completelyDeletePocketMoney', { name: memberLabelRaw(kid) }))) return;
+  undoBegin(memberLabelRaw(kid));
   finance.recurring = finance.recurring.filter(r => r.allowanceFor !== kid.id);
   finance.pocketMoney = finance.pocketMoney.filter(p => p.id !== kid.id);
   finance.pocketLedger = finance.pocketLedger.filter(l => l.kid !== kid.id);
@@ -2333,7 +2334,6 @@ function deleteAllowanceFromModal() {
   closeAllowanceModal();
   renderFinance();
   if (kidPageMemberId) renderKidPage();
-  finShowToast(tk('depot.pocketMoneyDeleted'));
 }
 
 /* ---------- Pocket money: balance movement (spent / received) ---------- */
@@ -2397,7 +2397,7 @@ function deletePocketMove(id) {
   const l = finance.pocketLedger.find(x => x.id === id);
   if (!l) return;
   const linked = l.expenseId && expenses.some(x => x.id === l.expenseId);
-  if (!confirm(tk('pocket.confirmDeleteEntry', { name: l.note || (l.amount < 0 ? tk('fin.stat.spent') : tk('pocket.received')), amount: finSignedEur(l.amount) }) + (linked ? ' ' + tk('pocket.linkedAlsoDeleted') : ''))) return;
+  undoBegin(l.note);
   if (linked) finQueueDelete(l.expenseId);
   finance.pocketLedger = finance.pocketLedger.filter(x => x.id !== id);
   persistState();

@@ -756,9 +756,10 @@ function openRecipeDetailPage(recipeId, publicEntry = null) {
   detailEditBtn.textContent = (missingQty ? '⚠️ ' : '') + tk('common.edit');
   detailEditBtn.title = missingQty ? tk('recipe.hasUnquantified') : '';
   detailEditBtn.onclick = () => openRecipeModal(r.id);
-  // Asks first and moves the recipe to the recycle bin (7 days, js/recipeactions.js) – the picture stays until then
+  // Moves the recipe to the recycle bin (30 days, js/recipeactions.js; can be undone) – the picture stays until then
   document.getElementById('recipeDetailDeleteBtn').onclick = () => {
-    if (!confirmRecipeDelete(r)) return;
+    if (!r) return;
+    undoBegin(r.title);
     if (!moveRecipeToTrash(r.id)) return;
     closeRecipeDetailPage();
     renderRecipesForCurrentView();
@@ -948,7 +949,7 @@ function renderOverviewMealList() {
     });
     card.querySelector('.del-planned-meal').addEventListener('click', (e) => {
       e.stopPropagation();
-      if (!confirm(tk('meal.confirmRemove', { name: title, meal: mealLabel, day: dayLabel }))) return;
+      undoBegin(title);
       mealPlan = mealPlan.filter(x => x.id !== p.id);
       saveMealPlan();
       expandedMealCardId = null;

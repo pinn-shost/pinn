@@ -45,6 +45,11 @@ function showForcePasswordScreen() {
 
 // Before loading the data, make sure a profile is logged in.
 async function ensureAuthenticated() {
+  // Invited by QR code (since 2.9.0): choose a password, then signed in. Not on the family dashboard.
+  const invite = inviteKeyFromUrl();
+  if (invite && !readDashboardConfig()) {
+    if (await showInviteScreen(invite)) return;
+  } else if (invite) inviteClearUrl();
   // Family dashboard: profile selection instead of login. A profile opened at the dashboard only counts
   // while the app is open (sessionStorage) - after that the profile selection appears again.
   const dash = readDashboardConfig();
@@ -99,6 +104,7 @@ async function ensureAuthenticated() {
 async function logout() {
   // At the family dashboard "Abmelden" means: back to the profile selection (data stays on the device)
   if (isDashboardSession()) { returnToDashboard(); return; }
+  try { undoCommit(); await flushOutbox(); await finFlushQueue(); } catch (e) { /* offline */ } // deletions still waiting for the undo bar
   let hasPending = false;
   try { hasPending = !!localStorage.getItem('pinn.pendingSync') || !!localStorage.getItem('pinn.outbox') || !!localStorage.getItem(LS_AREAS_PENDING_KEY); } catch (e) { /* ignore */ }
   if (hasPending && !confirm(tk('app.logoutUnsynced'))) return;

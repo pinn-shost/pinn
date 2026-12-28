@@ -753,6 +753,8 @@ function notifyUserDetailed(userId, msg) {
         try { require(`${__hooks}/pinn-notices.js`).pushMirror(userId, msg); }
         catch (e) { console.log("[Push] Notice for the bell not saved: " + e.message); }
     }
+    // Quiet hours (since 2.9.0): the bell has it already, the phone gets one message in the morning
+    if (quietHold(userId, msg)) { result.held = true; return result; }
     let subscriptions = [];
     try { subscriptions = $app.findRecordsByFilter(PUSH_SUBSCRIPTIONS, "profile = {:u}", "", 0, 0, { u: userId }); } catch (e) { result.errors.push("Collection \"" + PUSH_SUBSCRIPTIONS + "\" not readable: " + e.message); return result; }
     result.devices = subscriptions.length;
@@ -799,8 +801,83 @@ function notifyUserDetailed(userId, msg) {
     });
     return result;
 }
+// A message held back in the quiet hours counts as delivered, otherwise the schedules would try it again and again
 function notifyUser(userId, msg) {
-    return notifyUserDetailed(userId, msg).sent;
+    const r = notifyUserDetailed(userId, msg);
+    return r.held ? Math.max(1, r.sent) : r.sent;
+}
+
+// =============================================================================================
+// Quiet hours (since 2.9.0): per profile, on the clock of the profile. Messages of that time only go to the bell; when the
+// quiet hours end, ONE message says how many there were (runQuiet, every minute).
+// Never held back:
+//   - help and danger: SOS, smoke/gas/water, the door bell, sign-in warnings, "Where are you?"
+//   - what the person has chosen a time for: medicine and other health reminders, baby, daily summary, task and waste
+//     reminders (msg.timed)
+//   - what would be over by then: msg.until before the end of the quiet hours, e.g. an event at 6:30
+// Waiting messages: pb_data/pinn_push_quiet.json { <profile>: { n, titles: [], since } }
+// =============================================================================================
+const QUIET_FILE = "/pb_data/pinn_push_quiet.json";
+const QUIET_PASS = /^(sos-|security-|homeassistant-(danger|bell)|whereareyou-|health-|sleep-|feeder-|test$)/;
+function clockMin(t) { const p = String(t).split(":"); return (+p[0]) * 60 + (+p[1]); }
+// 0 = not quiet right now, otherwise the minutes until the end of the quiet hours. now: minutes of the day
+function quietLeft(settings, now) {
+    if (!settings || !settings.quiet) return 0;
+    const from = clockMin(settings.quietFrom), to = clockMin(settings.quietTo);
+    if (from === to) return 0;
+    const inside = from < to ? (now >= from && now < to) : (now >= from || now < to);
+    return inside ? ((to - now + 1440) % 1440 || 1440) : 0;
+}
+function quietLeftOf(userRec) {
+    const clk = timeModule().clockOfUser(userRec.id, userRec.getString("family"));
+    const p = wallParts(utcToWall(Date.now(), clk));
+    return quietLeft(readSettings(userRec), p.h * 60 + p.mi);
+}
+function quietHold(userId, msg) {
+    try {
+        if (!msg || msg.timed === true || QUIET_PASS.test(String(msg.tag || ""))) return false;
+        const u = $app.findRecordById(PINN_USERS_P, String(userId));
+        const left = quietLeftOf(u);
+        if (!left) return false;
+        if (msg.until && Number(msg.until) < Date.now() + left * MIN_MS) return false;
+        const map = readJsonFile(QUIET_FILE) || {};
+        const q = map[u.id] || { n: 0, titles: [], since: Date.now() };
+        q.n++;
+        const title = String(msg.title || "").slice(0, 80);
+        if (title && q.titles.indexOf(title) < 0) q.titles = q.titles.concat(title).slice(-4);
+        map[u.id] = q;
+        writeJsonFile(QUIET_FILE, map);
+        return true;
+    } catch (e) { console.log("[Push] Quiet hours: " + e.message); return false; }
+}
+function runQuiet() {
+    if (!fileExists(QUIET_FILE)) return 0;
+    const map = readJsonFile(QUIET_FILE) || {};
+    const due = [];
+    Object.keys(map).forEach(id => {
+        let u = null;
+        try { u = $app.findRecordById(PINN_USERS_P, id); } catch (e) { delete map[id]; due.push(null); return; }
+        if (quietLeftOf(u)) return;
+        due.push({ id: id, q: map[id] });
+        delete map[id];
+    });
+    if (!due.length) return 0;
+    if (Object.keys(map).length) writeJsonFile(QUIET_FILE, map);
+    else { try { $os.remove(QUIET_FILE); } catch (e) { writeJsonFile(QUIET_FILE, map); } } // first forget, then send: never twice
+    let sent = 0;
+    due.forEach(d => {
+        if (!d || !d.q || !d.q.n) return;
+        let lang = "en", flat = false;
+        const T = require(`${__hooks}/pinn-pushtext.js`);
+        try { const u = $app.findRecordById(PINN_USERS_P, d.id); lang = T.langOfUser(u); flat = T.livingTypeOf(u.getString("family")) === "shared_flat"; } catch (e) { /* English */ }
+        // the titles are in the language of the person already, so the whole message is written here and not translated again
+        const more = d.q.n - d.q.titles.length;
+        const lines = d.q.titles.map(x => "• " + x);
+        if (more > 0) lines.push("+" + more);
+        sent += notifyUser(d.id, { title: "🌅 " + T.tk(lang, "push.quiet.title", { n: d.q.n }, flat), text: lines.join("\n"),
+            url: "/?notices=1", tag: "quiet", notice: false, raw: true, timed: true, urgency: "normal" });
+    });
+    return sent;
 }
 
 // Fetches the NEWEST waiting message of a device (and removes it from the queue).
@@ -909,9 +986,11 @@ function cleanupOldMessages() {
 // boardReplies (pwAntworten): pinboard - replies, reactions and votes on my notes
 // boardReminder (pwErinnerung): pinboard - reminders attached to a note
 // pantry (vorrat):            pantry - items expire soon (best-before date, pinn-pantry.js)
+// quiet, quietFrom, quietTo:  quiet hours (since 2.9.0) - messages wait until quietTo and then come as one, see "Quiet hours" below
 // waste (muell):              waste collection - reminder on the day before at wasteTime (muellZeit) (waste calendar, since 1.31)
-const DEFAULT_SETTINGS = { events: true, lead: 30, unassigned: true, dailySummary: true, summaryTime: "07:00", dailyHousehold: true, assignments: true, allDone: true, kidTask: true, kidAllDone: true, animation: true, boardAll: true, boardMe: true, boardReplies: true, boardReminder: true, chat: true, pantry: true, waste: true, wasteTime: "18:00", updates: true };
-const BOOL_SETTINGS = ["events", "unassigned", "dailySummary", "dailyHousehold", "assignments", "allDone", "kidTask", "kidAllDone", "animation", "boardAll", "boardMe", "boardReplies", "boardReminder", "chat", "pantry", "waste", "updates"];
+const DEFAULT_SETTINGS = { events: true, lead: 30, unassigned: true, dailySummary: true, summaryTime: "07:00", dailyHousehold: true, assignments: true, allDone: true, kidTask: true, kidAllDone: true, animation: true, boardAll: true, boardMe: true, boardReplies: true, boardReminder: true, chat: true, pantry: true, waste: true, wasteTime: "18:00", updates: true, quiet: false, quietFrom: "21:00", quietTo: "07:00" };
+const BOOL_SETTINGS = ["events", "unassigned", "dailySummary", "dailyHousehold", "assignments", "allDone", "kidTask", "kidAllDone", "animation", "boardAll", "boardMe", "boardReplies", "boardReminder", "chat", "pantry", "waste", "updates", "quiet"];
+function isClock(v) { return /^([01]\d|2[0-3]):[0-5]\d$/.test(String(v)); }
 function normalizeSettings(raw) {
     const src = require(`${__hooks}/pinn-former.js`).toNew("push", (raw && typeof raw === "object" && !Array.isArray(raw)) ? raw : {});
     const s = Object.assign({}, DEFAULT_SETTINGS, src);
@@ -919,6 +998,7 @@ function normalizeSettings(raw) {
     s.lead = [5, 10, 15, 30, 60, 120, 1440].indexOf(lead) !== -1 ? lead : DEFAULT_SETTINGS.lead;
     s.summaryTime = /^([01]\d|2[0-3]):[0-5]\d$/.test(String(s.summaryTime)) ? String(s.summaryTime) : DEFAULT_SETTINGS.summaryTime;
     s.wasteTime = /^([01]\d|2[0-3]):[0-5]\d$/.test(String(s.wasteTime)) ? String(s.wasteTime) : DEFAULT_SETTINGS.wasteTime;
+    ["quietFrom", "quietTo"].forEach(k => { s[k] = isClock(s[k]) ? String(s[k]) : DEFAULT_SETTINGS[k]; });
     BOOL_SETTINGS.forEach(k => { s[k] = !!s[k]; });
     const out = {};
     Object.keys(DEFAULT_SETTINGS).forEach(k => { out[k] = s[k]; });
@@ -980,6 +1060,44 @@ function eventReaches(ev, person, assign) {
     if (!ev.owner) return isRelevantFor(person, assign);
     if (!ev.sharedWith) return ev.owner === person.userId;
     return (ev.owner === person.userId || ev.sharedWith.indexOf(person.userId) !== -1) && isRelevantFor(person, assign);
+}
+// Who brings and picks up (since 2.9.0): { bring: <member ID>, pickup: <member ID> }, "" = nobody or somebody else
+function ridesOf(text, members) {
+    const r = require(`${__hooks}/pinn-textcore.js`).rides.parse(text);
+    const id = (n) => {
+        const k = String(n || "").toLowerCase();
+        const m = k ? members.find(x => String(memberLabelServer(x) || "").toLowerCase() === k || String(x.name || "").toLowerCase() === k) : null;
+        return m ? m.id : "";
+    };
+    return { bring: id(r.bring), pickup: id(r.pickup) };
+}
+// The driver gets the reminder of the event too - as long as the driver may see the calendar
+function ridesReach(ev, person, members) {
+    if (!person.memberId || String(ev.description || "").indexOf("\uD83D\uDE97") < 0) return false;
+    if (ev.owner && ev.owner !== person.userId && !(ev.sharedWith && ev.sharedWith.indexOf(person.userId) !== -1)) return false;
+    const r = ridesOf(ev.description, members);
+    return r.bring === person.memberId || r.pickup === person.memberId;
+}
+// "You bring" / "You pick up": to a driver who was not chosen before
+function notifyRides(ctx, body, actorUserId, previousText, audience, dayWall) {
+    const now = ridesOf(body.notes, ctx.members);
+    const before = typeof previousText === "string" ? ridesOf(previousText, ctx.members) : { bring: "", pickup: "" };
+    const T = require(`${__hooks}/pinn-pushtext.js`);
+    ["bring", "pickup"].forEach(kind => {
+        if (!now[kind] || now[kind] === before[kind]) return;
+        const p = ctx.people.find(x => x.memberId === now[kind]);
+        if (!p || p.userId === actorUserId || !p.settings.assignments || (audience && audience.indexOf(p.userId) === -1)) return;
+        let lang = "en";
+        try { lang = T.langOfUser($app.findRecordById(PINN_USERS_P, p.userId)); } catch (e) { /* English */ }
+        const when = dayWall ? T.localize(p.userId, { title: fmtWallDate(dayWall, !body.allDay && /^\d{1,2}:\d\d$/.test(String(body.startTime || "")) ? String(body.startTime) : ""), text: "" }).title : "";
+        notifyUser(p.userId, {
+            title: "🚗 " + T.tk(lang, "push.ride." + kind, {}),
+            text: [String(body.title || ""), when].filter(Boolean).join(" · "),
+            url: "/?event=" + String(body.startDate || "").slice(0, 10),
+            tag: "ride-" + kind + "-" + (body.uid || body.title) + "-" + body.startDate,
+            raw: true,
+        });
+    });
 }
 function otherNames(person, assign, members) {
     if (!assign.line || assign.all) return [];
@@ -1112,7 +1230,7 @@ function runFamilyReminders(ctx, people, events, last, until, now, status) {
                 if (ev.start.allDay || (taskCal && ev.calName === taskCal)) return;
                 if (ev.title.indexOf(DONE_PREFIX) === 0) return;
                 const assign = assigneesFromText(ev.description, ctx.members);
-                if (!eventReaches(ev, p, assign)) return;
+                if (!eventReaches(ev, p, assign) && !ridesReach(ev, p, ctx.members)) return;
                 occurrencesInRange(ev, fromWall, toWall).forEach(w => {
                     const startUtc = wallToUtc(w, clk);
                     if (startUtc < now - 60000) return; // The event has already started (during a restart)
@@ -1156,6 +1274,7 @@ function runFamilyReminders(ctx, people, events, last, until, now, status) {
             if (nowWall + HALF_STEP < fireWall) return;      // not yet time
             if (nowWall - fireWall > 3 * HOUR_MS) return;     // too long ago -> again tomorrow
             const msg = buildDigest(p, ctx, events, taskCal, dayWall, +hm[0], clk);
+            msg.timed = true;
             const r = notifyUserDetailed(p.userId, msg);
             if (r.sent > 0 || !r.devices) {
                 status.dailySummary[p.userId] = todayIso;
@@ -1223,10 +1342,11 @@ function runTaskReminders(ctx, people, now, status) {
                 text: pushText(mine ? "push.task.dueYourTurn" : "push.task.due"),
                 url: "/?task=" + encodeURIComponent(t.id),
                 tag: "task-reminder-" + t.id,
+                timed: true,
                 until: wallToUtc(dayWall + DAY_MS, clk),
             });
             if (r.sent > 0 || !r.devices) { st[key] = todayIso; changed = true; }
-            else plog("warning", "push", "Task reminder for “" + p.name + "” not delivered: " + r.errors.filter((x, i, a) => a.indexOf(x) === i).join(" | "), { user: p.userId });
+            else if (!r.held) plog("warning", "push", "Task reminder for “" + p.name + "” not delivered: " + r.errors.filter((x, i, a) => a.indexOf(x) === i).join(" | "), { user: p.userId });
         });
     });
     return changed;
@@ -1282,6 +1402,7 @@ function runWasteReminder(ctx, people, now, status) {
             text: lines.join("\n"),
             url: mine.length ? "/?task=" + encodeURIComponent(mine[0].id) : "/?event=" + info.tomorrow,
             tag: "waste-" + info.tomorrow,
+            timed: true,
             until: wallToUtc(tomorrowWall + 12 * HOUR_MS, own[p.userId].clk), // in the bell until the collection
         });
         if (r.sent > 0 || !r.devices) {
@@ -1398,6 +1519,10 @@ function notifyAssignment(body, actorUserId, previousMemberIds, audience) {
         if (!familyId) return;
         const ctx = loadPeople(familyId);
         const assign = assigneesFromText(body.notes, ctx.members);
+        if (!body.isTask) {
+            const rd = String(body.startDate || "").split("-");
+            notifyRides(ctx, body, actorUserId, body.ridesBefore, audience, rd.length === 3 ? Date.UTC(+rd[0], +rd[1] - 1, +rd[2]) : 0);
+        }
         if (!assign.line) return;
         const before = typeof previousMemberIds === "string"
             ? assigneesFromText(previousMemberIds, ctx.members).memberIds
@@ -1744,6 +1869,7 @@ function queueKidPage(familyId, body) {
 }
 
 module.exports = {
+    quietLeft, runQuiet,
     queueDelayed, cancelDelayed, runDelayed, queueKidPage,
     restorePersisted, renewSubscription, countSubscriptions,
     engineSupportsPush, selfTest, ensurePushCollections, loadPushStatus, savePushStatus, loadVapid, saveVapidSubject, rememberSubjectFromRequest, subjectFromOrigin,

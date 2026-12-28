@@ -50,7 +50,10 @@ onBootstrap((e) => {
         if (!B.ensureSchema()) return B.httpSend(e, 503, { error: srvMsg("srv.areasNotSetUp") });
         let guest = false;
         try { guest = require(`${__hooks}/pinn-users.js`).isGuest(e); } catch (err) { guest = false; }
-        const r = B.save(familyId, B.httpBody(e), { guest: guest, former: require(`${__hooks}/pinn-routes.js`).former(e) });
+        const body = B.httpBody(e);
+        const r = B.save(familyId, body, { guest: guest, former: require(`${__hooks}/pinn-routes.js`).former(e) });
+        // entries a person deleted by hand go to the trash (since 2.9.0)
+        if (r.saved && !guest && Array.isArray(body.deleted) && body.deleted.length) require(`${__hooks}/pinn-trash.js`).keepFromData(e.auth, "area:" + r.name, r.previous, r.saved, body.deleted);
         if (r.saved) B.afterSave(familyId, r.name, r.previous, r.saved, e.auth);
         return B.httpSend(e, r.status, r.body);
     } catch (ex) {

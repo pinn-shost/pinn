@@ -195,6 +195,9 @@ api.shopping.lists(); api.shopping.items(listId); api.shopping.add({ name, qty, 
 const stop = api.on('task.done', (task) => { … });   // stop() ends it
 ```
 
+Since 2.9.0: entries of the family areas an add-on removes right after a confirmed `confirm()` get “Undo” and go to the recycle bin for 30 days
+on their own (`js/undo.js`). `undoBegin(name)` right before removing does the same without a question.
+
 | Event | Payload | Permission |
 |---|---|---|
 | `app.ready` | – | – |

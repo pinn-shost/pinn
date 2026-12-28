@@ -337,10 +337,12 @@ function fundsCapture() {
   let j;
   try { j = JSON.stringify(finance); } catch (e) { return; }
   if (j === fundWorkingJson) return;
+  const gone = undoOnCapture('fund', k.id, fundWorkingJson, j);   // undo and trash (js/undo.js, since 2.9.0)
   fundWorkingJson = j;
   const items = fundsPendingRead();
   const p = items[k.id];
   items[k.id] = { seq: ++fundsSeq, base: p ? p.base : (k.data || {}), baseUpdated: p ? p.baseUpdated : (k.updated || ''), local: JSON.parse(j) };
+  if (gone.length || (p && p.deleted)) items[k.id].deleted = [...new Set([...((p && p.deleted) || []), ...gone])];
   fundsPendingWrite(items);
   clearTimeout(fundsFlushTimer);
   fundsFlushTimer = setTimeout(fundsFlush, 300);
@@ -365,7 +367,7 @@ async function fundsFlush() {
       try {
         res = await apiFetch('/api/pinn/funds/save', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ id, expectedUpdated: sent.baseUpdated || '', data: sent.local }),
+          body: JSON.stringify({ id, expectedUpdated: sent.baseUpdated || '', data: sent.local, ...(sent.deleted ? { deleted: sent.deleted } : {}) }),
         });
         body = await res.json().catch(() => ({}));
       } catch (e) { fundsRetryLater(); return; }
@@ -375,7 +377,10 @@ async function fundsFlush() {
         k.data = sent.local;
         k.updated = body.updated || k.updated;
         if (cur && cur.seq === sent.seq) delete now[id];
-        else if (cur) { cur.base = sent.local; cur.baseUpdated = k.updated; }
+        else if (cur) {
+          cur.base = sent.local; cur.baseUpdated = k.updated;
+          if (cur.deleted && sent.deleted) cur.deleted = cur.deleted.filter(x => !sent.deleted.includes(x));
+        }
         fundsPendingWrite(now);
         fundsCacheWrite();
         continue;
@@ -386,7 +391,7 @@ async function fundsFlush() {
         const merged = mergeFamilyData(latest.base || {}, latest.local, remote);
         k.data = remote;
         k.updated = body.updated || '';
-        now[id] = { seq: ++fundsSeq, base: remote, baseUpdated: k.updated, local: merged };
+        now[id] = { seq: ++fundsSeq, base: remote, baseUpdated: k.updated, local: merged, ...(latest.deleted ? { deleted: latest.deleted } : {}) };
         fundsPendingWrite(now);
         fundsCacheWrite();
         if (id === activeFundId) {

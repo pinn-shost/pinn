@@ -565,7 +565,9 @@ async function finDeleteDoc(id) {
   finDocsCacheWrite();
 }
 // Remove all documents of a contract / an expense (e.g. when deleting it)
-async function finDeleteDocsFor(ref) {
+// (waits while the undo bar is shown, since 2.9.0)
+function finDeleteDocsFor(ref) { undoLater(() => finDeleteDocsNow(ref)); }
+async function finDeleteDocsNow(ref) {
   ref = PINN_VOCAB.ref(ref || '');
   if (isCurrentUserGuest()) return;
   if (!finDocsLoaded) await loadFinDocs(true);
@@ -1550,7 +1552,9 @@ async function deleteContractFromModal() {
   let msg = tk('contract.deleteContract', { name: c.name });
   if (rec && finRecIsRunning(rec, today)) msg += (' ' + tk('contract.recurringTransactionEndsToday'));
   if (nDocs) msg += ' ' + tk('contract.docsAlsoDeletedN', { n: nDocs });
+  // still asks: a running payment ends with the contract. Undo and trash work afterwards all the same
   if (!confirm(msg)) return;
+  undoBegin(c.name);
   if (rec) {
     if (finRecIsRunning(rec, today)) finEndRecurring(rec.id);
     finance.recurring = finance.recurring.map(r => r.id === rec.id ? { ...r, contract: '', untilByContract: false } : r);
@@ -1561,7 +1565,6 @@ async function deleteContractFromModal() {
   closeContractModal();
   closeContractDetail();
   vtAfterChange();
-  finShowToast(tk('contract.contractDeleted'));
   finDeleteDocsFor('contract:' + c.id);
 }
 

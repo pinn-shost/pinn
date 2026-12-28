@@ -87,7 +87,7 @@ function ensureSchema() {
     ensureHistory();
     let col = null;
     try { col = $app.findCollectionByNameOrId(TASKS); } catch (err) { col = null; }
-    if (col) { ensureReminderField(col); return; }
+    if (col) { ensureReminderField(col); ensureSteps(); return; }
     try {
         const fam = familyCollection();
         const fields = [
@@ -101,6 +101,7 @@ function ensureSchema() {
             { name: "household", type: "text", max: 300 },
             { name: "missed", type: "number", onlyInt: true },
             { name: "reminder", type: "text", max: 5 },
+            { name: "steps", type: "json", maxSize: 60000 },
             { name: "created", type: "autodate", onCreate: true, onUpdate: false },
             { name: "updated", type: "autodate", onCreate: true, onUpdate: true },
         ];
@@ -117,9 +118,88 @@ function ensureSchema() {
             listRule: null, viewRule: null, createRule: null, updateRule: null, deleteRule: null,
         }));
         console.log("[Tasks] Collection \"" + TASKS + "\" created.");
+        ensureSteps();
     } catch (err) {
         console.log("[Tasks] Could not create the collection: " + err.message);
     }
+}
+
+// Steps and photo of a task (since 2.9.0): field "steps" [{ id, t (text), d (done) }] and the collection "task_photos"
+// (task, family, stamp, data = JPEG as data URL, already shrunk by the app). The photo has a record of its own, so that the
+// task list, which every device loads again and again, stays small.
+const PHOTOS = "task_photos";
+const PHOTO_MAX = 1200000;
+function ensureSteps() {
+    try { require(`${__hooks}/pinn-users.js`).addField(TASKS, { name: "steps", type: "json", maxSize: 60000 }); } catch (e) { console.log("[Tasks] Field \"steps\": " + e.message); }
+    try { if ($app.findCollectionByNameOrId(PHOTOS)) return; } catch (e) { /* missing */ }
+    try {
+        const fam = familyCollection();
+        const col = $app.findCollectionByNameOrId(TASKS);
+        const fields = [
+            { name: "task", type: "relation", collectionId: col.id, cascadeDelete: true, maxSelect: 1, minSelect: 0, required: false },
+            { name: "stamp", type: "text", max: 20 },
+            { name: "data", type: "text", max: PHOTO_MAX },
+            { name: "created", type: "autodate", onCreate: true, onUpdate: false },
+        ];
+        if (fam) fields.push({ name: "family", type: "relation", collectionId: fam.id, cascadeDelete: true, maxSelect: 1, minSelect: 0, required: false });
+        $app.save(new Collection({ type: "base", name: PHOTOS, fields: fields,
+            indexes: ["CREATE INDEX `idx_task_photos_task` ON `" + PHOTOS + "` (`task`)"],
+            listRule: null, viewRule: null, createRule: null, updateRule: null, deleteRule: null }));
+        console.log("[Tasks] Collection \"" + PHOTOS + "\" created.");
+    } catch (e) { console.log("[Tasks] Collection \"" + PHOTOS + "\": " + e.message); }
+}
+function cleanSteps(v) {
+    const used = {};
+    return (Array.isArray(v) ? v : []).slice(0, 50).map(s => ({
+        id: /^[a-z0-9]{4,20}$/.test(String((s && s.id) || "")) ? String(s.id) : $security.randomStringWithAlphabet(8, "abcdefghijklmnopqrstuvwxyz0123456789"),
+        t: String((s && s.t) || "").replace(/\s+/g, " ").trim().slice(0, 200), d: !!(s && s.d),
+    })).filter(s => s.t && !used[s.id] && (used[s.id] = true));
+}
+function stepsOf(rec) {
+    try { const v = JSON.parse(rec.getString("steps") || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+}
+// Tick off one step (kids too). Unknown steps are ignored - somebody removed it in the meantime.
+function setStep(familyId, id, stepId, done) {
+    const rec = findOwn(familyId, id);
+    const steps = stepsOf(rec);
+    const s = steps.find(x => x.id === String(stepId || ""));
+    if (s && s.d !== !!done) { s.d = !!done; rec.set("steps", steps); $app.save(rec); }
+    return toClient(rec, photoStamps(familyId, rec.id));
+}
+function photoRecord(taskId) {
+    try { return $app.findFirstRecordByFilter(PHOTOS, "task = {:t}", { t: String(taskId) }); } catch (e) { return null; }
+}
+// { <task>: stamp } without reading the pictures themselves
+function photoStamps(familyId, taskId) {
+    const out = {};
+    try {
+        const rows = arrayOf(new DynamicModel({ task: "", stamp: "" }));
+        $app.db().newQuery("SELECT task, stamp FROM " + PHOTOS + " WHERE family = {:f}" + (taskId ? " AND task = {:t}" : "")).bind({ f: String(familyId), t: String(taskId || "") }).all(rows);
+        for (let i = 0; i < rows.length; i++) out[rows[i].task] = rows[i].stamp;
+    } catch (e) { /* no photos yet */ }
+    return out;
+}
+function photoValid(data) { return typeof data === "string" && data.length <= PHOTO_MAX && /^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+\/=]+$/.test(data); }
+// data = "" removes the photo
+function setPhoto(familyId, id, data) {
+    const task = findOwn(familyId, id);
+    let rec = photoRecord(task.id);
+    if (!data) { if (rec) $app.delete(rec); return toClient(task, {}); }
+    if (!photoValid(data)) throw new Error(srvMsg("srv.photoInvalid"));
+    if (!rec) { rec = new Record($app.findCollectionByNameOrId(PHOTOS)); rec.set("task", task.id); rec.set("family", familyId); }
+    rec.set("data", data);
+    rec.set("stamp", String(Date.now()));
+    $app.save(rec);
+    return toClient(task, photoStamps(familyId, task.id));
+}
+function photoOf(familyId, id) {
+    const task = findOwn(familyId, id);
+    const rec = photoRecord(task.id);
+    return rec ? { data: rec.getString("data"), stamp: rec.getString("stamp") } : { data: "", stamp: "" };
+}
+// Trash: the photo comes back with the task
+function restoreExtra(familyId, taskId, extra) {
+    if (extra && photoValid(extra.photo)) setPhoto(familyId, taskId, extra.photo);
 }
 
 // Add the field "erinnerung" (since 1.57) to an already existing collection
@@ -222,7 +302,8 @@ function memberOfUser(userId) {
 // =============================================================================================
 // Reading / writing
 // =============================================================================================
-function toClient(r) {
+// stamps = photoStamps() of the family
+function toClient(r, stamps) {
     return {
         id: r.id,
         title: r.getString("title"),
@@ -235,6 +316,8 @@ function toClient(r) {
         household: r.getString("household"),
         missed: r.getInt("missed"),
         remindAt: remindOf(r.getString("reminder")),
+        steps: stepsOf(r),
+        photo: (stamps && stamps[r.id]) || "",
     };
 }
 
@@ -242,7 +325,8 @@ function listAll(familyId) {
     if (!familyId) return [];
     let recs = [];
     try { recs = $app.findRecordsByFilter(TASKS, "family = {:f}", "", 0, 0, { f: familyId }); } catch (e) { recs = []; }
-    return recs.map(toClient);
+    const stamps = photoStamps(familyId);
+    return recs.map(r => toClient(r, stamps));
 }
 
 // Only find a task if it belongs to the given family
@@ -299,6 +383,8 @@ function saveTask(body, actorUserId, familyId) {
     rec.set("until", hasWindow ? toTime : "");
     // Extra reminder: only change it if the app sends it along (older devices leave it as it is)
     if (body.remindAt !== undefined && body.remindAt !== null && hasReminderField(rec)) rec.set("reminder", remindOf(body.remindAt));
+    // Steps (since 2.9.0): the same, an app that does not know them leaves them alone
+    if (Array.isArray(body.steps)) rec.set("steps", cleanSteps(body.steps));
     $app.save(rec);
 
     try {
@@ -314,7 +400,7 @@ function saveTask(body, actorUserId, familyId) {
     } catch (err) {
         console.log("[Push] " + err.message);
     }
-    return toClient(rec);
+    return toClient(rec, photoStamps(familyId, rec.id));
 }
 
 // Tick off / remove the tick. When ticking off, it is checked whether the person (member of the signed-in
@@ -342,7 +428,7 @@ function setDone(familyId, id, done, actorUserId) {
     if (rec.getString("household")) {
         try { historyDone(familyId, rec, !!done, actorUserId); } catch (err) { console.log("[Household history] " + err.message); }
     }
-    const out = toClient(rec);
+    const out = toClient(rec, photoStamps(familyId, rec.id));
     out.allDone = false;
     let push = null;
     try { push = require(`${__hooks}/pinn-push.js`); } catch (err) { push = null; }
@@ -470,7 +556,8 @@ function familyMembers(familyId) {
     return loadHouseholdData(familyId).members || [];
 }
 
-function removeTask(familyId, id) {
+// user (since 2.9.0): who deletes it - the task goes to the trash of the family
+function removeTask(familyId, id, user) {
     try {
         const rec = findOwn(familyId, id);
         if (rec.getString("household")) {
@@ -479,6 +566,10 @@ function removeTask(familyId, id) {
             if (v && v.getString("status") === "open" && v.getString("rule").indexOf("w:") === 0) {
                 try { v.set("status", "skipped"); $app.save(v); } catch (e) { /* ignore */ }
             } else historyDropOpen(familyId, rec.id);
+        }
+        if (user) {
+            const photo = photoOf(familyId, rec.id).data;
+            require(`${__hooks}/pinn-trash.js`).keepRecord(user, rec, { kind: "task", title: rec.getString("title"), extra: photo ? { photo: photo } : null });
         }
         $app.delete(rec);
     } catch (e) { /* already gone */ }
@@ -1148,7 +1239,7 @@ function notifyReward(familyId, actorUserId, body) {
 
 module.exports = {
     statistics, notifyReward, ensureHistory, wasteInfo, pickupsFor, loadHouseholdData, remindersDue,
-    TASKS, ensureSchema, listAll, saveTask, setDone, notifyDoneDelayed, removeTask, familyMembers,
+    TASKS, ensureSchema, listAll, saveTask, setDone, setStep, setPhoto, photoOf, restoreExtra, notifyDoneDelayed, removeTask, familyMembers,
     deleteHouseholdTasks, deleteTodayHouseholdTask, runCron, runHouseholdNow,
 };
 

@@ -1363,6 +1363,7 @@ document.getElementById('deleteSmartDeviceBtn').addEventListener('click', async 
   if (!editingSmartDeviceId) return;
   const d = smartDevices.find(x => x.id === editingSmartDeviceId);
   if (!d || !confirm(tk('smart.confirmDelete', { name: d.name }))) return;
+  undoBegin(d.name);
   smartDevices = smartDevices.filter(x => x.id !== editingSmartDeviceId);
   stripSmartRefs();
   await persistState();

@@ -60,6 +60,7 @@ onBootstrap((e) => {
 cronAdd("pinnPushDelayed", "* * * * *", () => {
     try {
         require(`${__hooks}/pinn-push.js`).runDelayed("");
+        require(`${__hooks}/pinn-push.js`).runQuiet();
     } catch (err) {
         console.log("[Push] Delayed notifications: " + err.message);
         try { require(`${__hooks}/pinn-errorlog.js`).error("push", "Delayed notifications: " + err.message); } catch (e2) { /* ignore */ }

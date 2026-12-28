@@ -94,12 +94,27 @@ function queueTaskDone(id, done) {
   list.push(outboxNewOp({ kind: 'task-done', id, done: !!done }));
   outboxReplaceOwn(list);
 }
+// Tick off one step, set or remove the photo (since 2.9.0, js/tasksteps.js)
+function queueTaskStep(id, step, done) {
+  const list = outboxRead().filter(op => !(op.kind === 'task-step' && op.id === id && op.step === step));
+  list.push(outboxNewOp({ kind: 'task-step', id, step, done: !!done }));
+  outboxReplaceOwn(list);
+}
+function queueTaskPhoto(id, data) {
+  const list = outboxRead().filter(op => !(op.kind === 'task-photo' && op.id === id));
+  list.push(outboxNewOp({ kind: 'task-photo', id, data: data || '' }));
+  outboxReplaceOwn(list);
+}
 function queueTaskDelete(id) {
   const all = outboxRead();
   const wasOnlyLocal = all.some(op => op.kind === 'task-save' && op.data && op.data.id === id && op.data.new);
-  const list = all.filter(op => !((op.kind === 'task-save' && op.data && op.data.id === id) || ((op.kind === 'task-done' || op.kind === 'task-delete') && op.id === id)));
-  if (!wasOnlyLocal) list.push(outboxNewOp({ kind: 'task-delete', id }));
-  outboxReplaceOwn(list);
+  const mine = op => (op.kind === 'task-save' && op.data && op.data.id === id) || (['task-done', 'task-delete', 'task-step', 'task-photo'].includes(op.kind) && op.id === id);
+  const dropped = all.filter(mine);
+  const del = wasOnlyLocal ? null : outboxNewOp({ kind: 'task-delete', id });
+  // Undo (since 2.9.0): the delete waits until the bar is gone; taking it back puts the queue together as it was
+  const hold = undoHold(() => outboxReplaceOwn([...outboxRead().filter(op => !del || op.opId !== del.opId), ...dropped]));
+  if (del && hold) del.holdUntil = hold;
+  outboxReplaceOwn([...all.filter(op => !mine(op)), ...(del ? [del] : [])]);
 }
 
 // Server state + own actions still pending = tasks shown
@@ -114,11 +129,19 @@ function rebuildTaskRecords() {
         ...(old || { done: false, doneAt: '', household: '', missed: 0 }),
         id: d.id, title: d.title, notes: d.notes, dueDate: d.dueDate, fromTime: d.fromTime || '', toTime: d.toTime || '',
         remindAt: d.remindAt !== undefined ? (d.remindAt || '') : ((old && old.remindAt) || ''),
+        steps: Array.isArray(d.steps) ? d.steps : ((old && old.steps) || []),
+        photo: (old && old.photo) || '',
         pending: true,
       });
     } else if (op.kind === 'task-done') {
       const old = map.get(op.id);
       if (old) map.set(op.id, { ...old, done: !!op.done, doneAt: op.done ? new Date(op.at).toISOString() : '', pending: true });
+    } else if (op.kind === 'task-step') {
+      const old = map.get(op.id);
+      if (old) map.set(op.id, { ...old, steps: (old.steps || []).map(s => (s.id === op.step ? { ...s, d: !!op.done } : s)), pending: true });
+    } else if (op.kind === 'task-photo') {
+      const old = map.get(op.id);
+      if (old) map.set(op.id, { ...old, photo: op.data ? 'local' : '', pending: true });
     } else if (op.kind === 'task-delete') {
       map.delete(op.id);
     }
@@ -170,10 +193,18 @@ function queueEventDelete(href, byAddon) {
   let list = outboxRead();
   if (href.startsWith(OFFLINE_EVENT_PREFIX)) {
     const localUid = href.slice(OFFLINE_EVENT_PREFIX.length);
-    list = list.filter(op => !(op.kind === 'event-create' && op.uid === localUid));
+    const dropped = list.filter(op => op.kind === 'event-create' && op.uid === localUid);
+    list = list.filter(op => !dropped.includes(op));
+    undoHold(() => outboxReplaceOwn([...outboxRead(), ...dropped]));
   } else {
-    list = list.filter(op => !((op.kind === 'event-update' || op.kind === 'event-delete') && op.href === href));
-    list.push(outboxNewOp({ kind: 'event-delete', href, byAddon: !!byAddon }));
+    const dropped = list.filter(op => (op.kind === 'event-update' || op.kind === 'event-delete') && op.href === href);
+    const ev = (Array.isArray(events) ? events : []).find(e => e && e.pinnHref === href);
+    // the text of the event goes along: the trash of the server needs it for events in iCloud and Google (since 2.9.0)
+    const del = outboxNewOp({ kind: 'event-delete', href, byAddon: !!byAddon, ics: cachedRawEventIcs(href), calendarName: (ev && ev.pinnCalName) || '' });
+    const hold = undoHold(() => outboxReplaceOwn([...outboxRead().filter(op => op.opId !== del.opId), ...dropped]));
+    if (hold) del.holdUntil = hold;
+    list = list.filter(op => !dropped.includes(op));
+    list.push(del);
   }
   outboxReplaceOwn(list);
 }
@@ -391,6 +422,12 @@ async function sendOutboxOp(op) {
     if (op.done) scheduleDelayedPush(); // the done notification goes out 10 seconds later
     return { ok: true, task: true };
   }
+  if (op.kind === 'task-step' || op.kind === 'task-photo') {
+    const r = await outboxPost(op.kind === 'task-step' ? '/api/pinn/tasks/step' : '/api/pinn/tasks/photo', op.kind === 'task-step' ? { id: op.id, step: op.step, done: op.done } : { id: op.id, data: op.data });
+    if (r.error) return r;
+    if (r.task) taskRecordsServer = taskRecordsServer.map(a => (a.id === r.task.id ? r.task : a));
+    return { ok: true, task: true };
+  }
   if (op.kind === 'task-delete') {
     const r = await outboxPost('/api/pinn/tasks/delete', { id: op.id });
     if (r.error) return r;
@@ -406,7 +443,7 @@ async function sendOutboxOp(op) {
     return r.error ? { ...r, event: true } : { ok: true, event: true };
   }
   if (op.kind === 'event-delete') {
-    const r = await outboxPost('/api/delete-calendar-event', { href: op.href, byAddon: !!op.byAddon });
+    const r = await outboxPost('/api/delete-calendar-event', { href: op.href, byAddon: !!op.byAddon, ics: op.ics || '', calendarName: op.calendarName || '' });
     return r.error ? { ...r, event: true } : { ok: true, event: true };
   }
   return { ok: true }; // unknown action - discard
@@ -429,9 +466,8 @@ async function flushOutbox() {
   let taskChanged = false, eventChanged = false, blocked = false;
   try {
     for (let guard = 0; guard < 300; guard++) {
-      const ops = outboxRead();
-      if (!ops.length) break;
-      const op = ops[0];
+      const op = outboxRead().find(o => !(o.holdUntil > Date.now())); // held back while the undo bar is shown (js/undo.js)
+      if (!op) break;
       let r;
       try {
         r = await sendOutboxOp(op);

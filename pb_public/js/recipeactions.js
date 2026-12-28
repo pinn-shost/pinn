@@ -1,7 +1,7 @@
 /* pinn. – Recipes: recycle bin and actions of planned meals (js/recipeactions.js, since 1.118.3)
    Classic script, no build step; loaded right after js/recipes.js (load order: src/frame.html).
    Contents:
-   - Recycle bin: deleting a recipe asks first (confirmRecipeDelete) and moves it to recipeTrash (moveRecipeToTrash) –
+   - Recycle bin: deleting a recipe (can be undone, js/undo.js) moves it to recipeTrash (moveRecipeToTrash) –
      together with its planned meals and its favourite mark. recipeTrash belongs to the area "rezepte"
      (pb_hooks/pinn-areas.js), so every device of the family sees the same bin. Entries stay RECIPE_TRASH_DAYS days and
      can be restored (restoreRecipeFromTrash) or deleted for good (deleteRecipeForever); the picture of the recipe is only
@@ -12,7 +12,7 @@
      only "view" is offered. attachMealLongPress / mealLongPressConsumed keep the tap right after a long press from also
      opening the recipe. */
 
-const RECIPE_TRASH_DAYS = 7;
+const RECIPE_TRASH_DAYS = 30;   // like the trash of the server (since 2.9.0, before: 7)
 const RECIPE_TRASH_MS = RECIPE_TRASH_DAYS * 24 * 60 * 60 * 1000;
 const RECIPE_TRASH_DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -23,16 +23,6 @@ function recipeTrashEntries() {
   return (Array.isArray(recipeTrash) ? recipeTrash : [])
     .filter(x => x && x.id && x.recipe && (Number(x.deletedAt) || 0) + RECIPE_TRASH_MS > now)
     .sort((a, b) => (Number(b.deletedAt) || 0) - (Number(a.deletedAt) || 0));
-}
-
-// Asks before deleting; mentions upcoming planned meals that disappear along with the recipe
-function confirmRecipeDelete(r) {
-  if (!r) return false;
-  const today = isoDate(new Date());
-  const planned = mealPlan.filter(p => p.recipeId === r.id && p.date >= today).length;
-  return confirm(planned
-    ? tk('recipe.confirmDeletePlanned', { name: r.title, n: planned })
-    : tk('recipe.confirmDelete', { name: r.title }));
 }
 
 // Moves a recipe (with its meals and favourite mark) to the recycle bin. true = done.
@@ -88,6 +78,12 @@ function deleteRecipeForever(id) {
   const entry = recipeTrash.find(x => x && String(x.id) === String(id));
   if (!entry) return;
   if (!confirm(tk('recipe.trash.confirmForever', { name: entry.recipe.title || tk('meal.noTitle') }))) return;
+  removeRecipeForever(id);
+}
+// without asking (also used by the common trash, js/trash.js)
+function removeRecipeForever(id) {
+  const entry = recipeTrash.find(x => x && String(x.id) === String(id));
+  if (!entry) return;
   deleteTrashImage(entry);
   recipeTrash = recipeTrash.filter(x => x !== entry);
   saveRecipes();
@@ -270,7 +266,7 @@ function openMealActions(mealId, cardEl) {
     actions.push({
       icon: '🗑️', label: tk('meal.remove'), danger: true,
       run: () => {
-        if (!confirm(tk('meal.confirmRemove', { name: title, meal: mealLabel, day: dayLabel }))) return;
+        undoBegin(title);
         mealPlan = mealPlan.filter(x => x.id !== p.id);
         saveMealPlan();
         renderCalendar();

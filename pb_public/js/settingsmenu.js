@@ -38,6 +38,9 @@ const SETM_GROUPS = [
       ['devices.title', '#devicesSection'],
       ['common.logOut', '#accountCard', { part: 'account' }],
     ]],
+    ['recipe.trash.title', [
+      ['recipe.trash.title', '#settingsTrashAccordion'],
+    ]],
     ['setm.s.lock', [
       ['setm.e.pin', SETM_LOCK, { part: 'pin' }],
       ['lockc.appTitle', SETM_LOCK, { part: 'applock' }],
@@ -74,6 +77,7 @@ const SETM_GROUPS = [
   ['notifications', '🔔', 'account.push.title', [
     ['setm.s.device', [
       ['setm.e.pushDevice', SETM_PUSH, { part: 'device' }],
+      ['quiet.title', SETM_PUSH, Object.assign({ part: 'quiet' }, SETM_PUSH_OPT)],
     ]],
     ['setm.s.eventsTasks', [
       ['setm.e.pushEvents', SETM_PUSH, Object.assign({ part: 'events' }, SETM_PUSH_OPT)],

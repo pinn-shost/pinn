@@ -18,6 +18,7 @@
      tile comes before it), all other tiles next to it one below the other.
    ========================================================== */
 const OVERVIEW_TILES = [
+  { id: 'quick', icon: '✍️', get label() { return tk('quick.title'); }, get hint() { return tk('overview.tileHint.quick'); }, big: false },   // js/quickentry.js, since 2.9.0
   { id: 'weather', icon: '🌤️', get label() { return tk('overview.tile.weather'); }, get hint() { return tk('overview.tileHint.weather'); }, big: false },
   { id: 'birthdays', icon: '🎂', get label() { return tk('overview.tile.birthdays'); }, get hint() { return tk('overview.tileHint.birthdays'); }, big: false },
   { id: 'family', get icon() { return PINN_I18N.famIcon(); }, get label() { return tk('overview.tile.members'); }, get hint() { return tk('overview.tileHint.members'); }, big: false },
@@ -32,7 +33,7 @@ const OVERVIEW_DEFAULT_ORDER = OVERVIEW_TILES.map(t => t.id);
 const OVERVIEW_SECTION_IDS = {
   calendar: 'calendarSection', meals: 'recipeSection', tasks: 'taskSection',
   weather: 'weatherTileSection', birthdays: 'birthdayTileSection', contracts: 'contractTileSection',
-  family: 'familyTileSection', shortcuts: 'shortcutsTileSection',
+  family: 'familyTileSection', shortcuts: 'shortcutsTileSection', quick: 'quickTileSection',
 };
 const OVERVIEW_BDAY_DAY_OPTIONS = [7, 14, 30, 60];
 let overviewOrder = OVERVIEW_DEFAULT_ORDER.slice();
@@ -108,6 +109,7 @@ function overviewTileAvailable(id) {
   if (!overviewTile(id)) return false; // a remembered tile of an add-on that is not there (switched off)
   if (typeof mlsHidden === 'function' && mlsHidden(OVERVIEW_LOCK_KEYS[id])) return false;
   if (id === 'calendar') return !isCalendarHiddenForGuest();
+  if (id === 'quick') { try { return quickTileAvailable(); } catch (e) { return false; } }
   if (id === 'birthdays') {
     if (isCurrentUserGuest()) return false;
     if (overviewBdayOnlyUpcoming) return visibleUpcomingBirthdays(overviewBdayDays).length > 0;
@@ -235,6 +237,7 @@ function applyOverviewLayout() {
 // coming up), adjust the grid of the open overview.
 function refreshOverviewTiles() {
   try {
+    renderQuickTile();
     renderWeatherTile();
     renderBirthdayTile();
     renderFamilyTile();

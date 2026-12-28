@@ -801,6 +801,7 @@ function saveData(user, body) {
     try { if (require(`${__hooks}/pinn-kidsguard.js`).isKidsOnly(user)) return { status: 403, body: { error: srvMsg("srv.notOnKidsPage") } }; } catch (e) { /* ignore */ }
     if (!body.data || typeof body.data !== "object" || Array.isArray(body.data)) return { status: 400, body: { error: srvMsg("srv.noData") } };
     let result = null;
+    let trashBefore = null;   // state before, only when a person deleted something (trash, since 2.9.0)
     try {
         $app.runInTransaction((tx) => {
             let rec = null;
@@ -830,6 +831,7 @@ function saveData(user, body) {
                 };
                 noticeMeta = k;
             } catch (e) { noticePrevious = null; }
+            if (Array.isArray(body.deleted) && body.deleted.length) trashBefore = fundNew(parseJson(rec.get("data"), {}) || {});
             rec.set("data", fundNew(body.data));
             tx.save(rec);
             result = { status: 200, body: { success: true, updated: rec.getString("updated") } };
@@ -837,12 +839,32 @@ function saveData(user, body) {
     } catch (err) {
         return { status: 500, body: { error: err.message } };
     }
+    if (result && result.status === 200 && trashBefore) {
+        try { require(`${__hooks}/pinn-trash.js`).keepFromData(user, "fund:" + id, trashBefore, fundNew(body.data), body.deleted); }
+        catch (e) { console.log("[Trash] Fund: " + e.message); }
+    }
     // New contracts and vehicles: notice for the other members of the fund (🔔 bell)
     if (result && result.status === 200 && noticePrevious && noticeMeta) {
         try { require(`${__hooks}/pinn-notices.js`).fundDataSaved(noticeMeta, noticePrevious, body.data, user); }
         catch (e) { console.log("[Notices] Kasse: " + e.message); }
     }
     return result;
+}
+
+// Changes the data of a fund on the server (trash: bringing an entry back). fn(data) changes it in place and returns true
+// if something changed. Only for members of the fund.
+function changeData(user, id, fn) {
+    if (!isId(id)) throw new Error(srvMsg("srv.invalidFund"));
+    $app.runInTransaction((tx) => {
+        let rec = null;
+        try { rec = tx.findRecordById(FUNDS, id); } catch (e) { rec = null; }
+        if (!rec) throw new Error(srvMsg("srv.fundGone"));
+        if (!isMember(metaOfRecord(rec), user)) throw new Error(srvMsg("srv.fundNoAccess"));
+        const data = fundNew(parseJson(rec.get("data"), {}) || {});
+        if (!fn(data)) return;
+        rec.set("data", data);
+        tx.save(rec);
+    });
 }
 
 // Create a fund or change name/icon/colour/members/splitting
@@ -1023,7 +1045,7 @@ module.exports = {
     httpSend, httpGuard, httpBody, httpFail,
     FUNDS, ensureSchema, migrateAll, ensureFamily, ensureFamilyGroup, ensurePrivate, familyMigrated, cleanupEmpty,
     metaList, isMember, canManage, access, defaultFund, memberUserIds, contractsOfFamily, plantsOfFamily, dataStamp, familyUsers, meaningful,
-    list, saveData, saveSettings, remove, leave,
+    list, saveData, changeData, saveSettings, remove, leave,
     rescueFinance, repairFamily, restoreBackup, hasContent, parseData: parseJson,
 };
 

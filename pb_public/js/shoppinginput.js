@@ -562,7 +562,8 @@ function confirmShopPaste() {
   document.getElementById('cancelShoppingItemBtn').addEventListener('click', closeShoppingItemModal);
   document.getElementById('closeShoppingItemModalBtn').addEventListener('click', closeShoppingItemModal);
   document.getElementById('deleteShoppingItemBtn').addEventListener('click', () => {
-    if (confirm(tk('shop.entry.confirmDelete'))) deleteShoppingItemFromModal();
+    undoBegin(document.getElementById('shoppingItemNameInput').value);
+    deleteShoppingItemFromModal();
   });
   document.getElementById('shoppingItemModal').addEventListener('click', (e) => {
     if (e.target.id === 'shoppingItemModal') closeShoppingItemModal();

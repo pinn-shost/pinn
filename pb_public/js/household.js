@@ -190,8 +190,8 @@ document.getElementById('saveRoom').addEventListener('click', async () => {
 document.getElementById('deleteRoomBtn').addEventListener('click', async () => {
   if (!editingRoomId) return;
   const room = rooms.find(r => r.id === editingRoomId);
-  if (!confirm(tk('household.confirmDeleteRoom', { name: room.name }))) return;
   await cleanupLegacyCleaningSeries(room);
+  undoBegin(room.name);
   rooms = rooms.filter(r => r.id !== editingRoomId);
   roomSchedules = roomSchedules.filter(s => s.roomId !== editingRoomId);
   trashBins = trashBins.filter(b => b.roomId !== editingRoomId);

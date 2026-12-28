@@ -94,10 +94,12 @@ function renderEventAssigneeChips() {
     });
     wrap.appendChild(chip);
   });
+  evDrawRides(); // who brings and picks up, only with a child (since 2.9.0)
 }
 
 let editingEventHref = null;
 let editingEventUid = null;
+let editingEventNotes = '';   // notes as stored before the change (who brought and picked up so far, js/clashes.js)
 
 // Fills the event form either with empty defaults (new event) or with the
 // data passed in for an existing event (editing).
@@ -107,6 +109,8 @@ function fillEventForm(data) {
   document.getElementById('eventNotesInput').value = data.notes || '';
   document.getElementById('eventUrlInput').value = data.url || '';
   pendingEventAssignees = data.assigneeIds ? [...data.assigneeIds] : [];
+  evRides = { bring: '', pickup: '', ...(data.rides || {}) };
+  evClashReset();
   renderEventAssigneeChips();
 
   document.getElementById('eventAllDay').checked = !!data.allDay;
@@ -159,6 +163,7 @@ function fillEventForm(data) {
   if (data.calendarName && calValues.includes(data.calendarName)) calSelect.value = data.calendarName;
 
   document.getElementById('addEventStatus').textContent = '';
+  evCheckSoon();
 }
 
 // Switch at the top of the event window (since 1.185.1): "New event" or "Date poll". The poll side is filled by the add-on
@@ -183,10 +188,12 @@ document.getElementById('addEventSeg').addEventListener('click', (e) => {
 function openAddEventModal() {
   editingEventHref = null;
   editingEventUid = null;
+  editingEventNotes = '';
   document.getElementById('addEventSeg').classList.remove('hidden');
   evSegSet('event');
   document.getElementById('addEventModalTitle').textContent = tk('event.new');
   document.getElementById('saveAddEvent').textContent = tk('event.createInCalendar');
+  quickFieldReset('event');
   const d = new Date(); d.setDate(d.getDate() + dayOffset);
   // the chosen day at the current time (rounded up to 5 minutes), one hour long (since 1.187.0; before: always 09:00–10:00)
   fillEventForm(zrNewSlot(isoDate(d), 60));
@@ -216,7 +223,7 @@ function parseRawEventForEdit(icsText) {
     uid: '', title: '', location: '', notes: '', url: '', allDay: false,
     startDate: '', startTime: '09:00', endDate: '', endTime: '10:00',
     repeat: 'none', repeatInterval: 1, repeatEnd: 'never', repeatCount: 10, repeatUntil: '',
-    alert: 'none', assigneeIds: [],
+    alert: 'none', assigneeIds: [], rides: { bring: '', pickup: '' },
   };
   let dtStart = null, dtEnd = null, inAlarm = false;
   for (const rawLine of lines) {
@@ -259,6 +266,9 @@ function parseRawEventForEdit(icsText) {
       result.endDate = `${dEnd.getFullYear()}-${pad(dEnd.getMonth() + 1)}-${pad(dEnd.getDate())}`;
     }
   }
+  // who brings and picks up (since 2.9.0): lines of their own, not part of the text
+  result.rides = ridesOfText(result.notes);
+  result.notes = PINN_TEXTKERN.rides.strip(result.notes);
   if (parseAssignLine(result.notes).found) {
     result.assigneeIds = membersOfAssignLine(result.notes).map(m => m.id);
     result.notes = stripAssignedLine(result.notes);
@@ -276,6 +286,7 @@ async function openEditEventModal(ev) {
   if (pinnCalViewOnly(ev.pinnCalName)) { alert(tk('srv.calViewOnly', { name: pinnCalByName(ev.pinnCalName).name })); return; }
   closeEventDetail();
   evSegSet('event');
+  quickFieldReset('');
   document.getElementById('addEventSeg').classList.add('hidden'); // no date poll while an event is edited
   document.getElementById('addEventModalTitle').textContent = tk('event.loading');
   document.getElementById('saveAddEvent').disabled = true;
@@ -292,6 +303,7 @@ async function openEditEventModal(ev) {
     const parsed = parseRawEventForEdit(ics);
     editingEventHref = ev.pinnHref;
     editingEventUid = parsed.uid;
+    editingEventNotes = evNotes('', [], parsed.rides);
     parsed.calendarName = ev.pinnCalName || '';
     fillEventForm(parsed);
     document.getElementById('addEventModalTitle').textContent = tk('event.edit');
@@ -313,32 +325,7 @@ document.getElementById('saveAddEvent').addEventListener('click', async () => {
   const title = document.getElementById('eventTitleInput').value.trim();
   if (!title) return;
   const statusEl = document.getElementById('addEventStatus');
-  const allDay = document.getElementById('eventAllDay').checked;
-
-  let notes = document.getElementById('eventNotesInput').value.trim();
-  if (pendingEventAssignees.length) {
-    const names = pendingEventAssignees.map(id => memberLabelRaw(memberById(id))).filter(Boolean);
-    if (names.length) notes = (notes ? notes + '\n\n' : '') + buildAssignLine(names);
-  }
-
-  const payload = {
-    title,
-    calendarName: document.getElementById('eventCalendarSelect').value,
-    allDay,
-    startDate: document.getElementById('eventStartDate').value,
-    startTime: document.getElementById('eventStartTime').value,
-    endDate: document.getElementById('eventEndDate').value,
-    endTime: document.getElementById('eventEndTime').value,
-    location: document.getElementById('eventLocationInput').value.trim(),
-    notes,
-    url: document.getElementById('eventUrlInput').value.trim(),
-    repeat: document.getElementById('eventRepeatSelect').value,
-    repeatInterval: parseInt(document.getElementById('eventRepeatInterval').value, 10) || 1,
-    repeatEnd: document.querySelector('input[name="repeatEnd"]:checked').value,
-    repeatCount: parseInt(document.getElementById('eventRepeatCount').value, 10) || 1,
-    repeatUntil: document.getElementById('eventRepeatUntil').value,
-    alert: document.getElementById('eventAlertSelect').value,
-  };
+  const payload = evFormPayload(); // js/clashes.js
 
   if (!payload.calendarName) {
     statusEl.textContent = tk('event.setupCalendarFirst');
@@ -348,6 +335,10 @@ document.getElementById('saveAddEvent').addEventListener('click', async () => {
     statusEl.textContent = tk('event.needDates');
     return;
   }
+
+  // Somebody is busy already? The first tap points at the hint, the second one saves (since 2.9.0)
+  if (!evClashOk(payload)) return;
+  if (editingEventHref) payload.ridesBefore = editingEventNotes;
 
   // First queue the event on the device and show it right away; creating/changing it in iCloud runs
   // through the queue and is submitted automatically when there is no connection.

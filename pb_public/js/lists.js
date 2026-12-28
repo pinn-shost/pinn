@@ -1304,7 +1304,8 @@ function lsRenderTplPane() {
   grid.querySelectorAll('[data-deltpl]').forEach(x => x.addEventListener('click', (e) => {
     e.stopPropagation();
     const tpl = listTemplates.find(v => v.id === x.dataset.deltpl);
-    if (!tpl || !confirm(tk('lists.confirmDeleteTpl', { name: tpl.name }))) return;
+    if (!tpl) return;
+    undoBegin(tpl.name);
     listTemplates = listTemplates.filter(v => v.id !== tpl.id);
     persistState();
     lsRenderTplPane();
@@ -1513,8 +1514,8 @@ function lsDeleteListFromModal() {
   const l = ctx && lsGetList(ctx.listId);
   if (!l) return;
   // A packing list with destination and dates is a trip: it also disappears from the calendar and from the year in review
-  const tripNote = l.type === 'pack' && tripValid(l) ? '\n\n' + tk('lists.confirmDeleteTrip', { range: tripRangeText(l) }) : '';
-  if (!confirm(tk('lists.confirmDelete', { name: l.name || lsType(l.type).one, n: l.items.length }) + tripNote)) return;
+  if (l.type === 'pack' && tripValid(l) && !confirm(tk('lists.confirmDelete', { name: l.name || lsType(l.type).one, n: l.items.length }) + '\n\n' + tk('lists.confirmDeleteTrip', { range: tripRangeText(l) }))) return;
+  undoBegin(l.name || lsType(l.type).one);
   familyLists = familyLists.filter(x => x.id !== l.id);
   lsCloseListModal();
   listsDetailId = null;
@@ -1702,7 +1703,8 @@ function lsDeleteItemFromModal() {
   const ctx = lsItemCtx;
   const l = ctx && lsGetList(ctx.listId);
   const it = l && l.items.find(i => i.id === ctx.itemId);
-  if (!it || !confirm(tk('lists.item.confirmDelete', { name: it.text }))) return;
+  if (!it) return;
+  undoBegin(it.text);
   lsUpdateList(l.id, x => ({ ...x, items: x.items.filter(i => i.id !== it.id) }));
   lsCloseItemModal();
   lsCommit();

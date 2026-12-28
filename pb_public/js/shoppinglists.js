@@ -1103,11 +1103,12 @@ function deleteShoppingListFromModal() {
   const list = shoppingLists.find(l => l.id === id);
   if (!list) return;
   const count = shoppingItemsOfList(id).length;
-  const msg = tk('shop.confirmDeleteList', { name: list.name }) + (count ? ' ' + tk('shop.entriesDeletedToo', { n: count }) : '');
-  if (!confirm(msg)) return;
+  // a full list asks, because everybody in the family shops with it
+  if (count && !confirm(tk('shop.confirmDeleteList', { name: list.name }) + ' ' + tk('shop.entriesDeletedToo', { n: count }))) return;
+  undoBegin(list.name);
   shoppingItems = shoppingItems.filter(it => it.listId !== id);
   shoppingLists = shoppingLists.filter(l => l.id !== id);
-  paCall('shops.delete', id); // Remove the shop's address/place (add-on "Location")
+  undoLater(() => paCall('shops.delete', id)); // Remove the shop's address/place (add-on "Location")
   if (shoppingMealTarget.listId === id) {
     shoppingMealTarget = { ...shoppingMealTarget, listId: '' };
     syncPantryToShopping();
@@ -1275,7 +1276,8 @@ function renderShoppingSettings() {
     });
     card.querySelector('.rule-delete').addEventListener('click', () => {
       const r = shoppingIngredientRules.find(x => x.id === id);
-      if (!r || !confirm(tk('shop.rule.confirmRemove', { name: r.name }))) return;
+      if (!r) return;
+      undoBegin(r.name);
       shoppingIngredientRules = shoppingIngredientRules.filter(x => x.id !== id);
       persistState();
       if (currentView === 'lists') renderShoppingList();

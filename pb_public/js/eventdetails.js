@@ -15,23 +15,29 @@ function attachLongPress(el, getEvent) {
   let timer = null;
   let startX = 0, startY = 0, moved = false;
   let fired = false;
+  let ended = false; // the gesture went on as a drag (js/calendartouch.js, since 2.9.0)
   const HOLD_MS = 480;
   const TOLERANCE = 12;
 
   el.addEventListener('pointerdown', (e) => {
     moved = false;
     fired = false;
+    ended = false;
     startX = e.clientX; startY = e.clientY;
     clearTimeout(timer);
+    ctArm(getEvent, el, e, () => { ended = true; fired = false; moved = true; clearTimeout(timer); });
     timer = setTimeout(() => {
       if (!moved) {
         fired = true;
         showEventDetail(getEvent(), el);
+        ctHold(getEvent(), el, e);
       }
     }, HOLD_MS);
   });
   el.addEventListener('pointermove', (e) => {
+    if (ended) return;
     if (Math.abs(e.clientX - startX) > TOLERANCE || Math.abs(e.clientY - startY) > TOLERANCE) {
+      if (ctTryDrag(getEvent(), el, e, fired)) { ended = true; fired = false; }
       moved = true;
       clearTimeout(timer);
     }
@@ -207,10 +213,9 @@ document.getElementById('eventDetailDeleteBtn').addEventListener('click', async 
   const ev = currentDetailEvent;
   if (!ev || !ev.pinnHref || pinnCalViewOnly(ev.pinnCalName)) return;
 
-  const warning = ev.isRecurring
-    ? tk('event.confirmDeleteSeries', { title: ev.title })
-    : tk('event.confirmDelete', { title: ev.title });
-  if (!confirm(warning)) return;
+  // A series disappears as a whole, so this one question stays; everything else can be undone (since 2.9.0)
+  if (ev.isRecurring && !confirm(tk('event.confirmDeleteSeries', { title: ev.title }))) return;
+  undoBegin(ev.title);
 
   // Remove immediately (all occurrences with the same iCloud resource, so for series the
   // whole series at once). Deleting in iCloud runs through the queue - without a connection it is

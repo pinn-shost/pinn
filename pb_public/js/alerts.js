@@ -397,6 +397,10 @@ function fillPushSettingsForm(st) {
   document.getElementById('pushOptWaste').checked = st.waste !== false;
   document.getElementById('pushOptWasteTime').value = st.wasteTime || '18:00';
   document.getElementById('pushOptWasteTime').disabled = st.waste === false;
+  document.getElementById('pushOptQuiet').checked = st.quiet === true;
+  document.getElementById('pushOptQuietFrom').value = st.quietFrom || '21:00';
+  document.getElementById('pushOptQuietTo').value = st.quietTo || '07:00';
+  ['pushOptQuietFrom', 'pushOptQuietTo'].forEach(id => { document.getElementById(id).disabled = st.quiet !== true; });
   document.getElementById('pushOptLead').disabled = !st.events;
   document.getElementById('pushOptSummaryTime').disabled = !st.dailySummary;
   document.getElementById('pushOptDailyHousehold').disabled = !st.dailySummary;
@@ -423,6 +427,9 @@ function readPushSettingsForm() {
     updates: document.getElementById('pushOptUpdates').checked,
     waste: document.getElementById('pushOptWaste').checked,
     wasteTime: document.getElementById('pushOptWasteTime').value || '18:00',
+    quiet: document.getElementById('pushOptQuiet').checked,
+    quietFrom: document.getElementById('pushOptQuietFrom').value || '21:00',
+    quietTo: document.getElementById('pushOptQuietTo').value || '07:00',
   };
 }
 

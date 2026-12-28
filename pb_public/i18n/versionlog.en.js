@@ -3,6 +3,17 @@
    language other than German. One entry per version of PINN_CHANGELOG: t = title, p = points in the same order
    (null = no translation, the German text is shown). Older versions are not translated. */
 window.PINN_CHANGELOG_EN = {
+  "2.9": {"t": "Undo, recycle bin, quick entry", "p": [
+    "Deleting without a question: instead of “Really delete?”, “Undo” appears briefly at the bottom. This applies to tasks, events, lists, pantry, shopping, rooms, bookings, documents and recipes.",
+    "Recycle bin under Settings → My profile: whatever was deleted can be brought back for 30 days. Everybody sees their own entries, admins also those of the others, except private ones. Deleted recipes now stay for 30 days as well instead of 7.",
+    "Quick entry: type “Dentist Max Tuesday 3 pm” and pinn. turns it into an event or a task. It is there as a tile on the overview and at the top of the windows for events and tasks, in every language and without AI.",
+    "Calendar: tapping a free time creates an event there. Events can be moved, with the mouse right away, with a finger after holding for a moment. In the timeline and the split view this also works from one person to another.",
+    "pinn. warns while you enter an event if somebody already has another one. Children's events also have “Brings” and “Picks up”: pinn. checks whether that person has time and lets them know.",
+    "Tasks: steps to tick off, a photo, and “Tomorrow” with one tap.",
+    "Quiet hours under Settings → Notifications: messages wait until the quiet hours are over and then come as one. SOS and warnings about smoke, gas and water always come at once, and so do reminders with a time of your own.",
+    "Invite new members by QR code: scan the code, choose a password, done. The code is valid for 48 hours and only once.",
+    "Recurring events, trips, full shopping lists and contracts still ask before they are deleted, because more depends on them. They can be brought back all the same."
+  ]},
   "2.8": {"t": "Pull down to refresh, location for add-ons", "p": [
     "On phones and tablets, pull down at the top of a page: pinn. loads everything on it again. The calendars from iCloud, Google and CalDAV are synced right away. Thanks to nachomagic for the idea.",
     "The overview and the calendar remember the view you used last on each device: day, week, month or year, and calendar, list, timeline or split view. On the phone the calendar no longer always starts with the day.",

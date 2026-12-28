@@ -43,6 +43,13 @@ function localizeNotes(text) {
     const rest = PINN_TEXTKERN.assign.strip(raw);
     out = (rest ? rest + '\n\n' : '') + tk('event.assignedLine', { names: shown });
   }
+  // "🚗→ Brings: Dad" in the app language as well (since 2.9.0)
+  const rides = PINN_TEXTKERN.rides.parse(out);
+  ['bring', 'pickup'].forEach(k => {
+    if (!rides[k]) return;
+    const mark = PINN_TEXTKERN.rides.line(k, '', '').split(' ')[0];
+    out = out.split('\n').map(l => (l.trim().startsWith(mark) ? PINN_TEXTKERN.rides.line(k, tk('ride.' + k), localizeOwnName(rides[k])) : l)).join('\n');
+  });
   return out
     .replace(/^Aus pinn\. → Fahrzeuge → (.+)$/m, (m, name) => tk('vehicle.task.fromStamp', { name }))
     .replace(/^Eingelagert:\s*(.+)$/m, (m, place) => tk('vehicle.task.storedAt', { place }));

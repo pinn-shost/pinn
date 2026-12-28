@@ -44,6 +44,8 @@ const EXCLUSION = {
     dashboard_devices: "device",     // enabled dashboard devices
     error_log: "server",             // error log
     notices: "server",              // bell - short-lived messages
+    trash: "server",                  // deleted entries, kept for 30 days
+    invites: "server",                // open invitations
     quotes: "server",                 // price cache (applies to all families, reloads itself)
 };
 
