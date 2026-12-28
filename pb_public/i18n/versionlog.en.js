@@ -3,6 +3,14 @@
    language other than German. One entry per version of PINN_CHANGELOG: t = title, p = points in the same order
    (null = no translation, the German text is shown). Older versions are not translated. */
 window.PINN_CHANGELOG_EN = {
+  "2.8": {"t": "Pull down to refresh, location for add-ons", "p": [
+    "On phones and tablets, pull down at the top of a page: pinn. loads everything on it again. The calendars from iCloud, Google and CalDAV are synced right away. Thanks to nachomagic for the idea.",
+    "The overview and the calendar remember the view you used last on each device: day, week, month or year, and calendar, list, timeline or split view. On the phone the calendar no longer always starts with the day.",
+    "The setting “Default view for events” is gone. What was set there still applies until you choose another view in the calendar.",
+    "Location for add-ons: everybody decides for every add-on whether it gets their location, and is asked once. Without consent it gets nothing, even if you share with the family. An add-on that is only meant for yourself can get your location without the family seeing it. For children the parents decide, or leave it to the child. This needs Location 2.1.0. Thanks to Blacky25 for the suggestion.",
+    "Settings → Family → Location now holds everything there is to set for locations: your own location, add-ons, places and devices. The gear under Family → Location takes you straight there.",
+    "Full screen map: the button with the two arrows opens it, the ✕ at the top closes it. Following, the trail and the people stand above the map. The pin 📍 jumps back to the current locations."
+  ]},
   "2.7": {"t": "Google Calendar that stays connected, filters for lists", "p": [
     "Google Calendar: with a service account the connection stays instead of ending after 7 days. Settings → Calendar → Add calendar → Google has a step-by-step guide. If you are already connected, you can switch there and your calendars stay in pinn. Thanks to nachomagic for the idea.",
     "Gift lists: the person who gives something can now be typed in as a name too, for example Grandma. pinn. suggests matching names while you type.",

@@ -198,6 +198,7 @@ function mlsRedraw(view) {
     if (view === 'family' && typeof renderFamily === 'function') renderFamily();
     else if (view === 'finance' && typeof renderFinance === 'function') renderFinance();
     else if (view === 'home' && typeof paCall === 'function') paCall('house.render'); // add-on "home" (since 1.179.0)
+    if (currentView === 'settings' && typeof paRenderSettingsCards === 'function') paRenderSettingsCards(); // e.g. Family → Location
   } catch (e) { /* page not built */ }
 }
 async function mlsSubUnlock(box, how) {

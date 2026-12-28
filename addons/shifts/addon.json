@@ -1,6 +1,6 @@
 {
   "id": "shifts",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "minCore": "2.0.3",
   "former": {
     "id": "dienstplan",
@@ -186,7 +186,7 @@
     },
     {
       "path": "pb_public/js/shifts.js",
-      "sha256": "f4b27fdc7d0695fe7c905849fdb6e13dee63ce291e55a239aea751f296667a9e"
+      "sha256": "d0cfe3e43e2aea3859f7fe60f71f4e2cec76fe4b5443dbdfe173b58eda8576fe"
     }
   ]
 }

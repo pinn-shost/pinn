@@ -523,6 +523,8 @@ function cleanManifest(m, id) {
     out.requires = cleanRequires(m.requires, id);
     out.former = cleanFormer(m.former, id);
     out.permissions = cleanPerms(m.permissions);
+    // since 2.8.0: "personal" = the location of a person is only used for that person
+    out.locationUse = m.locationUse === "personal" ? "personal" : "family";
     // since 2.6.0: community add-ons, languages and countries
     out.author = cleanAuthor(m.author);
     out.languages = cleanLanguages(m.languages);
@@ -1452,7 +1454,8 @@ function setAuto(id, on) {
 //   unreadCountsForFamily(familyId, profileIds)           numbers for the family dashboard (pinn-dashboard.js, add-on "chat")
 //   birthdays(familyId)                                   birthdays from contacts for the tile (pinn-birthdays.js, add-on "contacts", since 2.4.0)
 //   outlookPush(lang, art, key)                           text of an outlook push (pinn-outlook.js, add-on "review")
-//   positionSaved(position)                               a shared location was reported (add-on "location", permission "location", since 2.7.1)
+//   positionSaved(position)                               a person who agreed sent a location (add-on "location", permission "location", since 2.7.1)
+//   locationRevoked({ familyId, memberId, deviceIds })    a person no longer agrees: drop what is still kept (since 2.8.0)
 // serverModule(id) returns the module only while the add-on is installed and switched on (opts.evenOff: also when switched off).
 function serverModule(id, opts) {
     try {
@@ -1494,20 +1497,34 @@ function areaSaved(area, familyId, saved, actorUserId) {
         try { x.mod.afterAreaSave(adapted(x.man) ? name : own, familyId, data, actorUserId); } catch (e) { console.log("[Add-ons] " + x.id + ": after saving \"" + own + "\" failed: " + e.message); }
     });
 }
-// A person who shares their location sent a new position (add-on "location" 2.0.1 or newer, since 2.7.1): every switched-on add-on with
-// the permission "location" gets a copy of it, if its server module exports positionSaved(position).
-function positionSaved(position) {
-    installedIds().forEach(id => {
-        const man = readManifest(id);
-        if (id === "location" || !man || (man.permissions || []).indexOf("location") < 0) return;
-        const mod = serverModule(id);
-        if (!mod || typeof mod.positionSaved !== "function") return;
-        try { mod.positionSaved(Object.assign({}, position)); }
-        catch (e) {
-            console.log("[Add-ons] " + id + ": positionSaved failed: " + e.message);
-            try { require(`${__hooks}/pinn-errorlog.js`).entry("addons", "error", id + ": positionSaved: " + e.message, { family: position.familyId }); } catch (err) { /* the log is not that important */ }
-        }
-    });
+// Locations for add-ons (permission "location"; since 2.7.1, since 2.8.0 only with the consent of every person). The add-on "location"
+// (2.1.0 or newer) keeps the answers of the people and says which add-ons may have a position; without that list nobody gets one, so
+// an older version of it cannot pass anything on.
+const LOCATION_CONSENT = 1;
+// Switched-on add-ons that want to use locations: [{ id, name, icon, author, personal, network }]
+function locationAddons() {
+    const core = coreVersion();
+    return installedIds().filter(id => id !== "location").map(id => {
+        const m = readManifest(id);
+        if (!m || (m.permissions || []).indexOf("location") < 0 || !isOn(id) || !m.server || !m.server.module) return null;
+        if (m.minCore && core && cmp(core, m.minCore) < 0) return null;
+        return { id: id, name: m.name || {}, icon: m.icon || "🧩", author: m.author ? m.author.name : "", personal: m.locationUse === "personal", network: (m.permissions || []).indexOf("network") >= 0 };
+    }).filter(Boolean);
+}
+// Calls a function of the server module of one switched-on add-on; an error only ends up in the error log
+function tellAddon(id, fn, data) {
+    const mod = serverModule(id);
+    if (!mod || typeof mod[fn] !== "function") return;
+    try { mod[fn](Object.assign({}, data)); }
+    catch (e) {
+        console.log("[Add-ons] " + id + ": " + fn + " failed: " + e.message);
+        try { require(`${__hooks}/pinn-errorlog.js`).entry("addons", "error", id + ": " + fn + ": " + e.message, { family: data.familyId }); } catch (err) { /* the log is not that important */ }
+    }
+}
+// A new position: ids = the add-ons the person has agreed to
+function positionSaved(position, ids) {
+    if (!Array.isArray(ids) || !ids.length) return;
+    locationAddons().forEach(x => { if (ids.indexOf(x.id) >= 0) tellAddon(x.id, "positionSaved", position); });
 }
 // Is the add-on installed and switched on? (installed = its manifest is there)
 function active(id) { return !!readManifest(installedId(id)) && isOn(id); }
@@ -1681,7 +1698,7 @@ function cron() {
 }
 
 module.exports = {
-    isOn, active, serverModule, modules, installPrivate, zipPlan, restorePrevious, prevInfo, missingDeps, dependents, PERMS, areaSaved, positionSaved, carvedCollections, ensureState, cleanMarkers, catalog, install, setOn, setAuto, deleteData, restoreData, backup, countData, areaEmpty, loadList, overview, cron,
+    isOn, active, serverModule, modules, installPrivate, zipPlan, restorePrevious, prevInfo, missingDeps, dependents, PERMS, areaSaved, positionSaved, locationAddons, tellAddon, LOCATION_CONSENT, carvedCollections, ensureState, cleanMarkers, catalog, install, setOn, setAuto, deleteData, restoreData, backup, countData, areaEmpty, loadList, overview, cron,
     restartDue, restartDone, restartPending, markBoot, readManifest, legacyManifest, installedIds, allowedPath, cleanManifest, sha256,
     LEGACY, CARVED, LANGS,
     // since 2.6.0: community add-ons, languages and countries

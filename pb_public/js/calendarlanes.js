@@ -45,6 +45,7 @@ function clnSyncModeBtn() {
 function clnCycleMode() {
   const i = CLN_MODES.findIndex(x => x[0] === dayViewDisplayMode);
   dayViewDisplayMode = CLN_MODES[(i + 1) % CLN_MODES.length][0];
+  calViewRemember('display', dayViewDisplayMode);
   clnSyncModeBtn();
   renderCalendar();
 }

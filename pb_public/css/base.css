@@ -216,7 +216,7 @@ input[type="date"], input[type="time"], input[type="datetime-local"], input[type
 }
 
 .mode-btn.active, .recipe-input-mode-btn.active, .display-mode-btn.active,
-.meal-type-btn.active, .move-meal-btn.active, .schedule-type-btn.active, .bin-schedule-type-btn.active, .default-view-mode-btn-desktop.active, .default-view-mode-btn-mobile.active, .category-scope-btn.active, .done-task-cleanup-btn.active, .member-login-mode-btn.active, .recipe-source-btn.active, .household-type-btn.active, .ma-housing-btn.active {
+.meal-type-btn.active, .move-meal-btn.active, .schedule-type-btn.active, .bin-schedule-type-btn.active, .category-scope-btn.active, .done-task-cleanup-btn.active, .member-login-mode-btn.active, .recipe-source-btn.active, .household-type-btn.active, .ma-housing-btn.active {
   background: var(--c-pine);
   color: #fff;
 }

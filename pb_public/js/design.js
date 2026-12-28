@@ -111,10 +111,6 @@ function syncDesignSettingsInputs() {
   document.getElementById('colorPaper').value = themeColors.paper;
   document.getElementById('colorPine').value = themeColors.pine;
   document.getElementById('colorMustard').value = themeColors.mustard;
-  document.querySelectorAll('.default-view-mode-btn-desktop').forEach(b => b.classList.toggle('active', b.dataset.defaultViewMode === defaultViewModeDesktop));
-  document.getElementById('defaultViewScopeSelectDesktop').value = defaultViewScopeDesktop;
-  document.querySelectorAll('.default-view-mode-btn-mobile').forEach(b => b.classList.toggle('active', b.dataset.defaultViewMode === defaultViewModeMobile));
-  document.getElementById('defaultViewScopeSelectMobile').value = defaultViewScopeMobile;
 }
 function currentDesignValues() {
   return {

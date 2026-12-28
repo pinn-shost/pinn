@@ -1,0 +1,34 @@
+/* pinn. – Pull down to refresh: indicator (css/pullrefresh.css, since 2.8.0; js/pullrefresh.js)
+   The box starts at the lower edge of the top bar and cuts off what is above it, so the disc comes out from under the bar.
+   Above the banners (z-index 285/286), so it stays visible; it never takes a touch.
+   --pr-y = way of the disc in px, --pr-p = progress 0 … 1 (fills the symbol from the bottom). */
+.pr-box { position: fixed; left: 0; right: 0; height: 120px; z-index: 287; overflow: hidden; pointer-events: none; visibility: hidden; transition: visibility 0s linear .25s; }
+.pr-box[data-state="pull"], .pr-box[data-state="ready"], .pr-box[data-state="load"], .pr-box[data-state="done"], .pr-box[data-state="offline"] { visibility: visible; transition: none; }
+.pr-chip { --pr-y: 0px; --pr-p: 0; position: absolute; left: 50%; top: -48px; display: flex; align-items: center; height: 44px; max-width: calc(100vw - 2rem); border-radius: 999px;
+  background: #fff; color: #25231F; border: 1px solid rgba(37,35,31,0.08); box-shadow: 0 6px 18px rgba(37,35,31,0.16); transform: translate(-50%, var(--pr-y)); transition: transform .25s ease; }
+.pr-box[data-state="pull"] .pr-chip, .pr-box[data-state="ready"] .pr-chip { transition: none; }
+.pr-disc { position: relative; width: 42px; height: 42px; flex: 0 0 auto; display: block; }
+.pr-sym { position: absolute; left: 9px; top: 9px; width: 24px; height: 24px; border-radius: 6px; }
+.pr-back { opacity: .22; filter: grayscale(1); }
+.pr-fill { clip-path: inset(calc((1 - var(--pr-p)) * 100%) 0 0 0); }
+.pr-dark, html.dark .pr-light { display: none; }
+html.dark .pr-dark { display: block; }
+.pr-ring { position: absolute; inset: 2px; border-radius: 50%; border: 2.5px solid transparent; }
+.pr-box[data-state="ready"] .pr-ring { border-color: color-mix(in srgb, var(--c-pine) 35%, transparent); }
+.pr-box[data-state="load"] .pr-ring { border-color: color-mix(in srgb, var(--c-pine) 18%, transparent); border-top-color: var(--c-pine); animation: prTurn .8s linear infinite; }
+.pr-text { font-size: 0.82rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pr-text:not(:empty) { padding: 0 1rem 0 0.15rem; }
+/* Winter: a snowflake instead of the symbol */
+.pr-flake { display: none; position: absolute; inset: 0; place-items: center; font-size: 24px; line-height: 1; color: #4F93C4; opacity: calc(0.25 + 0.75 * var(--pr-p)); transform: rotate(calc(var(--pr-p) * 180deg)); }
+html.pinn-winter .pr-flake { display: grid; }
+html.pinn-winter .pr-disc .pr-sym { display: none; }
+html.dark .pr-chip { background: #33322E; color: #F1EEE7; border-color: rgba(255,255,255,0.12); box-shadow: 0 6px 18px rgba(0,0,0,0.45); }
+html.dark .pr-flake { color: #A9D4F2; }
+html.dark .pr-box[data-state="ready"] .pr-ring { border-color: var(--dk-gold-line); }
+html.dark .pr-box[data-state="load"] .pr-ring { border-color: rgba(255,255,255,0.14); border-top-color: var(--dk-gold); }
+@keyframes prTurn { to { transform: rotate(360deg); } }
+@keyframes prFade { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) {
+  .pr-chip { transition: none; }
+  .pr-box[data-state="load"] .pr-ring { animation: prFade 1.6s ease-in-out infinite; }
+}

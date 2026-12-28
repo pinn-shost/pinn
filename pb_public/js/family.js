@@ -135,7 +135,8 @@ function famCreateMap(host, opts) {
     <div class="fm-ctrl">
       <button type="button" data-fm="in" aria-label="${escapeHtml(tk('family.enlarge'))}">+</button>
       <button type="button" data-fm="out" aria-label="${escapeHtml(tk('family.zoomOut'))}">−</button>
-      ${opts.fitBtn ? ('<button type="button" data-fm="fit" aria-label="' + escapeHtml(tk('family.showAll')) + '" title="' + escapeHtml(tk('family.showAll')) + '">⤢</button>') : ''}
+      ${opts.fullBtn ? ('<button type="button" data-fm="full" aria-label="' + escapeHtml(tk('family.fullScreen')) + '" title="' + escapeHtml(tk('family.fullScreen')) + '">⤢</button>') : ''}
+      ${opts.fitBtn ? ('<button type="button" data-fm="fit" aria-label="' + escapeHtml(tk('family.showAll')) + '" title="' + escapeHtml(tk('family.showAll')) + '">📍</button>') : ''}
       ${opts.centerBtn ? '<button type="button" data-fm="me" class="fm-me hidden" aria-label="' + escapeHtml(tk('family.toFollowed')) + '" title="' + escapeHtml(tk('family.toFollowed')) + '">◎</button>' : ''}
     </div>
     <div class="fm-attr">© OpenStreetMap</div>`;
@@ -355,9 +356,40 @@ function famCreateMap(host, opts) {
     ev.stopPropagation();
     if (b.dataset.fm === 'in') zoomAt(st.w / 2, st.h / 2, 1);
     else if (b.dataset.fm === 'out') zoomAt(st.w / 2, st.h / 2, -1);
+    else if (b.dataset.fm === 'full') setFull(!full);
     else if (b.dataset.fm === 'fit' && opts.onFit) opts.onFit();
     else if (b.dataset.fm === 'me' && opts.onCenter) opts.onCenter();
   });
+  // Full screen (opts.fullBtn, since 2.8.0): the map moves into a popup of its own with a close button and comes back afterwards.
+  // opts.onFull(open, { box, top, bottom }) may put own controls above (top) and below (bottom) the map; opts.fullZ = level.
+  let full = null, fullHome = null;
+  const fullKey = (ev) => { if (ev.key === 'Escape') setFull(false); };
+  function setFull(on) {
+    if (!!on === !!full) return;
+    if (on) {
+      full = document.createElement('div');
+      full.className = 'fixed inset-0 fm-full';
+      if (opts.fullZ) full.style.zIndex = String(opts.fullZ);
+      full.innerHTML = '<div class="fm-full-top"><div class="fm-full-slot"></div><button type="button" class="fm-full-x">✕</button></div><div class="fm-full-bottom"></div>';
+      const x = full.querySelector('.fm-full-x');
+      x.setAttribute('aria-label', tk('common.close'));
+      x.title = tk('common.close');
+      x.addEventListener('click', () => setFull(false));
+      fullHome = document.createComment('map');
+      el.replaceWith(fullHome);
+      full.insertBefore(el, full.firstChild);
+      document.body.appendChild(full);
+      document.addEventListener('keydown', fullKey);
+      if (opts.onFull) opts.onFull(true, { box: full, top: full.querySelector('.fm-full-slot'), bottom: full.querySelector('.fm-full-bottom') });
+    } else {
+      document.removeEventListener('keydown', fullKey);
+      fullHome.replaceWith(el);
+      full.remove();
+      full = null; fullHome = null;
+      if (opts.onFull) opts.onFull(false, null);
+    }
+    render();
+  }
   let ro = null;
   try { ro = new ResizeObserver(() => render()); ro.observe(el); } catch (e) { window.addEventListener('resize', render); }
   measure();
@@ -366,7 +398,8 @@ function famCreateMap(host, opts) {
     showCenter(on) { const b = el.querySelector('[data-fm="me"]'); if (b) b.classList.toggle('hidden', !on); },
     center() { return unproj(st.cx, st.cy, st.z); },
     zoom() { return st.z; },
-    destroy() { try { if (ro) ro.disconnect(); } catch (e) { /* ignore */ } el.remove(); },
+    setFull, isFull() { return !!full; },
+    destroy() { setFull(false); try { if (ro) ro.disconnect(); } catch (e) { /* ignore */ } el.remove(); },
   };
 }
 
@@ -390,8 +423,12 @@ function renderFamily() {
   const inLocation = famTab === 'location' && !famDetailId;
   const placesBtn = document.getElementById('famPlacesBtn');
   const setupBtn = document.getElementById('famSetupBtn');
-  if (placesBtn) placesBtn.classList.toggle('hidden', !inLocation || !famLocationAllowed() || !famCanEdit());
-  if (setupBtn) setupBtn.classList.toggle('hidden', !inLocation || !isCurrentUserAdmin());
+  // since 2.8.0 everything to set stands in Settings → Family → Location (gear); the two buttons only stay for an add-on before 2.1.0
+  const gear = famLocationAllowed() && paHas('location.openSettings');
+  const gearBtn = document.getElementById('famLocationGear');
+  if (gearBtn) gearBtn.classList.toggle('hidden', !inLocation || !gear);
+  if (placesBtn) placesBtn.classList.toggle('hidden', gear || !inLocation || !famLocationAllowed() || !famCanEdit());
+  if (setupBtn) setupBtn.classList.toggle('hidden', gear || !inLocation || !isCurrentUserAdmin());
   paCall('school.syncTasks');
   // Locked area (js/menulock.js, since 1.168.0): lock card instead of the content; Health also covers the emergency pass
   const subLock = (sub) => typeof mlsSubLocked === 'function' && mlsSubLocked('family', sub);
@@ -2069,6 +2106,7 @@ async function abTripCardsHtml(mondayIso, endIso) {
   };
   body.addEventListener('click', onModalClick);
   body2.addEventListener('click', onModalClick);
+  document.getElementById('famLocationGear').addEventListener('click', () => paCall('location.openSettings'));
   document.getElementById('famTabs').addEventListener('click', (e) => {
     const b = e.target.closest('[data-famtab]');
     if (b) famSetTab(b.dataset.famtab);

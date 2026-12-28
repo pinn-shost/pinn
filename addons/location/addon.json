@@ -1,6 +1,6 @@
 {
   "id": "location",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "minCore": "2.0.4",
   "former": {
     "id": "ortung",
@@ -65,6 +65,8 @@
       "js/shops.js",
       "js/whereareyou.js",
       "js/wayhome.js",
+      "js/locationuse.js",
+      "js/locationsettings.js",
       "js/location.js"
     ],
     "css": [
@@ -101,15 +103,19 @@
   "files": [
     {
       "path": "pb_hooks/location.pb.js",
-      "sha256": "4ef5fc9d1eaabe0c108a34d1dfead278c22fc72fe50a87d7c5d07698ee892077"
+      "sha256": "c97d2d2f285386f4e8297160e30a3e78bfb52525944ba68485a3bdf9651c3b5e"
     },
     {
       "path": "pb_hooks/pinn-location-routes.js",
-      "sha256": "587ff247b70400351d39e24efeb881afc1133cb77d6ba6eea5ae636aaa9b8ea1"
+      "sha256": "c078dcd35595dec396d9b33b71944e2a313289088f5d610dfe161291620b11b7"
+    },
+    {
+      "path": "pb_hooks/pinn-location-use.js",
+      "sha256": "a123d4adb08a9df81029d1efe4d38cd743ee41dbcf96b1db4d45b7bf5bc70e13"
     },
     {
       "path": "pb_hooks/pinn-location.js",
-      "sha256": "464550687b345415ce88a5c0572fec6660b3ce699209f64206e31637ef2e3dec"
+      "sha256": "08fc49cc1c77f5473b09b48d42c9794615af456c6ae7f6f902cf83ca651a372b"
     },
     {
       "path": "pb_hooks/pinn-whereareyou.js",
@@ -125,87 +131,95 @@
     },
     {
       "path": "pb_public/i18n/location.cs.js",
-      "sha256": "3f5eb59bb59ed3f98b17ee23ae4cc2f91515c52f70f16f92c6d6f9dbd3d21272"
+      "sha256": "3009794ae12112980aa61d5fb2cb9e5e0fff59ad6f04fa7140ac056df6f57d46"
     },
     {
       "path": "pb_public/i18n/location.da.js",
-      "sha256": "3bad7ba8eea231db843c98588b1799a2293b569d1746c1cc8cb6d4b1ed049b73"
+      "sha256": "57be2936b8824cb59f8f5c05a7d6d6b70ead859f29b275ae37d58001aafdb74f"
     },
     {
       "path": "pb_public/i18n/location.de.js",
-      "sha256": "9eba8e27b4fd6e64c3d0e279061b76d07f969e63159ea8d19e74c608997f9466"
+      "sha256": "4f341f844412225792fe0f0f07240ca2e3b46a6619bb843b23224e4a26c1d1e2"
     },
     {
       "path": "pb_public/i18n/location.en.js",
-      "sha256": "a59a1a240508c19421631ede8b9626fed083fb69146070cb78a49dbae379c50e"
+      "sha256": "65c87814cf507779004515395c368d2f3f0e0675584ad429266eb89fb2af58c9"
     },
     {
       "path": "pb_public/i18n/location.es.js",
-      "sha256": "655a130666c8821f312672769c9388e8b64803ea4ab847b8a86720e1d76bbe36"
+      "sha256": "0a5e8d7435658c82370f3a6bfd99ca66430db0101729c8eb1e40a6ecd89a95b7"
     },
     {
       "path": "pb_public/i18n/location.fi.js",
-      "sha256": "67020d656aca438d8d323d2a5d76d30dba57b33f3ccadd1a06db71da82bf5a68"
+      "sha256": "7f6eb3b45860ff70542c01c826e4327169d8f4c7aa974264ca455f0e3f010593"
     },
     {
       "path": "pb_public/i18n/location.fr.js",
-      "sha256": "be3c668ae62cbb14f4f404b8afcc98b3b4b8d7f1ff3933697c920d393d7072eb"
+      "sha256": "f41f19a3cf2a910efea6e4d2f5e2613ba23e809237ee39949e109d850462ff0a"
     },
     {
       "path": "pb_public/i18n/location.hu.js",
-      "sha256": "3353b803ef8b892d37c75bef6d2576e07506f3dd3d5c71bdadcf9e9bb89162bc"
+      "sha256": "4ac0da37b81010fad33b25830a592000dfb05baaeaefe630dd7f78a50d44acdd"
     },
     {
       "path": "pb_public/i18n/location.it.js",
-      "sha256": "6a316b23163f18fcd63b0abfc0d57b50428d70dfd0ec3faa88d006f0b6ec7055"
+      "sha256": "063e1a3491c0e5986e4efab5dc7c066dd0dcc3310f0dbed77e11eebd07b933e6"
     },
     {
       "path": "pb_public/i18n/location.ja.js",
-      "sha256": "5667f0f1ac2b1841565f143f01a1d47c781c2272e7bc966990cd998d045e2cd6"
+      "sha256": "1aeea170809082540d5f4c8ecff7fc7b4fdf1365b092f76db427c00b2166e2ca"
     },
     {
       "path": "pb_public/i18n/location.ko.js",
-      "sha256": "d95758c527c7f20e094b5aa98428146a5ac5e73898a1794c5290971860e4b977"
+      "sha256": "71bc2246251c91a4fa6d7a63c72bf008f948739ed1f3614a02902583358faecc"
     },
     {
       "path": "pb_public/i18n/location.nb.js",
-      "sha256": "408c684aa9793947377a852202aab397f095d263f1b1236a9144bdadf55eb296"
+      "sha256": "3486a4e250caab94f4fcde12eef9f7e893fd39ada3abd163e16d5e21e22d9cdb"
     },
     {
       "path": "pb_public/i18n/location.nl.js",
-      "sha256": "637092eb002490281c24d485c51b2fd0ee81a9c0a7b2b01204cbcc59d4bad744"
+      "sha256": "812ebcf6b4a0029aeaf829f9ec9ac46bb98f3c3b9be5371033ce889aecad8b4a"
     },
     {
       "path": "pb_public/i18n/location.pl.js",
-      "sha256": "b8f5bfd5ec216a095171f92663203388c539bb218839e11a32524233d37e9618"
+      "sha256": "ad376f92f1a775479947e2ca9899be6a724bce852450380d304d51a5c0bdb389"
     },
     {
       "path": "pb_public/i18n/location.pt.js",
-      "sha256": "154bfa6663e331d5f5a50adda6aea8dbbade1cc7b80ea04748948bf3349810f9"
+      "sha256": "de0e8c75967a2d637631b8d872c279c8cbc395f45ff677a874f9dc641cc97981"
     },
     {
       "path": "pb_public/i18n/location.ru.js",
-      "sha256": "bc5afc0dfc20b30a5e63743cadda40825d51f0d020fff4aa7d8eaf24e4edab26"
+      "sha256": "060a865e332f6b8bd502be719c4f4432d33dcb7943ebd1578b6101206243f558"
     },
     {
       "path": "pb_public/i18n/location.sv.js",
-      "sha256": "eb8ef53a8654a20ecca3a2716ae9efcccf68d90474c73a32f8101099e9c55f14"
+      "sha256": "921283cdb91f7d3a27057c8fc127fcf622a85cd0bd16069bc765f62e4ed1f5e5"
     },
     {
       "path": "pb_public/i18n/location.tr.js",
-      "sha256": "c870017535c3052c72236b81ea46a75d8f551a653ab12aa96d50b93cde0b42ec"
+      "sha256": "24424e70a80d8ee076bb6e19749ae2239964e9351e614df3e0ba5b7002953ed1"
     },
     {
       "path": "pb_public/i18n/location.uk.js",
-      "sha256": "0b1dddac2d9d40e3566f4c009eaec87ae61b60ef4bdee7740f765197bea3e551"
+      "sha256": "63a060dbaba25de433276dd050a575e465ff0376ce8684045d8dc9c6e7b289f2"
     },
     {
       "path": "pb_public/i18n/location.zh.js",
-      "sha256": "5e8297ccccf00f41e8466da94aa27822e9ba785dca61995ca39cb9acd419ba9f"
+      "sha256": "b85d3b77a9261625c180113eb8871f6b2358a6933331de84ae59874e13b0f6ce"
     },
     {
       "path": "pb_public/js/location.js",
-      "sha256": "c52a58cbb099367a206ae15fe0346785a1482024bd372bcfd5a6eb38d3aff1bd"
+      "sha256": "b094a65402f65c6ca1caa8eea44ef7325da72603fa46de5e70d0c7470b6c9357"
+    },
+    {
+      "path": "pb_public/js/locationsettings.js",
+      "sha256": "4f9e989a4b043a09ef4f457340147ae140f7fabfd70d570a3349d7a7bbe1cbb9"
+    },
+    {
+      "path": "pb_public/js/locationuse.js",
+      "sha256": "8867a8b0e13fb4a91d56beea8091b60b11ba44a988b8f7d6166f6aa88522b5d0"
     },
     {
       "path": "pb_public/js/shops.js",
@@ -213,7 +227,7 @@
     },
     {
       "path": "pb_public/js/wayhome.js",
-      "sha256": "2616ce3a530c65a6c6834a64cec42731e4f47b6af0fbddc6a698f500910f973f"
+      "sha256": "f3cd29ebdd5c4a1d6eda5ff6c976efd578038f097719fd750600996853f6dfab"
     },
     {
       "path": "pb_public/js/whereareyou.js",

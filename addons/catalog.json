@@ -213,8 +213,8 @@
     },
     {
       "id": "health",
-      "version": "2.0.0",
-      "tag": "addon-health-2.0.0",
+      "version": "2.0.1",
+      "tag": "addon-health-2.0.1",
       "minCore": "2.0.4",
       "icon": "❤️",
       "name": {
@@ -261,7 +261,7 @@
         "fi": "Terveyssivu jokaiselle: juominen, lääkkeet varastoineen, rokotukset, lääkäriajat, tarkastukset ja muuta – pikakuvakkeilla ja push-muistutuksilla. Hätäkortti säilyy aina.",
         "hu": "Egészségoldal mindenkinek: folyadékbevitel, gyógyszerek készlettel, oltások, orvosi időpontok, szűrések és még több – gyorsgombokkal és push-emlékeztetőkkel. A segélykártya mindig megmarad."
       },
-      "sha256": "13448449ae86a016e4939c4c4c7ffff72f981a6e400457bb1fe27d16c61ad0b9",
+      "sha256": "e81c007ce19385e9949ca7cfe28bd17ad7b20ada641486d0c956613182958616",
       "former": "gesundheit"
     },
     {
@@ -477,8 +477,8 @@
     },
     {
       "id": "location",
-      "version": "2.0.1",
-      "tag": "addon-location-2.0.1",
+      "version": "2.1.0",
+      "tag": "addon-location-2.1.0",
       "minCore": "2.0.4",
       "icon": "📍",
       "name": {
@@ -525,7 +525,7 @@
         "fi": "Perhekartta reaaliaikaisilla sijainneilla, paikat push-ilmoituksella saapuessa ja lähtiessä, ”Olen matkalla kotiin”, ”Missä olet?”, kaupat osoitteineen ja GPS-paikantimet – SOS jää pinn.iin.",
         "hu": "Családi térkép élő helyzettel, helyek push-értesítéssel érkezéskor és távozáskor, „Úton vagyok haza”, „Hol vagy?”, címmel ellátott boltok és GPS-nyomkövetők – az SOS a pinn.-ben marad."
       },
-      "sha256": "ba06390615896120421dd40884c477b65e1bb6d81940ea0ae12f4446736f2cf6",
+      "sha256": "ff9b7c6d318f338ced29886437c9139d66c06f7d597c1a97ef77b425b695a2a7",
       "former": "ortung"
     },
     {
@@ -795,8 +795,8 @@
     },
     {
       "id": "shifts",
-      "version": "2.0.0",
-      "tag": "addon-shifts-2.0.0",
+      "version": "2.0.1",
+      "tag": "addon-shifts-2.0.1",
       "minCore": "2.0.3",
       "icon": "🕒",
       "name": {
@@ -843,7 +843,7 @@
         "fi": "Vuorolista jokaiselle profiilille: vuorot kuvakkeella, värillä ja ajoilla, kierto, kuukauden tunnit, jakaminen valituille – pinn.-kalenterissa ja halutessa omassa kalenterissasi (iCloud, Google, CalDAV).",
         "hu": "Beosztás minden profilhoz: műszakok ikonnal, színnel és időkkel, forgórend, havi órák, megosztás kiválasztottakkal – a pinn. naptárban, és igény szerint a saját naptáradban (iCloud, Google, CalDAV)."
       },
-      "sha256": "51738978cf97b69ac8803280615c2c3955bae2335d4d5735db467e0f4d40a317",
+      "sha256": "f189fce0280cbc6cc56c2c40339f4492f544b52bb3fcb3421f264e3b3dcff274",
       "former": "dienstplan"
     },
     {

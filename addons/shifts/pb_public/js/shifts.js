@@ -973,6 +973,7 @@ window.pinnAddon.register({
     'calendar.layers': () => (dpIsGuest() || !dpData ? [] : [DP_LAYER]),
     'calendar.rendered': () => { dpEnsureRange(); if (dpHost) dpRenderBar(); },
     'calendar.yearMarks': (year) => dpYearMarks(year),
+    'page.refresh': () => dpLoad(),   // pulled down to refresh (pinn. 2.8.0, interface version 19)
   },
 });
 })();

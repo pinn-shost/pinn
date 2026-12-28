@@ -38,6 +38,7 @@ function handle(e, action, former) {
             case "way": out = lib.setOnWay(e, body()); break;
             case "track": out = lib.track(e, body()); break;
             case "sos-test": out = lib.sosTest(e, body()); break;
+            case "addon-use": out = require(`${__hooks}/pinn-location-use.js`).set(e, body()); break;
             case "log": out = lib.osmandLog(e); break;
             default: return e.json(404, { error: "Unknown action.", code: "unknown_action" });
         }

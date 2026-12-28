@@ -106,9 +106,12 @@ addons/<id>/
   no circles – `check-addons.js` checks it.
 - `permissions` (since 1.192.0): what your add-on may do through the interface of the core (3a. and 5.). The admin sees the list before switching
   it on. Known: `tasks` (read and create tasks), `calendar` (read the calendar, add appointments), `shopping` (read and add to shopping lists),
-  `push` (send notifications), `smarthome` (use the smart home connection), `location` (read the locations the family
-  shares, since 2.7.1), `network` (talks to services on the internet – only shown).
+  `push` (send notifications), `smarthome` (use the smart home connection), `location` (use the location of everyone who
+  agrees, since 2.7.1), `network` (talks to services on the internet – only shown).
   A function of the interface without its permission throws an error that names it; `check-addons.js` reports a missing one.
+- `locationUse` (since 2.8.0, only with the permission `location`): `"personal"` = the location of a person is only used for and shown to that person
+  (e.g. an own location history); your add-on then also gets it while the person does not share it with the family. `"family"` (default) = others can see
+  it in your add-on; it then only comes while the family sees the person on the map. pinn. tells people which of the two it is before they agree.
 - `regions` (since 2.6.0): countries the add-on is made for, two capital letters each (`["DE", "AT", "CH"]`). Without the field or with `[]`: every
   country. Which country a profile has is chosen in Settings → Language & region.
 - `author`, `languages`, `link` (since 2.6.0): only for community add-ons, see 10.
@@ -224,6 +227,7 @@ Places of pinn. that several add-ons may fill at the same time (pinn. asks all o
 | `sos.below(where)` → html, `sos.belowWire(box, where)` | own content right below the SOS button (`where`: `"family"` = Family → Location or Overview, `"shortcut"` = quick window of the shortcut "SOS") – e.g. emergency numbers from the contacts. Keep it short: it is an emergency. |
 | `sos.data(body)`, `sos.applied()`, `sos.poll()` → `"open"`/`"active"`/`""` | the SOS query of pinn. (`/api/pinn/sos`) carries more data for add-ons; ask for faster polling while you need it |
 | `view.changed(view)` | a page of pinn. was opened |
+| `page.refresh(view)` → Promise | somebody pulled down to refresh (since 2.8.0, interface 19): load your data from the server again; pinn. waits for the promise. Asked on every page (`view` = the open one). Examples: `shifts`, `health` |
 | `lists.tabs()` → `[{ id, icon, label(), intro(), newLabel(), count(), render(el), create() }]` | own tabs on the Lists page next to Packing, Gifts … (since 1.176.0): `count` = number on the tab, `render(el)` draws the tab, `create` = button "+ New". Example: `lending` |
 | `calendar.rendered()` | the calendar was drawn again (since 1.176.0) – e.g. to update a number on an own button. Example: `polls` |
 | `calendar.events()` → `[event]` | own entries in the calendar (since 1.188.0, interface 8): `{ id, date, time, endTime, title, description, pinnHoliday: 'addon', pinnColor, pinnBadge }` – read only, the assignment line in `description` puts them into the lane of a person. Example: `shifts` |
@@ -285,10 +289,13 @@ cronAdd("pinnGarden", "*/10 * * * *", () => {
   zone of the user: `require(`${__hooks}/pinn-time.js`).clockOfUser(profileId, familyId).wall()`.
   Since 2.4.0 (interface 16) also `birthdays(familyId)` → `null` (not in charge) or `{ updated, list: [{ n, m, d, y, c, member }] }`: your list replaces the
   birthdays from contacts on the overview (`c` = your id of the person, `member` = family member it belongs to, so nobody appears twice; pinn. adds the members itself).
-  Since 2.7.1 (interface 18, permission `location`) also `positionSaved(position)`: someone who shares their location sent a new one, from "Traccar Client"
-  or from pinn. itself. `position` = `{ familyId, deviceId, memberId, name, type, lat, lon, time, accuracy, speed, course, battery, charging, source }` (`time` in
-  milliseconds, `speed` in km/h, `source` `"app"` = Traccar Client or `"pinn"`). It can be an older one that the phone sends late, so go by `time`. The phone
-  waits for your answer: only store the position here and send it on in a schedule. GPS trackers with a SIM card report to Traccar and are only in `devices()`.
+  With the permission `location` also (since 2.7.1, **since 2.8.0 only for people who agreed to your add-on**):
+  `positionSaved(position)`: a new location, from "Traccar Client" or from pinn. itself. `position` = `{ familyId, deviceId, memberId, name, type, sharing,
+  lat, lon, time, accuracy, speed, course, battery, charging, source }` (`time` in milliseconds, `speed` in km/h, `source` `"app"` = Traccar Client or `"pinn"`).
+  `sharing: false` = the family does not see this location, so only ever show it to the person themselves (only with `locationUse: "personal"`). It can be an
+  older one that the phone sends late, so go by `time`. The phone waits for your answer: only store the position here and send it on in a schedule. GPS
+  trackers with a SIM card report to Traccar and are only in `devices()`.
+  `locationRevoked({ familyId, memberId, deviceIds })` (since 2.8.0): the person (or the parents of a child) no longer agrees – delete what you still keep.
 - After new or changed hooks pinn. restarts PocketBase by itself when the add-on is installed or updated.
 - **Interface of the core for hooks** (since 1.192.0, `pb_hooks/pinn-addonapi.js`) – use it instead of the inner modules of pinn.:
 
@@ -310,9 +317,12 @@ routerAdd("GET", "/api/pinn/garden/beds", (e) => {
   `smarthome`), `api.log("error" | "warning" | "info", text, { familyId, userId, details })` (error log, area "Add-ons").
 
   `api.location()` (since 2.7.1, permission `location`) → the locations from the add-on `location`, or `null` while it is missing, switched off or older than
-  2.0.1: `devices(familyId)` → `[{ id, memberId, name, type, sharing, placeId, position }]`, `places(familyId)` → `[{ id, name, emoji, lat, lon, radius, home,
-  shop }]`, `distance(lat1, lon1, lat2, lon2)` → metres. `placeId` is the place the person is at right now. You get what the family sees on the map: while
-  someone is not sharing, `position` is `null` and `positionSaved` stays quiet. Say `"minCore": "2.7.1"` and `"requires": { "location": "2.0.1" }` in the manifest.
+  2.1.0: `devices(familyId)` → `[{ id, memberId, name, type, allowed, sharing, placeId, position }]`, `places(familyId)` → `[{ id, name, emoji, lat, lon, radius,
+  home, shop }]`, `distance(lat1, lon1, lat2, lon2)` → metres. `placeId` is the place the person is at right now.
+  **Consent (since 2.8.0):** everybody is asked for every add-on and can change their answer under Settings → Family → Location. Without consent `allowed` is `false`,
+  `position` is `null` and `positionSaved` stays quiet. For children (under 18) the parents choose off, on or "child decides"; for trackers of members without
+  a profile an admin does. `sharing: false` with a position = the family does not see it. When a child turns 18 the answer starts again at "not agreed" without a
+  call of `locationRevoked`, so check `allowed` before you use stored locations. Say `"minCore": "2.8.0"` and `"requires": { "location": "2.1.0" }`.
 
 ## 6. Rules and checks
 
@@ -470,7 +480,7 @@ des Add-ons beim Namen auf, sondern fragt das Add-on an den passenden Stellen; j
 (`fzOpenModal2`, `fzIn`, `fzSel` …) und die Banner (`bwBand`). Elemente von pinn. mit `data-addon-only="<id>"` erscheinen nur, solange das Add-on an ist.
 Stellen, die mehrere Add-ons zugleich füllen dürfen (seit 1.175.0, `pinnAddon.callAll`): `sos.below(where)` / `sos.belowWire(box, where)` = eigener
 Inhalt direkt unter dem SOS-Knopf (z. B. Notfallnummern aus den Kontakten; `where`: `"family"` oder `"shortcut"`), `sos.data` / `sos.applied` /
-`sos.poll` = Daten der SOS-Abfrage, `view.changed(view)` = eine Seite wurde geöffnet; seit 1.176.0 `lists.tabs()` = eigene Reiter in den Listen
+`sos.poll` = Daten der SOS-Abfrage, `view.changed(view)` = eine Seite wurde geöffnet; seit 2.8.0 (Schnittstelle 19) `page.refresh(view)` → Promise = jemand hat zum Aktualisieren heruntergezogen, eigene Daten neu laden; seit 1.176.0 `lists.tabs()` = eigene Reiter in den Listen
 (Beispiel `lending`) und `calendar.rendered()` = der Kalender wurde neu gezeichnet (Beispiel `polls`).
 Seit 1.188.0 (Schnittstelle 8): `client.view.calendar: true` = die Seite des Add-ons ist der Kalender von pinn. mit allen Ansichten, `view.show(bar)` zeichnet
 nur die Leiste darüber; `calendar.events()` = eigene Einträge im Kalender (nur lesen, mit Zuweisungszeile in der Spur der Person), `calendar.hide()` =
@@ -528,10 +538,14 @@ Mehrzahlformen je Sprache beachten; Datum mit `PINN_I18N.language.locale`, Uhrze
 Routen unter `/api/pinn/<id>/…`, mit Anmelde- und Familienprüfung. Über `server.module` darf pinn. `afterAreaSave` und `bellAfterSave` aufrufen.
 Seit 1.192.0 gibt es für Hooks `require(`${__hooks}/pinn-addonapi.js`).forAddon("<id>")` mit `isOn`, `user(e)`, `family`, `clock`,
 `familyClock`, `lang`, `notify`/`notifyFamily` (Recht `push`), `smarthome()` (Recht `smarthome`), `location()` (Recht `location`, seit 2.7.1), `log` (`"error"`, `"warning"`, `"info"`), `deny`, `off` – Beispiel oben in Teil 5.
-Standorte (seit 2.7.1, Schnittstelle 18, Recht `location`): `api.location()` liefert `devices(familyId)`, `places(familyId)` und `distance(…)` aus dem Add-on
-`location` (`null`, wenn es fehlt, aus ist oder älter als 2.0.1). Exportiert das Modul aus `server.module` die Funktion `positionSaved(position)`, ruft pinn. sie
-bei jedem neuen geteilten Standort auf. Darin nur speichern und per Zeitplan weitersenden, denn das Handy wartet auf die Antwort. Es kommt nur, was auch die
-Familie auf der Karte sieht: Wer gerade nicht teilt, taucht nicht auf. Im Manifest `"minCore": "2.7.1"` und `"requires": { "location": "2.0.1" }` angeben.
+Standorte (Recht `location`, seit 2.7.1, **seit 2.8.0 nur mit Zustimmung jeder Person**): `api.location()` liefert `devices(familyId)`, `places(familyId)`
+und `distance(…)` aus dem Add-on `location` (`null`, wenn es fehlt, aus ist oder älter als 2.1.0). Exportiert das Modul aus `server.module` die Funktion
+`positionSaved(position)`, ruft pinn. sie bei jedem neuen Standort einer Person auf, die zugestimmt hat. Darin nur speichern und per Zeitplan weitersenden,
+denn das Handy wartet auf die Antwort. `locationRevoked({ familyId, memberId, deviceIds })` heißt: Zustimmung zurückgezogen, noch Gespeichertes löschen.
+Im Manifest `"locationUse": "personal"`, wenn der Standort nur der Person selbst dient (z. B. eigener Verlauf): Dann kommt er auch, wenn sie ihn nicht mit der
+Familie teilt (`sharing: false`, niemals anderen zeigen). Sonst (`"family"`, Standard) kommt er nur, solange die Familie sie auf der Karte sieht. Ohne
+Zustimmung ist `allowed` `false` und `position` `null`. Für Kinder unter 18 entscheiden die Eltern oder überlassen es dem Kind, mit 18 beginnt es wieder ohne
+Zustimmung. Dazu `"minCore": "2.8.0"` und `"requires": { "location": "2.1.0" }`.
 Anmeldung immer mit `$apis.requireAuth("profiles")`, Rollen sind `main_admin`, `admin`, `member`, `guest`.
 
 **6. Regeln und Prüfungen** – ein Add-on ändert **nie** eine Datei von pinn. und umhüllt keine Funktion; was fehlt, zuerst als Issue oder Pull

@@ -55,7 +55,6 @@ const SETM_GROUPS = [
       ['sr.title', '#settingsStreakAccordion'],
     ]],
     ['setm.s.view', [
-      ['settings.display.defaultView', SETM_DISPLAY, { part: 'view' }],
       ['navbar.title', '#settingsNavBarAccordion'],
     ]],
     ['settings.region.title', [

@@ -304,7 +304,9 @@ function ensureSchema() {
     }
 }
 
-function emptyCfg() { return { devices: [], places: [], onWay: {}, waysHome: [], plans: [], done: [], open: {} }; }
+// May other add-ons use the location of a person? (since 2.1.0)
+function use() { return require(`${__hooks}/pinn-location-use.js`); }
+function emptyCfg() { return { devices: [], places: [], onWay: {}, waysHome: [], plans: [], done: [], open: {}, addonUse: [] }; }
 // Open items per shopping list (from the app)
 function cleanOpen(v) {
     const out = {};
@@ -332,6 +334,7 @@ function normalizeCfg(c) {
         out.done = c.done.filter(x => x && x.task && Number(x.time || 0) > limit).slice(-30);
     }
     out.open = cleanOpen(c.open);
+    out.addonUse = use().clean(c.addonUse);
     return out;
 }
 function loadRec(familyId) {
@@ -671,23 +674,28 @@ function posOf(positions, g) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// For other add-ons (since 2.0.1, pinn. 2.7.1): the core asks these functions for api.location() of pinn-addonapi.js and passes a new
-// position on to them (pinn-addons.js#positionSaved). Rule for all of it: only what the family sees on the map as well - nothing of a
-// person who is not sharing - and never the device ID, because it is the only secret of the phone reports.
+// For other add-ons (since 2.0.1, pinn. 2.7.1; since 2.1.0 only with the consent of the person, pinn. 2.8.0): the core asks these
+// functions for api.location() of pinn-addonapi.js and passes a new position on to them (pinn-addons.js#positionSaved). Who may have
+// what is decided in pinn-location-use.js. The device ID is never passed on - it is the only secret of the phone reports.
 // ---------------------------------------------------------------------------------------------
 function addonPosition(p, source) {
     const v = (x) => x === undefined || x === null ? null : x;
     return { lat: p.lat, lon: p.lon, time: Number(p.time || 0), accuracy: v(p.accuracy), speed: v(p.speed), course: v(p.course), battery: v(p.battery), charging: !!p.charging, source: source || p.source || "app" };
 }
 function addonDevice(g) { return { id: String(g.id), memberId: String(g.memberId || ""), name: String(g.name || ""), type: g.type === "tracker" ? "tracker" : "phone" }; }
-function addonDevices(familyId) {
+// addonId: the add-on that asks. Without it (pinn. before 2.8.0) nobody has agreed: no positions.
+function addonDevices(familyId, addonId) {
     const cfg = loadCfg(familyId);
+    const info = addonId ? use().infoOf(addonId) : null;
+    const folk = info && cfg.devices.length ? use().people(familyId) : null;
     let positions = [];
     if (cfg.devices.length) { try { positions = positionsAll(false); } catch (e) { positions = []; } }
     const now = Date.now();
     return cfg.devices.map(g => {
-        const out = Object.assign(addonDevice(g), { sharing: g.sharing !== false, position: null, placeId: "" });
-        if (out.sharing) {
+        const right = folk ? use().may(cfg, g, folk, info) : { ok: false, unshared: false };
+        const out = Object.assign(addonDevice(g), { allowed: right.ok, sharing: right.ok && g.sharing !== false, position: null, placeId: "" });
+        if (!right.ok) return out;
+        if (out.sharing || right.unshared) {
             const p = posOf(positions, g);
             if (p) out.position = addonPosition(p);
         } else if (g.once && Number(g.once.until || 0) > now && isFinite(g.once.lat)) {
@@ -705,11 +713,18 @@ function tellAddons(familyId, uid, row) {
     if (!row) return;
     try {
         const addons = require(`${__hooks}/pinn-addons.js`);
-        if (typeof addons.positionSaved !== "function") return; // pinn. before 2.7.1
-        const g = loadCfg(familyId).devices.find(x => uidKey(x.uniqueId) === uidKey(uid));
-        if (!g || g.sharing === false) return;
+        if (!addons.LOCATION_CONSENT) return; // pinn. before 2.8.0 would pass it on without asking
+        const list = use().addons();
+        if (!list || !list.length) return;
+        const cfg = loadCfg(familyId);
+        if (!cfg.addonUse.length) return;
+        const g = cfg.devices.find(x => uidKey(x.uniqueId) === uidKey(uid));
+        if (!g) return;
+        const folk = use().people(familyId), shared = g.sharing !== false;
+        const ids = list.filter(a => { const r = use().may(cfg, g, folk, a); return r.ok && (shared || r.unshared); }).map(a => a.id);
+        if (!ids.length) return;
         const d = addonDevice(g);
-        addons.positionSaved(Object.assign({ familyId: String(familyId), deviceId: d.id, memberId: d.memberId, name: d.name, type: d.type }, addonPosition(row)));
+        addons.positionSaved(Object.assign({ familyId: String(familyId), deviceId: d.id, memberId: d.memberId, name: d.name, type: d.type, sharing: shared }, addonPosition(row)), ids);
     } catch (e) { console.log("[Location] Telling other add-ons: " + e.message); }
 }
 
@@ -760,6 +775,7 @@ function status(e) {
         devices: [], places: cfg.places.map(o => (home && o.home) ? Object.assign({}, o, { auto: true }) : o),
         home: home ? { lat: home.lat, lon: home.lon, label: home.city || home.title || "", address: home.address || "" } : null,
         onWay: {}, now: Date.now(),
+        addonUse: (() => { try { return use().forStatus(familyId, cfg, me, admin); } catch (err) { console.log("[Location] Add-ons and locations: " + err.message); return null; } })(),
         traccarAuto: !credentials().fromEnv,
         traccar: traccarDisabled() ? "off" : (traccarPaused() ? "away" : "on"),
         sos: (() => { try { return require(`${__hooks}/pinn-sos.js`).activeBrief(familyId); } catch (err) { return []; } })(),
@@ -877,6 +893,7 @@ function deleteDevice(e, body) {
     delete cfg.onWay[g.id];
     cfg.waysHome = cfg.waysHome.filter(h => h.device !== g.id);
     cfg.places.forEach(o => { if (Array.isArray(o.devices)) o.devices = o.devices.filter(x => x !== g.id); });
+    cfg.addonUse = cfg.addonUse.filter(x => x.who !== "d:" + g.id);
     saveCfg(familyId, cfg);
     return { ok: true };
 }
@@ -2334,7 +2351,9 @@ module.exports = {
     // asked by the core (pinn-sos.js, pinn-residence.js via pinn-addons.js serverModule("location"))
     sosLivePos, sosButtonPos, sosExtras,
     // for other add-ons, only through pinn-addonapi.js location()
-    addonDevices, addonPlaces, distM,
+    addonDevices, addonPlaces, distM, ADDON_CONSENT: true,
+    // for pinn-location-use.js
+    loadCfg, saveCfg, sendPush, locked: (familyId, fn) => withLock(lockKey(familyId), fn),
     // former addresses of add-on 1.x (pinn-location-routes.js) and tests
     toNew, toFormer, normalizeCfg,
 };

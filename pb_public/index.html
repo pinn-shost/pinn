@@ -31,7 +31,7 @@
        pb_public/vendor/tesseract/tesseract.min.js + worker.min.js, core/ (tesseract-core*.wasm.js),
          lang/deu.traineddata.gz (text recognition for "Foto einlesen" in recipes, only loaded when needed) -->
 <link rel="stylesheet" href="vendor/pinn.css">
-<link rel="stylesheet" href="css/supplement.css?v=2.7.1">
+<link rel="stylesheet" href="css/supplement.css?v=2.8.0">
 <!-- ==========================================================
      Power saving (since 0.99)
      - Recurring requests (setInterval from 1 second) only run while pinn. is visible;
@@ -41,12 +41,12 @@
        Every touch, mouse or keyboard input wakes pinn. at once and catches up on everything.
      - Short timers (< 1 s, e.g. the SOS countdown) stay unchanged.
      ========================================================== -->
-<link rel="stylesheet" href="css/powersave.css?v=2.7.1">
-<script src="js/storagemove.js?v=2.7.1"></script>
-<script src="js/idlemode.js?v=2.7.1"></script>
-<script src="js/textcore.js?v=2.7.1"></script>
-<script src="js/languages.js?v=2.7.1"></script>
-<script src="js/region.js?v=2.7.1"></script>
+<link rel="stylesheet" href="css/powersave.css?v=2.8.0">
+<script src="js/storagemove.js?v=2.8.0"></script>
+<script src="js/idlemode.js?v=2.8.0"></script>
+<script src="js/textcore.js?v=2.8.0"></script>
+<script src="js/languages.js?v=2.8.0"></script>
+<script src="js/region.js?v=2.8.0"></script>
 <script src="vendor/pocketbase/pocketbase.umd.js"></script>
 <!-- If the file sits somewhere else on the NAS or has another name: try further places -->
 <script>if (!window.PocketBase) document.write('<script src="vendor/pocketbase.umd.js"><\/script>');</script>
@@ -59,10 +59,10 @@
   // Start check: if a self-hosted file is missing, a clear notice appears instead of an
   // empty page with buttons that do nothing.
   // Parts of the app under pb_public/js/ – every file registers itself in window.PINN_PARTS at its end
-  var PINN_APP_PARTS = ['storagemove', 'idlemode', 'textcore', 'languages', 'region', 'weathericons', 'symbols', 'symbols2', 'symbols3', 'scenes', 'banner', 'bannerpicker', 'symbolpicker', 'basics', 'popups', 'timewheel', 'connection', 'user', 'alerts', 'apikeys', 'vocab', 'servermessages', 'serveraccess', 'keyboard', 'tabarrows', 'loginscreen', 'dashboard', 'dashboardbackground', 'profilepicker', 'pinentry', 'dashboardsession', 'dashboardaccount', 'familyadmin', 'setupstart', 'export', 'mainadmin', 'login', 'account', 'profiles', 'state', 'uistate', 'recipeimages', 'merge', 'persist', 'design', 'langsettings', 'standardnames', 'overview', 'familytile', 'birthdayparty', 'weathertile', 'birthdays', 'overviewsettings', 'familysync', 'areas', 'calendarsources', 'icsparser', 'timelayout', 'eventdetails', 'calendarfile', 'weather', 'residence', 'holidays', 'wastecalendar', 'members', 'profilepicture', 'member', 'kidsdata', 'calendarview', 'calendarlanes', 'mealplan', 'recipeparser', 'recipedialog', 'recipeframe', 'recipeamounts', 'shopping', 'shoppinglists', 'receipts', 'recipeplus', 'cookmode', 'shoppinginput', 'recipes', 'recipeactions', 'offline', 'taskextras', 'appbadge', 'trips', 'taskdata', 'household', 'rotation', 'tasks', 'smarthome', 'events', 'views', 'versioncheck', 'backups', 'devices', 'unlock', 'menulock', 'errorlog', 'versionlog', 'settings', 'autodark', 'winterlook', 'calendaraccount', 'calendarservice', 'finance', 'bankimport', 'funds', 'pantry', 'pantry2', 'savings', 'contracts', 'formwindow', 'documents', 'pdfreader', 'resume', 'appstart', 'lists', 'family', 'timezone', 'shortcuts', 'quickwindows', 'menubar', 'streaks', 'returnkey', 'settingsmenu', 'notices', 'help', 'extensions', 'extensionapi', 'extensioncard', 'oldnames', 'outlook'];
+  var PINN_APP_PARTS = ['storagemove', 'idlemode', 'textcore', 'languages', 'region', 'weathericons', 'symbols', 'symbols2', 'symbols3', 'scenes', 'banner', 'bannerpicker', 'symbolpicker', 'basics', 'popups', 'timewheel', 'connection', 'user', 'alerts', 'apikeys', 'vocab', 'servermessages', 'serveraccess', 'keyboard', 'tabarrows', 'loginscreen', 'dashboard', 'dashboardbackground', 'profilepicker', 'pinentry', 'dashboardsession', 'dashboardaccount', 'familyadmin', 'setupstart', 'export', 'mainadmin', 'login', 'account', 'profiles', 'state', 'uistate', 'recipeimages', 'merge', 'persist', 'design', 'langsettings', 'standardnames', 'overview', 'familytile', 'birthdayparty', 'weathertile', 'birthdays', 'overviewsettings', 'familysync', 'areas', 'calendarsources', 'icsparser', 'timelayout', 'eventdetails', 'calendarfile', 'weather', 'residence', 'holidays', 'wastecalendar', 'members', 'profilepicture', 'member', 'kidsdata', 'calendarview', 'calendarlanes', 'mealplan', 'recipeparser', 'recipedialog', 'recipeframe', 'recipeamounts', 'shopping', 'shoppinglists', 'receipts', 'recipeplus', 'cookmode', 'shoppinginput', 'recipes', 'recipeactions', 'offline', 'taskextras', 'appbadge', 'trips', 'taskdata', 'household', 'rotation', 'tasks', 'smarthome', 'events', 'views', 'versioncheck', 'backups', 'devices', 'unlock', 'menulock', 'errorlog', 'versionlog', 'settings', 'autodark', 'winterlook', 'calendaraccount', 'calendarservice', 'finance', 'bankimport', 'funds', 'pantry', 'pantry2', 'savings', 'contracts', 'formwindow', 'documents', 'pdfreader', 'resume', 'appstart', 'lists', 'family', 'timezone', 'shortcuts', 'quickwindows', 'menubar', 'streaks', 'returnkey', 'settingsmenu', 'notices', 'help', 'extensions', 'extensionapi', 'extensioncard', 'oldnames', 'outlook', 'pullrefresh'];
   // Styles of the app under pb_public/css/ (since 1.96) – every file is a <link> at the place of the former
   // <style> block: almost all in the head of index.html, terminal and glocke (since 1.98) at the end of the page
-  var PINN_APP_STYLES = ['supplement', 'powersave', 'base', 'mobile', 'settings', 'sidebar', 'finance', 'lists', 'cooking', 'contracts', 'vehicles', 'emergency', 'notices', 'family', 'shortcuts', 'documents', 'savings', 'celebrations', 'dashboard', 'overview', 'residence', 'familytile', 'weather', 'weathericons', 'symbolcolors', 'banner', 'tabarrows', 'menubar', 'streaks', 'settingsmenu', 'calendarlanes', 'timewheel', 'darkcolors', 'winterlook', 'terminal', 'help', 'bell'];
+  var PINN_APP_STYLES = ['supplement', 'powersave', 'base', 'mobile', 'settings', 'sidebar', 'finance', 'lists', 'cooking', 'contracts', 'vehicles', 'emergency', 'notices', 'family', 'shortcuts', 'documents', 'savings', 'celebrations', 'dashboard', 'overview', 'residence', 'familytile', 'weather', 'weathericons', 'symbolcolors', 'banner', 'tabarrows', 'menubar', 'streaks', 'settingsmenu', 'calendarlanes', 'timewheel', 'pullrefresh', 'darkcolors', 'winterlook', 'terminal', 'help', 'bell'];
   window.addEventListener('DOMContentLoaded', function () {
     var missing = [];
     if (!window.PocketBase) missing.push('<b>vendor/pocketbase/pocketbase.umd.js</b> – the PocketBase client (nothing works without it)');
@@ -144,38 +144,39 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/base.css?v=2.7.1">
-<link rel="stylesheet" href="css/mobile.css?v=2.7.1">
-<link rel="stylesheet" href="css/settings.css?v=2.7.1">
-<link rel="stylesheet" href="css/sidebar.css?v=2.7.1">
-<link rel="stylesheet" href="css/finance.css?v=2.7.1">
-<link rel="stylesheet" href="css/lists.css?v=2.7.1">
-<link rel="stylesheet" href="css/cooking.css?v=2.7.1">
-<link rel="stylesheet" href="css/contracts.css?v=2.7.1">
-<link rel="stylesheet" href="css/vehicles.css?v=2.7.1">
-<link rel="stylesheet" href="css/emergency.css?v=2.7.1">
-<link rel="stylesheet" href="css/notices.css?v=2.7.1">
-<link rel="stylesheet" href="css/family.css?v=2.7.1">
-<link rel="stylesheet" href="css/shortcuts.css?v=2.7.1">
-<link rel="stylesheet" href="css/documents.css?v=2.7.1">
-<link rel="stylesheet" href="css/savings.css?v=2.7.1">
-<link rel="stylesheet" href="css/celebrations.css?v=2.7.1">
-<link rel="stylesheet" href="css/dashboard.css?v=2.7.1">
-<link rel="stylesheet" href="css/overview.css?v=2.7.1">
-<link rel="stylesheet" href="css/residence.css?v=2.7.1">
-<link rel="stylesheet" href="css/familytile.css?v=2.7.1">
-<link rel="stylesheet" href="css/weather.css?v=2.7.1">
-<link rel="stylesheet" href="css/weathericons.css?v=2.7.1">
-<link rel="stylesheet" href="css/symbolcolors.css?v=2.7.1">
-<link rel="stylesheet" href="css/banner.css?v=2.7.1">
-<link rel="stylesheet" href="css/tabarrows.css?v=2.7.1">
-<link rel="stylesheet" href="css/menubar.css?v=2.7.1">
-<link rel="stylesheet" href="css/streaks.css?v=2.7.1">
-<link rel="stylesheet" href="css/settingsmenu.css?v=2.7.1">
-<link rel="stylesheet" href="css/calendarlanes.css?v=2.7.1">
-<link rel="stylesheet" href="css/timewheel.css?v=2.7.1">
-<link rel="stylesheet" href="css/darkcolors.css?v=2.7.1">
-<link rel="stylesheet" href="css/winterlook.css?v=2.7.1">
+<link rel="stylesheet" href="css/base.css?v=2.8.0">
+<link rel="stylesheet" href="css/mobile.css?v=2.8.0">
+<link rel="stylesheet" href="css/settings.css?v=2.8.0">
+<link rel="stylesheet" href="css/sidebar.css?v=2.8.0">
+<link rel="stylesheet" href="css/finance.css?v=2.8.0">
+<link rel="stylesheet" href="css/lists.css?v=2.8.0">
+<link rel="stylesheet" href="css/cooking.css?v=2.8.0">
+<link rel="stylesheet" href="css/contracts.css?v=2.8.0">
+<link rel="stylesheet" href="css/vehicles.css?v=2.8.0">
+<link rel="stylesheet" href="css/emergency.css?v=2.8.0">
+<link rel="stylesheet" href="css/notices.css?v=2.8.0">
+<link rel="stylesheet" href="css/family.css?v=2.8.0">
+<link rel="stylesheet" href="css/shortcuts.css?v=2.8.0">
+<link rel="stylesheet" href="css/documents.css?v=2.8.0">
+<link rel="stylesheet" href="css/savings.css?v=2.8.0">
+<link rel="stylesheet" href="css/celebrations.css?v=2.8.0">
+<link rel="stylesheet" href="css/dashboard.css?v=2.8.0">
+<link rel="stylesheet" href="css/overview.css?v=2.8.0">
+<link rel="stylesheet" href="css/residence.css?v=2.8.0">
+<link rel="stylesheet" href="css/familytile.css?v=2.8.0">
+<link rel="stylesheet" href="css/weather.css?v=2.8.0">
+<link rel="stylesheet" href="css/weathericons.css?v=2.8.0">
+<link rel="stylesheet" href="css/symbolcolors.css?v=2.8.0">
+<link rel="stylesheet" href="css/banner.css?v=2.8.0">
+<link rel="stylesheet" href="css/tabarrows.css?v=2.8.0">
+<link rel="stylesheet" href="css/menubar.css?v=2.8.0">
+<link rel="stylesheet" href="css/streaks.css?v=2.8.0">
+<link rel="stylesheet" href="css/settingsmenu.css?v=2.8.0">
+<link rel="stylesheet" href="css/calendarlanes.css?v=2.8.0">
+<link rel="stylesheet" href="css/timewheel.css?v=2.8.0">
+<link rel="stylesheet" href="css/pullrefresh.css?v=2.8.0">
+<link rel="stylesheet" href="css/darkcolors.css?v=2.8.0">
+<link rel="stylesheet" href="css/winterlook.css?v=2.8.0">
 </head>
 <body class="font-sans text-ink antialiased">
 
@@ -1029,6 +1030,7 @@
           <div class="flex items-center gap-2 shrink-0">
             <button data-tk="family.places" id="famPlacesBtn" type="button" data-addon-only="location" class="hidden px-3 py-1.5 rounded-lg border border-ink/15 text-xs font-medium hover:bg-ink/5 transition whitespace-nowrap">📍 Places</button>
             <button data-tk="family.location" id="famSetupBtn" type="button" data-addon-only="location" class="hidden px-3 py-1.5 rounded-lg bg-pine text-white text-xs font-medium hover:bg-pine/90 transition whitespace-nowrap">⚙︎ Location</button>
+            <button id="famLocationGear" type="button" data-addon-only="location" class="hidden w-9 h-9 rounded-lg border border-ink/15 text-lg leading-none grid place-items-center hover:bg-ink/5 transition" aria-label="Settings" title="Settings" data-tk-attr="aria-label:settings.title;title:settings.title">⚙️</button>
           </div>
         </div>
         <!-- Switch: overview / school & daycare / pets / location / health (with the emergency passes) -->
@@ -1346,11 +1348,11 @@
     <details class="settings-accordion set-card">
       <summary class="set-sum">
         <span class="set-ico">🎨</span>
-        <span class="set-head"><span data-tk="settings.display.title" class="sa-title">Appearance</span><small data-tk="settings.display.subtitle">Dark mode, colours, event view</small></span>
+        <span class="set-head"><span data-tk="settings.display.title" class="sa-title">Appearance</span><small data-tk="settings.display.subtitle">Dark mode, colours</small></span>
         <svg class="accordion-chevron w-3.5 h-3.5 text-ink/30 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="set-body">
-        <p data-set-part="dark colors view" data-tk="settings.display.profileOnly" class="text-xs text-ink/50 mb-4">Applies only to your profile – on all devices you are logged in on.</p>
+        <p data-set-part="dark colors" data-tk="settings.display.profileOnly" class="text-xs text-ink/50 mb-4">Applies only to your profile – on all devices you are logged in on.</p>
         <label data-set-part="dark" class="flex items-center gap-3 cursor-pointer w-fit mb-5">
           <span data-tk="settings.display.darkMode" class="text-sm">Dark mode</span>
           <span class="relative inline-block w-11 h-6">
@@ -1426,37 +1428,6 @@
           </label>
           <button data-tk="common.reset" id="resetThemeColorsBtn" class="text-xs text-ink/40 hover:text-pine transition">Reset</button>
         </div>
-
-        <div data-set-part="view" class="flex items-center gap-1.5 mb-2">
-          <p data-tk="settings.display.defaultView" class="text-xs uppercase tracking-wide text-ink/40">Default view for events</p>
-          <button type="button" class="info-btn w-4 h-4 rounded-full border border-ink/30 text-ink/40 text-[10px] leading-none grid place-items-center hover:border-pine hover:text-pine transition shrink-0" data-info="Determines whether events are shown as a calendar, a list, a timeline (one row per person) or a split view (one column per person) by default – set separately for iPad/desktop and for phone, as both have different amounts of space. “Applies to&quot; also determines whether the default applies only in the overview, only in the events tab, or in both." data-tk-attr="data-info:settings.display.defaultViewInfo">i</button>
-        </div>
-
-        <p data-set-part="view" data-tk="settings.display.ipadDesktop" class="text-xs font-medium text-ink/70 mb-2">🖥 iPad / desktop</p>
-        <div data-set-part="view" class="flex flex-wrap items-center gap-1 bg-ink/5 rounded-2xl p-1 text-xs w-fit mb-3">
-          <button data-tk="settings.display.calendar" type="button" data-default-view-mode="timeline" class="default-view-mode-btn-desktop px-3 py-1.5 rounded-full transition">🗓 Calendar</button>
-          <button data-tk="settings.display.list" type="button" data-default-view-mode="list" class="default-view-mode-btn-desktop px-3 py-1.5 rounded-full transition">📋 List</button>
-          <button data-tk="settings.display.rows" type="button" data-default-view-mode="rows" class="default-view-mode-btn-desktop px-3 py-1.5 rounded-full transition">🛤 Timeline</button>
-          <button data-tk="settings.display.split" type="button" data-default-view-mode="split" class="default-view-mode-btn-desktop px-3 py-1.5 rounded-full transition">🎛 Split view</button>
-        </div>
-        <select data-set-part="view" id="defaultViewScopeSelectDesktop" class="w-full max-w-xs rounded-lg border border-ink/15 px-3 py-2 text-sm mb-5">
-          <option data-tk="settings.display.scopeBoth" value="both">Applies to overview and events</option>
-          <option data-tk="settings.display.scopeOverview" value="overview">Applies only to overview</option>
-          <option data-tk="settings.display.scopeEvents" value="calendar">Applies only to events</option>
-        </select>
-
-        <p data-set-part="view" data-tk="settings.display.phone" class="text-xs font-medium text-ink/70 mb-2">📱 Phone</p>
-        <div data-set-part="view" class="flex flex-wrap items-center gap-1 bg-ink/5 rounded-2xl p-1 text-xs w-fit mb-3">
-          <button data-tk="settings.display.calendar" type="button" data-default-view-mode="timeline" class="default-view-mode-btn-mobile px-3 py-1.5 rounded-full transition">🗓 Calendar</button>
-          <button data-tk="settings.display.list" type="button" data-default-view-mode="list" class="default-view-mode-btn-mobile px-3 py-1.5 rounded-full transition">📋 List</button>
-          <button data-tk="settings.display.rows" type="button" data-default-view-mode="rows" class="default-view-mode-btn-mobile px-3 py-1.5 rounded-full transition">🛤 Timeline</button>
-          <button data-tk="settings.display.split" type="button" data-default-view-mode="split" class="default-view-mode-btn-mobile px-3 py-1.5 rounded-full transition">🎛 Split view</button>
-        </div>
-        <select data-set-part="view" id="defaultViewScopeSelectMobile" class="w-full max-w-xs rounded-lg border border-ink/15 px-3 py-2 text-sm">
-          <option data-tk="settings.display.scopeBoth" value="both">Applies to overview and events</option>
-          <option data-tk="settings.display.scopeOverview" value="overview">Applies only to overview</option>
-          <option data-tk="settings.display.scopeEvents" value="calendar">Applies only to events</option>
-        </select>
       </div>
     </details>
     <details class="settings-accordion set-card" id="settingsLanguageAccordion">
@@ -2696,13 +2667,13 @@
         <div class="mb-4"></div>
       </div>
 
-      <!-- Address of the shop: appears under Family → Places, staying there checks off the planned shopping -->
+      <!-- Address of the shop: appears under Settings → Family → Location → Places, staying there checks off the planned shopping -->
       <div id="shoppingListAddrBlock" data-addon-only="location" class="rounded-xl border border-ink/10 bg-ink/[0.03] px-3 py-3 mb-4">
         <div class="flex items-center justify-between gap-2 mb-1">
           <span data-tk="shop.list.addresses" class="text-sm font-medium">📍 Shop addresses</span>
           <span data-tk="shop.list.optionalSmall" class="text-[11px] text-ink/40">optional</span>
         </div>
-        <p data-tk="shop.list.addressesHint" class="text-[11px] text-ink/45 leading-snug mb-2">Appears under Family → Places. If you stay there for a while, pinn. checks off the planned shopping – you then enter the expenses via the 🔔 at the top. If the shop exists more than once (e.g. two Rewe stores), add every branch – no matter which one you shop at.</p>
+        <p data-tk="shop.list.addressesHint" class="text-[11px] text-ink/45 leading-snug mb-2">Appears under Settings → Family → Location → Places. If you stay there for a while, pinn. checks off the planned shopping – you then enter the expenses via the 🔔 at the top. If the shop exists more than once (e.g. two Rewe stores), add every branch – no matter which one you shop at.</p>
         <div id="shoppingListAddrChosen" class="hidden flex flex-col gap-1.5 mb-2"></div>
         <button data-tk="shop.list.addAddress" id="shoppingListAddrAdd" type="button" class="hidden w-full mb-1 px-3 py-2 rounded-lg border border-dashed border-ink/20 text-xs text-ink/60 hover:text-pine hover:border-pine transition">+ Additional address (branch)</button>
         <div id="shoppingListAddrSearchWrap">
@@ -2724,7 +2695,7 @@
           <label class="fz-check"><input type="checkbox" id="shoppingListAddrDonePush" /><span data-tk="shop.list.pushAmount">Push “Enter amount” when checked off</span></label>
           <label class="fz-check"><input type="checkbox" id="shoppingListAddrRemind" /><span><span data-tk="shop.list.remindArrival">Remind me of the shopping list on arrival</span><span data-tk="shop.list.remindArrivalHint" class="block text-[11px] text-ink/45">Push “Going shopping?” and a notice at the top while you're here and something is on the list – even without a planned shopping trip.</span></span></label>
           <label class="fz-check"><input type="checkbox" id="shoppingListAddrArrive" /><span data-tk="shop.list.notifyFamily">Notify family on arrival</span></label>
-          <p data-tk="shop.list.placesHint" class="text-[11px] text-ink/45 leading-snug">Radius, people and recipients can be set in more detail under Family → 📍 Places. Works with location (Traccar Client) and shared location.</p>
+          <p data-tk="shop.list.placesHint" class="text-[11px] text-ink/45 leading-snug">Radius, people and recipients can be set in more detail under Settings → Family → Location → 📍 Places. Works with location (Traccar Client) and shared location.</p>
         </div>
       </div>
 
@@ -5166,149 +5137,150 @@ let lastIcsSync = null;
    because such web apps often don't reload their content by themselves)
    ========================================================== */
 // Current version – comes from src/version.txt (filled in by src/build.js); pb_hooks/pinn-system.js and pinn-maintenance.sh read it here
-const APP_VERSION = '2.7.1';
+const APP_VERSION = '2.8.0';
 
 </script>
 <!-- App parts under pb_public/js/ (classic scripts without a build step, order matters).
      outlook.js must come last – it starts the app (bootApp). New file: add its line here and its name
      in pinn-setup.sh – src/build.js fills in the list of the start check (PINN_APP_PARTS) by itself. -->
-<script src="js/weathericons.js?v=2.7.1"></script>
-<script src="js/symbols.js?v=2.7.1"></script>
-<script src="js/symbols2.js?v=2.7.1"></script>
-<script src="js/symbols3.js?v=2.7.1"></script>
-<script src="js/scenes.js?v=2.7.1"></script>
-<script src="js/banner.js?v=2.7.1"></script>
-<script src="js/bannerpicker.js?v=2.7.1"></script>
-<script src="js/symbolpicker.js?v=2.7.1"></script>
-<script src="js/basics.js?v=2.7.1"></script>
-<script src="js/popups.js?v=2.7.1"></script>
-<script src="js/timewheel.js?v=2.7.1"></script>
-<script src="js/connection.js?v=2.7.1"></script>
-<script src="js/user.js?v=2.7.1"></script>
-<script src="js/alerts.js?v=2.7.1"></script>
-<script src="js/apikeys.js?v=2.7.1"></script>
-<script src="js/vocab.js?v=2.7.1"></script>
-<script src="js/servermessages.js?v=2.7.1"></script>
-<script src="js/serveraccess.js?v=2.7.1"></script>
-<script src="js/keyboard.js?v=2.7.1"></script>
-<script src="js/tabarrows.js?v=2.7.1"></script>
-<script src="js/loginscreen.js?v=2.7.1"></script>
-<script src="js/dashboard.js?v=2.7.1"></script>
-<script src="js/dashboardbackground.js?v=2.7.1"></script>
-<script src="js/profilepicker.js?v=2.7.1"></script>
-<script src="js/pinentry.js?v=2.7.1"></script>
-<script src="js/dashboardsession.js?v=2.7.1"></script>
-<script src="js/dashboardaccount.js?v=2.7.1"></script>
-<script src="js/familyadmin.js?v=2.7.1"></script>
-<script src="js/setupstart.js?v=2.7.1"></script>
-<script src="js/export.js?v=2.7.1"></script>
-<script src="js/mainadmin.js?v=2.7.1"></script>
-<script src="js/login.js?v=2.7.1"></script>
-<script src="js/account.js?v=2.7.1"></script>
-<script src="js/profiles.js?v=2.7.1"></script>
-<script src="js/state.js?v=2.7.1"></script>
-<script src="js/uistate.js?v=2.7.1"></script>
-<script src="js/recipeimages.js?v=2.7.1"></script>
-<script src="js/merge.js?v=2.7.1"></script>
-<script src="js/persist.js?v=2.7.1"></script>
-<script src="js/design.js?v=2.7.1"></script>
-<script src="js/langsettings.js?v=2.7.1"></script>
-<script src="js/standardnames.js?v=2.7.1"></script>
-<script src="js/overview.js?v=2.7.1"></script>
-<script src="js/familytile.js?v=2.7.1"></script>
-<script src="js/birthdayparty.js?v=2.7.1"></script>
-<script src="js/weathertile.js?v=2.7.1"></script>
-<script src="js/birthdays.js?v=2.7.1"></script>
-<script src="js/overviewsettings.js?v=2.7.1"></script>
-<script src="js/familysync.js?v=2.7.1"></script>
-<script src="js/areas.js?v=2.7.1"></script>
-<script src="js/calendarsources.js?v=2.7.1"></script>
-<script src="js/icsparser.js?v=2.7.1"></script>
-<script src="js/timelayout.js?v=2.7.1"></script>
-<script src="js/eventdetails.js?v=2.7.1"></script>
-<script src="js/calendarfile.js?v=2.7.1"></script>
-<script src="js/weather.js?v=2.7.1"></script>
-<script src="js/residence.js?v=2.7.1"></script>
-<script src="js/holidays.js?v=2.7.1"></script>
-<script src="js/wastecalendar.js?v=2.7.1"></script>
-<script src="js/members.js?v=2.7.1"></script>
-<script src="js/profilepicture.js?v=2.7.1"></script>
-<script src="js/member.js?v=2.7.1"></script>
-<script src="js/kidsdata.js?v=2.7.1"></script>
-<script src="js/calendarview.js?v=2.7.1"></script>
-<script src="js/calendarlanes.js?v=2.7.1"></script>
-<script src="js/mealplan.js?v=2.7.1"></script>
-<script src="js/recipeparser.js?v=2.7.1"></script>
-<script src="js/recipedialog.js?v=2.7.1"></script>
-<script src="js/recipeframe.js?v=2.7.1"></script>
-<script src="js/recipeamounts.js?v=2.7.1"></script>
-<script src="js/shopping.js?v=2.7.1"></script>
-<script src="js/shoppinglists.js?v=2.7.1"></script>
-<script src="js/receipts.js?v=2.7.1"></script>
-<script src="js/recipeplus.js?v=2.7.1"></script>
-<script src="js/cookmode.js?v=2.7.1"></script>
-<script src="js/shoppinginput.js?v=2.7.1"></script>
-<script src="js/recipes.js?v=2.7.1"></script>
-<script src="js/recipeactions.js?v=2.7.1"></script>
-<script src="js/offline.js?v=2.7.1"></script>
-<script src="js/taskextras.js?v=2.7.1"></script>
-<script src="js/appbadge.js?v=2.7.1"></script>
-<script src="js/trips.js?v=2.7.1"></script>
-<script src="js/taskdata.js?v=2.7.1"></script>
-<script src="js/household.js?v=2.7.1"></script>
-<script src="js/rotation.js?v=2.7.1"></script>
-<script src="js/tasks.js?v=2.7.1"></script>
-<script src="js/smarthome.js?v=2.7.1"></script>
-<script src="js/events.js?v=2.7.1"></script>
-<script src="js/views.js?v=2.7.1"></script>
-<script src="js/versioncheck.js?v=2.7.1"></script>
-<script src="js/backups.js?v=2.7.1"></script>
-<script src="js/devices.js?v=2.7.1"></script>
-<script src="js/unlock.js?v=2.7.1"></script>
-<script src="js/menulock.js?v=2.7.1"></script>
-<script src="js/errorlog.js?v=2.7.1"></script>
-<script src="js/versionlog.js?v=2.7.1"></script>
-<script src="js/settings.js?v=2.7.1"></script>
-<script src="js/autodark.js?v=2.7.1"></script>
-<script src="js/winterlook.js?v=2.7.1"></script>
-<script src="js/calendaraccount.js?v=2.7.1"></script>
-<script src="js/calendarservice.js?v=2.7.1"></script>
-<script src="js/finance.js?v=2.7.1"></script>
-<script src="js/bankimport.js?v=2.7.1"></script>
-<script src="js/funds.js?v=2.7.1"></script>
-<script src="js/pantry.js?v=2.7.1"></script>
-<script src="js/pantry2.js?v=2.7.1"></script>
-<script src="js/savings.js?v=2.7.1"></script>
-<script src="js/contracts.js?v=2.7.1"></script>
-<script src="js/formwindow.js?v=2.7.1"></script>
-<script src="js/documents.js?v=2.7.1"></script>
-<script src="js/pdfreader.js?v=2.7.1"></script>
-<script src="js/resume.js?v=2.7.1"></script>
-<script src="js/appstart.js?v=2.7.1"></script>
-<script src="js/lists.js?v=2.7.1"></script>
-<script src="js/family.js?v=2.7.1"></script>
-<script src="js/timezone.js?v=2.7.1"></script>
-<script src="js/shortcuts.js?v=2.7.1"></script>
-<script src="js/quickwindows.js?v=2.7.1"></script>
-<script src="js/menubar.js?v=2.7.1"></script>
-<script src="js/streaks.js?v=2.7.1"></script>
-<script src="js/returnkey.js?v=2.7.1"></script>
-<script src="js/settingsmenu.js?v=2.7.1"></script>
-<script src="js/notices.js?v=2.7.1"></script>
-<script src="js/help.js?v=2.7.1"></script>
-<script src="js/extensions.js?v=2.7.1"></script>
-<script src="js/extensionapi.js?v=2.7.1"></script>
-<script src="js/extensioncard.js?v=2.7.1"></script>
-<script src="js/oldnames.js?v=2.7.1"></script>
-<script src="js/outlook.js?v=2.7.1"></script>
+<script src="js/weathericons.js?v=2.8.0"></script>
+<script src="js/symbols.js?v=2.8.0"></script>
+<script src="js/symbols2.js?v=2.8.0"></script>
+<script src="js/symbols3.js?v=2.8.0"></script>
+<script src="js/scenes.js?v=2.8.0"></script>
+<script src="js/banner.js?v=2.8.0"></script>
+<script src="js/bannerpicker.js?v=2.8.0"></script>
+<script src="js/symbolpicker.js?v=2.8.0"></script>
+<script src="js/basics.js?v=2.8.0"></script>
+<script src="js/popups.js?v=2.8.0"></script>
+<script src="js/timewheel.js?v=2.8.0"></script>
+<script src="js/connection.js?v=2.8.0"></script>
+<script src="js/user.js?v=2.8.0"></script>
+<script src="js/alerts.js?v=2.8.0"></script>
+<script src="js/apikeys.js?v=2.8.0"></script>
+<script src="js/vocab.js?v=2.8.0"></script>
+<script src="js/servermessages.js?v=2.8.0"></script>
+<script src="js/serveraccess.js?v=2.8.0"></script>
+<script src="js/keyboard.js?v=2.8.0"></script>
+<script src="js/tabarrows.js?v=2.8.0"></script>
+<script src="js/loginscreen.js?v=2.8.0"></script>
+<script src="js/dashboard.js?v=2.8.0"></script>
+<script src="js/dashboardbackground.js?v=2.8.0"></script>
+<script src="js/profilepicker.js?v=2.8.0"></script>
+<script src="js/pinentry.js?v=2.8.0"></script>
+<script src="js/dashboardsession.js?v=2.8.0"></script>
+<script src="js/dashboardaccount.js?v=2.8.0"></script>
+<script src="js/familyadmin.js?v=2.8.0"></script>
+<script src="js/setupstart.js?v=2.8.0"></script>
+<script src="js/export.js?v=2.8.0"></script>
+<script src="js/mainadmin.js?v=2.8.0"></script>
+<script src="js/login.js?v=2.8.0"></script>
+<script src="js/account.js?v=2.8.0"></script>
+<script src="js/profiles.js?v=2.8.0"></script>
+<script src="js/state.js?v=2.8.0"></script>
+<script src="js/uistate.js?v=2.8.0"></script>
+<script src="js/recipeimages.js?v=2.8.0"></script>
+<script src="js/merge.js?v=2.8.0"></script>
+<script src="js/persist.js?v=2.8.0"></script>
+<script src="js/design.js?v=2.8.0"></script>
+<script src="js/langsettings.js?v=2.8.0"></script>
+<script src="js/standardnames.js?v=2.8.0"></script>
+<script src="js/overview.js?v=2.8.0"></script>
+<script src="js/familytile.js?v=2.8.0"></script>
+<script src="js/birthdayparty.js?v=2.8.0"></script>
+<script src="js/weathertile.js?v=2.8.0"></script>
+<script src="js/birthdays.js?v=2.8.0"></script>
+<script src="js/overviewsettings.js?v=2.8.0"></script>
+<script src="js/familysync.js?v=2.8.0"></script>
+<script src="js/areas.js?v=2.8.0"></script>
+<script src="js/calendarsources.js?v=2.8.0"></script>
+<script src="js/icsparser.js?v=2.8.0"></script>
+<script src="js/timelayout.js?v=2.8.0"></script>
+<script src="js/eventdetails.js?v=2.8.0"></script>
+<script src="js/calendarfile.js?v=2.8.0"></script>
+<script src="js/weather.js?v=2.8.0"></script>
+<script src="js/residence.js?v=2.8.0"></script>
+<script src="js/holidays.js?v=2.8.0"></script>
+<script src="js/wastecalendar.js?v=2.8.0"></script>
+<script src="js/members.js?v=2.8.0"></script>
+<script src="js/profilepicture.js?v=2.8.0"></script>
+<script src="js/member.js?v=2.8.0"></script>
+<script src="js/kidsdata.js?v=2.8.0"></script>
+<script src="js/calendarview.js?v=2.8.0"></script>
+<script src="js/calendarlanes.js?v=2.8.0"></script>
+<script src="js/mealplan.js?v=2.8.0"></script>
+<script src="js/recipeparser.js?v=2.8.0"></script>
+<script src="js/recipedialog.js?v=2.8.0"></script>
+<script src="js/recipeframe.js?v=2.8.0"></script>
+<script src="js/recipeamounts.js?v=2.8.0"></script>
+<script src="js/shopping.js?v=2.8.0"></script>
+<script src="js/shoppinglists.js?v=2.8.0"></script>
+<script src="js/receipts.js?v=2.8.0"></script>
+<script src="js/recipeplus.js?v=2.8.0"></script>
+<script src="js/cookmode.js?v=2.8.0"></script>
+<script src="js/shoppinginput.js?v=2.8.0"></script>
+<script src="js/recipes.js?v=2.8.0"></script>
+<script src="js/recipeactions.js?v=2.8.0"></script>
+<script src="js/offline.js?v=2.8.0"></script>
+<script src="js/taskextras.js?v=2.8.0"></script>
+<script src="js/appbadge.js?v=2.8.0"></script>
+<script src="js/trips.js?v=2.8.0"></script>
+<script src="js/taskdata.js?v=2.8.0"></script>
+<script src="js/household.js?v=2.8.0"></script>
+<script src="js/rotation.js?v=2.8.0"></script>
+<script src="js/tasks.js?v=2.8.0"></script>
+<script src="js/smarthome.js?v=2.8.0"></script>
+<script src="js/events.js?v=2.8.0"></script>
+<script src="js/views.js?v=2.8.0"></script>
+<script src="js/versioncheck.js?v=2.8.0"></script>
+<script src="js/backups.js?v=2.8.0"></script>
+<script src="js/devices.js?v=2.8.0"></script>
+<script src="js/unlock.js?v=2.8.0"></script>
+<script src="js/menulock.js?v=2.8.0"></script>
+<script src="js/errorlog.js?v=2.8.0"></script>
+<script src="js/versionlog.js?v=2.8.0"></script>
+<script src="js/settings.js?v=2.8.0"></script>
+<script src="js/autodark.js?v=2.8.0"></script>
+<script src="js/winterlook.js?v=2.8.0"></script>
+<script src="js/calendaraccount.js?v=2.8.0"></script>
+<script src="js/calendarservice.js?v=2.8.0"></script>
+<script src="js/finance.js?v=2.8.0"></script>
+<script src="js/bankimport.js?v=2.8.0"></script>
+<script src="js/funds.js?v=2.8.0"></script>
+<script src="js/pantry.js?v=2.8.0"></script>
+<script src="js/pantry2.js?v=2.8.0"></script>
+<script src="js/savings.js?v=2.8.0"></script>
+<script src="js/contracts.js?v=2.8.0"></script>
+<script src="js/formwindow.js?v=2.8.0"></script>
+<script src="js/documents.js?v=2.8.0"></script>
+<script src="js/pdfreader.js?v=2.8.0"></script>
+<script src="js/resume.js?v=2.8.0"></script>
+<script src="js/appstart.js?v=2.8.0"></script>
+<script src="js/lists.js?v=2.8.0"></script>
+<script src="js/family.js?v=2.8.0"></script>
+<script src="js/timezone.js?v=2.8.0"></script>
+<script src="js/shortcuts.js?v=2.8.0"></script>
+<script src="js/quickwindows.js?v=2.8.0"></script>
+<script src="js/menubar.js?v=2.8.0"></script>
+<script src="js/streaks.js?v=2.8.0"></script>
+<script src="js/returnkey.js?v=2.8.0"></script>
+<script src="js/settingsmenu.js?v=2.8.0"></script>
+<script src="js/notices.js?v=2.8.0"></script>
+<script src="js/help.js?v=2.8.0"></script>
+<script src="js/extensions.js?v=2.8.0"></script>
+<script src="js/extensionapi.js?v=2.8.0"></script>
+<script src="js/extensioncard.js?v=2.8.0"></script>
+<script src="js/oldnames.js?v=2.8.0"></script>
+<script src="js/outlook.js?v=2.8.0"></script>
+<script src="js/pullrefresh.js?v=2.8.0"></script>
 
 <!-- ==========================================================
      Changelog as a terminal (Settings → System → Versions-Log)
      Classes "fixed inset-0": the global keyboard logic fits the overlay to the visible
      area automatically, so the input line is never hidden by the keyboard.
      ========================================================== -->
-<link rel="stylesheet" href="css/terminal.css?v=2.7.1">
-<link rel="stylesheet" href="css/help.css?v=2.7.1">
+<link rel="stylesheet" href="css/terminal.css?v=2.8.0">
+<link rel="stylesheet" href="css/help.css?v=2.8.0">
 
 <div id="changelogTerminal" class="hidden fixed inset-0" data-no-term data-no-i18n role="dialog" aria-modal="true" aria-label="Version log">
   <div class="term-window" id="changelogTermWindow">
@@ -5336,6 +5308,6 @@ const APP_VERSION = '2.7.1';
     </div>
   </div>
 </div>
-<link rel="stylesheet" href="css/bell.css?v=2.7.1">
+<link rel="stylesheet" href="css/bell.css?v=2.8.0">
 </body>
 </html>

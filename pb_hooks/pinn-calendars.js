@@ -853,11 +853,13 @@ function syncLinkedVisible(familyId, userId) {
 // The app was opened (since 2.1.0): bring the calendars this profile sees up to date – each at most every 3 minutes, no
 // matter how many devices are opened. Returns true if something was asked for (the app then reads the calendar file again).
 const OPEN_SYNC_MS = 3 * 60 * 1000;
-function syncOnOpen(familyId, userId) {
+const PULL_SYNC_MS = 15 * 1000;   // pulled down to refresh (since 2.8.0): only keeps repeated pulling away from iCloud and Google
+function syncOnOpen(familyId, userId, now) {
+    const minMs = now ? PULL_SYNC_MS : OPEN_SYNC_MS;
     if (!familyId) return false;
     let asked = false;
-    try { asked = cs().syncFamilyOnOpen(familyId, OPEN_SYNC_MS); } catch (err) { console.log("[Calendars] Sync on opening: " + err.message); }
-    const due = visibleCalendars(familyId, userId).filter(c => isLinked(c) && Date.now() - storeTime(syncAtKey(c.id)) > OPEN_SYNC_MS);
+    try { asked = cs().syncFamilyOnOpen(familyId, minMs); } catch (err) { console.log("[Calendars] Sync on opening: " + err.message); }
+    const due = visibleCalendars(familyId, userId).filter(c => isLinked(c) && Date.now() - storeTime(syncAtKey(c.id)) > minMs);
     if (due.length) { syncList(due, true); asked = true; }
     return asked;
 }

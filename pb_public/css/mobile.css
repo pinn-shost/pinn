@@ -221,7 +221,7 @@ body.child-lock [data-doc-del], body.child-lock [data-deltpl] { display: none !i
 /* Child lock: settings view-only (content visible, but without function) */
 .child-lock-only { display: none; }
 body.child-lock .child-lock-only { display: block; }
-body.child-lock #settingsView .set-body { pointer-events: none; opacity: .5; user-select: none; -webkit-user-select: none; }
+body.child-lock #settingsView .set-body:not(.set-own) { pointer-events: none; opacity: .5; user-select: none; -webkit-user-select: none; }
 /* GitHub & support: subtle, hidden for child profiles */
 body.child-lock #settingsGithubAccordion { display: none; }
 .gh-heart { color: #db61a2; font-size: 0.95em; line-height: 1; }

@@ -449,7 +449,7 @@ function hwDoneHtml(h) {
 function hwAttachMap() {
   const host = document.getElementById('hwMapHost');
   if (!host || hwMap) return;
-  hwMap = famCreateMap(host, { fitBtn: true, onFit: () => { hwMapFree = false; hwFit(); }, onUserMove: () => { hwMapFree = true; } });
+  hwMap = famCreateMap(host, { fullBtn: true, fullZ: 465, fitBtn: true, onFit: () => { hwMapFree = false; hwFit(); }, onUserMove: () => { hwMapFree = true; } });
   hwMapFree = false;
   const h = hwHome || famHomePoint();
   if (h) hwMap.setView(Number(h.lat), Number(h.lon), 13); else hwMap.setView(51.1657, 10.4515, 6);

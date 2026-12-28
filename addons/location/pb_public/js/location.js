@@ -69,6 +69,7 @@ var LOC_ERR = {
   too_many: 'loc.err.tooMany', not_linked: 'loc.err.notLinked', home_fixed: 'loc.err.homeFixed', no_home: 'loc.tipSetAddressUnder',
   no_position: 'loc.locationUnavailable', no_spot: 'loc.pleaseTapPlaceMap', no_name: 'common.needName',
   trackers_traccar: 'loc.trackersNeedContainer', traccar_away: 'loc.trackersNeedContainer', traccar_off: 'loc.trackersNeedContainer', no_profile: 'wb.noProfile', question_gone: 'wb.questionGone',
+  only_person: 'loc.use.onlyPerson', by_parents: 'loc.use.byParents',
 };
 function locErrText(body, fallback) {
   const key = body && LOC_ERR[body.code];
@@ -96,6 +97,7 @@ async function famLoadStatus() {
       if (body.problem && LOC_ERR[body.problemCode]) body.problem = tk(LOC_ERR[body.problemCode]);
       famStatus = body || null;
       famStatusErr = '';
+      try { luAskSoon(); } catch (e) { /* ignore */ } // another add-on wants my location (js/locationuse.js)
       shopCacheFromStatus(body); // Remember shops with an address for lists as well
       try { shareFromStatus(); } catch (e) { /* ignore */ }
       if (body.now) famSkew = Number(body.now) - Date.now();
@@ -114,6 +116,7 @@ async function famLoadStatus() {
   }
   if (famFollow && famTrailHours) famLoadTrail(false);
   famRefreshLive();
+  locSetRefresh();
   try { if (currentView === 'overview') renderFamilyTile(); ofsRefreshSheet(); } catch (e) { /* overview not built yet */ }
 }
 function locStartPolling() {
@@ -153,6 +156,8 @@ function famAttachMap() {
     famMapHost = document.createElement('div');
     famMapHost.className = 'fam-map-host';
     famMap = famCreateMap(famMapHost, {
+      fullBtn: true,
+      onFull: locMapFull,
       fitBtn: true,
       centerBtn: true,
       onMarker: (id) => { famSelected = famSelected === id ? '' : id; famDrawMap(); famRenderInfo(); },
@@ -165,7 +170,30 @@ function famAttachMap() {
     });
   }
   slot.appendChild(famMapHost);
+  if (locFull) locFullFill(); // the tab was drawn anew while the map fills the screen
   requestAnimationFrame(() => { if (famMap) famMap.render(); });
+}
+// Full screen (needs pinn. 2.8.0): following, the trail and the people stand above the map, the chosen person below it
+var locFull = null; // { box, top, bottom } while it is open
+function locFullFill() {
+  [['famChips', 'top'], ['famInfo', 'bottom']].forEach(([id, where]) => {
+    const n = document.querySelector('#famPane #' + id);
+    if (n) { locFull[where].textContent = ''; locFull[where].appendChild(n); }
+  });
+}
+function locMapFull(open, parts) {
+  locFull = open ? parts : null;
+  if (!open) { if (currentView === 'family') renderFamily(); return; } // puts the controls back into the page
+  // profile and emergency pass: pages behind the map
+  parts.box.addEventListener('click', (e) => {
+    const m = e.target.closest('[data-famopen]'), pass = e.target.closest('[data-fampass]');
+    if (!m && !pass) return;
+    famMap.setFull(false);
+    if (m) famOpenMember(m.dataset.famopen); else famOpenPass(pass.dataset.fampass);
+  });
+  parts.box.addEventListener('click', locPaneClick, true);
+  parts.box.addEventListener('change', locPaneChange);
+  locFullFill();
 }
 function famVisibleDevices() {
   return famDevices().filter(g => g.sharing && g.position && !famHidden.has(g.id));
@@ -301,11 +329,11 @@ function famRenderNote() {
   if (famStatus && famStatus.connected === false && famStatus.problem && !famStatusErr) notes.push(['urgent', '⚠️', escapeHtml(famStatus.problem)]);
   else if (famStatus && famStatus.problem && !famStatusErr && isCurrentUserAdmin()) notes.push(['warn', '🛰️', escapeHtml(famStatus.problem)]);
   if (famStatus && !famDevices().some(g => g.sharing && g.position)) {
-    notes.push(['', '⏳', tk('loc.noLocationsTapShare', { btn: '<b>' + tk('family.shareLocation') + '</b>' }) +
-      (isCurrentUserAdmin() ? ' ' + tk('loc.setupTrackersUnder', { btn: '<b>' + tk('family.location') + '</b>' }) : '')]);
+    notes.push(['', '⏳', tk('loc.noLocationsTapShare', { btn: '<b>⚙️</b>' }) +
+      (isCurrentUserAdmin() ? ' ' + tk('loc.setupTrackersUnder', { btn: '<b>⚙️ → ' + tk('smart.devices') + '</b>' }) : '')]);
   }
   if (famStatus && famDevices().length && !famPlaces().length && famCanEdit()) {
-    notes.push(['', '🏠', (tk('family.tipUnder') + ' <b>' + tk('family.places') + '</b> ' + tk('family.homeThenNotificationsArrival'))]);
+    notes.push(['', '🏠', (tk('family.tipUnder') + ' <b>⚙️ → ' + tk('family.places') + '</b> ' + tk('family.homeThenNotificationsArrival'))]);
   }
   box.innerHTML = notes.length ? `<div class="flex flex-col gap-2 mt-3">${notes.map(([cls, ic, t]) => `<div class="fz-note-box ${cls}"><span>${ic}</span><span class="text-xs leading-relaxed">${t}</span></div>`).join('')}</div>` : '';
 }
@@ -324,19 +352,10 @@ function famMyPhone() {
   const mid = famMyMemberId();
   return mid ? (famDevices().find(g => g.memberId === mid && g.type === 'phone') || null) : null;
 }
-function famRenderMine() {
-  const box = document.getElementById('famMine');
-  if (!box) return;
-  const mid = famMyMemberId();
-  if (!mid || isCurrentUserGuest()) { box.innerHTML = ''; return; }
-  // locations not loaded yet: the SOS button (core) is there at once
-  if (!famStatus) { box.innerHTML = `<div class="fam-card">${sosButtonHtml('family')}</div>`; sosBelowWire(box, 'family'); return; }
-  const g = famMyPhone();
-  const onWay = famOnWay(g);
-  const permanent = !!(g && g.sharing && !g.onceOnly);
-  const once = !!(g && g.onceOnly);
+// "You are sending permanently …" / "sent once …" / "your family does not see you"
+function locShareHead(g) {
   const p = g ? g.position : null;
-  const appFresh = !!(p && p.source === 'app' && famNow() - p.time < 30 * 60 * 1000);
+  const permanent = !!(g && g.sharing && !g.onceOnly), once = !!(g && g.onceOnly && p);
   const source = p ? (p.source === 'app' ? ' · ' + tk('loc.fromTraccar') : (p.source === 'pinn' || p.source === 'once') ? ' · ' + tk('loc.fromPinn') : '') : '';
   const until = famShareUntil(g, true);
   let head;
@@ -350,20 +369,25 @@ function famRenderMine() {
   } else {
     head = `<p class="text-xs text-ink/55 mb-2">${tk('loc.familyDoesntSeeYou')}${g && g.lastReport && g.lastReport.source === 'app' && famNow() - g.lastReport.time < 24 * 3600 * 1000 ? ' ' + tk('loc.traccarSetUpShownWhen') : ''}</p>`;
   }
-  const bg = permanent && !appFresh
-    ? `<div class="fz-note-box mb-2"><span>💤</span><span class="text-xs">${tk('loc.whilePinnOpen')}</span></div>`
-    : '';
+  return head;
+}
+// Card "My location" on Family → Location: what applies now and what is done at once; everything to set: js/locationsettings.js
+function famRenderMine() {
+  const box = document.getElementById('famMine');
+  if (!box) return;
+  const mid = famMyMemberId();
+  if (!mid || isCurrentUserGuest()) { box.innerHTML = ''; return; }
+  // locations not loaded yet: the SOS button (core) is there at once
+  if (!famStatus) { box.innerHTML = `<div class="fam-card">${sosButtonHtml('family')}</div>`; sosBelowWire(box, 'family'); return; }
+  const g = famMyPhone();
+  const onWay = famOnWay(g);
+  const head = locShareHead(g);
   box.innerHTML = `<div class="fam-card">
     <div class="fz-h">${tk('family.myLocation')}</div>
     ${head}
-    ${bg}
-    <label class="fz-check"><input type="checkbox" data-famact="permanent"${permanent ? ' checked' : ''} /><span>${tk('loc.sendPermanently')}<span class="block text-[11px] text-ink/45">${tk('loc.familySeesLiveDuration')}</span></span></label>
-    <label class="fz-check"><input type="checkbox" id="famMinePush"${famSharePushPref() ? ' checked' : ''} /><span>🔔 ${tk('loc.notifyFamilyPush')}<span class="block text-[11px] text-ink/45">${tk('loc.whenSwitchingOnSos')}</span></span></label>
     <div class="flex flex-wrap gap-2">
       <button type="button" class="fz-mini-btn primary" data-famact="once">📍 ${tk('loc.sendOnce')}</button>
-      ${permanent ? '<button type="button" class="fz-mini-btn" data-famact="share">⏱ ' + tk('loc.changeDuration') + '</button>' : ''}
       <button type="button" class="fz-mini-btn${onWay ? ' primary' : ''}" data-famact="on_way" data-on="${onWay ? '0' : '1'}">${onWay ? tk('family.endWayHome') : tk('family.imMyWayHome')}</button>
-      ${g ? `<button type="button" class="fz-mini-btn" data-famact="guide" data-id="${famAttr(g.id)}">⚙︎ ${tk('loc.backgroundApp')}</button>` : ''}
     </div>
     ${sosButtonHtml('family')}
     ${onWay ? `<p class="text-[11px] text-ink/45 mt-2">${tk('family.familyHasBeenNotified')}</p>` : ''}
@@ -400,55 +424,6 @@ function locMemberCardHtml(m) {
       ${canToggle ? `<label class="fz-check" style="margin:0;align-items:center"><input type="checkbox" data-famshare="${famAttr(g.id)}"${g.sharing && !g.onceOnly ? ' checked' : ''} /><span>${tk('loc.sendPermanently')}</span></label>` : ''}
     </div>
   </div>`;
-}
-/* ---------- Setup: devices (admins) ---------- */
-function famOpenSetup() {
-  if (!isCurrentUserAdmin()) return;
-  const devs = famDevices();
-  const trackersOff = devs.some(g => g.type === 'tracker') && famStatus && famStatus.traccar && famStatus.traccar !== 'on';
-  const ok = famStatus && !famStatusErr && !trackersOff;
-  const rows = devs.map(g => {
-    const m = memberById(g.memberId);
-    const p = g.position;
-    return `<div class="fz-pick-row">
-      <span class="fam-ava sm" style="--fam:${famAttr(famColor(m))}">${m ? famAvatarInner(m) : `<span class="fam-ava-in">${escapeHtml(g.emoji || '📍')}</span>`}</span>
-      <div class="min-w-0 flex-1">
-        <div class="text-sm font-medium truncate">${escapeHtml(famDeviceName(g))} <span class="text-ink/45 font-normal">· ${g.type === 'tracker' ? tk('loc.gpsTracker') : tk('settings.display.phone')}</span></div>
-        <div class="text-[11px] text-ink/50 truncate">ID ${escapeHtml(g.uniqueId || '')} · ${!g.sharing ? tk('loc.sharingOff') : p ? escapeHtml(tk('loc.statusLastSeen')) + ' ' + escapeHtml(famAgo(p.time)) : tk('loc.noLocationYet')}</div>
-      </div>
-      <button type="button" class="fz-mini-btn" data-famact="guide" data-id="${famAttr(g.id)}">${tk('loc.instructions')}</button>
-      <button type="button" class="fam-x" data-famact="deldevice" data-id="${famAttr(g.id)}" aria-label="${escapeHtml(tk('loc.deleteDevice'))}">×</button>
-    </div>`;
-  }).join('');
-  famOpenModal(`
-    <h3 class="font-serif text-lg mb-1">${tk('loc.setUpLocation')}</h3>
-    <p class="text-xs text-ink/50 mb-3">${tk('loc.setupIntro')}</p>
-    <div class="fz-note-box ${ok ? 'ok' : 'warn'} mb-4"><span>${ok ? '✅' : '⚠️'}</span><span class="text-xs">${ok ? tk('loc.readyPhonesDirect') : escapeHtml(famStatusErr || (famStatus && famStatus.problem) || tk('loc.trackersNeedContainer'))}</span></div>
-    <div class="fz-h">${tk('smart.devices')}</div>
-    <div class="flex flex-col gap-2 mb-3">${rows || ('<p class="text-xs text-ink/40">' + tk('loc.noDevicesYet') + '</p>')}</div>
-    <button type="button" class="px-4 py-2 rounded-lg bg-pine text-white text-sm font-medium" data-famact="adddevice">${tk('loc.addDevice')}</button>
-    ${devs.length ? `
-    <div class="fz-h mt-5">🆘 SOS</div>
-    <p class="text-xs text-ink/50 mb-2">${tk('loc.testSameProcessReal')}</p>
-    <div class="flex flex-wrap items-center gap-2 mb-2">
-      <select id="famSosTestDev" class="fam-sel">${devs.map(g => `<option value="${famAttr(g.id)}">${escapeHtml(famDeviceName(g))}</option>`).join('')}</select>
-      <button type="button" class="fz-mini-btn primary" data-famact="sostest">${tk('loc.sosTestMe')}</button>
-    </div>
-    <details id="famLogBox" class="fz-tool">
-      <summary class="text-sm font-medium py-1">${tk('loc.latestReportsFromPhones')}</summary>
-      <p class="text-[11px] text-ink/45 mt-1">${tk('loc.showsWhatTraccarClient')}</p>
-      <div id="famLogList" class="flex flex-col gap-1.5 mt-2 text-xs"></div>
-      <button type="button" class="fz-mini-btn mt-2" data-famact="reloadlog">${tk('loc.refresh')}</button>
-    </details>` : ''}
-    <details class="fz-tool mt-5">
-      <summary class="text-sm font-medium py-1">${tk('loc.serverData')}</summary>
-      <div class="text-xs text-ink/60 mt-2 leading-relaxed">
-        <div class="mb-1">${tk('loc.phonesTraccarDirect')}</div>
-        <div class="fam-copy"><code>${escapeHtml(famOsmandUrl())}</code><button type="button" class="fz-mini-btn" data-famcopy="${famAttr(famOsmandUrl())}">${tk('common.copy')}</button></div>
-        <div class="mt-3 mb-1">${tk('loc.trackerPorts')}</div>
-      </div>
-    </details>
-    <div class="flex justify-end mt-4"><button type="button" class="px-3 py-2 rounded-lg text-sm text-ink/60 hover:text-ink" data-famact="cancel">${tk('common.close')}</button></div>`);
 }
 // SOS test (only to me) and log of the latest alerts
 async function famSosTest(btn) {
@@ -525,7 +500,6 @@ async function famSaveDevice(btn) {
     const r = await famPost('device', { memberId, name: m ? memberLabelRaw(m) : tk('devices.device'), emoji: (m && m.avatar) || '', type, uniqueId: famVal('famD_uid') });
     famCloseModal2();
     await famLoadStatus();
-    famOpenSetup();
     finShowToast(tk('loc.deviceAdded'));
     if (r && r.id) famOpenGuide(r.id);
   } catch (e) {
@@ -541,7 +515,6 @@ async function famDeleteDevice(id) {
   try {
     await famPost('device-delete', { id });
     await famLoadStatus();
-    famOpenSetup();
   } catch (e) { finShowToast(e.message, true); }
 }
 function famOpenGuide(id) {
@@ -578,46 +551,7 @@ function famOpenGuide(id) {
     ${body}
     <div class="flex justify-end mt-4"><button type="button" class="px-4 py-2 rounded-lg bg-pine text-white text-sm font-medium" data-famact="cancel2">${tk('common.done')}</button></div>`);
 }
-/* ---------- Places ---------- */
-function famOpenPlaces() {
-  if (!famCanEdit()) return;
-  shopCacheFromStatus(famStatus);
-  const shopAll = famPlaces().filter(o => o.shop);
-  const shopRows = shopAll.map(o => {
-    const list = getShoppingList(o.shop);
-    const sib = shopAll.filter(x => x.shop === o.shop);
-    const fil = sib.length > 1 ? ` <span class="text-[11px] text-ink/45 font-normal">${tk('loc.branch', { v: sib.indexOf(o) + 1, n: sib.length })}</span>` : '';
-    return `<button type="button" class="fz-pick-row" data-famplace="${famAttr(o.id)}">
-      ${list ? shoppingListLogoHtml(list, 30) : '<span class="text-2xl leading-none">🛒</span>'}
-      <div class="min-w-0 flex-1">
-        <div class="text-sm font-medium truncate">${escapeHtml(o.name)}${fil}${list ? '' : (' <span class="text-[11px] text-red-600 font-normal">' + tk('loc.listDeleted') + '</span>')}</div>
-        <div class="text-[11px] text-ink/50 truncate">${escapeHtml(o.address || tk('shop.addr.mapOnly'))}</div>
-        <div class="text-[11px] text-ink/50">${o.tickOff === false ? tk('loc.noAutoCheckOff') : tk('loc.checkOffAfterMin', { n: Number(o.stay) || 10 })}${o.remind === false ? '' : (' ' + tk('loc.reminder'))}${o.arrive ? (' ' + tk('loc.pushArrival')) : ''}</div>
-      </div>
-      <span class="text-ink/30">›</span>
-    </button>`;
-  }).join('');
-  const rows = famPlaces().filter(o => !o.shop).map(o => `<button type="button" class="fz-pick-row" data-famplace="${famAttr(o.id)}">
-      <span class="text-2xl leading-none">${escapeHtml(o.emoji || '📍')}</span>
-      <div class="min-w-0 flex-1">
-        <div class="text-sm font-medium truncate">${escapeHtml(o.name)}${o.home ? (' <span class="text-[11px] text-ink/45 font-normal">' + tk('loc.home') + '</span>') : ''}</div>
-        <div class="text-[11px] text-ink/50">${Math.round(o.radius)} m · ${[o.arrive ? tk('loc.arrival') : '', o.leave ? tk('fund.leave') : ''].filter(Boolean).join(' & ') || tk('loc.noNotification')}</div>
-      </div>
-      <span class="text-ink/30">›</span>
-    </button>`).join('');
-  famOpenModal(`
-    <h3 class="font-serif text-lg mb-1">${tk('loc.knownPlaces')}</h3>
-    <p class="text-xs text-ink/50 mb-3">${tk('loc.ifSomeoneArrivesLeaves')}</p>
-    ${famStatus && famStatus.home ? '' : ('<div class="fz-note-box mb-3"><span>🏠</span><span class="text-xs">' + tk('loc.tipSetAddressUnder') + '</span></div>')}
-    <div class="flex flex-col gap-2 mb-3">${rows || ('<p class="text-xs text-ink/40">' + tk('loc.noPlacesYet') + '</p>')}</div>
-    <div class="fz-lbl mt-4">${tk('loc.shops')}</div>
-    <div class="flex flex-col gap-2 mb-2">${shopRows || ('<p class="text-xs text-ink/40">' + tk('loc.noShopsAddressYet') + '</p>')}</div>
-    <p class="text-[11px] text-ink/45 mb-3">${tk('loc.enterShopAddressesUnder')}</p>
-    <div class="flex justify-between gap-2">
-      <button type="button" class="px-3 py-2 rounded-lg text-sm text-ink/60 hover:text-ink" data-famact="cancel">${tk('common.close')}</button>
-      <button type="button" class="px-4 py-2 rounded-lg bg-pine text-white text-sm font-medium" data-famact="addplace">${tk('loc.place')}</button>
-    </div>`);
-}
+/* ---------- Places: the list stands in the settings (js/locationsettings.js) ---------- */
 function famOpenPlaceEdit(id) {
   const o = id ? famPlace(id) : null;
   const home = famHome();
@@ -750,7 +684,7 @@ async function famSavePlace(btn) {
     await famPost('place', { place });
     await famLoadStatus();
     shopCacheFromStatus(famStatus);
-    famOpenPlaces();
+    famCloseModal();
     finShowToast(st.shop ? tk('loc.shopSaved') : tk('loc.placeSaved'));
   } catch (e) {
     err.textContent = e.message; err.classList.remove('hidden');
@@ -767,7 +701,7 @@ async function famDeletePlace() {
     await famPost('place-delete', { id: st.placeId });
     await famLoadStatus();
     shopCacheFromStatus(famStatus);
-    famOpenPlaces();
+    famCloseModal();
   } catch (e) { finShowToast(e.message, true); }
 }
 /* ---------- Share location (directly from pinn., no other app) ----------
@@ -890,8 +824,7 @@ async function famShareNow(btn) {
 // "Send once": show exactly this location for one hour (without sending continuously).
 // If "Send continuously" is running, it is simply a current location.
 async function famSendOnce(btn) {
-  const pushEl = document.getElementById('famMinePush');
-  const push = !!(pushEl && pushEl.checked);
+  const push = famSharePushPref();
   const label = btn ? btn.textContent : '';
   if (btn) { btn.disabled = true; btn.textContent = tk('loc.gettingLocation'); }
   try {
@@ -1248,13 +1181,14 @@ function locWaySheetWire(root) {
 /* ==========================================================
    Wiring: tab "Location" of the family page and its popups (capture listeners – the core keeps only its own clicks)
    ========================================================== */
+var locPaneClick = null, locPaneChange = null; // also for the full screen map and the card in the settings
 (function locWireFamily() {
   const pane = document.getElementById('famPane');
   const body = document.getElementById('famModalBody');
   const body2 = document.getElementById('famModal2Body');
   if (!pane || !body || !body2) return;
   const PANE_ACTS = ['showmap', 'follow', 'address', 'on_way', 'guide', 'share', 'shareend', 'sharenow', 'once', 'permanent'];
-  pane.addEventListener('click', (e) => {
+  locPaneClick = (e) => {
     const chip = e.target.closest('[data-famchip]');
     if (chip) {
       e.stopImmediatePropagation();
@@ -1287,8 +1221,8 @@ function locWaySheetWire(root) {
       case 'once': famSendOnce(act); break;
       case 'permanent': famTogglePermanent(act); break;
     }
-  }, true);
-  pane.addEventListener('change', (e) => {
+  };
+  locPaneChange = (e) => {
     if (e.target.id === 'famMinePush') { try { localStorage.setItem('pinn.location.sharePush', e.target.checked ? '1' : '0'); } catch (err) { /* ignore */ } return; }
     const share = e.target.closest('[data-famshare]');
     if (share) { famSetSharing(share.dataset.famshare, share.checked, share); return; }
@@ -1307,7 +1241,9 @@ function locWaySheetWire(root) {
       famTrailHours = Number(e.target.value) || 0;
       famLoadTrail(true);
     }
-  });
+  };
+  pane.addEventListener('click', locPaneClick, true);
+  pane.addEventListener('change', locPaneChange);
 
   const MODAL_ACTS = ['adddevice', 'sostest', 'sharedur', 'sharego', 'reloadlog', 'savedevice', 'deldevice', 'guide', 'newuid', 'places', 'addplace',
     'saveplace', 'delplace', 'placesearch', 'placehere', 'placedev'];
@@ -1362,7 +1298,7 @@ function locWaySheetWire(root) {
       case 'deldevice': famDeleteDevice(act.dataset.id); break;
       case 'guide': famOpenGuide(act.dataset.id); break;
       case 'newuid': { const el = document.getElementById('famD_uid'); if (el) el.value = famNewUniqueId(); break; }
-      case 'places': if (famPickMap) { famPickMap.destroy(); famPickMap = null; } famModalState = null; famOpenPlaces(); break;
+      case 'places': if (famPickMap) { famPickMap.destroy(); famPickMap = null; } famCloseModal(); break;
       case 'addplace': famOpenPlaceEdit(''); break;
       case 'saveplace': famSavePlace(act); break;
       case 'delplace': famDeletePlace(); break;
@@ -1379,15 +1315,10 @@ function locWaySheetWire(root) {
   };
   body.addEventListener('click', onModalClick, true);
   body2.addEventListener('click', onModalClick, true);
+  locSetWire(onModalClick);
 
-  // Buttons at the top of the family page (core elements with data-addon-only="location")
-  const placesBtn = document.getElementById('famPlacesBtn');
-  if (placesBtn) placesBtn.addEventListener('click', () => famOpenPlaces());
-  const setupBtn = document.getElementById('famSetupBtn');
-  if (setupBtn) setupBtn.addEventListener('click', async () => {
-    if (!famStatus) await famLoadStatus();
-    famOpenSetup();
-  });
+  // Buttons at the top of the family page of pinn. before 2.8.0 (since then a gear, service "location.openSettings")
+  ['famPlacesBtn', 'famSetupBtn'].forEach(id => { const b = document.getElementById(id); if (b) b.addEventListener('click', locOpenSettings); });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && currentView === 'family' && familyRecordId && famLocationAllowed()) famLoadStatus();
   });
@@ -1452,6 +1383,7 @@ document.addEventListener('visibilitychange', () => {
       if (hw) { if (sosEnabled()) { sosStarted = true; hwForceId = hw; sosCheck(); } return true; }
       return false;
     },
+    settings: [LOC_SETTINGS_CARD],
     exportLabels: { locations: () => tk('family.location3') },
     provides: {
       // tab "Location" of the family page
@@ -1469,6 +1401,7 @@ document.addEventListener('visibilitychange', () => {
       'location.profileButton': (m) => locProfileButton(m),
       'location.quickCard': () => locQuickCardHtml(),
       'location.openMember': (id) => locOpenMember(id),
+      'location.openSettings': () => locOpenSettings(),
       'location.resetView': () => { famFitted = false; },
       'location.homeChanged': () => { if (currentView === 'family') { famFitted = false; famLoadStatus(); } },
       'location.cached': () => locCached(),
@@ -1489,7 +1422,9 @@ document.addEventListener('visibilitychange', () => {
       'sos.data': (body) => { hwTake(body); lpTake(body); },
       'sos.applied': () => { hwApply(); try { lpRenderBanner(); } catch (e) { /* ignore */ } try { hwSoonCheck(); } catch (e) { /* ignore */ } },
       'sos.poll': () => (hwOpenFlag ? 'open' : (hwList.some(h => h.active) ? 'active' : '')),
-      'view.changed': () => { try { lpRenderBanner(); } catch (e) { /* ignore */ } },
+      'view.changed': (view) => {
+        if (view !== 'family' && famMap && famMap.isFull && famMap.isFull()) famMap.setFull(false);
+        try { lpRenderBanner(); } catch (e) { /* ignore */ } },
       // shops with an address (js/shops.js)
       'shops.sync': (force) => shopPlansSync(!!force),
       'shops.start': () => { if (isCurrentUserGuest()) return; shopFlush(); shopPlansSync(true); if (!shopCachedPlaces().length) shopRefreshCache(); },

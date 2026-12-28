@@ -25,8 +25,12 @@ location of the person during an SOS, and the SOS button of "Traccar Client" and
 - **Server part:** `pb_hooks/location.pb.js` + `pinn-location.js` (routes `/api/pinn/location/…`, schedule every minute), `pb_hooks/whereareyou.pb.js`
   + `pinn-whereareyou.js`. Map tiles and the address search are part of pinn. (`pb_hooks/map.pb.js`), the SOS as well (`pb_hooks/sos.pb.js`).
 
-- **Other add-ons** (since 2.0.1, with pinn. 2.7.1): an add-on with the permission "location" can use the shared locations and the places. pinn. shows this
-  before you switch it on. Anyone who is not sharing stays invisible there too. How it works: [addons/README.md](../README.md), part 5.
+- **Settings** (since 2.1.0): everything to set stands in Settings → Family → Location: my location, add-ons, places, devices. The gear on the page
+  Family → Location opens it. With pinn. 2.8.0 the map can fill the screen (⤢); 📍 shows everybody again.
+- **Other add-ons** (since 2.1.0, with pinn. 2.8.0): an add-on with the permission "location" only gets the location of people who agreed. Everybody is asked
+  once for every add-on and can change the answer under Settings → Family → Location, "Location for add-ons". Admins cannot decide for other adults. For
+  children under 18 the parents choose off (default), on or "child decides". An add-on that is only meant for yourself (e.g. your own location history) can
+  get your location without the family seeing it; any other one only while the family sees you on the map. How it works: [addons/README.md](../README.md), part 5.
 
 What the add-on needs from pinn.: [COMPATIBILITY.md](COMPATIBILITY.md).
 
@@ -57,7 +61,12 @@ aktuellen Standort der Person, und der SOS-Knopf von „Traccar Client“ und vo
 - **Server-Teil:** `pb_hooks/location.pb.js` + `pinn-location.js` (Routen `/api/pinn/location/…`, Zeitplan jede Minute), `pb_hooks/whereareyou.pb.js`
   + `pinn-whereareyou.js`. Kartenkacheln und Adresssuche gehören zu pinn. (`pb_hooks/map.pb.js`), ebenso das SOS (`pb_hooks/sos.pb.js`).
 
-- **Andere Add-ons** (seit 2.0.1, mit pinn. 2.7.1): Ein Add-on mit dem Recht „Standorte“ kann die geteilten Standorte und die Orte nutzen. pinn. zeigt das vor
-  dem Einschalten an. Wer nicht teilt, bleibt auch dort unsichtbar. So geht es: [addons/README.md](../README.md), Teil 5.
+- **Einstellungen** (seit 2.1.0): Alles zum Einstellen steht unter Einstellungen → Familie → Ortung: eigener Standort, Add-ons, Orte, Geräte. Das Zahnrad
+  auf der Seite Familie → Ortung führt dorthin. Mit pinn. 2.8.0 lässt sich die Karte im Vollbild öffnen (⤢), 📍 zeigt wieder alle.
+- **Andere Add-ons** (seit 2.1.0, mit pinn. 2.8.0): Ein Add-on mit dem Recht „Standorte“ bekommt nur den Standort von Personen, die zugestimmt haben. Jeder
+  wird für jedes Add-on einmal gefragt und kann die Antwort unter Einstellungen → Familie → Ortung bei „Standort für Add-ons“ ändern. Admins können nicht für
+  andere Erwachsene entscheiden. Für Kinder unter 18 wählen die Eltern Aus (Standard), An oder „Kind entscheidet selbst“. Ein Add-on, das nur für dich selbst
+  gedacht ist (z. B. dein eigener Standortverlauf), kann deinen Standort bekommen, ohne dass die Familie ihn sieht, jedes andere nur, solange die Familie dich
+  auf der Karte sieht. So geht es: [addons/README.md](../README.md), Teil 5.
 
 Was das Add-on von pinn. braucht: [COMPATIBILITY.md](COMPATIBILITY.md).

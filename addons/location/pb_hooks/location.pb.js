@@ -11,6 +11,8 @@
 //   POST /api/pinn/location/device          { id?, memberId, name, emoji, type, uniqueId }   (admins only)
 //   POST /api/pinn/location/device-delete   { id }                                          (admins only)
 //   POST /api/pinn/location/sharing         { id, on }      share location (the person themselves or admins)
+//   POST /api/pinn/location/addon-use       { addon, allow }     may this add-on have my location? (only the person themselves)
+//                                           { addon, who, rule } for a child or a tracker: "off" | "on" | "self" (admins only)
 //   POST /api/pinn/location/share           { on, minutes, home, push, lat?, lon?, accuracy? }
 //                                           start/stop the own share with a duration (creates the
 //                                           own phone if needed - without Traccar) -> { ok, id, until, endAtHome }
@@ -102,6 +104,7 @@ routerAdd("POST", "/api/pinn/location/track", (e) => require(`${__hooks}/pinn-lo
 routerAdd("POST", "/api/pinn/ortung/spur", (e) => require(`${__hooks}/pinn-location-routes.js`).handle(e, "track", true), $apis.requireAuth("profiles"));
 routerAdd("POST", "/api/pinn/location/sos-test", (e) => require(`${__hooks}/pinn-location-routes.js`).handle(e, "sos-test", false), $apis.requireAuth("profiles"));
 routerAdd("POST", "/api/pinn/ortung/sos-test", (e) => require(`${__hooks}/pinn-location-routes.js`).handle(e, "sos-test", true), $apis.requireAuth("profiles"));
+routerAdd("POST", "/api/pinn/location/addon-use", (e) => require(`${__hooks}/pinn-location-routes.js`).handle(e, "addon-use", false), $apis.requireAuth("profiles"));
 routerAdd("GET", "/api/pinn/location/log", (e) => require(`${__hooks}/pinn-location-routes.js`).handle(e, "log", false), $apis.requireAuth("profiles"));
 routerAdd("GET", "/api/pinn/ortung/protokoll", (e) => require(`${__hooks}/pinn-location-routes.js`).handle(e, "log", true), $apis.requireAuth("profiles"));
 

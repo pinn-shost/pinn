@@ -68,11 +68,12 @@ onRecordAfterDeleteSuccess((e) => {
     }
 }, $apis.requireAuth("profiles")));
 
-// The app was opened or came back to the front (since 2.1.0): bring all calendars the profile sees up to date
+// The app was opened or came back to the front (since 2.1.0): bring all calendars the profile sees up to date.
+// { now: true } (since 2.8.0) = the person pulled down to refresh: hardly any waiting time since the last sync
 routerAdd("POST", "/api/pinn/calendar/opened", (e) => {
     try {
         const familyId = require(`${__hooks}/pinn-users.js`).familyOf(e);
-        return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { synced: require(`${__hooks}/pinn-calendars.js`).syncOnOpen(familyId, e.auth.id) }));
+        return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { synced: require(`${__hooks}/pinn-calendars.js`).syncOnOpen(familyId, e.auth.id, (require(`${__hooks}/pinn-routes.js`).input(e) || {}).now === true) }));
     } catch (err) {
         return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { synced: false, error: err.message }));
     }

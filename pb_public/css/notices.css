@@ -173,6 +173,22 @@ html.dark .ab-day-tag { color: #F4A79E; background: rgba(240,138,133,0.15); }
 .fm-ctrl button { width: 34px; height: 34px; border-radius: 10px; background: rgba(255,255,255,0.95); color: #25231F; box-shadow: 0 1px 4px rgba(0,0,0,0.22); font-size: 18px; line-height: 1; display: grid; place-items: center; }
 .fm-ctrl button.fm-me { background: var(--c-pine, #2F4B41); color: #fff; font-size: 17px; }
 .fm-ctrl button.fm-me.hidden { display: none; }
+.fm-full { z-index: 295; background: #E8E4DA; }
+.fm-full .fm-ctrl { top: calc(env(safe-area-inset-top, 0px) + 64px); right: calc(env(safe-area-inset-right, 0px) + 10px); }
+.fm-full .fm-ctrl button { width: 42px; height: 42px; }
+.fm-full .fm-attr { bottom: calc(env(safe-area-inset-bottom, 0px) + 2px); }
+.fm-full-top { position: absolute; left: 0; right: 0; top: 0; z-index: 3; display: flex; align-items: center; gap: 8px; pointer-events: none;
+  padding: calc(env(safe-area-inset-top, 0px) + 10px) calc(env(safe-area-inset-right, 0px) + 10px) 0 calc(env(safe-area-inset-left, 0px) + 10px); }
+.fm-full-slot > .tp-arrow { pointer-events: auto; }
+.fm-full-slot { flex: 1 1 0; min-width: 0; overflow: hidden; padding: 0 2px 6px; }
+/* a bar of chips: next to the close button, never run to the edge of the screen (js/tabarrows.js) */
+.fm-full .fm-full-slot > :not(.tp-arrow) { pointer-events: auto; margin: 0 !important; padding: 6px 8px !important; border-radius: 9999px; background: rgba(255,255,255,0.94); box-shadow: 0 1px 6px rgba(0,0,0,0.22); width: fit-content; max-width: 100%; }
+.fm-full-x { pointer-events: auto; flex-shrink: 0; width: 42px; height: 42px; border-radius: 9999px; display: grid; place-items: center; font-size: 18px; line-height: 1; background: #fff; color: #25231F; box-shadow: 0 1px 6px rgba(0,0,0,0.3); }
+.fm-full-bottom { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; pointer-events: none; max-width: 32rem; margin: 0 auto;
+  padding: 0 calc(env(safe-area-inset-right, 0px) + 10px) calc(env(safe-area-inset-bottom, 0px) + 18px) calc(env(safe-area-inset-left, 0px) + 10px); }
+.fm-full .fm-full-bottom > * > * { pointer-events: auto; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.25); }
+html.dark .fm-full .fm-full-slot > :not(.tp-arrow), html.dark .fm-full .fm-full-bottom > * > * { background: #2E2C28; }
+html.dark .fm-full-x { background: #2E2C28; color: #EDEAE2; }
 .fm-attr { position: absolute; right: 4px; bottom: 2px; font-size: 9px; background: rgba(255,255,255,0.75); color: #333; padding: 0 4px; border-radius: 3px; z-index: 2; pointer-events: none; }
 html.dark .fam-person, html.dark .fam-card, html.dark .fam-sel { background-color: #2E2C28; border-color: rgba(255,255,255,0.12); color: inherit; }
 html.dark .fam-ava { box-shadow: 0 0 0 3px #2E2C28, 0 0 0 5px var(--fam, transparent); background: rgba(255,255,255,0.08); }

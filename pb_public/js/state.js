@@ -311,6 +311,8 @@ let taskRecordsLoaded = false;
 const pendingTaskToggles = new Set();
 // Provisional done state per task (id -> true/false) until the server has confirmed it.
 const taskDoneOverrides = new Map();
+// Former setting "Default view for events" (until 2.7.1): only read as the first view of a device that has not remembered one yet
+// (calViewMemory in js/calendarview.js)
 let defaultViewModeDesktop = 'timeline';
 let defaultViewScopeDesktop = 'both';
 let defaultViewModeMobile = 'timeline';

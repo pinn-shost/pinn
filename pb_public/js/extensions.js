@@ -117,6 +117,8 @@
        data-contact="person" | "place" on an input field: the add-on "contacts" suggests contacts there; data-contact-tel and
                         data-contact-address = id of the fields that get the number and the address, data-contact-urgent = emergency number
        server module: birthdays(familyId)   birthday list of the family from an add-on (pb_hooks/pinn-birthdays.js)
+     since 2.8.0 (interface version 19):
+       provides "page.refresh"(view) -> Promise   somebody pulled down to refresh on this page (js/pullrefresh.js): load your data again
      since 2.7.1 (interface version 18), server only:
        manifest permission "location"   pinn-addonapi.js location() and, in the server module, positionSaved(position) (addons/README.md, part 5)
      since 2.6.0 (interface version 17), manifest:
@@ -648,7 +650,7 @@ window.pinnAddon = {
   // since 1.189.0: opened from the page of an add-on, "back" (button, phone, browser) leads to that page again
   openSettings: (id) => paSafe(() => {
     if (!/^[A-Za-z][A-Za-z0-9_-]{1,60}$/.test(String(id || ''))) return false;
-    const from = typeof currentView === 'string' && paViewInfo(currentView) ? currentView : '';
+    const from = typeof currentView === 'string' && (paViewInfo(currentView) || currentView === 'family') ? currentView : '';
     let el = document.getElementById(id);
     if (!el && currentView !== 'settings') { setView('settings'); el = document.getElementById(id); }   // cards of add-ons appear with the page
     if (!el || !el.closest('#settingsView')) return false;

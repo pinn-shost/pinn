@@ -2122,6 +2122,7 @@ function ghStreakSources() {
       'view.changed': (view) => { if (view !== 'family') ghReturn = null; },
       'health.travelMeds': () => ghTravelMeds(),
       'streak.sources': () => ghStreakSources(),
+      'page.refresh': () => ghLoad(),   // pulled down to refresh (pinn. 2.8.0, interface version 19)
     },
   });
 })();

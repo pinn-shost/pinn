@@ -219,11 +219,11 @@ function setView(view) {
     calendarModeToggle.classList.remove('hidden');
     calendarModeToggle.classList.add('flex');
     document.querySelectorAll('.calendar-only-mode').forEach(b => b.classList.remove('hidden'));
-    // On the phone start with the day view when opening; after that switch freely between day/week/month/year.
+    // Opens with the view chosen last on this device (since 2.8.0, calViewMemory in js/calendarview.js).
     // A calendar page of an add-on may ask for its own start view (view.calendarMode, since 1.190.0) - on every device.
     const hostMode = calHost && isNavigatingToNewView && typeof paCalHostMode === 'function' ? paCalHostMode(view) : '';
     if (hostMode) { calendarMode = hostMode; dayOffset = 0; weekOffset = 0; monthOffset = 0; yearOffset = 0; }
-    else if (isMobile() && isNavigatingToNewView) calendarMode = 'day';
+    else if (isNavigatingToNewView) calendarMode = calHost && isMobile() ? 'day' : calViewMemory('calendar').mode;
     document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === calendarMode));
   } else if (view === 'recipes') {
     mainGrid.classList.remove('lg:grid-cols-[1.1fr_0.8fr_0.8fr]', 'grid-cols-[1.1fr_0.8fr_0.8fr]', 'grid-cols-[1.3fr_1fr]', 'grid-cols-[1.3fr_minmax(0,1fr)]');
@@ -344,14 +344,9 @@ function setView(view) {
   recipeControls.classList.toggle('flex', view === 'recipes');
   document.getElementById('addMealOverviewBtn').classList.toggle('hidden', view !== 'overview');
 
-  // When entering the overview or events, apply the default view chosen in the settings
-  // (list/calendar) - separately for iPad/desktop and phone, and only if its
-  // scope includes this view.
-  const defaultViewMode = isMobile() ? defaultViewModeMobile : defaultViewModeDesktop;
-  const defaultViewScope = isMobile() ? defaultViewScopeMobile : defaultViewScopeDesktop;
-  if ((view === 'overview' && (defaultViewScope === 'both' || defaultViewScope === 'overview')) ||
-      ((view === 'calendar' || calHost) && (defaultViewScope === 'both' || defaultViewScope === 'calendar'))) {
-    dayViewDisplayMode = defaultViewMode;
+  // Overview and calendar: calendar, list, timeline or split view as chosen last on this device
+  if (view === 'overview' || view === 'calendar' || calHost) {
+    dayViewDisplayMode = calViewMemory(view === 'overview' ? 'overview' : 'calendar').display;
     if (typeof clnSyncModeBtn === 'function') clnSyncModeBtn();
   }
 

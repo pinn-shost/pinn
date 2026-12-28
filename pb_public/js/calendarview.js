@@ -775,10 +775,42 @@ function renderYearGrid() {
   }));
 }
 
+/* ---------- Last view per device (since 2.8.0) ---------- */
+// The overview and the calendar page open with the view chosen last on this device: day/week/month/year (mode) and
+// calendar/list/timeline/split (display). Per profile, in localStorage: { <profile id>: { overview: { mode, display }, calendar: { … } } }.
+// Only the two buttons write it – a day opened from the month, a link or the search does not change it.
+const LS_CAL_VIEW = 'pinn.calendarView';
+function calViewPlace() { return currentView === 'overview' ? 'overview' : 'calendar'; }
+function calViewReadAll() {
+  try { const all = JSON.parse(localStorage.getItem(LS_CAL_VIEW) || '{}'); return all && typeof all === 'object' && !Array.isArray(all) ? all : {}; } catch (e) { return {}; }
+}
+function calViewProfile() { const u = currentUser(); return u && u.id ? String(u.id) : ''; }
+function calViewRemember(what, value) {
+  const id = calViewProfile();
+  if (!id || (what === 'mode' && calIsHostPage())) return; // calendar page of an add-on: its own start view
+  const all = calViewReadAll(), place = calViewPlace();
+  const mine = all[id] && typeof all[id] === 'object' ? all[id] : (all[id] = {});
+  mine[place] = Object.assign({}, mine[place], { [what]: value });
+  try { localStorage.setItem(LS_CAL_VIEW, JSON.stringify(all)); } catch (e) { /* storage full or blocked */ }
+}
+function calViewMemory(place) {
+  const mine = calViewReadAll()[calViewProfile()], m = (mine && mine[place]) || {};
+  const phone = isMobile();
+  const modes = place === 'overview' ? ['day', 'week'] : ['day', 'week', 'month', 'year'];
+  // nothing remembered yet: the former setting, if it was meant for this page
+  const scope = phone ? defaultViewScopeMobile : defaultViewScopeDesktop;
+  const former = scope === 'both' || scope === place ? (phone ? defaultViewModeMobile : defaultViewModeDesktop) : 'timeline';
+  return {
+    mode: modes.includes(m.mode) ? m.mode : (phone && place === 'calendar' ? 'day' : 'week'),
+    display: ['timeline', 'list', 'rows', 'split'].includes(m.display) ? m.display : former,
+  };
+}
+
 /* ---------- Calendar mode toggle (week/month) ---------- */
 document.querySelectorAll('.mode-btn').forEach(btn => {
   btn.addEventListener('click', () => {
     calendarMode = btn.dataset.mode;
+    calViewRemember('mode', calendarMode);
     weekOffset = 0; monthOffset = 0; dayOffset = 0; yearOffset = 0;
     document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b === btn));
     renderCalendar();

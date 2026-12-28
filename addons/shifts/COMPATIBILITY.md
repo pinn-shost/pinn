@@ -83,6 +83,7 @@ Day cells of the calendar carry `data-day`, `data-cell-day` or `data-open-day` (
   colours (2.1.0), default view (2.2.0).
 - 2.0.0 as `shifts` (pinn. 2.0.3): new ID, collection `shift_plans` with `family`, `owner`, `data`, English routes, actions, keys, values and
   error codes; plans stored with German keys are converted. pinn. 2.0.3 installs it by itself, also with automatic updates off.
+- 2.0.1 (pinn. 2.8.0): service `page.refresh` – pulling down to refresh loads the plans again. Older versions of pinn. never ask for it.
 
 ## Faustregel (Deutsch)
 pinn. darf sich frei weiterentwickeln, solange die Namen und Bauteile aus Abschnitt 1–3 bleiben. Wird eins davon umbenannt oder entfernt,

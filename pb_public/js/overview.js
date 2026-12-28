@@ -221,7 +221,7 @@ function applyOverviewLayout() {
         if (i > 0) sec.classList.add('border-t');
       });
     }
-    if (hasCalendar && calendarMode !== 'day' && calendarMode !== 'week') calendarMode = 'week';
+    if (hasCalendar) calendarMode = calViewMemory('overview').mode;
   }
   document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === calendarMode));
   // The phone list view is only as high as its appointments – the fixed 65vh above is for the timeline.

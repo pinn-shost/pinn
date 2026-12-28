@@ -67,8 +67,10 @@ Reserved names: add-on id `location` (former `ortung`), tab `location` of the fa
 - `provides` asked by the core with `paCallAll` (several add-ons): `sos.data(body)`, `sos.applied()`, `sos.poll()` (SOS query of the core,
   `sosCheck` in `js/family.js`), `view.changed(view)` (`js/views.js`).
 - Clicks: the add-on listens on `#famPane`, `#famModalBody`, `#famModal2Body` (capture phase: `data-famchip`, `data-famact` of the location,
-  `data-famemoji`, `data-famhit`, `data-famdev`, `data-famrcpt`, `data-famplace`, `data-famtyp`) and wires `#famPlacesBtn`, `#famSetupBtn`.
-- Core elements with `data-addon-only="location"`: the tab button "Location", `#famPlacesBtn`, `#famSetupBtn`, `#shoppingListAddrBlock`.
+  `data-famemoji`, `data-famhit`, `data-famdev`, `data-famrcpt`, `data-famplace`, `data-famtyp`) and wires `#famPlacesBtn`, `#famSetupBtn` (pinn. before 2.8.0). The card in the settings
+  (`js/locationsettings.js`) uses the same handlers; `.set-own` on its body keeps it usable with the child lock.
+- Core elements with `data-addon-only="location"`: the tab button "Location", `#famLocationGear` (since 2.8.0, calls the service `location.openSettings`), `#famPlacesBtn`, `#famSetupBtn`
+  (only shown for an add-on before 2.1.0), `#shoppingListAddrBlock`.
   Menu lock: `MLS_SUBS.family` entry `location` (third entry = add-on id).
 
 ### 2. SOS and map of the core (js/family.js, js/notices.js)
@@ -88,8 +90,10 @@ Reserved names: add-on id `location` (former `ortung`), tab `location` of the fa
   `pinn-vocab.js` (`shoppingList`), `pinn-alarm.js` (`report`), `pinn-addons.js` `adoptFormerData`.
 - The core asks the module (`serverModule("location")`): `sosLivePos`, `sosButtonPos`, `sosExtras` (pinn-sos.js) and `syncHome` (pinn-residence.js,
   also while switched off).
-- For other add-ons (pinn. 2.7.1, interface 18): `pinn-addonapi.js` `location()` asks `addonDevices`, `addonPlaces`, `distM`; after every shared position the
-  add-on calls `pinn-addons.js` `positionSaved(position)` (skipped on an older pinn.). Never passed on: locations of people who are not sharing, device IDs.
+- For other add-ons (pinn. 2.8.0, interface 19; `pinn-location-use.js`): `pinn-addonapi.js` `location()` asks `addonDevices(familyId, addonId)`, `addonPlaces`,
+  `distM` and needs `ADDON_CONSENT`; the add-on asks `pinn-addons.js` for `LOCATION_CONSENT`, `locationAddons()`, `tellAddon()` and calls
+  `positionSaved(position, ids)`. On an older pinn. nothing is passed on. Children: `pinn-areas.js` `readMany` (`members`, `emergency`), `pinn-push.js`
+  `isChildMember`. Texts `push.addonUse.*` (tag `location-addon-`). Never passed on: locations without consent, device IDs.
 
 ### 5. Other add-ons that use this add-on
 - **Pets** (`pets` 2.0.0): the GPS tracker of a pet – `famDevice`, `famDevices`, `famIsLive`, `famPlace`, `famShowOnMap`, only after
@@ -102,3 +106,6 @@ Reserved names: add-on id `location` (former `ortung`), tab `location` of the fa
   links, files and browser storage. The list of the meal planning is recognised again at the shop (its ID is `meal_planning` since pinn. 2.0.0). Push
   messages about sharing are translated now; refusals carry a `code` and are shown in the language of the app.
 - 2.0.1 (pinn. 2.7.1): other add-ons with the permission `location` can read shared locations and places and hear about new ones.
+- 2.1.0 (pinn. 2.8.0): settings card `paSet_location_main` (`js/locationsettings.js`); `famCreateMap` options `fullBtn`, `onFull`, `fullZ` and `setFull()/isFull()`
+  (an older pinn. ignores them: ⤢ shows everybody there, as before).
+- 2.1.0 (pinn. 2.8.0): everybody decides for every other add-on whether it gets their location (`js/locationuse.js`, `pinn-location-use.js`).

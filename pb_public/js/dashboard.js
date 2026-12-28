@@ -222,7 +222,8 @@ function childLockEditNotice() {
 function childLockEditBlocked(target) {
   if (!target || !target.closest || !childLockActive()) return false;
   if (target.closest(CHILD_LOCK_EDIT_CLICK_SELECTOR)) return true;
-  return !!target.closest('#settingsView .set-body'); // settings: view only
+  // settings: view only - except a card where a child may decide about itself (.set-own, e.g. sharing the own location)
+  return !!target.closest('#settingsView .set-body:not(.set-own)');
 }
 ['click', 'pointerdown', 'change', 'input'].forEach(type => {
   document.addEventListener(type, (e) => {

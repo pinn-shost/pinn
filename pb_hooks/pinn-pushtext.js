@@ -828,6 +828,9 @@ const EN_EXTRA = [
         ["push.share.shares", { name: "<" }], ["push.share.untilTime", { until: "<" }], ["push.share.untilHome", {}],
         ["push.share.untilStopped", {}], ["push.share.welcomeHome", {}], ["push.share.endedHome", {}],
     ] },
+    { tag: /^location-addon-/, rules: [
+        ["push.addonUse.title", {}], ["push.addonUse.on", { name: "<", addon: "<" }], ["push.addonUse.off", { name: "<", addon: "<" }], ["push.addonUse.self", { addon: "<" }],
+    ] },
     { tag: /^location-once-/, rules: [["push.share.sentOnce", { name: "<" }], ["push.share.where", { where: "<" }]] },
     { tag: /^test$/, rules: [["push.test.title", {}]] },
 ];
@@ -843,7 +846,8 @@ function enTables() {
     EN_EXTRA.forEach(x => {
         const extra = buildRules(x.rules);
         const g = groups.find(y => String(y.tag) === String(x.tag));
-        if (g) g.rules = g.rules.concat(extra); else groups.push({ tag: x.tag, rules: extra });
+        // in front: "location-addon-" has to win over the general group "location-"
+        if (g) g.rules = g.rules.concat(extra); else groups.unshift({ tag: x.tag, rules: extra });
     });
     const exact = {};
     Object.keys(EXACT).map(k => EXACT[k]).concat(Object.keys(WEEKDAYS).map(k => WEEKDAYS[k])).forEach(key => {

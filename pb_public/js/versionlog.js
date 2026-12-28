@@ -24,6 +24,17 @@
    ========================================================== */
 const PINN_CHANGELOG = [
   {
+    v: '2.8', date: '28.12.2026', title: 'Herunterziehen zum Aktualisieren, Standort für Add-ons',
+    points: [
+      ['new', 'Am Handy und Tablet oben auf einer Seite herunterziehen: pinn. lädt alles neu, was dort steht. Die Kalender von iCloud, Google und CalDAV werden dabei sofort abgeglichen. Danke an nachomagic für die Idee.'],
+      ['new', 'Übersicht und Kalender merken sich auf jedem Gerät die zuletzt gewählte Ansicht, also Tag, Woche, Monat oder Jahr und Kalender, Liste, Timeline oder Split View. Am Handy startet der Kalender damit nicht mehr immer mit dem Tag.'],
+      ['info', 'Die Einstellung „Standard-Ansicht für Termine“ gibt es nicht mehr. Was dort eingestellt war, gilt weiter, bis du im Kalender eine andere Ansicht wählst.'],
+      ['new', 'Standort für Add-ons: Jede Person entscheidet für jedes Add-on selbst, ob es den eigenen Standort bekommt, und wird einmal gefragt. Ohne Zustimmung bekommt es nichts, auch wenn du mit der Familie teilst. Ein Add-on, das nur für dich selbst gedacht ist, kann den Standort auch bekommen, ohne dass die Familie ihn sieht. Für Kinder legen die Eltern es fest oder überlassen es dem Kind. Dafür braucht es Ortung 2.1.0. Danke an Blacky25 für den Vorschlag.'],
+      ['new', 'Einstellungen → Familie → Ortung: Hier steht jetzt alles, was man bei der Ortung einstellen kann, also eigener Standort, Add-ons, Orte und Geräte. Das Zahnrad unter Familie → Ortung führt direkt dorthin.'],
+      ['new', 'Karte im Vollbild: Der Knopf mit den zwei Pfeilen öffnet sie, das ✕ oben schließt sie. Verfolgen, Spur und Personen stehen dabei oben über der Karte. Die Stecknadel 📍 springt zurück zu den aktuellen Standorten.']
+    ],
+  },
+  {
     v: '2.7', date: '27.12.2026', title: 'Google Kalender ohne Ablauf, Filter für Listen',
     points: [
       ['new', 'Google Kalender: Mit einem Dienstkonto bleibt die Verbindung bestehen, statt nach 7 Tagen zu enden. Unter Einstellungen → Kalender → Kalender hinzufügen → Google steht eine Anleitung Schritt für Schritt. Wer schon verbunden ist, kann dort wechseln, die Kalender bleiben dabei in pinn. Danke an nachomagic für die Idee.'],

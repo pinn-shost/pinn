@@ -88,11 +88,6 @@ function renderSettings() {
   document.getElementById('colorPine').value = themeColors.pine;
   document.getElementById('colorMustard').value = themeColors.mustard;
 
-  document.querySelectorAll('.default-view-mode-btn-desktop').forEach(b => b.classList.toggle('active', b.dataset.defaultViewMode === defaultViewModeDesktop));
-  document.getElementById('defaultViewScopeSelectDesktop').value = defaultViewScopeDesktop;
-  document.querySelectorAll('.default-view-mode-btn-mobile').forEach(b => b.classList.toggle('active', b.dataset.defaultViewMode === defaultViewModeMobile));
-  document.getElementById('defaultViewScopeSelectMobile').value = defaultViewScopeMobile;
-
   renderShoppingSettings();
   paCall('security.settingsAccess'); // Security: family admins only (add-on "security" since 1.180.0; the card stays hidden without it)
   if (typeof mlsRenderCardAccess === 'function') mlsRenderCardAccess(); // Lock menus: not for guests / dashboard (js/menulock.js)
@@ -544,29 +539,6 @@ document.getElementById('settingsSaveLastName').addEventListener('click', async 
   lastName = val;
   renderLastName();
   await persistState();
-});
-
-document.querySelectorAll('.default-view-mode-btn-desktop').forEach(btn => {
-  btn.addEventListener('click', () => {
-    defaultViewModeDesktop = btn.dataset.defaultViewMode;
-    document.querySelectorAll('.default-view-mode-btn-desktop').forEach(b => b.classList.toggle('active', b === btn));
-    savePersonalDesign();
-  });
-});
-document.getElementById('defaultViewScopeSelectDesktop').addEventListener('change', (e) => {
-  defaultViewScopeDesktop = e.target.value;
-  savePersonalDesign();
-});
-document.querySelectorAll('.default-view-mode-btn-mobile').forEach(btn => {
-  btn.addEventListener('click', () => {
-    defaultViewModeMobile = btn.dataset.defaultViewMode;
-    document.querySelectorAll('.default-view-mode-btn-mobile').forEach(b => b.classList.toggle('active', b === btn));
-    savePersonalDesign();
-  });
-});
-document.getElementById('defaultViewScopeSelectMobile').addEventListener('change', (e) => {
-  defaultViewScopeMobile = e.target.value;
-  savePersonalDesign();
 });
 
 function handleThemeColorChange() {

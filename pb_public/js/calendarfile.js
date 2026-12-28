@@ -3,7 +3,7 @@
    it is loaded right after the inline script of index.html and before the other files in js/
    (the load order is listed at the bottom of index.html and in pinn-setup.sh).
    Contents: syncAppleCalendarFile (loads kalender.ics, skips unchanged files, falls back to the device cache when offline),
-   bringing the calendars up to date when the app is opened (calSyncOnOpen)
+   bringing the calendars up to date when the app is opened (calSyncOnOpen; by pulling down: js/pullrefresh.js)
    and the sync status line under Settings (updateCalendarSyncStatus). */
 
 var icsLastParsedAt = 0;
