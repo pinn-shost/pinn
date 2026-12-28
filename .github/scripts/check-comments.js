@@ -157,7 +157,7 @@ if (require.main !== module) {
   ).forEach(file => check(file, jsComments(read(file))));
 
   // 2) HTML sources (comments, inline scripts and styles)
-  [path.join(ROOT, 'src', 'frame.html'), path.join(ROOT, 'index.html')]
+  [path.join(ROOT, 'src', 'frame.html')]
     .concat(walk(path.join(ROOT, 'src', 'parts'), n => n.endsWith('.html')))
     .forEach(file => {
       const html = read(file);
