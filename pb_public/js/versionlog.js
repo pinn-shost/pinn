@@ -34,7 +34,8 @@ const PINN_CHANGELOG = [
       ['new', 'Aufgaben: Teilschritte zum Abhaken, ein Foto und „Auf morgen“ mit einem Tipp.'],
       ['new', 'Ruhezeit unter Einstellungen → Benachrichtigungen: Mitteilungen warten bis zum Ende der Ruhezeit und kommen dann als eine. SOS und Warnungen vor Rauch, Gas und Wasser kommen immer sofort, ebenso Erinnerungen mit eigener Uhrzeit.'],
       ['new', 'Neue Mitglieder per QR-Code einladen: Code scannen, eigenes Passwort wählen, fertig. Der Code gilt 48 Stunden und nur einmal.'],
-      ['info', 'Wiederkehrende Termine, Reisen, volle Einkaufslisten und Verträge fragen vor dem Löschen weiter nach, weil daran mehr hängt. Zurückholen lassen sie sich trotzdem.']
+      ['info', 'Wiederkehrende Termine, Reisen, volle Einkaufslisten und Verträge fragen vor dem Löschen weiter nach, weil daran mehr hängt. Zurückholen lassen sie sich trotzdem.'],
+      ['fix', '2.9.1: Mit der Menüleiste am unteren Rand war das Eingabefeld in den Listen und im Chat verdeckt. Es steht jetzt direkt über der Leiste.']
     ],
   },
   {

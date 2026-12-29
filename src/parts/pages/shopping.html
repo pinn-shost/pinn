@@ -58,7 +58,7 @@
              earlier entries stack up right above it (best match at the bottom, right above the field). -->
         <!-- Placeholder: keeps the space free while the input bar floats above the keyboard -->
         <div id="shoppingAddBarSpacer" class="hidden shrink-0" aria-hidden="true"></div>
-        <div id="shoppingAddBar" class="shrink-0 bg-transparent px-4 pt-2" style="padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 0.75rem);">
+        <div id="shoppingAddBar" class="nb-dock shrink-0 bg-transparent px-4 pt-2" style="padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 0.75rem);">
           <div id="shoppingSuggestions" class="hidden flex-col-reverse gap-1 mb-2 max-w-md mx-auto"></div>
           <div id="shoppingAddField" class="flex items-stretch max-w-md mx-auto rounded-xl border border-ink/15 bg-white shadow-lg overflow-hidden">
             <input data-tk-attr="placeholder:shop.inputPlaceholder" id="shoppingAddInput" type="text" enterkeyhint="done" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="sentences" placeholder="Put something on the list …" class="flex-1 min-w-0 bg-transparent border-0 rounded-none px-4 py-2.5 text-base" />
@@ -100,7 +100,7 @@
           <p id="listsDetailEmpty" class="hidden text-sm text-ink/40 italic mt-4 text-center"></p>
           <div id="listsDetailActions" class="max-w-2xl mx-auto flex flex-wrap justify-center gap-2 mt-4 pt-4 border-t border-ink/10"></div>
         </div>
-        <div class="shrink-0 bg-transparent px-4 pt-2" style="padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 0.75rem);">
+        <div class="nb-dock shrink-0 bg-transparent px-4 pt-2" style="padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 0.75rem);">
           <div class="flex items-stretch max-w-md mx-auto rounded-xl border border-ink/15 bg-white shadow-lg overflow-hidden">
             <select data-tk-attr="aria-label:lists.section" id="listsAddSection" class="ls-add-select hidden" aria-label="Area"></select>
             <input data-tk-attr="placeholder:lists.addPlaceholder" id="listsAddInput" type="text" enterkeyhint="done" autocomplete="off" autocapitalize="sentences" maxlength="160" placeholder="Add something …" class="flex-1 min-w-0 bg-transparent border-0 rounded-none px-4 py-2.5 text-base" />

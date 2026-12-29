@@ -12,7 +12,8 @@ window.PINN_CHANGELOG_EN = {
     "Tasks: steps to tick off, a photo, and “Tomorrow” with one tap.",
     "Quiet hours under Settings → Notifications: messages wait until the quiet hours are over and then come as one. SOS and warnings about smoke, gas and water always come at once, and so do reminders with a time of your own.",
     "Invite new members by QR code: scan the code, choose a password, done. The code is valid for 48 hours and only once.",
-    "Recurring events, trips, full shopping lists and contracts still ask before they are deleted, because more depends on them. They can be brought back all the same."
+    "Recurring events, trips, full shopping lists and contracts still ask before they are deleted, because more depends on them. They can be brought back all the same.",
+    "2.9.1: With the menu bar at the bottom of the screen, the input field in the lists and in the chat was covered. It now sits right above the bar."
   ]},
   "2.8": {"t": "Pull down to refresh, location for add-ons", "p": [
     "On phones and tablets, pull down at the top of a page: pinn. loads everything on it again. The calendars from iCloud, Google and CalDAV are synced right away. Thanks to nachomagic for the idea.",

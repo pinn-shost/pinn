@@ -306,7 +306,10 @@ function nbOnScroll(e) {
   const last = nbLastTop.has(el) ? nbLastTop.get(el) : top;
   nbLastTop.set(el, top);
   const delta = top - last;
-  const atEnd = top + el.clientHeight >= el.scrollHeight - 2;
+  // Above an input bar (.nb-dock) the list grows and shrinks with the menu bar: count its height in, otherwise the menu bar
+  // would come and go several times at the end of the list
+  const barH = nbHasDock(el) ? document.getElementById('nbBar').offsetHeight : 0;
+  const atEnd = top + el.clientHeight >= el.scrollHeight - 2 - (nbAway ? 0 : barH);
   if (atEnd || top < 24) { nbSetAway(false); return; }
   if (delta > 6) nbSetAway(true);
   else if (delta < -6) nbSetAway(false);
@@ -317,9 +320,15 @@ function nbOnScroll(e) {
 function nbLiftWanted(el) {
   return el.id === 'calendarBody' || (el.id === 'mainGrid' && typeof calIsEventsPage === 'function' && calIsEventsPage());
 }
+// An input bar stands below this scroll area, above the menu bar (.nb-dock in css/menubar.css, since 2.9.1)
+function nbHasDock(el) {
+  return !!(el.parentElement && el.parentElement.querySelector(':scope > .nb-dock, :scope > .chat-composer'));
+}
 function nbPadOne(el) {
   if (!el) return;
   if (el.id === 'calHostBar') { el.classList.remove('nb-pad', 'nb-lift'); return; }   // keeps its own space (css/calendarlanes.css)
+  // the input bar keeps the space itself
+  if (nbHasDock(el)) { el.classList.remove('nb-pad', 'nb-lift'); return; }
   const want = nbLiftWanted(el) ? 'nb-lift' : 'nb-pad';
   const other = want === 'nb-lift' ? 'nb-pad' : 'nb-lift';
   if (el.classList.contains(other)) el.classList.remove(other);   // #mainGrid changes with the page
