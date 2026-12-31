@@ -17,6 +17,7 @@ Only the [latest release](https://github.com/pinn-shost/pinn/releases/latest) re
 ## Recommended setup
 
 - Keep pinn. inside your home network and reach it from outside only through a VPN (WireGuard or Tailscale) – never via port forwarding.
+- If pinn. has to be reachable from the internet, use a reverse proxy with https (see the README), never the port 8090 directly, and switch on two-factor sign-in for the main admin and every admin (since 2.10.0).
 - Change the main admin password on first login and give every profile its own password.
 - Keep the nightly backups in `./backups`; they are readable by root only and contain keys – never share them.
 

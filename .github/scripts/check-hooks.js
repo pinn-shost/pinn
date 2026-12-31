@@ -277,6 +277,49 @@ function test(label, fn) {
 }
 const eq = (got, want) => (JSON.stringify(got) === JSON.stringify(want) ? '' : 'expected ' + JSON.stringify(want) + ', got ' + JSON.stringify(got));
 
+// Two-factor sign-in (since 2.10.0): the codes of RFC 6238 (SHA-1, last 6 digits); HMAC compared with the crypto module of Node
+(function twoFactor() {
+  const T = loadModule('pinn-twofactor.js', { $app: forbidden('$app'), $os: forbidden('$os'), $security: forbidden('$security') });
+  const key = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ';
+  test('totp() – values of RFC 6238', () => eq([59, 1111111109, 1111111111, 1234567890, 2000000000, 20000000000].map(t => T.totp(key, Math.floor(t / 30))),
+    ['287082', '081804', '050471', '005924', '279037', '353130']));
+  test('sha1() – all lengths around a block', () => {
+    for (let n = 0; n < 200; n++) { const b = Array.from({ length: n }, (x, i) => (i * 7 + n) & 255); if (Buffer.from(T.sha1(b)).toString('hex') !== require('crypto').createHash('sha1').update(Buffer.from(b)).digest('hex')) return 'length ' + n; }
+    return '';
+  });
+  test('matchStep() – one step before and after, never the same code twice', () => {
+    const now = 1111111109000, step = Math.floor(now / 30000), code = T.totp(key, step);
+    return eq([T.matchStep(key, code, now, 0), T.matchStep(key, code, now, step), T.matchStep(key, code, now + 30000, 0), T.matchStep(key, code, now + 90000, 0), T.matchStep(key, '12345', now, 0)], [step, 0, step, 0, 0]);
+  });
+})();
+
+// The service worker is a text inside sw.pb.js: check the text the browser gets, not only the file (a broken worker means no
+// push and no offline start on every new device)
+test('sw.pb.js – the service worker is valid JavaScript', () => {
+  const src = read(path.join(HOOKS, 'sw.pb.js')), a = src.indexOf('const code = `') + 13, b = src.indexOf('\n`;', a);
+  if (a < 13 || b < 0) return 'text of the worker not found';
+  let code = '';
+  try { code = vm.runInNewContext(src.slice(a, b + 2)); new vm.Script(code); } catch (e) { return e.message; }
+  return src.slice(a, b).includes('\\') ? 'a backslash in the text of the worker gets lost' : '';
+});
+
+// Content security policy (since 2.10.0): every event attribute in the code has to be listed, otherwise the browser does not run it
+(function pageHeaders() {
+  const H = loadModule('pinn-headers.js', { $app: forbidden('$app'), $os: forbidden('$os'), $security: forbidden('$security') });
+  const crypto = require('crypto');
+  test('hexToBase64()', () => { const h = crypto.createHash('sha256').update('pinn').digest(); return eq(H.hexToBase64(h.toString('hex')), h.toString('base64')); });
+  test('pinn-headers.js HANDLERS knows every event attribute of the app and the add-ons', () => {
+    const files = [];
+    const walk = d => fs.readdirSync(d, { withFileTypes: true }).forEach(x => { const p = path.join(d, x.name); if (x.isDirectory()) walk(p); else if (/\.(js|html)$/.test(x.name) && !/vendor/.test(p)) files.push(p); });
+    [path.join(ROOT, 'pb_public'), path.join(ROOT, 'src')].forEach(walk);
+    fs.readdirSync(path.join(ROOT, 'addons')).forEach(id => { const p = path.join(ROOT, 'addons', id, 'pb_public'); if (exists(p)) walk(p); });
+    const bad = [];
+    files.forEach(p => { const found = read(p).match(/\son(click|dblclick|error|load|change|input|submit|keydown|keyup|focus|blur|mouse[a-z]+|touch[a-z]+|pointer[a-z]+|toggle)=\\?"[^"]*/g) || [];
+      H.unknownHandlers(found.map(x => x.trim().replace(/\\'/g, "'"))).forEach(h => bad.push(path.basename(p) + ': ' + h)); });
+    return bad.length ? bad.join(' | ') : '';
+  });
+})();
+
 // Google service account (since 2.7.0): reading the key file and the signature, compared with the crypto module of Node
 (function googleService() {
   const crypto = require('crypto');
