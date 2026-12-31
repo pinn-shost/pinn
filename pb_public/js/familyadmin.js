@@ -46,6 +46,7 @@ async function loadMainAdminFamilies() {
           <option value="member"${p.role !== 'admin' ? ' selected' : ''}>${tk('common.member')}</option>
         </select>
         <button type="button" class="ma-dev shrink-0 px-2 py-1 rounded-lg border border-ink/15 text-xs text-ink/60 hover:text-pine hover:border-pine transition" data-id="${p.id}" data-name="${escapeHtml(p.username)}" title="${escapeHtml(tk('devices.modalTitle'))}" aria-label="${escapeHtml(tk('devices.modalTitle'))}">📱</button>
+        <button type="button" class="ma-tfa hidden shrink-0 px-2 py-1 rounded-lg border border-ink/15 text-xs text-ink/60 hover:text-red-500 hover:border-red-500 transition" data-id="${p.id}" data-name="${escapeHtml(p.username)}" title="${escapeHtml(tk('tfa.adminOff'))}" aria-label="${escapeHtml(tk('tfa.adminOff'))}">2FA ✕</button>
         <button type="button" class="ma-reset shrink-0 px-2 py-1 rounded-lg border border-ink/15 text-xs text-ink/60 hover:text-pine hover:border-pine transition" data-id="${p.id}" data-name="${escapeHtml(p.username)}">${tk('common.password')}</button>
         <button type="button" class="ma-del-user shrink-0 px-2 py-1 rounded-lg border border-ink/15 text-xs text-ink/50 hover:text-red-500 hover:border-red-500 transition" data-id="${p.id}" data-name="${escapeHtml(p.username)}">✕</button>
       </div>`).join('');
@@ -77,6 +78,11 @@ async function loadMainAdminFamilies() {
     }
     loadMainAdminFamilies();
   };
+  // Two-factor sign-in: the button only appears for profiles that use it (e.g. a family admin lost the phone)
+  tfaLoad().then(s => list.querySelectorAll('.ma-tfa').forEach(el => el.classList.toggle('hidden', !(s && s.profiles && s.profiles[el.dataset.id]))));
+  list.querySelectorAll('.ma-tfa').forEach(el => el.addEventListener('click', () => {
+    if (confirm(tk('tfa.adminOffConfirm', { name: el.dataset.name }))) run('/api/pinn/two-factor/off-for', { id: el.dataset.id }, tk('tfa.nowOff'));
+  }));
   list.querySelectorAll('.ma-dev').forEach(el => el.addEventListener('click', () => openDevModal(el.dataset.id, el.dataset.name)));
   list.querySelectorAll('.ma-export').forEach(el => el.addEventListener('click', () => openPinnExport(el.dataset.id)));
   list.querySelectorAll('.ma-sys').forEach(el => el.addEventListener('change', () =>

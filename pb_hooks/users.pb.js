@@ -81,7 +81,7 @@ onBootstrap((e) => {
 // IMPORTANT: in PocketBase every handler runs isolated - helper functions at the top of this file
 // are NOT visible in it. That is why pinn-sessions.js is fetched directly in every handler.
 
-// Sign in: {familie, username, password} or {hauptadmin: true, password}
+// Sign in: {familie, username, password} or {hauptadmin: true, password}; with two-factor sign-in also {code, trust}
 // Protection against brute-forcing: after 5 failed attempts for the same profile it is locked
 // (30 s, then each time twice as long, 15 minutes at most) - same rule as for the
 // dashboard PIN. The lock only lives in memory and only applies to existing profiles.
@@ -159,6 +159,20 @@ routerAdd("POST", "/api/pinn/login", (e) => {
             return e.json(403, require(`${__hooks}/pinn-routes.js`).answer(e, { error: srvMsg("srv.startPasswordRemote"), code: "start_password" }));
         }
     }
+    // Two-factor sign-in (since 2.10.0, voluntary): body.code = code of the app or a backup code, body.trust = do not ask this
+    // device again. A wrong code counts like a wrong password.
+    const second = require(`${__hooks}/pinn-twofactor.js`).loginCheck(e, rec, body.code, body.trust === true);
+    if (second !== "ok") {
+        if (second === "needed") return e.json(401, require(`${__hooks}/pinn-routes.js`).answer(e, { error: srvMsg("srv.twoFactorNeeded"), code: "two_factor" }));
+        sleep(700);
+        if (sessions) sessions.ipFailedAttempt(e);
+        const lock = dash.registerFail(lockId);
+        if (lock) {
+            if (sessions) { try { sessions.reportLock(lockFamily, rec.getString("username"), lock, e); } catch (err) { /* ignore */ } }
+            return e.json(429, require(`${__hooks}/pinn-routes.js`).answer(e, { error: srvMsg("srv.loginLocked", { wait: dash.waitText(lock) }), lock: lock }));
+        }
+        return e.json(400, require(`${__hooks}/pinn-routes.js`).answer(e, { error: srvMsg("srv.twoFactorWrong"), code: "two_factor_wrong" }));
+    }
     dash.clearFails(lockId);
     // Reconcile the family's members with their profiles (e.g. creates the own member)
     let authRec = rec;
@@ -195,6 +209,7 @@ routerAdd("POST", "/api/pinn/password", (e) => {
     let sessions = null;
     try { sessions = require(`${__hooks}/pinn-sessions.js`); } catch (err) { sessions = null; }
     if (sessions) { try { sessions.removeOthers(rec.id, sessions.sidOf(e)); } catch (err) { /* ignore */ } }
+    require(`${__hooks}/pinn-twofactor.js`).forgetDevices(rec.id, e);
     return $apis.recordAuthResponse(e, rec);
 }, $apis.requireAuth("profiles"));
 
@@ -311,6 +326,7 @@ routerAdd("POST", "/api/pinn/users/reset-password", (e) => {
     let sessions = null;
     try { sessions = require(`${__hooks}/pinn-sessions.js`); } catch (err) { sessions = null; }
     if (sessions) { try { sessions.removeOthers(rec.id, ""); } catch (err) { /* ignore */ } }
+    require(`${__hooks}/pinn-twofactor.js`).forgetDevices(rec.id, null);
     try { require(`${__hooks}/pinn-dashboard.js`).clearFails("login:" + rec.getString("family") + ":" + rec.getString("username")); } catch (err) { /* ignore */ }
     return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { success: true }));
 }, $apis.requireAuth("profiles"));

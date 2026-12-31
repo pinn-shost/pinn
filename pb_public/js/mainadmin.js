@@ -55,6 +55,7 @@ function showMainAdminScreen() {
   setupBtn.onclick = () => openPinnSetup();
   refreshMainAdminSetupBanner(true);
   document.getElementById('mainAdminDevicesBtn').onclick = () => { const me = currentUser(); if (me) openDevModal(me.id, me.username); };
+  document.getElementById('mainAdminTwoFactorBtn').onclick = () => openTwoFactor();
   document.getElementById('mainAdminErrLogBtn').onclick = () => openErrLog();
   errLogRefreshSummary();
   document.getElementById('mainAdminPasswordBtn').onclick = async () => {

@@ -51,7 +51,7 @@ const EXCLUSION = {
 
 // Fields that are never exported (in addition to password and tokenKey of every profile collection)
 const FIELD_EXCLUSION = {
-    profiles: ["dashboard_pin", "system_rights"],
+    profiles: ["dashboard_pin", "system_rights", "two_factor"],
     smarthome_credentials: ["token", "ha"],
 };
 

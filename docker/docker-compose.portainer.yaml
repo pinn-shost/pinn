@@ -49,6 +49,9 @@ services:
       PINN_CALDAV_HOSTS: "${PINN_CALDAV_HOSTS:-}"   # own CalDAV servers (since 1.182.0), e.g. dav.example.org http://192.168.1.20:5232
       PINN_PROXY_NETZE: "${PINN_PROXY_NETZE:-}"   # own reverse proxy: which proxies may name the visitor (empty = home/Docker networks)
       PINN_EINBETTEN: "${PINN_EINBETTEN:-}"       # pages that may show pinn. in a frame, e.g. Home Assistant (empty = none)
+      PINN_CSP: "${PINN_CSP:-}"                   # "off" = no content security policy (since 2.10.0)
+      PINN_HSTS: "${PINN_HSTS:-}"                 # "off" = no HSTS header (since 2.10.0)
+      PINN_RATE: "${PINN_RATE:-}"                 # "off" = no limit for requests from the internet (since 2.10.0)
     ports:
       - "${PINN_PORT:-8090}:80"     # first set-up and access in the home network: http://<NAS-IP>:8090
     volumes:
@@ -235,7 +238,7 @@ services:
   # HILFS_IP, network card) come from the set-up in pinn. (Smart home: Home Assistant). Without them it only waits.
   # To switch on: remove the "#" in front of the lines of this block and update the stack.
   #ha-netz:
-  #  image: alpine:3.20
+  #  image: alpine:3.24
   #  restart: unless-stopped
   #  network_mode: host
   #  cap_add:

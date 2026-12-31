@@ -128,6 +128,7 @@ Tam boyutta açmak için bir resme dokun.
 - ⚡ **Hızlı ve güvenli** – “Dişçi Max salı 15:00” gibi bir cümle yaz, pinn. onu randevuya veya göreve çevirsin. Takvimde boş bir saate dokun ya da randevuları sürükle. pinn. çakışmalarda uyarır ve çocukları kimin bırakıp kimin aldığını bilir. Yanlışlıkla mı sildin? Hemen geri al ya da 30 gün boyunca çöp kutusundan geri getir. Yeni üyeler QR koduyla katılır, sessiz saatler telefonu geceleri susturur.
 - 🔌 **Eklentiler** – Ayarlar → Eklentiler altında açtığın ek işlevler. Yöneticiler tüm kurulum için seçer; eklentiler GitHub’dan doğrulanarak indirilir, kendiliğinden güncel kalabilir, kapatırken de pinn. verilerin kalıp kalmayacağını sorar (silmeden önce yedek alınır). Pano, sohbet, yıl özeti, sesli kontrol ve widget'lar, okul ve kreş, evcil hayvanlar, araçlar, konum, ödünç, tarih oylaması, çocuk sayfası ve yıldızlar, sağlık, ev, güvenlik, vardiya planı, bebek ve Home Assistant de eklentidir – ihtiyacın olmayanı kapatabilirsin.
 - 🔒 Tek tek menüler Face ID, parmak izi veya PIN ile kilitlenebilir.
+- 🔐 Doğrulama uygulamasıyla isteğe bağlı iki adımlı giriş.
 
 ### 🔌 Eklentiler
 

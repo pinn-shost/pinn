@@ -128,6 +128,7 @@ Tik op een plaatje om het op volledige grootte te openen.
 - ⚡ **Snel en veilig** – Typ een zin als “Tandarts Max dinsdag 15 uur” en pinn. maakt er een afspraak of taak van. Tik in de agenda op een vrije tijd of versleep afspraken. pinn. waarschuwt als iets overlapt en weet wie de kinderen brengt en ophaalt. Per ongeluk iets verwijderd? Maak het meteen ongedaan of haal het 30 dagen lang terug uit de prullenbak. Nieuwe leden komen erbij met een QR-code, en stille uren houden de telefoon ’s nachts stil.
 - 🔌 **Add-ons** – extra functies die je inschakelt via Instellingen → Add-ons. Beheerders kiezen voor de hele installatie; add-ons komen gecontroleerd van GitHub, kunnen zichzelf bijwerken, en bij uitschakelen vraagt pinn. of de gegevens blijven of weg mogen (eerst met een back-up). Ook prikbord, chat, jaaroverzicht, spraakbediening & widgets, school & opvang, huisdieren, voertuigen, locatie, uitleen, datumstemmingen, kinderpagina & sterren, gezondheid, thuis, beveiliging, dienstrooster, baby en Home Assistant zijn add-ons – schakel uit wat je niet nodig hebt.
 - 🔒 Afzonderlijke menu's kunnen worden vergrendeld met Face ID, vingerafdruk of pincode.
+- 🔐 Vrijwillig aanmelden in twee stappen met een authenticator-app.
 
 ### 🔌 Add-ons
 

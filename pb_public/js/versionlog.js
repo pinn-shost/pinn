@@ -24,6 +24,17 @@
    ========================================================== */
 const PINN_CHANGELOG = [
   {
+    v: '2.10', date: '31.12.2026', title: 'Zwei-Faktor-Anmeldung und mehr Sicherheit',
+    points: [
+      ['new', 'Zwei-Faktor-Anmeldung, freiwillig für jedes Profil: Einstellungen → Mein Profil. Auf neuen Geräten fragt pinn. nach dem Passwort zusätzlich nach einem Code aus einer Authenticator-App. Dazu gibt es Ersatzcodes, und ein Admin kann sie ausschalten, wenn ein Handy verloren geht.'],
+      ['fix', 'Mitteilungen und der Start ohne Verbindung ließen sich seit 2.2.0 auf neu eingerichteten Geräten nicht mehr einschalten. Das geht wieder.'],
+      ['info', 'Die Schriften kommen jetzt von pinn. selbst und nicht mehr von Google.'],
+      ['info', 'Mehr Schutz für alle, die pinn. aus dem Internet erreichbar machen: Der Browser führt nur noch Code von pinn. aus, fremde Webseiten können keine Antworten lesen, und zu viele Anfragen von einer Adresse werden gebremst. Das Heimnetz ist davon nicht betroffen.'],
+      ['fix', 'Eine ungenutzte Standard-Tabelle der Datenbank ist gesperrt und der Zwischenspeicher der Karte begrenzt. PocketBase und die Grundlage der Container sind auf einem aktuellen Stand.'],
+      ['fix', 'Fehlermeldungen beim Anmelden erscheinen in der Sprache der App statt auf Englisch.']
+    ]
+  },
+  {
     v: '2.9', date: '28.12.2026', title: 'Rückgängig, Papierkorb, Schnelleingabe',
     points: [
       ['new', 'Löschen ohne Nachfrage: Statt „Wirklich löschen?“ erscheint unten kurz „Rückgängig“. Das gilt für Aufgaben, Termine, Listen, Vorrat, Einkauf, Räume, Buchungen, Dokumente und Rezepte.'],
@@ -35,7 +46,7 @@ const PINN_CHANGELOG = [
       ['new', 'Ruhezeit unter Einstellungen → Benachrichtigungen: Mitteilungen warten bis zum Ende der Ruhezeit und kommen dann als eine. SOS und Warnungen vor Rauch, Gas und Wasser kommen immer sofort, ebenso Erinnerungen mit eigener Uhrzeit.'],
       ['new', 'Neue Mitglieder per QR-Code einladen: Code scannen, eigenes Passwort wählen, fertig. Der Code gilt 48 Stunden und nur einmal.'],
       ['info', 'Wiederkehrende Termine, Reisen, volle Einkaufslisten und Verträge fragen vor dem Löschen weiter nach, weil daran mehr hängt. Zurückholen lassen sie sich trotzdem.'],
-      ['fix', '2.9.1: Mit der Menüleiste am unteren Rand war das Eingabefeld in den Listen und im Chat verdeckt. Es steht jetzt direkt über der Leiste.']
+      ['fix', '2.9.1: Mit der Menüleiste am unteren Rand war das Eingabefeld in den Listen und im Chat verdeckt. Es steht jetzt direkt über der Leiste.'],
     ],
   },
   {

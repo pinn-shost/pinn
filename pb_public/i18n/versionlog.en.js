@@ -3,6 +3,14 @@
    language other than German. One entry per version of PINN_CHANGELOG: t = title, p = points in the same order
    (null = no translation, the German text is shown). Older versions are not translated. */
 window.PINN_CHANGELOG_EN = {
+  "2.10": {"t": "Two-factor sign-in and more security", "p": [
+    "Two-factor sign-in, optional for every profile: Settings → My profile. On new devices, pinn. asks for a code from an authenticator app after the password. There are backup codes, and an admin can switch it off if a phone gets lost.",
+    "Since 2.2.0, notifications and starting without a connection could no longer be switched on on newly set-up devices. This works again.",
+    "The fonts now come from pinn. itself and no longer from Google.",
+    "More protection for everybody who makes pinn. reachable from the internet: the browser only runs code of pinn., foreign web pages cannot read answers, and too many requests from one address are slowed down. The home network is not affected.",
+    "An unused default table of the database is locked and the cache of the map is limited. PocketBase and the base of the containers are up to date.",
+    "Error messages at the sign-in appear in the language of the app instead of English."
+  ]},
   "2.9": {"t": "Undo, recycle bin, quick entry", "p": [
     "Deleting without a question: instead of “Really delete?”, “Undo” appears briefly at the bottom. This applies to tasks, events, lists, pantry, shopping, rooms, bookings, documents and recipes.",
     "Recycle bin under Settings → My profile: whatever was deleted can be brought back for 30 days. Everybody sees their own entries, admins also those of the others, except private ones. Deleted recipes now stay for 30 days as well instead of 7.",

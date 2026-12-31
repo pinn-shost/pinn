@@ -145,7 +145,7 @@ Tap any picture to open it in full size.
 | 🔔 **Notifications** | Personal push messages on iPhone, iPad and Android, plus a notification bell that collects every change in the family. |
 | ⚡ **Quick & safe** | Type one sentence such as “Dentist Max Tuesday 3 pm” and pinn. turns it into an event or a task. Tap a free time in the calendar or drag events to another time. pinn. warns when events overlap and knows who brings and picks up the kids. Deleted something by mistake? Undo it right away or bring it back from the recycle bin for 30 days. New members join by QR code, and quiet hours keep the phone silent at night. |
 | 🔌 **Add-ons** | Extra functions you switch on in Settings → Add-ons. Admins choose for the whole installation; add-ons are downloaded checked from GitHub, can keep themselves up to date, and switching off asks whether the data stays or goes (with a backup first). Board, chat, year in review, voice control & widgets, school & daycare, pets, vehicles, location, lending, date polls, kids' page & stars, health, home, security, shift plan, baby and Home Assistant are add-ons too – switch off what you don't need. |
-| 🧩 **Everything else** | Family board with movable notes, global search, offline mode with automatic sync, dark mode, iPad dashboard with profile PINs, guest account, child lock, and single menus can be locked with Face ID, fingerprint or a PIN. |
+| 🧩 **Everything else** | Family board with movable notes, global search, offline mode with automatic sync, dark mode, iPad dashboard with profile PINs, guest account, child lock, and single menus can be locked with Face ID, fingerprint or a PIN. Voluntary two-factor sign-in with an authenticator app. |
 
 ### 🔌 Add-ons
 

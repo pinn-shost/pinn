@@ -329,6 +329,9 @@ routerAdd("GET", "/api/pinn/garden/beds", (e) => {
 
 ## 6. Rules and checks
 
+- No event attributes in your HTML (`onclick="…"`, `onerror="…"`) and no inline `<script>`: use `addEventListener`. Since 2.10.0 the browser only runs
+  files of pinn. (content security policy). Event attributes of an installed add-on still work, but they weaken this protection for the whole
+  installation. Scripts from other servers are blocked.
 - An add-on **never changes a file of pinn.** and never wraps a function of pinn. If you need something new from the core, open an issue
   or a pull request for the interface first.
 - Comments in English. Every input field must stay visible when the on-screen keyboard opens – `js/keyboard.js` of pinn. does that for every

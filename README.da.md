@@ -128,6 +128,7 @@ Tryk på et billede for at åbne det i fuld størrelse.
 - ⚡ **Hurtigt og sikkert** – Skriv en sætning som “Tandlæge Max tirsdag kl. 15”, så laver pinn. den til en aftale eller en opgave. Tryk på et ledigt tidspunkt i kalenderen, eller træk aftaler. pinn. advarer, når noget overlapper, og ved, hvem der afleverer og henter børnene. Slettet ved en fejl? Fortryd med det samme, eller hent det tilbage fra papirkurven i 30 dage. Nye medlemmer kommer med via QR-kode, og stilletid holder telefonen stille om natten.
 - 🔌 **Tilføjelser** – ekstra funktioner, du slår til under Indstillinger → Tilføjelser. Administratorer vælger for hele installationen; tilføjelser hentes kontrolleret fra GitHub, kan holde sig selv opdateret, og når du slår en fra, spørger pinn., om dataene skal blive eller slettes (først med en sikkerhedskopi). Også opslagstavle, chat, året der gik, stemmestyring og widgets, skole og dagpleje, kæledyr, køretøjer, position, udlån, datoafstemning, børneside og stjerner, sundhed, hjem, sikkerhed, vagtplan, baby samt Home Assistant er tilføjelser – slå fra, hvad du ikke har brug for.
 - 🔒 Enkelte menuer kan låses med Face ID, fingeraftryk eller PIN.
+- 🔐 Frivilligt totrinslogin med en godkendelsesapp.
 
 ### 🔌 Tilføjelser
 

@@ -12,10 +12,15 @@ onBootstrap((e) => {
     try { require(`${__hooks}/pinn-map.js`).ensureDir(); } catch (err) { console.log("[Karte] " + err.message); }
 });
 
+// Keep the tile cache small (since 2.10.0)
+cronAdd("pinnMapTiles", "37 3 * * *", () => {
+    try { require(`${__hooks}/pinn-map.js`).tidyTiles(); } catch (err) { console.log("[Map] Clean-up failed: " + err.message); }
+});
+
 ["/api/pinn/map/tile/{z}/{x}/{y}", "/api/pinn/ortung/kachel/{z}/{x}/{y}"].forEach((path) => routerAdd("GET", path, (e) => {
     let bytes = null;
     try {
-        bytes = require(`${__hooks}/pinn-map.js`).tile(e.request.pathValue("z"), e.request.pathValue("x"), e.request.pathValue("y"));
+        bytes = require(`${__hooks}/pinn-map.js`).tile(e.request.pathValue("z"), e.request.pathValue("x"), e.request.pathValue("y"), e);
     } catch (err) {
         bytes = null;
     }

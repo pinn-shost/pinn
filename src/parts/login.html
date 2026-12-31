@@ -43,6 +43,19 @@
     <p id="loginError" class="hidden text-xs text-red-500 mb-3"></p>
     <button data-tk="common.logIn" id="loginSubmit" type="submit" class="w-full px-4 py-2 rounded-lg bg-pine text-white text-sm font-medium hover:bg-pine/90 transition">Log in</button>
   </form>
+  <!-- Step 3: only with two-factor sign-in (js/twofactor.js) -->
+  <form id="loginCodeForm" class="hidden w-full" autocomplete="off">
+    <p data-tk="srv.twoFactorNeeded" class="text-sm text-ink/60 mb-3">Please enter the code from your authenticator app.</p>
+    <label data-tk="tfa.anyCode" class="block text-xs uppercase tracking-wide text-ink/40 mb-1" for="loginCode">Code from the app or backup code</label>
+    <input id="loginCode" type="text" autocomplete="one-time-code" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="12" class="w-full rounded-lg border border-ink/15 px-3 py-2 text-lg text-center mb-3" style="letter-spacing:.2em" />
+    <label class="flex items-center gap-2 text-sm mb-4 cursor-pointer select-none">
+      <input id="loginCodeTrust" type="checkbox" class="w-4 h-4" checked />
+      <span data-tk="tfa.trust">Do not ask again on this device</span>
+    </label>
+    <p id="loginCodeError" class="hidden text-xs text-red-500 mb-3"></p>
+    <button data-tk="common.logIn" id="loginCodeSubmit" type="submit" class="w-full px-4 py-2 rounded-lg bg-pine text-white text-sm font-medium hover:bg-pine/90 transition">Log in</button>
+    <button data-tk="common.cancel" id="loginCodeCancel" type="button" class="w-full mt-3 text-xs text-ink/40 hover:text-pine underline decoration-dotted text-center">Cancel</button>
+  </form>
   <button data-tk="login.createNewAccount" id="loginToggleCreateBtn" type="button" class="hidden w-full mt-4 text-xs text-ink/40 hover:text-pine underline decoration-dotted text-center">Create new account</button>
   <button data-tk="login.asMainAdmin" id="loginMainAdminBtn" type="button" class="w-full mt-4 text-xs text-ink/40 hover:text-pine underline decoration-dotted text-center">Log in as main admin</button>
   <!-- First setup: only on a new installation (setup open, no family yet) -->

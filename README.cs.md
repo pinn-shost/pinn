@@ -129,6 +129,7 @@ Klepnutím na obrázek ho otevřeš v plné velikosti.
 - ⚡ **Rychle a bezpečně** – Napiš větu jako „Zubař Max úterý 15:00“ a pinn. z ní udělá událost nebo úkol. Klepni v kalendáři na volný čas nebo události přetáhni. pinn. upozorní, když se něco překrývá, a ví, kdo děti odveze a vyzvedne. Smazáno omylem? Hned to vrať zpět, nebo to do 30 dnů obnov z koše. Noví členové se přidají QR kódem a klidové hodiny v noci ztiší telefon.
 - 🔌 **Doplňky** – další funkce, které zapneš v Nastavení → Doplňky. Správci je volí pro celou instalaci, stahují se ověřené z GitHubu, mohou se samy aktualizovat a při vypnutí se pinn. zeptá, zda data zůstanou, nebo se smažou (předtím se zálohují). Také nástěnka, chat, ohlédnutí za rokem, hlasové ovládání s widgety, škola a školka, mazlíčci, vozidla, poloha, půjčky, hlasování o termínu, dětská stránka s hvězdičkami, zdraví, domov, zabezpečení, rozpis služeb, miminko a Home Assistant jsou doplňky – co nepotřebuješ, vypneš.
 - 🔒 Jednotlivá menu lze zamknout přes Face ID, otisk prstu nebo PIN.
+- 🔐 Dobrovolné dvoufázové přihlášení s ověřovací aplikací.
 
 ### 🔌 Doplňky
 

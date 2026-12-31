@@ -56,23 +56,15 @@ routerUse((e) => {
     return e.json(200, require(`${__hooks}/pinn-routes.js`).answer(e, { address: n.ipText(ip), internal: !!ip && n.isInternal(ip), proxy: { isSet: !!value, value: value.slice(0, 200) } }));
 }, $apis.requireAuth("profiles")));
 
-// Protection against embedding (since 1.165.1): pinn. may only be shown inside a frame of its own pages (e.g. the PDF
-// view). A foreign web page could otherwise load pinn. invisibly and catch clicks ("clickjacking").
-// Whoever wants to show pinn. in Home Assistant (webpage card) or a similar page names its address in the
-// environment value PINN_EINBETTEN (space or comma separated, e.g. "http://192.168.1.10:8123 https://ha.example.org").
+// Headers for every answer (pinn-headers.js): protection against embedding (since 1.165.1), and since 2.10.0 a content security
+// policy for the app, HSTS, Referrer-Policy, Permissions-Policy and no access for scripts of foreign web pages (CORS)
 routerUse((e) => {
-    const extra = [];
-    let raw = "";
-    try { raw = String($os.getenv("PINN_EINBETTEN") || ""); } catch (err) { raw = ""; }
-    raw.split(/[\s,]+/).forEach(x => {
-        const v = x.trim().replace(/\/+$/, "");
-        if (/^https?:\/\/[A-Za-z0-9.-]+(:\d{1,5})?$/.test(v) || /^https?:\/\/\[[0-9A-Fa-f:]+\](:\d{1,5})?$/.test(v)) extra.push(v);
-    });
-    try {
-        const h = e.response.header();
-        h.set("Content-Security-Policy", "frame-ancestors 'self'" + (extra.length ? " " + extra.join(" ") : ""));
-        if (!extra.length) h.set("X-Frame-Options", "SAMEORIGIN");
-        if (!h.get("X-Content-Type-Options")) h.set("X-Content-Type-Options", "nosniff");
-    } catch (err) { /* ignore */ }
+    try { require(`${__hooks}/pinn-headers.js`).set(e); } catch (err) { console.log("[Network] Headers not set: " + err.message); }
     return e.next();
+});
+
+// Not too many requests from one address on the internet (since 2.10.0, see pinn-network.js)
+onBootstrap((e) => {
+    e.next();
+    try { require(`${__hooks}/pinn-network.js`).ensureRateLimits(); } catch (err) { console.log("[Network] Limit for requests not set up: " + err.message); }
 });

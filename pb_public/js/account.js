@@ -30,6 +30,7 @@ async function renderAccountSettings() {
   document.getElementById('accountName').textContent = u ? u.username : '';
   document.getElementById('accountRole').textContent = u ? '(' + roleLabel(u.role) + ')' : '';
   document.getElementById('openChangePasswordBtn').classList.toggle('hidden', guest);
+  document.getElementById('openTwoFactorBtn').classList.toggle('hidden', guest);
   document.getElementById('accountGuestHint').classList.toggle('hidden', !guest);
   renderAccountAvatar();
   // No personal notifications on a dashboard device and for guests

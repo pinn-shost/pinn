@@ -745,6 +745,8 @@ function logout(e, id) {
     }
     deleteSession(sess);
     disconnectRealtime(userId);
+    // a device was signed out from elsewhere (e.g. a lost phone): two-factor sign-in asks every other device again (since 2.10.0)
+    if (sid !== sidOf(e)) require(`${__hooks}/pinn-twofactor.js`).forgetDevices(userId, userId === e.auth.id ? e : null);
     return { success: true, current: sid === sidOf(e), bound: bound };
 }
 
@@ -780,6 +782,7 @@ function logoutAll(e, userId) {
         console.log("[Devices] Token key not renewed: " + err.message);
     }
     disconnectRealtime(rec.id);
+    require(`${__hooks}/pinn-twofactor.js`).forgetDevices(rec.id, own ? e : null);
     return { rec: own ? $app.findRecordById(USERS, rec.id) : null, count: n, own: own };
 }
 
@@ -1038,7 +1041,7 @@ module.exports = {
     deviceKey, traitOf, agentWithoutVersion, msOf, mergeDuplicates, betterName, shortId,
     list, overview, removeOrphanPush, logout, logoutAll, removeOthers, unlock, lockStatus, reportDevice, rename,
     rememberPush, forgetPush, renewPush, hasPush, subscriptionAlive,
-    ipBlocked, ipFailedAttempt, reportLock, waitText, nameFromAgent,
+    ipBlocked, ipFailedAttempt, reportLock, waitText, nameFromAgent, cookieValue, isHttps,
     cleanup,
 };
 

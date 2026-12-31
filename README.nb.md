@@ -128,6 +128,7 @@ Trykk på et bilde for å åpne det i full størrelse.
 - ⚡ **Raskt og trygt** – Skriv en setning som «Tannlege Max tirsdag kl. 15», så lager pinn. en avtale eller oppgave av den. Trykk på et ledig tidspunkt i kalenderen, eller dra avtaler. pinn. varsler når noe overlapper, og vet hvem som leverer og henter barna. Slettet ved en feil? Angre med en gang, eller hent det tilbake fra papirkurven i 30 dager. Nye medlemmer blir med via QR-kode, og stilletid holder telefonen stille om natten.
 - 🔌 **Tillegg** – ekstra funksjoner du slår på under Innstillinger → Tillegg. Administratorer velger for hele installasjonen; tillegg lastes ned kontrollert fra GitHub, kan holde seg oppdatert selv, og når du slår et av, spør pinn. om dataene skal bli eller slettes (først med sikkerhetskopi). Også oppslagstavle, chat, året som var, stemmestyring og widgeter, skole og barnehage, kjæledyr, kjøretøy, posisjon, utlån, datoavstemning, barneside og stjerner, helse, hjem, sikkerhet, vaktplan, baby og Home Assistant er tillegg – slå av det du ikke trenger.
 - 🔒 Enkeltmenyer kan låses med Face ID, fingeravtrykk eller PIN.
+- 🔐 Frivillig totrinnspålogging med en autentiseringsapp.
 
 ### 🔌 Tillegg
 

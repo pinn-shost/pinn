@@ -235,7 +235,36 @@ function lockKey(e) {
 // Does the request come from the internet? (unknown address counts as "from the internet" - the safe side)
 function fromOutside(e) { return !isInternal(visitor(e)); }
 
+// ---------------------------------------------------------------------------------------------
+// Requests per address (since 2.10.0): the limiter built into PocketBase, because it answers before any hook costs time or memory.
+// Only for addresses from the internet - the home network, Docker and VPN are excluded. The visitor is the last entry of
+// X-Forwarded-For, the one the own proxy wrote. Sign-in, PIN, invitation and location have their own, much stricter locks.
+// Limits somebody set up in the PocketBase administration are left alone; PINN_RATE=off switches this off.
+// ---------------------------------------------------------------------------------------------
+const RATE_RULES = [
+    { label: "/api/files/", maxRequests: 1000, duration: 10, audience: "" },
+    { label: "/api/pinn/map/tile/", maxRequests: 1000, duration: 10, audience: "" },
+    { label: "/api/", maxRequests: 300, duration: 10, audience: "" },
+];
+function ensureRateLimits() {
+    const settings = $app.settings();
+    const now = JSON.parse(JSON.stringify({ limits: settings.rateLimits, proxy: settings.trustedProxy }));
+    const own = JSON.stringify((now.limits.rules || []).map(r => [r.label, r.maxRequests, r.duration])) === JSON.stringify(RATE_RULES.map(r => [r.label, r.maxRequests, r.duration]));
+    const off = /^(off|aus|0|no|nein|false)$/i.test(env("PINN_RATE"));
+    if (off ? !(now.limits.enabled && own) : now.limits.enabled) return false;
+    settings.rateLimits.enabled = !off;
+    if (!off) {
+        settings.rateLimits.rules = RATE_RULES;
+        settings.rateLimits.excludedIPs = PRIVATE.concat(INTERNAL_EXTRA);
+        if (!(now.proxy.headers || []).length) settings.trustedProxy.headers = ["X-Forwarded-For"];
+    }
+    $app.save(settings);
+    console.log("[Network] Limit for requests from the internet " + (off ? "switched off." : "set up."));
+    return true;
+}
+
 module.exports = {
+    ensureRateLimits,
     ENV_NETWORKS,
     parseIp, parseNet, inNet, ipText, trustedFrom, visitorFrom, isInternal,
     clientIp, fromOutside, visitor, lockKey,

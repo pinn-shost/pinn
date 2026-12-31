@@ -127,6 +127,7 @@ Tryck på en bild för att öppna den i full storlek.
 - ⚡ **Snabbt och tryggt** – Skriv en mening som ”Tandläkare Max tisdag kl. 15” så gör pinn. en händelse eller uppgift av den. Tryck på en ledig tid i kalendern eller dra händelser till en annan tid. pinn. varnar när något krockar och vet vem som lämnar och hämtar barnen. Raderat av misstag? Ångra direkt eller hämta tillbaka det ur papperskorgen i 30 dagar. Nya medlemmar går med via QR-kod, och tysta timmar håller telefonen tyst på natten.
 - 🔌 **Tillägg** – extra funktioner som du slår på under Inställningar → Tillägg. Administratörer väljer för hela installationen; tillägg hämtas kontrollerade från GitHub, kan hålla sig uppdaterade själva, och när du stänger av frågar pinn. om data ska vara kvar eller tas bort (först med säkerhetskopia). Även anslagstavla, chatt, årets sammanfattning, röststyrning och widgetar, skola och förskola, husdjur, fordon, position, utlåning, datumomröstning, barnsida och stjärnor, hälsa, hem, säkerhet, schema, bebis samt Home Assistant är tillägg – stäng av det du inte behöver.
 - 🔒 Enskilda menyer kan låsas med Face ID, fingeravtryck eller PIN.
+- 🔐 Frivillig tvåstegsinloggning med en autentiseringsapp.
 
 ### 🔌 Tillägg
 

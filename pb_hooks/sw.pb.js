@@ -44,7 +44,7 @@ const META_CACHE = 'pinn-push-meta';
 const META_URL = '/__pinn-push-endpoint';
 
 // ---------- Offline start ----------
-const SHELL_CACHE = 'pinn-app-v4'; // v4: new logo - the old cache with the old icons is dropped
+const SHELL_CACHE = 'pinn-app-v5'; // v5: own fonts - the old cache with the fonts from Google is dropped
 const IMG_CACHE = 'pinn-images-v1'; // until 2.0.0 'pinn-bilder-v1' (dropped on activation, the pictures load again)
 // 'pinn-data': calendar file for offline use (js/offline.js); 'pinn-daten' = its name until 2.0.0, kept until the app has taken it over
 const OWN_CACHES = [SHELL_CACHE, IMG_CACHE, META_CACHE, 'pinn-data', 'pinn-daten'];
@@ -52,13 +52,13 @@ const SHELL_URL = '/';
 const STATIC_FILES = ['/manifest.json', '/apple-touch-icon.png', '/favicon-32x32.png', '/favicon-16x16.png', '/pinn-logo.png', '/pinn-logo-dark.png', '/pinn-symbol.png', '/pinn-symbol-dark.png', '/pinn-badge.png'];
 // Self-hosted libraries (pb_public/vendor/) - cached at installation
 const VENDOR_FILES = ['/vendor/pinn.css', '/vendor/pocketbase/pocketbase.umd.js'];
-// Only fonts still come from outside (no code)
-const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
+// Own fonts (pb_public/fonts/, since 2.10.0) - the other parts are kept once they were needed
+const FONT_FILES = ['/fonts/inter-latin.woff2'];
 const MAX_IMAGES = 400;
 
 async function precache() {
   const cache = await caches.open(SHELL_CACHE);
-  const own = [SHELL_URL].concat(STATIC_FILES, VENDOR_FILES).map(u => fetch(u, { cache: 'no-store', credentials: 'same-origin' })
+  const own = [SHELL_URL].concat(STATIC_FILES, VENDOR_FILES, FONT_FILES).map(u => fetch(u, { cache: 'no-store', credentials: 'same-origin' })
     .then(r => (r && r.ok ? cache.put(u, r) : null)).catch(() => null));
   await Promise.all(own);
   const shell = await cache.match(SHELL_URL);
@@ -191,9 +191,9 @@ self.addEventListener('fetch', (event) => {
     if (url.pathname.indexOf('/js/') === 0) { event.respondWith(staleWhileRevalidate(event, req.url)); return; }
     // App styles (pb_public/css/…, since 1.96): same as the app files
     if (url.pathname.indexOf('/css/') === 0) { event.respondWith(staleWhileRevalidate(event, req.url)); return; }
+    if (url.pathname.indexOf('/fonts/') === 0) { event.respondWith(staleWhileRevalidate(event, url.pathname)); return; }
     return; // everything else (mainly /api/...) goes straight to the server
   }
-  if (FONT_HOSTS.indexOf(url.hostname) !== -1) event.respondWith(staleWhileRevalidate(event, req.url));
 });
 
 // ---------- Push notifications ----------
@@ -324,7 +324,8 @@ async function showNextNotificationInner(event) {
   // Picture preview (chat photo, only when the family chat is not end-to-end encrypted); only Android shows it
   const picture = msg.image || msg.bild;   // "bild" until 2.0.0
   // Chat preview and, since 2.2.0, the door picture of the add-on "homeassistant" (both with a short-lived key in the address)
-  if (picture && /^\/api\/pinn\/(chat\/vorschau|homeassistant\/picture)\?/.test(String(picture))) opts.image = picture;
+  // no backslashes in this worker: it is a template text, they would be lost (that broke it from 2.2.0 to 2.9)
+  if (picture && ['/api/pinn/chat/vorschau?', '/api/pinn/homeassistant/picture?'].some(p => String(picture).indexOf(p) === 0)) opts.image = picture;
   if (sos) {
     // Emergency call: stays until someone reacts, vibrates long and alerts again
     opts.requireInteraction = true;

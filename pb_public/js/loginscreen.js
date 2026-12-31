@@ -43,7 +43,11 @@ async function loginRequest(payload) {
   // since 1.152.0: the start password is refused from the internet (pinn. behind an own reverse proxy)
   // error code English since 2.0.0 (stage F2c); this request has no "X-Pinn-Api" header, so the server answers with the former one
   if ((window.PINN_VOCAB ? PINN_VOCAB.value('errorCode', body.code) : body.code) === 'start_password') throw new Error(tk('login.startPasswordOutside'));
-  if (!res.ok || !body.token) throw new Error(body.error || tk('login.failed'));
+  if (!res.ok || !body.token) {
+    const err = new Error(body.error ? serverMessageText(body.error) : tk('login.failed'));
+    err.code = body.code || '';
+    throw err;
+  }
   pb.authStore.save(body.token, body.record);
 }
 
@@ -227,9 +231,12 @@ function showLoginScreen() {
       btn.disabled = true;
       btn.textContent = tk('login.loggingIn');
       try {
-        await loginRequest(mode === 'main'
-          ? { mainAdmin: true, password }
-          : { family: familyName, username, password });
+        const payload = mode === 'main' ? { mainAdmin: true, password } : { family: familyName, username, password };
+        try { await loginRequest(payload); } catch (e) {
+          if (e.code !== 'two_factor') throw e;
+          // Two-factor sign-in: the password was right, now the code (js/twofactor.js). false = cancelled
+          if (!await tfaAskAtLogin(payload)) return;
+        }
         if (creatingAccount) {
           if (!isCurrentUserAdmin()) {
             pb.authStore.clear();

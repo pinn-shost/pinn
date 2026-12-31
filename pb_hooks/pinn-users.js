@@ -32,6 +32,9 @@ const AUTH_RULE = "@request.auth.id != ''";
 const FAM_READ_RULE = "@request.auth.id != '' && @request.auth.family != '' && family = @request.auth.family";
 const FAM_CREATE_RULE = "@request.auth.id != '' && @request.auth.family != '' && @request.body.family = @request.auth.family";
 const FAM_UPDATE_RULE = FAM_READ_RULE + " && (@request.body.family:isset = false || @request.body.family = @request.auth.family)";
+// Profiles: the own family and always the own record (the main admin has no family). An account without a family must never
+// match the main admin through "family = ''" (since 2.10.0)
+const PROFILES_READ_RULE = "@request.auth.id != '' && @request.auth.collectionName = 'profiles' && (id = @request.auth.id || (@request.auth.family != '' && family = @request.auth.family))";
 const FAMILIES_READ_RULE = "@request.auth.id != '' && id = @request.auth.family";
 const CALENDAR_OTHER_FAMILY = "srv.appleCalFamilyOnly";   // key of the message (pinn-messages.js)
 
@@ -169,6 +172,33 @@ function setRules(col, rules) {
         if (col[k] !== rules[k]) { col[k] = rules[k]; changed = true; }
     });
     return changed;
+}
+
+// PocketBase brings its own collection "users" with every new database, and anybody may register in it. pinn. never uses it
+// (profiles live in "profiles"), so it is closed completely (since 2.10.0): no registration, no sign-in, no reading, and
+// sign-ins that already exist become invalid. Accounts found in it are kept and reported to the main admin.
+function lockDefaultUsers() {
+    const col = findCol("users");
+    if (!col) return true;
+    const isOpen = ["listRule", "viewRule", "createRule", "updateRule", "deleteRule", "authRule"].some(k => {
+        const v = col[k];
+        return v !== null && v !== undefined;
+    });
+    if (!isOpen) return true;
+    setRules(col, Object.assign({ authRule: null }, CLOSED));
+    try { col.passwordAuth.enabled = false; } catch (e) { /* depending on the version */ }
+    col.authToken.secret = $security.randomString(50);
+    $app.save(col);
+    console.log("[Sign-in] The unused PocketBase collection \"users\" is locked now.");
+    let n = 0;
+    try { n = Number($app.countRecords("users")) || 0; } catch (e) { n = 0; }
+    if (n > 0) {
+        try {
+            require(`${__hooks}/pinn-errorlog.js`).warning("security", "The unused PocketBase collection “users” was open and holds " + n +
+                " account(s) that pinn. did not create. It is locked now, the accounts can no longer do anything.");
+        } catch (e) { /* the log is optional */ }
+    }
+    return true;
 }
 
 // Remember errors of the set-up (for the display at the main admin) and log them
@@ -353,6 +383,7 @@ function ensureSchema() {
         addField(USERS, { name: "member", type: "text", max: 100 });
         addField(USERS, { name: "push_settings", type: "json", maxSize: 20000, hidden: true });
         addField(USERS, { name: "dashboard_pin", type: "text", max: 300, hidden: true });
+        require(`${__hooks}/pinn-twofactor.js`).ensureField();
         ensureRoles();
         users = findCol(USERS);
 
@@ -418,8 +449,8 @@ function ensureSchema() {
     try {
         const u = findCol(USERS);
         if (u && hasField(u, "family") && setRules(u, {
-            listRule: "@request.auth.id != '' && family = @request.auth.family",
-            viewRule: "@request.auth.id != '' && family = @request.auth.family",
+            listRule: PROFILES_READ_RULE,
+            viewRule: PROFILES_READ_RULE,
             createRule: null, updateRule: null, deleteRule: null,
         })) { $app.save(u); console.log("[Families] Rules for \"" + USERS + "\" set."); }
     } catch (err) { setupError("Rules for \"" + USERS + "\" could not be set: " + err.message); }
@@ -448,6 +479,8 @@ function ensureSchema() {
             console.log("[Families] Collection \"familien_daten\" is locked now (the family data lives in the areas).");
         }
     } catch (err) { setupError("Rules for \"familien_daten\" could not be set: " + err.message); }
+
+    try { lockDefaultUsers(); } catch (err) { setupError("The unused collection \"users\" could not be locked: " + err.message); }
 
     // 10) Remove the old, publicly retrievable calendar file
     try { $os.remove("/pb_public/kalender.ics"); } catch (err) { /* does not exist */ }

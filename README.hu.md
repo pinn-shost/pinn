@@ -129,6 +129,7 @@ Koppints a képre a teljes méretű megnyitáshoz.
 - ⚡ **Gyors és biztonságos** – Írj egy mondatot, például „Fogorvos Max kedden 15 óra”, és a pinn. eseményt vagy feladatot készít belőle. Koppints egy szabad időpontra a naptárban, vagy húzd át az eseményeket. A pinn. szól, ha valami ütközik, és tudja, ki viszi és ki hozza a gyerekeket. Véletlenül törölted? Vond vissza azonnal, vagy hozd vissza a kukából 30 napig. Az új tagok QR-kóddal csatlakoznak, a csendes órák pedig éjjel elnémítják a telefont.
 - 🔌 **Bővítmények** – extra funkciók, amelyeket a Beállítások → Bővítmények alatt kapcsolsz be. Az adminok az egész telepítésre választanak; a bővítmények ellenőrzötten érkeznek a GitHubról, maguktól frissülhetnek, kikapcsoláskor pedig a pinn. megkérdezi, maradjanak-e az adatok vagy törlődjenek (előtte biztonsági mentéssel). Az üzenőfal, a csevegés, az évértékelő, a hangvezérlés és a widgetek, az iskola és óvoda, a háziállatok, a járművek, a helymeghatározás, a kölcsönzés, az időpont-szavazás, a gyerekoldal a csillagokkal, az egészség, az otthon, a biztonság, a beosztás, a baba, valamint a Home Assistant is bővítmények – amire nincs szükséged, azt kikapcsolhatod.
 - 🔒 Az egyes menük Face ID-vel, ujjlenyomattal vagy PIN-nel zárolhatók.
+- 🔐 Önkéntes kétlépcsős bejelentkezés hitelesítő alkalmazással.
 
 ### 🔌 Bővítmények
 

@@ -45,6 +45,8 @@ function create(e, id) {
     if (!lib().canManage(e, rec)) throw new Error(srvMsg("srv.profileOtherFamily"));
     const role = rec.getString("role");
     if (role !== "admin" && role !== "member") throw new Error(srvMsg("srv.guestNoPasswordDash"));
+    // the code would lead past the second step
+    if (require(`${__hooks}/pinn-twofactor.js`).isOn(rec)) throw new Error(srvMsg("srv.twoFactorInvite"));
     sweep();
     $app.findRecordsByFilter(COL, "profile = {:p}", "", 0, 0, { p: rec.id }).forEach(r => $app.delete(r));
     const key = $security.randomString(32);
@@ -76,6 +78,7 @@ function use(e, body, accept) {
         sessions.ipFailedAttempt(e);
         return { status: 404, body: { error: srvMsg("srv.inviteGone") } };
     }
+    if (require(`${__hooks}/pinn-twofactor.js`).isOn(hit.profile)) return { status: 400, body: { error: srvMsg("srv.twoFactorInvite") } };
     if (!accept) return { status: 200, body: { family: hit.family.getString("name"), username: hit.profile.getString("username"), expires: hit.invite.getInt("expires") } };
     const password = String(body.password || "");
     if (password.length < 8) return { status: 400, body: { error: srvMsg("srv.passwordShort") } };

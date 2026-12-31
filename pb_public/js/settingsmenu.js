@@ -35,6 +35,7 @@ const SETM_GROUPS = [
   ['profile', '👤', 'setm.g.profile', [
     ['setm.s.account', [
       ['account.changePassword', '#accountCard', { part: 'account', click: '#openChangePasswordBtn' }],
+      ['tfa.title', '#accountCard', { part: 'account', click: '#openTwoFactorBtn' }],
       ['devices.title', '#devicesSection'],
       ['common.logOut', '#accountCard', { part: 'account' }],
     ]],

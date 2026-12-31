@@ -128,6 +128,7 @@ Napauta kuvaa avataksesi sen täysikokoisena.
 - ⚡ **Nopeasti ja turvallisesti** – Kirjoita lause, esimerkiksi ”Hammaslääkäri Max tiistaina klo 15”, niin pinn. tekee siitä tapahtuman tai tehtävän. Napauta kalenterissa vapaata aikaa tai vedä tapahtumia. pinn. varoittaa päällekkäisyyksistä ja tietää, kuka vie ja hakee lapset. Poistitko vahingossa? Kumoa heti tai palauta roskakorista 30 päivän ajan. Uudet jäsenet liittyvät QR-koodilla, ja hiljainen aika pitää puhelimen hiljaa yöllä.
 - 🔌 **Lisäosat** – lisätoimintoja, jotka otat käyttöön kohdassa Asetukset → Lisäosat. Ylläpitäjät valitsevat koko asennukselle; lisäosat ladataan tarkistettuina GitHubista, ne voivat päivittyä itse, ja poiskytkettäessä pinn. kysyy, jäävätkö tiedot vai poistetaanko ne (ensin varmuuskopio). Myös ilmoitustaulu, chat, vuoden kooste, puheohjaus ja widgetit, koulu ja päiväkoti, lemmikit, ajoneuvot, sijainti, lainat, päivämääräkyselyt, lastensivu ja tähdet, terveys, koti, turvallisuus, vuorolista, vauva sekä Home Assistant ovat lisäosia – kytke pois se, mitä et tarvitse.
 - 🔒 Yksittäiset valikot voi lukita Face ID:llä, sormenjäljellä tai PIN-koodilla.
+- 🔐 Vapaaehtoinen kaksivaiheinen kirjautuminen todennussovelluksella.
 
 ### 🔌 Lisäosat
 

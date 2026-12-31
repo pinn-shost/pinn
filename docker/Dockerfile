@@ -5,11 +5,11 @@
 # Build by hand (from the repository folder):  docker build -f docker/Dockerfile -t pinn .
 # Data does NOT live in the image: /pb_data (database, files) and /pinn_konfig (values of the set-up wizard)
 # belong on volumes – see docker/docker-compose.portainer.yaml.
-FROM alpine:3.20
+FROM alpine:3.24
 
 # The versions come from docker-compose.yaml (PocketBase) and pinn-setup.sh (libraries) – the workflow passes them on,
 # the values here are only the defaults for a build by hand.
-ARG PB_VERSION=0.40.3
+ARG PB_VERSION=0.40.6
 ARG PDFJS_VERSION=4.10.38
 ARG TESSERACT_VERSION=5.1.1
 ARG TESSERACT_CORE_VERSION=5.1.1
