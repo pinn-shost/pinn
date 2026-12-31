@@ -129,6 +129,31 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build for amd64 and arm64 and publish
+        id: push
+        continue-on-error: true
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            PB_VERSION=${{ steps.v.outputs.pb }}
+            PDFJS_VERSION=${{ steps.v.outputs.pdfjs }}
+            TESSERACT_VERSION=${{ steps.v.outputs.tess }}
+            TESSERACT_CORE_VERSION=${{ steps.v.outputs.core }}
+            TESSERACT_DEU_VERSION=${{ steps.v.outputs.deu }}
+          cache-from: type=gha
+
+      # ghcr.io sometimes refuses an upload ("blob unknown to registry"): wait and try once more, the build comes from the cache
+      - name: Wait before the second attempt
+        if: steps.push.outcome == 'failure'
+        run: sleep 60
+
+      - name: Build for amd64 and arm64 and publish (second attempt)
+        if: steps.push.outcome == 'failure'
         uses: docker/build-push-action@v6
         with:
           context: .
