@@ -175,6 +175,20 @@ function forgetDevices(userId, e) {
     } catch (err) { console.log("[Two-factor] Devices not reset: " + err.message); }
 }
 
+// Whoever logs out is asked for the code again on this device (since 2.10.1). The cookie stays, other profiles may use it too.
+function forgetThisDevice(e) {
+    try {
+        const token = trustedToken(e);
+        if (!token || !e.auth) return;
+        const rec = $app.findRecordById(USERS, e.auth.id), state = read(rec);
+        if (!state) return;
+        const h = hashDevice(token), rest = state.devices.filter(d => d.h !== h);
+        if (rest.length === state.devices.length) return;
+        state.devices = rest;
+        write(rec, state);
+    } catch (err) { console.log("[Two-factor] Device not reset: " + err.message); }
+}
+
 // ---------------------------------------------------------------------------------------------
 // Sign-in (users.pb.js): the password was right. -> "ok" | "needed" | "wrong"
 // ---------------------------------------------------------------------------------------------
@@ -282,4 +296,4 @@ function turnOffFor(e, body) {
     return { status: 200, body: { success: true } };
 }
 
-module.exports = { FIELD, sha1, totp, matchStep, cleanCode, ensureField, isOn, loginCheck, forgetDevices, status, start, confirm, renewCodes, turnOff, turnOffFor };
+module.exports = { FIELD, sha1, totp, matchStep, cleanCode, ensureField, isOn, loginCheck, forgetDevices, forgetThisDevice, status, start, confirm, renewCodes, turnOff, turnOffFor };

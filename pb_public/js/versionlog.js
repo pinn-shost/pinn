@@ -31,7 +31,9 @@ const PINN_CHANGELOG = [
       ['info', 'Die Schriften kommen jetzt von pinn. selbst und nicht mehr von Google.'],
       ['info', 'Mehr Schutz für alle, die pinn. aus dem Internet erreichbar machen: Der Browser führt nur noch Code von pinn. aus, fremde Webseiten können keine Antworten lesen, und zu viele Anfragen von einer Adresse werden gebremst. Das Heimnetz ist davon nicht betroffen.'],
       ['fix', 'Eine ungenutzte Standard-Tabelle der Datenbank ist gesperrt und der Zwischenspeicher der Karte begrenzt. PocketBase und die Grundlage der Container sind auf einem aktuellen Stand.'],
-      ['fix', 'Fehlermeldungen beim Anmelden erscheinen in der Sprache der App statt auf Englisch.']
+      ['fix', 'Fehlermeldungen beim Anmelden erscheinen in der Sprache der App statt auf Englisch.'],
+      ['info', '2.10.1: In den Einstellungen öffnen „Zwei-Faktor-Anmeldung“ und „Passwort ändern“ direkt ihr Fenster. „Abmelden“ wird beim ersten Tippen rot, das zweite Tippen meldet ab. Danach fragt pinn. auf diesem Gerät wieder nach dem Code.'],
+      ['fix', '2.10.1: Das Abmelden bleibt nicht mehr hängen, wenn der Browser nicht antwortet. Ist die KI beim Einlesen eines Rezepts nicht erreichbar, nennt pinn. den Grund.']
     ]
   },
   {

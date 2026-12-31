@@ -134,15 +134,50 @@ pb.afterSend = function (response, data) {
 // This device was logged out remotely: delete the login, data, push and cache on the
 // device. At the family dashboard it simply goes back to the profile selection.
 let remoteLogoutDone = false;
+/* ---------- ending a session: the sign-in page must always follow (since 2.10.1) ----------
+   Browser functions for caches, push or the service worker can stay without an answer (seen in Safari). They only get a
+   limited time, and if the page does not load again, it is opened another way. */
+function pinnWithin(promise, ms) {
+  return Promise.race([Promise.resolve(promise).catch(() => { /* ignore */ }), new Promise(r => setTimeout(r, ms))]);
+}
+// Covers the page while the session ends; pinnLeaveCover(false) takes the cover away again
+function pinnLeaveCover(on) {
+  let el = document.getElementById('leaveCover');
+  if (!on) { if (el) el.remove(); return; }
+  if (el) return;
+  el = document.createElement('div');
+  el.id = 'leaveCover';
+  el.className = 'leave-cover bg-paper';
+  el.setAttribute('role', 'status');
+  el.textContent = tk('account.loggingOut');
+  document.body.appendChild(el);
+}
+async function pinnDropDataCaches() {
+  if (!window.caches) return;
+  try { await pinnWithin(Promise.all([caches.delete('pinn-data'), caches.delete('pinn-daten')]), 1500); } catch (e) { /* ignore */ }
+}
+function pinnRestart() {
+  setTimeout(() => { location.replace(location.pathname + '?_r=' + Date.now()); }, 3000);
+  // still the same page: show the sign-in here; whoever signs in gets a fresh page
+  setTimeout(() => {
+    pinnLeaveCover(false);
+    if (!document.getElementById('loginScreen').classList.contains('hidden')) return;
+    showLoginScreen().then(() => location.reload());
+  }, 8000);
+  location.reload();
+}
+
 async function handleRemoteLogout() {
   if (remoteLogoutDone) return;
   remoteLogoutDone = true;
   try { if (typeof isDashboardDevice === 'function' && isDashboardDevice()) { returnToDashboard(); return; } } catch (e) { /* carry on */ }
   try { localStorage.removeItem('pinn.pushWanted'); } catch (e) { /* ignore */ }
   try {
-    const reg = navigator.serviceWorker ? await navigator.serviceWorker.getRegistration('/') : null;
-    const sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
-    if (sub) await sub.unsubscribe();
+    await pinnWithin((async () => {
+      const reg = navigator.serviceWorker ? await navigator.serviceWorker.getRegistration('/') : null;
+      const sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
+      if (sub) await sub.unsubscribe();
+    })(), 3000);
   } catch (e) { /* ignore */ }
   try { if (typeof clearAppBadgeNow === 'function') clearAppBadgeNow(); } catch (e) { /* ignore */ }
   pb.authStore.clear();
@@ -150,9 +185,10 @@ async function handleRemoteLogout() {
     ['pinn.cache', 'pinn.pendingSync', 'pinn.outbox', 'pinn.taskCache', 'pinn.icsCache', 'pinn.profileCache', 'pinn.sessionOnly'].forEach(k => localStorage.removeItem(k));
     sessionStorage.removeItem('pinn.sessionAlive');
   } catch (e) { /* ignore */ }
-  try { if (window.caches) { await caches.delete('pinn-data'); await caches.delete('pinn-daten'); } } catch (e) { /* ignore */ }
+  await pinnDropDataCaches();
   alert(tk('app.deviceLoggedOut'));
-  location.reload();
+  pinnLeaveCover(true);
+  pinnRestart();
 }
 
 // Marks this file as loaded – the start check in index.html reports missing app files

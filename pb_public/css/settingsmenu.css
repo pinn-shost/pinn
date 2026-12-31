@@ -87,3 +87,16 @@ html.dark #settingsView.setm-on .setm-list.setm-detail { background: #242320; }
 /* a part of a card: along the way down to it everything else stays out */
 #settingsView.setm-on .set-pane .setm-cut > :not(.setm-cut):not(.setm-keep) { display: none !important; }
 #settingsView.setm-on .set-pane .setm-cut > .setm-keep:first-of-type, #settingsView.setm-on .set-pane .setm-keep h4:first-child { margin-top: 0; }
+
+/* "Log out" asks inside the button (js/login.js, since 2.10.1): red and with another text until the second tap */
+#logoutBtn, #settingsView.setm-on .setm-logout { transition: background-color 0.25s, border-color 0.25s, color 0.25s; }
+#settingsView.setm-on .setm-row.setm-logout .setm-name { color: #DC2626; }
+html.dark #settingsView.setm-on .setm-row.setm-logout .setm-name { color: #F87171; }
+#logoutBtn.logout-armed, #settingsView.setm-on .setm-row.setm-logout.logout-armed, html.dark #settingsView.setm-on .setm-row.setm-logout.logout-armed {
+  background-color: #DC2626; border-color: #DC2626; color: #fff; }
+#settingsView.setm-on .setm-row.setm-logout.logout-armed .setm-name, html.dark #settingsView.setm-on .setm-row.setm-logout.logout-armed .setm-name { color: #fff; }
+#logoutBtn.logout-armed, .setm-logout.logout-armed .logout-label { animation: logout-ask 0.3s ease-out; }
+@keyframes logout-ask { 0% { opacity: 0; transform: translateY(0.5rem); } 60% { opacity: 1; transform: translateY(-0.12rem); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { #logoutBtn.logout-armed, .setm-logout.logout-armed .logout-label { animation: none; } }
+/* covers the page while the session ends (js/connection.js) */
+.leave-cover { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 2rem; text-align: center; opacity: 1; }

@@ -9,7 +9,9 @@ window.PINN_CHANGELOG_EN = {
     "The fonts now come from pinn. itself and no longer from Google.",
     "More protection for everybody who makes pinn. reachable from the internet: the browser only runs code of pinn., foreign web pages cannot read answers, and too many requests from one address are slowed down. The home network is not affected.",
     "An unused default table of the database is locked and the cache of the map is limited. PocketBase and the base of the containers are up to date.",
-    "Error messages at the sign-in appear in the language of the app instead of English."
+    "Error messages at the sign-in appear in the language of the app instead of English.",
+    "2.10.1: In the settings, “Two-factor sign-in” and “Change password” open their window right away. “Log out” turns red with the first tap, the second tap logs out. After that, pinn. asks for the code again on this device.",
+    "2.10.1: Logging out no longer gets stuck when the browser does not respond. If the AI cannot be reached while a recipe is read, pinn. names the reason."
   ]},
   "2.9": {"t": "Undo, recycle bin, quick entry", "p": [
     "Deleting without a question: instead of “Really delete?”, “Undo” appears briefly at the bottom. This applies to tasks, events, lists, pantry, shopping, rooms, bookings, documents and recipes.",

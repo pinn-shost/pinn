@@ -678,8 +678,11 @@ async function recipeAiImport(payload, label) {
     try { data = await res.json(); } catch (e) { data = {}; }
     if (!res.ok || !data.recipe) throw new Error(data.error || tk('home.serverError', { status: res.status }));
     const r = data.recipe;
-    recipeAiApply(r);
-    finShowToast(tk('recipe.import.aiDone', { info: recipeImportSummary(r, true) }));
+    // the AI has answered: a problem while filling in the form is not "AI not available"
+    try {
+      recipeAiApply(r);
+      finShowToast(tk('recipe.import.aiDone', { info: recipeImportSummary(r, true) }));
+    } catch (e) { console.warn('AI import, filling in the form:', e); }
     return true;
   } catch (err) {
     const msg = err && err.name === 'AbortError' ? tk('school.aiTookTooLong') : (err && err.message ? err.message : tk('home.unknownError'));
@@ -687,7 +690,7 @@ async function recipeAiImport(payload, label) {
     recipeAiShowInfo(label === 'Rezeptseite'
       ? tk('recipe.import.linkFailed', { msg })
       : tk('recipe.import.aiUnavailable', { msg }), true);
-    if (label !== 'Rezeptseite') finShowToast(tk('recipe.import.aiUnavailableShort'), true);
+    if (label !== 'Rezeptseite') finShowToast(tk('recipe.import.aiUnavailable', { msg }), true); // with the reason (since 2.10.1)
     return false;
   } finally {
     clearInterval(ticker);

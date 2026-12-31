@@ -115,12 +115,20 @@ function withTimeout(promise, ms) {
   });
 }
 
+// The storage of the browser may stay without an answer (seen in Safari): then pinn. works without it
+// instead of leaving the page or an app file waiting forever (since 2.10.1)
+const CACHE_WAIT = 1500;
+function openCache(name) { return withTimeout(caches.open(name), CACHE_WAIT).catch(() => null); }
+function fromCache(cache, key) { return cache ? withTimeout(cache.match(key), CACHE_WAIT).catch(() => null) : Promise.resolve(null); }
+function intoCache(cache, key, res) { return cache ? cache.put(key, res).catch(() => { /* ignore */ }) : Promise.resolve(); }
+
 // App page: always fresh from the server first, without a connection the most recently loaded version
 async function appShell(req) {
-  const cache = await caches.open(SHELL_CACHE);
+  const opened = openCache(SHELL_CACHE);
   const network = fetch(req.url, { cache: 'no-store', credentials: 'same-origin' }).then(res => {
     if (!res || !res.ok) throw new Error('HTTP ' + (res ? res.status : 0));
-    cache.put(SHELL_URL, res.clone()).catch(() => { /* ignore */ });
+    const copy = res.clone();
+    opened.then(cache => intoCache(cache, SHELL_URL, copy));
     cacheAppScripts(res.clone());
     return res;
   });
@@ -128,7 +136,7 @@ async function appShell(req) {
   try {
     return await withTimeout(network, 8000);
   } catch (e) {
-    const cached = await cache.match(SHELL_URL);
+    const cached = await fromCache(await opened, SHELL_URL);
     if (cached) return cached;
     try { return await network; } catch (e2) { /* nothing available */ }
     return new Response('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>pinn.</title>' +
@@ -140,10 +148,10 @@ async function appShell(req) {
 
 // Icons, fonts, scripts, styles: right away from the cache, refreshed in the background
 async function staleWhileRevalidate(event, key) {
-  const cache = await caches.open(SHELL_CACHE);
-  const cached = await cache.match(key);
+  const cache = await openCache(SHELL_CACHE);
+  const cached = await fromCache(cache, key);
   const network = fetch(event.request).then(res => {
-    if (res && (res.ok || res.type === 'opaque')) cache.put(key, res.clone()).catch(() => { /* ignore */ });
+    if (res && (res.ok || res.type === 'opaque')) intoCache(cache, key, res.clone());
     return res;
   }).catch(() => null);
   if (cached) {
@@ -156,11 +164,11 @@ async function staleWhileRevalidate(event, key) {
 
 // Recipe images never change under the same address - once loaded, they stay visible offline
 async function cacheFirstImage(event) {
-  const cache = await caches.open(IMG_CACHE);
-  const cached = await cache.match(event.request.url);
+  const cache = await openCache(IMG_CACHE);
+  const cached = await fromCache(cache, event.request.url);
   if (cached) return cached;
   const res = await fetch(event.request);
-  if (res && res.ok) {
+  if (cache && res && res.ok) {
     event.waitUntil((async () => {
       await cache.put(event.request.url, res.clone());
       const keys = await cache.keys();

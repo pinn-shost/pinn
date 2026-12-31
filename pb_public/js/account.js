@@ -118,7 +118,7 @@ document.getElementById('accountChangePasswordBtn').addEventListener('click', as
     status.textContent = e.message;
   }
 });
-document.getElementById('logoutBtn').addEventListener('click', logout);
+logoutBindButton(document.getElementById('logoutBtn'), document.getElementById('logoutBtn'));
 
 // Marks this file as loaded – the start check in index.html reports missing app files
 (window.PINN_PARTS = window.PINN_PARTS || []).push('account');

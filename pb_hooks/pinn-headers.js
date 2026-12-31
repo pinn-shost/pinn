@@ -106,7 +106,7 @@ function set(e) {
     if (!extra.length) h.set("X-Frame-Options", "SAMEORIGIN");
     if (!h.get("X-Content-Type-Options")) h.set("X-Content-Type-Options", "nosniff");
     h.set("Referrer-Policy", "strict-origin-when-cross-origin");
-    h.set("Permissions-Policy", "usb=(), serial=(), hid=(), midi=(), payment=(), browsing-topics=()");
+    h.set("Permissions-Policy", "usb=(), serial=(), hid=(), midi=(), payment=()");
     const host = String(e.request.host || "");
     if (host && !/:\d+$/.test(host) && !isOff("PINN_HSTS") && require(`${__hooks}/pinn-sessions.js`).isHttps(e)) h.set("Strict-Transport-Security", "max-age=15552000");
     // CORS: PocketBase itself allows every origin

@@ -37,7 +37,7 @@ const SETM_GROUPS = [
       ['account.changePassword', '#accountCard', { part: 'account', click: '#openChangePasswordBtn' }],
       ['tfa.title', '#accountCard', { part: 'account', click: '#openTwoFactorBtn' }],
       ['devices.title', '#devicesSection'],
-      ['common.logOut', '#accountCard', { part: 'account' }],
+      ['common.logOut', '#accountCard', { part: 'account', own: 'logout' }],
     ]],
     ['recipe.trash.title', [
       ['recipe.trash.title', '#settingsTrashAccordion'],
@@ -363,6 +363,20 @@ const SETM_OWN = {
   },
 };
 
+// "Log out": asks inside the row (js/login.js), no card is opened
+function setmLogoutRow(e, hint) {
+  const row = setmMake('button', 'setm-row set-card setm-logout');
+  row.type = 'button';
+  const head = setmMake('span', 'setm-text');
+  const name = setmMake('span', 'setm-name', e.name);
+  head.appendChild(name);
+  if (hint) head.appendChild(setmMake('small', '', hint));
+  row.appendChild(head);
+  logoutBindButton(row, name);
+  return row;
+}
+SETM_OWN.logout = { ok: () => typeof logoutBindButton === 'function', row: setmLogoutRow, inList: true };
+
 /* ---------- showing one card (or a part of it) ---------- */
 function setmUnmark() {
   document.querySelectorAll('#settingsView .setm-show, #settingsView .setm-path, #settingsView .setm-cut, #settingsView .setm-keep')
@@ -399,7 +413,11 @@ function setmOpenDetail(name, t) {
     if (el !== t.card && el.getClientRects().length) el.scrollIntoView({ block: 'start' });
     else setmScrollTop();
   }, 350);
-  if (t.click) { const b = setmIn(t.click); if (b) b.click(); }
+}
+// An entry with "click" only opens its window (since 2.10.1), every other one its card
+function setmOpenEntry(name, t) {
+  const b = t.click ? setmIn(t.click) : null;
+  if (b) b.click(); else setmOpenDetail(name, t);
 }
 function setmBack() {
   if (setmDetail && setmReturn) {
@@ -423,7 +441,7 @@ function setmHome() {
 function setmEntryRow(e, hint) {
   const own = e.own && SETM_OWN[e.own];
   if (own) { try { if (own.ok()) return own.row(e, hint); } catch (err) { /* fall back to the plain entry */ } }
-  const row = setmButton('setm-row set-card', () => setmOpenDetail(e.name, e.target));
+  const row = setmButton('setm-row set-card', () => setmOpenEntry(e.name, e.target));
   const head = setmMake('span', 'setm-text');
   const name = setmMake('span', 'setm-name', e.name);
   if (e.admin) {
@@ -600,7 +618,8 @@ function setmSearchItems() {
     open: () => {
       setView('settings');
       setmSelected = a.gid;
-      setmOpenDetail(a.e.name, a.e.target);
+      if (a.e.target.click || (SETM_OWN[a.e.own] || {}).inList) { setmDetail = null; setmClearSearch(); setmRender(); setmScrollTop(); }
+      if (!(SETM_OWN[a.e.own] || {}).inList) setmOpenEntry(a.e.name, a.e.target);
     },
   }));
 }

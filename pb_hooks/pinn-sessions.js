@@ -724,6 +724,7 @@ function logout(e, id) {
         return { success: true, pushOnly: true };
     }
     const sid = want === "current" ? sidOf(e) : cleanSid(want);
+    if (want === "current" || (sid && sid === sidOf(e))) require(`${__hooks}/pinn-twofactor.js`).forgetThisDevice(e);
     if (!sid) {
         if (want === "current") return { success: true };
         throw new Error(srvMsg("srv.deviceNotFound"));

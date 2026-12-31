@@ -101,13 +101,17 @@ async function ensureAuthenticated() {
   if (u && u.mustChangePassword) await showForcePasswordScreen();
 }
 
+let logoutRunning = false;
 async function logout() {
   // At the family dashboard "Abmelden" means: back to the profile selection (data stays on the device)
   if (isDashboardSession()) { returnToDashboard(); return; }
-  try { undoCommit(); await flushOutbox(); await finFlushQueue(); } catch (e) { /* offline */ } // deletions still waiting for the undo bar
+  if (logoutRunning) return;
+  logoutRunning = true;
+  pinnLeaveCover(true);
+  try { undoCommit(); await pinnWithin((async () => { await flushOutbox(); await finFlushQueue(); })(), 6000); } catch (e) { /* offline */ } // deletions still waiting for the undo bar
   let hasPending = false;
   try { hasPending = !!localStorage.getItem('pinn.pendingSync') || !!localStorage.getItem('pinn.outbox') || !!localStorage.getItem(LS_AREAS_PENDING_KEY); } catch (e) { /* ignore */ }
-  if (hasPending && !confirm(tk('app.logoutUnsynced'))) return;
+  if (hasPending && !confirm(tk('app.logoutUnsynced'))) { logoutRunning = false; pinnLeaveCover(false); return; }
   clearAppBadgeNow(); // logged out: no number on the app icon any more
   try { resumeForget(); } catch (e) { /* ignore */ } // the next login starts at the overview
   // After logging out, this device should not receive personal notifications any more
@@ -127,8 +131,49 @@ async function logout() {
     sessionStorage.removeItem(SS_SESSION_ALIVE);
     sessionStorage.removeItem(SS_DASH_FOREIGN);
   } catch (e) { /* ignore */ }
-  try { if (window.caches) { await caches.delete('pinn-data'); await caches.delete('pinn-daten'); } } catch (e) { /* ignore */ }
-  location.reload();
+  await pinnDropDataCaches();
+  pinnRestart();
+}
+
+/* "Log out" in the settings asks inside the button (since 2.10.1): the first tap turns it red and changes the text, the
+   second one logs out, after a few seconds it goes back. The state is kept here, because the settings may draw their rows anew.
+   On the family dashboard one tap is enough, it only leads back to the profiles. */
+const LOGOUT_ARM_MS = 4000;
+const LOGOUT_DOUBLE_TAP_MS = 400; // a hasty double tap does not log out
+let logoutArmedAt = 0;
+let logoutArmTimer = null;
+const logoutButtons = new Set();
+const logoutArmed = () => !!logoutArmedAt && Date.now() - logoutArmedAt < LOGOUT_ARM_MS;
+function logoutButtonsSync() {
+  const armed = logoutArmed();
+  const text = tk(isDashboardSession() ? 'app.toProfileSelection' : armed ? 'account.logOutReally' : 'common.logOut');
+  logoutButtons.forEach(b => {
+    b.btn.classList.toggle('logout-armed', armed);
+    if (b.label.textContent !== text) b.label.textContent = text;
+  });
+}
+// label = the element with the text, inside btn or btn itself
+function logoutBindButton(btn, label) {
+  label.classList.add('logout-label');
+  btn.setAttribute('aria-live', 'polite');
+  btn.addEventListener('click', () => {
+    if (isDashboardSession()) { logout(); return; }
+    if (logoutArmed()) {
+      if (Date.now() - logoutArmedAt < LOGOUT_DOUBLE_TAP_MS) return;
+      logoutArmedAt = 0;
+      clearTimeout(logoutArmTimer);
+      logoutButtonsSync();
+      logout();
+      return;
+    }
+    logoutArmedAt = Date.now();
+    clearTimeout(logoutArmTimer);
+    logoutArmTimer = setTimeout(() => { logoutArmedAt = 0; logoutButtonsSync(); }, LOGOUT_ARM_MS);
+    logoutButtonsSync();
+  });
+  logoutButtons.forEach(b => { if (!b.btn.isConnected) logoutButtons.delete(b); }); // rows that were drawn anew
+  logoutButtons.add({ btn: btn, label: label });
+  logoutButtonsSync();
 }
 
 // Marks this file as loaded – the start check in index.html reports missing app files

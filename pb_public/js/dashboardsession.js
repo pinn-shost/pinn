@@ -30,7 +30,7 @@ function startDashboardIdleWatch() {
 function applyDashboardChrome() {
   const dashSession = isDashboardSession();
   document.getElementById('dashHomeBtn').classList.toggle('hidden', !dashSession);
-  document.getElementById('logoutBtn').textContent = tk(dashSession ? 'app.toProfileSelection' : 'common.logOut');
+  logoutButtonsSync();
   updateKidPageCloseButton();
 }
 // Close button of the kids' page: kids' page only -> back to the profiles (dashboard) or log out
