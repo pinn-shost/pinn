@@ -213,9 +213,9 @@
     },
     {
       "id": "health",
-      "version": "2.0.1",
-      "tag": "addon-health-2.0.1",
-      "minCore": "2.0.4",
+      "version": "2.1.0",
+      "tag": "addon-health-2.1.0",
+      "minCore": "2.11.0",
       "icon": "❤️",
       "name": {
         "de": "Gesundheit",
@@ -261,7 +261,7 @@
         "fi": "Terveyssivu jokaiselle: juominen, lääkkeet varastoineen, rokotukset, lääkäriajat, tarkastukset ja muuta – pikakuvakkeilla ja push-muistutuksilla. Hätäkortti säilyy aina.",
         "hu": "Egészségoldal mindenkinek: folyadékbevitel, gyógyszerek készlettel, oltások, orvosi időpontok, szűrések és még több – gyorsgombokkal és push-emlékeztetőkkel. A segélykártya mindig megmarad."
       },
-      "sha256": "e81c007ce19385e9949ca7cfe28bd17ad7b20ada641486d0c956613182958616",
+      "sha256": "ef8b092e1b471529e6bb78f2319080ceba86ffcffd58e4bdebaa8ddce71b06a5",
       "former": "gesundheit"
     },
     {

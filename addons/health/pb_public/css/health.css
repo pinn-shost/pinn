@@ -1,32 +1,14 @@
 /* pinn. add-on "health" (until 2.0.0 "gesundheit") – health page per person and drink popup (css/health.css; part of pinn. from 1.149.0 to 1.177,
    add-on since 1.178.0). The sheet itself (.hp-overlay, .hp-sheet, .hp-x) stays in pinn. (css/shortcuts.css) – the quick windows of the
    shortcuts use it too. */
-.hp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
-.hp-goal { border: 1px solid rgba(37,35,31,0.15); border-radius: 9px; padding: 4px 8px; font-size: 12px; background: #fff; color: inherit; }
-.hp-progress { height: 12px; border-radius: 999px; background: rgba(37,35,31,0.08); overflow: hidden; }
-.hp-progress span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #7EC8E3, #3B8DBD); transition: width .4s ease; }
-.hp-big-btn { width: 100%; margin-top: 12px; padding: 11px 14px; border-radius: 14px; background: var(--c-pine); color: #fff; font-size: 15px; font-weight: 600; }
-.hp-big-btn:active { transform: scale(0.98); }
-.hp-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.hp-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 4px 3px 6px; border-radius: 999px; background: rgba(37,35,31,0.05); font-size: 12px; }
 .hp-chip .hp-vessel { width: 14px; height: 18px; }
 .hp-list { display: flex; flex-direction: column; }
 .hp-row { display: flex; align-items: center; gap: 8px; padding: 7px 0; }
 .hp-row + .hp-row { border-top: 1px solid rgba(37,35,31,0.08); }
-.hp-tick { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; font-size: 14px; cursor: pointer; }
-.hp-tick input { width: 20px; height: 20px; flex-shrink: 0; accent-color: var(--c-pine); }
 .hp-time { flex-shrink: 0; min-width: 3.4em; font-size: 12px; color: rgba(37,35,31,0.55); font-variant-numeric: tabular-nums; }
-.hp-edit { flex-shrink: 0; font-size: 13px; opacity: 0.6; padding: 2px 4px; }
-.hp-count { font-family: var(--font-head, Inter, system-ui, sans-serif); font-weight: 600; font-size: 28px; line-height: 1; min-width: 2.2em; }
 .hp-lbl { display: block; font-size: 12px; color: rgba(37,35,31,0.6); margin-bottom: 10px; }
 .hp-in { display: block; width: 100%; margin-top: 4px; border: 1px solid rgba(37,35,31,0.15); border-radius: 10px; padding: 8px 10px; font-size: 16px; background: #fff; color: #25231F; }
-.hp-block { padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(37,35,31,0.15); font-size: 13px; background: #fff; }
-.hp-block.on { background: var(--c-pine); border-color: var(--c-pine); color: #fff; }
 
-/* Reminder settings (push) */
-.hp-remind { margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(37,35,31,0.08); }
-.hp-remind-opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0 2px 0; }
-.hp-remind-f { display: block; font-size: 11px; color: rgba(37,35,31,0.55); min-width: 0; }
 .hp-remind-f .hp-in { margin-top: 2px; padding: 6px 8px; font-size: 15px; }
 
 /* Drink popup: first the drink, then the amount (the sheet .hp-overlay / .hp-sheet comes from pinn., css/shortcuts.css) */
@@ -39,39 +21,15 @@
 .hp-vessel { color: rgba(37,35,31,0.55); display: block; }
 
 html.dark .hp-goal, html.dark .hp-in, html.dark .hp-block { background: #2E2C28; border-color: rgba(255,255,255,0.15); color: #EDEAE2; }
-html.dark .hp-block.on { background: var(--c-pine); border-color: var(--c-pine); color: #fff; }
-html.dark .hp-progress, html.dark .hp-chip { background: rgba(255,255,255,0.08); }
 html.dark .hp-row + .hp-row { border-top-color: rgba(255,255,255,0.1); }
-html.dark .hp-remind { border-top-color: rgba(255,255,255,0.1); }
-html.dark .hp-remind-f { color: rgba(237,234,226,0.55); }
 html.dark .hp-time, html.dark .hp-lbl { color: rgba(237,234,226,0.6); }
 html.dark .hp-pick { background: #2E2C28; border-color: rgba(255,255,255,0.12); color: #EDEAE2; }
 html.dark .hp-pick-t { color: #EDEAE2; }
 html.dark .hp-vessel { color: rgba(237,234,226,0.6); }
 
-/* Folding "Settings" of the drink block (since 1.150.5): goal, today's drinks, reminder */
-.hp-fold { margin-top: 12px; border-top: 1px solid rgba(37,35,31,0.08); }
-.hp-fold-sum { display: flex; align-items: center; gap: 8px; padding: 10px 0 2px; cursor: pointer; list-style: none; font-size: 13px; font-weight: 600; color: #4A463E; -webkit-tap-highlight-color: transparent; }
-.hp-fold-sum::-webkit-details-marker { display: none; }
-.hp-fold-meta { margin-left: auto; font-size: 12px; font-weight: 400; color: rgba(37,35,31,0.5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hp-fold-arrow { flex-shrink: 0; font-size: 18px; line-height: 1; color: rgba(37,35,31,0.4); transition: transform .2s ease; }
-.hp-fold[open] .hp-fold-arrow { transform: rotate(90deg); }
-.hp-fold-body { padding: 8px 0 2px; animation: hp-fold-in .2s ease-out; }
-@keyframes hp-fold-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
-.hp-fold-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.hp-fold-l { font-size: 12px; color: rgba(37,35,31,0.6); }
-.hp-fold-row .hp-goal { font-size: 14px; padding: 6px 10px; }
-.hp-fold .hp-remind { margin-top: 14px; }
-html.dark .hp-fold { border-top-color: rgba(255,255,255,0.1); }
-html.dark .hp-fold-sum { color: #EDEAE2; }
-html.dark .hp-fold-meta, html.dark .hp-fold-l, html.dark .hp-fold-arrow { color: rgba(237,234,226,0.55); }
-
 /* Health banner: since 1.162.0 in css/banner.css (.pn-health) */
 
 /* ---------- Blocks since 1.153.1: sunscreen, sleep, fruit & vegetables, tick check, check-ups ---------- */
-.hp-done { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 10px 12px; border-radius: 14px; border: 1px solid rgba(37,35,31,0.12); font-size: 14px; cursor: pointer; }
-.hp-done input { width: 20px; height: 20px; accent-color: #2E9D6A; }
-.hp-done.on { background: rgba(46,157,106,0.10); border-color: rgba(46,157,106,0.35); }
 .hp-uv { font-family: var(--font-head, Inter, system-ui, sans-serif); font-weight: 600; font-size: 20px; line-height: 1; padding: 8px 10px; border-radius: 12px; white-space: nowrap; background: rgba(46,157,106,0.12); color: #2E7D58; }
 .hp-uv.lvl-mid { background: rgba(233,196,106,0.25); color: #9A6B00; }
 .hp-uv.lvl-high { background: rgba(231,111,81,0.18); color: #C2502F; }
@@ -86,16 +44,8 @@ html.dark .hp-fold-meta, html.dark .hp-fold-l, html.dark .hp-fold-arrow { color:
 .hp-night.r1 { background: #E76F51; }
 .hp-night.r2 { background: #E9C46A; }
 .hp-night.r3 { background: #2E9D6A; }
-.hp-bed { width: auto; }
-.hp-count-of { font-size: 16px; opacity: .45; margin-left: 2px; }
-.hp-portions { display: flex; flex-wrap: wrap; gap: 5px; }
-.hp-portion { width: 16px; height: 16px; border-radius: 999px; border: 2px solid rgba(46,157,106,0.45); }
-.hp-portion.on { background: #2E9D6A; border-color: #2E9D6A; }
-.hp-portion.extra { border-style: dashed; }
 .hp-due { color: #C2502F; font-weight: 600; }
 .hp-u { display: flex; align-items: center; gap: 8px; padding: 10px 12px; margin-bottom: 8px; border-radius: 14px; background: rgba(233,196,106,0.16); }
-html.dark .hp-done { border-color: rgba(255,255,255,0.12); }
-html.dark .hp-done.on { background: rgba(76,195,138,0.12); border-color: rgba(76,195,138,0.35); }
 html.dark .hp-face { background: #2E2C28; border-color: rgba(255,255,255,0.12); }
 html.dark .hp-face.on { border-color: var(--dk-gold, #E9C46A); background: rgba(233,196,106,0.10); }
 html.dark .hp-night { background: rgba(255,255,255,0.12); }
@@ -108,6 +58,120 @@ html.dark .hp-uv.lvl-high { color: #FF8A65; }
 html.dark .hp-uv.lvl-very { color: #FF6B6B; }
 html.dark .hp-due { color: #FF8A65; }
 html.dark .hp-u { background: rgba(233,196,106,0.10); }
+
+/* ---------- The page since 2.1.0 (js/healthpage.js): colours and basic forms come from css/familypage.css of pinn. (fmp-*) ---------- */
+.gh-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.gh-share { flex: none; min-height: 44px; padding: 0 14px; border-radius: 14px; background: var(--fmp-soft); display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
+.gh-share .wi { width: 20px; height: 20px; }
+.gh-return { justify-content: flex-start; }
+.gh-empty { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 34px 20px; text-align: center; color: var(--fmp-sub); }
+.gh-empty .wi { width: 30px; height: 30px; }
+.gh-more { flex-direction: row; min-height: 60px; width: 100%; }
+/* phone: one column in the usual order; wide page: two columns next to each other */
+.gh-grid { display: flex; flex-direction: column; gap: 12px; }
+.gh-col { display: contents; }
+@container (min-width: 760px) {
+  .gh-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  .gh-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+}
+.gh-card { border-radius: 22px; padding: 14px 16px; }
+.gh-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; }
+.gh-head-t { min-width: 0; }
+.gh-head-t h3 { margin: 0; }
+.gh-head-b { display: flex; gap: 8px; flex: none; }
+.gh-card .hp-list { margin-top: 4px; }
+.gh-card .fz-mini-btn { min-height: 40px; }
+
+/* Drinking: number, plan, tank, buttons */
+.gh-now { display: flex; align-items: baseline; gap: 6px; color: var(--fmp-sub); }
+.gh-now b { font-size: 38px; font-weight: 600; letter-spacing: -0.035em; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--fmp-ink); }
+.gh-pill { display: inline-block; margin-top: 8px; padding: 5px 11px; border-radius: 99px; font-size: 13px; font-weight: 600; background: var(--fmp-okb); color: var(--fmp-ok); }
+.gh-pill.is-behind { background: var(--fmp-warnb); color: var(--fmp-warn); }
+.gh-drink { display: grid; grid-template-columns: 38px minmax(0, 1fr) minmax(0, 1.25fr); gap: 10px; margin-top: 14px; }
+.gh-drink.is-view { grid-template-columns: 38px minmax(0, 1fr); }
+.gh-ticks { display: flex; flex-direction: column; justify-content: space-between; font-size: 12px; color: var(--fmp-sub); font-variant-numeric: tabular-nums; text-align: right; }
+.gh-tank { position: relative; height: 296px; }
+.gh-glass { position: absolute; inset: 0; border-radius: 22px; background: var(--fmp-soft); overflow: hidden; }
+.gh-fill { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(0deg, #2F7CAB, #62B3D8); transition: height 1.1s cubic-bezier(.34,1.4,.6,1); }
+.gh-wave { position: absolute; left: 0; bottom: 100%; margin-bottom: -11px; max-width: none; animation: gh-wave 2.6s linear infinite; }
+.gh-wave.is-back { margin-bottom: -5px; opacity: .75; animation-duration: 4.2s; animation-direction: reverse; }
+.gh-fill > i { position: absolute; bottom: 6px; left: 24%; width: 7px; height: 7px; border-radius: 9px; background: rgba(255,255,255,.55); animation: gh-bubble 3.1s ease-in infinite; }
+.gh-fill > i:nth-of-type(2) { left: 55%; bottom: 2px; width: 5px; height: 5px; animation-duration: 2.4s; animation-delay: .9s; }
+.gh-fill > i:nth-of-type(3) { left: 78%; bottom: 10px; width: 6px; height: 6px; animation-duration: 3.7s; animation-delay: 1.6s; }
+.gh-mark { position: absolute; left: -5px; right: -5px; height: 3px; margin-bottom: -1px; border-radius: 3px; background: var(--fmp-mark); }
+.gh-mark-l { position: absolute; left: 50%; transform: translateX(-50%); margin-bottom: 7px; padding: 4px 9px; border-radius: 10px; background: var(--fmp-card); border: 1px solid var(--fmp-line); text-align: center; white-space: nowrap; font-size: 12px; line-height: 1.35; font-weight: 600; }
+.gh-pop { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); padding: 5px 11px; border-radius: 99px; background: #00374A; color: #fff; font-size: 13px; font-weight: 600; white-space: nowrap; animation: gh-pop 1.6s ease-out both; }
+.gh-quick { display: grid; grid-template-rows: repeat(4, 1fr); gap: 8px; min-width: 0; }
+.gh-quick button { min-height: 68px; min-width: 0; border-radius: 16px; padding: 0 12px; display: flex; align-items: center; gap: 10px; text-align: left; font-weight: 600; font-size: 15px; line-height: 1.25; background: #00374A; color: #fff; transition: transform .15s; }
+.gh-quick button:active, .gh-tick:active, .gh-face:active, .gh-apple:active, .gh-amounts button:active { transform: scale(0.97); }
+.gh-quick button > span { min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
+.gh-quick small { display: block; font-size: 13px; font-weight: 500; }
+.gh-quick .hp-vessel { width: 25px; height: 31px; flex: none; color: #fff; }
+.gh-quick .is-plus { justify-content: center; background: var(--fmp-accsoft); color: var(--fmp-acc); }
+.gh-quick .is-plus .wi { width: 28px; height: 28px; }
+.gh-cheer { margin-top: 14px; background: var(--fmp-accsoft); color: var(--fmp-acc); }
+.gh-cheer.is-done { background: var(--fmp-okb); color: var(--fmp-ok); opacity: 1; }
+@keyframes gh-wave { from { transform: translateX(0); } to { transform: translateX(-60px); } }
+@keyframes gh-bubble { from { transform: translateY(0); opacity: .8; } to { transform: translateY(-110px); opacity: 0; } }
+@keyframes gh-pop { 0% { transform: translate(-50%, 16px) scale(.6); opacity: 0; } 25% { transform: translate(-50%, -4px) scale(1.08); opacity: 1; } 40%, 75% { transform: translate(-50%, 0) scale(1); opacity: 1; } 100% { transform: translate(-50%, -14px); opacity: 0; } }
+html.pinn-idle .gh-wave, html.pinn-idle .gh-fill > i { animation-play-state: paused; }
+
+/* The other blocks */
+.gh-tickgrid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.gh-tick { flex: 1 1 140px; width: 100%; min-height: 48px; min-width: 0; padding: 8px 12px; border-radius: 14px; display: flex; align-items: center; gap: 9px; text-align: left; font-size: 14px; font-weight: 500; background: var(--fmp-soft); transition: background .2s, transform .15s; }
+.gh-tickgrid .gh-tick { width: auto; }
+.gh-card > .gh-tick { margin-top: 10px; }
+.gh-tick .wi { width: 22px; height: 22px; flex: none; }
+.gh-tick > span { min-width: 0; overflow-wrap: anywhere; }
+.gh-tick[aria-pressed="true"] { background: var(--fmp-okb); color: var(--fmp-ok); }
+.gh-tick[aria-pressed="true"] .fmp-s { color: inherit; }
+.gh-count { display: flex; align-items: center; justify-content: center; gap: 22px; margin-top: 4px; }
+.gh-count b { min-width: 2.2em; text-align: center; font-size: 30px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.gh-count .fmp-ib { width: 52px; height: 52px; border-radius: 16px; font-size: 22px; }
+.gh-count .fmp-ib.is-main { background: var(--c-pine); color: #fff; }
+.gh-count .fmp-ib:disabled { opacity: .4; }
+.gh-apples { display: grid; grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); gap: 8px; margin-top: 10px; }
+.gh-apple { height: 48px; border-radius: 14px; display: grid; place-items: center; background: var(--fmp-soft); color: var(--fmp-sub); transition: background .3s, transform .15s; }
+.gh-apple .wi { width: 24px; height: 24px; }
+.gh-apple[aria-pressed="true"] { background: #2E7D5B; color: #fff; }
+.gh-faces { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+.gh-face { min-height: 72px; padding: 6px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 13px; font-weight: 500; background: var(--fmp-soft); transition: background .2s, transform .15s; }
+.gh-face .wi { width: 28px; height: 28px; }
+.gh-face[aria-pressed="true"] { background: var(--c-pine); color: #fff; }
+.gh-week { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
+
+/* Sheets */
+.gh-sw input:checked + i { background: #2E9D6A; }
+.gh-sw input:checked + i::after { transform: translateX(20px); }
+.gh-sw input:focus-visible + i { outline: 2px solid var(--fmp-acc); outline-offset: 2px; }
+.gh-time { width: 136px; padding: 0 6px; text-align: center; }
+.gh-times { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 10px 0; border-top: 1px solid var(--fmp-line); }
+.gh-times .gh-time { width: 100%; padding: 0 4px; }
+.gh-h4 { margin: 0 0 8px; }
+.gh-kinds { display: flex; flex-wrap: wrap; gap: 8px; }
+.gh-kinds button { min-height: 44px; padding: 0 15px; border-radius: 99px; font-weight: 600; font-size: 14px; background: var(--fmp-soft); }
+.gh-kinds [aria-pressed="true"] { background: var(--c-pine); color: #fff; }
+.gh-amounts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+.gh-amounts button { padding: 14px 6px 12px; border-radius: 18px; background: var(--fmp-card); border: 1px solid var(--fmp-line); display: flex; flex-direction: column; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; transition: transform .15s; }
+.gh-amounts .hp-vessel { width: 44px; height: 54px; }
+
+/* Tile on the family page and "Drinking goals today" */
+.gh-slide { display: flex; flex-direction: column; gap: 10px; width: 100%; padding: 4px 14px 8px; text-align: left; }
+.gh-slide-t { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.gh-slide-t > .wi { width: 26px; height: 26px; flex: none; color: var(--fmp-acc); }
+.gh-slide-t > span:nth-of-type(1) { flex: 1; min-width: 0; }
+.gh-slide-big { display: block; font-size: 22px; line-height: 1.2; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.gh-slide-sub { max-width: 48%; text-align: right; }
+.gh-slide .hp-nights { min-height: 12px; }
+.gh-bar { position: relative; display: flex; gap: 5px; width: 100%; height: 12px; }
+.gh-bar > span { flex: 1; height: 12px; border-radius: 99px; background: var(--fmp-soft); overflow: hidden; }
+.gh-bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #7EC8E3, #3B8DBD); }
+.gh-bar > b { position: absolute; top: -3px; width: 3px; height: 18px; margin-left: -1px; border-radius: 3px; background: var(--fmp-mark); }
+.gh-goal { width: 100%; display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 6px 0; text-align: left; }
+.gh-goal-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.gh-goal-t { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.gh-goal-t b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .gh-wave, .gh-fill > i, .gh-pop { animation: none; } .gh-fill { transition: none; } }
 
 /* ---- moved from pinn. in 1.183.0 (were in the css of the core until 1.182) ---- */
 /* from css/shortcuts.css */
@@ -129,4 +193,3 @@ html.dark .hp-u { background: rgba(233,196,106,0.10); }
 html.dark .kz-bar { background: rgba(255,255,255,.12); }
 
 /* from css/darkcolors.css */
-html.dark .hp-block.on { border-color: var(--dk-gold-line); color: var(--dk-gold); }

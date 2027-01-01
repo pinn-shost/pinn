@@ -1,0 +1,142 @@
+/* pinn. – Family page (css/familypage.css, since 2.11.0)
+   Plain CSS, linked in src/frame.html after css/familytile.css. Belongs to js/familypage.js; the sheets, tiles and buttons
+   (prefix fmp-) are also used by the banner chooser (js/bannerpicker.js) and by add-ons (addons/README.md, "family.tiles").
+   Contents: colours, bar with the persons, "All", banner of a person, tiles, sheets, controls. */
+
+/* ---------- Colours ---------- */
+:root { --fmp-card: #FFFFFF; --fmp-bg: #FBFAF7; --fmp-ink: #25231F; --fmp-sub: #68645C; --fmp-line: rgba(37,35,31,0.11); --fmp-soft: rgba(37,35,31,0.06); --fmp-acc: var(--c-pine); --fmp-accsoft: color-mix(in srgb, var(--c-pine) 9%, transparent); --fmp-onacc: #FFFFFF; --fmp-mark: #25231F;
+  --fmp-ok: #1F6B48; --fmp-okb: rgba(46,157,106,0.14); --fmp-warn: #7A5200; --fmp-warnb: rgba(233,196,106,0.3); }
+html.dark { --fmp-card: #2E2C28; --fmp-bg: #23211E; --fmp-ink: #EDEAE2; --fmp-sub: #B5B0A5; --fmp-line: rgba(255,255,255,0.13); --fmp-soft: rgba(255,255,255,0.08); --fmp-acc: #E9C46A; --fmp-accsoft: rgba(233,196,106,0.14); --fmp-onacc: #242320; --fmp-mark: #FFFFFF;
+  --fmp-ok: #7ADBB0; --fmp-okb: rgba(76,195,138,0.16); --fmp-warn: #F2CE7C; --fmp-warnb: rgba(233,196,106,0.16); }
+
+/* ---------- Head ---------- */
+.fmp-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; }
+.fmp-title { font-family: var(--font-head); font-size: 22px; font-weight: 600; letter-spacing: -0.02em; min-width: 0; }
+.fmp-back { display: flex; align-items: center; gap: 6px; min-height: 44px; min-width: 0; margin-left: -6px; text-align: left; }
+.fmp-back > svg { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.fmp-back .fmp-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fmp-ib { width: 44px; height: 44px; flex: none; border-radius: 14px; display: grid; place-items: center; background: var(--fmp-soft); color: inherit; transition: transform .15s; }
+.fmp-ib:active, .fmp-tile:active, .fmp-wide:active { transform: scale(0.97); }
+.fmp-ib .wi { width: 21px; height: 21px; }
+.fmp button:focus-visible, .fmp a:focus-visible, .fmp-sheet button:focus-visible, .fmp-bar button:focus-visible, .fmp-sheet select:focus-visible { outline: 2px solid var(--fmp-acc); outline-offset: 2px; }
+
+/* ---------- Bar with the persons ---------- */
+.fmp-bar { display: flex; gap: 6px; overflow-x: auto; padding: 8px 6px 4px; margin: 2px -6px 0; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.fmp-bar::-webkit-scrollbar { display: none; }
+.fmp-who { flex: 0 0 auto; width: 62px; display: flex; flex-direction: column; align-items: center; gap: 6px; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.fmp-dot { position: relative; width: 50px; height: 50px; border-radius: 9999px; background: var(--fmp-soft); display: grid; place-items: center; transition: box-shadow .2s; }
+.fmp-dot .fam-ava-in { font-size: 26px; }
+.fmp-dot .fam-ava-in.ini { font-size: 18px; }
+.fmp-dot > .wi { width: 24px; height: 24px; }
+.fmp-who[aria-pressed="true"] .fmp-dot { box-shadow: 0 0 0 3px var(--fmp-bg), 0 0 0 6px var(--fam, var(--fmp-acc)); }
+.fmp-who.is-all[aria-pressed="true"] .fmp-dot { background: var(--fmp-acc); color: var(--fmp-onacc); }
+.fmp-who.sos .fmp-dot { box-shadow: 0 0 0 3px var(--fmp-bg), 0 0 0 6px #E0322B; }
+.fmp-who > span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; line-height: 16px; color: var(--fmp-sub); }
+.fmp-who[aria-pressed="true"] > span:last-child { color: var(--fmp-ink); font-weight: 600; }
+.fmp-dot .fam-ping { width: 14px; height: 14px; }
+
+/* ---------- Pane ---------- */
+#famPane.fmp-wide-pane { max-width: 68rem; }
+.fmp { color: var(--fmp-ink); font-size: 15px; line-height: 1.35; display: flex; flex-direction: column; gap: 14px; }
+.fmp.fmp-in { animation: fmp-in .28s ease-out; }
+@keyframes fmp-in { from { transform: translateY(8px); opacity: 0.2; } to { transform: none; opacity: 1; } }
+.fmp-card { background: var(--fmp-card); border: 1px solid var(--fmp-line); border-radius: 20px; padding: 14px; min-width: 0; }
+.fmp-card.is-list { padding: 4px 14px; }
+.fmp-t { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.fmp-s { display: block; font-size: 13px; color: var(--fmp-sub); overflow-wrap: anywhere; }
+
+/* "All": list of the persons on the left, tiles on the right from 760 px on (the page itself, not the screen) */
+#famScroll { container-type: inline-size; }
+.fmp-all { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 14px; }
+.fmp-stack { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+@container (min-width: 760px) { .fmp-all { grid-template-columns: minmax(0, 400px) minmax(0, 1fr); } }
+.fmp-row { width: 100%; display: flex; align-items: center; gap: 12px; min-height: 66px; padding: 6px 0; text-align: left; border-top: 1px solid var(--fmp-line); }
+.fmp-row:first-child { border-top: 0; }
+.fmp-row-ava { position: relative; width: 42px; height: 42px; flex: none; border-radius: 9999px; background: var(--fmp-soft); }
+.fmp-row-ava .fam-ava-in { font-size: 22px; }
+.fmp-row-ava .fam-ava-in.ini { font-size: 16px; }
+.fmp-row-ava .fam-ping { width: 14px; height: 14px; }
+.fmp-row-main { flex: 1; min-width: 0; }
+.fmp-row-main .fmp-s { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fmp-row-end { max-width: 42%; font-size: 12px; color: var(--fmp-sub); text-align: right; }
+.fmp-row-end.sos { color: #B3261E; font-weight: 600; }
+html.dark .fmp-row-end.sos { color: #FF9C93; }
+
+/* ---------- Banner of a person ---------- */
+.fmp-hero { position: relative; overflow: hidden; border-radius: 22px; padding: 16px; background: var(--fz, var(--c-pine)); color: #fff; }
+.fmp-hero.is-light:not(.is-pic) { color: #25231F; }
+.fmp-hero.is-pic { padding-top: 78px; color: #fff; }
+.fmp-hero > .bw-slot { position: absolute; inset: 0; }
+.fmp-hero .fam-band { position: absolute; inset: 0; height: 100%; background: var(--fz, var(--c-pine)); }
+.fam-band.fmp-flat { background: var(--fz, var(--c-pine)); }
+.fmp-hero .fam-band.bw-photo { background: #DCE3E0; }
+.fmp-hero.is-pic > .bw-slot::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,20,26,0) 30%, rgba(10,20,26,0.72) 82%), linear-gradient(90deg, rgba(10,20,26,0.5), rgba(10,20,26,0.3) 30%, rgba(10,20,26,0) 62%); }
+.fmp-hero-in { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.fmp-hero-name { font-family: var(--font-head); font-size: 24px; line-height: 1.2; font-weight: 600; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.fmp-hero-sub { font-size: 14px; margin-top: 2px; }
+.fmp-hero-btns { display: flex; gap: 8px; }
+.fmp-hero .fmp-ib { background: rgba(10,20,26,0.38); color: #fff; }
+.fmp-hero.is-light:not(.is-pic) .fmp-ib { background: rgba(37,35,31,0.12); color: #25231F; }
+.fmp-hero .bw-edit-own { position: relative; }
+.fmp-hero-next { position: relative; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.28); font-size: 14px; overflow-wrap: anywhere; }
+.fmp-hero.is-light:not(.is-pic) .fmp-hero-next { border-top-color: rgba(37,35,31,0.2); }
+.fmp-hero-next b { font-weight: 600; }
+
+@container (min-width: 760px) { .fmp-hero.is-pic { padding-top: 150px; } }
+
+/* ---------- Tiles ---------- */
+.fmp-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr)); gap: 10px; }
+@container (min-width: 760px) { .fmp-tiles { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); } .fmp-stack .fmp-tiles { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); } }
+.fmp-tile { background: var(--fmp-card); border: 1px solid var(--fmp-line); border-radius: 20px; padding: 14px; min-height: 108px; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; text-align: left; transition: transform .15s; -webkit-tap-highlight-color: transparent; }
+.fmp-tile .wi { width: 26px; height: 26px; color: var(--fmp-acc); flex: none; }
+.fmp-tile-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.fmp-vis { font-size: 12px; color: var(--fmp-sub); text-align: right; }
+.fmp-tile.is-alarm { background: #B3261E; border-color: #B3261E; color: #fff; }
+.fmp-tile.is-alarm .wi, .fmp-tile.is-alarm .fmp-s { color: #fff; }
+.fmp-tile.is-add { border: 1.5px dashed var(--fmp-line); background: none; align-items: center; justify-content: center; text-align: center; color: var(--fmp-sub); font-size: 14px; font-weight: 500; }
+.fmp-tile.is-add .wi { width: 24px; height: 24px; color: inherit; }
+.fmp-tile-wide { grid-column: 1 / -1; background: var(--fmp-card); border: 1px solid var(--fmp-line); border-radius: 20px; padding: 4px 0 2px; min-width: 0; overflow: hidden; }
+@container (min-width: 420px) { .fmp-tile-wide { grid-column: span 2; } }
+.fmp-tile-wide-head { width: 100%; min-height: 44px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; font-weight: 600; }
+
+/* ---------- Sheets ---------- */
+.fmp-sheet { max-width: 520px; max-height: min(90dvh, 820px); overflow-y: auto; background: var(--fmp-bg); color: var(--fmp-ink); font-size: 15px; line-height: 1.35; overscroll-behavior: contain; }
+.fmp-sheet.no-anim { animation: none; }
+.fmp-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.fmp-sheet-head h3 { margin: 0; font-family: var(--font-head); font-size: 20px; line-height: 1.25; font-weight: 600; letter-spacing: -0.015em; min-width: 0; overflow-wrap: anywhere; }
+.fmp-sheet p { margin: 0; }
+.fmp-hint { font-size: 13px; color: var(--fmp-sub); }
+.fmp-wide { width: 100%; min-height: 50px; padding: 8px 16px; border-radius: 16px; display: flex; align-items: center; justify-content: center; gap: 9px; background: var(--fmp-soft); color: inherit; font-weight: 600; transition: transform .15s; }
+.fmp-wide .wi { width: 21px; height: 21px; flex: none; }
+.fmp-wide.is-main { background: var(--c-pine); color: #fff; }
+.fmp-wide.is-danger { background: none; color: #B3261E; }
+html.dark .fmp-wide.is-danger { color: #FF9C93; }
+.fmp-wide:disabled { opacity: 0.5; }
+
+/* ---------- Controls in sheets ---------- */
+.fmp-set { display: flex; align-items: center; gap: 9px; min-height: 60px; padding: 8px 0; border-top: 1px solid var(--fmp-line); }
+.fmp-set:first-child { border-top: 0; }
+.fmp-set > .wi { width: 23px; height: 23px; color: var(--fmp-acc); flex: none; }
+.fmp-set-main { flex: 1 1 0; min-width: 80px; font-weight: 500; overflow-wrap: break-word; hyphens: auto; }
+.fmp-set-main .fmp-s { font-weight: 400; }
+.fmp-sel { height: 44px; flex: 0 1 auto; max-width: 42%; min-width: 0; border-radius: 12px; border: 1px solid var(--fmp-line); background: var(--fmp-bg); color: inherit; padding: 0 6px; font-size: 16px; }
+.fmp-num { width: 92px; height: 44px; border-radius: 12px; border: 1px solid var(--fmp-line); background: var(--fmp-bg); color: inherit; padding: 0 10px; font-size: 16px; text-align: right; }
+.fmp-sw { position: relative; flex: none; width: 50px; height: 44px; display: grid; place-items: center; }
+.fmp-sw i { position: relative; display: block; width: 50px; height: 30px; border-radius: 99px; background: rgba(120,116,108,0.45); transition: background .2s; }
+.fmp-sw i::after { content: ''; position: absolute; left: 3px; top: 3px; width: 24px; height: 24px; border-radius: 99px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.3); transition: transform .2s; }
+.fmp-sw[aria-checked="true"] i { background: #2E9D6A; }
+.fmp-sw[aria-checked="true"] i::after { transform: translateX(20px); }
+.fmp-info { margin-top: 14px; padding: 14px; border-radius: 20px; background: var(--fmp-accsoft); font-size: 14px; display: flex; flex-direction: column; gap: 6px; }
+.fmp-info b { font-weight: 600; }
+
+@media (prefers-reduced-motion: reduce) { .fmp, .fmp-sheet { animation: none !important; } .fmp *, .fmp-sheet *, .fmp-bar * { transition: none !important; } }
+
+/* ---------- Swiping through the values of a tile ---------- */
+.fmp-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.fmp-track::-webkit-scrollbar { display: none; }
+.fmp-slide { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+.fmp-dots { display: flex; justify-content: center; }
+.fmp-dots button { width: 44px; height: 32px; display: grid; place-items: center; }
+.fmp-dots i { display: block; width: 8px; height: 8px; border-radius: 9px; background: var(--fmp-line); transition: width .2s; }
+.fmp-dots [aria-pressed="true"] i { width: 20px; background: var(--fmp-acc); }
+.fam-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

@@ -1,7 +1,7 @@
 // pb_hooks/pinn-addonapi.js
 // Not a *.pb.js file -> only pulled in via require() (by the hooks of add-ons).
 //
-// Interface of the core for the server part of add-ons (since pinn. 1.192.0; interface version 19 since 2.8.0, the same number as in the app). Until 1.191 the hooks of
+// Interface of the core for the server part of add-ons (since pinn. 1.192.0; interface version 20 since 2.11.0, the same number as in the app). Until 1.191 the hooks of
 // an add-on required modules of pinn. by their file names (pinn-push.js, pinn-time.js …) and used whatever they export. That
 // still works, but this module is the fixed, documented way – it stays the same when the inside of pinn. changes:
 //

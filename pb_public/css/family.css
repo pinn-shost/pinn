@@ -7,8 +7,6 @@
    Utility classes (Tailwind) live in vendor/pinn.css, not here. */
 
 /* ---------- Family: tabs, profile ---------- */
-.fam-tab-btn { -webkit-tap-highlight-color: transparent; white-space: nowrap; }
-.fam-tab-btn.active { background: var(--c-pine); color: #fff; }
 .fam-quick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
 .fam-quick { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px 14px; border-radius: 18px; background: #fff; border: 1px solid rgba(37,35,31,0.1); box-shadow: 0 1px 2px rgba(0,0,0,0.04); text-align: left; -webkit-tap-highlight-color: transparent; transition: border-color .15s, transform .1s; }
 .fam-quick:hover { border-color: color-mix(in srgb, var(--c-pine) 50%, transparent); }

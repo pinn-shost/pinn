@@ -1,12 +1,14 @@
 /* pinn. – Own banners (js/bannerpicker.js, since 1.173.0)
    Classic script, no build step: loaded after js/banner.js (the load order is listed in src/frame.html and in pinn-setup.sh).
-   What it does: every banner at the top of a page (vehicle, home, health, pets, a pet, a person) can be personalised
-   by the family – keep the standard, take the classic banner of earlier versions (health and pets) or an own photo.
+   What it does: every banner at the top of a page (vehicle, home, pets, a pet, a person) can be personalised by the family –
+   keep the standard, take an own photo (moved with the finger and enlarged, since 2.11.0) and, where the page offers it, one of
+   the moving pictures of js/bannerscenes.js (persons, since 2.11.0) or the classic banner of earlier versions (pets).
    The page that draws a banner calls
-     bwBand(key, standardHtml, { classic: () => html })
-   key = "<kind>" or "<kind>:<id>" (fahrzeug:<id>, haus:<id>, gesundheit, gesundheit:<member>, tiere, tier:<id>,
-   person:<member>). It returns the banner the family chose plus a small round button (top right) that opens the
-   chooser. Add-ons use the same function (see COMPATIBILITY.md of an add-on).
+     bwBand(key, standardHtml, { classic: () => html, scenes: true, button: false })
+   key = "<kind>" or "<kind>:<id>" (fahrzeug:<id>, haus:<id>, tiere, tier:<id>, person:<member>). It returns the banner the
+   family chose plus a small round button (top right) that opens the chooser; button: false = the page has its own button
+   (any element with data-bw-edit="<key>"). Around the banner an element with data-bw-host gets the class "is-pic" while a
+   picture is shown. Add-ons use the same function (see COMPATIBILITY.md of an add-on).
    Server: pb_hooks/banner.pb.js + pinn-banner.js (collection banner_images). The list (without pictures) and the
    pictures are kept on the device (localStorage pinn.banner / pinn.banner.images), so the banners also show offline.
    After loading, the banners on the screen are swapped in place (data-bw-slot) – no page has to be redrawn. */
@@ -16,9 +18,9 @@ const BW_LS_IMG = 'pinn.banner.images';
 const BW_KEY_RE = /^[a-z]{2,20}(:[A-Za-z0-9_-]{1,40})?$/;
 const BW_MAX_PX = 1600;
 const BW_MAX_CHARS = 600000;
-let bwList = null;            // { <key>: { kind, pos, revision, image } } (until 2.0.0 art, stand, bild – moved by js/storagemove.js)
+let bwList = null;            // { <key>: { kind, pos, posX, zoom, revision, image } } (until 2.0.0 art, stand, bild – moved by js/storagemove.js)
 let bwImages = {};            // { <key>: { revision, url, data } } – url = object URL of the picture
-let bwSlots = {};             // { <key>: { std, classic } } – what the page drew last (to swap in place)
+let bwSlots = {};             // { <key>: { std, classic, scenes, button } } – what the page drew last (to swap in place)
 let bwLoading = null;
 let bwLoadedAt = 0;
 
@@ -90,7 +92,7 @@ async function bwLoad(force) {
       const data = await res.json();
       const next = {};
       (Array.isArray(data.banner) ? data.banner : []).forEach(b => {
-        if (b && BW_KEY_RE.test(b.key || '') && (b.kind === 'classic' || b.kind === 'image')) next[b.key] = { kind: b.kind, pos: Number(b.pos), revision: String(b.revision || ''), image: !!b.image };
+        if (b && BW_KEY_RE.test(b.key || '') && bwKnown(b.kind)) next[b.key] = bwEntry(b);
       });
       bwEnsureList();
       const changed = JSON.stringify(next) !== JSON.stringify(bwList);
@@ -124,23 +126,37 @@ function bwCanEdit() {
   return true;
 }
 
-// What the family chose for this banner: 'standard' | 'classic' | 'image'
+function bwKnown(kind) { return kind === 'classic' || kind === 'image' || bnIsScene(kind); }
+function bwNum(v, min, max, def) { const n = Number(v); return v === undefined || v === null || !isFinite(n) ? def : Math.max(min, Math.min(max, n)); }
+function bwEntry(b) { return { kind: b.kind, pos: bwNum(b.pos, 0, 100, 50), posX: bwNum(b.posX, 0, 100, 50), zoom: bwNum(b.zoom, 1, 3, 1), revision: String(b.revision || ''), image: !!b.image }; }
+// What the family chose for this banner: 'standard' | 'classic' | 'image' | one of the moving pictures
 function bwChoice(key) {
   const c = bwEnsureList()[key];
-  if (!c) return { kind: 'standard', pos: 50 };
-  return { kind: c.kind, pos: isFinite(c.pos) ? Math.max(0, Math.min(100, c.pos)) : 50 };
+  return c ? bwEntry(c) : bwEntry({ kind: 'standard' });
 }
-function bwPhotoHtml(url, pos) {
-  return `<div class="fam-band bw-photo" style="background-image:url('${bwEsc(url)}');background-position:50% ${Number(pos) || 0}%" aria-hidden="true"></div>`;
+// The part of the photo that is shown: posX / pos = 0..100 % of what sticks out of the banner, zoom = 1..3
+function bwPhotoStyle(c) {
+  const at = `${bwNum(c.posX, 0, 100, 50)}% ${bwNum(c.pos, 0, 100, 50)}%`;
+  return `background-position:${at};transform-origin:${at};transform:scale(${bwNum(c.zoom, 1, 3, 1)})`;
+}
+function bwPhotoHtml(url, c) {
+  return `<div class="fam-band bw-photo" aria-hidden="true"><span class="bw-photo-in" style="background-image:url('${bwEsc(url)}');${bwPhotoStyle(c)}"></span></div>`;
+}
+// Is a picture shown (true) or the standard of the page (false)?
+function bwIsPicture(key) {
+  const c = bwChoice(key), slot = bwSlots[key] || {};
+  if (c.kind === 'image') return !!(bwImages[key] && bwImages[key].url);
+  return c.kind === 'classic' ? !!slot.classic : (bnIsScene(c.kind) && !!slot.scenes);
 }
 function bwInner(key, slot, choice) {
   const c = choice || bwChoice(key);
-  if (c.kind === 'image' && bwImages[key] && bwImages[key].url) return bwPhotoHtml(bwImages[key].url, c.pos);
+  if (c.kind === 'image' && bwImages[key] && bwImages[key].url) return bwPhotoHtml(bwImages[key].url, c);
+  if (bnIsScene(c.kind) && slot.scenes) return `<div class="fam-band bw-scene" aria-hidden="true">${bnSceneHtml(c.kind)}</div>`;
   if (c.kind === 'classic' && slot.classic) { try { return slot.classic(); } catch (e) { /* fall back to standard */ } }
   return slot.std;
 }
 function bwButtonHtml(key) {
-  if (!bwCanEdit()) return '';
+  if (!bwCanEdit() || (bwSlots[key] && !bwSlots[key].button)) return '';
   return `<button type="button" class="bw-edit" data-bw-edit="${bwEsc(key)}" title="${bwEsc(tk('bw.edit'))}" aria-label="${bwEsc(tk('bw.edit'))}">${typeof wxIcon === 'function' ? wxIcon('picture') || '🖼' : '🖼'}</button>`;
 }
 
@@ -150,10 +166,11 @@ function bwKey(kind, id) {
   const i = String(id == null ? '' : id).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
   return i ? k + ':' + i : k;
 }
-// The banner of a page. standardHtml = what the page draws by default; opts.classic = function for the classic banner.
+// The banner of a page. standardHtml = what the page draws by default; opts: see the top of this file.
 function bwBand(key, standardHtml, opts) {
   if (!BW_KEY_RE.test(key || '')) return standardHtml;
-  const slot = { std: standardHtml, classic: opts && typeof opts.classic === 'function' ? opts.classic : null };
+  const o = opts || {};
+  const slot = { std: standardHtml, classic: typeof o.classic === 'function' ? o.classic : null, scenes: o.scenes === true, button: o.button !== false };
   bwSlots[key] = slot;
   setTimeout(() => bwLoad(false), 0);
   return `<div class="bw-slot" data-bw-slot="${bwEsc(key)}">${bwInner(key, slot)}${bwButtonHtml(key)}</div>`;
@@ -166,70 +183,108 @@ function bwRefreshSlots(onlyKey) {
     const slot = bwSlots[key];
     if (!slot) return;
     el.innerHTML = bwInner(key, slot) + bwButtonHtml(key);
+    const host = el.closest('[data-bw-host]');
+    if (host) host.classList.toggle('is-pic', bwIsPicture(key));
   });
 }
 
-/* ---------- Chooser ---------- */
-let bwDlg = null; // { key, kind, pos, data (new picture) }
-function bwPreviewHtml(kind) {
+/* ---------- Chooser (since 2.11.0 a sheet with a large preview: the photo is moved right there with the finger) ---------- */
+let bwDlg = null; // { key, kind, pos, posX, zoom, ratio (width / height of the photo), data (new picture), dataUrl, msg, busy }
+let bwDrag = null;
+function bwDlgPhoto() { const d = bwDlg; return d.data ? d.dataUrl : (bwImages[d.key] && bwImages[d.key].url) || ''; }
+function bwPreviewHtml() {
   const d = bwDlg, slot = bwSlots[d.key] || { std: '' };
-  if (kind === 'image') {
-    const url = d.data ? d.dataUrl : (bwImages[d.key] && bwImages[d.key].url) || '';
-    return url ? bwPhotoHtml(url, d.pos) : `<div class="fam-band bw-empty" aria-hidden="true"><span>${typeof wxIcon === 'function' ? wxIcon('picture') || '🖼' : '🖼'}</span></div>`;
-  }
-  return bwInner(d.key, slot, { kind: kind, pos: d.pos });
+  if (d.kind === 'image') return bwPhotoHtml(bwDlgPhoto(), d);
+  return bwInner(d.key, slot, { kind: d.kind });
+}
+// [kind, name, hint, CSS picture of the small preview ('' = html)]
+function bwOptions() {
+  const d = bwDlg, slot = bwSlots[d.key] || {};
+  const out = slot.scenes ? bnScenes().map(x => [x.id, x.name, x.hint]) : [];
+  out.push(['standard', tk(slot.scenes ? 'bw.plain' : 'bw.standard'), tk(slot.scenes ? 'bw.plainHint' : 'bw.standardHint')]);
+  if (slot.classic) out.push(['classic', tk('bw.classic'), tk('bw.classicHint')]);
+  if (bwDlgPhoto()) out.push(['image', tk('bw.photo'), tk('bw.photoMove')]);
+  return out;
+}
+function bwOptionPrev(kind) {
+  const d = bwDlg, slot = bwSlots[d.key] || { std: '' };
+  if (bnIsScene(kind)) return `<span class="bw-thumb" style='background-image:${bnSceneStill(kind)}'></span>`;
+  return `<span class="bw-thumb">${kind === 'image' ? bwPhotoHtml(bwDlgPhoto(), d) : bwInner(d.key, slot, { kind: kind })}</span>`;
 }
 function bwDialogHtml() {
-  const d = bwDlg, slot = bwSlots[d.key] || {};
-  const opts = [['standard', tk('bw.standard'), tk('bw.standardHint')]];
-  if (slot.classic) opts.push(['classic', tk('bw.classic'), tk('bw.classicHint')]);
-  opts.push(['image', tk('bw.photo'), tk('bw.photoHint')]);
-  const hasPhoto = !!(d.data || (bwImages[d.key] && bwImages[d.key].url));
-  return `<div class="pa-dialog bw-dialog" role="dialog" aria-modal="true" aria-labelledby="bwTitle">
-      <h3 id="bwTitle">${bwEsc(tk('bw.title'))}</h3>
-      <div class="pa-dialog-text">${bwEsc(tk('bw.forAll'))}</div>
-      <div class="bw-opts">${opts.map(([kind, name, hint]) => `
-        <label class="bw-opt${d.kind === kind ? ' on' : ''}">
-          <input type="radio" name="bwArt" value="${kind}"${d.kind === kind ? ' checked' : ''}>
-          <span class="bw-prev">${bwPreviewHtml(kind)}</span>
-          <span class="bw-opt-txt"><b>${bwEsc(name)}</b><span>${bwEsc(hint)}</span></span>
-        </label>`).join('')}
+  const d = bwDlg;
+  const own = d.kind === 'image' && !!bwDlgPhoto();
+  return `<div class="hp-sheet fmp-sheet bw-dialog" style="${bwEsc(d.color ? '--fz:' + d.color : '')}" role="dialog" aria-modal="true" aria-labelledby="bwTitle">
+      <div class="fmp-sheet-head"><h3 id="bwTitle">${bwEsc(tk('bw.title'))}</h3><button type="button" class="fmp-ib" data-bw-act="cancel" aria-label="${bwEsc(tk('common.close'))}">${wxIcon('cross')}</button></div>
+      <div class="bw-big${own ? ' is-own' : ''}"${own ? ` data-bw-drag tabindex="0" role="group" aria-label="${bwEsc(tk('bw.moveKeys'))}"` : ''}>${bwPreviewHtml()}${own ? `<span class="bw-move">${bwEsc(tk('bw.move'))}</span>` : ''}</div>
+      ${own ? `<label class="bw-zoom"><span>${bwEsc(tk('bw.size'))}</span><input type="range" min="1" max="3" step="0.05" value="${bwNum(d.zoom, 1, 3, 1)}" data-bw-zoom></label>` : ''}
+      <div class="bw-opts">${bwOptions().map(([kind, name, hint]) => `
+        <button type="button" class="bw-opt${d.kind === kind ? ' on' : ''}" data-bw-kind="${kind}" aria-pressed="${d.kind === kind}">
+          ${bwOptionPrev(kind)}<b>${bwEsc(name)}</b><span class="bw-hint">${bwEsc(hint)}</span>
+        </button>`).join('')}
       </div>
-      <div class="bw-photo-tools${d.kind === 'image' ? '' : ' hidden'}">
-        <button type="button" class="pa-btn" data-bw-act="pick">${bwEsc(hasPhoto ? tk('bw.pickOther') : tk('bw.pick'))}</button>
-        <label class="bw-pos${hasPhoto ? '' : ' hidden'}"><span>${bwEsc(tk('bw.position'))}</span><input type="range" min="0" max="100" step="1" value="${Number(d.pos) || 0}" data-bw-pos></label>
-        <input type="file" accept="image/*" class="hidden" data-bw-file>
-      </div>
-      <div class="bw-msg text-xs text-red-600${d.msg ? '' : ' hidden'}">${bwEsc(d.msg || '')}</div>
-      <div class="pa-dialog-btns">
-        <button type="button" class="pa-btn" data-bw-act="cancel">${bwEsc(tk('common.cancel'))}</button>
-        <button type="button" class="pa-btn primary" data-bw-act="save"${d.busy ? ' disabled' : ''}>${bwEsc(tk('common.save'))}</button>
-      </div>
+      <button type="button" class="fmp-wide" data-bw-act="pick">${wxIcon('picture')}<span>${bwEsc(tk(bwDlgPhoto() ? 'bw.pickOther' : 'bw.pick'))}</span></button>
+      <input type="file" accept="image/*" class="hidden" data-bw-file>
+      <p class="bw-note">${bwEsc(tk('bw.forAll'))}</p>
+      <div class="bw-msg${d.msg ? '' : ' hidden'}" role="alert">${bwEsc(d.msg || '')}</div>
+      <button type="button" class="fmp-wide is-main" data-bw-act="save"${d.busy ? ' disabled' : ''}>${bwEsc(tk('common.save'))}</button>
     </div>`;
 }
 function bwDraw() {
   const wrap = document.getElementById('bwModal');
-  if (wrap && bwDlg) { wrap.innerHTML = bwDialogHtml(); if (typeof PINN_I18N !== 'undefined' && PINN_I18N.apply) { try { PINN_I18N.apply(wrap); } catch (e) { /* ignore */ } } }
+  if (!wrap || !bwDlg) return;
+  const old = wrap.querySelector('.bw-dialog'), top = old ? old.scrollTop : 0;
+  wrap.innerHTML = bwDialogHtml();
+  if (old) { const now = wrap.querySelector('.bw-dialog'); now.classList.add('no-anim'); now.scrollTop = top; }
+}
+// Width / height of the photo: needed to move it exactly as far as the finger
+function bwMeasure() {
+  const d = bwDlg, url = bwDlgPhoto();
+  if (!url) return;
+  const img = new Image();
+  img.onload = () => { if (bwDlg === d && img.naturalHeight) d.ratio = img.naturalWidth / img.naturalHeight; };
+  img.src = url;
 }
 function bwOpen(key) {
   if (!bwCanEdit() || !bwSlots[key]) return;
   const c = bwChoice(key);
-  bwDlg = { key: key, kind: c.kind === 'classic' && !bwSlots[key].classic ? 'standard' : c.kind, pos: c.pos, data: '', dataUrl: '', msg: '', busy: false };
+  const slotEl = document.querySelector(`[data-bw-slot="${key}"]`);
+  const shown = c.kind === 'standard' || bwIsPicture(key) ? c.kind : 'standard';
+  bwDlg = { key: key, kind: shown, pos: c.pos, posX: c.posX, zoom: c.zoom, ratio: 1.6, data: '', dataUrl: '', msg: '', busy: false,
+    color: slotEl ? getComputedStyle(slotEl).getPropertyValue('--fz').trim() : '' };
   let wrap = document.getElementById('bwModal');
   if (!wrap) {
     wrap = document.createElement('div');
     wrap.id = 'bwModal';
-    wrap.className = 'pa-modal fixed inset-0 bw-modal';
+    wrap.className = 'hp-overlay bw-modal';
     document.body.appendChild(wrap);
   }
-  wrap.classList.remove('hidden');
   bwDraw();
+  bwMeasure();
 }
 function bwClose() {
   const wrap = document.getElementById('bwModal');
   if (wrap) wrap.remove();
   if (bwDlg && bwDlg.dataUrl && bwDlg.dataUrl.indexOf('blob:') === 0) { try { URL.revokeObjectURL(bwDlg.dataUrl); } catch (e) { /* ignore */ } }
   bwDlg = null;
+  bwDrag = null;
+}
+// Moves the photo by a distance in pixels, starting from the position in "from"
+function bwMove(box, dx, dy, from) {
+  const d = bwDlg, z = bwNum(d.zoom, 1, 3, 1);
+  const w = Math.max(box.width, box.height * d.ratio) * z, h = Math.max(box.height, box.width / d.ratio) * z;
+  const at = (p, by, over) => (over < 1 ? p : Math.max(0, Math.min(100, p - by / over * 100)));
+  d.posX = at(from.posX, dx, w - box.width);
+  d.pos = at(from.pos, dy, h - box.height);
+  bwShowMoved();
+}
+function bwShowMoved() {
+  document.querySelectorAll('#bwModal .bw-big .bw-photo-in, #bwModal [data-bw-kind="image"] .bw-photo-in').forEach(el => {
+    const at = `${bwDlg.posX}% ${bwDlg.pos}%`;
+    el.style.backgroundPosition = at;
+    el.style.transformOrigin = at;
+    el.style.transform = `scale(${bwDlg.zoom})`;
+  });
 }
 // Photo from the device, scaled down to a JPEG of at most BW_MAX_PX (long side) and BW_MAX_CHARS
 function bwShrink(file) {
@@ -266,7 +321,7 @@ async function bwSave() {
   if (!d || d.busy) return;
   if (d.kind === 'image' && !d.data && !(bwImages[d.key] && bwImages[d.key].url)) { d.msg = tk('bw.pickFirst'); bwDraw(); return; }
   d.busy = true; d.msg = ''; bwDraw();
-  const body = { key: d.key, kind: d.kind, pos: d.pos };
+  const body = { key: d.key, kind: d.kind, pos: Math.round(d.pos), posX: Math.round(d.posX), zoom: Math.round(d.zoom * 100) / 100 };
   if (d.kind === 'image' && d.data) body.image = d.data;
   try {
     const res = await apiFetch('/api/pinn/banner', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -274,7 +329,7 @@ async function bwSave() {
     if (!res.ok || !out.success) throw new Error(out.error || tk('bw.saveFailed'));
     const b = out.banner || {};
     bwEnsureList();
-    if (b.kind === 'classic' || b.kind === 'image') bwList[d.key] = { kind: b.kind, pos: Number(b.pos), revision: String(b.revision || ''), image: !!b.image };
+    if (bwKnown(b.kind)) bwList[d.key] = bwEntry(b);
     else delete bwList[d.key];
     if (b.kind === 'image' && d.data) bwSetImage(d.key, String(b.revision || ''), d.data);
     else if (b.kind === 'image' && bwImages[d.key]) bwImages[d.key].revision = String(b.revision || '');
@@ -298,6 +353,8 @@ document.addEventListener('click', ev => {
   const wrap = document.getElementById('bwModal');
   if (!wrap || !wrap.contains(ev.target)) return;
   if (ev.target === wrap) { bwClose(); return; }
+  const opt = ev.target.closest('[data-bw-kind]');
+  if (opt) { bwDlg.kind = opt.getAttribute('data-bw-kind'); bwDlg.msg = ''; bwDraw(); return; }
   const act = ev.target.closest('[data-bw-act]');
   if (!act) return;
   const a = act.getAttribute('data-bw-act');
@@ -306,26 +363,41 @@ document.addEventListener('click', ev => {
   else if (a === 'pick') { const f = wrap.querySelector('[data-bw-file]'); if (f) f.click(); }
 }, true);
 document.addEventListener('change', async ev => {
-  if (!bwDlg || !ev.target.closest || !ev.target.closest('#bwModal')) return;
-  if (ev.target.name === 'bwArt') { bwDlg.kind = ev.target.value; bwDlg.msg = ''; bwDraw(); return; }
-  if (ev.target.hasAttribute('data-bw-file')) {
-    const file = ev.target.files && ev.target.files[0];
-    if (!file) return;
-    try {
-      const data = await bwShrink(file);
-      if (!bwDlg) return;
-      if (bwDlg.dataUrl && bwDlg.dataUrl.indexOf('blob:') === 0) { try { URL.revokeObjectURL(bwDlg.dataUrl); } catch (e) { /* ignore */ } }
-      bwDlg.data = data; bwDlg.dataUrl = bwDataToUrl(data); bwDlg.kind = 'image'; bwDlg.msg = '';
-    } catch (e) { if (bwDlg) bwDlg.msg = (e && e.message) || tk('account.dashBg.unreadable'); }
-    bwDraw();
-  }
+  if (!bwDlg || !ev.target.closest || !ev.target.closest('#bwModal') || !ev.target.hasAttribute('data-bw-file')) return;
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  try {
+    const data = await bwShrink(file);
+    if (!bwDlg) return;
+    if (bwDlg.dataUrl && bwDlg.dataUrl.indexOf('blob:') === 0) { try { URL.revokeObjectURL(bwDlg.dataUrl); } catch (e) { /* ignore */ } }
+    Object.assign(bwDlg, { data: data, dataUrl: bwDataToUrl(data), kind: 'image', msg: '', pos: 50, posX: 50, zoom: 1 });
+    bwMeasure();
+  } catch (e) { if (bwDlg) bwDlg.msg = (e && e.message) || tk('account.dashBg.unreadable'); }
+  bwDraw();
 });
 document.addEventListener('input', ev => {
-  if (!bwDlg || !ev.target.hasAttribute || !ev.target.hasAttribute('data-bw-pos')) return;
-  bwDlg.pos = Math.max(0, Math.min(100, Number(ev.target.value) || 0));
-  const prev = document.querySelector('#bwModal .bw-opt input[value="image"]');
-  const band = prev && prev.closest('.bw-opt').querySelector('.bw-photo');
-  if (band) band.style.backgroundPosition = '50% ' + bwDlg.pos + '%';
+  if (!bwDlg || !ev.target.hasAttribute || !ev.target.hasAttribute('data-bw-zoom')) return;
+  bwDlg.zoom = bwNum(ev.target.value, 1, 3, 1);
+  bwShowMoved();
+});
+// Moving the photo in the preview: finger, mouse or arrow keys
+document.addEventListener('pointerdown', ev => {
+  const box = bwDlg && ev.target.closest && ev.target.closest('[data-bw-drag]');
+  if (!box || ev.button) return;
+  try { box.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ }
+  bwDrag = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, rect: box.getBoundingClientRect(), from: { pos: bwDlg.pos, posX: bwDlg.posX } };
+});
+document.addEventListener('pointermove', ev => {
+  if (!bwDrag || !bwDlg || ev.pointerId !== bwDrag.id) return;
+  bwMove(bwDrag.rect, ev.clientX - bwDrag.x, ev.clientY - bwDrag.y, bwDrag.from);
+});
+['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, () => { bwDrag = null; }));
+document.addEventListener('keydown', ev => {
+  const box = bwDlg && ev.target.closest && ev.target.closest('[data-bw-drag]');
+  const step = { ArrowLeft: [-12, 0], ArrowRight: [12, 0], ArrowUp: [0, -12], ArrowDown: [0, 12] }[ev.key];
+  if (!box || !step) return;
+  ev.preventDefault();
+  bwMove(box.getBoundingClientRect(), step[0], step[1], { pos: bwDlg.pos, posX: bwDlg.posX });
 });
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && bwDlg) bwClose(); });
 

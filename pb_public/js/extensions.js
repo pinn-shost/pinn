@@ -117,6 +117,11 @@
        data-contact="person" | "place" on an input field: the add-on "contacts" suggests contacts there; data-contact-tel and
                         data-contact-address = id of the fields that get the number and the address, data-contact-urgent = emergency number
        server module: birthdays(familyId)   birthday list of the family from an add-on (pb_hooks/pinn-birthdays.js)
+     since 2.11.0 (interface version 20):
+       provides "family.tiles"() -> [{ id, icon, label(), info(), for(m), has(m), sub(m), open(m), html(m), lock, share, all }]   own tiles on the
+                        page of a person and under "All" (js/familypage.js, all fields: addons/README.md)
+       "family.pane.<tab>"(memberId), "family.shown.<tab>"(memberId)   get the person whose area is open ('' = the whole family)
+       fmpSheet(title, html, onClick), fmpCloseSheet(), fmpSetRow(), fmpSwitch(), fmpSwipeHtml(id, slides), famShowTab(tab, memberId)
      since 2.8.0 (interface version 19):
        provides "page.refresh"(view) -> Promise   somebody pulled down to refresh on this page (js/pullrefresh.js): load your data again
      since 2.7.1 (interface version 18), server only:

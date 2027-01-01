@@ -24,6 +24,19 @@
    ========================================================== */
 const PINN_CHANGELOG = [
   {
+    v: '2.11', date: '01.01.2027', title: 'Neue Familienseite und Gesundheit',
+    points: [
+      ['new', 'Die Familienseite ist neu: Oben wählst du eine Person, darunter liegen ihre Kacheln, zum Beispiel Gesundheit, Schule, Standort und Notfallpass. Unter „Alle“ stehen die ganze Familie, „Wer ist wo?“, der Notfall und die Trinkziele von heute.'],
+      ['new', 'Jeder stellt seine Kacheln selbst zusammen und legt fest, wer sie sieht: nur man selbst, die Erwachsenen oder alle. Was für Kinder gilt, sehen die Erwachsenen immer.'],
+      ['new', 'Lange auf eine Person drücken öffnet dasselbe Fenster wie die Familien-Kachel der Übersicht.'],
+      ['new', 'Neue Banner für jede Person: fünf gezeichnete Bilder, in denen sich etwas bewegt, ein eigenes Foto zum Verschieben und Vergrößern oder schlicht in der Farbe aus dem Profil.'],
+      ['new', 'Gesundheit: Der Trinkbalken steht aufrecht, füllt sich mit Wasser und zeigt, wie viel du bis jetzt getrunken haben solltest. Daneben liegen deine drei häufigsten Getränke. Jede Kachel hat ein Zahnrad mit ihren Einstellungen.'],
+      ['new', 'Gesundheit: Erwachsene können einzelne Werte für die anderen Erwachsenen freigeben und sich gegenseitig anfeuern. Kinder sehen diese Werte nie.'],
+      ['info', 'Ans Trinken wird nur noch erinnert, wenn du hinter deinem Plan liegst.'],
+      ['info', 'Add-ons können eigene Kacheln auf die Familienseite bringen.']
+    ]
+  },
+  {
     v: '2.10', date: '31.12.2026', title: 'Zwei-Faktor-Anmeldung und mehr Sicherheit',
     points: [
       ['new', 'Zwei-Faktor-Anmeldung, freiwillig für jedes Profil: Einstellungen → Mein Profil. Auf neuen Geräten fragt pinn. nach dem Passwort zusätzlich nach einem Code aus einer Authenticator-App. Dazu gibt es Ersatzcodes, und ein Admin kann sie ausschalten, wenn ein Handy verloren geht.'],

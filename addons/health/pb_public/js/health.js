@@ -25,18 +25,17 @@
      fruit        fruit & vegetables: portions per day against a goal (default 5) (since 1.153.1)
      tick         tick check in the evening, April to October (since 1.153.1)
      checkup      check-ups that come back (dentist, check-up …) and for children the German U/J examinations by age (since 1.153.1)
-   The emergency pass stays in the family data (famPass, visible to the whole family, offline). On the health page
-   it is switched on with a tick ("pass": true/false in the health data; without a value it counts as on when the
-   pass is already filled) – nothing that was entered is lost when it is switched off.
+   The page itself, the tank and the sheets: js/healthpage.js. The emergency pass belongs to the family page of pinn.
+   ("pass" in the health data of former versions is no longer used).
 
    Server: pb_hooks/health.pb.js + pinn-health.js, collection "health" (one record per member; until 2.0.0 "gesundheit").
-   Only the person themself sees their data, for children also the adults. GET /api/pinn/health returns
-   exactly these members; every save sends the "updated" of the last read – on a conflict (409) the change is
+   Only the person themself sees their data, for children also the adults. Since 2.1.0 an adult can release single blocks for
+   the other adults ("share"); they get them read only. GET /api/pinn/health returns exactly these members; every save sends the "updated" of the last read – on a conflict (409) the change is
    applied again to the newer server state and sent once more.
 
    Data of a member (data):
-     { blocks: { drink, meds, hands, values, vaccines, appointments }, pass,
-       drink: { goal, log: { <YYYY-MM-DD>: [{ id, t, kind, ml }] } },
+     { blocks: { drink, meds, hands, values, vaccines, appointments … }, share: { <block>: true },
+       drink: { goal, from, to, log: { <YYYY-MM-DD>: [{ id, t, kind, ml }] } },
        meds: { list: [{ id, name, kind: 'med'|'vit'|'other', dose, times: ['08:00'] }], taken: { <date>: ['<id>@<time>'] } },
        hands: { log: { <date>: n } },
        values: [{ id, date, weight, sys, dia, pulse }],
@@ -58,8 +57,8 @@
 
 var GH_KEEP_DAYS = 120;
 var GH_STALE_MS = 60 * 1000;
-var GH_DAY_FROM = 7;   // drinking day for the hints: 7:00 …
-var GH_DAY_TO = 21;    // … to 21:00
+var GH_DAY_FROM = '07:00';   // drinking day without own times: 7:00 …
+var GH_DAY_TO = '21:00';     // … to 21:00
 var GH_DRINKS = [
   { id: 'wasser', key: 'gh.drink.water', color: '#7EC8E3', cup: false },
   { id: 'saft', key: 'gh.drink.juice', color: '#F5A623', cup: false },
@@ -71,25 +70,25 @@ var GH_DRINKS = [
 // Drink amounts are stored in ml; in customary regions shown in fl oz (US or imperial, see PINN_REGION.mlTo)
 function ghMlN(ml) { return ghNum(PINN_REGION.mlTo(ml)); }
 function ghTkV(key, params) { const t = tk(key, params); return PINN_REGION.customary() ? t.replace(/\bml\b/g, PINN_REGION.mlUnit()) : t; }
-var GH_AMOUNTS = [150, 200, 250, 330, 500];
+var GH_AMOUNTS = [100, 150, 200, 250, 330, 500];
 var GH_EVERY = [30, 45, 60, 90, 120, 150, 180, 240]; // drink reminder: minutes between two messages
 var GH_GOALS = [1000, 1250, 1500, 1750, 2000, 2250, 2500, 2750, 3000, 3500];
 var GH_BLOCKS = [
-  { id: 'drink', icon: '💧', key: 'gh.block.drink' },
-  { id: 'meds', icon: '💊', key: 'gh.block.meds' },
-  { id: 'hands', icon: '🧼', key: 'gh.block.hands' },
-  { id: 'values', icon: '⚖️', key: 'gh.block.values' },
-  { id: 'vaccines', icon: '💉', key: 'gh.block.vaccines' },
-  { id: 'appointments', icon: '🩺', key: 'gh.block.appointments' },
-  { id: 'sun', icon: '🧴', key: 'gh.block.sun' },
-  { id: 'sleep', icon: '😴', key: 'gh.block.sleep' },
-  { id: 'fruit', icon: '🍎', key: 'gh.block.fruit' },
-  { id: 'tick', icon: '🕷️', key: 'gh.block.tick' },
-  { id: 'checkup', icon: '📋', key: 'gh.block.checkup' },
+  { id: 'drink', ic: 'drop', key: 'gh.block.drink' },
+  { id: 'meds', ic: 'pill', key: 'gh.block.meds' },
+  { id: 'hands', ic: 'soap', key: 'gh.block.hands' },
+  { id: 'values', ic: 'scale', key: 'gh.block.values' },
+  { id: 'vaccines', ic: 'syringe', key: 'gh.block.vaccines' },
+  { id: 'appointments', ic: 'stetho', key: 'gh.block.appointments' },
+  { id: 'sun', ic: 'sunscreen', key: 'gh.block.sun' },
+  { id: 'sleep', ic: 'moon', key: 'gh.block.sleep' },
+  { id: 'fruit', ic: 'apple', key: 'gh.block.fruit' },
+  { id: 'tick', ic: 'tick', key: 'gh.block.tick' },
+  { id: 'checkup', ic: 'clipboard', key: 'gh.block.checkup' },
 ];
 var GH_UV_MIN = 3;                 // from this UV index on sun protection is advised (WHO)
 var GH_TICK_MONTHS = [4, 5, 6, 7, 8, 9, 10];
-var GH_SLEEP_FACES = [{ v: 1, icon: '🙁', key: 'gh.sleep.bad' }, { v: 2, icon: '😐', key: 'gh.sleep.ok' }, { v: 3, icon: '🙂', key: 'gh.sleep.good' }];
+var GH_SLEEP_FACES = [{ v: 1, ic: 'sad', icon: '🙁', key: 'gh.sleep.bad' }, { v: 2, ic: 'meh', icon: '😐', key: 'gh.sleep.ok' }, { v: 3, ic: 'smile', icon: '🙂', key: 'gh.sleep.good' }];
 // Check-ups to pick from (interval in months; the name is translated, own entries keep their name)
 var GH_CHECKUPS = [
   { id: 'dentist', key: 'gh.checkup.dentist', every: 6 },
@@ -105,12 +104,10 @@ var GH_U_EXAMS = [
   { id: 'U7a', from: 990, to: 1095 }, { id: 'U8', from: 1350, to: 1460 }, { id: 'U9', from: 1770, to: 1945 },
   { id: 'J1', from: 4383, to: 5113 },
 ];
-var ghState = { loaded: false, loading: false, at: 0, people: {}, me: '', error: '' };
-var ghPersonId = null;
+var ghState = { loaded: false, loading: false, at: 0, people: {}, shared: {}, me: '', error: '' };   // shared: what other adults released for this profile (read only)
 var ghReturn = null;   // { label, run }: page of another add-on that opened the health page ("health.openMeds", 1.1.0) – the back button leads there
 var ghModal = null;        // { type, memberId, id }
 var ghSaveChain = {};      // memberId -> promise (saves one after the other)
-var ghDrinkPick = null;    // { memberId, drink }
 var ghClipSeq = 0;
 
 /* ---------- Helpers ---------- */
@@ -133,6 +130,9 @@ function ghNorm(raw, child) {
   d.drink = Object.assign({ goal: child ? 1250 : 2000, log: {} }, d.drink || {});
   if (!d.drink.log || typeof d.drink.log !== 'object') d.drink.log = {};
   d.drink.remind = Object.assign({ on: false, every: 120, from: '08:00', to: '20:00' }, d.drink.remind || {});
+  // the day the goal is spread over (since 2.1.0); before that the times of the reminder were the only ones
+  if (!d.drink.from) d.drink.from = d.drink.remind.on ? d.drink.remind.from : GH_DAY_FROM;
+  if (!d.drink.to) d.drink.to = d.drink.remind.on ? d.drink.remind.to : GH_DAY_TO;
   d.meds = Object.assign({ list: [], taken: {} }, d.meds || {});
   if (!Array.isArray(d.meds.list)) d.meds.list = [];
   if (!d.meds.taken || typeof d.meds.taken !== 'object') d.meds.taken = {};
@@ -158,6 +158,7 @@ function ghNorm(raw, child) {
   if (!Array.isArray(d.checkup.uDone)) d.checkup.uDone = [];
   if (typeof d.checkup.u !== 'boolean') d.checkup.u = !!child && ghUsesUExams();
   d.checkup.remind = Object.assign({ on: false }, obj(d.checkup.remind));
+  d.share = Object.assign({}, obj(d.share));   // blocks other adults may see (since 2.1.0)
   return d;
 }
 // The U/J examinations are German (also offered in Austria/Switzerland, where similar booklets exist)
@@ -165,7 +166,7 @@ function ghUsesUExams() {
   try { return ['DE', 'AT', 'CH'].includes((window.PINN_REGION && PINN_REGION.countryCode) || 'DE'); } catch (e) { return true; }
 }
 function ghData(memberId) {
-  const p = ghState.people[memberId];
+  const p = ghState.people[memberId] || ghState.shared[memberId];
   return ghNorm(p ? p.data : null, p ? p.child : false);
 }
 function ghPrune(d) {
@@ -173,11 +174,6 @@ function ghPrune(d) {
   const min = isoDate(limit);
   [d.drink.log, d.meds.taken, d.hands.log, d.sun.log, d.sleep.log, d.fruit.log, d.tick.log].forEach(log => Object.keys(log).forEach(k => { if (k < min) delete log[k]; }));
   return d;
-}
-function ghPassOn(memberId, d) {
-  if (d && d.pass === true) return true;
-  if (d && d.pass === false) return false;
-  return famPassFilled(famPass(memberId));
 }
 function ghDrinkTotal(d, day) { return (d.drink.log[day || ghToday()] || []).reduce((s, x) => s + (Number(x.ml) || 0), 0); }
 function ghMedSlots(d) {
@@ -201,7 +197,10 @@ async function ghLoad() {
     if (!res.ok) throw new Error(ghServerError(body));
     const people = {};
     (Array.isArray(body.people) ? body.people : []).forEach(p => { if (p && p.member) people[p.member] = { data: p.data || {}, updated: p.updated || '', child: !!p.child }; });
+    const shared = {};
+    (Array.isArray(body.shared) ? body.shared : []).forEach(p => { if (p && p.member) shared[p.member] = { data: p.data || {}, child: false }; });
     ghState.people = people;
+    ghState.shared = shared;
     ghState.me = body.me || '';
     if (window.pinnStreak) window.pinnStreak.check();
     ghState.error = body.error ? tk('common.actionFailed') : '';
@@ -214,7 +213,8 @@ async function ghLoad() {
   }
   try { ghSyncPantry(); } catch (e) { /* pantry link is optional */ }
   try { ghRunRxTasks(); } catch (e) { /* tasks are optional */ }
-  if (currentView === 'family' && famTab === 'health' && !famDetailId) renderFamily();
+  if (ghOnPage()) renderFamily();
+  ghSheetRedraw();
   try { if (currentView === 'overview') renderShortcutsTile(); } catch (e) { /* shortcuts not loaded */ }
   ghKzRedraw();
 }
@@ -238,6 +238,8 @@ function ghChange(memberId, mutate) {
   p.data = local;
   ghRefresh();
   if (memberId === ghState.me && window.pinnStreak) window.pinnStreak.check(); // streaks & medals of pinn. 1.186.0+
+  let changed = false;
+  const was = ghState.error;
   const send = async () => {
     for (let attempt = 0; attempt < 3; attempt++) {
       const res = await apiFetch('/api/pinn/health', {
@@ -250,6 +252,7 @@ function ghChange(memberId, mutate) {
         mutate(merged);
         p.data = merged;
         p.updated = body.updated || '';
+        changed = true;
         continue;
       }
       if (!res.ok) throw new Error(ghServerError(body));
@@ -262,12 +265,16 @@ function ghChange(memberId, mutate) {
   ghSaveChain[memberId] = (ghSaveChain[memberId] || Promise.resolve())
     .then(send)
     .catch(e => { ghState.error = e.message || tk('common.noConnectionVpn'); })
-    .then(() => ghRefresh());
+    // drawn again only when there is something new – the water in the tank may still be rising
+    .then(() => { if (changed || ghState.error || was) ghRefresh(); });
 }
+// Is something of this add-on on the screen? (health page, a person, "All" – not the emergency pass)
+function ghOnPage() { return currentView === 'family' && (famDetailId ? famDetailMode !== 'pass' : famTab === 'health' || famTab === 'overview'); }
 function ghRefresh() {
   try { if (currentView === 'overview') renderShortcutsTile(); } catch (e) { /* shortcuts not loaded */ }
   ghKzRedraw();
-  if (currentView === 'family' && famTab === 'health' && !famDetailId) renderFamily();
+  if (ghOnPage()) renderFamily();
+  ghSheetRedraw();
   // keep the linked pantry entries up to date after every change of a supply
   setTimeout(() => { try { ghSyncPantry(); } catch (e) { /* pantry link is optional */ } }, 0);
 }
@@ -287,98 +294,10 @@ function ghVesselSvg(drink, fill) {
     + `<path d="${shape}" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>${handle}</svg>`;
 }
 
-/* ---------- Banner of the health pages ----------
-   Since 1.162.0 a calm banner (js/banner.js → pnHealthBandHtml): soft gradient in the colour of the person, a
-   heartbeat line, a heart / drop / pill as thin line icons and a quiet water line at the bottom that stands higher the
-   more of the daily drinking goal is reached. (1.150.5 – 1.161.x: animated scene with sun, floating things, beating heart.) */
-function ghSceneHtml(level, color) {
-  return pnHealthBandHtml(level, color);
-}
-// Share of the daily drinking goal of one person (0..1), 0 without the drink block
-function ghDrinkLevel(memberId) {
-  if (!ghCanSee(memberId)) return 0;
-  const d = ghData(memberId);
-  if (!d.blocks.drink) return 0;
-  const goal = Number(d.drink.goal) || 2000;
-  return Math.min(1, ghDrinkTotal(d, ghToday()) / goal);
-}
-// Banner on top of the tab "Health": the water shows the average of the family
-function ghListHeroHtml(people) {
-  const today = ghToday();
-  const seen = people.filter(m => ghCanSee(m.id));
-  const drinkers = seen.filter(m => ghData(m.id).blocks.drink);
-  const avg = drinkers.length ? drinkers.reduce((n, m) => n + ghDrinkLevel(m.id), 0) / drinkers.length : 0.35;
-  const reached = drinkers.filter(m => ghDrinkLevel(m.id) >= 1).length;
-  let medsAll = 0, medsDone = 0;
-  seen.forEach(m => {
-    const d = ghData(m.id);
-    if (!d.blocks.meds || !d.meds.list.length) return;
-    const slots = ghMedSlots(d).length;
-    medsAll += slots;
-    medsDone += Math.min((d.meds.taken[today] || []).length, slots);
-  });
-  const chips = [];
-  if (drinkers.length) chips.push(`<span class="vt-chip${reached >= drinkers.length ? '' : ' muted'}">💧 ${reached}/${drinkers.length}</span>`);
-  if (medsAll) chips.push(`<span class="vt-chip${medsDone >= medsAll ? '' : ' muted'}">💊 ${medsDone}/${medsAll}</span>`);
-  return `<div class="fz-hero gh-listhero" style="--fz:var(--c-pine)">
-    ${bwBand('gesundheit', ghSceneHtml(avg), { classic: () => pnClassicHealthHtml(avg) })}
-    <div class="pt-listhero-body"><h3 class="font-head text-xl leading-tight">${tk('gh.title')}</h3>${chips.length ? `<div class="flex items-center gap-1.5 flex-wrap">${chips.join('')}</div>` : ''}</div>
-  </div>`;
-}
-
-/* ---------- Tab "Health" (list of persons) ---------- */
-function ghPaneHtml() {
-  ghEnsureLoaded();
-  const n = regionEmergencyCall();
-  const calls = [`<a class="fz-act-btn fam-sos" href="tel:${escapeHtml(n.rescue)}"><span class="fz-ti">🚑</span>${tk('family.call2', { number: escapeHtml(n.rescue) })}</a>`];
-  if (n.police && n.police !== n.rescue) calls.push(`<a class="fz-act-btn" href="tel:${escapeHtml(n.police)}"><span class="fz-ti">🚓</span>${tk('family.call3', { number: escapeHtml(n.police) })}</a>`);
-  const today = ghToday();
-  const rows = members.filter(m => !famIsPet(m)).map(m => {
-    let sub;
-    if (ghCanSee(m.id)) {
-      const d = ghData(m.id);
-      const parts = [];
-      if (d.blocks.drink) parts.push('💧 ' + ghTkV('gh.drink.ofGoal', { ml: ghMlN(ghDrinkTotal(d, today)), goal: ghMlN(d.drink.goal) }));
-      if (d.blocks.meds && d.meds.list.length) {
-        const slots = ghMedSlots(d);
-        const taken = (d.meds.taken[today] || []).length;
-        parts.push('💊 ' + Math.min(taken, slots.length) + '/' + slots.length);
-      }
-      if (ghPassOn(m.id, d)) parts.push('🆘');
-      sub = parts.join(' · ') || tk('gh.openHealth');
-    } else {
-      sub = famPassFilled(famPass(m.id)) ? tk('family.emergencyCard2') : tk('family.noEmergencyCardYet');
-    }
-    return `<button type="button" class="fam-pass-row" data-ghopen="${famAttr(m.id)}" style="--fam:${famAttr(famColor(m))}">
-      <span class="fam-ava sm">${famAvatarInner(m)}</span>
-      <span class="min-w-0 flex-1 text-left">
-        <span class="block text-sm font-medium truncate">${escapeHtml(memberLabel(m))}</span>
-        <span class="block text-[11px] text-ink/55 truncate">${escapeHtml(sub)}</span>
-      </span>
-      <span class="text-ink/30 text-lg leading-none">›</span>
-    </button>`;
-  }).join('');
-  return `
-    ${ghListHeroHtml(members.filter(m => !famIsPet(m)))}
-    <div class="fam-card">
-      <div class="fz-h">${tk('family.emergency2')}</div>
-      <div class="flex gap-2">${calls.join('')}</div>
-    </div>
-    ${rows ? `<div class="fam-card"><div class="fz-h">${tk('gh.title')}</div><div class="flex flex-col">${rows}</div></div>` : ''}
-    ${ghState.error && ghState.loaded ? `<p class="text-xs text-red-600 text-center">${escapeHtml(ghState.error)}</p>` : ''}
-    ${paCall('pets.emergencyHtml') || ''}
-    <p class="text-[11px] text-ink/40 text-center">${tk('gh.privacyNote')}</p>`;
-}
-
 /* ---------- Health page of one person ---------- */
 function ghOpenPerson(memberId) {
   if (!memberById(memberId)) return;
-  ghPersonId = memberId;
-  famDetailId = null;
-  if (currentView !== 'family') setView('family');
-  if (famTab !== 'health') famSetTab('health'); else renderFamily();
-  ghPersonId = memberId;
-  renderFamily();
+  famShowTab('health', memberId);
   const sc = document.getElementById('famScroll');
   if (sc) sc.scrollTop = 0;
 }
@@ -387,47 +306,20 @@ function ghOpenPerson(memberId) {
 // to it; back = { label, run }: the back button of the page shows the label and runs run().
 async function ghOpenMeds(memberId, back) {
   if (!memberById(memberId) || isCurrentUserGuest()) return false;
-  ghReturn = back && typeof back.run === 'function' ? { label: String(back.label || ''), run: back.run } : null;
   ghOpenPerson(memberId);
+  ghReturn = back && typeof back.run === 'function' ? { label: String(back.label || ''), run: back.run } : null;   // after opening: changing the area forgets it (health.reset)
+  renderFamily();
   for (let i = 0; i < 40 && (ghState.loading || !ghState.loaded); i++) {
     if (!ghState.loading && !ghState.loaded) ghEnsureLoaded();
     await new Promise(r => setTimeout(r, 150));
   }
-  if (ghPersonId !== memberId) return true;
+  if (famPersonId !== memberId) return true;
   const d = ghData(memberId);
   if (d && d.blocks && !d.blocks.meds && ghCanEdit(memberId)) ghChange(memberId, (x) => { x.blocks.meds = true; });
   else renderFamily();
-  const card = document.querySelector('[data-ghact="med-new"]');
-  const box = card ? card.closest('.hp-card') : null;
+  const box = document.querySelector('.gh-card[data-kind="meds"]');
   if (box && box.scrollIntoView) box.scrollIntoView({ block: 'start', behavior: 'smooth' });
   return true;
-}
-function ghPersonHtml(m) {
-  ghEnsureLoaded();
-  const see = ghCanSee(m.id);
-  const edit = ghCanEdit(m.id);
-  const d = ghData(m.id);
-  const own = ghState.me && ghState.me === m.id;
-  const note = !see ? (ghState.loaded ? tk('gh.onlyPass') : tk('common.loading'))
-    : (own ? tk('gh.visibleOwn') : tk('gh.visibleAdults'));
-  const blocks = see ? GH_BLOCKS.filter(b => d.blocks[b.id]).map(b => ghBlockHtml(b.id, m, d, edit)).join('') : '';
-  return `
-    <button type="button" class="self-start text-sm text-ink/55 hover:text-pine -mb-1" data-ghact="back">‹ ${ghReturn && ghReturn.label ? escapeHtml(ghReturn.label) : tk('gh.title')}</button>
-    <div class="fz-hero" style="--fz:${famAttr(famColor(m))}">
-      ${bwBand(bwKey('gesundheit', m.id), ghSceneHtml(ghDrinkLevel(m.id), famColor(m)), { classic: () => pnClassicHealthHtml(ghDrinkLevel(m.id), famColor(m)) })}
-      <div class="fam-hero-ava"><span class="fam-ava big" style="--fam:${famAttr(famColor(m))}">${famAvatarInner(m)}</span></div>
-      <div class="fam-hero-body">
-        <div class="font-head text-xl">${escapeHtml(memberLabel(m))}</div>
-        <div class="text-xs text-ink/50 mt-0.5">${escapeHtml(note)}</div>
-      </div>
-    </div>
-    ${ghState.error && see ? `<p class="text-xs text-red-600">${escapeHtml(ghState.error)}</p>` : ''}
-    ${blocks}
-    ${ghPassBlockHtml(m, d, see, edit)}
-    ${see && edit ? ghBlockChooserHtml(d) : ''}`;
-}
-function ghCard(icon, title, body, extra) {
-  return `<div class="fam-card hp-card"><div class="hp-head"><div class="fz-h" style="margin-bottom:0">${icon} ${title}</div>${extra || ''}</div>${body}</div>`;
 }
 function ghBlockHtml(id, m, d, edit) {
   if (id === 'drink') return ghDrinkHtml(m, d, edit);
@@ -444,147 +336,47 @@ function ghBlockHtml(id, m, d, edit) {
   return '';
 }
 
-/* ---------- Reminder settings (push, since 1.149.1) ---------- */
+/* ---------- Reminder settings (push, since 1.149.1; rows of the sheet since 2.1.0) ---------- */
+function ghRemindBox(m, kind, on, onRow, rows) {
+  let opts = on ? rows : '';
+  // For a child the parents can get the same reminder (switch per child, default on; server: pinn-health.js)
+  const person = ghState.people[m.id];
+  if (on && person && person.child) {
+    opts += ghRow(tk('gh.remind.parents'), ghSwitch(`data-ghchange="rem-parents" data-ghkey="parents" data-member="${famAttr(m.id)}" data-kind="${kind}"`, !person.data || person.data.remindParents !== false, tk('gh.remind.parents')));
+  }
+  return `<div class="fmp-card is-list">${onRow}${opts}</div>${on ? `<p class="fmp-hint">${escapeHtml(tk('gh.remind.hint'))}</p>` : ''}`;
+}
 function ghRemindHtml(kind, m, r, edit) {
   if (!edit) return '';
   const mem = `data-member="${famAttr(m.id)}" data-kind="${kind}"`;
   const label = tk(kind === 'drink' ? 'gh.remind.drinkOn' : (kind === 'meds' ? 'gh.remind.medsOn' : 'gh.remind.handsOn'));
-  let opts = '';
-  if (r.on && kind === 'drink') {
+  let rows = '';
+  if (kind === 'drink') {
     const every = GH_EVERY.includes(Number(r.every)) ? Number(r.every) : 120;
-    opts = `<div class="hp-remind-opts">
-      <label class="hp-remind-f">${tk('gh.remind.every')}<select class="hp-in" data-ghchange="rem-every" ${mem}>${GH_EVERY.map(n => `<option value="${n}"${n === every ? ' selected' : ''}>${tk('gh.remind.everyOpt', { min: n })}</option>`).join('')}</select></label>
-      <label class="hp-remind-f">${tk('gh.remind.from')}<input type="time" class="hp-in" data-ghchange="rem-from" ${mem} value="${ghAttr(r.from)}" /></label>
-      <label class="hp-remind-f">${tk('gh.remind.to')}<input type="time" class="hp-in" data-ghchange="rem-to" ${mem} value="${ghAttr(r.to)}" /></label>
-    </div>`;
-  } else if (r.on && kind === 'hands') {
-    const times = (r.times || []).concat(['', '', '']).slice(0, 3);
-    opts = `<div class="hp-remind-opts">
-      ${times.map((t, i) => `<label class="hp-remind-f">${i === 0 ? tk('gh.remind.times') : '&nbsp;'}<input type="time" class="hp-in hp-hand-time" data-ghchange="rem-time" ${mem} data-i="${i}" value="${ghAttr(t)}" /></label>`).join('')}
-    </div>`;
+    rows = ghRow(tk('gh.remind.every'), `<select class="fmp-sel" data-ghchange="rem-every" ${mem} aria-label="${ghAttr(tk('gh.remind.every'))}">${GH_EVERY.map(n => `<option value="${n}"${n === every ? ' selected' : ''}>${tk('gh.remind.everyOpt', { min: n })}</option>`).join('')}</select>`);
+  } else if (kind === 'hands') {
+    rows = `<div class="gh-times">${(r.times || []).concat(['', '', '']).slice(0, 3).map(t => ghTimeField(`data-ghchange="rem-time" data-times="hands" ${mem}`, t, tk('gh.remind.times'))).join('')}</div>`;
   }
-  // For a child the parents can get the same reminder (switch per child, default on; server: pinn-health.js)
-  const person = ghState.people[m.id];
-  if (r.on && person && person.child) {
-    const parentsOn = !person.data || person.data.remindParents !== false;
-    opts += `<label class="fz-check hp-remind-parents"><input type="checkbox" data-ghchange="rem-parents" ${mem}${parentsOn ? ' checked' : ''} /><span>👪 ${tk('gh.remind.parents')}</span></label>`;
-  }
-  return `<div class="hp-remind">
-    <label class="fz-check"><input type="checkbox" data-ghchange="rem-on" ${mem}${r.on ? ' checked' : ''} /><span>🔔 ${label}</span></label>
-    ${opts}
-    ${r.on ? `<p class="text-[11px] text-ink/45 mt-1">${tk('gh.remind.hint')}</p>` : ''}
-  </div>`;
+  return ghRemindBox(m, kind, r.on, ghRow(label, ghSwitch(`data-ghchange="rem-on" data-ghkey="on" ${mem}`, r.on, label)), rows);
 }
 
-/* ---------- Block: drink ---------- */
-function ghDrinkHint(total, goal) {
-  const rest = goal - total;
+/* ---------- Block: drink (the tank itself: js/healthpage.js) ---------- */
+function ghDrinkHint(d) {
+  const p = ghPlan(d), rest = p.goal - p.total;
   if (rest <= 0) return tk('gh.drink.done');
-  const now = new Date();
-  const h = now.getHours() + now.getMinutes() / 60;
-  const glasses = Math.ceil(rest / 250);
-  if (h >= GH_DAY_TO) return ghTkV('gh.drink.restLate', { ml: ghMlN(rest) });
-  const from = Math.max(h, GH_DAY_FROM);
-  const hours = Math.max(1, GH_DAY_TO - from);
-  const perHour = Math.ceil(rest / hours / 10) * 10;
-  const expected = goal * Math.max(0, Math.min(1, (h - GH_DAY_FROM) / (GH_DAY_TO - GH_DAY_FROM)));
-  const plan = total >= expected ? tk('gh.drink.onTrack') : tk('gh.drink.behind');
-  return ghTkV('gh.drink.rest', { ml: ghMlN(rest), glasses: ghNum(glasses), perHour: ghMlN(perHour), until: GH_DAY_TO + ':00' }) + ' ' + plan;
-}
-// Open "Settings" sections of the drink block per person (survive the re-render after every change)
-const ghDrinkSettingsOpen = new Set();
-function ghDrinkHtml(m, d, edit) {
-  const today = ghToday();
-  const list = (d.drink.log[today] || []).slice().sort((a, b) => String(a.t).localeCompare(String(b.t)));
-  const total = ghDrinkTotal(d, today);
-  const goal = Number(d.drink.goal) || 2000;
-  const pct = Math.min(100, Math.round(total / goal * 100));
-  const goalSel = edit
-    ? `<select class="hp-goal" data-ghchange="goal" data-member="${famAttr(m.id)}" aria-label="${ghAttr(tk('gh.drink.goal'))}">${GH_GOALS.concat(GH_GOALS.includes(goal) ? [] : [goal]).sort((a, b) => a - b).map(g => `<option value="${g}"${g === goal ? ' selected' : ''}>${ghTkV('gh.drink.goalOpt', { ml: ghMlN(g) })}</option>`).join('')}</select>`
-    : `<span class="text-xs text-ink/50">${ghTkV('gh.drink.goalOpt', { ml: ghMlN(goal) })}</span>`;
-  const chips = list.map(x => {
-    const dr = ghDrinkById(x.kind);
-    return `<span class="hp-chip">${ghVesselSvg(dr, 0.7)}<span>${ghMlN(x.ml)} ${PINN_REGION.mlUnit()}</span><span class="text-ink/40">${escapeHtml(x.t || '')}</span>${edit ? `<button type="button" class="hp-x" data-ghact="drink-del" data-member="${famAttr(m.id)}" data-id="${famAttr(x.id)}" aria-label="${ghAttr(tk('common.delete'))}">×</button>` : ''}</span>`;
-  }).join('');
-  // Since 1.150.5: goal, today's drinks and the reminder sit in one folding "Settings" section under the button
-  const open = ghDrinkSettingsOpen.has(m.id);
-  const settings = `<details class="hp-fold" data-ghfold="drink" data-member="${famAttr(m.id)}"${open ? ' open' : ''}>
-      <summary class="hp-fold-sum"><span>⚙️ ${tk('nav.settings')}</span><span class="hp-fold-meta">${ghTkV('gh.drink.goalOpt', { ml: ghMlN(goal) })}${list.length ? ' · ' + list.length + ' ×' : ''}</span><span class="hp-fold-arrow" aria-hidden="true">›</span></summary>
-      <div class="hp-fold-body">
-        <div class="hp-fold-row"><span class="hp-fold-l">🎯 ${tk('gh.drink.goal')}</span>${goalSel}</div>
-        <div class="hp-fold-l mt-3">🥤 ${tk('gh.drink.todayList')}</div>
-        ${chips ? `<div class="hp-chips mt-1.5">${chips}</div>` : `<p class="text-xs text-ink/45 mt-1">${tk('gh.drink.nothingYet')}</p>`}
-        ${ghRemindHtml('drink', m, d.drink.remind, edit)}
-      </div>
-    </details>`;
-  const body = `
-    <div class="hp-progress" role="progressbar" aria-valuemin="0" aria-valuemax="${goal}" aria-valuenow="${total}"><span style="width:${pct}%"></span></div>
-    <div class="flex items-baseline justify-between gap-2 mt-1.5">
-      <span class="text-sm font-medium">${ghTkV('gh.drink.ofGoal', { ml: ghMlN(total), goal: ghMlN(goal) })}</span>
-      <span class="text-xs text-ink/50">${pct} %</span>
-    </div>
-    <p class="text-xs text-ink/60 mt-1">${escapeHtml(ghDrinkHint(total, goal))}</p>
-    ${edit ? `<button type="button" class="hp-big-btn" data-ghact="drink-add" data-member="${famAttr(m.id)}">💧 ${tk('gh.drink.add')}</button>` : ''}
-    ${settings}`;
-  return ghCard('💧', tk('gh.block.drink'), body, '');
-}
-// Remember whether "Settings" of the drink block is open ("toggle" does not bubble, hence capture)
-document.addEventListener('toggle', (e) => {
-  const el = e.target;
-  if (!el || !el.matches || !el.matches('details[data-ghfold="drink"]')) return;
-  const id = el.dataset.member;
-  if (el.open) ghDrinkSettingsOpen.add(id); else ghDrinkSettingsOpen.delete(id);
-}, true);
-function ghOpenDrinkPopup(memberId) {
-  if (!ghCanEdit(memberId)) return;
-  ghDrinkPick = { memberId, drink: null };
-  let ov = document.getElementById('hpDrinkOverlay');
-  if (!ov) {
-    ov = document.createElement('div');
-    ov.id = 'hpDrinkOverlay';
-    ov.className = 'hp-overlay';
-    ov.addEventListener('click', (e) => {
-      if (e.target === ov) { ghCloseDrinkPopup(); return; }
-      const b = e.target.closest('[data-hpdrink],[data-hpml],[data-hpback],[data-hpclose]');
-      if (!b) return;
-      if (b.dataset.hpclose !== undefined) ghCloseDrinkPopup();
-      else if (b.dataset.hpback !== undefined) { ghDrinkPick.drink = null; ghRenderDrinkPopup(); }
-      else if (b.dataset.hpdrink) { ghDrinkPick.drink = b.dataset.hpdrink; ghRenderDrinkPopup(); }
-      else if (b.dataset.hpml) ghLogDrink(ghDrinkPick.memberId, ghDrinkPick.drink, Number(b.dataset.hpml));
-    });
-    document.body.appendChild(ov);
-  }
-  ghRenderDrinkPopup();
-  ov.classList.remove('hidden');
-}
-function ghCloseDrinkPopup() {
-  const ov = document.getElementById('hpDrinkOverlay');
-  if (ov) ov.classList.add('hidden');
-  ghDrinkPick = null;
-}
-function ghRenderDrinkPopup() {
-  const ov = document.getElementById('hpDrinkOverlay');
-  if (!ov || !ghDrinkPick) return;
-  const pick = ghDrinkPick.drink ? ghDrinkById(ghDrinkPick.drink) : null;
-  const items = pick
-    ? GH_AMOUNTS.map(ml => `<button type="button" class="hp-pick" data-hpml="${ml}">${ghVesselSvg(pick, ml / 500)}<span class="hp-pick-t">${ghMlN(ml)} ${PINN_REGION.mlUnit()}</span></button>`).join('')
-    : GH_DRINKS.map(dr => `<button type="button" class="hp-pick" data-hpdrink="${dr.id}">${ghVesselSvg(dr, 0.75)}<span class="hp-pick-t">${escapeHtml(tk(dr.key))}</span></button>`).join('');
-  ov.innerHTML = `<div class="hp-sheet" role="dialog" aria-modal="true">
-    <div class="flex items-center justify-between gap-2 mb-3">
-      ${pick ? `<button type="button" class="text-sm text-ink/55" data-hpback>‹ ${escapeHtml(tk('cal.back'))}</button>` : '<span></span>'}
-      <div class="font-head text-lg">${escapeHtml(pick ? tk('gh.drink.howMuch', { drink: tk(pick.key) }) : tk('gh.drink.what'))}</div>
-      <button type="button" class="hp-x big" data-hpclose aria-label="${ghAttr(tk('common.close'))}">×</button>
-    </div>
-    <div class="hp-pick-grid">${items}</div>
-  </div>`;
+  if (p.over) return ghTkV('gh.drink.restLate', { ml: ghMlN(rest) });
+  const now = new Date(), min = Math.max(now.getHours() * 60 + now.getMinutes(), ghClockMin(d.drink.from));
+  const hours = Math.max(1, (ghClockMin(d.drink.to) - min) / 60);
+  return ghTkV('gh.drink.rest', { ml: ghMlN(rest), glasses: ghNum(Math.ceil(rest / 250)), perHour: ghMlN(Math.ceil(rest / hours / 10) * 10), until: d.drink.to }) + ' ' + ghPlanText(p) + '.';
 }
 function ghLogDrink(memberId, kind, ml) {
   if (!ml || !kind) return;
-  ghCloseDrinkPopup();
   const now = new Date();
   const entry = { id: ghId(), t: pad2(now.getHours()) + ':' + pad2(now.getMinutes()), kind, ml };
   const day = ghToday();
-  try { finShowToast(ghTkV('gh.drink.logged', { ml: ghMlN(ml), drink: tk(ghDrinkById(kind).key) })); } catch (e) { /* no toast */ }
+  ghPop = { memberId, ml, at: Date.now() };
+  // the tank shows it itself
+  if (!document.querySelector('#famPane .gh-tank')) finShowToast(ghTkV('gh.drink.logged', { ml: ghMlN(ml), drink: tk(ghDrinkById(kind).key) }));
   ghChange(memberId, (d) => {
     const list = d.drink.log[day] || [];
     if (!list.some(x => x.id === entry.id)) list.push(entry);
@@ -754,13 +546,7 @@ function ghMedsHtml(m, d, edit) {
   const mem = `data-member="${famAttr(m.id)}"`;
   const rows = slots.map(s => {
     const on = taken.includes(s.key);
-    return `<div class="hp-row">
-      <label class="hp-tick"><input type="checkbox" data-ghchange="med-taken" ${mem} data-key="${famAttr(s.key)}"${on ? ' checked' : ''}${edit ? '' : ' disabled'} />
-        <span class="hp-time">${escapeHtml(s.time || tk('gh.meds.anyTime'))}</span>
-        <span class="min-w-0 flex-1 ${on ? 'line-through text-ink/40' : ''}">${ghMedIcon(s.med)} ${escapeHtml(s.med.name)}${s.med.dose ? `<span class="text-ink/50"> · ${escapeHtml(s.med.dose)}</span>` : ''}</span>
-      </label>
-      ${edit ? `<button type="button" class="hp-edit" data-ghact="med-edit" ${mem} data-id="${famAttr(s.med.id)}" aria-label="${ghAttr(tk('common.edit'))}">✏️</button>` : ''}
-    </div>`;
+    return ghTickBtn(`data-ghact="med-taken" ${mem} data-key="${famAttr(s.key)}"`, on, s.med.kind === 'other' ? 'leaf' : 'pill', s.med.name, [s.med.dose, s.time || tk('gh.meds.anyTime')].filter(Boolean).join(' · '), edit);
   }).join('');
   // As-needed medicines (house pharmacy): no fixed plan, only listed with their supply
   const prn = d.meds.list.filter(x => x.prn === true);
@@ -770,7 +556,6 @@ function ghMedsHtml(m, d, edit) {
       <span class="min-w-0 flex-1 text-sm">${ghMedIcon(med)} ${escapeHtml(med.name)}${med.dose ? `<span class="text-ink/50"> · ${escapeHtml(med.dose)}</span>` : ''}
         ${info ? `<span class="block text-[11px] ${info.state === 'ok' ? 'text-ink/50' : 'text-mustard font-medium'}">${escapeHtml(ghStockLine(med, info))}</span>` : ''}</span>
       ${edit && info ? `<button type="button" class="fz-mini-btn" data-ghact="med-take" ${mem} data-id="${famAttr(med.id)}">${tk('gh.stock.take')}</button>` : ''}
-      ${edit ? `<button type="button" class="hp-edit" data-ghact="med-edit" ${mem} data-id="${famAttr(med.id)}" aria-label="${ghAttr(tk('common.edit'))}">✏️</button>` : ''}
     </div>`;
   }).join('');
   // Supply of the medicines with a plan: remaining amount, how long it lasts, hints
@@ -784,12 +569,11 @@ function ghMedsHtml(m, d, edit) {
       ${edit && Number(med.stock.pack) > 0 ? `<button type="button" class="fz-mini-btn" data-ghact="med-restock" ${mem} data-id="${famAttr(med.id)}">${tk('gh.stock.restock', { n: ghNum(Number(med.stock.pack)) })}</button>` : ''}
     </div>`;
   }).join('');
-  let body = rows ? `<div class="hp-list">${rows}</div>` : (prnRows || stockRows ? '' : `<p class="text-sm text-ink/50">${tk('gh.meds.empty')}</p>`);
+  let body = rows ? `<div class="gh-tickgrid">${rows}</div>` : (prnRows || stockRows ? '' : `<p class="fmp-s">${tk('gh.meds.empty')}</p>`);
   if (prnRows) body += `<div class="text-[11px] uppercase tracking-wide text-ink/40 mt-3">${tk('gh.meds.prnList')}</div><div class="hp-list">${prnRows}</div>`;
   if (stockRows) body += `<div class="text-[11px] uppercase tracking-wide text-ink/40 mt-3">${tk('gh.stock.title')}</div><div class="hp-list">${stockRows}</div>`;
-  const rem = ghRemindHtml('meds', m, d.meds.remind, edit);
-  const add = edit ? `<button type="button" class="fz-mini-btn" data-ghact="med-new" ${mem}>+ ${tk('gh.add')}</button>` : '';
-  return ghCard('💊', tk('gh.block.meds'), body + rem, add);
+  const done = slots.filter(s => taken.includes(s.key)).length;
+  return ghCard('meds', slots.length ? tk('gh.meds.doneOf', { n: done, all: slots.length }) : '', body, m, edit, 'med-new');
 }
 function ghMedForm(memberId, medId) {
   const d = ghData(memberId);
@@ -1236,16 +1020,9 @@ function ghSyncPantry() {
 
 /* ---------- Block: hand washing ---------- */
 function ghHandsHtml(m, d, edit) {
-  const n = Number(d.hands.log[ghToday()]) || 0;
-  const body = `<div class="flex items-center gap-3">
-      <div class="hp-count">${ghNum(n)}×</div>
-      <div class="flex-1 text-sm text-ink/60">${tk('gh.hands.today')}</div>
-      ${edit ? `<button type="button" class="fz-mini-btn" data-ghact="hands-minus" data-member="${famAttr(m.id)}"${n ? '' : ' disabled'} aria-label="−1">−</button>
-      <button type="button" class="fz-mini-btn primary" data-ghact="hands-plus" data-member="${famAttr(m.id)}">+1</button>` : ''}
-    </div>
-    <p class="text-[11px] text-ink/45 mt-2">${tk('gh.hands.tip')}</p>
-    ${ghRemindHtml('hands', m, d.hands.remind, edit)}`;
-  return ghCard('🧼', tk('gh.block.hands'), body);
+  const n = Number(d.hands.log[ghToday()]) || 0, mem = `data-member="${famAttr(m.id)}"`;
+  const body = `<div class="gh-count">${edit ? `<button type="button" class="fmp-ib" data-ghact="hands-minus" ${mem}${n ? '' : ' disabled'} aria-label="−1">−</button>` : ''}<b>${ghNum(n)}×</b>${edit ? `<button type="button" class="fmp-ib is-main" data-ghact="hands-plus" ${mem} aria-label="+1">${wxIcon('plus')}</button>` : ''}</div>`;
+  return ghCard('hands', tk('gh.hands.today'), body, m, edit);
 }
 
 /* ---------- Block: values ---------- */
@@ -1258,8 +1035,7 @@ function ghValuesHtml(m, d, edit) {
       ${edit ? `<button type="button" class="hp-x" data-ghact="value-del" data-member="${famAttr(m.id)}" data-id="${famAttr(v.id)}" aria-label="${ghAttr(tk('common.delete'))}">×</button>` : ''}
     </div>`).join('');
   const body = rows ? `<div class="hp-list">${rows}</div>` : `<p class="text-sm text-ink/50">${tk('gh.values.empty')}</p>`;
-  const add = edit ? `<button type="button" class="fz-mini-btn" data-ghact="value-new" data-member="${famAttr(m.id)}">+ ${tk('gh.add')}</button>` : '';
-  return ghCard('⚖️', tk('gh.block.values'), body, add);
+  return ghCard('values', '', body, m, edit, 'value-new');
 }
 function ghValueForm(memberId) {
   ghModal = { type: 'value', memberId, id: '' };
@@ -1296,8 +1072,7 @@ function ghVaccinesHtml(m, d, edit) {
     </div>`;
   }).join('');
   const body = rows ? `<div class="hp-list">${rows}</div>` : `<p class="text-sm text-ink/50">${tk('gh.vaccines.empty')}</p>`;
-  const add = edit ? `<button type="button" class="fz-mini-btn" data-ghact="vaccine-new" data-member="${famAttr(m.id)}">+ ${tk('gh.add')}</button>` : '';
-  return ghCard('💉', tk('gh.block.vaccines'), body, add);
+  return ghCard('vaccines', '', body, m, edit, 'vaccine-new');
 }
 function ghVaccineForm(memberId) {
   ghModal = { type: 'vaccine', memberId, id: '' };
@@ -1329,8 +1104,7 @@ function ghAppointmentsHtml(m, d, edit) {
     </div>`).join('');
   const body = (rows ? `<div class="hp-list">${rows}</div>` : `<p class="text-sm text-ink/50">${tk('gh.appointments.empty')}</p>`)
     + (past ? `<p class="text-[11px] text-ink/40 mt-1">${tk('gh.appointments.past', { n: past })}</p>` : '');
-  const add = edit ? `<button type="button" class="fz-mini-btn" data-ghact="appt-new" data-member="${famAttr(m.id)}">+ ${tk('gh.add')}</button>` : '';
-  return ghCard('🩺', tk('gh.block.appointments'), body, add);
+  return ghCard('appointments', '', body, m, edit, 'appt-new');
 }
 function ghAppointmentForm(memberId) {
   ghModal = { type: 'appt', memberId, id: '' };
@@ -1360,37 +1134,20 @@ function ghSaveAppointment() {
 function ghRemind2Html(kind, m, r, edit, onKey, fields, switches) {
   if (!edit) return '';
   const mem = `data-member="${famAttr(m.id)}" data-kind="${kind}"`;
-  let opts = '';
-  if (r.on) {
-    const inputs = [];
-    (fields || []).forEach(f => {
-      if (f.f === 'times') {
-        const times = (r.times || []).concat(['', '', '']).slice(0, 3);
-        times.forEach((t, i) => inputs.push(`<label class="hp-remind-f">${i === 0 ? f.label : '&nbsp;'}<input type="time" class="hp-in hp-times-${kind}" data-ghchange="r2-times" ${mem} value="${ghAttr(t)}" /></label>`));
-      } else {
-        inputs.push(`<label class="hp-remind-f">${f.label}<input type="time" class="hp-in" data-ghchange="r2-time" data-field="${f.f}" ${mem} value="${ghAttr(r[f.f])}" /></label>`);
-      }
-    });
-    if (inputs.length) opts += `<div class="hp-remind-opts">${inputs.join('')}</div>`;
-    (switches || []).forEach(sw => {
-      opts += `<label class="fz-check hp-remind-parents"><input type="checkbox" data-ghchange="r2-flag" data-field="${sw.f}" ${mem}${r[sw.f] ? ' checked' : ''} /><span>${sw.label}</span></label>`;
-      // a switch may bring its own time field, shown right below it while it is on
-      if (sw.time && r[sw.f]) opts += `<div class="hp-remind-opts"><label class="hp-remind-f">${sw.timeLabel}<input type="time" class="hp-in" data-ghchange="r2-time" data-field="${sw.time}" ${mem} value="${ghAttr(r[sw.time])}" /></label></div>`;
-    });
-    const person = ghState.people[m.id];
-    if (person && person.child) {
-      const parentsOn = !person.data || person.data.remindParents !== false;
-      opts += `<label class="fz-check hp-remind-parents"><input type="checkbox" data-ghchange="rem-parents" ${mem}${parentsOn ? ' checked' : ''} /><span>👪 ${tk('gh.remind.parents')}</span></label>`;
-    }
-  }
-  return `<div class="hp-remind">
-    <label class="fz-check"><input type="checkbox" data-ghchange="r2-on" ${mem}${r.on ? ' checked' : ''} /><span>🔔 ${tk(onKey)}</span></label>
-    ${opts}
-    ${r.on ? `<p class="text-[11px] text-ink/45 mt-1">${tk('gh.remind.hint')}</p>` : ''}
-  </div>`;
+  let rows = '';
+  (fields || []).forEach(f => {
+    if (f.f === 'times') rows += `<div class="gh-times">${(r.times || []).concat(['', '', '']).slice(0, 3).map(t => ghTimeField(`data-ghchange="r2-times" data-times="${kind}" ${mem}`, t, f.label)).join('')}</div>`;
+    else rows += ghRow(f.label, ghTimeField(`data-ghchange="r2-time" data-field="${f.f}" ${mem}`, r[f.f], f.label));
+  });
+  (switches || []).forEach(sw => {
+    rows += ghRow(sw.label, ghSwitch(`data-ghchange="r2-flag" data-ghkey="${sw.f}" data-field="${sw.f}" ${mem}`, r[sw.f], sw.label));
+    // a switch may bring its own time field, shown right below it while it is on
+    if (sw.time && r[sw.f]) rows += ghRow(sw.timeLabel, ghTimeField(`data-ghchange="r2-time" data-field="${sw.time}" ${mem}`, r[sw.time], sw.timeLabel));
+  });
+  return ghRemindBox(m, kind, r.on, ghRow(tk(onKey), ghSwitch(`data-ghchange="r2-on" data-ghkey="on" ${mem}`, r.on, tk(onKey))), rows);
 }
 function ghCheckRow(m, kind, on, label, edit) {
-  return `<label class="hp-done${on ? ' on' : ''}"><input type="checkbox" data-ghchange="day-done" data-member="${famAttr(m.id)}" data-kind="${kind}"${on ? ' checked' : ''}${edit ? '' : ' disabled'} /><span>${label}</span></label>`;
+  return ghTickBtn(`data-ghact="day-done" data-member="${famAttr(m.id)}" data-kind="${kind}"`, on, ghBlockOf(kind).ic, label, '', edit);
 }
 
 /* ---------- Block: sunscreen (since 1.153.1) ---------- */
@@ -1411,58 +1168,34 @@ function ghSunHtml(m, d, edit) {
     ? `<p class="text-sm text-ink/55">${tk('gh.sun.noUv')}</p>`
     : `<div class="flex items-center gap-3"><div class="hp-uv lvl-${level}">UV ${ghNum(uv)}</div><div class="flex-1 text-sm">${tk(need ? 'gh.sun.need' : 'gh.sun.noNeed')}</div></div>`;
   const body = head
-    + ghCheckRow(m, 'sun', done, tk('gh.sun.applied'), edit)
-    + `<p class="text-[11px] text-ink/45 mt-2">${tk('gh.sun.tip', { uv: GH_UV_MIN })}</p>`
-    + ghRemind2Html('sun', m, d.sun.remind, edit, 'gh.sun.remindOn', [{ f: 'time', label: tk('gh.remind.at') }]);
-  return ghCard('🧴', tk('gh.block.sun'), body);
+    + ghCheckRow(m, 'sun', done, tk('gh.sun.applied'), edit);
+  return ghCard('sun', '', body, m, edit);
 }
 
 /* ---------- Block: sleep (since 1.153.1) ---------- */
-function ghSleepHtml(m, d, edit) {
-  const today = ghToday();
-  const mid = famAttr(m.id);
-  const v = Number(d.sleep.log[today]) || 0;
-  const faces = GH_SLEEP_FACES.map(f => `<button type="button" class="hp-face${v === f.v ? ' on' : ''}" data-ghact="sleep-rate" data-member="${mid}" data-v="${f.v}"${edit ? '' : ' disabled'} aria-pressed="${v === f.v ? 'true' : 'false'}"><span class="hp-face-ic">${f.icon}</span><span>${tk(f.key)}</span></button>`).join('');
-  // the last seven nights as small dots (oldest left)
+// the last seven nights as small dots (oldest left)
+function ghNightsHtml(d) {
   const week = [];
   for (let i = 6; i >= 0; i--) {
     const dt = new Date(); dt.setDate(dt.getDate() - i);
     const k = isoDate(dt);
-    const r = Number(d.sleep.log[k]) || 0;
-    week.push(`<span class="hp-night r${r}" title="${ghAttr(ghFmtDate(k))}"></span>`);
+    week.push(`<span class="hp-night r${Number(d.sleep.log[k]) || 0}" title="${ghAttr(ghFmtDate(k))}"></span>`);
   }
-  const bed = edit
-    ? `<input type="time" class="hp-in hp-bed" data-ghchange="sleep-bed" data-member="${mid}" value="${ghAttr(d.sleep.bed)}" aria-label="${ghAttr(tk('gh.sleep.bedtime'))}" />`
-    : `<b>${escapeHtml(d.sleep.bed)}</b>`;
-  const body = `
-    <div class="hp-fold-row"><span class="hp-fold-l">🌙 ${tk('gh.sleep.bedtime')}</span>${bed}</div>
-    <div class="hp-fold-l mt-3">${tk('gh.sleep.question')}</div>
-    <div class="hp-faces">${faces}</div>
-    <div class="flex items-center gap-2 mt-2"><span class="text-[11px] text-ink/45">${tk('gh.sleep.week')}</span><span class="hp-nights">${week.join('')}</span></div>
-    ${ghRemind2Html('sleep', m, d.sleep.remind, edit, 'gh.sleep.remindOn', [], [{ f: 'morning', label: '☀️ ' + tk('gh.sleep.morningOn'), time: 'morningTime', timeLabel: tk('gh.sleep.morningAt') }])}`;
-  return ghCard('😴', tk('gh.block.sleep'), body);
+  return `<span class="hp-nights">${week.join('')}</span>`;
+}
+function ghSleepHtml(m, d, edit) {
+  const v = Number(d.sleep.log[ghToday()]) || 0;
+  const faces = GH_SLEEP_FACES.map(f => `<button type="button" class="gh-face" data-ghact="sleep-rate" data-member="${famAttr(m.id)}" data-v="${f.v}"${edit ? '' : ' disabled'} aria-pressed="${v === f.v}">${wxIcon(f.ic)}<span>${tk(f.key)}</span></button>`).join('');
+  return ghCard('sleep', v ? tk('gh.sleep.bedtime') + ' ' + d.sleep.bed : tk('gh.sleep.question'), `<div class="gh-faces">${faces}</div><div class="gh-week"><span class="fmp-s">${tk('gh.sleep.week')}</span>${ghNightsHtml(d)}</div>`, m, edit);
 }
 
 /* ---------- Block: fruit & vegetables (since 1.153.1) ---------- */
+function ghFruitGoal(d) { return Math.max(1, Math.min(10, Number(d.fruit.goal) || 5)); }
 function ghFruitHtml(m, d, edit) {
-  const n = Number(d.fruit.log[ghToday()]) || 0;
-  const goal = Math.max(1, Math.min(10, Number(d.fruit.goal) || 5));
-  const mid = famAttr(m.id);
-  const dots = [];
-  for (let i = 0; i < Math.max(goal, n); i++) dots.push(`<span class="hp-portion${i < n ? ' on' : ''}${i >= goal ? ' extra' : ''}"></span>`);
-  const goalSel = edit
-    ? `<select class="hp-goal" data-ghchange="fruit-goal" data-member="${mid}" aria-label="${ghAttr(tk('gh.fruit.goal'))}">${[3, 4, 5, 6, 7, 8].map(g => `<option value="${g}"${g === goal ? ' selected' : ''}>${tk('gh.fruit.goalOpt', { n: g })}</option>`).join('')}</select>`
-    : '';
-  const body = `<div class="flex items-center gap-3">
-      <div class="hp-count">${ghNum(n)}<span class="hp-count-of">/${ghNum(goal)}</span></div>
-      <div class="flex-1"><div class="hp-portions">${dots.join('')}</div><div class="text-xs text-ink/55 mt-1">${tk(n >= goal ? 'gh.fruit.done' : 'gh.fruit.today')}</div></div>
-      ${edit ? `<button type="button" class="fz-mini-btn" data-ghact="fruit-minus" data-member="${mid}"${n ? '' : ' disabled'} aria-label="−1">−</button>
-      <button type="button" class="fz-mini-btn primary" data-ghact="fruit-plus" data-member="${mid}">+1</button>` : ''}
-    </div>
-    ${goalSel ? `<div class="hp-fold-row mt-3"><span class="hp-fold-l">🎯 ${tk('gh.fruit.goal')}</span>${goalSel}</div>` : ''}
-    <p class="text-[11px] text-ink/45 mt-2">${tk('gh.fruit.tip')}</p>
-    ${ghRemind2Html('fruit', m, d.fruit.remind, edit, 'gh.fruit.remindOn', [{ f: 'times', label: tk('gh.remind.times') }])}`;
-  return ghCard('🍎', tk('gh.block.fruit'), body);
+  const n = Number(d.fruit.log[ghToday()]) || 0, goal = ghFruitGoal(d), list = [];
+  // one apple per portion; once the goal is reached there is always one more to tap
+  for (let i = 1; i <= Math.min(12, Math.max(goal, n + (n >= goal ? 1 : 0))); i++) list.push(`<button type="button" class="gh-apple" data-ghact="fruit-set" data-member="${famAttr(m.id)}" data-v="${i}" aria-pressed="${i <= n}" aria-label="${ghAttr(tk('gh.fruit.goalOpt', { n: i }))}"${edit ? '' : ' disabled'}>${wxIcon('apple')}</button>`);
+  return ghCard('fruit', n >= goal ? tk('gh.fruit.done') : tk('gh.fruit.of', { n: ghNum(n), goal: ghNum(goal) }), `<div class="gh-apples">${list.join('')}</div>`, m, edit);
 }
 
 /* ---------- Block: tick check (since 1.153.1) ---------- */
@@ -1473,9 +1206,8 @@ function ghTickHtml(m, d, edit) {
   const body = (season
     ? ghCheckRow(m, 'tick', done, tk('gh.tick.done'), edit)
     : `<p class="text-sm text-ink/55">${tk('gh.tick.offSeason')}</p>`)
-    + `<p class="text-[11px] text-ink/45 mt-2">${tk('gh.tick.tip')}</p>`
-    + ghRemind2Html('tick', m, d.tick.remind, edit, 'gh.tick.remindOn', [{ f: 'time', label: tk('gh.remind.at') }]);
-  return ghCard('🕷️', tk('gh.block.tick'), body);
+    + `<p class="fmp-s" style="margin-top:10px">${tk('gh.tick.tip')}</p>`;
+  return ghCard('tick', '', body, m, edit);
 }
 
 /* ---------- Block: check-ups (since 1.153.1) ---------- */
@@ -1538,14 +1270,9 @@ function ghCheckupHtml(m, d, edit) {
         ${edit ? `<button type="button" class="fz-mini-btn${next.from <= today ? ' primary' : ''}" data-ghact="u-done" data-member="${mid}" data-id="${famAttr(next.id)}">✓ ${tk('gh.checkup.done')}</button>` : ''}`
         : `<span class="text-sm text-ink/55">${tk('gh.checkup.uAllDone')}</span>`)}</div>`;
   }
-  const uSwitch = child && edit && ghUsesUExams()
-    ? `<label class="fz-check mt-2"><input type="checkbox" data-ghchange="u-on" data-member="${mid}"${d.checkup.u ? ' checked' : ''} /><span>👶 ${tk('gh.checkup.uOn')}</span></label>` : '';
   const body = uHtml
-    + (rows ? `<div class="hp-list">${rows}</div>` : (uHtml ? '' : `<p class="text-sm text-ink/50">${tk('gh.checkup.empty')}</p>`))
-    + uSwitch
-    + ghRemind2Html('checkup', m, d.checkup.remind, edit, 'gh.checkup.remindOn', []);
-  const add = edit ? `<button type="button" class="fz-mini-btn" data-ghact="checkup-new" data-member="${mid}">+ ${tk('gh.add')}</button>` : '';
-  return ghCard('📋', tk('gh.block.checkup'), body, add);
+    + (rows ? `<div class="hp-list">${rows}</div>` : (uHtml ? '' : `<p class="text-sm text-ink/50">${tk('gh.checkup.empty')}</p>`));
+  return ghCard('checkup', '', body, m, edit, 'checkup-new');
 }
 function ghCheckupForm(memberId) {
   ghModal = { type: 'checkup', memberId, id: '' };
@@ -1577,33 +1304,6 @@ function ghSaveCheckup() {
   ghChange(st.memberId, (d) => { d.checkup.list.push(c); d.checkup.list = d.checkup.list.slice(-30); });
 }
 
-/* ---------- Emergency pass inside the health page ---------- */
-function ghPassBlockHtml(m, d, see, edit) {
-  const p = famPass(m.id) || {};
-  const filled = famPassFilled(p);
-  const on = see ? ghPassOn(m.id, d) : true;
-  const facts = filled ? [
-    p.blood ? '🩸 ' + p.blood : '',
-    p.allergies ? '⚠️ ' + String(p.allergies).split(/[,;\n]/)[0].trim() : '',
-    (Array.isArray(p.meds) ? p.meds.filter(x => x && (x.name || x.dose)).length : 0) ? '💊 ' + p.meds.filter(x => x && (x.name || x.dose)).length : '',
-    (Array.isArray(p.contacts) ? p.contacts.filter(x => x && (x.name || x.phone)).length : 0) ? '📞 ' + p.contacts.filter(x => x && (x.name || x.phone)).length : '',
-  ].filter(Boolean).join(' · ') : '';
-  const toggle = see && edit ? `<label class="fz-check"><input type="checkbox" data-ghchange="pass" data-member="${famAttr(m.id)}"${on ? ' checked' : ''} /><span>${tk('gh.pass.activate')}<span class="block text-[11px] text-ink/45">${tk('gh.pass.hint')}</span></span></label>` : '';
-  const content = on ? `
-    <p class="text-sm ${filled ? 'text-ink/70' : 'text-mustard'} mb-2">${escapeHtml(filled ? (facts || tk('family.emergencyCard2')) : tk('family.noEmergencyCardYet'))}</p>
-    <div class="flex flex-wrap gap-2">
-      ${filled ? `<button type="button" class="fz-mini-btn" data-ghact="pass-open" data-member="${famAttr(m.id)}">🆘 ${tk('gh.pass.open')}</button>` : ''}
-      ${famCanEdit() ? `<button type="button" class="fz-mini-btn${filled ? '' : ' primary'}" data-ghact="pass-edit" data-member="${famAttr(m.id)}">✏️ ${filled ? tk('common.edit') : tk('family.fillNow')}</button>` : ''}
-    </div>` : '';
-  return ghCard('🆘', tk('family.emergencyCard2'), toggle + content);
-}
-
-/* ---------- Choose the blocks ---------- */
-function ghBlockChooserHtml(d) {
-  const chips = GH_BLOCKS.map(b => `<button type="button" class="hp-block${d.blocks[b.id] ? ' on' : ''}" data-ghact="block" data-block="${b.id}" aria-pressed="${d.blocks[b.id] ? 'true' : 'false'}">${b.icon} ${tk(b.key)}</button>`).join('');
-  return `<div class="fam-card"><div class="fz-h">🧩 ${tk('gh.blocks')}</div><p class="text-[11px] text-ink/45 mb-2">${tk('gh.blocksHint')}</p><div class="flex flex-wrap gap-2">${chips}</div></div>`;
-}
-
 function ghModalButtons(withDelete) {
   return `<div class="flex items-center gap-2 mt-4">
     ${withDelete ? `<button type="button" class="px-3 py-2 rounded-lg text-sm text-red-600 hover:bg-red-50" data-ghact="modal-del">${tk('common.delete')}</button>` : ''}
@@ -1627,6 +1327,7 @@ async function ghOpenFromLink(kind, memberId) {
   if (!ghState.loaded || Date.now() - ghState.at > GH_STALE_MS) { await ghLoad(); await idle(); }
   const id = (memberId && memberById(memberId)) ? memberId : (ghState.me && memberById(ghState.me) ? ghState.me : '');
   if (!id) { setView('family'); famSetTab('health'); return; }
+  ghReturn = null;
   ghOpenPerson(id);
   if (kind === 'drink' && ghCanEdit(id)) ghOpenDrinkPopup(id);
   // Morning message "How did you sleep?" (since 1.160.2 its own link "slept"; older messages with "bed"
@@ -1645,22 +1346,39 @@ async function ghOpenFromLink(kind, memberId) {
     if (open) { ghReturn = null; ghOpenPerson(open.dataset.ghopen); return; }
     const act = e.target.closest('[data-ghact]');
     if (!act) return;
-    const mid = act.dataset.member || ghPersonId || '';
+    const mid = act.dataset.member || famPersonId || '';
     const id = act.dataset.id || '';
     switch (act.dataset.ghact) {
       case 'back':
-        if (ghReturn) { const r = ghReturn; ghReturn = null; ghPersonId = null; try { r.run(); } catch (err) { renderFamily(); } break; }
-        ghPersonId = null; renderFamily();
-        { const sc = document.getElementById('famScroll'); if (sc) sc.scrollTop = 0; }
+        if (ghReturn) { const r = ghReturn; ghReturn = null; try { r.run(); } catch (err) { renderFamily(); } }
         break;
+      case 'settings': ghSettingsSheet(act.dataset.kind, mid); break;
+      case 'share': ghShareSheet(mid); break;
+      case 'add-block': ghAddBlockSheet(mid); break;
+      case 'cheer': ghCheer(mid); break;
       case 'drink-add': ghOpenDrinkPopup(mid); break;
+      case 'drink-quick': ghLogDrink(mid, act.dataset.drink, Number(act.dataset.ml)); break;
       case 'drink-del': {
         const day = ghToday();
         ghChange(mid, (d) => { d.drink.log[day] = (d.drink.log[day] || []).filter(x => x.id !== id); });
         break;
       }
-      case 'med-new': ghMedForm(mid, ''); break;
-      case 'med-edit': ghMedForm(mid, id); break;
+      case 'med-new': fmpCloseSheet(); ghMedForm(mid, ''); break;
+      case 'med-edit': fmpCloseSheet(); ghMedForm(mid, id); break;
+      case 'med-taken': {
+        const key = act.dataset.key, day = ghToday(), on = act.getAttribute('aria-pressed') !== 'true';
+        ghChange(mid, (d) => {
+          const list = (d.meds.taken[day] || []).filter(k => k !== key);
+          if (on) list.push(key);
+          d.meds.taken[day] = list;
+        });
+        break;
+      }
+      case 'day-done': {
+        const kind = act.dataset.kind, day = ghToday(), on = act.getAttribute('aria-pressed') !== 'true';
+        ghChange(mid, (d) => { if (on) d[kind].log[day] = true; else delete d[kind].log[day]; });
+        break;
+      }
       case 'med-restock': ghRestock(mid, id); break;
       case 'med-take': ghTakePrn(mid, id); break;
       case 'hands-plus': case 'hands-minus': {
@@ -1669,10 +1387,11 @@ async function ghOpenFromLink(kind, memberId) {
         ghChange(mid, (d) => { d.hands.log[day] = Math.max(0, (Number(d.hands.log[day]) || 0) + step); });
         break;
       }
-      case 'fruit-plus': case 'fruit-minus': {
-        const day = ghToday();
-        const step = act.dataset.ghact === 'fruit-plus' ? 1 : -1;
-        ghChange(mid, (d) => { d.fruit.log[day] = Math.max(0, Math.min(30, (Number(d.fruit.log[day]) || 0) + step)); });
+      case 'fruit-set': {
+        // a tap on the last full apple takes it back
+        const day = ghToday(), v = Number(act.dataset.v) || 0;
+        const n = act.getAttribute('aria-pressed') === 'true' && v === (Number(ghData(mid).fruit.log[day]) || 0) ? v - 1 : v;
+        ghChange(mid, (d) => { d.fruit.log[day] = Math.max(0, Math.min(30, n)); });
         break;
       }
       case 'sleep-rate': {
@@ -1693,16 +1412,6 @@ async function ghOpenFromLink(kind, memberId) {
       case 'vaccine-del': ghChange(mid, (d) => { d.vaccines = d.vaccines.filter(x => x.id !== id); }); break;
       case 'appt-new': ghAppointmentForm(mid); break;
       case 'appt-del': ghChange(mid, (d) => { d.appointments = d.appointments.filter(x => x.id !== id); }); break;
-      case 'pass-open':
-        famDetailId = mid; famDetailMode = 'pass'; famPassFrom = 'health'; renderFamily();
-        { const sc = document.getElementById('famScroll'); if (sc) sc.scrollTop = 0; }
-        break;
-      case 'pass-edit': famDetailId = null; famOpenEdit(mid); break;
-      case 'block': {
-        const b = act.dataset.block;
-        ghChange(ghPersonId, (d) => { d.blocks[b] = !d.blocks[b]; });
-        break;
-      }
       case 'modal-cancel': ghModal = null; famCloseModal(); break;
       case 'modal-save':
         if (!ghModal) break;
@@ -1727,24 +1436,17 @@ async function ghOpenFromLink(kind, memberId) {
   document.addEventListener('change', (e) => {
     const el = e.target.closest('[data-ghchange]');
     if (!el) return;
-    const mid = el.dataset.member || ghPersonId || '';
+    const mid = el.dataset.member || famPersonId || '';
     if (el.dataset.ghchange === 'goal') {
       const goal = Number(el.value) || 2000;
       ghChange(mid, (d) => { d.drink.goal = goal; });
-    } else if (el.dataset.ghchange === 'med-taken') {
-      const key = el.dataset.key;
-      const on = el.checked;
-      const day = ghToday();
-      ghChange(mid, (d) => {
-        const list = (d.meds.taken[day] || []).filter(k => k !== key);
-        if (on) list.push(key);
-        d.meds.taken[day] = list;
-      });
-    } else if (el.dataset.ghchange === 'day-done') {
-      const kind = el.dataset.kind;
-      const on = el.checked;
-      const day = ghToday();
-      ghChange(mid, (d) => { if (on) d[kind].log[day] = true; else delete d[kind].log[day]; });
+    } else if (el.dataset.ghchange === 'drink-from' || el.dataset.ghchange === 'drink-to') {
+      // the day of the plan is also the time of the reminders
+      const v = /^\d{2}:\d{2}$/.test(el.value) ? el.value : '', f = el.dataset.ghchange === 'drink-from' ? 'from' : 'to';
+      if (v) ghChange(mid, (d) => { d.drink[f] = v; d.drink.remind.from = d.drink.from; d.drink.remind.to = d.drink.to; });
+    } else if (el.dataset.ghchange === 'share') {
+      const kind = el.dataset.kind, on = el.checked;
+      if (ghMayShare(mid)) ghChange(mid, (d) => { if (on) d.share[kind] = true; else delete d.share[kind]; });
     } else if (el.dataset.ghchange === 'fruit-goal') {
       const goal = Number(el.value) || 5;
       ghChange(mid, (d) => { d.fruit.goal = goal; });
@@ -1764,7 +1466,7 @@ async function ghOpenFromLink(kind, memberId) {
       else if (what === 'r2-flag') { const on = el.checked; apply = (r) => { r[field] = on; }; }
       else if (what === 'r2-time') { const v = /^\d{2}:\d{2}$/.test(el.value) ? el.value : ''; if (v) apply = (r) => { r[field] = v; }; }
       else if (what === 'r2-times') {
-        const all = Array.from(document.querySelectorAll('.hp-times-' + kind)).map(i => i.value).filter(v => /^\d{2}:\d{2}$/.test(v));
+        const all = Array.from(document.querySelectorAll(`#fmpSheet [data-times="${kind}"]`)).map(i => i.value).filter(v => /^\d{2}:\d{2}$/.test(v));
         const times = Array.from(new Set(all)).sort();
         apply = (r) => { r.times = times; };
       }
@@ -1777,22 +1479,14 @@ async function ghOpenFromLink(kind, memberId) {
       const what = el.dataset.ghchange;
       const box = kind === 'drink' ? 'drink' : (kind === 'meds' ? 'meds' : 'hands');
       let apply = null;
-      if (what === 'rem-on') { const on = el.checked; apply = (r) => { r.on = on; }; }
+      if (what === 'rem-on') { const on = el.checked; apply = (r, d) => { r.on = on; if (kind === 'drink') { r.from = d.drink.from; r.to = d.drink.to; } }; }
       else if (what === 'rem-every') { const v = Number(el.value) || 120; apply = (r) => { r.every = v; }; }
-      else if (what === 'rem-from' || what === 'rem-to') {
-        const v = /^\d{2}:\d{2}$/.test(el.value) ? el.value : '';
-        if (v) apply = (r) => { r[what === 'rem-from' ? 'from' : 'to'] = v; };
-      } else if (what === 'rem-time') {
-        const all = Array.from(document.querySelectorAll('.hp-hand-time')).map(i => i.value).filter(v => /^\d{2}:\d{2}$/.test(v));
+      else if (what === 'rem-time') {
+        const all = Array.from(document.querySelectorAll('#fmpSheet [data-times="hands"]')).map(i => i.value).filter(v => /^\d{2}:\d{2}$/.test(v));
         const times = Array.from(new Set(all)).sort();
         apply = (r) => { r.times = times; };
       }
-      if (apply && ghCanEdit(mid)) ghChange(mid, (d) => { apply(d[box].remind); });
-    } else if (el.dataset.ghchange === 'pass') {
-      const on = el.checked;
-      ghChange(mid, (d) => { d.pass = on; });
-      // Switched on without any entries yet: the form to fill in opens right away
-      if (on && !famPassFilled(famPass(mid)) && famCanEdit()) famOpenEdit(mid);
+      if (apply && ghCanEdit(mid)) ghChange(mid, (d) => { apply(d[box].remind, d); });
     }
   });
 })();
@@ -1877,7 +1571,7 @@ function ghKzDrinkSheet() {
     const pct = goal ? Math.min(100, Math.round(total / goal * 100)) : 0;
     return `<div class="kz-big">${escapeHtml(ghTkV('shortcut.sub.drink', { ml: ghMlN(total), goal: ghMlN(goal) }))}</div>
       <div class="kz-bar"><i style="width:${pct}%"></i></div>
-      <p class="kz-hint">${escapeHtml(ghDrinkHint(total, goal))}</p>
+      <p class="kz-hint">${escapeHtml(ghDrinkHint(h.d))}</p>
       <div class="kz-step">${pick ? ghKzBtn('drinkback', '‹ ' + escapeHtml(tk('cal.back')), ' class="kz-back"') : ''}<span>${escapeHtml(pick ? tk('gh.drink.howMuch', { drink: tk(pick.key) }) : tk('gh.drink.what'))}</span></div>
       <div class="hp-pick-grid">${items}</div>
       ${ghKzUndoHtml(h)}`;
@@ -2115,8 +1809,11 @@ function ghStreakSources() {
     exportLabels: { health: () => tk('gh.title'), gesundheit: () => tk('gh.title') },
     provides: {
       // tab "Health" of the family page (without the add-on pinn. shows the emergency numbers and passes there)
-      'family.pane.health': () => ((ghPersonId && memberById(ghPersonId)) ? ghPersonHtml(memberById(ghPersonId)) : ghPaneHtml()),
-      'health.reset': () => { ghPersonId = null; ghReturn = null; },
+      'family.pane.health': (memberId) => ghPaneHtml(memberId),
+      'family.shown.health': () => ghShown(),
+      // its tile on the page of a person and "Drinking goals today" under "All" (pinn. 2.11.0, interface version 20)
+      'family.tiles': () => ghFamilyTiles(),
+      'health.reset': () => { ghReturn = null; },
       'health.openMeds': (memberId, back) => ghOpenMeds(memberId, back),
       // the way back to another add-on only holds while the family page stays open
       'view.changed': (view) => { if (view !== 'family') ghReturn = null; },

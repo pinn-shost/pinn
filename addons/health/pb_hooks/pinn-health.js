@@ -122,7 +122,61 @@ function parse(raw) {
     } catch (e) { return {}; }
 }
 
-// -> { people: [{ member, child, data, updated }], me }
+// Is the signed-in profile an adult of the family (no guest, no child)?
+function viewerAdult(e, ctx) {
+    const lib = require(`${__hooks}/pinn-users.js`);
+    if (!e.auth || lib.isGuest(e)) return false;
+    const own = ctx.members.find(m => m.id === e.auth.getString("member")) || null;
+    return own ? !isChild(own, ctx.passes) : lib.isAdmin(e);
+}
+// Blocks that can be released for the other adults (data.share, since 2.1.0) and what of them is handed out: no reminders, no
+// medicine supply, day logs only of the last days
+const SHARE_DAYS = 8;
+const BLOCKS = ["drink", "meds", "hands", "values", "vaccines", "appointments", "sun", "sleep", "fruit", "tick", "checkup"];
+function releasedBlocks(data) {
+    const share = data.share && typeof data.share === "object" ? data.share : {};
+    const blocks = Object.assign({ drink: true, meds: true }, data.blocks || {});
+    return BLOCKS.filter(b => share[b] === true && blocks[b] === true);
+}
+function releasedData(data, list) {
+    const min = new Date(Date.now() - SHARE_DAYS * 86400000).toISOString().slice(0, 10);
+    const days = (log) => {
+        const out = {};
+        Object.keys(log && typeof log === "object" ? log : {}).forEach(k => { if (k >= min) out[k] = log[k]; });
+        return out;
+    };
+    const out = { blocks: {} };
+    BLOCKS.forEach(b => { out.blocks[b] = list.indexOf(b) >= 0; });
+    list.forEach(b => {
+        const d = data[b];
+        if (b === "drink") {
+            const dr = d || {}, rem = dr.remind || {};
+            out.drink = { goal: dr.goal, from: dr.from || (rem.on ? rem.from : undefined), to: dr.to || (rem.on ? rem.to : undefined), log: days(dr.log) };
+        } else if (b === "meds") {
+            const meds = (d && Array.isArray(d.list) ? d.list : []).filter(m => m && m.id);
+            out.meds = { list: meds.map(m => ({ id: m.id, name: m.name, kind: m.kind, dose: m.dose, times: m.times, prn: m.prn })), taken: days(d && d.taken) };
+        } else if (b === "checkup") {
+            out.checkup = { list: d && Array.isArray(d.list) ? d.list : [], u: false };
+        } else if (b === "values" || b === "vaccines" || b === "appointments") {
+            out[b] = Array.isArray(d) ? d : [];
+        } else {
+            out[b] = { goal: d && d.goal, bed: d && d.bed, log: days(d && d.log) };
+        }
+    });
+    return out;
+}
+// What other adults released for this profile; children and guests get nothing
+function sharedList(e, ctx, familyId, seen) {
+    if (!viewerAdult(e, ctx)) return [];
+    return ctx.members.filter(m => seen.indexOf(m.id) < 0 && !isChild(m, ctx.passes)).map(m => {
+        const rec = recordOf(familyId, m.id);
+        const data = rec ? parse(rec.getString("data")) : {};
+        const list = releasedBlocks(data);
+        return list.length ? { member: m.id, data: releasedData(data, list) } : null;
+    }).filter(Boolean);
+}
+
+// -> { people: [{ member, child, data, updated }], shared: [{ member, data }], me }
 function list(e) {
     const familyId = require(`${__hooks}/pinn-users.js`).familyOf(e);
     if (!familyId) return { people: [] };
@@ -133,7 +187,7 @@ function list(e) {
         const rec = recordOf(familyId, id);
         return { member: id, child: isChild(ctx.members.find(m => m.id === id), ctx.passes), data: rec ? parse(rec.getString("data")) : {}, updated: rec ? rec.getString("updated") : "" };
     });
-    return { people, me: e.auth.getString("member") };
+    return { people, shared: sharedList(e, ctx, familyId, ids), me: e.auth.getString("member") };
 }
 // The answer in the form of version 1.x (former address /api/pinn/gesundheit, an app with the script of 1.x in its cache)
 function listFormer(out) {
@@ -178,6 +232,34 @@ function save(e, body) {
         result = { status: 200, body: { success: true, updated: rec.getString("updated") } };
     });
     return result;
+}
+
+// "Cheer on": a message to somebody whose drinking the signed-in profile may see (since 2.1.0), at most every 30 minutes
+const CHEER_MS = 30 * 60000;
+function cheer(e, body) {
+    const familyId = require(`${__hooks}/pinn-users.js`).familyOf(e);
+    if (!familyId) throw fail("no_family", "Your profile belongs to no family.");
+    const memberId = String((body && body.member) || "");
+    if (!MEMBER_RE.test(memberId) || memberId === e.auth.getString("member")) throw fail("unknown_person", "Unknown person.");
+    const ctx = familyContext(familyId);
+    if (!ctx.members.some(m => m.id === memberId)) throw fail("unknown_person", "Unknown person.");
+    const rec = recordOf(familyId, memberId);
+    const may = viewerAdult(e, ctx) && (visibleMembers(e, ctx).indexOf(memberId) >= 0 || (rec && releasedBlocks(parse(rec.getString("data"))).indexOf("drink") >= 0));
+    if (!may) throw fail("not_allowed", "You may not see the drinking of this person.", 403);
+    const key = "pinnHealthCheer|" + e.auth.id + "|" + memberId;
+    if (Date.now() - (Number($app.store().get(key)) || 0) < CHEER_MS) return { success: true, sent: 0 };
+    $app.store().set(key, Date.now());
+    const own = ctx.members.find(m => m.id === e.auth.getString("member"));
+    const name = String((own && own.name) || e.auth.getString("name") || "").slice(0, 40);
+    const push = require(`${__hooks}/pinn-push.js`), T = require(`${__hooks}/pinn-pushtext.js`);
+    let sent = 0;
+    let users = [];
+    try { users = $app.findRecordsByFilter("profiles", "family = {:f} && member = {:m}", "", 5, 0, { f: familyId, m: memberId }); } catch (err) { users = []; }
+    users.filter(u => u.getString("role") !== "guest").forEach(u => {
+        const lang = T.langOfUser(u);
+        sent += push.notifyUser(u.id, { title: text(lang, "push.health.cheerTitle", { name: name }), text: text(lang, "push.health.cheerText"), url: "/?health=drink&person=" + encodeURIComponent(memberId), tag: "health-cheer", urgency: "normal", raw: true }) || 0;
+    });
+    return { success: true, sent: sent };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -304,8 +386,12 @@ function dueReminders(rec, data, rs, w, lang, extra) {
             log.forEach(x => { const m = toMin(x && x.t); if (m !== null && m > lastDrink) lastDrink = m; });
             const recent = lastDrink >= 0 && w.min - lastDrink < Math.min(rs.drink.every / 2, 60);
             const rest = goal - total;
+            // since 2.1.0: only when the person is behind the plan (goal spread evenly over the day, same rule as ghPlan in js/healthpage.js)
+            const from = toMin(data.drink && data.drink.from) !== null ? toMin(data.drink.from) : rs.drink.from;
+            const to = Math.max(from + 60, toMin(data.drink && data.drink.to) !== null ? toMin(data.drink.to) : rs.drink.to);
+            const due = goal * Math.max(0, Math.min(1, (w.min - from) / (to - from)));
             out.push({
-                key: "d|" + rec.id + "|" + slot, kind: "drink", skip: rest <= 0 || recent,
+                key: "d|" + rec.id + "|" + slot, kind: "drink", skip: rest <= 0 || recent || total >= due,
                 title: text(lang, "push.health.drinkTitle"),
                 text: text(lang, "push.health.drinkText", { ml: String(total), goal: String(goal), rest: String(Math.max(0, rest)) }),
                 url: "/?health=drink&person=" + person, tag: "health-drink-" + today,
@@ -545,4 +631,4 @@ function runCron() {
     return { sent: sent };
 }
 
-module.exports = { COL, ensureSchema, isChild, visibleMembers, list, listFormer, save, runCron, remindSettings, dueReminders };
+module.exports = { COL, ensureSchema, isChild, visibleMembers, list, listFormer, save, cheer, runCron, remindSettings, dueReminders };

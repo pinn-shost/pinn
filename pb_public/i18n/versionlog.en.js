@@ -3,6 +3,16 @@
    language other than German. One entry per version of PINN_CHANGELOG: t = title, p = points in the same order
    (null = no translation, the German text is shown). Older versions are not translated. */
 window.PINN_CHANGELOG_EN = {
+  "2.11": {"t": "New family page and health", "p": [
+    "The family page is new: choose a person at the top, their tiles are below, for example health, school, location and the emergency card. “All” shows the whole family, “Where is who?”, the emergency page and today's drinking goals.",
+    "Everybody puts together their own tiles and decides who sees them: only themselves, the adults or everyone. Adults always see what belongs to children.",
+    "Holding a person opens the same window as the family tile on the overview.",
+    "New banners for every person: five drawn pictures with something moving in them, your own photo that can be moved and enlarged, or plain in the colour of the profile.",
+    "Health: the drinking bar stands upright, fills with water and shows how much you should have drunk by now. Next to it are the three drinks you enter most often. Every tile has a gear with its settings.",
+    "Health: adults can share single values with the other adults and cheer each other on. Children never see these values.",
+    "Drinking reminders only come when you are behind your plan.",
+    "Add-ons can bring their own tiles to the family page."
+  ]},
   "2.10": {"t": "Two-factor sign-in and more security", "p": [
     "Two-factor sign-in, optional for every profile: Settings → My profile. On new devices, pinn. asks for a code from an authenticator app after the password. There are backup codes, and an admin can switch it off if a phone gets lost.",
     "Since 2.2.0, notifications and starting without a connection could no longer be switched on on newly set-up devices. This works again.",

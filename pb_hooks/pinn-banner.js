@@ -4,16 +4,20 @@
 // Own banners (since 1.173.0): every banner at the top of a page (vehicle, home, health, pets, a person …) can be
 // personalised by the family: keep the standard picture, take the classic one of earlier versions (where there is
 // one) or upload an own photo. One record per family and banner key in the collection "banner_images":
-//   family (relation), key ("<kind>" or "<kind>:<id>", e.g. "fahrzeug:abc123"), kind ("standard" | "classic" | "image";
+//   family (relation), key ("<kind>" or "<kind>:<id>", e.g. "fahrzeug:abc123"), kind ("standard" | "classic" | "image" or the name
+//   of a moving picture, see SCENES;
 //   until 2.0.0 "klassisch" / "bild" – a former route address gets these former values, pinn-routes.js), image (data URL of a small
 //   JPEG/PNG/WebP, only with kind = "image"), pos (0..100 = vertical position of the photo in the banner),
+//   pos_x (0..100 = horizontal position) and zoom (1..3) since 2.11.0 - zoom 0 = saved before, then pos_x counts as 50,
 //   revision (time stamp of the last change), changed_by (profile ID).
 // Choosing "standard" removes the record. Routes: banner.pb.js.
 
 // English message for the app, translated there (since 2.0.0, pinn-messages.js)
 function srvMsg(key, vals) { return require(`${__hooks}/pinn-messages.js`).msg(key, vals); }
 const COLLECTION = "banner_images";
-const KINDS = ["standard", "classic", "image"];
+// the moving pictures (since 2.11.0) are drawn by the app, js/bannerscenes.js - the server only keeps the name
+const SCENES = ["lake", "coast", "balloons", "winter", "train"];
+const KINDS = ["standard", "classic", "image"].concat(SCENES);
 const MAX_CHARS = 700000;      // ~500 KB picture; the app scales photos down to 1600 px before sending
 const MAX_PER_FAMILY = 200;    // more banners than that cannot exist in practice
 const KEY_RE = /^[a-z]{2,20}(:[A-Za-z0-9_-]{1,40})?$/;
@@ -22,7 +26,8 @@ function base() { return require(`${__hooks}/pinn-users.js`); }
 
 function ensureSchema() {
     const lib = base();
-    if (lib.findCol(COLLECTION)) return true;
+    const existing = lib.findCol(COLLECTION);
+    if (existing) return addFields(existing);
     const fam = lib.findCol(lib.FAMILIES);
     if (!fam) return false;
     try {
@@ -35,6 +40,8 @@ function ensureSchema() {
                 { name: "kind", type: "text", max: 12 },
                 { name: "image", type: "text", max: MAX_CHARS + 100 },
                 { name: "pos", type: "number" },
+                { name: "pos_x", type: "number" },
+                { name: "zoom", type: "number" },
                 { name: "revision", type: "text", max: 30 },
                 { name: "changed_by", type: "text", max: 30 },
                 { name: "created", type: "autodate", onCreate: true, onUpdate: false },
@@ -47,6 +54,20 @@ function ensureSchema() {
         return true;
     } catch (err) {
         console.log("[Banner] Collection \"" + COLLECTION + "\" could not be created: " + err.message);
+        return false;
+    }
+}
+
+// Fields of 2.11.0 on a collection from before
+function addFields(col) {
+    const missing = ["pos_x", "zoom"].filter(n => !col.fields.getByName(n));
+    if (!missing.length) return true;
+    try {
+        missing.forEach(n => col.fields.add(new NumberField({ name: n })));
+        $app.save(col);
+        return true;
+    } catch (err) {
+        console.log("[Banner] New fields could not be added: " + err.message);
         return false;
     }
 }
@@ -64,6 +85,10 @@ function cleanPos(v) {
     const n = Math.round(Number(v));
     if (!isFinite(n)) return 50;
     return Math.max(0, Math.min(100, n));
+}
+function cleanZoom(v) {
+    const n = Number(v);
+    return isFinite(n) && n >= 1 ? Math.min(3, Math.round(n * 100) / 100) : 1;
 }
 // Only small pictures as data URL (JPEG, PNG, WebP) with clean base64
 function cleanImage(v) {
@@ -100,6 +125,8 @@ function meta(rec) {
         key: rec.getString("key"),
         kind: kind === "image" && !hasImage ? "standard" : kind,   // English since 2.0.0 (banner.pb.js answers former values if asked)
         pos: cleanPos(rec.get("pos")),
+        posX: Number(rec.get("zoom")) >= 1 ? cleanPos(rec.get("pos_x")) : 50,
+        zoom: cleanZoom(rec.get("zoom")),
         revision: rec.getString("revision"),
         image: hasImage,
     };
@@ -128,7 +155,7 @@ function save(familyId, userId, body) {
     let rec = record(familyId, key);
     if (kind === "standard") {
         if (rec) $app.delete(rec);
-        return { key: key, kind: "standard", pos: 50, revision: "", image: false };
+        return { key: key, kind: "standard", pos: 50, posX: 50, zoom: 1, revision: "", image: false };
     }
     if (!rec) {
         if (records(familyId).length >= MAX_PER_FAMILY) throw new Error(srvMsg("srv.tooManyBanners"));
@@ -147,17 +174,19 @@ function save(familyId, userId, body) {
         }
     }
     if (kind === "image" && !rec.getString("image")) throw new Error(srvMsg("srv.pickImageFirst"));
-    // the classic look needs no picture - an old one is dropped so the record stays small
-    if (kind === "classic") rec.set("image", "");
+    // only the own photo needs a picture - an old one is dropped so the record stays small
+    if (kind !== "image") rec.set("image", "");
     rec.set("kind", kind);
     rec.set("pos", cleanPos(body && body.pos));
+    rec.set("pos_x", cleanPos(body && body.posX));
+    rec.set("zoom", cleanZoom(body && body.zoom));
     rec.set("revision", new Date().toISOString());
     rec.set("changed_by", String(userId || ""));
     $app.save(rec);
     return meta(rec);
 }
 
-module.exports = { COLLECTION, KINDS, MAX_CHARS, ensureSchema, cleanKey, cleanKind, cleanPos, cleanImage, list, image, save };
+module.exports = { COLLECTION, KINDS, SCENES, MAX_CHARS, ensureSchema, cleanKey, cleanKind, cleanPos, cleanImage, list, image, save };
 
 // Former German export names, kept so that add-ons written before 1.193.0 keep working (see MIGRATION-2.0.md).
 Object.assign(module.exports, {

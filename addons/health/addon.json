@@ -1,7 +1,7 @@
 {
   "id": "health",
-  "version": "2.0.1",
-  "minCore": "2.0.4",
+  "version": "2.1.0",
+  "minCore": "2.11.0",
   "former": {
     "id": "gesundheit",
     "collections": [
@@ -63,6 +63,7 @@
   },
   "client": {
     "js": [
+      "js/healthpage.js",
       "js/health.js"
     ],
     "css": [
@@ -86,99 +87,103 @@
   "files": [
     {
       "path": "pb_hooks/health.pb.js",
-      "sha256": "fdac502f8b51504e3f1dc6293ccaac34c995043ecc8366699e8b77abf02ff363"
+      "sha256": "f758bde09d4a7ca824e43c6640c9083d6f31afb637cc3c3d961e6b37aa9a8d1e"
     },
     {
       "path": "pb_hooks/pinn-health.js",
-      "sha256": "2e220dda2f8b0179569122c5c13fb8fa5a946646c2c6f68f70e9bed7e2a98a23"
+      "sha256": "e1d181c2a191a8d76a589279f65579ba49ada4d8ebb00e8ea1b99a61bbcb438e"
     },
     {
       "path": "pb_public/css/health.css",
-      "sha256": "2fcd502719f34ecf4154da1eb611e4c6c11f462cedf59bc2b852f053552e5e33"
+      "sha256": "136e93e0369f2f13237547a2ebe8862a1dd3c546d162fb699b71e46d9de442a5"
     },
     {
       "path": "pb_public/i18n/health.cs.js",
-      "sha256": "6f0db7b5dd9574693c094012bcadc7c34514e6bea31feb29bd58d68b6ffeb73a"
+      "sha256": "8c6bb146c4e62302b8bf8f599e9ad70de7af8e0caa9dc1e5e4d4ac61ae807c9e"
     },
     {
       "path": "pb_public/i18n/health.da.js",
-      "sha256": "15f69b69b6b317804cb5ca4081491ee9e277f950d25860f3960e3a60a736e7ec"
+      "sha256": "f13fa621b8ce581a3f9ee191f6b294bff921a11c17e0ca72070e77b1ff40a6e4"
     },
     {
       "path": "pb_public/i18n/health.de.js",
-      "sha256": "351efee2027756d5e8ede6b2bae6eb31b1c3309bd93491c668dbf58b426a1dad"
+      "sha256": "350ce028566f964501153ae9bc024ac1b85032e62de8d44ce2e1d07723372fb7"
     },
     {
       "path": "pb_public/i18n/health.en.js",
-      "sha256": "28d50eb34739f23027ce608a0a9dbb90a055ed4d8be5f6f5997d0d4307a21b63"
+      "sha256": "b69f2c6730bf609df74b21f1bfdb2507bfa1228e27dddb798375717610ddacde"
     },
     {
       "path": "pb_public/i18n/health.es.js",
-      "sha256": "29c8808295144e7ee3cf67908a5e7795a0aa1ef32b8ffa2d366dfcda36c02cf8"
+      "sha256": "323584c8f32a29b2840aa1242015574f7d6f896f11661b74d59d16f47a6393bd"
     },
     {
       "path": "pb_public/i18n/health.fi.js",
-      "sha256": "5272a0c376c11918dc901a725a3f0e349a765265923d21296127aabbb41c0732"
+      "sha256": "9e405551d13c2885efaf7bc8f1b1fe9546fb4f971dd373eedcee4a86da6d588b"
     },
     {
       "path": "pb_public/i18n/health.fr.js",
-      "sha256": "e13695346bd9e000d713beea15743f4705f9ce5c79c4a3d0607c4d78350e5814"
+      "sha256": "31be4cce13e318816e4303ff81cdf50071e01354b5cd69f93e7da50928121db0"
     },
     {
       "path": "pb_public/i18n/health.hu.js",
-      "sha256": "5ab043fbdd79d4bbc41727ce610a703c490c6d084ca24fd71761094bbd705b4f"
+      "sha256": "a16a47caf35febf951a09862c58d8be08f9f719dbea149991190ecc809e97fa9"
     },
     {
       "path": "pb_public/i18n/health.it.js",
-      "sha256": "732a2bccfbddcaca3cf54b2190bc71549aa0ba02dc6d63b38a74eb1d01d9b7cf"
+      "sha256": "1a7cdd8f664c4e5569ed27d98ede58cb0f535d847ffd58d112a87711a2cfdeff"
     },
     {
       "path": "pb_public/i18n/health.ja.js",
-      "sha256": "a049a01925f6f422055d856f5ddc6ff3e836cd53724d776e19ad7c85f4fde041"
+      "sha256": "32f07c4b9053731da153b51ea1d5e06dc7c6294ea9381efb14503fe5086e5756"
     },
     {
       "path": "pb_public/i18n/health.ko.js",
-      "sha256": "aadb544e522bdec66588811c14b863d165b9b03c72736f71cb4351ed95b79f15"
+      "sha256": "6f2e6325af4056db5622e4990021cc9bef9915a4c144a1def8ce78cb93bd69be"
     },
     {
       "path": "pb_public/i18n/health.nb.js",
-      "sha256": "593f638af02e24104885ab1294592dc8f47f6faf990e3f88f0b333d97b06576d"
+      "sha256": "8b671e8c57f33d38a0af8744f5d13626feed7b691b3c10f9e92aa686f8ec5ae3"
     },
     {
       "path": "pb_public/i18n/health.nl.js",
-      "sha256": "11b5127125c020b8f8d08b3bad452d843b1441a4ddcedc460fee771ecc43fd73"
+      "sha256": "b9c11004971f20ff2184cc29506aa979e1f546ec5f60859f7355c1183e4f8d51"
     },
     {
       "path": "pb_public/i18n/health.pl.js",
-      "sha256": "3e005a1cec63ab744d6bdfff5e807581b49502a082fb4dce709071b8bd48c1a9"
+      "sha256": "d834837f13ad95f2a3cf7c803b2d37a98173dc7c6deefbf69e529ab55fc8ad05"
     },
     {
       "path": "pb_public/i18n/health.pt.js",
-      "sha256": "c83655752f4f0aab12316c2a79911e3cd37b162e46feb51238854fd8d58468d2"
+      "sha256": "66147fbd008d1e5215edef5ded92b9de00b830aaa54a6677e01f476ac2a74508"
     },
     {
       "path": "pb_public/i18n/health.ru.js",
-      "sha256": "a16b1319ba715232aa6dfc722cf373550a7412972a4049ce6fcb50fe0f110d78"
+      "sha256": "4c47c32f0979b883f3e30cebba617a94be1105c868e09f18530bd7691666b675"
     },
     {
       "path": "pb_public/i18n/health.sv.js",
-      "sha256": "54b866998064e1b60e17ddaeea3df4f074922e70d911ed824a2aae4b29088ad2"
+      "sha256": "95e9ae08e678a040ccce318a9f3dbbb2fb11e3c237e6f9198f81a9e4a292c8f0"
     },
     {
       "path": "pb_public/i18n/health.tr.js",
-      "sha256": "c7c6fb33ff5ea6a72af121ee0c15ca34e53d27898be72bd5271b5d2068e6e280"
+      "sha256": "5e40ed7c59dd5bba82901e3948ce1d543d4460e0ab0d90805ff569c5bed23dd3"
     },
     {
       "path": "pb_public/i18n/health.uk.js",
-      "sha256": "e45b815df7ddb0d3eac6fb9f5f7f00167410d6e9d0edfd956c6892e72b9ab35b"
+      "sha256": "a7bfb6e36c4787d42bc966e896f5d0e913fd2375f06cb76535515e0b7db37605"
     },
     {
       "path": "pb_public/i18n/health.zh.js",
-      "sha256": "a9435ceebdc3341f2ee1f96707efc2dc5c972c5d0cd4217681881ed6e259ab96"
+      "sha256": "6741a74f1da9e78ee9ef890b230865831e745b69dc1fd6ed6760c534c3634889"
     },
     {
       "path": "pb_public/js/health.js",
-      "sha256": "4afa779989bb2c99d7ab98cf21c68b016dbecddb2b6ff6f1c515e3625b83ca54"
+      "sha256": "c77cfa98f896d37e7fee6828ba91266415788099e99a579c370e670b0125a1a3"
+    },
+    {
+      "path": "pb_public/js/healthpage.js",
+      "sha256": "d04370dc9804eb6acd1f18e3a2642805b7c4fc285d8d11c8f1481ca41705f020"
     }
   ]
 }
